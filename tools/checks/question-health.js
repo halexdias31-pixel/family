@@ -6,8 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 /* EACH CLASS ON MADE-UP ROWS (always, CI too): a broken row of the class is flagged, a sound one is not. A break silences a class. */
-const MADE = { 'placeholder-text': [{ html: '<p>[FUNCTION NOT EXTRACTED] Find k.</p>' }, { html: '<p>Find k.</p>' }], 'empty-text': [{ html: '<p>&#9744; &times; &#9744;</p>' }, { html: '<p>6\u00b3</p>' }],
-  'entities-left': [{ html: '<p>a &amp;nbsp; b</p>' }, { html: '<p>a &nbsp; &Sigma; b</p>' }], 'duplicate-list': [{ html: '<p>Pick one.</p>', choices: 'A | B | A' }, { html: '<p>Pick one.</p>', choices: 'A | B' }],
+const MADE = { 'entities-left': [{ html: '<p>a &amp;nbsp; b</p>' }, { html: '<p>a &nbsp; &Sigma; b</p>' }], 'duplicate-list': [{ html: '<p>Pick one.</p><ul><li>A</li><li>B</li><li>A</li></ul>' }, { html: '<p>Pick one.</p><ul><li>A</li><li>B</li></ul>' }],
   'no-key': [{ html: '<p>Work out 3 + 4</p>', answer_type: 'calculation' }, { html: '<p>Work out 3 + 4</p>', answer_type: 'calculation', answer: '7' }],
   'missing-content': [{ html: '<p>Circle the prime numbers.</p>' }, { html: '<p>Circle the prime numbers.</p>', choices: '2 | 4 | 7' }] };
 function made(plant) {
@@ -15,6 +14,11 @@ function made(plant) {
   Object.keys(MADE).forEach(c => { const test = plant && plant.off === c ? () => false : C[c], [bad, good] = MADE[c].map(x => Object.assign({ _words: true }, x));
     if (!test(bad, { lost: () => false })) out.push(c + ' does not flag a made-up broken row: ' + JSON.stringify(bad));
     if (test(good, { lost: () => false })) out.push(c + ' flags a made-up sound row: ' + JSON.stringify(good)); });
+  /* THE ONE WITHHOLD RULE (js/learn.js learnWordsLost_): a placeholder left in, or words saying nothing, is withheld; sound words are not */
+  const L = require('../question-health.js').learnBox(f => require('fs').readFileSync(require('path').join(__dirname, '../..', f), 'utf8'));
+  const wl = plant && plant.off === 'withhold' ? () => false : L.wordsLost;
+  [[{ html: '<p>[FUNCTION NOT EXTRACTED] Find k.</p>' }, true], [{ html: '<p>&#9744; &times; &#9744; = &#9744;</p>' }, true], [{ html: '<p>6&sup3;</p>' }, false], [{ html: '<p>Find k.</p>' }, false]]
+    .forEach(([x, want]) => { if (!!wl(x) !== want) out.push('js/learn.js learnWordsLost_ ' + (want ? 'shows ' : 'withholds ') + JSON.stringify(x.html)); });
   return out;
 }
 function run(read, tracked, plant) {
@@ -27,5 +31,5 @@ function run(read, tracked, plant) {
     else if (!plant && n < max[c]) out.push(c + ': only ' + n + ' left: lower tools/question-health.json from ' + max[c] + ' to ' + n); });
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a placeholder not seen', off: 'placeholder-text' }, { what: 'a list said twice not seen', off: 'duplicate-list' }, { what: 'no key not seen', off: 'no-key' }],
+module.exports = { run, breaks: [{ what: 'the withhold rule silenced', off: 'withhold' }, { what: 'a list said twice not seen', off: 'duplicate-list' }, { what: 'no key not seen', off: 'no-key' }],
   fail: 'more broken questions than the ratchet allows (node tools/question-health.js)', pass: 'broken questions only go down, class by class' };
