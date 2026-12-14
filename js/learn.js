@@ -531,19 +531,19 @@ const dayOrd_ = n => { const l = locale_(); let r = DAY_ORD_.get(l); if (!r) DAY
 /* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-/* ONCE A RECORD A PAINT (owner, 11 Dec: four details read tickFacet_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
+/* ONCE A RECORD A PAINT (owner, 11 Dec: four details read tickDetail_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
    occurrences out four times a tap): kept on the record by the paint (shell.js FACET_PAINT_) and the answers' version (triedKeys_). */
 const TICK_FACET_ = new WeakMap();
-function tickFacet_(x) { if (!x || typeof x !== 'object') return tickFacetNow_(x); const k = FACET_PAINT_ + ':' + TRIED_V_, o = TICK_FACET_.get(x);
-  if (o && o.k === k) return o.v; const v = tickFacetNow_(x); TICK_FACET_.set(x, { k, v }); return v; }
-function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
+function tickDetail_(x) { if (!x || typeof x !== 'object') return tickDetailNow_(x); const k = FACET_PAINT_ + ':' + TRIED_V_, o = TICK_FACET_.get(x);
+  if (o && o.k === k) return o.v; const v = tickDetailNow_(x); TICK_FACET_.set(x, { k, v }); return v; }
+function tickDetailNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (day, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..withWho): its name, day and time to its end, length, how far off,
        place, people (its subject is the site's own subject detail, read from the row); each read from the task, never stored. because: should.once+word:time */
     outcome: tickOutcome_(x),
-    ...tickFacetMore_(x) }; }
+    ...tickDetailMore_(x) }; }
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
 function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
@@ -553,7 +553,7 @@ function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tr
 const tickDayWord_ = (x, m, t0, d0) => { const d = Math.floor(m / TICK_DAY_MIN), done = typeof learnDone_ === 'function' && learnDone_(x, learnKeyOf_(x)) >= 1;
   return m < t0 && !done ? sayRaw_({ w: 'overdue' }) : d === d0 ? sayRaw_({ w: 'today' }) : d === d0 + 1 ? sayRaw_({ w: 'tomorrow-tag' }) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }); };
 const dateTags_ = (m, x, t0, d0) => ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : u === 'weekday' && x ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
-function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
+function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : dateTags_(m, x, t0, d0);
   /* ITS DEADLINE (owner, 13 Dec: two dates, as Google Tasks: `when` when he plans to do it, `deadline` the last possible day): said by the same
      date rule, after its when; shown, never what orders the list (the due date does). */
