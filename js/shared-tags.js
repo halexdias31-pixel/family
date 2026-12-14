@@ -1,4 +1,4 @@
-/* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
+/* THE ONE PICKER, the site's and the email's: `{ detail, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
 /* tags as one ("Q1" "a" "i" is Q1ai), every kind shown, none hidden to fit a count. Anything else on the tag rides along on the one kept. */
 /* because: persons (one tag of each kind; a person looks over them in turns) */
 function tagsKept_(tags) {

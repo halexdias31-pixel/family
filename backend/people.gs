@@ -322,7 +322,7 @@ function handleWasWith_(cell, was) {
   return list.join(', ');
 }
 
-/* AND WHAT A TUTOR CHARGES MOVES ONCE A MONTH, ALL FOUR FIELDS TOGETHER. § */
+/* AND WHAT A TUTOR CHARGES MOVES ONCE A MONTH, ALL FOUR DETAILS TOGETHER. § */
 function pricingMoved_(me, fields) {
   if (!me || !fields) return [];
   /* `N` ON BOTH SIDES, so `'4'` off a form and `4` off a sheet are the same answer. All four of these
@@ -365,7 +365,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   if (!last) return '';
   const next = new Date(last.getTime() + PRICING_COOLDOWN_DAYS * 864e5);
   if (next <= new Date()) return '';
-  /* WHAT IT SAYS IS THE GROUP, NOT THE FIELD THAT HAPPENED TO MOVE. Naming one of the four would
+  /* WHAT IT SAYS IS THE GROUP, NOT THE DETAIL THAT HAPPENED TO MOVE. Naming one of the four would
      read as an invitation to change the other three, which is exactly what one clock refuses. */
   return 'You changed what you charge and the class sizes you take on ' + fmtDate(last)
        + '. You can change them again on ' + fmtDate(next) + '.';
@@ -591,7 +591,7 @@ function netViewerSet_(row) {
   return NET_VIEWER_;
 }
 
-/* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
+/* EVERY ENTRY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
    so what one viewer is sent is filtered once, by the one rule: no child's surname (prices reach everyone: owner, 9 Dec). */
 function viewerNet_(obj) {
   if (!obj || typeof obj !== 'object') return obj;
@@ -912,7 +912,7 @@ function kidNamesBare_(idx) {
 /* ---------- AN ADDRESS NOBODY HAS PROVED REACHES THIS PERSON § */
 function addressPending_(r) { return S(r && r.verified).toUpperCase() === 'PENDING'; }
 
-/* THE ADDRESS THE PHONE IS TOLD IS WAITING, or blank (`pendingEmail` on the sign-in reply and on `myProfile`). § */
+/* THE ADDRESS THE PHONE IS TOLD IS WAITING, or blank (`pendingEmail` on the sign-in entry and on `myProfile`). § */
 function pendingEmailOf_(r) { return addressPending_(r) ? S(r && r.email) : ''; }
 
 /* ---------- "OPEN THE LINK FIRST": THE ONE ANSWER TO A CHILD-BINDING ACTION FROM AN UNPROVED ADDRESS § */
@@ -1099,7 +1099,7 @@ function adminPersonDelete_(t, r) {
 
 /* WHO HOLDS THE SITE'S SETTINGS (owner, 11 Dec: no account is special; the owner's powers come from the site's settings task being shared
    with him, never from checking his email): whoever the settings task (settings.json siteTask, made by site-task-12dec) is made by or shared
-   with, by the one sharing rule. The sign-in reply and `myProfile` carry `site: true` to them, which the phone's
+   with, by the one sharing rule. The sign-in entry and `myProfile` carry `site: true` to them, which the phone's
    may_('site') reads. Read once a request (`_cache`). tools/checks/owner-ratchet.js. because: should.private+persons */
 function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;

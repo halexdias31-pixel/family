@@ -4,8 +4,8 @@
    what is drawn of what was sent. because: should.private+world+persons (what is known about a person is theirs; keep helping: the site must last, so it pays for itself and obeys the law) */
 
 const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
-/* A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): the first facet with an `audience` or an `end` whose field the
-   row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its fields serve and
+/* A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): the first detail with an `audience` or an `end` whose detail the
+   row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its details serve and
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
 const fieldRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
   return (ITEM_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
@@ -25,14 +25,14 @@ const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guest
   || (guestMay_('library', role) && !kindWho_(x).length && typeof libAct_ === 'function' && !!(LIBS_()[libAct_(x)] || {}).library));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
-/* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
-/* because: word:shows (fields a viewer's role may not see) */
+/* THE DETAILS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
+/* because: word:shows (details a viewer's role may not see) */
 const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'function' && may_('site', u));
-/* because: word:shows (fields a viewer's role may not see) */
+/* because: word:shows (details a viewer's role may not see) */
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
-/* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
+/* A ROW AS THE VIEWER MAY SEE IT: a copy without those details, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
-/* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
+/* AND ONLY A DETAIL THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
@@ -46,7 +46,7 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
   if (!a.length || typeof facetOwn_ !== 'function') return true;
   const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });
   return Object.keys(by).every(f => { const own = facetOwn_(facetDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
-/* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
+/* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its details. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 /* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's
    holdsSite_, said to whoever holds the site's settings task by its sign-in reply's `site`, else a tutor row's), by its account id; `$site` in a built task's
@@ -71,7 +71,7 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.person
     || (typeof itemOwned_ === 'function' && itemOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
 /* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
-   one of those fields of an item that names its maker is hidden from every other viewer. because: should.private */
+   one of those details of an item that names its maker is hidden from every other viewer. because: should.private */
 const makerOnly_ = (x, f, u) => { const F = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.schema) || {}).maker || [], by = String(x.made_by || x.madeBy || '');
   if (F.indexOf(f) === -1 || !by) return false; const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
   return me.indexOf(by === '$site' ? siteAccount_() : by) === -1; };

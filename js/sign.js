@@ -27,7 +27,7 @@ function signAnswer_(typed, box) {
   const who = m[1], pin = m[2];
   /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
   let at = null; try { const si = stuffItemsBuild_().find(signItemOf_), tf = facetDef_('type'), tv = si && tf ? facetOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
-  /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the reply carries the signed-in payload; load() draws from it, asking nothing more. */
+  /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the entry carries the signed-in payload; load() draws from it, asking nothing more. */
   signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
     USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
@@ -46,7 +46,7 @@ document.addEventListener('keydown', e => { const t = e.target; if (t && t.datas
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the item's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
 /* ONE SIGN FLOW (owner, item 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
-   send: busy while it runs; a reply that is not a match is said inline on the path and the digits start again; no answer at all goes through the
+   send: busy while it runs; a entry that is not a match is said inline on the path and the digits start again; no answer at all goes through the
    one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest things: one error, one way out) */
 function signSend_(body, ok, o = {}) {
   const step = SIGN.step, again = () => { SIGN.step = step; SIGN.busy = true; SIGN.said = ''; paint(); send(); };
@@ -61,7 +61,7 @@ function signSend_(body, ok, o = {}) {
 /* NOBODY SIGNS UP (owner.json decisions, People: only the owner makes accounts, through a person's card, backend/post-family.gs
    postPersonSave_): no Create account anywhere. tools/checks/no-signup.js. */
 /* CHANGE PIN (owner, 4 Dec): on their own settings; the current PIN's four digits, then the new PIN's four, each a dot on the path; the
-   eighth saves. A wrong current PIN is one reply pill, and the digits start again. The digits live in SIGN.pin only. because: persons */
+   eighth saves. A wrong current PIN is one entry pill, and the digits start again. The digits live in SIGN.pin only. because: persons */
 function signPinChange_() { if (!USER || SIGN.busy) return; SIGN.at = ''; SIGN.step = SIGN.step === 'change' ? '' : 'change'; SIGN.pin = []; SIGN.said = ''; paint(); }
 function signPinDigit_(d) {
   if (SIGN.pin.length >= 2 * SIGN_PIN_LEN) return;

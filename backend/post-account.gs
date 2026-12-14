@@ -17,7 +17,7 @@ function postSavePerson_(body, field, value) {
 }
 
 /* THE LANGUAGE A PERSON READS, chosen in their own settings (js/shell.js langPart_) and kept on their own record's `language`, once:
-   only a BCP 47 tag (en, pt-BR; Intl.getCanonicalLocales), stored lower-case as the sign-in reply sends it. because: persons (each reads best in their own language) */
+   only a BCP 47 tag (en, pt-BR; Intl.getCanonicalLocales), stored lower-case as the sign-in entry sends it. because: persons (each reads best in their own language) */
 
 /* --- admin: read anyone's profile -------------------------------------------------------- */
 /* ---------- YOUR OWN SETTINGS, READ FRESH § */
@@ -34,17 +34,17 @@ function postLensOpen_(body, action, began) {
   if (!me || !holdsSite_(me)) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
   const r = readKind_('person').rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
-  /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
+  /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable details alone). */
   return jsonOut(settingsOf_(r));
 }
-/* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the field names, never the values. Not written for your own row. */
+/* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the detail names, never the values. Not written for your own row. */
 function lensLog_(me, r, action, fields) {
   if (!me || !r || pidOf_(me) === pidOf_(r)) return;
   recordEvent_(pidOf_(me), 'lens', action, 'people:' + pidOf_(r), { fields: fields || [] });
 }
 /* ONE PERSON'S SETTINGS AS THE SETTINGS CARDS READ THEM: yours by `myProfile`, somebody else's by `lensOpen`. */
 function settingsOf_(me) {
-  /* AND THE NAMES, said as the sign-in reply says them — `nameFor_` and `familyNamesOf_`. § */
+  /* AND THE NAMES, said as the sign-in entry says them — `nameFor_` and `familyNamesOf_`. § */
   /* AND THE HANDLE, which the business may have moved (342). */
   return Object.assign({ success: true, personId: pidOf_(me), name: nameFor_(me),
                    handle: S(me.handle),
@@ -86,7 +86,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
 /* `profileWho_` WAS HERE: whose profile is items.gs itemCellWhose_ (`whose: target`). */
 
-/* A PACKED COLUMN OR AN OWN TAB THE SENT FIELDS NEED AND THE SHEET LACKS, in words, or "". */
+/* A PACKED COLUMN OR AN OWN TAB THE SENT DETAILS NEED AND THE SHEET LACKS, in words, or "". */
 function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
   if (placeTab && placeTab.headers.indexOf(colName_('tutorsHappyHere')) === -1) {
     return ('The venues tab has no column for: tutors_happy_here. '
@@ -193,7 +193,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
 }
 
 /* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs itemSave_, kinds.json cells.profile: whose row, the write, the
-   admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its fields are declared
+   admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its details are declared
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
@@ -336,7 +336,7 @@ function profileMailSaid_(out, mail, r, adminEditing) {
 
 /* `saveExam` AND `deleteExam` WERE HERE — no screen posted either; exam dates live on the profile (Settings) (431). */
 /* A SAVE BASED ON A STALE DOCKET IS REFUSED (owner, 25 Nov: a backend job rewrote the cell, a phone's cached copy would have put the old lists back):
-   the save carries `base`, taskBase_ of the cell it was read from; a base that is not the cell's now is refused, the reply carrying the cell as it is
+   the save carries `base`, taskBase_ of the cell it was read from; a base that is not the cell's now is refused, the entry carrying the cell as it is
    (`stale`, `todo`, `base`) so the page draws the server's lists. A save that lands answers the stored cell's base. taskBase_ is the same text in
    js/map.js; tools/docket-fresh.js checks both. */
 /* ORDER-BLIND (refactor 3f, 7 Dec): a cell that is JSON is hashed with its keys sorted, so the same Docket read back from rows in another key
@@ -351,7 +351,7 @@ function taskBase_(cell) {
 /* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
-   `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
+   `whole` makes every item whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
    No done state (owner, 1 Dec): a past one-off stays on the Docket, open (owner, 9 Dec), never written. */
 function listTidy_(kind, items, how) {
@@ -396,7 +396,7 @@ function listItemTidy_(L, it, whole, n) {
     /* ONE TASK (owner, 9 Dec: all tasks are equal): a bare name (a tasks-tab row's list, "Ideas") is kept as written. */
     else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean); k = typeof v === 'string' ? cut(F, v).trim() : a.length ? a : ''; }
     if (whole) {
-      /* A FIELD THAT HANGS ON ANOTHER: a daily item is never `done` (its `doneOn` says it); a mark only once marked. */
+      /* A DETAIL THAT HANGS ON ANOTHER: a daily item is never `done` (its `doneOn` says it); a mark only once marked. */
       if (F.off && out[F.off.f] === F.off.is) k = false;
       if (F.only && out[F.only.f] !== F.only.is) k = '';
       out[F.f] = k;
@@ -409,11 +409,11 @@ function listItemTidy_(L, it, whole, n) {
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */
-/* THE ONE LIST, EVERY FIELD KEPT (owner, 28 Nov: the two-list shape came back on the live cell and the plan's job could not run): a cell of more than
+/* THE ONE LIST, EVERY DETAIL KEPT (owner, 28 Nov: the two-list shape came back on the live cell and the plan's job could not run): a cell of more than
    one list, or one list not named "Docket", is folded into one list "Docket": "Every 8 hours" first, "@ Desk" next, any other after, in their order;
-   an item whose title (trimmed, any case) came already is merged into it, the one with more filled fields winning each field it holds, the other's
+   an item whose title (trimmed, any case) came already is merged into it, the one with more filled details winning each detail it holds, the other's
    kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
-   with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` field), so the
+   with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` detail), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
 /* because: should.once (fewest things: the docket as one list) */
 function taskOneList_(t) {
@@ -536,7 +536,7 @@ function postVideoPart_(body, action, began) {
 
 
 /* ---------- DOCKET (owner, 18 Nov): named lists of things to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
-   and the sign-in reply sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
+   and the sign-in entry sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
 const DOCKET_CELL_MAX = 49000;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their items are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
@@ -573,7 +573,7 @@ function docketBirthdays_(me) {
     docketNow_().slice(0, ISO_DAY_LEN));
 }
 /* DATED FACTS AS DOCKET ITEMS (owner, 6 Dec, round 2: a person's or a place's dates are Docket items, birthdays the model): worked out from
-   the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
+   the details each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
   const people = readKind_('person').rows;
@@ -581,7 +581,7 @@ function docketDated_() {
     [], docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
-/* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own fields hold `book_days` (no column of its own) is booked that
+/* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own details hold `book_days` (no column of its own) is booked that
    many days before the next lesson there; the item is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
   const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN);
@@ -746,7 +746,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   }
   return { say: said || docketSayNext_(items, now, C.tried), items: items, changed: changed, done: done };
 }
-/* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
+/* the person's kept answer keys (their entries), for an item asked again and again and a reading's ticks */
 /* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
 const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');

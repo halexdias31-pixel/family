@@ -87,7 +87,7 @@ function levelMult(name, tutorRow) {
 /* AN EXTRA SEAT COSTS AT MOST THE FIRST STUDENT (620) — the server's `SEAT_RATE_MAX`, as a share of the rate. */
 /* THE MOST AN EXTRA SEAT MAY BE, AS A SHARE OF THE RATE: schema.json person `extra_seat_rate` max (askProps_, form.js), read when asked. */
 const STAFF_SEAT_MAX_ = () => askProps_('extra_seat_rate').max;
-/* THE EXTRA SEAT IS THE TUTOR'S OWN FIELD ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 0.5 (owner, 5 Dec), never above 1.
+/* THE EXTRA SEAT IS THE TUTOR'S OWN DETAIL ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 0.5 (owner, 5 Dec), never above 1.
    No site-wide `c` and no `B`; the extra-seat money goes up the manager chain (`chainShares_`). */
 /* K FOR A TUTOR WHO HAS NOT SET ONE (owner, 5 Dec): half the rate for each extra child. */
 const SEAT_SHARE_BLANK_ = 0.5;
@@ -202,7 +202,7 @@ function priceKnobs_() {
   return { cv, cvD, sur, travelFee };
 }
 
-/* The booking as asked for, every field defaulted, so an empty spec still prices. */
+/* The booking as asked for, every detail defaulted, so an empty spec still prices. */
 function priceSpec_(spec) {
   const endDate = spec.endDate || '';
   return {

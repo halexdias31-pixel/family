@@ -44,7 +44,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     qualsParts: qp,
     /* words alone, no mark before them. because: site.form */
     actionText: 'Watch Intro',
-    /* THE ROW'S OWN FIELDS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
+    /* THE ROW'S OWN DETAILS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r)
   };
 }
@@ -128,7 +128,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
 /* because: word:look-after (your own family and nobody else's) */
 function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   /* ---------- YOUR OWN FAMILY, AND NOBODY ELSE'S § */
-  /* BUILT BY `familyOf_` BELOW, so the sign-in reply (`loginReplyFor_`) sends exactly this list in
+  /* BUILT BY `familyOf_` BELOW, so the sign-in entry (`loginReplyFor_`) sends exactly this list in
      exactly this shape — two copies of who counts as your family would be the `childrenOf` fault. */
   try {
     const fam = familyOf_(meAsked);

@@ -10,7 +10,7 @@ try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (
 const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); localStorage.removeItem('familyData'); localStorage.removeItem(OUTBOX_KEY_); } } catch (e) { /* no storage: this visit only */ } };
 /* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
-   STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
+   STORE.said, so the screen stays as it was and the entry pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
 const STORE = { said: null, flying: 0 };
 /* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
@@ -21,7 +21,7 @@ const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).c
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 /* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
-   every save and every reply, so the records built from it (shell.js stuffItemsBuild_) are built once a version. because: should.now */
+   every save and every entry, so the records built from it (shell.js stuffItemsBuild_) are built once a version. because: should.now */
 let STUFF_V_ = 0;
 const stuffDirty_ = () => { STUFF_V_++; };
 const keep_ = (k, v) => { DATA[k] = v; stuffDirty_(); return v; };
@@ -44,13 +44,13 @@ const WAIT = { n: 0, shown: 0, asked: false, due: false, since: 0 }; /* the dots
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-/* ONE PENDING LOOK (owner, 13 Dec, replacing "no loading indicator" of 7 Dec): what is coming is the one pending outline (view.js pending_); the reply in words is a retry or what went wrong. tools/checks/no-loading.js, tools/checks/pending-one.js */
+/* ONE PENDING LOOK (owner, 13 Dec, replacing "no loading indicator" of 7 Dec): what is coming is the one pending outline (view.js pending_); the entry in words is a retry or what went wrong. tools/checks/no-loading.js, tools/checks/pending-one.js */
 const waitPill_ = () => SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('said', { text: STORE.said }) : '';
 /* UNDO AT THE BOTTOM (item 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
 const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { html: [pill_('choice', { do: 'undo', text: { w: 'done-undo' } })] }) : '');
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
-   back (undo) and the one reply pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
-   the one reply pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
+   back (undo) and the one entry pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
+   the one entry pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
 const SAVE = { again: null, undo: null, until: 0 };
 /* A SAVE ALREADY SHOWN IS NO WAIT (owner, 5 Dec: a tick blanked the Docket): its request counts in WAIT.shown, so the screen stays and no dots show. because: should.now */
 const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
@@ -60,14 +60,14 @@ const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirt
 /* THE OUTBOX (owner, 8 Dec: "make it instant"): every save a person makes (a tick, an answer, an item set) is shown at once, written here, and
    sent behind; no answer (no signal, a cold backend) is no failure yet: it is sent again after 1, 2, 4 … 30 s, and survives a reload (the next
    open sends what is left, then loads again so the screen holds it). Only after OUTBOX_TRIES with no answer, or the backend's own refusal, is
-   it failed: the one reply pill says "No connection · tap to retry" and the tap sends every failed one again. Never a token in storage beyond
-   familyUser's own; a sign-out empties it. outbox_ answers a promise of the reply, as api does, so saved_ is the one save path. because: should.now */
+   it failed: the one entry pill says "No connection · tap to retry" and the tap sends every failed one again. Never a token in storage beyond
+   familyUser's own; a sign-out empties it. outbox_ answers a promise of the entry, as api does, so saved_ is the one save path. because: should.now */
 const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const OUTBOX = { live: {}, timer: null };
 const outboxRead_ = () => { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY_) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const outboxWrite_ = a => { try { if (a.length) localStorage.setItem(OUTBOX_KEY_, JSON.stringify(a)); else localStorage.removeItem(OUTBOX_KEY_); } catch (e) { /* no storage: this visit only */ } };
 const outboxSet_ = (id, f) => outboxWrite_(outboxRead_().map(x => (x.id === id ? f(x) : x)).filter(Boolean));
-/* no answer at all (offline, a dropped line, a timeout): worth sending again; a reply with words in it is the backend's own and final. */
+/* no answer at all (offline, a dropped line, a timeout): worth sending again; a entry with words in it is the backend's own and final. */
 const outboxLost_ = r => !r || r.offline || !Object.keys(r).length;
 function outboxSend_(e, first) {
   return (first ? api : apiSend_)(Object.assign({}, e.b)).then(r => {
@@ -102,7 +102,7 @@ function outboxFlush_(failedOnly) {
 }
 const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
 function api(body) {
-  stuffDirty_(); /* a request may change what is shown; its reply too */
+  stuffDirty_(); /* a request may change what is shown; its entry too */
   if (!WAIT.asked) return apiSend_(body).finally(stuffDirty_);
   if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
   return apiSend_(body).finally(() => { stuffDirty_(); WAIT.n--; waitPaint_(); });
@@ -128,7 +128,7 @@ function sessionEnded_() {
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
 /* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
-   last one applied, or one asked for another viewer, is dropped, so a stale or partial reply never overwrites a fuller, newer one. because: should.now (all shown is true now) */
+   last one applied, or one asked for another viewer, is dropped, so a stale or partial entry never overwrites a fuller, newer one. because: should.now (all shown is true now) */
 const LOADS = { asked: 0, applied: 0, whoIn: null };
 const LOAD_WAIT_MS = 20000;
 /* THE LAST GOOD PAYLOAD, KEPT PER PERSON (owner, 5 Dec: a signed-in open showed empty card shapes for 6-10 s; owner, 9 Dec: a child's phone

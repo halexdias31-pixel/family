@@ -1,12 +1,12 @@
 /* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3: one kind of thing, one path for data). Each person's Docket item is a task row in things
    (kind `task`, id `docket-…`, `list` "Docket", their `person_id`, its place in an explicit `order`); the rest of the cell (`v`, `plans`,
-   `slots`, the lists' own fields) is one header row of kind `docket` per person (id: their person_id). Once the job docket-rows-5dec has
+   `slots`, the lists' own details) is one header row of kind `docket` per person (id: their person_id). Once the job docket-rows-5dec has
    copied every cell and proven the rows rebuild it (MIGRATED_docket-rows-5dec), the cell is read from the rows (core.gs read) and a `todo`
    written turns into rows added, changed and removed (core.gs setCell/setCells). Until then, and if its proof fails, the cell is the store.
    The cell itself is never deleted. Find › Tasks never shows these rows (core.gs storeRead_). because: site.holds+should.once */
 /* because: site.holds (the docket's words, said once) */
 const DOCKET_JOB = 'docket-rows-5dec', DOCKET_KIND = 'docket', DOCKET_LIST = 'Docket', DOCKET_ROW_ = 'docket-';
-/* A TASK ROW'S OWN FIELDS; an item's field of the same name (or one starting with ~) is kept as ~name. */
+/* A TASK ROW'S OWN DETAILS; an item's detail of the same name (or one starting with ~) is kept as ~name. */
 const DOCKET_OWN_ = ['list', 'person_id', 'order', 'keys', 'text_id'];
 /* A PRAYER SAID ONCE (refactor round 1, 5 Dec): an item whose title is a chapter of a work in data/texts, whole (its first line the chapter's
    name, the rest its text exactly), is stored as that name and the chapter's id (`text_id`, `prayers/<chapter>`); read, its title is the
@@ -37,7 +37,7 @@ const docketIsRow_ = r => S(r && r.kind) === ITEM_KIND_DETAILS.was[DOCKET_KIND] 
    job (DOCKET_RAW_), and docket-cells-gone-9dec empties it once every person's rows are proven to read the same. */
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;
 function docketRowsOn_() { return !DOCKET_RAW_; }
-/* ONE ITEM AS A TASK ROW'S FIELDS, and back. `keys` only when the store would hand the fields back in another order. */
+/* ONE ITEM AS A TASK ROW'S DETAILS, and back. `keys` only when the store would hand the details back in another order. */
 function docketFieldsOf_(pid, it, n) {
   const d = {};
   if (!it || typeof it !== 'object' || Array.isArray(it)) d['~raw'] = it === undefined ? null : it;
@@ -45,7 +45,7 @@ function docketFieldsOf_(pid, it, n) {
   const tid = d['~raw'] === undefined ? docketTextOf_(d.title) : '';
   if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
   /* NO `order`, NO `keys` (refactor 3f, 7 Dec): a row's place among its person's rows is its place in the tab (docketWrite_ writes them in
-     order), and an item's fields read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
+     order), and an item's details read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
   d.list = DOCKET_LIST; d.person_id = [pid]; /* a task's people, a list (person-list-13dec) */
   return d;
 }
@@ -107,7 +107,7 @@ function docketRead_(t) {
   /* person's cell rebuilt once, when theirs is; a page load that never looks at a Docket never reads them. Set, it holds what was set. */
   let by = null;
   const all = () => by || (by = docketAll_(docketImg_()));
-  /* EVERY ROW LAZY (sign-in profile, 10 Dec): a store row with no `todo` field was built at once, so every read of the people, a wrong PIN's
+  /* EVERY ROW LAZY (sign-in profile, 10 Dec): a store row with no `todo` detail was built at once, so every read of the people, a wrong PIN's
      included, read every Docket row first; each answers the same when asked. */
   t.rows.forEach(r => {
     const make = () => { const b = all()[S(r.person_id)]; return b && b.head ? docketCellOf_(b.head.d, b.rows.map(x => x.d)) : ''; }; /* no rows: no Docket (the old cell is never read but by a move job) */

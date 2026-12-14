@@ -1,7 +1,7 @@
 /* @family. — push.gs DOCKET ITEMS DUE NOW, ON THE PHONE (owner, 9 Dec: "notifications are just Docket items that are due now"; no separate
    notifications feature). Web Push, on Apps Script alone, no paid service:
    - THE KEYS: the owner runs `setPushKeys` once in the Apps Script editor; it makes a P-256 key pair there and keeps it in Script Properties
-     (PUSH_PRIVATE, PUSH_PUBLIC). The private key is never in the repo, a log or a reply; the public one is what a phone subscribes with.
+     (PUSH_PRIVATE, PUSH_PUBLIC). The private key is never in the repo, a log or a entry; the public one is what a phone subscribes with.
    - TURNING IT ON: a tap on "Turn on notifications" (Share, on a Docket card; js/learn.js pushPills_) asks the phone's permission, subscribes
      with the public key and sends the subscription here (the one action `item`, mode `push`, op `on`). It is kept per person (PUSH_SUB_<id>),
      with a fresh secret address token for that phone (PUSH_TOK_<token> → the person).

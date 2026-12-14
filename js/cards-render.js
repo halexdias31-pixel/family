@@ -263,7 +263,7 @@ function renderCard(spec) {
   spec = spec || {};
   if (spec.inline) return cardLetter_(spec);
   const kind = spec.kind || 'thing', name = spec.name || ((spec.tags || [])[0] && ((spec.tags[0].text != null ? spec.tags[0].text : spec.tags[0]))) || '';
-  /* THE NAME IS SAID ONCE: a facet tag that says the first tag again is left out. */
+  /* THE NAME IS SAID ONCE: a detail tag that says the first tag again is left out. */
   const said = t => String(typeof t === 'object' ? t.text : t).trim().toLowerCase();
   const tags = (spec.tags || []).filter(t => t != null && t !== '' && (typeof t !== 'object' || (t.text != null && t.text !== '')))
     .filter((t, i, all) => !i || said(t) !== said(all[0]));
@@ -299,8 +299,8 @@ function cardLetterParts_(kind, use) {
   const L = cardLetterOf_(kind), only = use ? (L.rows || {})[use] || [] : null;
   return cardSiteParts_(kind).filter(p => p !== 'say' && (L.words || {})[p] && (!only || only.indexOf(p) >= 0));
 }
-/* THE MASTER DECIDES CARD FIELDS (unify job J): the row a letter is written from carries the fields its parts `need`, read from `src`, and no list of our own. */
-/* `use` names one of the letter's `rows` (fewer parts); a field the row lacks is read by its `aliases`. */
+/* THE MASTER DECIDES CARD DETAILS (unify job J): the row a letter is written from carries the details its parts `need`, read from `src`, and no list of our own. */
+/* `use` names one of the letter's `rows` (fewer parts); a detail the row lacks is read by its `aliases`. */
 function cardLetterRow_(kind, src, use) {
   const L = cardLetterOf_(kind), s = src || {}, al = L.aliases || {};
   return Object.assign({}, ...want.map(f => ({ [f]: s[f] !== undefined ? s[f] : s[[].concat(al[f] || []).find(a => s[a] !== undefined)] })));

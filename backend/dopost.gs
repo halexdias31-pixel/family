@@ -74,8 +74,8 @@ function doPost(e) {
     if (e && e.parameter && e.parameter.docket != null) { JSONP_CB = ''; return docketAddress_(e.parameter, true); }
     const body = JSON.parse(e.postData.contents);
     var action = S(body.action);
-    /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its reply. */
-    /* WITH `payload: 1` THE WHOLE SIGN-IN (owner, 10 Dec: 15 s live): the payload and its asks timed too, and how big the reply was. */
+    /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its entry. */
+    /* WITH `payload: 1` THE WHOLE SIGN-IN (owner, 10 Dec: 15 s live): the payload and its asks timed too, and how big the entry was. */
     if (body.debugTiming) { READ_LOG_ = []; const out = timed_('sign-in', () => postRun_(body, action, began));
       const all = S(body.payload) === '1' ? timed_('payload', () => signInWithPayload_(body, action, out)) : out;
       const c = all && all.getContent ? S(all.getContent()) : '';
@@ -90,7 +90,7 @@ function doPost(e) {
 /* ONE ROUND TRIP AFTER SIGN-IN (owner, 10 Dec: signed in, the site was slow; live: the PIN answered in 5.8 s, then the payload came
    10.5 s later, two Apps Script requests one after the other): a `verifyLogin` sent with `payload: 1` (js/sign.js) that signs in carries the
    signed-in payload, its asks with it (doget.gs doGet `asks=1`), built in this same request from the rows sign-in already read, so the page
-   draws from it and never asks again. A payload that fails leaves the sign-in reply as it was (the site then loads as before). because: should.now */
+   draws from it and never asks again. A payload that fails leaves the sign-in entry as it was (the site then loads as before). because: should.now */
 function signInWithPayload_(body, action, out) {
   if (action !== 'verifyLogin' || S(body.payload) !== '1' || !out || typeof out.getContent !== 'function') return out;
   const raw = String(out.getContent());
@@ -111,7 +111,7 @@ function postRun_(body, action, began) {
   /* A DEAD SESSION SAYS SO IN A WORD THE PHONE CAN READ. § */
   if (denied) return jsonOut(denied === text_('err-sign-in-again')
     ? { error: denied, why: 'signed-out' } : { error: denied });
-  /* ---------- WHO THE REPLY IS FOR (342) § */
+  /* ---------- WHO THE ENTRY IS FOR (342) § */
   {
     const need = permNeed_(action);
     netViewerSet_(need === 'self' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
@@ -121,7 +121,7 @@ function postRun_(body, action, began) {
   const actions = postActions_();
   if (Object.prototype.hasOwnProperty.call(actions, action)) {
     const out = actions[action](body, action, began);
-    /* A HANDLER MAY ANSWER WITH ITS REPLY ITSELF (step 6): sent as JSON here, as jsonOut would have. */
+    /* A HANDLER MAY ANSWER WITH ITS ENTRY ITSELF (step 6): sent as JSON here, as jsonOut would have. */
     if (out !== undefined) return out && typeof out.getContent === 'function' ? out : jsonOut(out);
   }
 
@@ -130,7 +130,7 @@ function postRun_(body, action, began) {
 
 /* WHICH HANDLER EACH ACTION RUNS (1130). Built when asked, not a top-level value, so file load order never matters. */
 
-/* ---------- THE REPLY A SIGNED-IN PERSON GETS § */
+/* ---------- THE ENTRY A SIGNED-IN PERSON GETS § */
 /* EVERY BOX ON THE SETTINGS FORM OPENED EMPTY, AND SAVING ONE EMPTIED THE SHEET TO MATCH. § */
 function profileOf_(r) {
   const avail = availSet(tutorAvail_(r)); /* the gaps in their Docket (owner, 29 Nov), shown, never typed */
@@ -165,7 +165,7 @@ function profileOf_(r) {
   return out;
 }
 
-/* ---------- THE NAMES OF SOMEBODY'S OWN FAMILY, FOR THE SIGN-IN REPLY AND FOR `myProfile` § */
+/* ---------- THE NAMES OF SOMEBODY'S OWN FAMILY, FOR THE SIGN-IN ENTRY AND FOR `myProfile` § */
 function familyNamesOf_(r) {
   const meId = pidOf_(r);
   /* NO PARENTS, CHILDREN OR CLAIMS (owner, 9 Dec): the profiles shared with this person, by name. */
@@ -175,10 +175,10 @@ function familyNamesOf_(r) {
 }
 
 /* `extra` IS WHAT ONE DOOR HAS TO SAY THAT THE OTHERS DO NOT — Google taking a PENDING row back
-   (`googleLogin`). Laid over the reply, so the phone reads one shape whichever door it came through. */
+   (`googleLogin`). Laid over the entry, so the phone reads one shape whichever door it came through. */
 function loginReplyFor_(r, token, extra) {
 // 'parent'/'kid' are what the frontend calls client/student.
-  /* THE REPLY IS FOR THE PERSON SIGNING IN (342): § */
+  /* THE ENTRY IS FOR THE PERSON SIGNING IN (342): § */
   netViewerSet_(r);
   /* `nameFor_`, EVEN FOR THEMSELVES — a child is called by their first name on their own screen too (the owner, 10 Oct: *"dont show children's last name"*), and it § */
   const out = { success: true, name: nameFor_(r),
@@ -198,29 +198,29 @@ function loginReplyFor_(r, token, extra) {
                 /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: word:reads */
                 language: S(r.language).toLowerCase(),
                 handle: S(r.handle),
-                /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login reply only ever sent the notepad back — so every line § */
+                /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login entry only ever sent the notepad back — so every line § */
                 /* NOT THE DOCKET (sign-in profile, 10 Dec): `todo` built every Docket row on each sign-in; the site reads it from the
-                   payload's `docket:fetch` ask, never off this reply. */
+                   payload's `docket:fetch` ask, never off this entry. */
                 notepad: S(r.notepad),
                 /* AND THE TIMETABLE, for the same reason: written by `saveTimetable` and read by
-                   nothing until the sign-in reply carries it. */
+                   nothing until the sign-in entry carries it. */
                 timetable: S(r.timetable),
-                /* THE PHOTOGRAPH. Neither field was in this reply, so the You screen has been falling back to a letter in a circle for everybody since the rewrite — it reads § */
+                /* THE PHOTOGRAPH. Neither detail was in this entry, so the You screen has been falling back to a letter in a circle for everybody since the rewrite — it reads § */
                 photo: S(r.photo),
                 /* `ticks:` WAS HERE, counted off the document rows. § */
                 /* The address, as the profile keeps it. */
                 address: S(r.address), postcode: S(r.postcode),
                 /* NOT `profile` (sign-in profile, 10 Dec): profileOf_ read every lesson, the Docket and the places on each sign-in, and the
-                   site reads no `profile` off this reply; the account actions (post-account.gs) still send it. */
+                   site reads no `profile` off this entry; the account actions (post-account.gs) still send it. */
                 /* THE TUTOR AGREEMENT — so the box draws ticked and locked on every phone the
                    person signs in on, not only the one they ticked it on. */
                 agreementSignedAt: S(r[colName_('agreementSignedAt')]), agreementVersion: S(r[colName_('agreementVersion')]) };
   /* NOT THEIR FAMILY'S NAMES (live-check, 6 Dec): familyNamesOf_ asks seesWhom_, which walks every job's participants through the whole
-     events log (3-5 s live) before the PIN was answered; the site reads none of parents/children/siblings/claims/kids off this reply, and
+     events log (3-5 s live) before the PIN was answered; the site reads none of parents/children/siblings/claims/kids off this entry, and
      `myProfile` and the payload's `family` still carry them. */
   /* ---------- `out.profile = {}` WAS HERE, AND IT THREW AWAY `profileOf_` TEN LINES AFTER USING IT § */
-  /* NOT THE PAYLOAD'S PARTS (live-check, 6 Dec): submissions, favourites, family and answers were sent here too, three more tab reads before
-     the PIN was answered, and the site reads none of them off the reply (DATA, the payload asked for straight after, carries them). Sign-in
+  /* NOT THE PAYLOAD'S PARTS (live-check, 6 Dec): entries, favourites, family and answers were sent here too, three more tab reads before
+     the PIN was answered, and the site reads none of them off the entry (DATA, the payload asked for straight after, carries them). Sign-in
      reads only what the person's own row and the settings form need; tools/checks/sign-in-reads.js holds it there. because: should.now */
   if (extra) Object.assign(out, extra);
   return jsonOut(out);

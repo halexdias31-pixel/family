@@ -56,10 +56,10 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
    member, a child) what looking after needs, the owner (an admin) everything keeping needs: SHARED_SETTINGS.serves (a member's, a guest's), derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
-/* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price fields of every kind alike (the backend's
+/* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price details of every kind alike (the backend's
    ITEM_STORE_KINDS.prices, the phone's ITEM_KINDS.prices). */
 const priceFields_ = () => (typeof ITEM_STORE_KINDS === 'object' && ITEM_STORE_KINDS.prices) || (typeof ITEM_KINDS === 'object' && ITEM_KINDS.prices) || [];
-/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide.admin` from all but
+/* WHO MAY SEE THIS DETAIL (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide.admin` from all but
    the owner. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else). because: should.private+owner */
 const seeHides_ = (hide, admin) => (!admin && (hide || {}).admin) || [];
 /* A FIELD'S END: its own (tools/kinds.js fieldEndsOf), else a price field's the kind's money end (an exchange or an offer), else the kind's. */
