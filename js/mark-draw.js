@@ -33,6 +33,10 @@ function drawFig_(svg) {
    degrees, so it reads to ±1°; the pen snaps a corner to a grid point within PEN_TOOLS.snapSq of a square, which can turn a line by up to the
    angle that snap makes over its length; a fingertip touches about 1 cm of glass, so a tap lands within half that of where it was meant,
    on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
+/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `exBand` how far round a drawn mark (times the
+   tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
+   unnumbered axis is fitted at (times its own height). */
+const MARK_DRAW_ = { exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -283,7 +287,7 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
       ink.forEach(s => { if (s.size <= small) marks.push(s.c); s.segs.forEach(p => marks.push(p)); });
       ink.forEach((s, i) => ink.forEach((t, j) => { if (j > i && s.size <= small && t.size <= small && near(s.c, t.c) <= small) marks.push([(s.c[0] + t.c[0]) / 2, (s.c[1] + t.c[1]) / 2]); }));
       const got = P.filter(p => marks.some(m => near(m, p) <= tol) || (it.onink && dInk(p, ink) <= tol)).length;
-      return { ok: got >= (it.need || P.length), ex: q => P.some(p => near(p, q) <= Math.max(tol * 1.5, F.sq * 0.7)) };
+      return { ok: got >= (it.need || P.length), ex: q => P.some(p => near(p, q) <= Math.max(tol * MARK_DRAW_.exBand, F.sq * 0.7)) };
     },
     segs(it, ink, F, tol) {
       const base = (it.at || []).map(s => [[s[0], s[1]], [s[2], s[3]]]);
@@ -298,7 +302,7 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
       if (it.fity) {
         const ys = [].concat.apply([], ink.map(s => s.pl.map(p => F.f(p)[1]))), top = Math.max.apply(null, base.map(s => Math.max(Math.abs(s[0][1]), Math.abs(s[1][1]))));
         const k0 = ys.length && top ? Math.max.apply(null, ys.map(Math.abs)) / top : 1;
-        [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4].forEach(f => tries.push(base.map(s => s.map(p => F.v([p[0], p[1] * k0 * f])))));
+        MARK_DRAW_.fitStretch.forEach(f => tries.push(base.map(s => s.map(p => F.v([p[0], p[1] * k0 * f])))));
       }
       const flips = it.fity ? [] : it.turn ? [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0], [-1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, -1, 0]] : [[1, 0, 0, 1]];
       flips.forEach(m => {
@@ -325,13 +329,13 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
       const S = best ? best.S : [];
       /* `head`: a vector's arrowhead, ink at the far end that is not the shaft */
       const headOk = !it.head || (S.length === 1 && ink.some(s => s.pl.some(p => near(p, S[0][1]) <= F.sq * 1.2 && near(p, S[0][1]) > tol * 0.5 && dLine(p, S[0][0], S[0][1]) > tol * 0.4)));
-      return { ok: !!best && best.n >= (it.need || S.length) && headOk, ex: q => S.concat(also).some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) || (it.head && S.length === 1 && near(q, S[0][1]) <= F.sq * 1.4) };
+      return { ok: !!best && best.n >= (it.need || S.length) && headOk, ex: q => S.concat(also).some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) || (it.head && S.length === 1 && near(q, S[0][1]) <= F.sq * 1.4) };
     },
     line(it, ink, F, tol) {
       const a = F.v(it.thru[0]), b = F.v(it.thru[1]);
       /* `cover`: how much of it must be inked -- a dashed line (a strict inequality) is about half */
       return { ok: covered(a, b, ink, tol, it.from == null ? 0.15 : it.from, it.to == null ? 0.85 : it.to, it.cover),
-        ex: q => dLine(q, a, b) <= tol * 1.5 };
+        ex: q => dLine(q, a, b) <= tol * MARK_DRAW_.exBand };
     },
   };
 }
@@ -363,19 +367,19 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
       const rim = p => Math.abs(near(p, c) - r) <= tol;
       const hit = S.find(s => it.dia ? rim(s[0]) && rim(s[1]) && dSeg(c, s[0], s[1]) <= tol
         : (near(s[0], c) <= tol && rim(s[1])) || (near(s[1], c) <= tol && rim(s[0])));
-      return { ok: !!hit, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) };
+      return { ok: !!hit, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) };
     },
     dir(it, ink, F, tol) {
       const to = it.to ? [F.v([it.to[0], it.to[1]]), F.v([it.to[2], it.to[3]])] : null;
       const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? 90 : 0)) % HALF_TURN : it.ang;
-      const S = straights(ink, F.sq * (it.min || 1.5));
+      const S = straights(ink, F.sq * (it.min || MARK_DRAW_.minRun));
       const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= atol(near(s[0], s[1]), F))
         && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= tol / Math.abs(F.u[0]))
         && (!it.meet || !to || dSeg(s[0], to[0], to[1]) <= tol || dSeg(s[1], to[0], to[1]) <= tol || cross(s, to))
         && (!it.apart || !to || dLine(s[0], to[0], to[1]) > tol * 2)
         /* `thru`: the line passes through this point (a perpendicular or a parallel from a given point) */
         && (!it.thru || dSeg(F.v(it.thru), s[0], s[1]) <= tol)).length >= (it.need || 1);
-      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) };
+      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) };
     },
     pair(it, ink, F, tol) {
       const S = straights(ink, F.sq * (it.min || 2));
@@ -385,10 +389,10 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
         const d = dDir(dirOf(s[0], s[1]), dirOf(t[0], t[1])), at = atol(Math.min(near(s[0], s[1]), near(t[0], t[1])), F);
         if (it.rel === 'perp' ? Math.abs(d - 90) <= at : d <= at && dLine(t[0], s[0], s[1]) > tol * 2) ok = true;
       }));
-      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) };
+      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) };
     },
     angle(it, ink, F) {
-      const S = straights(ink, F.sq * (it.min || 1.5)), j = F.sq * 0.5;
+      const S = straights(ink, F.sq * (it.min || MARK_DRAW_.minRun)), j = F.sq * 0.5;
       let ok = false;
       S.forEach((s, i) => S.forEach((t, k) => {
         if (k <= i) return;
@@ -426,7 +430,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
         }
         return true;
       });
-      return { ok: good.length >= (it.count || 1), ex: q => all.some(P => dPoly(q, P.v.concat([P.v[0]])) <= tol * 1.5) };
+      return { ok: good.length >= (it.count || 1), ex: q => all.some(P => dPoly(q, P.v.concat([P.v[0]])) <= tol * MARK_DRAW_.exBand) };
     },
     clock(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
@@ -492,7 +496,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
         return n[0] === n[3] && n[1] === n[4] && n[2] === n[5] && n[0] * n[1] * n[2] === it.vol
           && hull.every((p, i) => covered(p, hull[(i + 1) % 6], ink, tol));
       })();
-      return { ok: ok, ex: q => hull.length > 2 && (inside(q, hull) || dPoly(q, hull.concat([hull[0]])) <= tol * 1.5) };
+      return { ok: ok, ex: q => hull.length > 2 && (inside(q, hull) || dPoly(q, hull.concat([hull[0]])) <= tol * MARK_DRAW_.exBand) };
     },
     /* HISTOGRAM OR BAR CHART: each bar's top, read off the ink; an axis with no numbers (`fx`, `fy`) is scaled from the bars themselves */
     hist(it, ink, F, tol) {
@@ -534,7 +538,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
       const ends = across.map(s => [Math.min(s[0][0], s[1][0]), Math.max(s[0][0], s[1][0])]);
       const end = x => atUp(x) || ends.some(e => Math.abs(e[0] - x) <= tol || Math.abs(e[1] - x) <= tol);
       const good = [end(X(v[0])), atUp(X(v[1])), atUp(X(v[2])), atUp(X(v[3])), end(X(v[4]))].filter(Boolean).length;
-      return { ok: good >= (it.need || 5), ex: q => q[0] >= X(v[0]) - tol * 1.5 && q[0] <= X(v[4]) + tol * 1.5 };
+      return { ok: good >= (it.need || 5), ex: q => q[0] >= X(v[0]) - tol * MARK_DRAW_.exBand && q[0] <= X(v[4]) + tol * MARK_DRAW_.exBand };
     },
     /* AN INEQUALITY ON A NUMBER LINE: a line from a to b, and at each end a circle, filled where the end is included.
        One-sided (x > a): no `b`, and `to` 1 or -1 -- the line runs from a's circle that way, two squares or more, with its arrow beyond. */
