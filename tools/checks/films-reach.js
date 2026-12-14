@@ -5,7 +5,7 @@
    Planted: a task's the generality rule dropped, as a kind is. because: should.now+persons */
 'use strict';
 const FILMS = ['Notflix kids', 'Notflix adults', 'Documentaries'].map((c, i) => ({ id: 'video-f' + i, kind: 'task', activity: 'video', category: 'film',
-  title: 'Made Film ' + i, videoType: 'Movie', videoYear: String(2001 + i), videoCategory: c, minutes: 95, see: 'owner', play: 'https://drive.google.com/file/d/f' + i + 'abcdefghij/preview' }));
+  title: 'Made Film ' + i, videoType: 'Movie', videoYear: String(2001 + i), videoCategory: c, length: 95, see: 'owner', play: 'https://drive.google.com/file/d/f' + i + 'abcdefghij/preview' }));
 const KINDS = '|| gen(a[0], b[0]) ||';
 const PLANTS = { flat: t => t.replace(KINDS, '||') };
 async function page(plant) {
