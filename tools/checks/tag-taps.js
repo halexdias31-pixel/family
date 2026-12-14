@@ -5,6 +5,7 @@
 'use strict';
 const vm = require('vm');
 const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });"),
+  nowrite: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }"),
   plaintap: t => t.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) }))") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -13,9 +14,9 @@ async function page(plant) {
   const r = await pg.evaluate(() => { const b = document.querySelector('#s-stuff .card .ans-box[data-task]'), k = b && b.dataset.k; if (!b) return { none: true };
     const said = document.querySelectorAll('#s-stuff .card [data-f]').length, tapped = document.querySelectorAll('#s-stuff .card [data-do="filter"]').length;
     b.value = 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return { k, tried: !!LEARN.tried[k], submits: document.querySelectorAll('#s-stuff [data-t="submit"]').length, said, tapped }; });
-  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+  await pg.close(); r.q = await require('../fixtures/rich-cards.js').question(SB, PLANTS[plant]); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noenter', 'plaintap'];
+const PAGE_PLANTS = ['', 'noenter', 'plaintap', 'nowrite'];
 function faults(read, plant) {
   const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : require('../lib/kinds-text.js').text(read);
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
@@ -34,7 +35,6 @@ function faults(read, plant) {
   /* A LINK: opens */
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
-  if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \}/.test(ln)) out.push('js/learn.js: the answer tag does not say the one word (Write…)');
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
   if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
@@ -48,11 +48,13 @@ function faults(read, plant) {
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   if (g.none) out.push('no task pill on the Docket');
   else { if (!g.tried) out.push('a task\'s pill typed "done" and Enter does not mark it'); if (g.submits) out.push('a card still shows a Submit tag');
+    const qb = ((g.q || {}).boxes || []).filter(b => /^q/.test(b.k));
+    if (!qb.length || qb.some(b => b.label !== g.q.write || b.hint !== g.q.write)) out.push('js/learn.js: a question\'s answer tag does not say the one word (Write…): ' + JSON.stringify(qb));
     if (!g.said || g.tapped) out.push('js/shell.js cardSplit_: a plain value\'s tag is tapped (a description is not): ' + g.tapped + ' of ' + g.said); }
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as a verb', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'the question\'s answer tag not saying Write…', p: 'nowrite' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as a verb', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
