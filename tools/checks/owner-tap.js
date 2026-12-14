@@ -2,12 +2,13 @@
    the test account was fine). The owner's payload as the backend builds it on an owner-shaped Ledger (tools/signed-in-cost.mjs: 4,000 answers,
    1,189 reading rows, 100 tasks), opened as the owner (tools/lib/site-browser.js); the Finder's first chips tapped and the slowest tap timed,
    and any backend call a tap made counted. Measured 11 Dec: ~10,000 ms a tap (every record listed every answer's key, per facet, per paint),
-   ~1,700 ms once the keys were listed once per change (js/learn.js triedKeys_), ~1,000 ms once tickFacet_ was kept once a record a paint. Over BUDGET_MS, or any call, fails.
+   ~1,700 ms once the keys were listed once per change (js/learn.js triedKeys_), ~1,000 ms once tickFacet_ was kept once a record a paint. Over the counted work, or any call, fails (no clock: tools/checks/owner-tap.js COUNT).
    Planted: the keys listed afresh at every ask, as before. because: should.now */
 'use strict';
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-/* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there), so the ratchet is on WORK, counted in the page: the
-   answers' keys listed (KEYS_MAX a tap) and tickFacet_'s occurrences worked out (FACET_MAX a tap); BUDGET_MS only catches the gross. */
+/* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there; owner-tap flaked on #2395 and #2399), so the check is on
+   WORK alone, counted in the page within the tap itself: the answers' keys listed (KEYS_MAX a tap) and tickFacet_'s occurrences worked out
+   (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
 const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 12000; /* measured 11 Dec: 8,812 (a tap paints more than once) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
   .replace('function tickFacetNow_(x) {', 'function tickFacetNow_(x) { window.FACET_N_ = (window.FACET_N_ || 0) + 1;');
@@ -40,11 +41,10 @@ function faults(plant) {
   if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickFacet_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); backend calls on taps: ' + o.calls.length);
   return (o.keys > KEYS_MAX ? ['a tap as the owner listed the answers\' keys ' + o.keys + ' times, over ' + KEYS_MAX] : [])
     .concat(o.facet > FACET_MAX ? ['a tap as the owner worked tickFacet_ out ' + o.facet + ' times, over ' + FACET_MAX] : [])
-    .concat(o.worst > BUDGET_MS ? ['a tap signed in as the owner took ' + o.worst + ' ms, over the ' + BUDGET_MS + ' ms budget'] : [])
     .concat(o.calls.length ? ['taps signed in as the owner called the backend: ' + o.calls.join(', ')] : []);
 }
 module.exports = {
-  fail: 'a tap signed in as the owner is slow', pass: 'a tap signed in as the owner takes under ' + BUDGET_MS + ' ms and calls nothing',
+  fail: 'a tap signed in as the owner does too much work or calls the backend', pass: 'a tap signed in as the owner stays within its counted work (keys listed, tickFacet_ worked) and calls nothing',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the answers\' keys listed afresh at every ask', p: 'keys' }, { what: 'tickFacet_ worked out at every ask', p: 'facet' }],
   BUDGET_MS,
