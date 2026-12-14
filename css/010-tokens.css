@@ -31,6 +31,18 @@
   --pill: calc(var(--pill-line) / 2 + var(--tag-pad-y) + var(--tag-edge)); /* choices:pill-shape */ /* a tag's round ends */
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
+  /* A CARD IS A PHONE'S COLUMN WIDE; A WIDE SCREEN HOLDS SEVERAL SIDE BY SIDE (owner, 14 Dec: "a narrow column with wide empty margins on desktop"):
+     the page as wide as three cards and their gaps, the cards in as many columns as fit (css/020-base.css #s-stuff). */
+  --page: calc(var(--measure) * 3 + var(--space) * 6);
+  --span-all: 1 / -1; /* a grid row across every column */
+  /* EVERY OTHER VALUE A RULE NEEDS, NAMED HERE ONCE (owner, 14 Dec: one colour set, one size set, all from root tokens): */
+  --ans-w: calc(var(--tag-fs) * 10); /* a typed place, one answer long (ten letters of a tag) */
+  --pen-w: 6; /* a drawn line, in the drawing's own units */
+  --press: .96; /* a pressed tag's scale */
+  --lh-tight: 1.1; /* a fraction's or a vector's stacked lines */
+  --lh-one: 1; /* a chess square's piece */
+  --board-max: 70vh; /* a chess board at most the screen's height */
+  --board-fs: 10cqw; /* a chess piece, an eighth of its board */
   /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the owner's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
   --dark: #000000; /* ROOT: the darkest ink */ /* choices:colours */
   --light: #ffffff; /* ROOT: the lightest ink */

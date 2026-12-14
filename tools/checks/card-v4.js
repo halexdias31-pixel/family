@@ -42,7 +42,7 @@ function run(read, tracked, plant) {
   if (((K.actions || {}).value || []).some(a => a.tap === 'calc' || a.tap === 'ruler')) out.push('kinds.json actions: a calculator or ruler is a button on every card (aids are tags; the calculator its own task)');
   /* (6) A TAG IS AS BIG AS WHAT IT HOLDS */
   if (!/\.card > div > :not\(p\.item\):not\(\[data-toggles\]\), [^{]*\{ flex: 0 1 auto; max-width: 100%;/.test(css)) out.push('css/020-base.css: a card\'s tags are made wide, not as big as what they hold');
-  if (!/\.card > div > figure, \.card > div > \.play, \.card > div > \.ans \{ flex: 1 1 var\(--w, 100%\); \}/.test(css)) out.push('css/020-base.css: a picture does not fill, or the notes tag does not grow');
+  if (!/\.card > div > figure, \.card > div > \.play \{ flex: 1 1 var\(--w, 100%\); \}/.test(css)) out.push('css/020-base.css: a picture does not fill'); /* the typed place hugs its words (owner, 14 Dec: every pill hugs what it holds; tools/checks/pill-hug.js) */
   return out;
 }
 module.exports = { run, fail: 'a card breaks a card v4 rule', pass: 'card v4: no invented initial, a question named by its words with its number a tag, the mark two tags after the words, aids as tags, no calculator button, tags as big as they hold',
