@@ -541,7 +541,7 @@ function postVideoPart_(body, action, began) {
    (`fnvBasis`, `fnvPrime`) for a cell's fingerprint, written in base `idBase`; Drive's "resume incomplete" answer to an upload part
    (`resumeIncomplete`, 308) and how long a part's place is kept (`cacheS`); a Docket cell's most characters (`cellMax`, under the
    sheet's 50,000); how far ahead dated tasks are laid (`aheadDays`); the placeholder year a blank date of birth was written in (`blankYear`). */
-const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeIncomplete: 308, cacheS: 21600, cellMax: 49000, aheadDays: 400, blankYear: 2000 };
+const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeIncomplete: 308, cacheS: 21600, cellMax: 49000, aheadDays: 400, blankYear: 2000, docketWrites: ['add', 'ask', 'done', 'tick'] };
 const DOCKET_CELL_MAX = ACCT_.cellMax;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their tasks are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
@@ -783,7 +783,7 @@ function docketPlanOf_(withTried, who) {
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 /* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
    to tick, add or mark done changes nothing and says so. The token is the only key. */
-const DOCKET_WRITES_ = ['add', 'ask', 'done', 'tick']; /* `ask` may write, so it too is a POST */
+const DOCKET_WRITES_ = ACCT_.docketWrites; /* `ask` may write, so it too is a POST */
 function docketAddress_(p, post) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
   const who = S(p.docket) ? docketTokenRow_(p.docket) : null;

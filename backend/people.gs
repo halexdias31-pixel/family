@@ -106,10 +106,8 @@ const HANDLE_NO_LETTER = 'x';
 
 /* THE OLD SHAPES (342) are read, never made: an old handle is a sign-in alias in `handle_was`, and
    `handleAnswers_` still spells a long first name out in one. */
-const HANDLE_ADJ = ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'humble', 'wise',
-                    'fair', 'caring', 'cheerful', 'hopeful', 'generous', 'grateful', 'faithful',
-                    'joyful', 'calm', 'steady', 'true', 'careful', 'polite', 'helpful', 'bold',
-                    'sincere', 'modest', 'noble', 'diligent', 'earnest', 'upright', 'valiant'];
+const HANDLE_ = { virtues: ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'humble', 'wise', 'fair', 'caring', 'cheerful', 'hopeful', 'generous', 'grateful', 'faithful', 'joyful', 'calm', 'steady', 'true', 'careful', 'polite', 'helpful', 'bold', 'sincere', 'modest', 'noble', 'diligent', 'earnest', 'upright', 'valiant'], mailParts: ['subject', 'body', 'htmlBody'] };
+const HANDLE_ADJ = HANDLE_.virtues;
 const HANDLE_FIRST_MAX = 9;
 const HANDLE_FALLBACK = 'friend';
 const HANDLE_TAIL_MIN = 10, HANDLE_TAIL_MAX = 99;
@@ -891,7 +889,7 @@ function mailSend_(o, bare, viewer) {
   try {
     netViewerSet_(viewer || mailViewer_(o && o.to));
     const idx = bare ? kidNamesBare_(kidNamesIndex_()) : kidNamesIndex_();
-    ['subject', 'body', 'htmlBody'].forEach(k => { // because: world:standards (an email's subject and its plain and HTML bodies, RFC 5322 / 2046)
+    HANDLE_.mailParts.forEach(k => { // because: world:standards (an email's subject and its plain and HTML bodies, RFC 5322 / 2046)
       if (typeof o[k] === 'string') o[k] = kidNamesOff_(o[k], idx); });
   } catch (err) { /* a broken people tab names no child, so there is nothing to take out */ }
   finally { NET_VIEWER_ = was; }
