@@ -45,7 +45,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     quals: qp.map(qualSentence_),
     qualsParts: qp,
     /* words alone, no mark before them. because: site.form */
-    actionText: 'Watch Intro',
+    actionText: text_('watch-intro'),
     /* THE ROW'S OWN DETAILS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r)
   };
@@ -152,7 +152,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       focus: focusOf_(r.focus),
       subtitle: S(r.borough) || S(r.city) || 'London',
       image: S(r.photo), link: S(r.link), description: S(r.description),
-      bestRate: rate, actionText: 'Book Session',
+      bestRate: rate, actionText: text_('act-book-session'),
       tags: [S(r.town), rate > 0 ? '+£' + rate + '/h' : ''].filter(Boolean),
       /* One is the floor everywhere. A blank minimum used to mean zero, so a venue nobody had
          filled in offered "0 students" and a tutor with no limits offered a session of no hours

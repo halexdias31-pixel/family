@@ -220,7 +220,9 @@ const JOB_FIELD = /^jobs$/;
 const VIDEO_MAX_BYTES = SHARED_SETTINGS.storeLimits.videoMaxBytes;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
 const VIDEO_FOLDER_PROP = 'TUTOR_VIDEOS_FOLDER';
-const VIDEO_FOLDER_NAME = 'Tutor videos';
+/* The Drive folders the backend makes by name when no id is stored. § */
+const FOLDERS_ = { video: 'Tutor videos', taskFiles: 'Task files' };
+const VIDEO_FOLDER_NAME = FOLDERS_.video;
 /* a file on a task (post-account.gs postTaskFile_): one request's base64, about 20 MB of file; Apps Script holds no more in one call */
 const TASK_FILE_MAX_B64 = SHARED_SETTINGS.storeLimits.taskFileMaxB64;
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */

@@ -844,6 +844,6 @@ function postTaskFile_(body) {
   const data = S(body.data);
   if (!data || data.length > TASK_FILE_MAX_B64) return refuse_('err-not-authorised', 'size');
   const blob = Utilities.newBlob(Utilities.base64Decode(data), S(body.mime) || 'application/octet-stream', S(body.name).slice(0, TAG_MAX) || 'file');
-  const f = propFolder_('TASK_FILES_FOLDER', 'Task files').createFile(blob);
+  const f = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles).createFile(blob);
   return { success: true, file: f.getId(), task: S(body.task) };
 }
