@@ -541,10 +541,10 @@ const dayOrd_ = n => { const l = locale_(); let r = DAY_ORD_.get(l); if (!r) DAY
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
 /* ONCE A RECORD A PAINT (owner, 11 Dec: four details read tickDetail_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
-   occurrences out four times a tap): kept on the record by the paint (shell.js FACET_PAINT_) and the answers' version (triedKeys_). */
-const TICK_FACET_ = new WeakMap();
-function tickDetail_(x) { if (!x || typeof x !== 'object') return tickDetailNow_(x); const k = FACET_PAINT_ + ':' + TRIED_V_, o = TICK_FACET_.get(x);
-  if (o && o.k === k) return o.v; const v = tickDetailNow_(x); TICK_FACET_.set(x, { k, v }); return v; }
+   occurrences out four times a tap): kept on the record by the paint (shell.js DETAIL_PAINT_) and the answers' version (triedKeys_). */
+const TICK_DETAIL_ = new WeakMap();
+function tickDetail_(x) { if (!x || typeof x !== 'object') return tickDetailNow_(x); const k = DETAIL_PAINT_ + ':' + TRIED_V_, o = TICK_DETAIL_.get(x);
+  if (o && o.k === k) return o.v; const v = tickDetailNow_(x); TICK_DETAIL_.set(x, { k, v }); return v; }
 function tickDetailNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (day, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
@@ -587,7 +587,7 @@ const listOrdered_ = x => !!(x && (((defOf_(x) || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 /* THE MINUTE, ONCE A PAINT (owner, 13 Dec: slowness; every record asked the clock): the paint's own minute for every record it lists. */
 let TICK_NOW_ = [-1, '', 0];
-const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === FACET_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [FACET_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
+const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === DETAIL_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [DETAIL_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
    own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketTaskOf_),

@@ -1,4 +1,4 @@
-/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacets` — every detail that
+/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextSteps` — every detail that
    splits what is left, one row per end — and every record's card part not drawn by its kind is its detail, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
@@ -140,7 +140,7 @@ function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
 }
-/* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
+/* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextStepsLib_), so the warm-up (shell.js nextWarm_) can work them
    out one detail a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
 const NEXT_ENDS_ = new Map(); let ENDS_NOW_ = null;
 function nextEndsOf_(path, lib) {
@@ -167,25 +167,25 @@ const attemptLast_ = f => (f && f.attempt ? 1 : 0);
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
    every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
 const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
-  || facetValues(items, detailDef_(f.under)).length < 2;
+  || detailValues(items, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
-   same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
-let NEXT_FACETS_ = { at: -1, items: null, out: null };
-function nextFacets(items) {
-  if (typeof FACET_PAINT_ !== 'number') return nextFacetsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
+   same list on the same path in the same paint is the one already worked out (shell.js DETAIL_PAINT_ counts paints). */
+let NEXT_STEPS_ = { at: -1, items: null, out: null };
+function nextSteps(items) {
+  if (typeof DETAIL_PAINT_ !== 'number') return nextStepsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
   const path = JSON.stringify(STUFF.filters);
-  const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the details are asked too */
-  if (NEXT_FACETS_.items === items && NEXT_FACETS_.at === FACET_PAINT_ && NEXT_FACETS_.path === path && NEXT_FACETS_.n === n) return NEXT_FACETS_.out;
-  const lib = nextFacetsLib_(items, path, n);
-  const was = lib && NEXT_FACETS_LIB_.get(path);
+  const n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null; /* the counts that order the details are asked too */
+  if (NEXT_STEPS_.items === items && NEXT_STEPS_.at === DETAIL_PAINT_ && NEXT_STEPS_.path === path && NEXT_STEPS_.n === n) return NEXT_STEPS_.out;
+  const lib = nextStepsLib_(items, path, n);
+  const was = lib && NEXT_STEPS_LIB_.get(path);
   if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) {
-    NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out: was.out }; return was.out; }
+    NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out: was.out }; return was.out; }
   ENDS_NOW_ = lib ? nextEndsOf_(path, lib) : null;
-  let out; try { out = nextFacetsNow_(items); } finally { ENDS_NOW_ = null; }
-  NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out };
-  if (lib) { NEXT_FACETS_LIB_.delete(path); NEXT_FACETS_LIB_.set(path, { key: lib.key, src: lib.src, out });
-    if (NEXT_FACETS_LIB_.size > 12) NEXT_FACETS_LIB_.delete(NEXT_FACETS_LIB_.keys().next().value); }
+  let out; try { out = nextStepsNow_(items); } finally { ENDS_NOW_ = null; }
+  NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out };
+  if (lib) { NEXT_STEPS_LIB_.delete(path); NEXT_STEPS_LIB_.set(path, { key: lib.key, src: lib.src, out });
+    if (NEXT_STEPS_LIB_.size > 12) NEXT_STEPS_LIB_.delete(NEXT_STEPS_LIB_.keys().next().value); }
   return out;
 }
 /* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 details afresh, 1.2-1.5 s
@@ -194,13 +194,13 @@ function nextFacets(items) {
    the payload rows' words, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
    Anything else in view (a Docket, a person, a lesson) is asked afresh each paint, as before. tools/checks/finder-keep.js. because: should.now */
 const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in the key */
-const NEXT_FACETS_LIB_ = new Map(); /* by path, the last 12 */
+const NEXT_STEPS_LIB_ = new Map(); /* by path, the last 12 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
-function nextFacetsLib_(items, path, n) {
+function nextStepsLib_(items, path, n) {
   if (typeof learnRows_ !== 'function' || typeof REC_SRC_ !== 'object') return null;
   const rows = learnRows_(); if (!rows.length || !items.length) return null;
-  const mine = nextFacetsLib_.rows === rows ? nextFacetsLib_.set : (nextFacetsLib_.set = new Set(rows));
-  nextFacetsLib_.rows = rows;
+  const mine = nextStepsLib_.rows === rows ? nextStepsLib_.set : (nextStepsLib_.set = new Set(rows));
+  nextStepsLib_.rows = rows;
   const src = new Array(items.length), other = [];
   for (let i = 0; i < items.length; i++) { const x = items[i], r = REC_SRC_.get(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
@@ -212,12 +212,12 @@ function nextFacetsLib_(items, path, n) {
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
 /* WHAT THE PATH KEEPS, KEPT TOO (live, 9 Dec: after the next choices were kept, a tap's 0.2-0.4 s was mostly kept_ asking each of ~16,000
-   records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextFacetsLib_: the
+   records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextStepsLib_: the
    library rows themselves, any other row by its words, the answers, the viewer, the minute), by path, the places in the list that the path
    keeps are the ones it kept last time. tools/checks/finder-keep.js. because: should.now */
 const KEPT_LIB_ = new Map();
 function keptKept_(all) {
-  const path = JSON.stringify(STUFF.filters), lib = typeof nextFacetsLib_ === 'function' ? nextFacetsLib_(all, path, null) : null;
+  const path = JSON.stringify(STUFF.filters), lib = typeof nextStepsLib_ === 'function' ? nextStepsLib_(all, path, null) : null;
   if (!lib) return kept_(all);
   const was = KEPT_LIB_.get(path);
   if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) return was.ix.map(i => all[i]);
@@ -226,7 +226,7 @@ function keptKept_(all) {
   if (KEPT_LIB_.size > 12) KEPT_LIB_.delete(KEPT_LIB_.keys().next().value);
   return out;
 }
-function nextFacetsNow_(items) {
+function nextStepsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
@@ -251,7 +251,7 @@ function nextFacetsNow_(items) {
     /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = facet.some && covered && covered < items.length;
     if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < items.length)) || (covered < 2 && !some) || (!full && covered < items.length) || facetWhy_(items, facet)) return;
-    const vals = facetValues(items, facet); if (!vals.length) return;
+    const vals = detailValues(items, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
@@ -285,7 +285,7 @@ function nextFacetsNow_(items) {
   return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.facet === best[0])) || { end: 0 }).end })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
-const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
+const nextStep = items => ((nextSteps(items)[0] || [])[0] || {}).facet || null;
 
 /* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;

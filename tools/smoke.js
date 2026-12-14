@@ -27,7 +27,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     door: !!document.querySelector('#in-name, .sign-box, [data-do="sign-guest"], [data-do="sign-digit"]') || [...document.querySelectorAll('#s-stuff [data-do]')].some(b => b.textContent.trim() === 'Guest') }));
   if (first.door) bad.push('first paint: a sign-in screen or a Guest button is drawn');
   ['Task', 'Person'].forEach(k => { if (first.shelves.indexOf(k) === -1) bad.push('first paint: the Finder home has no ' + k + ' choice: ' + JSON.stringify(first.shelves)); });
-  /* TASK, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+  /* TASK, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextSteps), each answered "Does not matter" until Maths is a choice. */
   const steps = ['Task']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
   for (let t of steps) {
     if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = W['doesnt-matter']; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }

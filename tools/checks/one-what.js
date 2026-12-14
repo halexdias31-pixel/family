@@ -3,7 +3,7 @@
    - WHAT IS THIS: one detail, `category` (js/view.js categorySay_: the task's lower-case category, else its title's prefix, else its activity);
      no facet named activity, region or taskKind beside it, and no activity's own `category` facet.
    - WHERE: one detail, `place` (a person or venue card); no region, siteArea or location stored or shown beside it.
-   - ORDER: js/view.js nextFacetsNow_ pins no field first (no type/kindEnd/activity list, no "half the rows" threshold); the one rule `gen` orders.
+   - ORDER: js/view.js nextStepsNow_ pins no field first (no type/kindEnd/activity list, no "half the rows" threshold); the one rule `gen` orders.
    - DELETED is never a choice (owner, 13 Dec): a deleted thing is kept by no path, no `state` step; never a hand-made choice.
    - ADD: nothing is added on the site (owner, 13 Dec): no make pill.
    Planted: each put back. because: should.once+site.form */
@@ -22,8 +22,8 @@ function run(read, tracked, plant) {
   if (fs.filter(f => f === 'category').length !== 1) out.push('kinds.json: "what is this" is not one `category` detail (found ' + fs.filter(f => f === 'category').length + ')');
   if (fs.filter(f => f === 'place').length !== 1) out.push('kinds.json: "where" is not one `place` detail');
   if (!/function categorySay_\(x\)/.test(view)) out.push('js/view.js has no categorySay_');
-  if (/\(type\|kindEnd\|activity\)|items\.length \? 1 : 0|carry\.get/.test(view)) out.push('js/view.js nextFacetsNow_ pins a field first or keeps the half-the-rows threshold');
-  if (!/\|\| gen\(a\[0\], b\[0\]\) \|\|/.test(view)) out.push('js/view.js nextFacetsNow_ is not ordered by the one generality rule `gen`');
+  if (/\(type\|kindEnd\|activity\)|items\.length \? 1 : 0|carry\.get/.test(view)) out.push('js/view.js nextStepsNow_ pins a field first or keeps the half-the-rows threshold');
+  if (!/\|\| gen\(a\[0\], b\[0\]\) \|\|/.test(view)) out.push('js/view.js nextStepsNow_ is not ordered by the one generality rule `gen`');
   if (/f: DELETED_F_|text: \{ w: 'deleted' \}/.test(shell) || fs.indexOf('state') !== -1) out.push('Deleted is offered as a choice (owner, 13 Dec: a deleted thing is never shown; tools/checks/never-deleted.js)');
   if (/do: 'make'|makePill_|newPart_|STUFF\.make/.test(shell + view)) out.push('the site still adds things (a make pill or STUFF.make): nothing is added on the site (owner, 13 Dec)');
   return out;

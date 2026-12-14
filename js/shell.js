@@ -1,5 +1,5 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
-   kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's details by `detailPart_` (view.js). Nothing else. because: should.now */
+   kinds.json), as `sees_` allows (access.js); the next question by `nextStep` and each card's details by `detailPart_` (view.js). Nothing else. because: should.now */
 /* `base`: the path as the address holds it (what the person chose); `filters`: the path the screen is drawn from, `base` and the passed rows
    of one real choice (paint adds those each draw, never to the address), so the screen is a function of the address and the data. */
 const STUFF = { base: [], filters: [] };
@@ -19,7 +19,7 @@ function pathReduce_(st, act) {
 /* WHAT THE PATH FIXED AND WHAT IT LEFT OPEN (owner, 6 Dec; read by the card's tags, js/view.js): `fixed` the details chosen with a value,
    `any` those chosen as Does not matter (kept in the address), `open` every detail the tasks in view still answer that no choice fixed
    (Does not matter or not yet chosen). The one place the view asks. because: site.form */
-function pathFacets_(items) {
+function pathSteps_(items) {
   const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(f => ({ field: f.field, value: f.value })), any = STUFF.filters.filter(f => f.value === ANY_).map(f => f.field);
   const set = new Set(fixed.map(f => f.field));
   const open = stepOrder_().map(f => f.field).filter(fd => !set.has(fd) && (items || []).some(x => detailOwn_(detailDef_(fd), x).length));
@@ -90,7 +90,7 @@ const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().
     if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
   return { f: 'kind' }; };
 let TOP_ = null, TOP_AT_ = -1;
-const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffTasksBuild_()); } return TOP_; };
+const topOf_ = () => { if (!TOP_ || TOP_AT_ !== DETAIL_PAINT_) { TOP_AT_ = DETAIL_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffTasksBuild_()); } return TOP_; };
 const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '' || typeof v === 'object' ? {} : { label: String(v) }; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden details left out, its kind said), made each build; the row it was made from is kept beside
@@ -134,11 +134,11 @@ const stuffDataSig_ = () => Object.keys(DATA || {}).map(k => k + ':' + stuffArrS
 const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffDataSig_(), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length + ':' + (LEARN.again ? LEARN.again.size : '') : '', /* a record's words, come or given up */ stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
 function stuffTasksBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
-  const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { FACET_N_ = had.n; return had.out; } /* the counts that went with that build */
+  const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; } /* the counts that went with that build */
   const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length : ''].join('|');
   try { const got = stuffItemsFill_(out);
     if (stuffKey_() === k) { if (String(k).split('|')[0] !== STUFF_KEEP_V_) { STUFF_BUILT_.clear(); STUFF_KEEP_V_ = String(k).split('|')[0]; } /* a new data version: the old builds go */
-      STUFF_BUILT_.set(k, { out: got, n: FACET_N_ }); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
+      STUFF_BUILT_.set(k, { out: got, n: DETAIL_N_ }); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
     return got; } finally { STUFF_BUILDING_ = null; } /* a build that moved the version (a slice asked) is not kept */
 }
 function stuffItemsFill_(out) {
@@ -149,7 +149,7 @@ function stuffItemsFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signItem_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    if (!USER && kindSignsIn_(k)) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
+    if (!USER && kindSignsIn_(k)) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
@@ -166,55 +166,55 @@ function stuffItemsFill_(out) {
 }
 /* THE QUESTIONS Find may ask, in kinds.json's detail order (because: word:derive (least work: code does it, not a person)); a record answers by its detail (the kind's own label for `type`). */
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a detail with fewer distinct values across every record the viewer
-   may see comes first (FACET_N_, counted once per build of the records, stuffTasksBuild_), a detail no record answers last; a tie by the
+   may see comes first (DETAIL_N_, counted once per build of the records, stuffTasksBuild_), a detail no record answers last; a tie by the
    detail's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
-let FACET_N_ = {};
+let DETAIL_N_ = {};
 /* THE VALUES COUNTED BY WHAT CHANGED (owner, 13 Dec: slowness; each step that narrowed the library recounted every detail over every record,
    ~17,500 a tap): each detail's values held as counts, each record's own values kept by the record (the same object while the data is, shell.js
    recOf_), so a new set of records adds the new ones' values and takes back the gone ones'; a slice's values counted at build (learn.js
-   learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. FACET_N_ is every detail's
+   learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. DETAIL_N_ is every detail's
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
-let FACET_C_ = null;
+let DETAIL_C_ = null;
 function facetCount_(out) {
   const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (ITEM_KINDS.facets || []).filter(f => f.active !== false);
   const FS = ITEM_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
-  if (!FACET_C_ || FACET_C_.data !== DATA || FACET_C_.L !== L || FACET_C_.tried !== tried || FACET_C_.fs !== FS || FACET_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
+  if (!DETAIL_C_ || DETAIL_C_.data !== DATA || DETAIL_C_.L !== L || DETAIL_C_.tried !== tried || DETAIL_C_.fs !== FS || DETAIL_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: facetPlain_(f) }; };
-    FACET_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
-    if (L) F.forEach(f => { if (FACET_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => detailBump_(f, t, 1)); }); }
-  const C = FACET_C_, now = new Set(out);
-  C.recs.forEach((c, x) => { if (!now.has(x)) { facetRecAdd_(c, -1); C.recs.delete(x); } });
-  out.forEach(x => { if (!C.recs.has(x)) { const c = facetRecOf_(x, L, F); C.recs.set(x, c); facetRecAdd_(c, 1); } });
-  FACET_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) FACET_N_[f.field] = m.size; });
+    DETAIL_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
+    if (L) F.forEach(f => { if (DETAIL_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => detailBump_(f, t, 1)); }); }
+  const C = DETAIL_C_, now = new Set(out);
+  C.recs.forEach((c, x) => { if (!now.has(x)) { detailRecAdd_(c, -1); C.recs.delete(x); } });
+  out.forEach(x => { if (!C.recs.has(x)) { const c = facetRecOf_(x, L, F); C.recs.set(x, c); detailRecAdd_(c, 1); } });
+  DETAIL_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) DETAIL_N_[f.field] = m.size; });
 }
-const detailBump_ = (f, t, d) => { const m = FACET_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
+const detailBump_ = (f, t, d) => { const m = DETAIL_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
 /* ONE RECORD'S OWN PART OF THE COUNTS, by the same rules as ever: a detail counted at build for the library or a slice is not asked of the rows
    it was counted for; a plain column's one string is its value; any other answer as detailOwn_ gives it. */
 function facetRecOf_(x, L, F) {
   const r = REC_SRC_.get(x), lib = !!L && !!r && LIB_ROW_.has(r), sets = !!L && !!r && !lib && typeof learnSliceSets_ === 'function' ? learnSliceSets_(r) : null;
   const inRest = !L || !r || (!lib && !sets), inRestB = !L || !(r && SLICE_ROW_.has(r) && typeof learnSliceSets_ === 'function' && learnSliceSets_(r)), fk = detailKind_(x), vals = [];
-  F.forEach(f => { const R = FACET_C_.rule.get(f); if (f.kinds && f.kinds.indexOf(fk) === -1) return; if (R.pre ? !inRest : R.preSl ? !inRestB : false) return;
+  F.forEach(f => { const R = DETAIL_C_.rule.get(f); if (f.kinds && f.kinds.indexOf(fk) === -1) return; if (R.pre ? !inRest : R.preSl ? !inRestB : false) return;
     const w = R.plain ? x[detailCol_(f, x)] : null, got = new Set();
     if (R.plain && typeof w === 'string') { const t = w.trim(); if (t) got.add(t); } else for (const t of detailOwn_(f, x)) got.add(t);
     got.forEach(t => vals.push([f, t])); });
   return { vals, sets };
 }
-function facetRecAdd_(c, d) {
+function detailRecAdd_(c, d) {
   c.vals.forEach(([f, t]) => detailBump_(f, t, d));
-  if (!c.sets) return; const S = FACET_C_.sl, n = (S.get(c.sets) || 0) + d;
-  if ((d > 0 && n === 1) || (d < 0 && n === 0)) FACET_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => detailBump_(f, t, d)); });
+  if (!c.sets) return; const S = DETAIL_C_.sl, n = (S.get(c.sets) || 0) + d;
+  if ((d > 0 && n === 1) || (d < 0 && n === 0)) DETAIL_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => detailBump_(f, t, d)); });
   if (n > 0) S.set(c.sets, n); else S.delete(c.sets);
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
 const stepOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the task is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
-  const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
+  const n = f => DETAIL_N_[f.field] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
 /* A DETAIL'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
-const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
-const detailCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
+const DETAIL_COLS_ = new Map(), DETAIL_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
+const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; DETAIL_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
    that holds several values comes as an array (data/settings/schema.json `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
@@ -241,32 +241,32 @@ function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && 
    its values, its nesting and what the path keeps): a record's answer to a detail is kept until the next paint begins (paintPath_), when
    anything it reads (an answer, a tick, the clock) may have changed.
    Kept on the record itself under a symbol (no detail: Object.keys and JSON never see it), by the detail's own small number. */
-let FACET_PAINT_ = 0, FACET_IX_ = 0;
-const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
+let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
+const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('facet');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
-const FACET_PURE_ = new WeakMap();
+const DETAIL_PURE_ = new WeakMap();
 const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null];
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !triedKeys_().length); }; /* one moved only by answers is steady while the viewer has none */
 const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
-  const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
+  const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = FACET_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const src = (detailPure_(f) || detailSteady_(f)) && REC_SRC_.get(x);
-  if (src && (detailPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
-  let s = x[FACET_SYM_];
-  if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
-  else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
+  if (src && (detailPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
+  let s = x[DETAIL_SYM_];
+  if (!s) { s = { at: DETAIL_PAINT_, v: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
+  else if (s.at !== DETAIL_PAINT_) { s.at = DETAIL_PAINT_; s.v = []; }
   const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); };
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the task itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
+  const fn = f.read && f.read.by === 'fn' && (DETAIL_FN_.get(f) || (DETAIL_FN_.set(f, String(f.read.col).split('.')), DETAIL_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
-  if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; }
+  if (typeof w === 'string' && !f.whole) { const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; }
   return detailRead_(f, w, c); };
-const FACET_STR_ = new WeakMap();
+const DETAIL_STR_ = new WeakMap();
 const detailRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
@@ -281,9 +281,9 @@ const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x |
 /* EACH RECORD'S ANSWERS TO ONE DETAIL, IN THE LIST'S ORDER, ONCE A PAINT (live, 9 Dec: a slice's ~9,000 questions asked each detail one call at a
    time, ~2 s at 4x): a question's answer to a detail that does not move is read straight from its slice's build (learn.js learnSliceAns_, a
    place per row); every other answer as detailOwn_ gives it. The same answers, read in one pass. */
-const FACET_ANS_ = new WeakMap();
+const DETAIL_ANS_ = new WeakMap();
 function detailAnswers_(items, f) {
-  let c = FACET_ANS_.get(items); if (!c || c.at !== FACET_PAINT_) FACET_ANS_.set(items, c = { at: FACET_PAINT_, m: new Map(), slots: null });
+  let c = DETAIL_ANS_.get(items); if (!c || c.at !== DETAIL_PAINT_) DETAIL_ANS_.set(items, c = { at: DETAIL_PAINT_, m: new Map(), slots: null });
   const had = c.m.get(f); if (had) return had;
   if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? items.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
@@ -291,7 +291,7 @@ function detailAnswers_(items, f) {
   for (let i = 0; i < items.length; i++) { const sl = steady && c.slots[i];
     if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; } else a[i] = detailOwn_(f, items[i]); }
   c.m.set(f, a); return a; }
-const facetValues = (items, f) => { const m = new Map(), A = detailAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
+const detailValues = (items, f) => { const m = new Map(), A = detailAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `library` `joined`: a paper's details are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
@@ -340,7 +340,7 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrder
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
-const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
+const rowReal_ = (all, items, f) => { const vs = nextSteps(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
@@ -350,7 +350,7 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
 /* THE NEXT ROWS AS DATA: each facet's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, items, f) { const out = [];
-  (f ? nextFacets(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < (facet.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+  (f ? nextSteps(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < (facet.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     const n = {}; vs.forEach(v => { const c = chipName_(all, facet, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: facet.field, v: vs, n }); }));
   return out; }
 function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = new Set();
@@ -462,7 +462,7 @@ const cardFieldWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
-const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
+const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per task, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
   stepOrder_().filter(f => (open.has(f.field) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !/^(id|code)$|_id$/.test(f.field) /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
     ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
@@ -627,11 +627,11 @@ function busyWatch_() { const s = document.getElementById('s-stuff'); if (!s || 
     if (typeof WAIT === 'object') WAIT.n = Math.min(WAIT.n, WAIT.shown); if (USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) loadFailed_('no-connection'); else paint(); }, LOAD_WAIT_MS + 1000); }
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
    once a paint has settled, each choice in the row (once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
-   screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
+   screen, and its next choices kept (view.js nextStepsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
 let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
 function nextWarm_() {
-  if (typeof nextFacetsLib_ !== 'function' || NEXT_WARM_NOT_) return;
+  if (typeof nextStepsLib_ !== 'function' || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
   /* NO DOOR (owner, 9 Dec: the site opens on the Finder for everyone); the home's shelves are warmed as any row's choices. */
   const door = false;
@@ -668,25 +668,25 @@ function nextWarm_() {
 function* nextWarmSteps_(base, field, value) {
   const path = pathReduce_({ base }, { t: 'add', field, value }).base.slice();
   for (let i = 0; i < 6; i++) {
-    STUFF.filters = path.slice(); FACET_PAINT_++;
-    const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof FACET_N_ === 'object' ? FACET_N_ : null;
+    STUFF.filters = path.slice(); DETAIL_PAINT_++;
+    const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null;
     if (items.length < 2 || items.every(tickListed_)) return;
     if (typeof learnSlicesNeed_ === 'function') learnSlicesNeed_(items); /* what the tap will ask of the cards, kept by path (learn.js) */
     if (typeof learnNextFiles_ === 'function') learnNextFiles_(items); /* and its files asked now, while the person reads */
-    const lib = nextFacetsLib_(items, key, n); if (!lib) return;
+    const lib = nextStepsLib_(items, key, n); if (!lib) return;
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
-    /* only the details the first look asks (view.js nextFacetsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
+    /* only the details the first look asks (view.js nextStepsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
     for (const facet of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(facet) || facet.heading || asked.indexOf(facet.field) !== -1 || probe.some(x => !detailOwn_(facet, x).length) || !underOpen_(facet, items)) continue; yield;
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, facet, endAt); } finally { ENDS_NOW_ = null; } }
     yield; STUFF.filters = path.slice();
-    const f = nextFacet(items);
+    const f = nextStep(items);
     if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
     path.push({ field: f.field, value: ANY_ });
   }
 }
 function paintPath_() {
-  FACET_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
+  DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
@@ -699,9 +699,9 @@ function paintPath_() {
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
-  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextFacet(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(items);
-  NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
+  NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextStepsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
   if (!lean && f && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && !f.some && rowReal_(all, items, f) === 1) {

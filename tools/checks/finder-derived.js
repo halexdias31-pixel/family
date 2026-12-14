@@ -12,7 +12,7 @@ const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) ||
 const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|question)$/.test(f.field) || ");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', ready: () => typeof nextFacets === 'function' && typeof ITEM_KINDS === 'object' && typeof DATA === 'object', timeout: 90000,
+  const pg = await SB.open({ as: 'none', ready: () => typeof nextSteps === 'function' && typeof ITEM_KINDS === 'object' && typeof DATA === 'object', timeout: 90000,
     js: plant === 'written' ? PLANT_WRITTEN : plant === 'listed' ? PLANT_LISTED : undefined });
   const got = await pg.evaluate(() => {
     /* GIZMOS: two makers, each four models, each model in three colours. Written model, colour, maker: the reverse of general first. */
@@ -21,10 +21,10 @@ async function page(plant) {
     ITEM_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
     ITEM_KINDS.facets.push({ field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] }, { field: 'gizmoMaker', kinds: ['gizmo'] });
     if (typeof WORDS_FILE === 'object') WORDS_FILE['field-gizmoMaker'] = 'Who made it';
-    const walk = path => { STUFF.filters = path; STUFF.base = path; if (typeof FACET_PAINT_ === 'number') FACET_PAINT_++;
-      const recs = stuffTasksBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextFacets(mine), c = (g[0] || [])[0];
+    const walk = path => { STUFF.filters = path; STUFF.base = path; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++;
+      const recs = stuffTasksBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextSteps(mine), c = (g[0] || [])[0];
       return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.facet.field : '', values: c ? c.values.length : 0 }; };
-    const kinds = (() => { STUFF.filters = []; if (typeof FACET_PAINT_ === 'number') FACET_PAINT_++; const recs = stuffTasksBuild_();
+    const kinds = (() => { STUFF.filters = []; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++; const recs = stuffTasksBuild_();
       return [...new Set([].concat(...recs.map(x => detailOwn_(detailDef_('type'), x))))]; })();
     const out = { kinds, root: walk([]), maker: walk([{ field: 'gizmoMaker', value: 'Acme' }]), any: walk([{ field: 'gizmoMaker', value: ANY_ }]),
       label: label_('', 'gizmoMaker'), plain: label_('', 'gizmoColour') };
