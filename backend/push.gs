@@ -15,7 +15,11 @@
 const PUSH_PRIV_ = 'PUSH_PRIVATE', PUSH_PUB_ = 'PUSH_PUBLIC', PUSH_SUB_ = 'PUSH_SUB_', PUSH_TOK_ = 'PUSH_TOK_', PUSH_SENT_ = 'PUSH_SENT_', PUSH_LAST_ = 'PUSH_LAST_';
 /* THE PUSH SERVICES A SUBSCRIPTION MAY NAME (Apple, Google, Mozilla, Microsoft): any other address is refused, so the backend never posts elsewhere. */
 const PUSH_HOSTS_RE = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const PUSH_TITLES_MAX = 5, PUSH_TITLE_MAX = 120;
+/* WEB PUSH'S OWN SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a byte's mask (`byte`), hex's radix (`hex`), a
+   P-256 key's 32 bytes as `keyHex` hex digits (a signature tried at most `signTries` nonces), base64's six bits a letter (`b64Bits`, mask `b64Mask`), a JWT's life
+   in hours (`jwtHours`, an hour `hourS` seconds), a push service's answers for a subscription gone (`gone`), a title's most characters. */
+const PUSH_ = { byte: 255, hex: 16, keyHex: 64, signTries: 64, b64Bits: 6, b64Mask: 63, jwtHours: 12, hourS: 3600, gone: [404, 410], titleMax: 120 };
+const PUSH_TITLES_MAX = 5, PUSH_TITLE_MAX = PUSH_.titleMax;
 const pushProps_ = () => PropertiesService.getScriptProperties();
 
 /* ---------- P-256 (secp256r1), BigInt, affine. */
@@ -40,15 +44,15 @@ function pAdd_(A, B) {
 function pMul_(k, P) { let R = null, Q = P; while (k > BigInt(0)) { if (k & BigInt(1)) R = pAdd_(R, Q); Q = pAdd_(Q, Q); k >>= BigInt(1); } return R; }
 
 /* ---------- bytes (0..255 numbers) */
-const pBytes_ = a => [].slice.call(a).map(v => v & 255);
-const pHex_ = a => a.map(v => (v < 16 ? '0' : '') + v.toString(16)).join('');
+const pBytes_ = a => [].slice.call(a).map(v => v & PUSH_.byte);
+const pHex_ = a => a.map(v => (v < PUSH_.hex ? '0' : '') + v.toString(PUSH_.hex)).join('');
 const pInt_ = a => BigInt('0x' + (pHex_(a) || '0'));
-const p32_ = x => { const h = x.toString(16).padStart(64, '0'), o = []; for (let i = 0; i < 64; i += 2) o.push(parseInt(h.slice(i, i + 2), 16)); return o; };
+const p32_ = x => { const h = x.toString(PUSH_.hex).padStart(PUSH_.keyHex, '0'), o = []; for (let i = 0; i < PUSH_.keyHex; i += 2) o.push(parseInt(h.slice(i, i + 2), PUSH_.hex)); return o; };
 const pUtf8_ = s => pBytes_(unescape(encodeURIComponent(s)).split('').map(c => c.charCodeAt(0)));
 function b64url_(a) {
   const T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let o = '';
-  for (let i = 0; i < a.length; i += 3) { const n = (a[i] << 16) | ((a[i + 1] || 0) << 8) | (a[i + 2] || 0);
-    o += T[(n >> 18) & 63] + T[(n >> 12) & 63] + (i + 1 < a.length ? T[(n >> 6) & 63] : '') + (i + 2 < a.length ? T[n & 63] : ''); }
+  for (let i = 0; i < a.length; i += 3) { const n = (a[i] << 2 * 8) | ((a[i + 1] || 0) << 8) | (a[i + 2] || 0);
+    const B = PUSH_.b64Bits, M = PUSH_.b64Mask; o += T[(n >> 3 * B) & M] + T[(n >> 2 * B) & M] + (i + 1 < a.length ? T[(n >> B) & M] : '') + (i + 2 < a.length ? T[n & M] : ''); }
   return o;
 }
 /* THE HASHES, from Apps Script's Utilities (a check lends node's). */
@@ -61,7 +65,7 @@ const PUSH_HASH_ = {
    so it is secret, never repeated for another message, and needs no random source. */
 function pushSign_(msg, d) {
   const n = P256_.n, h = PUSH_HASH_.sha256(msg), e = pInt_(h), dB = p32_(d);
-  for (let c = 0; c < 64; c++) {
+  for (let c = 0; c < PUSH_.signTries; c++) {
     const k = pInt_(PUSH_HASH_.hmac(dB, h.concat([c]))) % n;
     if (k === BigInt(0)) continue;
     const R = pMul_(k, P256_.G), r = R[0] % n;
@@ -76,7 +80,7 @@ function pushSign_(msg, d) {
 function pushVapid_(endpoint, priv, pub, nowS) {
   const aud = S(endpoint).replace(/^(https:\/\/[^/]+).*$/, '$1');
   const part = o => b64url_(pUtf8_(JSON.stringify(o)));
-  const head = part({ typ: 'JWT', alg: 'ES256' }) + '.' + part({ aud: aud, exp: nowS + 12 * 3600, sub: SITE_URL.replace(/\/+$/, '') });
+  const head = part({ typ: 'JWT', alg: 'ES256' }) + '.' + part({ aud: aud, exp: nowS + PUSH_.jwtHours * PUSH_.hourS, sub: SITE_URL.replace(/\/+$/, '') });
   return 'vapid t=' + head + '.' + b64url_(pushSign_(pUtf8_(head), BigInt('0x' + priv))) + ', k=' + pub;
 }
 
@@ -90,7 +94,7 @@ function pushKeysMake_(fresh) {
   let d = BigInt(0);
   while (d <= BigInt(0) || d >= P256_.n) d = pInt_(PUSH_HASH_.hmac(pUtf8_(Utilities.getUuid() + Utilities.getUuid()), pUtf8_(Utilities.getUuid() + Date.now())));
   const Q = pMul_(d, P256_.G);
-  P.setProperty(PUSH_PRIV_, d.toString(16).padStart(64, '0'));
+  P.setProperty(PUSH_PRIV_, d.toString(PUSH_.hex).padStart(PUSH_.keyHex, '0'));
   P.setProperty(PUSH_PUB_, b64url_([4].concat(p32_(Q[0]), p32_(Q[1]))));
   Logger.log('Push keys saved in Script Properties. Phones can now turn on notifications.');
   return 'made';
@@ -125,7 +129,7 @@ function pushSend_(pid, sub, keys) {
   const res = urlFetch_(sub.endpoint, { method: 'post', muteHttpExceptions: true, payload: '',
     headers: { Authorization: pushVapid_(sub.endpoint, keys.priv, keys.pub, Math.floor(Date.now() / 1000)), TTL: '3600', Urgency: 'high' } });
   const code = res.getResponseCode();
-  if (code === 404 || code === 410) pushForget_(pid);
+  if (PUSH_.gone.indexOf(code) !== -1) pushForget_(pid);
   return code;
 }
 function pushForget_(pid) {
@@ -156,7 +160,7 @@ function pushStep_() {
 /* ---------- doGet's `?push=<token>`: that phone's person's last due-now titles, JSON, nothing else (no price, no other person's). */
 function pushAnswerOf_(token) {
   const t = S(token);
-  const pid = /^[a-f0-9]{64}$/.test(t) ? S(pushProps_().getProperty(PUSH_TOK_ + t)) : '';
+  const pid = new RegExp('^[a-f0-9]{' + PUSH_.keyHex + '}$').test(t) ? S(pushProps_().getProperty(PUSH_TOK_ + t)) : '';
   if (!pid) return { error: 'gone' };
   const last = pushJson_(PUSH_LAST_ + pid, { titles: [] });
   return { head: text_('push-due'), titles: (last.titles || []).map(pushTitle_).filter(Boolean).slice(0, PUSH_TITLES_MAX) };

@@ -33,7 +33,6 @@
   "backend/post-account.gs": 12,
   "backend/post-booking.gs": 2,
   "backend/post-signin.gs": 4,
-  "backend/push.gs": 20,
   "backend/setup.gs": 4,
   "backend/sms.gs": 4,
   "backend/videos-drive.gs": 3,
