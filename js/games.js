@@ -55,7 +55,8 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 const EMU_SYS_ = { nes: 'nes', gb: 'gb', gbc: 'gb', gba: 'gba', z64: 'n64', n64: 'n64', v64: 'n64', nds: 'nds' };
 const EMU_ACCEPT_ = Object.keys(EMU_SYS_).map(e => '.' + e).join(',');
 const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: 'melonds' };
-const EMU_VER_ = '4.2.3', EMU_CDN_ = 'https://cdn.jsdelivr.net/npm/', EMU_SRC_ = ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'];
+const EMU_JS_SRC_ = { ver: '4.2.3', cdn: 'https://cdn.jsdelivr.net/npm/', src: ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'] };
+const EMU_VER_ = EMU_JS_SRC_.ver, EMU_CDN_ = EMU_JS_SRC_.cdn, EMU_SRC_ = EMU_JS_SRC_.src;
 const emuSys_ = name => EMU_SYS_[String(name || '').toLowerCase().replace(/^.*\./, '')] || '';
 const emuScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 let EMU_JS_ = null;
@@ -75,8 +76,8 @@ function emuOther_(b) {
 /* THE CONSOLE'S SCREEN: jsnes's frame size and each pixel's red, green and blue bits (its word: blue high, red low), one byte each */
 const NES_ = { w: 256, h: 240, byte: 255, shifts: [0, 8, 16] };
 /* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep */
-const C4_BOARD_ = { n: 14 };
-const C4_N = C4_BOARD_.n, C4_SIDES = ['red', 'blue', 'yellow', 'green'];
+const C4_BOARD_ = { n: 14, sides: ['red', 'blue', 'yellow', 'green'] };
+const C4_N = C4_BOARD_.n, C4_SIDES = C4_BOARD_.sides;
 const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N); return !((f < 3 || f > 10) && (r < 3 || r > 10)); };
 function c4New_() { const b = Array(C4_N * C4_N).fill(null), back = 'rnbkqbnr'.split(''), put = (sq, p, s) => { b[sq] = { p, s }; };
   back.forEach((p, k) => { put((C4_N - 1) * C4_N + 3 + k, p, 0); put((C4_N - 2) * C4_N + 3 + k, 'p', 0); put(0 * C4_N + 3 + k, p, 2); put(1 * C4_N + 3 + k, 'p', 2);

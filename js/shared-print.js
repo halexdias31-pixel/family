@@ -30,7 +30,7 @@ function printBinding_(pages) {
 }
 /* WHAT THE REQUESTER IS TOLD (owner, 8 Dec): requested, approved, printing, posted; or declined. Lulu's own status names, read into these
    (Lulu's API documentation: CREATED, UNPAID, PAYMENT_IN_PROGRESS, PRODUCTION_DELAYED, PRODUCTION_READY, IN_PRODUCTION, SHIPPED, REJECTED, CANCELED). */
-const PRINT_STEPS = ['requested', 'approved', 'printing', 'posted', 'declined'];
+const PRINT_STEPS = SHARED_SETTINGS.print.steps;
 /* AN ORDER STILL OPEN: each step before it is posted (in PRINT_STEPS' order), never listed again. */
 const PRINT_OPEN = PRINT_STEPS.slice(0, PRINT_STEPS.indexOf('posted'));
 function printStepOf_(lulu) {
