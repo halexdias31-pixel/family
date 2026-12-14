@@ -164,8 +164,8 @@ function availFromGapsPure_(items, lessons, nowIso) {
     const d = Math.floor(m / 1440); busy[availCode_(pre[(d + 3) % 7], Math.floor((m % 1440) / 60))] = true; } };
   (items || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
     const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
-    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
-  (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
+    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(taskLen_(it)) || 60))); });
+  (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(taskLen_(l)) || 60)); }));
   const out = [];
   AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = availCode_(p, h); if (!busy[c]) out.push(c); }));
   return out.join(',');
