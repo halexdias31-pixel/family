@@ -40,7 +40,7 @@ function faults(plant) {
   const tasks = measure('the read of tasks', 'return JSON.stringify(storeRead_("tasks", ["task"]).rows.map(r => r._item.id));');
   if (/INS-/.test(String(tasks))) out.push('the read of tasks carries library rows');
   rows = 0; bytes = 0;
-  const served = $('clearCache(); return JSON.stringify(libThings_(LIB_FILES.inserts)["INS-7"] ? "yes" : Object.keys(libThings_(LIB_FILES.inserts)).length);');
+  const served = $('clearCache(); return JSON.stringify(libTasks_(LIB_FILES.inserts)["INS-7"] ? "yes" : Object.keys(libTasks_(LIB_FILES.inserts)).length);');
   if (served !== '"yes"') out.push('the library does not find its own rows in its part: ' + served);
   if (!out.length && rows !== 300) out.push('the library read ' + rows + ' of its 300 rows');
   return out;
