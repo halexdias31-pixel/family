@@ -11,7 +11,10 @@ function faults(plant) {
   const out = [], wait = pages.indexOf('node tools/jobs-wait.js'), cards = pages.indexOf('?cards=machine');
   if (wait < 0 || cards < 0 || wait > cards) out.push('pages.yml does not wait for the one-off jobs before reading the cards');
   if (/jobs-wait\.js[^\n]*(\|\||&&)/.test(pages) && !/jobs-wait\.js \|\| true/.test(pages)) out.push('the wait could fail the deploy');
-  if (!/pending: MIGRATIONS\.filter\(m => !all\['MIGRATED_' \+ m\.id\] && !all\['FAILED_' \+ m\.id\]\)/.test(setup)) out.push('`?jobs=done` no longer names the jobs not run yet');
+  { const fn = (/^function jobsDone_\(\) \{[\s\S]*?\n\}/m.exec(setup) || [''])[0], J = { S: String, MIGRATIONS: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ MIGRATED_a: '1', FAILED_b: 'no' }) }) } };
+    try { require('vm').runInNewContext(fn + '; this.r = jobsDone_().pending.join();', J); } catch (e) { J.r = 'throws ' + e.message; }
+    if (J.r !== 'c') out.push('`?jobs=done` no longer names the jobs not run yet (neither migrated nor failed): ' + J.r); }
   if (pending({ done: ['a-1'], failed: ['c-3'], pending: ['a-1', 'b-2', 'c-3'] }).join() !== 'b-2') out.push('a job done or failed is still waited for, or a pending one is not');
   if (pending(null) !== null) out.push('with no answer, the wait does not ask again');
   if (pending({ done: [] }).length) out.push('an older backend with no pending list is waited on');

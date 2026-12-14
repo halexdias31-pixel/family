@@ -626,9 +626,16 @@ function listRows_(all) {
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
-  return got.map((o, n) => [o, n]).sort(tickRowCmp_(d0))
-    .map(([o]) => Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: o.m == null ? null : o.m }));
+  return got.map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o));
 }
+/* ONE ROW A RECORD'S OCCURRENCE, KEPT (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's details out ~497,000
+   times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the
+   call. The same built record at the same occurrence is now the same row object until the record itself is built
+   again. tools/checks/owner-tap.js holds the count. */
+const LIST_ROW_ = new WeakMap();
+const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', k = LIST_ROW_.get(o.x);
+  if (k && k.t === t && k.m === m) return k.row;
+  const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row }); return row; };
 /* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
    tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
 const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });

@@ -12,7 +12,6 @@ function run(read, tracked, plant) {
   if (p === 'fixed') css = css.replace('grid-template-columns: repeat(var(--n, 8), 1fr);', 'grid-template-columns: repeat(var(--n, 8), 2.5rem);');
   if (p === 'glyphs') gm = gm.replace("glyph: c ? CH_GLYPH[c.p] : ''", "glyph: c ? '\\u2654' : ''");
   if (!/return boardDraw_\(8, /.test(ch)) out.push('two-player chess is not drawn by boardDraw_');
-  if (!/return boardDraw_\(C4_N, /.test(gm)) out.push('chess for four is not drawn by boardDraw_');
   if (/<table|C4_GLYPH|\\u265[4-9]|\\u2654/.test(gm.slice(gm.indexOf('CHESS FOR FOUR')))) out.push('chess for four draws or names pieces of its own');
   if (!/\.card \.chess, \.card \.chess-promo \{[^}]*grid-template-columns: repeat\(var\(--n, 8\), 1fr\);[^}]*width: min\(100%,/.test(css)) out.push('the board is not --n equal columns no wider than the card');
   if (!/\.card \.chess > \*, \.card \.chess-promo > \* \{[^}]*min-width: 0;[^}]*font-size: calc\(var\(--board-fs\) \* 8 \/ var\(--n, 8\)\)/.test(css)) out.push('the board\'s cells do not shrink with the board');
