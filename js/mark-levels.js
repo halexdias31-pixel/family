@@ -316,6 +316,29 @@ function markExprKey_(x, D) {
   const e = algParse_(k); if (!e) return null; const vs = [...algVars_(e)]; if (!vs.length || vs.some(v => /[gmslphij]/.test(v) && !new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(t))) return null;
   const R = markAlgebra_('simplest', 'tidy ' + k, k, 1); return R && R.marks === 1 ? 'rule: simplest tidy ' + k : null;
 }
+/* AN EQUAL ANSWER TO AN ALGEBRA KEY GETS THE MARK (owner, 14 Dec: 2(x + 1) for 2x + 2; no AI; never a wrong score): where a question has a
+   plain key in algebra and no rule, each letter of the key a variable the question writes in italics (<i>x</i>: never a unit, J or m) and the
+   key one expression (no =, no words), a typed answer is marked by the exact algebra (js/shared-marking.js markAlgebra_):
+   - the question asks for no form: equal is right; one the algebra can not decide can not be marked yet;
+   - it asks to simplify: equal and itself simplified is right (`simplest tidy`, the key simplified itself), else the plain key decides;
+   - it asks for another form (factorise, expand, complete the square, a form, standard form, surds, indices, exact): only the key's own
+     form, spelt another way (x^(2) as x^2, x², spaces), is right; an equal answer in another form may be worth nothing, so the plain key decides.
+   An answer the algebra finds unequal is wrong in every case. true, false, null, or undefined (not this: the plain key decides as before). */
+/* THE KEY'S OR AN ACCEPT'S OWN WORDS, TYPED (m4 for m<sup>4</sup>, 80 x y): the scheme said them, so the algebra's reading of them never overrules it. */
+const markOwnWords_ = (x, given, A) => { const t = markAlgSpelt_(String(given).split('\n')[0]); return [markKeyHead_(x[A ? A.key : 'answer'])].concat(String(x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|')).some(f => markAlgSpelt_(markPlain_(f)) === t); };
+const MARK_FORM_ASK = /factori[sz]|expand|complet\w* the square|\bform\b|single fraction|\bsurds?\b|\bind(?:ex|ices)\b|\bpowers?\b|\bexact\b/i;
+const markAlgSpelt_ = s => String(s).replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, '').replace(/\^\((-?\d+)\)/g, '^$1').replace(/[−–]/g, '-').toLowerCase();
+function markEquivKey_(x, given) {
+  if (!x || x.answer == null || !String(given || '').trim() || markRulesOf_(x).length) return undefined;
+  const h = String(x.html || ''), w = markPlain_(h), k = markAlgText_(markKeyHead_(x.answer)); if (!k || /=|[a-z]{2}/i.test(k.replace(/\s+/g, ''))) return undefined;
+  const e = algParse_(k); if (!e) return undefined; const vs = [...algVars_(e)]; if (!vs.length || vs.some(v => !new RegExp('<i>\\s*' + v + '\\s*</i>', 'i').test(h))) return undefined;
+  const g = markAlgText_(String(given).split('\n')[0]); if (!g || !algParse_(g)) return undefined; /* not algebra: the plain key decides */
+  if (markOwnWords_(x, given)) return true; /* the key's or an accept's own words, spelt another way (x ^2 for x^2, spaces): right */
+  const Q = markAlgebra_('equiv', k, g, 1); if (Q && Q.marks === 0) return false; /* not equal: wrong whatever the words around it (3(2x − 5) + 1 holds the key's words, not its value) */
+  if (MARK_FORM_ASK.test(w)) return markAlgSpelt_(g) === markAlgSpelt_(k) ? true : undefined;
+  if (/simplif/.test(w)) { const K = markAlgebra_('simplest', 'tidy ' + k, k, 1); if (!K || K.marks !== 1) return undefined; const R = markAlgebra_('simplest', 'tidy ' + k, g, 1); return R && R.marks === 1 ? true : undefined; }
+  return Q === null ? null : true;
+}
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
    a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
@@ -408,7 +431,8 @@ function markCriteria_(x, given, A, D) {
      never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
   const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
   const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
-  const asKey = typed.trim() && key != null && markCheck_(plain, typed.split('\n')[0], A);
+  const unequal = alg && R.length && !markOwnWords_(x, typed, A) && R.every(r => !r.marks && !r.met.length && /^equal to /.test(r.missed[0] || '')); /* the algebra found it unequal: the key's words inside it (3(2x − 5) + 1) are no answer */
+  const asKey = !unequal && typed.trim() && key != null && markCheck_(plain, typed.split('\n')[0], A);
   if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
   /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
   if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return null;
@@ -418,10 +442,10 @@ function markCriteria_(x, given, A, D) {
   if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
     /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
     const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? markMethod_(key, typed, of) : null;
-    return M && M.marks > 0 ? M : undefined; }
+    return M && M.marks > 0 ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
-  if (typed.trim() && markCheck_(x, typed.split('\n')[0], A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
+  if (!unequal && typed.trim() && markCheck_(x, typed.split('\n')[0], A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
   /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
   const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
 }
@@ -434,10 +458,11 @@ function markAnswer_(x, given, verdict, A, D) {
   if (verdict === 'wrong' && !g.trim()) return false;
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   if (!g.trim()) return false;
+  const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
   if (markCheck_(x, g.split('\n')[0], A)) return true;
   return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
 }
-if (typeof module !== 'undefined') module.exports = { markAnswer_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the
