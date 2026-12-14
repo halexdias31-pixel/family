@@ -83,11 +83,13 @@ function c4New_() { const b = Array(C4_N * C4_N).fill(null), back = 'rnbkqbnr'.s
     put((3 + k) * C4_N + 0, p, 1); put((3 + k) * C4_N + 1, 'p', 1); put((3 + k) * C4_N + C4_N - 1, p, 3); put((3 + k) * C4_N + C4_N - 2, 'p', 3); });
   return { b, turn: 0, pick: -1 }; }
 let C4_ = null;
-const C4_GLYPH = [{ k: '\u2654', q: '\u2655', r: '\u2656', b: '\u2657', n: '\u2658', p: '\u2659' }, CH_GLYPH]; /* red and yellow outlined, blue and green filled */
-function chess4Board_() { const G = C4_ = C4_ || c4New_(), rows = [];
-  for (let r = 0; r < C4_N; r++) rows.push('<tr>' + G.b.slice(r * C4_N, r * C4_N + C4_N).map((c, f) => { const i = r * C4_N + f;
-    return '<td>' + (!c4On_(i) ? '' : '<button type="button" data-do="chess4-sq" data-sq="' + i + '"' + (i === G.pick ? ' aria-pressed="true"' : '') + ' aria-label="' + (c ? C4_SIDES[c.s] + ' ' + CH_NAME[c.p] : 'empty') + '">' + (c ? C4_GLYPH[c.s % 2][c.p] : '\u00b7') + '</button>') + '</td>'; }).join('') + '</tr>');
-  return '<table class="chess4" aria-label="chess for four">' + rows.join('') + '</table><p class="chess-say" aria-live="polite">' + C4_SIDES[G.turn] + '</p>'; }
+/* the one board (js/chess.js boardDraw_): the same squares and glyphs as two-player chess; each side its own colour, a root token, and its rim */
+const C4_INK = s => { const ink = s % 2 ? 'dark' : 'light', rim = s % 2 ? 'light' : 'dark'; /* light and dark sides take turns; the second pair tinted by the fill */
+  return '--pc: ' + (s > 1 ? 'color-mix(in srgb, var(--act) 50%, var(--' + ink + '))' : 'var(--' + ink + ')') + '; --rim: var(--' + rim + ')'; };
+function chess4Board_() { const G = C4_ = C4_ || c4New_();
+  const cells = G.b.map((c, i) => (!c4On_(i) ? { off: true } : { i, act: 'chess4-sq', label: c ? C4_SIDES[c.s] + ' ' + CH_NAME[c.p] : 'empty',
+    cls: ['sq', (i % C4_N + Math.floor(i / C4_N)) % 2 ? 'dk' : 'lt'].concat(i === G.pick ? ['pick'] : []), glyph: c ? CH_GLYPH[c.p] : '', ink: c ? C4_INK(c.s) : '' }));
+  return boardDraw_(C4_N, cells, 'chess for four') + '<p class="chess-say" aria-live="polite">' + C4_SIDES[G.turn] + '</p>'; }
 const c4Tap_ = (G, i) => { if (!c4On_(i)) return G; const c = G.b[i];
   if (G.pick >= 0 && i !== G.pick && !(c && c.s === G.turn)) { G.b[i] = G.b[G.pick]; G.b[G.pick] = null; G.pick = -1; G.turn = (G.turn + 1) % 4; }
   else G.pick = c && c.s === G.turn && i !== G.pick ? i : -1; return G; };

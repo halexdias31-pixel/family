@@ -226,6 +226,13 @@ function chessTry_(from, to, promote) {
 const chessNew_ = () => { CHESS.pos = chNewGame_(); CHESS.pick = -1; CHESS.promo = null; CHESS.last = null; };
 /* THE BOARD, THE CARD'S BODY (kinds.json details.activity chess draw): its squares, the moves of the piece picked, the last move, a king in check; the
    promotion's four pieces only while one is asked; then what the position says. */
+/* ONE BOARD RULE FOR EVERY CHESS (owner, 14 Dec: chess for four drew pill tags off the card's edge): an n × n grid of square cells scaled to
+   the card's width (css .chess, --n), the same square colours and the same glyphs (CH_GLYPH) for every game; a cell off the board (chess for
+   four's corners) is an empty square, no button. Each cell { i, cls, act, label, glyph, ink? } or { off: true }; `ink` its piece's colours as root tokens (--pc, --rim). tools/checks/one-board.js */
+function boardDraw_(n, cells, label, more) {
+  return '<div class="chess' + (more || '') + '" role="grid" aria-label="' + label + '" style="--n: ' + n + '">' + cells.map(c => (c.off ? '<span class="off"></span>'
+    : '<button type="button" class="' + c.cls.join(' ') + '"' + (c.ink ? ' style="' + c.ink + '"' : '') + ' data-do="' + c.act + '" data-sq="' + c.i + '" aria-label="' + c.label + '">' + (c.glyph || '') + '</button>')).join('') + '</div>';
+}
 function chessBoard_() {
   const p = CHESS.pos, end = chessEnd_(p), mine = CHESS.pick >= 0 ? chLegalMoves_(p).filter(m => m.from === CHESS.pick) : [],
     chk = chInCheck_(p, p.turn) ? chKingSquare_(p, p.turn) : -1;
@@ -234,9 +241,9 @@ function chessBoard_() {
     if (CHESS.last && (i === CHESS.last.from || i === CHESS.last.to)) cls.push('last'); if (i === chk) cls.push('chk');
     if (c !== '_') cls.push(chIsWhite_(c) ? 'wp' : 'bp');
     const who = c === '_' ? '' : ', ' + (chIsWhite_(c) ? 'white ' : 'black ') + CH_NAME[c.toLowerCase()];
-    return '<button type="button" class="' + cls.join(' ') + '" data-do="chess-sq" data-sq="' + i + '" aria-label="' + chSq_(i) + who + '">' + (c === '_' ? '' : CH_GLYPH[c.toLowerCase()]) + '</button>'; }).join('');
+    return { i, cls, act: 'chess-sq', label: chSq_(i) + who, glyph: c === '_' ? '' : CH_GLYPH[c.toLowerCase()] }; });
   const promo = CHESS.promo ? '<p class="chess-promo">' + 'QRBN'.split('').map(q => '<button type="button" class="pc ' + (p.turn === CH_WHITE ? 'wp' : 'bp') + '" data-do="chess-promo" data-p="' + q + '" aria-label="' + CH_NAME[q.toLowerCase()] + '">' + CH_GLYPH[q.toLowerCase()] + '</button>').join('') + '</p>' : '';
-  return '<div class="chess' + (end ? ' is-over' : '') + '" role="grid" aria-label="chess board">' + sq + '</div>' + promo + '<p class="chess-say" aria-live="polite">' + chessSay_() + '</p>';
+  return boardDraw_(8, sq, 'chess board', end ? ' is-over' : '') + promo + '<p class="chess-say" aria-live="polite">' + chessSay_() + '</p>';
 }
 /* A TAP ON THE BOARD: a finished game starts again; a piece of the side to move is picked; a picked piece goes to a square it may reach;
    anything else is refused and only the pick is let go. */
