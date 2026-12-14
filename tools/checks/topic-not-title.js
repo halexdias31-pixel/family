@@ -4,7 +4,7 @@
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '../..');
 function run(read, tracked, plant) {
-  const T = require('../lib/topic-of.js'), names = T.ideaNames(JSON.parse(read('data/settings/taxonomy.json'))), said = n => n && String(n), rows = require('../lib/clean.js').rows(JSON.parse(read('data/questions.json'))).rows; /* as the build reads them: topics a list */
+  const T = require('../lib/topic-of.js'), names = T.ideaNames(JSON.parse(read('data/settings/settings.json')).taxonomy.value), said = n => n && String(n), rows = require('../lib/clean.js').rows(JSON.parse(read('data/questions.json'))).rows; /* as the build reads them: topics a list */
   const L = require('../split-library.js'), out = [], bad = {};
   const docs = new Map(rows.filter(r => r.kind === 'document').map(r => [r.paper_id, r]));
   const built = plant && plant.p === 'keep' ? rows : [].concat(...Object.values(L.split(rows, {}).slices).map(s => s.rows));

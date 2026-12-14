@@ -148,7 +148,7 @@ function settingsOut() {
   const j = SD.settings();
   /* OUR PICTURES' NAMES (owner, 20 Nov) are settings.json `pictures`, the one list (PFP_PICTURES, PFP_ART's keys). */
   /* AND THE SCHOOL YEARS (owner, 30 Nov): data/settings/isced.json `school`, the one base fact the Level ladder is derived from. */
-  j.school = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school;
+  j.school = require('./lib/one-settings.js').values().iscedLevels.school;
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
      ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
   j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);

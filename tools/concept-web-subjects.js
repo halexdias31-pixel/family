@@ -23,7 +23,7 @@ const COUNTRY = 'uk';
 function draft(sub) {
   const CN = require('./lib/concept-name.js');
   const e = CU.entries().find(x => x.country === COUNTRY && x.subject === sub); if (!e) return null;
-  const T = e.T, X = CU.index(T), isced = SD.json('data/settings/isced.json');
+  const T = e.T, X = CU.index(T), isced = require('./lib/one-settings.js').values().iscedLevels;
   const R = {}; (isced.stages[COUNTRY] || []).forEach((s, i) => { R[s.stage] = { i, isced: s.isced }; });
   const leaves = T.nodes.filter(n => !X.kids[n.id]);
   const K = CN.commands(leaves.map(n => n.name));
@@ -110,4 +110,4 @@ function webs() { const out = {}; SUBJECTS().forEach(sub => { const D = draft(su
 
 module.exports = { run, draft, webs };
 main(module, run);
-module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/settings.json'], writes: ['docs/concept-web-premises.md'] };
+module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/settings.json'], writes: ['docs/concept-web-premises.md'] };

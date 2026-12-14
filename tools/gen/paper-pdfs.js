@@ -642,7 +642,7 @@ async function words_main(argv) {
   const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
   const held = new Map();
-  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });

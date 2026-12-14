@@ -39,7 +39,7 @@ module.exports.values = read => {
   if (!read && VAL && (ownSettings(), VAL.k === OWN.k)) return Object.assign({}, VAL.v); /* its own top, the entries shared and frozen */
   const S = module.exports.settings(read), out = {};
   Object.keys(S).forEach(k => { const e = S[k]; out[k] = (e && typeof e === 'object' && !Array.isArray(e) && 'value' in e && k !== 'choices' && k !== 'sources') ? e.value : e; });
-  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (json((read || own)('data/settings/isced.json')).school || {}).uk);
+  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (((S.iscedLevels || {}).value || json((read || own)('data/settings/isced.json'))).school || {}).uk);
   if (!read) { VAL = { k: OWN.k, v: freeze(out) }; return Object.assign({}, out); }
   return out;
 };

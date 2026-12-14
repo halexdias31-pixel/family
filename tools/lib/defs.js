@@ -21,7 +21,7 @@ function names(D, sub) {
   Object.keys(D.defs).forEach(id => { if (D.defs[id].name) out[id] = D.defs[id].name; });
   if (sub && sub !== 'maths') return out;
   require('./one-settings.js').values().premises.premises.forEach(p => { out[p.id] = p.name; });
-  Object.assign(out, rd('data/settings/taxonomy.json').Maths.ideaNames);
+  Object.assign(out, require('./one-settings.js').values().taxonomy.Maths.ideaNames);
   return out;
 }
 

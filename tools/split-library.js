@@ -17,7 +17,7 @@ const FACETS = { subject: c => [].concat(c.subject || []).join(' '), level: c =>
    year) names, through data/settings/isced.json school.uk; the stage's exam is the level when no other stage sits it (GCSE, A-Level), else
    the stage (KS2: SATs end KS1 too). Two stages are each one's level, a list ("KS3, GCSE": owner, 7 Dec, 200 1st Class Maths worksheets
    for KS3 and KS4 were under no level, so never under GCSE); none: no level. because: word:derive (least work: code does it, not a person) */
-const SCHOOL = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school.uk;
+const SCHOOL = require('./lib/one-settings.js').values().iscedLevels.school.uk;
 const STAGES = [...new Set(SCHOOL.years.map(y => y.stage))];
 const word = (t, w) => new RegExp('(^|[^a-z0-9])' + w.toLowerCase().replace(/[^a-z0-9]/g, m => '\\' + m) + '($|[^a-z0-9])').test(String(t || '').toLowerCase());
 function levelOf(c) {
@@ -37,7 +37,7 @@ const TOPIC = require('./lib/topic-of.js'), CLEAN = require('./lib/clean.js');
 const HELD = [];
 const clean = (rs, what) => { const c = CLEAN.rows(rs); c.held.forEach(h => HELD.push(Object.assign({ from: what }, h))); return c.rows; };
 function split(rows, status, tax) {
-  const names = TOPIC.ideaNames(tax || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8')));
+  const names = TOPIC.ideaNames(tax || require('./lib/one-settings.js').values().taxonomy);
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
   rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? [] : levelOf(r), t = tierOf(r);
     cards.set(r.paper_id, lv.length || (t && t !== r.tier) ? Object.assign({}, r, lv.length ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
@@ -147,5 +147,5 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
