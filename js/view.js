@@ -433,7 +433,7 @@ const itemCellChange_ = (x, items, rows, again) => {
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
-const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs itemWrite_) */
+const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
     writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
   const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
@@ -562,7 +562,7 @@ const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields
   return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
 const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
-/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
+/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs taskMayWrite_). */
 const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE DETAIL: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a detail

@@ -100,7 +100,7 @@ function bookingGs(rows) {
     + '/* Each item kind:verb → the tiers allowed. Not listed → refused. */\n'
     + 'const ITEM_PERMISSIONS = {\n' + Object.keys(it).sort().map(a => "  '" + a + "': [" + ROLES.filter(r => it[a][r]).map(q).join(', ') + '],').join('\n') + '\n};\n\n'
     + '/* WHETHER THIS TIER MAY kind:verb. */\n'
-    + 'function itemMay_(kind, verb, role) {\n'
+    + 'function taskMay_(kind, verb, role) {\n'
     + "  const r = Object.prototype.hasOwnProperty.call(ITEM_PERMISSIONS, kind + ':' + verb) ? ITEM_PERMISSIONS[kind + ':' + verb] : null;\n"
     + '  return !!r && r.indexOf(role) !== -1;\n'
     + '}\n\n'

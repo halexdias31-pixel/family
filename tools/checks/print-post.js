@@ -37,9 +37,9 @@ function faults(read, plant) {
       { person_id: 'POWN', first_name: 'Made', last_name: 'Owner', email: 'owner@example.invalid', role: 'admin' }];
     globalThis.__tasks = {}; globalThis.__gone = [];
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
-    holdsSite_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
+    holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     newId_ = p => p + Object.keys(__tasks).length;
-    itemWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };
+    taskWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };
     itemDeleteOf_ = (k, b) => { __gone.push(b.task_id); delete __tasks[b.task_id]; return { ok: true }; };
     libContent_ = ids => ({ items: Object.fromEntries(ids.map(t => [t, { html: '<p>Work out 3 &times; 4 &le; &pi;r<sup>2</sup></p>', answer: '12', mark_words: 'B1 cao' }])), missing: [] });`);
   if (plant && plant.code) $(plant.code);
@@ -49,16 +49,16 @@ function faults(read, plant) {
     papers: [{ paper: 'P-MADE-1', name: 'Made-up Paper 1', rows: Array.from({ length: 12 }, (_, i) => ({ id: 'Q-MADE-1-' + (i + 1), marks: 4 })) }] };
 
   /* (1) no LULU_API: refused, nothing fetched */
-  const off = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));') || '{}');
+  const off = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', taskViewer_(' + kid + ')));') || '{}');
   if (off.why !== 'print-off' || calls.length) out.push('with LULU_API unset the order still ran (' + JSON.stringify(off).slice(0, 120) + ', ' + calls.length + ' fetches)');
   /* (1b) a base that is not a sandbox (owner, 14 Dec: sandbox only until he switches print live): refused, nothing fetched */
   props.LULU_API = 'https://api.lulu.invalid'; props.LULU_CLIENT_KEY = 'k'; props.LULU_CLIENT_SECRET = 's';
-  const live = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));') || '{}');
+  const live = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', taskViewer_(' + kid + ')));') || '{}');
   if (live.why !== 'print-off' || calls.length) out.push('a LULU_API that is not Lulu\'s sandbox was called while print is not live (' + JSON.stringify(live).slice(0, 120) + ', ' + calls.length + ' fetches)');
   props.LULU_API = BASE;
 
   /* (2) a child asks */
-  const r = $('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));');
+  const r = $('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', taskViewer_(' + kid + ')));');
   let got = {}; try { got = JSON.parse(r); } catch (e) { out.push('the ask threw: ' + r); return out; }
   if (!got.ok) { out.push('the ask failed: ' + r); return out; }
   const tasks = JSON.parse($('return JSON.stringify(__tasks);')), list = Object.values(tasks);
@@ -85,7 +85,7 @@ function faults(read, plant) {
   if (JSON.stringify(bind) !== JSON.stringify(['coil', 'coil', 'perfect', null])) out.push('the binding by page count is not coil, then perfect bound, then none over the cap: ' + JSON.stringify(bind));
 
   /* (4) the child cannot approve; the owner's tick does */
-  const no = JSON.parse($('return JSON.stringify(printAnswer_({ op: "approve", order: "' + order.id + '" }, itemViewer_(' + kid + ')));') || '{}');
+  const no = JSON.parse($('return JSON.stringify(printAnswer_({ op: "approve", order: "' + order.id + '" }, taskViewer_(' + kid + ')));') || '{}');
   const kidTick = $('return JSON.stringify(printTicked_("PKID", [{ key: "habit:task:' + order.ownerTask + '@once" }]));');
   if (!no.error || calls.some(c => /\/print-jobs\/$/.test(c.url)) || kidTick !== 'null') out.push('one who is not the owner approved a print');
   $('printTicked_("POWN", [{ key: "habit:task:' + order.ownerTask + '@once" }]);');
@@ -105,7 +105,7 @@ function faults(read, plant) {
   if (after[order.ownerTask]) out.push('the owner\'s task stayed after he approved');
 
   /* (5) posted, with tracking; the links taken back */
-  const st = JSON.parse($('return JSON.stringify(printAnswer_({ op: "status", key: "' + order.key + '" }, itemViewer_(' + kid + ')));') || '{}');
+  const st = JSON.parse($('return JSON.stringify(printAnswer_({ op: "status", key: "' + order.key + '" }, taskViewer_(' + kid + ')));') || '{}');
   if (st.step !== 'posted' || !/TRK123/.test(st.said || '') || !/TRK123/.test((JSON.parse($('return JSON.stringify(__tasks);'))[order.myTask] || {}).notes || '')) out.push('Lulu\'s SHIPPED is not said as posted with its tracking: ' + JSON.stringify(st));
   if (files[order.file] && files[order.file].shared !== 'private') out.push('the bundle stays shared by link after Lulu has it');
 

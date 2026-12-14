@@ -14,7 +14,7 @@ const PAYLOAD = () => fs.readFileSync(process.env.SITE_PAYLOAD || path.join(ROOT
 /* EACH ROLE'S ACCOUNT and whom it reaches: the one made-up set (tools/fixtures/made-up.js). */
 const { USERS, REACH } = require('../fixtures/made-up.js');
 const KINDS = () => { const s = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), a = s.indexOf('{'); return JSON.parse(s.slice(a, s.indexOf('\n', a)).replace(/;\s*$/, '')).kinds; };
-/* THE PAYLOAD AS THE BACKEND SENDS IT TO ONE VIEWER (backend/items.gs itemMaySee_, the one set rule): a kind's rows go to a viewer its `see.who`
+/* THE PAYLOAD AS THE BACKEND SENDS IT TO ONE VIEWER (backend/items.gs taskMaySee_, the one set rule): a kind's rows go to a viewer its `see.who`
    opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the owner
    gets all. Every role was once handed the owner's whole payload, so a child's home showed the owner's choices. because: should.private */
 function shaped(body, user) {

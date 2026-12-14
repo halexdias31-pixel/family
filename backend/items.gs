@@ -13,7 +13,7 @@ function itemKind_(kind) {
 
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
-function itemViewer_(row) {
+function taskViewer_(row) {
   if (!row) return { row: null, id: '', site: false, family: [], children: null, reach: null };
   const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
   return { row, id, site: holdsSite_(row), family: cares, children: null, reach: null };
@@ -24,7 +24,7 @@ function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
 /* WHOSE AN ITEM IS: the values of its kind's `owner` columns (a cell may list several, comma-separated). */
 /* ONE DETAIL FOR EVERYONE (owner, 9 Dec): every stored kind's people are its `made_by` and its `shared_with`, beside any owner column the
    kind still names; no role or relation adds anyone. tools/checks/made-by-all.js. */
-function itemOwners_(spec, data) {
+function taskOwners_(spec, data) {
   const out = [];
   (spec.sheet.owner || []).forEach(c => listOf_(data[c]).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
   [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
@@ -33,7 +33,7 @@ function itemOwners_(spec, data) {
 
 /* THE SEE-WORDS (kinds.json `see.who`): anyone, signedIn, self, family, staff, admin — any one is enough; `owner` (18 Nov) is the owner alone, no other admin. */
 /* NO ROLE SEES MORE (owner, 9 Dec): an admin, the owner and an `owner` kind are seen by sharing alone, like everything else. tools/checks/no-roles.js. */
-function itemMaySee_(spec, data, v) {
+function taskMaySee_(spec, data, v) {
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
   /* A PRIVATE SYSTEM RECORD (data/settings/schema.json sees.private: a push token, a entry, a vote, a library serve, a reaction): its maker alone. */
   if (spec.private) return !!v.row && !!S(v.id) && S(data[colName_('madeBy')]) === S(v.id);
@@ -50,9 +50,9 @@ function itemMaySee_(spec, data, v) {
    people is seen by those three, plus whoever made it; no relation, "family" or "teaches", widens it; children still never see prices):
    its owner columns and the person or learner it names. tools/checks/per-task.js holds it. */
 function itemPeople_(spec, data) {
-  return itemOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
+  return taskOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
-/* SHARING ONLY (owner, 9 Dec): a person in the item's set may see it, as they may write it (itemWrite_); a kind no see-word opens to its
+/* SHARING ONLY (owner, 9 Dec): a person in the item's set may see it, as they may write it (taskWrite_); a kind no see-word opens to its
    people (`admin` alone) still opens to those its owner columns name (a task's `person_id`, a list). because: should.once+persons */
 const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
 const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', 'staff'].indexOf(norm(w)) !== -1);
@@ -60,12 +60,12 @@ const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', '
    `shared_with`; a list kind's row (a task: anyone shares any task with anyone) or a row that names no maker, its owner columns too. No kind is
    anyone's by its name. tools/checks/no-roles.js. because: should.once+persons */
 function itemWriters_(kind, spec, data) {
-  if (LIST_KINDS[kind] || !S((data || {})[colName_('madeBy')])) return itemOwners_(spec, data || {});
+  if (LIST_KINDS[kind] || !S((data || {})[colName_('madeBy')])) return taskOwners_(spec, data || {});
   const out = []; [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
-const itemMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && itemWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
-function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
+const taskMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && itemWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
+function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
 
 /* THE DETAILS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
@@ -78,7 +78,7 @@ function itemHidden_(spec, v) {
     return false;
   };
 }
-/* EVERY DETAIL THAT IS NOT HIDDEN (owner, 9 Dec: no roles, no parts): who sees the item is decided by its set alone (itemMaySee_). */
+/* EVERY DETAIL THAT IS NOT HIDDEN (owner, 9 Dec: no roles, no parts): who sees the item is decided by its set alone (taskMaySee_). */
 /* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
    those details of a row that names its maker go to that account only. because: should.private */
 const makerHides_ = (data, f, id) => { const by = S((data || {})[colName_('madeBy')]); return !!by && ((ITEM_STORE_KINDS.maker || []).indexOf(f) !== -1) && by !== S(id); };
@@ -126,29 +126,29 @@ function itemRead_(body, v) {
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
   if (home.blob && (!want || want.length > LIB_PER_CALL)) return { error: text_('msg-ask-for-at-most-ids', { v1: LIB_PER_CALL, v2: kind }), why: 'ids' };
   const items = itemRows_(kind)
-    .filter(it => (!want || want.indexOf(it.id) !== -1) && itemMaySee_(spec, it.data, v))
+    .filter(it => (!want || want.indexOf(it.id) !== -1) && taskMaySee_(spec, it.data, v))
     .map(it => ({ id: it.id, kind, data: itemShape_(spec, it.data, v) }));
   return { ok: true, kind, items };
 }
 
 /* ---------- WRITE: one item upserted. The kind's `edit` words, else its permissions.json `save` row, else an admin; */
 /* a non-admin writes only an item that is theirs, never another owner onto it, and never a detail they would not be sent. */
-function itemMayWrite_(kind, spec, v) {
+function taskMayWrite_(kind, spec, v) {
   if (!v.row) return false;
   if (S((spec.see || {}).who).split(',').map(norm).indexOf('owner') !== -1) return true; /* an `owner` kind: anyone signed in keeps their own (plain sharing) */
-  /* A LIST KIND WITH A SET (a task, a food: owner, 9 Dec, anyone shares any task with anyone): any account writes it, and itemWrite_ keeps
+  /* A LIST KIND WITH A SET (a task, a food: owner, 9 Dec, anyone shares any task with anyone): any account writes it, and taskWrite_ keeps
      each to the rows whose set names them. */
   if (LIST_KINDS[kind] && (spec.sheet.owner || []).length) return true;
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self');
-  return itemMay_(kind, 'save', itemRole_(v));
+  return taskMay_(kind, 'save', itemRole_(v));
 }
 const MADE_BY_F_ = () => colName_('madeBy'); /* asked when used: colName_ is js/shared-names.js, loaded after this file */
-function itemWrite_(body, v) {
+function taskWrite_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
   let given = body.item;
   if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: text_('msg-send-the-item-as-an-object'), why: 'item' };
-  if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   /* EACH SENT DETAIL AGAINST ITS DECLARATION (kinds.json `fields`), the checks' job done at save time. */
   if (Array.isArray(spec.fields)) { /* a detail list (a person's `fields` are its settings' properties, not a list) */
     const bad = [];
@@ -193,7 +193,7 @@ function itemWrite_(body, v) {
   if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', fields: bad };
   {
     const next = Object.assign({}, have ? have.data : {}, given);
-    if (!itemMayChange_(kind, spec, next, v) || (have && !itemMayChange_(kind, spec, have.data, v))) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
+    if (!taskMayChange_(kind, spec, next, v) || (have && !taskMayChange_(kind, spec, have.data, v))) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
   }
   /* A KIND WITH A `clash` (the timetable, owner 26 Nov): the row as it would be, against the kind's other rows, by the site's one rule (clashOf_). */
   if (spec.clash) {
@@ -334,7 +334,7 @@ function itemFind_(kind, spec, item, body) {
   if (!spec.match) return null;
   return rows.find(it => spec.match.every(c => key(it.data[c]) === key(item[c]))) || null;
 }
-function itemViewerOf_(body) { return itemViewer_(findPerson('', S(body.personId)) || null); }
+function itemViewerOf_(body) { return taskViewer_(findPerson('', S(body.personId)) || null); }
 function itemSaveOf_(kind, body, v) {
   if (Object.prototype.hasOwnProperty.call(ITEM_CELL_KINDS, kind)) return itemCellSave_(kind, ITEM_CELL_KINDS[kind], body, v);
   const spec = itemKind_(kind);
@@ -346,23 +346,23 @@ function itemSaveOf_(kind, body, v) {
   const idCol = [].concat(home.id)[0];
   if ([].concat(home.id).length === 1 && !S(item[idCol])) item[idCol] = have ? have.id : newId_(spec.idPrefix);
   if (spec.append) { /* A HISTORY KIND (facts): every save is a new row, never an overwrite. */
-    if (!itemMayWrite_(kind, spec, v)) return { error: text_('err-not-authorised'), why: 'kind' };
+    if (!taskMayWrite_(kind, spec, v)) return { error: text_('err-not-authorised'), why: 'kind' };
     addRow(read(home.tab), item);
     clearCache();
     return { ok: true, kind, made: true, item: itemShape_(spec, item, v) };
   }
-  const out = itemWrite_({ kind, item }, v);
+  const out = taskWrite_({ kind, item }, v);
   return out.ok ? Object.assign(out, { item: itemShape_(spec, item, v) }) : out;
 }
 function itemDeleteOf_(kind, body, v) {
   const spec = itemKind_(kind);
   if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-deleted-here'), why: 'kind' };
-  if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   const made = spec.fields ? itemFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
   const have = itemFind_(kind, spec, made, body);
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
-  if (!itemMayChange_(kind, spec, have.data, v)) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
+  if (!taskMayChange_(kind, spec, have.data, v)) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
   /* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): a delete is a detail, `deleted` (when), never a row cut; the Finder
      hides it unless "Deleted" is chosen; a save clears it (restore); deletedPurge_ cuts it after safety.deletedDays, a backup first. */
   deletedMark_(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row, new Date().toISOString());
@@ -439,7 +439,7 @@ function itemCellWhose_(spec, body, v) {
     const r = findPerson(S(body.who), S(body.whoId));
     if (!r) return { error: text_('err-no-that-person'), why: 'not-found' };
     /* a person row with no maker yet (before people-made-by-10dec) is nobody's to change here: refused, never opened to its own person. */
-    return S(r[colName_('madeBy')]) && itemMayChange_('person', itemKind_('person'), r, v) ? { t, r } : { error: text_('err-not-authorised'), why: 'owner' };
+    return S(r[colName_('madeBy')]) && taskMayChange_('person', itemKind_('person'), r, v) ? { t, r } : { error: text_('err-not-authorised'), why: 'owner' };
   }
   const want = S(body.targetId);
   if (!want || want === v.id) return { t, r: t.rows.find(x => pidOf_(x) === v.id) || v.row };
@@ -486,7 +486,7 @@ const ITEM_HOOKS_ = {
     return { success: true, business: out }; } },
 };
 function itemCellSave_(kind, spec, body, v) {
-  if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   const st = spec.store, H = ITEM_HOOKS_[st.hook || kind] || {};
   const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
   const fields = (spec.fields || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
@@ -501,7 +501,7 @@ function itemCellSave_(kind, spec, body, v) {
     if (no) return typeof no === 'string' ? { error: no } : no;
     /* EACH ROW ITS MAKER'S (owner, 9 Dec: no roles): a key's row changed only by its made_by or shared_with; a new key only by one who made
        the site's other settings, and it is theirs. */
-    const SK = itemKind_('setting'), mine = row => itemMayChange_('setting', SK, row, v);
+    const SK = itemKind_('setting'), mine = row => taskMayChange_('setting', SK, row, v);
     if (Object.keys(it).some(k => { const row = t.rows.find(x => norm(x.key) === k); return row ? !mine(row) : !t.rows.some(mine); }))
       return { error: text_('err-not-authorised'), why: 'owner' };
     Object.keys(it).forEach(k => { const row = t.rows.find(x => norm(x.key) === k);
@@ -534,7 +534,7 @@ function itemPut_(kind, row, cells) {
   const miss = row && !t.moved ? Object.keys(cells).filter(c => t.headers.indexOf(c) < 0) : []; /* a moved kind's row is JSON: any detail */
   if (miss.length) return 'The ' + kind + ' tab has no ' + miss.join(', ') + ' column: open the site once as an admin — nothing was saved.';
   /* EVERY CELL AGAINST ITS DECLARATION (owner, 30 Nov: validation from the schema at save): each written detail a person gives is held to its
-     kinds.json type, limits and options (itemField_, as itemSave_ is); a new row's needed details must be there. Nothing is written on a refusal. */
+     kinds.json type, limits and options (itemField_, as taskSave_ is); a new row's needed details must be there. Nothing is written on a refusal. */
   const bad = [];
   ((cell || spec).fields || []).filter(F => (F.given_by || 'person') === 'person').forEach(F => {
     const v = cells[F.f];
@@ -548,8 +548,8 @@ function itemPut_(kind, row, cells) {
   return '';
 }
 
-/* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
-function itemSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
+/* THE DOOR HANDLERS kinds.json `posts` names (`taskSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
+function taskSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
@@ -569,7 +569,7 @@ function itemEvent_(body, v) {
 }
 
 /* ---------- ONE WAY TO SHARE AND TO JOIN (owner, 4 Dec): sharing a thing, or joining a lesson or a family, is adding a person to its set
-   (its kind's first `owner` column, a comma list), and leaving is taking them out; written by the one write (itemWrite_), so who may
+   (its kind's first `owner` column, a comma list), and leaving is taking them out; written by the one write (taskWrite_), so who may
    change the set is who may change the thing. No separate share, invite, claim or link door. because: should.once */
 function itemSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
@@ -588,14 +588,14 @@ function itemSet_(body, v) {
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
-    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
+    return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = listOf_(have.data[own]), out = body.out === true;
   const next = out ? now.filter(x => key(x) !== key(pid)) : now.concat(now.some(x => key(x) === key(pid)) ? [] : [pid]);
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next };
   [].concat(home.id).forEach(c => { item[c] = have.data[c]; });
-  return itemWrite_({ kind, item }, v);
+  return taskWrite_({ kind, item }, v);
 }
 
 /* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the owner may
@@ -618,9 +618,9 @@ function itemDocket_(body, v) {
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
   const have = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
-  if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
+  if (have && S(have.data[DELETED_F])) return taskWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
-  return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id] } }, v);
+  return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id] } }, v);
 }
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
@@ -637,9 +637,9 @@ function sharedRowPure_(id, data, nameOf, viewerId) {
 function itemSharedTasks_(v) {
   if (!v || !v.row) return [];
   const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = itemKind_('task');
-  /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (itemMaySee_), not only those shared
+  /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (taskMaySee_), not only those shared
      with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
-  const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && itemMaySee_(K, it.data, v));
+  const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && taskMaySee_(K, it.data, v));
   return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* `sharedReplyAdd_`, `itemTasksOf_` AND `itemReplyAdd_` WERE HERE: the Entry button and its store (a task's `replies` detail) folded into the
@@ -649,9 +649,9 @@ function itemSharedTasks_(v) {
 function itemAnswer_(body) {
   const row = S(body.token) ? authWhoIs_(body.token) : null;
   if (S(body.token) && !row) return errOf_('err-sign-in-again', 'signed-out');
-  const v = itemViewer_(row), mode = S(body.mode || 'read');
+  const v = taskViewer_(row), mode = S(body.mode || 'read');
   if (mode === 'read') return itemRead_(body, v);
-  if (mode === 'write') return itemWrite_(body, v);
+  if (mode === 'write') return taskWrite_(body, v);
   if (mode === 'event') return itemEvent_(body, v);
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);

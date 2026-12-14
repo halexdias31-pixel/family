@@ -2,7 +2,7 @@
    Run in the backend as it runs (tools/lib/backend-vm.js), on a made-up book: an admin, a teacher, a child and a parent (each as the old
    records said it: a role cell, a family link, a listed teacher, a child's birth date, and the flags the role code once read on a viewer)
    and the owner, each asked about rows of every stored kind that nothing shares with them, answer exactly as a plain account does at the
-   item door's see (itemMaySee_), its write (itemMayWrite_) and doPost's gate (accessDenied, the door's itemMay_). And no role or relation
+   item door's see (taskMaySee_), its write (taskMayWrite_) and doPost's gate (accessDenied, the door's taskMay_). And no role or relation
    reader is left in js/ or backend/ outside the jobs' own files (access-job-*.gs). Each break is planted and must be caught. because: should.private+persons */
 'use strict';
 const SITE_TASK_ = require('../../data/settings/settings.json').siteTask.value; /* the site's settings task (settings.json siteTask) */
@@ -35,14 +35,14 @@ function faults(text, plant) {
     PTUT: '{ tier: "member", rank: "staff", role: "tutor", staff: true, teaches: ["PKID"] }', PKID: '{ tier: "child", rank: "student", role: "student", child: true }',
     PPAR: '{ tier: "member", rank: "client", role: "client", family: ["PKID"], children: ["PKID"], reach: { PKID: ["family"] } }' };
   const ask = (pid, body) => JSON.parse($(`clearCache(); const me = read(TAB.people).rows.find(x => x.person_id === '${pid}');
-    const v = Object.assign(itemViewer_(me), ${who[pid]}); const o = {};
+    const v = Object.assign(taskViewer_(me), ${who[pid]}); const o = {};
     Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { const spec = itemKind_(k); if (!spec || !spec.sheet || spec.sheet.to === 'events') return;
       /* a row of this kind made by another, nothing shared, about another (every id column names POTH) */
       const d = { made_by: 'POTH', person_id: 'POTH', learner_id: 'POTH' }; [].concat(spec.sheet.owner || []).forEach(c => { d[c] = 'POTH'; });
-      o[k] = [itemMaySee_(spec, d, v), itemMayWrite_(k, spec, v)].join('/'); });
+      o[k] = [taskMaySee_(spec, d, v), taskMayWrite_(k, spec, v)].join('/'); });
     authWhoIs_ = t => (t === 'TOK' ? me : null);
     Object.keys(PERMISSIONS).forEach(a => { o['gate ' + a] = accessDenied(a, { token: 'TOK', personId: '${pid}' }) || 'ok'; });
-    Object.keys(itemDoors_()).forEach(kv => { const [i, vb] = kv.split(':'); o['door ' + kv] = String(itemMay_(i, vb, readItemsRole_(me))); });
+    Object.keys(itemDoors_()).forEach(kv => { const [i, vb] = kv.split(':'); o['door ' + kv] = String(taskMay_(i, vb, readItemsRole_(me))); });
     return JSON.stringify(o);`));
   let plain;
   try { plain = ask('PPLN'); } catch (e) { return ['the made-up book does not run: ' + e.message]; }
@@ -64,9 +64,9 @@ module.exports = {
   pass: 'an admin, a teacher, a child, a parent and the owner each see, write and pass the gate exactly as a plain account on rows nothing shares with them; no role reader left',
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
-    { what: 'an admin sees everything', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.admin) return true; return f(spec, data, v); })(itemMaySee_);' },
-    { what: 'the owner sees an unshared row', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.site) return true; return f(spec, data, v); })(itemMaySee_);' },
-    { what: 'a child may not write', code: 'itemMayWrite_ = (f => function (k, spec, v) { if (v.child) return false; return f(k, spec, v); })(itemMayWrite_);' },
+    { what: 'an admin sees everything', code: 'taskMaySee_ = (f => function (spec, data, v) { if (v.admin) return true; return f(spec, data, v); })(taskMaySee_);' },
+    { what: 'the owner sees an unshared row', code: 'taskMaySee_ = (f => function (spec, data, v) { if (v.site) return true; return f(spec, data, v); })(taskMaySee_);' },
+    { what: 'a child may not write', code: 'taskMayWrite_ = (f => function (k, spec, v) { if (v.child) return false; return f(k, spec, v); })(taskMayWrite_);' },
     { what: 'the gate asks a role', code: 'accessDenied = (f => function (a, b) { const w = authWhoIs_(b.token); if (w && /child/.test(w.role)) return "no"; return f(a, b); })(accessDenied);' },
     { what: 'a role reader comes back', files: { 'backend/items.gs': 'if (hasRole(me, "admin")) return true;' } }],
 };

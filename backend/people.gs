@@ -960,7 +960,7 @@ function notifyOf_(r) {
 
 /* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
    `alert` kind (kinds/alert.json), its set the person (the owner's own alerts, sent to no row, his), so it is in their list with all the
-   other things they see (items.gs itemMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   other things they see (items.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */
@@ -1105,7 +1105,7 @@ function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
   let t = null;
   try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
-  return (_cache.siteHolders_ = t ? itemOwners_(itemKind_('task'), t).map(key) : []);
+  return (_cache.siteHolders_ = t ? taskOwners_(itemKind_('task'), t).map(key) : []);
 }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 /* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */

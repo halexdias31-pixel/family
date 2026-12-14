@@ -137,7 +137,7 @@ function formFields(kinds, M) {
 
 /* WHO EACH KIND IS FOR, FROM THE SCHEMA ALONE (docs/schema-plan.md step 5): data/settings/schema.json `sees.audience` laid on kinds.json as
    it is read (tools/lib/kinds-src.js): a kind's or activity's `audience`, a stored kind's `see.who` (seeWhoOf: the words the site and backend
-   read, itemMaySee_). kinds.json never says either (tools/checks/schema.js). */
+   read, taskMaySee_). kinds.json never says either (tools/checks/schema.js). */
 const AUDIENCE_WORDS = { self: 'self', parent: 'family', tutor: 'staff', signedIn: 'signedIn', anyone: 'anyone', guest: 'anyone', owner: 'owner' };
 function seeWhoOf(aud, at) {
   const w = (aud || []).map(a => { if (!AUDIENCE_WORDS[a]) throw new Error((at || '') + ': audience "' + a + '" is not one of ' + Object.keys(AUDIENCE_WORDS).join(', ')); return AUDIENCE_WORDS[a]; });
@@ -182,7 +182,7 @@ function canInto(j, S) {
 
 /* A FIELD'S OWN FORM IS THE SCHEMA'S (kind is just a detail, 13 Dec): a kind's own schema field that carries a form part (label, def, chars,
    max, step, or a word's `values`) is laid on as the kind's declared field ({ label, options, def, chars, min, max, step, say }), the shape
-   the generic save (items.gs itemSave_), askProps_, travelModeField_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
+   the generic save (items.gs taskSave_), askProps_, travelModeField_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
 const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
 function fieldsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};

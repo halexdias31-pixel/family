@@ -192,7 +192,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
   return rowsMoved;
 }
 
-/* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs itemSave_, kinds.json cells.profile: whose row, the write, the
+/* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs taskSave_, kinds.json cells.profile: whose row, the write, the
    admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its details are declared
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each detail's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
@@ -348,7 +348,7 @@ function taskBase_(cell) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return s.length.toString(36) + '.' + h.toString(36);
 }
-/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
+/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what an item needs.
    `whole` makes every item whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
@@ -469,10 +469,10 @@ function taskTidy_(raw) {
 }
 
 /* ---------- THE TIMETABLE, KEPT ON THE ACCOUNT § */
-/* `postSaveTimetable_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.timetable). */
+/* `postSaveTimetable_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.timetable). */
 
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
-/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
+/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
 
 
 /* ---------- A TUTOR'S INTRO VIDEO, IN 4 MB PARTS (8 Nov): Apps Script cannot hold 100 MB, so each part goes on to a Drive resumable upload. */
@@ -554,7 +554,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: itemSharedTasks_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -798,14 +798,14 @@ function docketAddress_(p, post) {
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (itemWrite_) and the one share (itemSet_), as the site sends them. */
-  if (r.del) { const w = itemWrite_({ kind: 'task', item: { [[].concat(itemKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, itemViewer_(me));
+  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (itemSet_), as the site sends them. */
+  if (r.del) { const w = taskWrite_({ kind: 'task', item: { [[].concat(itemKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, taskViewer_(me));
     if (!w || !w.ok) return say(text_('err-docket-saved')); }
   if (r.share) {
     const k = key(r.share.who), same = readKind_('person').rows.filter(p => key(pidOf_(p)) === k || key(p.handle) === k || key(firstNameOf_(p) + ' ' + lastNameOf_(p)) === k);
     if (!same.length) return say(text_('dk-say-no-account', { who: r.share.who }));
     if (same.length > 1) return say(text_('dk-say-which', { list: same.slice(0, 3).map(p => S(p.handle) || pidOf_(p)).join(', ') }));
-    const w = itemSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, itemViewer_(me));
+    const w = itemSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, taskViewer_(me));
     if (!w || !w.ok) return say(S(w && w.error) || text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
@@ -818,7 +818,7 @@ function docketAddress_(p, post) {
   return say(r.say);
 }
 /* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (itemSharedTasks_), its price to its maker alone. */
-function docketSharedOf_(me) { return itemSharedTasks_(itemViewer_(me)); }
+function docketSharedOf_(me) { return itemSharedTasks_(taskViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */

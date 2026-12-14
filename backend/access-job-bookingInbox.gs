@@ -3,7 +3,7 @@
    missing): learner, tutor (blank: the owner), subject, level, place (a name among the places of the tutor, else of the owner: a place is the site's, not per tutor; an online one keeps its meet link), start (local yyyy-mm-dd hh:mm, Europe/London),
    minutes, repeat (an RRULE); subject and level may be empty: then the learner's own facts give them, end (yyyy-mm-dd), delete (yes: the row is dropped unbooked), result (written by the backend). On every admin page load
    (setupOnAdminLoad_, everyLoad), like the docket inbox: BOOKING IS ADDING A TASK (owner, 9 Dec): each row becomes one task by the one save
-   (items.gs itemWrite_, as the owner): its day, time, minutes, repeat, end, place and price (by the rules, serverPrice_), shared with the learner
+   (items.gs taskWrite_, as the owner): its day, time, minutes, repeat, end, place and price (by the rules, serverPrice_), shared with the learner
    and the tutor (its `person_id` set); the price stays the owner's and the payer's, never a child's (the one net). Nothing is sent. A person is
    found by exact name or handle among everyone (the owner sees all); none or two is refused. A refused row stays with its reason in `result`; done
    rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each thing is written in one place) */
@@ -69,7 +69,7 @@ function bookingInboxFrom_(t, ss, src) {
       const task = bookingInboxTaskPure_({ start, minutes: txt('minutes'), repeat: txt('repeat'), end: txt('end'), place, subject, level,
         learner: fmtName_(L.p), people: [me, L.p, T.p].map(pidOf_), price: bookingInboxPrice_(T.p, subject, level, start, txt('minutes'), place) });
       if (task.why) why.push(task.why);
-      else { out = itemWrite_({ kind: 'task', item: task.item }, itemViewer_(me)); if (!out || !out.ok) why.push(S(out && out.error) || 'not booked'); } // because: persons (the owner reads why a row was left)
+      else { out = taskWrite_({ kind: 'task', item: task.item }, taskViewer_(me)); if (!out || !out.ok) why.push(S(out && out.error) || 'not booked'); } // because: persons (the owner reads why a row was left)
     }
     /* A REFUSED ROW KEEPS ITS CELLS (3 Dec): the reason goes beside them, on the row that still holds them now (another run may have moved or
        taken rows since this one read them); no such row, nothing is written. because: should.safe (it can be fixed and tried again) */
