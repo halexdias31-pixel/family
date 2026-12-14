@@ -21,16 +21,20 @@ function named(read) {
   Object.values(S.lists || {}).forEach(l => [].concat(Array.isArray(l) ? l : []).forEach(v => typeof v === 'string' && v.length > 2 && out.add(v)));
   return out;
 }
+/* a module's own table: one line, `const NAME_ = { ... };` */
+const TABLE_LINE = /^const [A-Z][A-Z0-9_]*_? = \{[^\n]*\};?$/gm;
 const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g;
 function countFile(t, N) {
   const raw = stripComments(stripGen(t)), c = { words: [], numbers: [], lists: [], branches: [] };
   /* strings out of the way for the number scan; each literal kept for the word scan */
-  let m; STR.lastIndex = 0; while ((m = STR.exec(raw))) { const s = m[1] != null ? m[1] : m[2];
+  /* A MODULE'S OWN TABLE names its words as it names its numbers (below): an identifier kept there (a folder's name, a stored answer) is named once. */
+  const named = raw.replace(TABLE_LINE, '');
+  let m; STR.lastIndex = 0; while ((m = STR.exec(named))) { const s = m[1] != null ? m[1] : m[2];
     if (/^[A-Z][a-z’']+(?: [A-Za-z’',&-]+){1,}[.!?…:]?$/.test(s) && !/\b(?:function|return|const)\b/.test(s)) c.words.push(s); }
   const bare = raw.replace(STR, '""').replace(/`(?:[^`\\]|\\.)*`/g, '""').replace(/\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g, '/r/');
   /* A MODULE'S OWN TABLE (owner, 14 Dec: "the constants in one token or settings table per module rather than loose"): the values of a
      top-level `const NAME_ = { ... };` (a name in capitals, an object of named values) are named once, so not counted; a loose number is. */
-  const loose = bare.replace(/^const [A-Z][A-Z0-9_]*_? = \{[^\n]*\};?$/gm, '');
+  const loose = bare.replace(TABLE_LINE, '');
   (loose.match(/(?<![\w.$])(?:\d+\.\d+|\d+e\d+|\d+)(?![\w.])/g) || []).filter(n => !PLAIN.has(n)).forEach(n => c.numbers.push(n));
   (raw.match(/\[\s*(?:(?:'[^'\n]*'|"[^"\n]*")\s*,\s*){2,}(?:'[^'\n]*'|"[^"\n]*")\s*,?\s*\]/g) || []).forEach(l => c.lists.push(l.slice(0, 60)));
   const re = /(?:[!=]==?\s*(['"])([^'"\n]+)\1|(['"])([^'"\n]+)\3\s*[!=]==?|\bcase\s+(['"])([^'"\n]+)\5\s*:)/g;
