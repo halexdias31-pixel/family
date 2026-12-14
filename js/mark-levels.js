@@ -7,7 +7,7 @@
    rest openers, `variedLength`), the word frequency rank past which a word is rare (`rareRank`), the words under which an answer is short
    (`shortWords`), a level's share kept just below the next (`below1`) and its narrowest band (`minBand`), the digits a number is held
    exactly in (`digitsExact`), and a point's words said (`saysMax`). */
-const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.' };
+const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.', signals: ['analysis', 'evaluate', 'compare', 'imagery'], numberTypes: ['count', 'lowest', 'mixed', 'standard'] };
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
@@ -205,7 +205,7 @@ function levelsSignals_(raw, key, rows, F, source) {
   const s = {};
   s.quote = s.inlines = new Set(qIn).size;
   s.term = new Set(has(text, levelsList_(rows, key.terms || 'language'))).size;
-  ['analysis', 'evaluate', 'compare', 'imagery'].forEach(n => { const L = levelsList_(rows, n); s[n] = sents.filter(t => has(t, L).length).length; });
+  LEVELS_.signals.forEach(n => { const L = levelsList_(rows, n); s[n] = sents.filter(t => has(t, L).length).length; });
   /* an indicative point is covered when half its content words (four letters up) stand in the answer; with no points there is nothing to
      measure, so no content signal (its weight then counts for nothing, as a signal never measured) */
   if (key.points.length) s.content = key.points.filter(p => p.some(w => { const cw = levelsWords_(levelsPlain_(w)).filter(t => t.length >= 4 && !LEVELS_GLUE.has(t));
@@ -299,7 +299,7 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'levels') return markLevels_(body, given, D, source);
   if (type === 'peel') return markPeel_(body, given, of, D, source);
   if (type === 'quote' || type === 'length' || type === 'accuracy') return markEnglish_(type, body, given, of, D, source);
-  if (['count', 'lowest', 'mixed', 'standard'].indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
+  if (LEVELS_.numberTypes.indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
   if (type === 'count' && /,\s*sum [\d./]+\s*,\s*from /i.test(body)) { const n = /^(\d+)/.exec(body), r = markSumFrom_(body.replace(/^\d+\s*,\s*sum\s*/i, ''), given, of);
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
   if (type === 'sum') return /\bfrom\b/i.test(body) ? markSumFrom_(body, given, of) : markNumbers_('sum ' + body, given, x, of);

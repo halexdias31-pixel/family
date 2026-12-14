@@ -6,7 +6,7 @@ const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$
 /* THE REPEATS' OWN BOUNDS, ONE TABLE (owner, 14 Dec: a module's numbers named once): how far ahead a task's next times are looked for
    (`aheadDays`), the most months a monthly rule walks (`monthsMax`, two hundred years) and the most steps any rule takes (`stepsMax`), and
    how many days of busy blocks are laid (`busyDays`). */
-const TICK_ = { aheadDays: 400, monthsMax: 2400, stepsMax: 20000, busyDays: 120 };
+const TICK_ = { aheadDays: 400, monthsMax: 2400, stepsMax: 20000, busyDays: 120, whenOld: ['start', 'dates', 'date', 'due'], whenKeys: ['start', 'dates', 'day'], repeatKeys: ['every', 'unit', 'on', 'rrule', 'repeat', 'again'] };
 const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
 const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
@@ -20,7 +20,7 @@ const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
    whenRead_ gives { start, dates, day } (null, [], null when none); whenWrite_ writes the shortest form that reads back the same. The old names
    (`start`, `dates`, `date`, `due`) are never read: the job when-one-9dec moved every row (proven 9 Dec; none left on them), and whenWrite_
    drops them. The repeat rule stays its own details: `when` says when, the rule how often. because: should.once+word:time */
-const WHEN_OLD_ = ['start', 'dates', 'date', 'due'];
+const WHEN_OLD_ = TICK_.whenOld;
 const whenHas_ = v => v != null && v !== '';
 const whenTimed_ = v => /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(String(v == null ? '' : v).trim());
 function whenRead_(x) {
@@ -47,7 +47,7 @@ function whenWrite_(x, w) {
 }
 /* A WHEN IN ITS FORM: a day or moment, a list of moments, or { start, dates, day } of those. */
 const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace(' ', 'T')); if (Array.isArray(v)) return v.every(m);
-  if (v && typeof v === 'object') return Object.keys(v).every(k => ['start', 'dates', 'day'].indexOf(k) >= 0) && (v.start == null || m(v.start)) && (v.day == null || m(v.day)) && (v.dates == null || (Array.isArray(v.dates) && v.dates.every(m)));
+  if (v && typeof v === 'object') return Object.keys(v).every(k => TICK_.whenKeys.indexOf(k) >= 0) && (v.start == null || m(v.start)) && (v.day == null || m(v.day)) && (v.dates == null || (Array.isArray(v.dates) && v.dates.every(m)));
   return m(v); };
 /* ONE REPEAT RULE (owner, 3 Dec; NO PARTS OF THE DAY, owner, 9 Dec): a task comes back every N hours, days or weeks, or on a calendar rule;
    only exact times and repeats, no morning, afternoon or evening and no day-part cycles. because: should.once+persons (a person does some
@@ -98,7 +98,7 @@ function repeatRead_(i) {
   return hours == null && !rule ? null : { hours, min: hours == null ? null : Math.round(hours * TICK_HOUR_MIN), rule }; }
 /* the shortest repeat details that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
 function repeatWrite_(x, r) {
-  ['every', 'unit', 'on', 'rrule', 'repeat', 'again'].forEach(f => delete x[f]);
+  TICK_.repeatKeys.forEach(f => delete x[f]);
   if (!r) return x;
   if (r.hours == null || r.rule) { x.rrule = String(r.rule); if (r.hours == null || (repeatRead_(x) || {}).hours === r.hours) return x; }
   const h = r.hours, W = 7 * 24;
