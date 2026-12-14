@@ -44,6 +44,7 @@
         "needs":     { "type": "list", "of": "text", "say": "What a practical needs." }
       } },
     "task": {
+      "sheet": {"tab": "tasks", "owner": ["person_id"]},
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",
       "find": "EVERY DETAIL THE SCHEMA DECLARES IS A STEP (owner, 13 Dec: no arbitrary steps): a field is a Finder step of its kind when its value is a word from a set (type word, a repeat, or a list of words), it is not the system's own (`system`), and, beyond a task, it is a shown detail (`show`); free text, ids, times and money are never steps by this rule (tools/lib/site-data.js ruleFacets). `find` on a field adds a step's extras.",
@@ -167,6 +168,7 @@
       }
     },
     "person": {
+      "sheet": {"tab": "people", "owner": ["person_id", "shared_with"]},
       "is": "task",
       "say": "A task with an `account`. No roles; no account is special.",
       "name": { "field": "title", "show": "first", "say": "A PERSON'S NAME ON A CARD (owner, 13 Dec card v4; was kinds.json person card `first`): its first name only, to everyone (one's own card says one's own handle); a place (one with a best rate) its whole name. js/shell.js cardName_." },
@@ -418,13 +420,6 @@
    },
    "say": "Ledger people tab",
    "sample": "check/fixture.json everyone",
-   "sheet": {
-    "tab": "people",
-    "owner": [
-     "person_id",
-     "shared_with"
-    ]
-   },
    "facts": {
     "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves: school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only, never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
     "keys": [
@@ -566,12 +561,6 @@
     "most": 300
    },
    "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
-   "sheet": {
-    "tab": "tasks",
-    "owner": [
-     "person_id"
-    ]
-   },
    "find": {
     "from": "store"
    },

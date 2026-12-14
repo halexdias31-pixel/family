@@ -44,7 +44,8 @@ function libWords(ids) {
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
 /* A FULLER DOCKET (SITE_DOCKET=full; tools/path-dump.js): timed, placed, shared and repeating tasks, so the Finder's task details all split. */
-const FIXTURE_DAY_ = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); /* the fixture's days, from now: its one read of the clock */
+const NOW = Date.now(); /* its one read of the clock: the fixture's days count from it, and a check that holds the page's clock (`now`) holds it here */
+const FIXTURE_DAY_ = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10); /* the fixture's days, from NOW */
 const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
   { title: 'Revise fractions', when: d(1) + 'T16:00', minutes: 30, place: 'home', subject: 'Maths' },
     { title: 'Swim club', when: d(2) + 'T17:30', minutes: 60, place: 'out', every: 1, unit: 'week' },
@@ -291,4 +292,4 @@ async function signInItem(pg, handle, pin, o = {}) {
   if (ok && o.home) { await pg.waitForFunction(() => !!USER, null, { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => { if (USER) pathGo_({ t: 'clear' }); }); }
   return ok;
 }
-module.exports = { signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };
+module.exports = { NOW, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };
