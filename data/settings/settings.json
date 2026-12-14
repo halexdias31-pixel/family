@@ -24017,6 +24017,623 @@
    }
   }
  }},
+ "contentSources": {"site":false,"_about":"EVERY SOURCE, ONE ENTRY (owner, 8 Dec: one importer; a new source is data, never code): its kind, permission, publisher, layout and how its papers read; read only through tools/lib/sources.js.","value":{
+  "about": "EVERY SOURCE, ONE ENTRY (owner, 8 Dec: one importer; a new source is data, never code). `kind`: paper (a board's or host's past papers and mark schemes, read into paper ids by its layout: tools/lib/board-papers.js), worksheet (a publisher's sheets from its index: W-<id>-<topic>), drive (an uploaded folder: each file's name read into the id a board crawl gives) or library (no crawl: papers held in the library or made here). `permission`: on what terms its files are taken. `publisher`: its card for the content pipeline (find, split, schemes). Every other field is the source's layout, read by tools/lib/sources.js and run by the one entry point tools/import.js. Papers (each board's public pages as a layout (tools/lib/board-papers.js): its id in paper ids, the regulator's name for it, its subject index and the subject links on it (beside the register's own links, some of which are stale), the spec links on a subject page, the resources page, and its listing grammar (named groups; `series` a heading that holds for the entries after it; `file` the published name's grammar where the name carries the facts).) Worksheets: WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page or pages (a page may carry its own tag and patterns; a sheet whose PDF an earlier page gave is not imported twice), how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order, or by `fields`, each a pattern on the row; a `page` field is the sheet's own page, read by `page` patterns for its PDFs), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (its entry's `permission`). A source with `auto` is read whole by every papers run (node tools/worksheets.js --auto): each sheet not held, politely. A source's `days` are its dated sets (a listing page per series group, each day's sheet and answers found by the date printed beside the link, its answer pages linked from the listing): one set card a day under the layout's id, a day already held (its id, or its name) never made again. Uploaded folders: A FOLDER OF PAPERS SOMEONE UPLOADED (tools/drive-papers.js): each file's name read by these patterns (named groups code, paper, role, month, yy, yyyy, mm) into the paper id a board's own crawl would give; a name that says less is completed from the paper-level facts the one extractor reads (data/settings/extract.json). `board` is the id's board part ('' where held ids carry none, as Pearson's P-1MA1-...). A held id wins over the name's month (a June series Paper 1 is held as 05 or 06); a new paper takes its month from the exam date on its cover. Never a folder or file id here. Publishers: ONE CARD PER PUBLISHER (Mark 2, 15): where its papers are found (register: the regulator's register and the board's sitemap; library: a library paper's own source; made: generated here), how they are split (numbers: at the paper's own question numbers; module: a transcription module; generated), and where its mark schemes are (schemes: a question id's pattern, the scheme PDF it names and the cell in it; a part left empty drops its brackets). A new publisher is a card here, never a tool; tools/content.js reads it.",
+  "sources": [
+   {
+    "id": "AQA",
+    "kind": "paper",
+    "spec_code": {
+     "ids": { "P-AQA-8463-2306-1H": "8463/1H", "P-AQA-8463-2306-2H": "8463/2H", "P-AQA-8464P-2306-1H": "8464/P/1H" }
+    },
+    "permission": "the board's public past papers page (free to download for teaching)",
+    "publisher": {
+     "name": "AQA",
+     "find": "register",
+     "split": "numbers",
+     "schemes": {
+      "id": "^Q-AQA-(\\w+)-(\\d{4})-(\\d\\w)-(\\d\\d)(\\d)$",
+      "file": "$1-$2-$3.pdf",
+      "cell": "$4.$5"
+     }
+    },
+    "regulator": "AQA",
+    "spec": "href=\"(?:https?://www\\.aqa\\.org\\.uk)?/subjects/[a-z0-9-]+/(?:gcse|a-level|as-level|as-and-a-level)/[a-z0-9-]+-(\\d{4}[A-Z]?)\"",
+    "resources": "/assessment-resources",
+    "listing": "\"originalFilename\":\"(?<name>[^\"]+)\",\"path\":\"[^\"]*\",\"sha1hash\":\"[0-9a-f]+\",\"size\":\\d+,\"uploadId\":\"[^\"]*\",\"url\":\"(?<url>[^\"]+)\"",
+    "file": "^AQA-(?<code>\\d{4}(?:[A-Z](?=\\d))?)(?<paper>[0-9][0-9A-Z]*)-(?:W-)?(?<role>QP|MS|INS)-(?<month>JUN|NOV)(?<yy>\\d{2})(?:-CR)?\\.PDF$",
+    "roles": {
+     "QP": "qp",
+     "MS": "ms",
+     "INS": "insert"
+    },
+    "index": "https://www.aqa.org.uk/subjects",
+    "subject": "href=\"(/subjects/[a-z0-9-]+)\"",
+    "read": { "cells": [
+     { "_about": "AQA GCSE Computer Science 8525 (Question | Part | Marking guidance | Total marks): a cell is sure only as a lettered multiple choice ('C  10;' under 'R. if more than one lozenge shaded' is C) or one exact line with no space ('11;', 'LEN(film);') whose only note is 'I. Case'; anything else gives no key (Can not be marked yet). Read by tools/lib/ms-flow.js keyOf.",
+      "ids": "^P-AQA-8525-", "head": "^Mark is for AO\\d\\b", "furn": "^(?:Total|marks|(?:Question\\s+)?Part\\b.*|MARK SCHEME\\b.*|\\d{1,3})$", "note": "^[RIA]\\.\\s", "end": ";$",
+      "choice": "^R\\.\\s+if more than one lozenge shaded$", "letter": "^([A-F])\\s+\\S", "notAlt": "\\s\\/\\s|\\/\\/", "notes": "^I\\.\\s+case$",
+      "line": "^(?:-?\\d+(?:\\.\\d+)?|[A-Za-z_][\\w.]*(?:\\([\\w.,]*\\))?)$", "max": 40,
+      "partLine": "^(\\d\\d)[ \\t]{2,14}(\\d{1,2})(?=[ \\t]{2,}(?:Mark is for AO|\\d+ marks? for AO))" } ] }
+   },
+   {
+    "id": "OCR",
+    "kind": "paper",
+    "permission": "the board's public past papers page (free to download for teaching)",
+    "publisher": {
+     "name": "OCR",
+     "find": "register",
+     "split": "numbers",
+     "schemes": {
+      "id": "^Q-OCR-(\\w+)-(\\d{4})-(\\d\\d)-0?(\\d+)([a-z]?)((?:i|ii|iii|iv|v)?)$",
+      "file": "$1-$2-$3.pdf",
+      "cell": "$4($5)($6)"
+     }
+    },
+    "regulator": "Cambridge OCR",
+    "spec": "href=\"(?:https://www\\.ocr\\.org\\.uk)?/qualifications/(?:gcse|as-and-a-level)/[a-z0-9-]+?-([a-z]\\d{3})(?:-[a-z]\\d{3})*(?:-from-\\d{4})?/\"",
+    "resources": "/assessment/",
+    "series": "<span>(?<yyyy>\\d{4}) - (?<month>[A-Za-z]+) series</span>",
+    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>Question paper|Mark scheme|Insert) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
+    "roles": {
+     "QUESTION PAPER": "qp",
+     "MARK SCHEME": "ms",
+     "INSERT": "insert"
+    },
+    "index": [
+     "https://www.ocr.org.uk/qualifications/gcse/",
+     "https://www.ocr.org.uk/qualifications/as-and-a-level/"
+    ]
+   },
+   {
+    "id": "STA",
+    "kind": "paper",
+    "permission": "Crown copyright, Open Government Licence",
+    "publisher": {
+     "name": "STA",
+     "find": "library",
+     "split": "module"
+    },
+    "regulator": "Standards and Testing Agency",
+    "index": "https://www.gov.uk/government/collections/national-curriculum-assessments-past-test-materials",
+    "spec": "href=\"(?:https://www\\.gov\\.uk)?/government/publications/((?:optional-)?key-stage-[12]-tests-\\d{4}-(?:english-[a-z-]+|mathematics)-test-materials)\"",
+    "resources": "",
+    "listing": "href=\"(?<url>https://assets\\.publishing\\.service\\.gov\\.uk/media/[0-9a-f]+/[^\"]+\\.pdf)\">(?<name>[^<]+)</a>",
+    "file": "^\\s*(?<yyyy>20\\d\\d) key stage (?<ks>[12]) (?<subject>English reading|English grammar, punctuation and spelling|mathematics)\\s+(?:Paper\\s?(?<n>\\d):\\s+)?(?<role>mark schemes|(?:reading )?(?:prompt and )?(?:answer )?booklet|questions|arithmetic|reasoning|spelling)\\s*$",
+    "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+    "paper": "n",
+    "words": {
+     "english reading": "R",
+     "english grammar, punctuation and spelling": "GPS",
+     "mathematics": "P"
+    },
+    "read": {
+     "margin": true,
+     "drawn": true,
+     "aural": true,
+     "few": 6,
+     "keyless": true,
+     "furniture": ["standards and testing agency", "^\\s*sta\\d"]
+    },
+    "totals": {
+     "^P-STA-KS2-20(?:0[3-9]|1[0-5])-R$": 50,
+     "^P-STA-KS2-20(?:0[3-9]|1[0-5])-P[12]$": 40,
+     "^P-STA-KS1-20(?:1[6-9]|[2-9]\\d)-P2$": 35,
+     "^P-STA-KS1-20(?:1[6-9]|[2-9]\\d)-R[12]$": 20,
+     "^P-STA-KS2-20(?:1[6-9]|[2-9]\\d)-R$": 50
+    },
+    "roles": {
+     "MARK SCHEMES": "ms",
+     "BOOKLET": "insert",
+     "READING BOOKLET": "insert",
+     "ANSWER BOOKLET": "qp",
+     "READING ANSWER BOOKLET": "qp",
+     "READING PROMPT AND ANSWER BOOKLET": "qp",
+     "QUESTIONS": "qp",
+     "ARITHMETIC": "qp",
+     "REASONING": "qp",
+     "SPELLING": "qp"
+    }
+   },
+   {
+    "id": "SPG2",
+    "kind": "paper",
+    "permission": "Crown copyright, Open Government Licence (the STA's own tests as the site hosts them)",
+    "as": "STA",
+    "regulator": "Standards and Testing Agency (copies on satspapersguide.co.uk, Open Government Licence)",
+    "say": "The STA's KS2 tests the gov.uk collection no longer lists (2003 to 2023: reading with its booklet, grammar Paper 1, maths), as the SATs Papers Guide hosts them; read into the STA's own ids. A paper gov.uk lists is never taken from here; the spelling paper, read aloud, is left out.",
+    "index": "https://www.satspapersguide.co.uk/ks2-year-6-sats/ks2-year-6-sats-papers/",
+    "spec": "href=\"(https://www\\.satspapersguide\\.co\\.uk/ks2-year-6-sats/ks2-year-6-sats-papers)/\"",
+    "resources": "/",
+    "series": "<h2>Key Stage (?<ks>[12])- KS[12] (?<subject>English Reading|SPaG|Maths)\\s+Year",
+    "listing": "<a [^>]*href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<name>[^<]+)</a>",
+    "file": "^\\s*(?<yyyy>20\\d\\d)\\s+(?<role>Reading Booklet|Reading Answer Booklet|Marking Scheme|(?:SPaG )?Paper)(?:\\s+(?<n>[123]))?\\s*$",
+    "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+    "paper": "n",
+    "only": "^P-STA-KS2-20(?:0[3-9]|1\\d|2[0-3])-(?:R|GPS1|P[123])$",
+    "words": {
+     "english reading": "R",
+     "spag": "GPS",
+     "maths": "P"
+    },
+    "roles": {
+     "READING BOOKLET": "insert",
+     "READING ANSWER BOOKLET": "qp",
+     "MARKING SCHEME": "ms",
+     "SPAG PAPER": "qp",
+     "PAPER": "qp"
+    }
+   },
+   {
+    "id": "SPG1",
+    "kind": "paper",
+    "permission": "Crown copyright, Open Government Licence (the STA's own tests as the site hosts them)",
+    "as": "STA",
+    "regulator": "Standards and Testing Agency (copies on satspapersguide.co.uk, Open Government Licence)",
+    "say": "The STA's KS1 tests the gov.uk collection no longer lists (English and maths), as the SATs Papers Guide hosts them (read from each file's published name); the spelling paper, read aloud, is left out.",
+    "index": "https://www.satspapersguide.co.uk/ks1-year-2-sats-papers/",
+    "spec": "href=\"(https://www\\.satspapersguide\\.co\\.uk/ks1-year-2-sats-papers)/\"",
+    "resources": "/",
+    "listing": "href=\"(?<url>[^\"]*/wp-content/uploads/\\d{4}/\\d\\d/(?<name>[^\"/]+)\\.pdf)\"",
+    "file": "^(?<yyyy>20\\d\\d)-KS(?<ks>1)-(?:English-)?(?<subject>Reading|GPS|Mathematics)-Paper-(?:1(?=-and))?(?<n>[12])?(?<role>-and-Paper-2-Marking|-Reading-Prompt-and-Answer-Booklet|-Reading-Booklet|-Reading-Answer-Booklet|-Spelling|-Arithmetic|-Reasoning|)$",
+    "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+    "paper": "n",
+    "only": "^P-STA-KS1-20(?:1[6-9]|2[0-3])-(?:R1|R2|GPS2|P1|P2)$",
+    "words": {
+     "reading": "R",
+     "gps": "GPS",
+     "mathematics": "P"
+    },
+    "roles": {
+     "-AND-PAPER-2-MARKING": "ms",
+     "-READING-PROMPT-AND-ANSWER-BOOKLET": "qp",
+     "-READING-BOOKLET": "insert",
+     "-READING-ANSWER-BOOKLET": "qp",
+     "": "qp",
+     "-SPELLING": "qp",
+     "-ARITHMETIC": "qp",
+     "-REASONING": "qp"
+    }
+   },
+   {
+    "id": "SPO1",
+    "kind": "paper",
+    "permission": "Crown copyright, Open Government Licence (the STA's own tests as the site hosts them)",
+    "as": "STA",
+    "regulator": "Standards and Testing Agency (copies on satspapers.org.uk)",
+    "say": "The STA's KS1 tests 2017 to 2023 (reading with its booklet, grammar Paper 2, maths) as satspapers.org.uk hosts them: a table whose row is the year and whose column is the test, each file a short link to a Google Drive copy, read as its download. A paper held already is never taken from here; the spelling paper, read aloud, is left out.",
+    "index": "https://www.satspapers.org.uk/Page.aspx?TId=4",
+    "spec": "href=\"(https://www\\.satspapers\\.org\\.uk/Page\\.aspx\\?TId=4)\"",
+    "resources": "",
+    "series": "id=\"KS1_(?<subject>ENG|MATHS)\"",
+    "table": {
+     "table": "<table[^>]*class=\"Tbl[^\"]*\"[^>]*>([\\s\\S]*?)</table>",
+     "row": "<tr[^>]*>([\\s\\S]*?)</tr>",
+     "cell": "<t[dh][^>]*>([\\s\\S]*?)</t[dh]>",
+     "link": "<a href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?</a>(?<label>(?:(?!<a )[\\s\\S])*)"
+    },
+    "file": [
+     "^(?<yyyy>20\\d\\d) \\| Grammar, Punctuation & Spelling (?<test>GPS) Paper 1 & 2 \\| Paper (?<n>2) (?<role>Grammar) & Punctuation$",
+     "^(?<yyyy>20\\d\\d) \\| (?<test>GPS|Reading) Paper 1 & Paper 2 (?<role>Mark Scheme) \\| ",
+     "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>1) & (?<role>Prompt) Answer Booket \\| ",
+     "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>2) Booket & (?<role>Answer Booklet) \\| Answer Booklet$",
+     "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>2) (?<role>Booket) & Answer Booklet \\| ",
+     "^(?<yyyy>20\\d\\d) \\| Paper (?<n>[12]) (?<role>Arithmetic|Reasoning) \\| ",
+     "^(?<yyyy>20\\d\\d) \\| (?<role>Marking Scheme) \\| "
+    ],
+    "title": "{yyyy} key stage 1 test: {head}",
+    "paper_id": "P-STA-KS1-{yyyy}-{subject}{test}{n}",
+    "paper": "n",
+    "only": "^P-STA-KS1-20(?:1[7-9]|2[0-3])-(?:R1|R2|GPS2|P1|P2)$",
+    "short": "^https://(?:bit\\.ly|tinyurl\\.com|goo\\.gl)/",
+    "direct": [
+     [
+      "^https://drive\\.google\\.com/file/d/([\\w-]+)/.*$",
+      "https://drive.google.com/uc?export=download&id=$1"
+     ]
+    ],
+    "words": {
+     "eng": "",
+     "maths": "P",
+     "gps": "GPS",
+     "reading": "R"
+    },
+    "roles": {
+     "GRAMMAR": "qp",
+     "MARK SCHEME": "ms",
+     "PROMPT": "qp",
+     "ANSWER BOOKLET": "qp",
+     "BOOKET": "insert",
+     "ARITHMETIC": "qp",
+     "REASONING": "qp",
+     "MARKING SCHEME": "ms"
+    }
+   },
+   {
+    "id": "MEDLY",
+    "kind": "paper",
+    "permission": "permission given to the site owner by Medly, reported 8 Dec 2026, to import the past papers its pages host (this entry); fetched one request a second, never in parallel",
+    "as": "*",
+    "regulator": "Medly AI (copies of the boards' own papers, used by permission)",
+    "say": "Medly AI's GCSE past papers pages (owner, 8 Dec: permission from Medly), one table row per paper (its question paper, insert and mark scheme side by side), read into the boards' own ids: Pearson Edexcel's as held (P-1MA1-2406-1H, no board part), OCR's as its own crawl gives them (P-OCR-J560-2406-04). The row's label names the spec and paper (\"(1MA1/1H)\", \"1BI0/1F\"); where it does not, the page's subject names the spec and the label the paper (Edexcel maths \"Paper 1: Non-Calculator -Higher\", combined science \"Science Paper 1BH\"). AQA's are left out (every file Medly lists is the AQA's own, already in the chain from its site), as are WJEC's (Welsh qualifications, whose labels on these pages contradict their tiers) and specimen papers. A paper the chain or the Ledger already holds, under any month of its series (a June Paper 1 held as 05), is never taken (regulator-chain.js heldKey).",
+    "index": [
+     "https://www.medlyai.com/uk/past-papers/gcse/edexcel",
+     "https://www.medlyai.com/uk/past-papers/gcse/ocr",
+     "https://www.medlyai.com/uk/past-papers/a-level/edexcel"
+    ],
+    "spec": "href=\"/uk/past-papers/((?:gcse|a-level)/(?:edexcel|ocr)/[a-z0-9-]+?)(?<!-higher)(?<!-foundation)\"",
+    "resources": "",
+    "series": [
+     "<h1[^>]*>(?<board>Edexcel|OCR)(?:<!-- -->|\\s)+(?:GCSE|A-Level)(?:<!-- -->|\\s)+(?<subject>[A-Za-z ]+?)(?:<!-- -->|\\s)*(?:past papers|</h1>)",
+     "<h[23][^>]*>20(?<yy>\\d\\d)</h[23]>",
+     "<h[23][^>]*>(?<yy>)Specimen",
+     "<h[34][^>]*>(?<month>January|June|November)\\s*</h[34]>"
+    ],
+    "listing": "<tr[^>]*><td[^>]*><span[^>]*>(?<name>[^<]*)</span></td><td[^>]*>(?:<a href=\"(?<url_qp>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td>(?:<td[^>]*>(?:<a href=\"(?<url_insert>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td>)?<td[^>]*>(?:<a href=\"(?<url_ms>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td></tr>",
+    "file": ["^\\((?<code>9[A-Z]{2}\\d)/0[12]\\) (?<pp>P)aper (?<pn>[12]):", "^(?:\\(|.*?\\s)(?<code>[A-Z]\\d{3}|[19][A-Z]{2}\\d)/(?<paper>[0-9A-Z]{1,3})(?:\\)|\\s|$)|^Paper (?<n>[123]): (?:Non-)?Calculator -(?<t>Higher|Foundation)\\s*$|^Science Paper (?<sp>\\d[BCP][FH]) - "],
+    "paper_id": "P-{board}{code|subject}-{yy}{month}-{paper|sp|n+t|pp+pn}",
+    "paper": "paper|sp|n+t|pp+pn",
+    "only": "^P-(?:OCR-[A-Z]\\d{3}|[19][A-Z]{2}\\d)-\\d\\d(?:0[1-9]|1[0-2])-[0-9A-Z]{1,3}$",
+    "words": {
+     "edexcel": "",
+     "ocr": "OCR-",
+     "mathematics": "1MA1",
+     "combined biology": "1SC0",
+     "combined chemistry": "1SC0",
+     "combined physics": "1SC0",
+     "higher": "H",
+     "foundation": "F",
+     "january": "01",
+     "june": "06",
+     "november": "11"
+    },
+    "roles": {}
+   },
+   {
+    "id": "1CM",
+    "kind": "worksheet",
+    "permission": "permission given to the site owner by the author, 7 Dec 2026, by message (the site's copyright notice otherwise allows personal and classroom use only)",
+    "publisher": {
+     "name": "1st Class Maths",
+     "find": "library",
+     "split": "module"
+    },
+    "company": "1st Class Maths",
+    "index": [
+     "https://www.1stclassmaths.com/edexcelrevision",
+     {
+      "url": "https://www.1stclassmaths.com/aqarevision",
+      "tag": "AQA"
+     }
+    ],
+    "row": "<tr class=\"[^\"]*wixui-table__row\"[^>]*>([\\s\\S]*?)</tr>",
+    "cell": "<td[^>]*>([\\s\\S]*?)</td>",
+    "cells": {
+     "title": 0,
+     "sheet": 2,
+     "solutions": 3
+    },
+    "link": "href=\"([^\"]+\\.pdf)\"",
+    "text": [
+     {
+      "say": "its handle and web address print on every page, at the left edge: no question's words, and left in they set the page's edge to the margin, so a question number set in four spaces (its AQA sheets) was not read and one part held the whole sheet's marks (66 of 68, 13 Dec)",
+      "from": "^(\\f?)[^\\f\\n]*(?:@1stclassmaths|www\\.1stclassmaths\\.com)[^\\n]*$",
+      "to": "$1"
+     },
+     {
+      "say": "its AQA sheets set a question's number three or four spaces in, even on one page (\"   9 (a)\", \"    9 (b)\"): a number and its part, then its words, are brought to the margin",
+      "from": "^[ \\t]{1,6}(?=\\d{1,2}(?: \\([a-h]\\))?[ \\t]{2,}[A-Za-z(])",
+      "to": ""
+     }
+    ],
+    "grade": {
+     "blocks": "alphabetical",
+     "top": 8,
+     "say": "the index lists its sheets by its own grade, highest first, each grade's sheets A to Z: a grade ends where the order starts again"
+    },
+    "delay": 5,
+    "card": {
+     "subject": "Maths",
+     "key_stage": "KS3, KS4",
+     "level": "KS3, GCSE",
+     "band_type": "grade",
+     "company": "1st Class Maths",
+     "document_type": "Question set"
+    },
+    "solutions": {
+     "read": "handwritten",
+     "why": "its solutions are the sheet with the answers handwritten in ink; OCR of the handwriting misread them (65 as 6S, 36 as 3h, 7 Dec), so a read is never a key by itself: tools/hand-read.py reads each answer line twice (two preprocessings) and tools/lib/mark-import.js handKey takes a read only where it equals the question's computed key, or where both reads are the same number and nothing was computed; else \"can not be marked yet\" (8 Dec). `trust` says which reads may become a key: \"computed\" (a read equal to the computed key; a read twice alike that disagrees unmarks it) and, only where listed, \"twice\" (both reads the same number, nothing computed). Not \"twice\": on 14 sheets read 8 Dec, 2 of 14 twice-alike reads were wrong (80 read 90 both times, 9.36 read 4.36), so two reads by one engine are not two sources",
+     "trust": ["computed"]
+    }
+   },
+   {
+    "id": "CBM",
+    "kind": "worksheet",
+    "permission": "permission to import its worksheets given to the site owner, 8 Dec 2026 (its worksheets, answers and 5-a-day sets, primary and secondary)",
+    "publisher": {
+     "name": "Corbett Maths",
+     "find": "library",
+     "split": "module"
+    },
+    "company": "Corbett Maths",
+    "index": "https://corbettmaths.com/contents/",
+    "row": "<p>((?:(?!</p>)[\\s\\S])*?>Practice Questions</a>(?:(?!</p>)[\\s\\S])*)</p>",
+    "fields": {
+     "title": "^((?:(?!<a\\b)[\\s\\S])*?)(?:\\s|&nbsp;|<[^a][^>]*>)*(?:Video\\s*\\d+\\w*)?(?:\\s|&nbsp;|<[^a][^>]*>)*<a\\b",
+     "page": "<a [^>]*href=\"([^\"]+)\"[^>]*>Practice Questions</a>"
+    },
+    "page": {
+     "sheet": "href=\"([^\"]+\\.pdf)\"[^>]*>[^<]*Questions",
+     "solutions": "href=\"([^\"]+\\.pdf)\"[^>]*>[^<]*Answers"
+    },
+    "text": [
+     {
+      "say": "its cover page (the guidance, the video number) is no question",
+      "from": "^(?:(?!\\f)[\\s\\S])*?Guidance(?:(?!\\f)[\\s\\S])*\\f",
+      "to": ""
+     },
+     {
+      "say": "its numbers print with a full stop (\"1. The names\", \"2. (a)\")",
+      "from": "^(\\s{0,3}\\d{1,2})\\.(?=\\s)",
+      "to": "$1 "
+     }
+    ],
+    "delay": 1,
+    "auto": true,
+    "card": {
+     "subject": "Maths",
+     "key_stage": "KS3, KS4",
+     "level": "KS3, GCSE",
+     "company": "Corbett Maths",
+     "document_type": "Question set"
+    },
+    "solutions": {
+     "read": "handwritten",
+     "why": "its answers are the sheet with the answers handwritten in (a scan, no text layer, 8 Dec): never a key by itself; each question's key is computed from its own numbers where it can be (tools/lib/mark-import.js), and the handwriting read twice (tools/hand-read.py) only confirms it, or stands where both reads are the same number and nothing was computed (handKey); else \"can not be marked yet\"; the answers PDF is named on the sheet's card. `trust` says which reads may become a key: \"computed\" (a read equal to the computed key; a read twice alike that disagrees unmarks it) and, only where listed, \"twice\" (both reads the same number, nothing computed). Not \"twice\": on 14 sheets read 8 Dec, 2 of 14 twice-alike reads were wrong (80 read 90 both times, 9.36 read 4.36), so two reads by one engine are not two sources",
+     "trust": ["computed"]
+    },
+    "days": {
+     "id": "P-CBM-5AD-{code}-{mmdd}",
+     "name": "5-a-day {series} — {date}",
+     "answers": "href=\"([^\"]*/\\d{4}/\\d\\d/\\d\\d/[^\"]*answers/)\"",
+     "card": {
+      "subject": "Maths",
+      "document_type": "Question set",
+      "company": "Corbett Maths",
+      "band_type": "stage",
+      "active": "True",
+      "printable": "True"
+     },
+     "pages": [
+      {
+       "url": "https://corbettmaths.com/5-a-day/gcse/",
+       "card": {
+        "key_stage": "KS4",
+        "band_value": "GCSE",
+        "level": "GCSE"
+       },
+       "series": [
+        {
+         "name": "Numeracy",
+         "code": "N",
+         "tier": "foundation"
+        },
+        {
+         "code": "F",
+         "tier": "foundation"
+        },
+        {
+         "code": "FP",
+         "tier": "foundation-plus"
+        },
+        {
+         "code": "H",
+         "tier": "higher"
+        },
+        {
+         "code": "HP",
+         "tier": "higher-plus"
+        }
+       ]
+      },
+      {
+       "url": "https://corbettmaths.com/5-a-day/gcse1/",
+       "card": {
+        "key_stage": "KS4",
+        "band_value": "GCSE",
+        "level": "GCSE"
+       },
+       "say": "the old A*-G series (2013-14): one Answers link a day serves its three tiers",
+       "series": [
+        {
+         "name": "A*-G Numeracy",
+         "code": "GN",
+         "tier": "Foundation",
+         "words": [
+          "Numeracy"
+         ],
+         "answers": [
+          "Answers"
+         ]
+        },
+        {
+         "name": "A*-G Foundation",
+         "code": "GF",
+         "tier": "Foundation",
+         "words": [
+          "Foundation"
+         ],
+         "answers": [
+          "Answers"
+         ]
+        },
+        {
+         "name": "A*-G Higher",
+         "code": "GH",
+         "tier": "Higher",
+         "words": [
+          "Higher"
+         ],
+         "answers": [
+          "Answers"
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://corbettmaths.com/5-a-day/further-maths/",
+       "card": {
+        "key_stage": "KS4",
+        "band_value": "GCSE",
+        "level": "GCSE"
+       },
+       "series": [
+        {
+         "name": "Further Maths",
+         "code": "FM",
+         "words": [
+          "Questions",
+          "Further Maths"
+         ],
+         "answers": [
+          "Answers"
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://corbettmaths.com/5-a-day/core1/",
+       "card": {
+        "key_stage": "KS5",
+        "band_value": "A-Level",
+        "level": "A-Level"
+       },
+       "series": [
+        {
+         "name": "Core 1",
+         "code": "C1"
+        }
+       ]
+      },
+      {
+       "url": "https://corbettmathsprimary.com/5-a-day/",
+       "card": {
+        "key_stage": "KS2",
+        "band_value": "KS2",
+        "level": "KS2"
+       },
+       "say": "the primary sets, easiest first",
+       "series": [
+        {
+         "name": "Bronze",
+         "code": "BR"
+        },
+        {
+         "name": "Silver",
+         "code": "SI"
+        },
+        {
+         "name": "Gold",
+         "code": "GO"
+        },
+        {
+         "name": "Platinum",
+         "code": "PL"
+        },
+        {
+         "name": "Ruby",
+         "code": "RU"
+        },
+        {
+         "name": "Emerald",
+         "code": "EM"
+        },
+        {
+         "name": "Diamond",
+         "code": "DI"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "DRIVE-1MA1",
+    "kind": "drive",
+    "permission": "papers the site owner uploaded to its own folder",
+    "board": "",
+    "code": "1MA1",
+    "names": [
+     "^(?<role>Question paper|Mark scheme)\\s*-\\s*Paper\\s*(?<paper>\\d[FH])\\s*-\\s*(?<month>[A-Za-z]+)\\s+(?<yyyy>\\d{4})",
+     "^P\\d{5}R?A_GCSE_Math(?:s|ematics)_(?<code>1MA1)_(?<paper>\\d[FH])_(?<month>[A-Za-z]{3})-?(?:20)?(?<yy>\\d{2})",
+     "(?<code>1MA1)[_ -](?<paper>\\d[FH])[_ -](?<role>msc|rms|ms|que|qp)[_ -](?<yyyy>20\\d\\d)(?<mm>\\d\\d)",
+     "^p\\d{5}a(?:_gcse_maths_(?<code>1ma1)_(?<paper>\\d[fh])_(?<month>[a-z]{3})(?<yy>\\d{2}))?"
+    ],
+    "roles": {
+     "QUESTION PAPER": "qp",
+     "QP": "qp",
+     "QUE": "qp",
+     "": "qp",
+     "MARK SCHEME": "ms",
+     "MS": "ms",
+     "MSC": "ms",
+     "RMS": "ms"
+    }
+   },
+   {
+    "id": "EDEXCEL",
+    "kind": "library",
+    "permission": "",
+    "spec_code": {
+     "when": { "exam_board": "Edexcel", "subject": "Maths", "level": "GCSE" },
+     "paper": "^[123]$",
+     "code": "1MA1/"
+    },
+    "publisher": {
+     "name": "Edexcel",
+     "find": "register",
+     "split": "numbers",
+     "schemes": {
+      "id": "^Q-(1MA1|9MA0)-(\\d{4})-(\\w+)-(\\d+)([a-z]?)((?:i|ii|iii|iv|v)?)$",
+      "file": "$1-$2-$3.pdf",
+      "cell": "$4($5)($6)"
+     }
+    }
+   },
+   {
+    "id": "PHYSICSMATHSTUTOR",
+    "kind": "library",
+    "permission": "",
+    "publisher": {
+     "name": "Physics & Maths Tutor",
+     "find": "library",
+     "split": "module"
+    }
+   },
+   {
+    "id": "DVSA",
+    "kind": "library",
+    "permission": "",
+    "publisher": {
+     "name": "DVSA",
+     "find": "library",
+     "split": "module"
+    }
+   },
+   {
+    "id": "@FAMILY",
+    "kind": "library",
+    "permission": "",
+    "publisher": {
+     "name": "@family",
+     "find": "made",
+     "split": "generated",
+     "sets": "P-FAM-AQA-",
+     "pack": "@family science questions from the library: AQA 8461/8462/8463 Foundation, one set per idea"
+    }
+   }
+  ]
+ }},
  "phoneCodes": {"_about":"THE PHONE CODES A FORM OFFERS (owner: one cell, a code and a number): the countries offered, in the order shown, the first the default (a person's choice); each code is Wikidata P474 (country calling code, ITU-T E.164), filled by tools/gen.js from its card (world:wikidata), never typed. The backend reads the codes as OPTION_SOURCES.phoneCodes (tools/cards-gen.js).","value":{"countries":[{"iso":"GB","code":"+44"},{"iso":"US","code":"+1"},{"iso":"IE","code":"+353"},{"iso":"FR","code":"+33"},{"iso":"DE","code":"+49"},{"iso":"ES","code":"+34"},{"iso":"IT","code":"+39"},{"iso":"PT","code":"+351"},{"iso":"PL","code":"+48"},{"iso":"RO","code":"+40"},{"iso":"IN","code":"+91"},{"iso":"PK","code":"+92"},{"iso":"NG","code":"+234"},{"iso":"ZA","code":"+27"},{"iso":"AU","code":"+61"},{"iso":"AE","code":"+971"},{"iso":"NL","code":"+31"},{"iso":"BE","code":"+32"},{"iso":"CH","code":"+41"},{"iso":"SE","code":"+46"},{"iso":"TR","code":"+90"},{"iso":"BD","code":"+880"},{"iso":"CN","code":"+86"},{"iso":"PH","code":"+63"}]},"unit":"country (ISO 3166-1) and its calling code","limits":"each code Wikidata P474, filled by tools/gen.js","because":"world:wikidata","source":"https://www.wikidata.org/wiki/Property:P474","uses":"tools/cards-gen.js OPTION_SOURCES.phoneCodes"},
  "londonBoroughs": {"_about":"LONDON'S LOCAL AUTHORITIES (owner, 30 Nov: boroughs from the official list): the 32 London boroughs and the City of London, as the London Government Act 1963 and the ONS name them (https://www.ons.gov.uk, local authority districts, region London). A source fact, copied once; the borough dropdown is this list (tools/cards-gen.js OPTION_SOURCES).","value":["Barking and Dagenham","Barnet","Bexley","Brent","Bromley","Camden","City of London","Croydon","Ealing","Enfield","Greenwich","Hackney","Hammersmith and Fulham","Haringey","Harrow","Havering","Hillingdon","Hounslow","Islington","Kensington and Chelsea","Kingston upon Thames","Lambeth","Lewisham","Merton","Newham","Redbridge","Richmond upon Thames","Southwark","Sutton","Tower Hamlets","Waltham Forest","Wandsworth","Westminster"],"unit":"London local authority","limits":"the ONS names, as the London Government Act 1963 sets them","because":"world:gov-uk","uses":"tools/cards-gen.js OPTION_SOURCES.boroughs (the borough dropdown)"},
  "gradeScales": {"_about":"EACH GRADE SCALE FROM ITS OUTSIDE SOURCE (owner, 7 Dec: no typed option lists). The regulators' and awarding bodies' own scales, highest first, each citing where it is published. A publisher's own scale (1st Class Maths, Corbettmaths: about 1-8) is not here: it is the set of grades its own rows carry, as its importer read them from its site (tools/checks/grades-derived.js derives it).","value":{"GCSE":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/gcse-new-grading-scale-factsheets","grades":["9","8","7","6","5","4","3","2","1","U"]},"A-Level":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A*","A","B","C","D","E","U"]},"AS":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A","B","C","D","E","U"]},"BTEC":{"source":"Pearson","cite":"https://qualifications.pearson.com/en/qualifications/btec-nationals.html","grades":["D*","D","M","P","U"],"say":{"D*":"Distinction*","D":"Distinction","M":"Merit","P":"Pass","U":"Unclassified"}}},"unit":"grade scale, highest first","limits":"each with its source and a citation (https)","because":"world:gov-uk","uses":"tools/checks/grades-derived.js"},
@@ -25047,7 +25664,7 @@
        "data/settings/settings.json": "owner",
        "data/settings/words.json": "owner",
        "data/settings/settings.json#examCountries": "owner",
-       "data/settings/sources.json": "owner",
+       "data/settings/settings.json#contentSources": "owner",
        "data/settings/settings.json#webDefinitions": "owner",
        "data/settings/settings.json#premises": "owner",
        "data/settings/settings.json#expectedPapers": "owner",
