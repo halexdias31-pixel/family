@@ -6,23 +6,24 @@
 const vm = require('vm');
 const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });"),
   nowrite: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }"),
+  marktap: t => t.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))"),
+  qnoattempt: t => t.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');"),
   plaintap: t => t.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) }))") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'family', at: '#type=Task&whose=Made%20by%20me', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card .ans-box[data-task]'), timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const b = document.querySelector('#s-stuff .card .ans-box[data-task]'), k = b && b.dataset.k; if (!b) return { none: true };
-    const said = document.querySelectorAll('#s-stuff .card [data-f]').length, tapped = document.querySelectorAll('#s-stuff .card [data-do="filter"]').length;
-    b.value = 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return { k, tried: !!LEARN.tried[k], submits: document.querySelectorAll('#s-stuff [data-t="submit"]').length, said, tapped }; });
+    const marks = document.querySelectorAll('#s-stuff .card [data-f="got"]').length, marksTapped = document.querySelectorAll('#s-stuff .card [data-t="tries"], #s-stuff .card [data-f="got"][data-do]').length, said = document.querySelectorAll('#s-stuff .card [data-f]').length, tapped = document.querySelectorAll('#s-stuff .card [data-do="filter"]').length;
+    b.value = 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return { k, tried: !!LEARN.tried[k], submits: document.querySelectorAll('#s-stuff [data-t="submit"]').length, said, tapped, marks, marksTapped }; });
   await pg.close(); r.q = await require('../fixtures/rich-cards.js').question(SB, PLANTS[plant]); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noenter', 'plaintap', 'nowrite'];
+const PAGE_PLANTS = ['', 'noenter', 'plaintap', 'nowrite', 'marktap', 'qnoattempt'];
 function faults(read, plant) {
   const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : require('../lib/kinds-text.js').text(read);
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
-  if (plant === 'marktap') sh = sh.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))");
   let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "shareable", "tap": "share"}', '{"word": "share", "tap": "share"}');
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
   /* A PICTURE: full size */
@@ -30,7 +31,7 @@ function faults(read, plant) {
   try { vm.runInNewContext(pt + '; this.r = cardPicTag_("https://drive.google.com/thumbnail?id=A&sz=w400");', P); } catch (e) { P.r = 'throws ' + e.message; }
   if (!/^picture /.test(P.r) || !/"href":"https:\/\/drive\.google\.com\/thumbnail\?id=A&sz=w2000"/.test(P.r)) out.push('js/shell.js cardPicTag_: a picture tag is not a link to the picture full size: ' + P.r);
   /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION IS A PROPERTY TAG, AN ADJECTIVE (Shareable, Readable, Drawable) */
-  if (!/const doneTags_ = [^\n]*pill_\('said'/.test(sh) || /pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
+  if (/pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
   { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['shareable', 'readable', 'drawable'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action is a property tag named as an adjective)'); }); }
   /* A LINK: opens */
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
@@ -38,9 +39,7 @@ function faults(read, plant) {
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
   if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
-  if (plant === 'qnoattempt') ln = ln.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');");
-  if (!/const entryKeyOf_ = x => learnKeyOf_\(x\) \|\| '';/.test(ln) || !/\(ENTRY_HOLD\[b\.dataset\.k\] = ENTRY_HOLD\[b\.dataset\.k\] \|\| \[\]\)\.push\(\{ at: Date\.now\(\), words: v, v: 'sent' \}\)/.test(ln)) out.push('js/learn.js: a question\'s answers are not its attempts (entries, one store)');
-  if (['picspan', 'marktap', 'verbs', 'actsmall', 'qnoattempt'].indexOf(plant) !== -1) return out;
+  if (['picspan', 'verbs', 'actsmall'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
   if (/t: 'submit'/.test(sg) || !/t\.dataset\.sign && e\.key === 'Enter'\) \{ e\.preventDefault\(\); signAnswer_\(t\.value, t\);/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag, or its pill does not take Enter');
   if (plant === 'submitback') return out;
@@ -50,6 +49,8 @@ function faults(read, plant) {
   else { if (!g.tried) out.push('a task\'s pill typed "done" and Enter does not mark it'); if (g.submits) out.push('a card still shows a Submit tag');
     const qb = ((g.q || {}).boxes || []).filter(b => /^q/.test(b.k));
     if (!qb.length || qb.some(b => b.label !== g.q.write || b.hint !== g.q.write)) out.push('js/learn.js: a question\'s answer tag does not say the one word (Write…): ' + JSON.stringify(qb));
+    if (!g.marks || g.marksTapped) out.push('the mark is tapped (a description is not): ' + g.marksTapped + ' of ' + g.marks);
+    if (!(g.q || {}).keyed || !(g.q || {}).held) out.push('js/learn.js: a question\'s answers are not its attempts (entries, one store): keyed ' + (g.q || {}).keyed + ', held ' + (g.q || {}).held);
     if (!g.said || g.tapped) out.push('js/shell.js cardSplit_: a plain value\'s tag is tapped (a description is not): ' + g.tapped + ' of ' + g.said); }
   return out;
 }

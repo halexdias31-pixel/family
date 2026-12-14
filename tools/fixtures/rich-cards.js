@@ -17,7 +17,12 @@ const QUESTION_LEAF = '#type=Task&subject=Maths&category=Questions&madeBy=AQA&ex
 async function question(SB, js) {
   const pg = await SB.open({ as: 'none', at: QUESTION_LEAF, js, ready: () => !!document.querySelector('#s-stuff .card .ans-box'), timeout: 120000 });
   await SB.settled(pg, { timeout: 60000 });
-  const r = await pg.evaluate(() => ({ write: text_('write'), boxes: [...document.querySelectorAll('#s-stuff .card .ans-box')].map(b => ({ k: b.dataset.k || '', label: b.getAttribute('aria-label') || '', hint: b.placeholder || '' })) }));
+  const r = await pg.evaluate(() => { const out = { write: text_('write'), boxes: [...document.querySelectorAll('#s-stuff .card .ans-box')].map(b => ({ k: b.dataset.k || '', label: b.getAttribute('aria-label') || '', hint: b.placeholder || '' })) };
+    /* ITS ANSWER IS AN ENTRY: the one shown question's entry key is its own key, and an answer typed and sent is held as an entry under it */
+    const x = (STUFF.sel || []).find(r => typeof learnAsk_ === 'function' && learnAsk_(r)); out.keyed = !!x && entryKeyOf_(x) !== '' && entryKeyOf_(x) === learnKeyOf_(x);
+    const b = document.querySelector('#s-stuff .card .ans-box[data-k^="q"]');
+    if (b) { b.value = '42'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); out.held = [].concat(ENTRY_HOLD[b.dataset.k] || []).some(e => e && e.words === '42'); }
+    return out; });
   await pg.close(); return r;
 }
 module.exports = { RECORDS, draw, QUESTION_LEAF, question };
