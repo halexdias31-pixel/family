@@ -44,6 +44,18 @@
         "needs":     { "type": "list", "of": "text", "say": "What a practical needs." }
       } },
     "task": {
+      "list": {
+        "name": "Tasks",
+        "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
+        "say": "ONE LIST KIND (UNIFY NEXT 6): kept as rows of the items tab (`tasks`), each write tidied by listTidy_ as it is sent (`save: as-is`, only the fields sent).",
+        "save": "as-is",
+        "order": true,
+        "most": 300
+       },
+      "order": [
+        "when",
+        "from"
+       ],
       "sheet": {"tab": "tasks", "owner": ["person_id"]},
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",
@@ -552,14 +564,6 @@
     "only": {"on": true},
     "as": {"id": "gmail-sync", "title": "Gmail sync", "category": "Tool", "madeBy": "$site"}
    }],
-   "list": {
-    "name": "Tasks",
-    "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
-    "say": "ONE LIST KIND (UNIFY NEXT 6): kept as rows of the items tab (`tasks`), each write tidied by listTidy_ as it is sent (`save: as-is`, only the fields sent).",
-    "save": "as-is",
-    "order": true,
-    "most": 300
-   },
    "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
    "find": {
     "from": "store"
@@ -600,11 +604,7 @@
       "flat": true
      }
     ]
-   },
-   "order": [
-    "when",
-    "from"
-   ]
+   }
   }
  },
  "activities": {
