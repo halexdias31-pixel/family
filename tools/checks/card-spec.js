@@ -10,15 +10,40 @@
 const vm = require('vm');
 const tagSplit = sh => { try { return vm.runInNewContext((/split = (\/[^\n]*?\/);/.exec(sh) || [])[1] || 'null'); } catch (e) { return null; } }; /* js/shell.js cardSplit_'s one tag split (tools/checks/card-order.js reads it too) */
 const ITEM_CARD_RE = /^const taskCardOf_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js taskCardOf_, whole (tools/checks/card-v4.js reads it too) */
+/* THE CARD'S TAGS AS THE SITE DRAWS THEM (14 Dec: these were demands for lines of js/shell.js by their text): cardSplit_ run in the page on a
+   made-up tutor, alone and beside a second card. Its planted breaks are the same edits, made to the served scripts. */
+const PAGE_PLANTS = {
+  listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach('),
+  qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
+  qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
+  fieldword: t => t.replace('const cardFieldWord_ = ', 'const cardFieldWord_ = () => false, cardFieldWordAll_ = '),
+  alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;') };
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const pg = await SB.open({ as: 'none', js: PAGE_PLANTS[plant], ready: () => typeof cardSplit_ === 'function' && typeof DATA === 'object', timeout: 120000 });
+  const r = await pg.evaluate(() => { const said = o => o.pills.map(h => h.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'"));
+    const p = { kind: 'person', person_id: 'PX1', first_name: 'Made', last_name: 'Up', role: 'Role', teaches: ['Maths', 'English'],
+      qualsParts: [{ subject: 'Bible and Theology', level: "Bachelor's degree", kind: 'subject' }, { subject: 'Physics', level: 'A-Level', kind: 'subject' }] };
+    const q = { kind: 'person', person_id: 'PX2', first_name: 'Other', teaches: ['Maths'] };
+    return { one: said(cardSplit_(p, null, [p, q], [p])), two: said(cardSplit_(p, null, [p, q], [p, q])) }; });
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+const PAGE_LIST = ['', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike'];
+const pageGot = p => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(x => ({ plant: x })))[PAGE_LIST.indexOf(PAGE_PLANTS[p] ? p : '')];
+function pageFaults(p) {
+  const g = pageGot(p); if (!g || g.error || !g.one) return ['the card page did not open: ' + ((g && g.error) || '')];
+  const out = [], one = g.one, two = g.two;
+  if (!(one.includes('Maths') && one.includes('English'))) out.push('js/shell.js cardSplit_ does not give a list one tag per item: ' + one.join(' | '));
+  if (!(one.includes('Bible and Theology') && one.includes("Bachelor's degree") && one.includes('Physics') && one.includes('A-Level'))) out.push('js/shell.js cardSplit_: a list of records (qualifications) is not one tag per part of each record: ' + one.join(' | '));
+  if (one.includes('Role')) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Role")');
+  if (two.includes('Maths')) out.push('js/shell.js cardSplit_ does not ask cardAlike_: a value every card in view shares is still a tag: ' + two.join(' | '));
+  return out;
+}
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
   if (p === 'onedate') ln = ln.replace(require('../lib/date-tags.js').LINE, "const dateTags_ = (m, x, t0, d0) => fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
-  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every task', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every task');
-  if (p === 'qualraw') sh = sh.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :');
-  if (p === 'qualone') sh = sh.replace("cardParts_v_(v).filter(", "[cardParts_v_(v).join(' | ')].filter(");
-  if (p === 'fieldword') sh = sh.replace(' || cardFieldWord_(x, f, v) /*', ' /*');
   if (p === 'history') sh = sh.replace("tk ? tickBody_(x) : '',", "tk ? tickBody_(x) : '', tk ? entriesPart_(x) : '',");
   if (p === 'pillall') sh = sh.replace('const cardPillHere_ = () => true;', 'const cardPillHere_ = (x, view) => !view || view.length < 2;');
   if (p === 'alltools') v = v.replace("T.filter(may)", "T.filter(may).slice(0, 2).concat([{ tap: 'more', word: 'more-tools' }])");
@@ -44,14 +69,12 @@ function run(read, tracked, plant) {
   /* A DATE IS FOUR TAGS; ONE TAG PER VALUE */
   const S = tagSplit(sh);
   if (!S || 'Thu \u00b7 13 \u00b7 Dec \u00b7 09:00'.split(S).length !== 4 || 'Maths & English'.split(S).length !== 1 || 'Bible and Theology'.split(S).length !== 1) out.push('js/shell.js cardSplit_ does not keep a written string one value (only a date\'s worked-out parts split)');
-  if (!/raw\.some\(o => o && typeof o === 'object' && !Array\.isArray\(o\)\) \? raw : detailOwn_/.test(sh)) out.push('js/shell.js cardSplit_ reads a list of records (qualifications) as joined words, not its records');
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
-  if (QP.r !== "Bible and Theology|Bachelor's degree" || !/cardParts_v_\(v\)\.filter\([^\n]*?\.forEach\(t => pills\.push/.test(sh)) out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
-  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every task/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
+  if (QP.r !== "Bible and Theology|Bachelor's degree") out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
   const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
-  if (FW.r !== 'true,true,false' || !/ \|\| cardFieldWord_\(x, f, v\) \/\*/.test(sh)) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
+  if (FW.r !== 'true,true,false') out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
   if (sh.indexOf('String(say).split(split)') === -1) out.push('js/shell.js cardSplit_ does not draw one tag per value');
   { const t = require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t.join('|') !== 'Thu|7th|Jan') out.push('js/learn.js a date is not its weekday, day and month, each its own tag: ' + JSON.stringify(t instanceof Error ? t.message : t)); }
   /* NO HISTORY, NO CODE OR ID */
@@ -65,7 +88,9 @@ function run(read, tracked, plant) {
   if (C.r !== 'true,true,true,true,true') out.push('js/shell.js cardPillHere_: not every card has the one writable tag (owner, 13 Dec) (' + C.r + ')');
   if (!/cardPillHere_\(x, view, now\)/.test(card)) out.push('js/shell.js card_ does not draw the pill by cardPillHere_');
   if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \} \}\) \/\* ONE WORD FOR THE ONE WRITABLE TAG \(owner, 13 Dec\) \*\/ \}\) \}\); \};/.test(ln)) out.push('js/learn.js tickAnswer_: the writable tag does not say the one word (Write…)');
-  if (!/\|\| !cardDoable_\(x\)\)\) return \{\};/.test(sh)) out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place)');
+  { const fn = (/^function cardScore_\([^)]*\) \{[\s\S]*?\n\}/m.exec(sh) || [''])[0], SC = { learnAsk_: () => null, learnKeyOf_: () => 'k1', learnWire_: () => '', cardDoable_: () => false };
+    try { vm.runInNewContext(fn + '; this.r = JSON.stringify(cardScore_({ kind: "person" }));', SC); } catch (e) { SC.r = 'throws ' + e.message; }
+    if (SC.r !== '{}') out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place): ' + SC.r); }
   /* WHAT CAN BE DONE, FROM THE SCHEMA: a person (a task that adds an account) cannot; an icon (a task) can */
   const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { TASK_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } } } };
   try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
@@ -74,7 +99,6 @@ function run(read, tracked, plant) {
   const al = (/^const cardAlike_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], { MADE_BY } = require('../fixtures/made-up.js'), AC = { MADE_BY, detailOwn_: (f, y) => (y.made_by ? [y.made_by] : []), spellKey_: w => String(w).toLowerCase() };
   try { vm.runInNewContext(al + '; this.r = [cardAlike_({}, MADE_BY[1].made_by, MADE_BY), cardAlike_({}, "P001", MADE_BY.slice(0, 2)), cardAlike_({}, "P001", MADE_BY.concat({ made_by: "P002" }))].join();', AC); } catch (e) { AC.r = 'throws ' + e.message; }
   if (AC.r !== 'true,false,false') out.push('js/shell.js cardAlike_: a value every card holding one shares is still a tag beside a card holding none (' + AC.r + ')');
-  if (!/cardAlike_\(f, v, view\)/.test(sh)) out.push('js/shell.js cardSplit_ does not ask cardAlike_');
   /* TEXT IS A WIDE TAG: words are the card's bold title only where no name tag names it */
   if (!/\.item:has\(> \.pill\):not\(:has\(> \.name\)\) \+ \.words \{/.test(css)) out.push('css: a named card\'s words (an icon\'s description) are drawn as its title, not a wide text tag');
   if (/(^|[,}\s])[^{}]*(\.words|figure)[^{},]*\{[^}]*border: (0|none)/.test(css)) out.push('css: a card\'s words or picture have no tag edge (text and pictures are wide tags)');
@@ -84,12 +108,14 @@ function run(read, tracked, plant) {
   /* ONE ROW: the title and action rows flow into the card's row; every other part a wide tag */
   if (!/\.card > div > p\.item, \.card > div > p\.chips\[data-toggles\] \{ display: contents; \}/.test(css)) out.push('css: the card\'s tags and its action tags are not one row');
   if (!/\.card > div > :not\(p\.item\):not\(\[data-toggles\]\), [^{]*\{ flex: 0 1 auto; max-width: 100%/.test(css) || !/\.chips, \.card > div \{ display: flex;/.test(css)) out.push('css: text, pictures and the pill are not wide tags in the card\'s one row');
-  return out;
+  return out.concat(PAGE_PLANTS[p] || !p ? pageFaults(p) : []);
 }
 module.exports = { run, ITEM_CARD_RE, tagSplit, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: 'a date\'s parts one tag', p: 'nosplit' }, { what: '"Bible and Theology" split', p: 'ampsplit' }, { what: 'a list one tag', p: 'listone' }, { what: 'a bare field name kept', p: 'fieldword' }, { what: 'a qualification one tag', p: 'qualone' }, { what: 'records read as words', p: 'qualraw' }, { what: 'history under a task', p: 'history' }, { what: 'the writable tag only on some cards', p: 'pillall' },
     { what: 'tools behind a more tag', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'the writable tag a word of its own', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
-if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-spec: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('card-spec: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
