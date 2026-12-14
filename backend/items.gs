@@ -280,7 +280,7 @@ function itemWorld_(world, out) {
   return hit || { bad: 'No film called ' + title + ' is on Wikidata.' }; /* because: world:wikidata */
 }
 /* ONE WIKIDATA FETCH, tried again once when the service answers 5xx or not at all (because: world:standards). */
-function itemWorldGet_(url) {
+function taskWorldGet_(url) {
   for (let n = 0; ; n++) {
     let res = null;
     try { res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { Accept: 'application/json', 'User-Agent': 'family-site/1 (items save)' } }); } catch (err) { if (n) throw err; }
@@ -298,25 +298,25 @@ function itemWorldSparql_(title) {
     + ' OPTIONAL { ?f wdt:P161 ?ca. ?ca rdfs:label ?cl. FILTER(LANG(?cl) = "en") }'
     + ' } GROUP BY ?f';
   const v = (r, k) => r[k] ? r[k].value : ''; /* a SPARQL binding's value (because: world:standards) */
-  return itemWorldGet_('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q)).results.bindings
+  return taskWorldGet_('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q)).results.bindings
     .map(r => ({ year: Number(v(r, 'year')) || '', runtime: Math.round(Number(v(r, 'runtime'))) || '', director: v(r, 'director'), cast: v(r, 'cast') }));
 }
 /* THE FILM BY SEARCH, when the query service finds none (an item can lack its English label): the entity search, and the English */
 /* Wikipedia article of that title, each item kept only when it is an instance of film; its facts read from the entity itself. */
 function itemWorldEntities_(title, year) {
   const API = 'https://www.wikidata.org/w/api.php?format=json&', enc = encodeURIComponent;
-  const found = (itemWorldGet_(API + 'action=wbsearchentities&type=item&language=en&limit=10&search=' + enc(title)).search || []).map(h => h.id);
+  const found = (taskWorldGet_(API + 'action=wbsearchentities&type=item&language=en&limit=10&search=' + enc(title)).search || []).map(h => h.id);
   const pages = [title, title + ' (film)'].concat(year ? [title + ' (' + year + ' film)'] : []).join('|'); /* because: world:wikidata */
-  const byPage = Object.keys(itemWorldGet_(API + 'action=wbgetentities&props=info&sites=enwiki&titles=' + enc(pages)).entities || {}).filter(id => /^Q/.test(id));
+  const byPage = Object.keys(taskWorldGet_(API + 'action=wbgetentities&props=info&sites=enwiki&titles=' + enc(pages)).entities || {}).filter(id => /^Q/.test(id));
   const ids = byPage.concat(found).filter((id, i, a) => a.indexOf(id) === i);
   if (!ids.length) return [];
-  const E = itemWorldGet_(API + 'action=wbgetentities&props=claims&ids=' + ids.join('|')).entities || {};
+  const E = taskWorldGet_(API + 'action=wbgetentities&props=claims&ids=' + ids.join('|')).entities || {};
   const vals = (e, p) => ((e.claims || {})[p] || []).map(c => (c.mainsnak.datavalue || {}).value).filter(x => x !== undefined);
   const films = ids.map(id => E[id]).filter(e => e && vals(e, 'P31').some(x => x.id === 'Q11424'));
   const people = films.reduce((a, e) => a.concat(vals(e, 'P57'), vals(e, 'P161')).map(x => x.id || x), []).filter((id, i, a) => a.indexOf(id) === i);
   const L = {};
   for (let i = 0; i < people.length; i += 50) { /* because: world:wikidata */
-    const P = itemWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + 50).join('|')).entities || {}; /* because: world:wikidata */
+    const P = taskWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + 50).join('|')).entities || {}; /* because: world:wikidata */
     Object.keys(P).forEach(id => { const p = P[id]; L[id] = ((p.labels || {}).en || {}).value || ((p.sitelinks || {}).enwiki || {}).title || ''; });
   }
   const names = (e, p) => vals(e, p).map(x => L[x.id]).filter(Boolean).join(', ');
@@ -571,7 +571,7 @@ function itemEvent_(body, v) {
 /* ---------- ONE WAY TO SHARE AND TO JOIN (owner, 4 Dec): sharing a thing, or joining a lesson or a family, is adding a person to its set
    (its kind's first `owner` column, a comma list), and leaving is taking them out; written by the one write (taskWrite_), so who may
    change the set is who may change the thing. No separate share, invite, claim or link door. because: should.once */
-function itemSet_(body, v) {
+function taskSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = taskKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
@@ -585,7 +585,7 @@ function itemSet_(body, v) {
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
   if (!own) { const item = S(body.item), mine = taskRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
-    if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
+    if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
     return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
@@ -634,7 +634,7 @@ function sharedRowPure_(id, data, nameOf, viewerId) {
   SHARED_FIELDS_.forEach(f => { if (S(data[f]) && (viewerId === undefined || !makerHides_(data, f, viewerId))) o[f] = data[f]; });
   return o;
 }
-function itemSharedTasks_(v) {
+function sharedTasksOf_(v) {
   if (!v || !v.row) return [];
   const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = taskKind_('task');
   /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (taskMaySee_), not only those shared
@@ -646,13 +646,13 @@ function itemSharedTasks_(v) {
    one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old entries converted by job replies-entries-9dec. */
 
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
-function itemAnswer_(body) {
+function taskAnswer_(body) {
   const row = S(body.token) ? authWhoIs_(body.token) : null;
   if (S(body.token) && !row) return errOf_('err-sign-in-again', 'signed-out');
   const v = taskViewer_(row), mode = S(body.mode || 'read');
   /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
      (backend/email-sheet.gs), the Docket's due items on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
-  const MODES = { read: itemRead_, write: taskWrite_, event: itemEvent_, set: itemSet_, timeline: itemTimeline_, docket: itemDocket_,
+  const MODES = { read: itemRead_, write: taskWrite_, event: itemEvent_, set: taskSet_, timeline: itemTimeline_, docket: itemDocket_,
     print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* an item's own typed entries, when it is shown (doget.gs) */
@@ -664,12 +664,12 @@ function postItem_(body, action, began) {
   const door = S(body.door);
   if (door === 'get' || door === 'list') return postReadItems_(body, 'item', began, door === 'list' ? 'list' : 'read');
   /* ONE DOOR (owner, 9 Dec): save, delete, or any other verb kinds.json `posts` `items` names for this kind (answer:save, lesson:fetch…). */
-  if (door === 'save' || door === 'delete' || (/^\w+$/.test(door) && Object.prototype.hasOwnProperty.call(itemDoors_(), S(body.item) + ':' + door))) {
+  if (door === 'save' || door === 'delete' || (/^\w+$/.test(door) && Object.prototype.hasOwnProperty.call(taskDoors_(), S(body.item) + ':' + door))) {
     /* SIGNED IN: the token names the person, never the request. */
     const denied = gateDenied_('self', body);
     if (denied) return jsonOut(denied === text_('err-sign-in-again') ? { error: denied, why: 'signed-out' } : { error: denied });
     return itemsWrite_(door, body, began);
   }
   if (door) return jsonOut({ error: text_('msg-door-is-get-list-save-or'), why: 'door' });
-  return jsonOut(itemAnswer_(body));
+  return jsonOut(taskAnswer_(body));
 }

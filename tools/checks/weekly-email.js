@@ -27,7 +27,7 @@ function run(read, tracked, plant) {
   if (shared.join() !== FRIEND) out.push('shared with them is not only what another person shared: ' + JSON.stringify(shared));
   const m = B.$('weeklyMail_(weeklyOf_(' + items + ', "2026-12-13 09:00", "P1"), "made@example.invalid")');
   if (!m || !/Made-up soon/.test(m.htmlBody) || m.htmlBody.indexOf('href="' + B.$('SITE_URL') + '"') === -1 || /google\.com\/url/.test(m.htmlBody)) out.push('the email does not name the week with the site\'s own link');
-  B.$('readKind_ = () => ({ rows: [{ person_id: "P1", email: "made@example.invalid" }] }); docketTasksOf_ = () => ' + items + '; itemSharedTasks_ = () => []; taskViewer_ = r => ({ row: r, id: r.person_id });');
+  B.$('readKind_ = () => ({ rows: [{ person_id: "P1", email: "made@example.invalid" }] }); docketTasksOf_ = () => ' + items + '; sharedTasksOf_ = () => []; taskViewer_ = r => ({ row: r, id: r.person_id });');
   B.$('weeklyEmailAll()');
   if (sent.length) out.push('the weekly email was sent while mail is switched off');
   if (tmp) fs.rmSync(tmp, { recursive: true, force: true });

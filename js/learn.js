@@ -434,7 +434,7 @@ function learnMathsAid_(x) {
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
   if (tickListed_(x)) return ''; /* A LIST'S TASK IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
-  const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core task's action, worked out. because: should.once */
+  const act = taskAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core task's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   if ((LEARN.tried[t] || {}).lazy || (entryKeyOf_(x) && (!learnAsk_(x) || LEARN.tried[t]))) learnFill_(t); /* a question asks only once it has been tried: one untried has no attempts to fetch */ /* its own typed answer and entries, now it is shown */
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
@@ -527,7 +527,7 @@ function learnKeep_(t, x, o) {
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
-const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
+const taskOf_ = x => !!x && !learnAsk_(x) && taskAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js taskAct_) */
 const tickAnswer_ = (x, t) => { const v = ''; /* THE WRITABLE TAG IS EMPTY (owner, 13 Dec): what was written is an entry, the mark says done ("1 · of 1") */
   return pill_('answer', { attrs: {} /* the pill a tag in the row, its own length (css --ans-w; owner, 14 Dec: every pill hugs what it holds), once growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };
 /* THE DAY OF THE MONTH AS AN ORDINAL (owner, 13 Dec: "14th", "1st", "22nd", not "14"): the `when` type's day part, one rule for cards and the
@@ -666,7 +666,7 @@ const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TIC
 /* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the thing's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
-   as a task naming it (tasks.gs itemSet_), so it is in both Dockets. because: should+persons */
+   as a task naming it (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
 const ITEM_SET = {};
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
 const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = listOf_;
@@ -734,7 +734,7 @@ function linkTap_() {
 }
 /* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket task, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
-   them (tasks.gs itemSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
+   them (tasks.gs taskSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
 const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(defOf_(x) || {}).list));
 /* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its details as the one change picker draws them (js/view.js changePills_), written
    by the one door to the shared row itself (tasks.gs taskWrite_: a member writes it), so everyone on it sees the change. */

@@ -40,7 +40,7 @@ function book(plant, read) {
   if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;').replace('attemptsAll_(pid).forEach', 'attemptsAll_().forEach'); /* the read narrowed to the person too (core.gs storeEventsOf_): both undone */
   if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', "const b = (x.got === 'said' || /^habit:/.test(S(k)) ? S(k) : '');");
   if (plant && plant.p) { const r = $('submissionsBuild_ = ' + /function submissionsBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function submissionsBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
-  const rowsB = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PB" }));') || '[]');
+  const rowsB = JSON.parse($('clearCache(); return JSON.stringify(sharedTasksOf_({ row: {}, id: "PB" }));') || '[]');
   if (/running late|"42"/.test(JSON.stringify(rowsB))) out.push('a person\'s entry is sent to another member of a shared task: entries are private');
   const subB = JSON.parse($('clearCache(); return JSON.stringify(submissionsBuild_("PB"));') || '{}');
   if (/"42"|running late/.test(JSON.stringify(subB))) out.push('another person\'s entries or answers are in this person\'s own submissions: visible to others');
