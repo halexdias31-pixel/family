@@ -8,10 +8,10 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const FILE = 'data/settings/definitions.json';
+const FILE = 'settings.json webDefinitions';
 /* EVERY SUBJECT WITH DEFINITIONS (found by key, no hand list): data/settings/definitions.json `subjects` (Mark 2, 40: one file by area). */
 const fileOf = sub => FILE + ' `subjects.' + (sub || 'maths') + '`';
-const all = () => JSON.parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8')).subjects || {};
+const all = () => (require('./one-settings.js').values().webDefinitions || {}).subjects || {};
 const subjects = () => Object.keys(all()).sort();
 function load(sub) { const D = all()[sub || 'maths']; if (!D) throw new Error(FILE + ': no subject ' + (sub || 'maths')); return D; }
 
@@ -20,7 +20,7 @@ function names(D, sub) {
   const out = { [D.premise.id]: D.premise.name }, rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   Object.keys(D.defs).forEach(id => { if (D.defs[id].name) out[id] = D.defs[id].name; });
   if (sub && sub !== 'maths') return out;
-  rd('data/settings/premises.json').premises.forEach(p => { out[p.id] = p.name; });
+  require('./one-settings.js').values().premises.premises.forEach(p => { out[p.id] = p.name; });
   Object.assign(out, rd('data/settings/taxonomy.json').Maths.ideaNames);
   return out;
 }

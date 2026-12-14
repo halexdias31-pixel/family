@@ -15,9 +15,9 @@ function run(read, tracked, plant) {
     if (!KINDS.includes(s.kind)) bad.push(s.id + ' has no kind the importer knows (' + KINDS.join(', ') + ')');
     if (s.kind !== 'library' && !s.permission) bad.push(s.id + ' is fetched with no permission recorded');
   });
-  const C = J('data/settings/settings.json').examCountries.value, T = J('data/settings/content.json'), N = J('data/settings/settings.json').sourceNames.value;
+  const C = J('data/settings/settings.json').examCountries.value, T = J('data/settings/settings.json').contentPipeline.value, N = J('data/settings/settings.json').sourceNames.value;
   if (C.boards || C.drive) bad.push('settings.json examCountries still describes sources (boards/drive)');
-  if (T.publishers) bad.push('data/settings/content.json still holds publisher cards');
+  if (T.publishers) bad.push('settings.json contentPipeline still holds publisher cards');
   if (N.permissions) bad.push('settings.json sourceNames still holds permissions');
   if (has('data/settings/worksheets.json')) bad.push('data/settings/worksheets.json is back: a worksheet source is an entry of sources.json');
   READERS.forEach(f => { const s = plant.src && plant.src[f] != null ? plant.src[f] : read(f);
@@ -34,7 +34,7 @@ module.exports = { run,
     { what: 'a source of no known kind', 'data/settings/sources.json': withS(L => { L[0].kind = 'site'; }) },
     { what: 'a fetched source with no permission', 'data/settings/sources.json': withS(L => { delete L.find(s => s.id === 'MEDLY').permission; }) },
     { what: 'boards back in settings.json examCountries', 'data/settings/settings.json': (S => { S.examCountries.value.boards = {}; return JSON.stringify(S); })(JSON.parse(R('data/settings/settings.json'))) },
-    { what: 'publisher cards back in content.json', 'data/settings/content.json': JSON.stringify(Object.assign(JSON.parse(R('data/settings/content.json')), { publishers: {} })) },
+    { what: 'publisher cards back in contentPipeline', 'data/settings/settings.json': (S => { S.contentPipeline.value.publishers = {}; return JSON.stringify(S); })(JSON.parse(R('data/settings/settings.json'))) },
     { what: 'worksheets.json back', 'data/settings/worksheets.json': '{}' },
     { what: 'a reader opening the old file', src: { 'tools/worksheets.js': "JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/worksheets.json'), 'utf8'))" } }
   ]
