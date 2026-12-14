@@ -222,7 +222,7 @@ function markTyped_(given, key, accept, or) {
 const MARK_PART_ = /^(?:\(?[a-z]\)?(?:\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)?|\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)$/;
 function markLeadIn_(id, x, has) {
   id = String(id || ''); const held = String(x && x.lib_has || '').split(/\s+/); /* a row whose words are not in yet: the details it has */
-  if (!x || ['answer', 'accept', 'choice_right', 'choices', 'cells', 'draw_answer'].some(f => (x[f] != null && x[f] !== '') || held.indexOf(f) !== -1)) return false;
+  if (!x || TASK_KINDS.answers.some(f => (x[f] != null && x[f] !== '') || held.indexOf(f) !== -1)) return false;
   if (/-(?:pre\d*|stem)$/.test(id)) return true;
   const base = id.replace(/-0$/, ''); if (!/\d[a-z]?$/.test(base) || typeof has !== 'function') return false;
   return MARKING_.parts.some(p => MARK_PART_.test(p) && has(base + p) && base + p !== id);

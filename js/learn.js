@@ -657,9 +657,9 @@ const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-ti
 /* ONCE A RECORD A MINUTE (owner, 13 Dec: slowness; every paint worked out ~8,700 items' due days): a record's due minute is kept on it, by the
    minute asked and the details it is read from, so a paint in the same minute with nothing changed asks no expander again. TICK_DUE_N_ counts
    the ones worked out (tools/checks/draw-touch.js). because: should.now */
-const TICK_DUE_ = new WeakMap(), TICK_WHEN_F_ = ['when', 'repeat', 'rrule', 'exdate', 'rdate', 'moved', 'end', 'every', 'unit', 'on', 'again', 'at', 'time'];
+const TICK_DUE_ = new WeakMap();
 let TICK_DUE_N_ = 0;
-const tickWhenSig_ = x => TICK_WHEN_F_.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
+const tickWhenSig_ = x => TASK_KINDS.timing.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
 /* each paint builds its records anew, so they are known by kind and id (a record with neither by itself); the kept answers are dropped each minute. */
 let TICK_DUE_BY_ = { now: '', m: new Map() };
 /* a built record's source (shell.js REC_SRC_: the library row it was built from, the same object every paint), else itself. */
