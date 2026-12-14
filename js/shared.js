@@ -5,7 +5,7 @@
 /* ---------- from js/find-bundles.js ---------- */
 
 /* ---------- from js/find-account.js ---------- */
-/* A PIN'S LENGTH, every PIN field's (form.js `askTags_`) and the backend's (this same file). */
+/* A PIN'S LENGTH, every PIN detail's (form.js `askTags_`) and the backend's (this same file). */
 const SIGN_PIN_LEN = 4;
 /* ---------- from js/find-bundles.js ---------- */
 
