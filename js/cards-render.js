@@ -287,11 +287,11 @@ function renderCard(spec) {
 /* THE CARD IN A LETTER (owner, 16 Nov: one card maker everywhere — the Sunday email, every booking email, the backend running this file as it stands). */
 /* `inline: 'text'` writes the kind's lines as plain text; an ink object (the email's colours, `hues` its tag inks) writes a table with every style inline, */
 /* as mail clients read no stylesheet. The lines, labels, sizes and styles are the kind's `card.letter` in kinds.json and nowhere else. */
-const cardLetterOf_ = kind => (((ITEM_KINDS.kinds[kind] || {}).card || {}).letter || {});
+const cardLetterOf_ = kind => (((TASK_KINDS.kinds[kind] || {}).card || {}).letter || {});
 /* THE SITE CARD'S PARTS IN ITS ORDER (owner, 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): a question's `card.question.parts.order`; a record's */
 /* (a booking) its name, then its tags, pills, status and sum, each once. The email draws these and no list of its own. */
 function cardSiteParts_(kind) {
-  const c = (ITEM_KINDS.kinds[kind] || {}).card || {}, R = c.record || {};
+  const c = (TASK_KINDS.kinds[kind] || {}).card || {}, R = c.record || {};
   if (c.question && c.question.parts) return c.question.parts.order.slice();
   return [...new Set([].concat(R.name ? ['name'] : [], c.tags || [], R.pills || [], R.status ? [R.status.fact] : [], R.sum || []))];
 }

@@ -1,5 +1,5 @@
 /* @family. — tools/checks/sees-matrix-backend.js WHO THE BACKEND SENDS WHAT, HELD BYTE FOR BYTE (docs/schema-plan.md step 5): the backend's
-   one gate, backend/items.gs taskMaySee_, asked in the Apps Script vm (tools/lib/backend-vm.js) for every stored kind (ITEM_STORE_KINDS) and
+   one gate, backend/items.gs taskMaySee_, asked in the Apps Script vm (tools/lib/backend-vm.js) for every stored kind (TASK_STORE_KINDS) and
    seven made-up rows (made by PA; shared with PB; naming PC as its person; PD as its learner; shared with the guest account; naming PC as
    person and made by PA; naming no one), by seven viewers (a guest, PA, PB, PC, PD, a stranger PE, the site's holder PS). The answer must equal
    tools/fixtures/sees-matrix-backend.json, captured before any change of who sees what; a wanted change rewrites it (--write) in the same PR,
@@ -12,7 +12,7 @@ const VIEWERS = ['', 'PA', 'PB', 'PC', 'PD', 'PE', 'PS'];
 function grid(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 13, 12, 0) });
   if (plant) B.$('const was_ = taskMaySee_; taskMaySee_ = (s, d, v) => !!(v && v.site) || was_(s, d, v);');
-  return JSON.parse(B.$('(() => { const K = ITEM_STORE_KINDS.kinds, R = ' + JSON.stringify(ROWS) + ', W = ' + JSON.stringify(VIEWERS) + ', out = {};'
+  return JSON.parse(B.$('(() => { const K = TASK_STORE_KINDS.kinds, R = ' + JSON.stringify(ROWS) + ', W = ' + JSON.stringify(VIEWERS) + ', out = {};'
     + ' Object.keys(K).sort().forEach(k => { out[k] = Object.keys(R).map(r => r + ":" + W.map(id => { const v = id ? { row: { person_id: id }, id, site: id === "PS", family: [], children: null, reach: null } : { row: null, id: "", site: false, family: [], children: null, reach: null };'
     + ' return taskMaySee_(K[k], Object.assign({}, R[r]), v) ? 1 : 0; }).join("")).join(" "); });'
     /* AND WHO IS SENT A TASK'S MONEY (owner, 13 Dec: the client and the tutor should not see the price; schema.json sees.maker): a task made by PA,

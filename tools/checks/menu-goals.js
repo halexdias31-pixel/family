@@ -13,7 +13,7 @@ function faults(plant) {
   const got = JSON.stringify(KD.endsOf(K).ends);
   if (got !== WAS) out.push('the ends moved: ' + got + ', proven ' + WAS);
   const built = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), m = /"ends":(\[[^\]]*\])/.exec(built);
-  if (!m || (plant && plant.moved ? m[1].replace('"again","teaching"', '"teaching","again"') : m[1]) !== WAS) out.push('js/kinds.js ITEM_KINDS.ends is not the derived order (run the fast build)');
+  if (!m || (plant && plant.moved ? m[1].replace('"again","teaching"', '"teaching","again"') : m[1]) !== WAS) out.push('js/kinds.js TASK_KINDS.ends is not the derived order (run the fast build)');
   return out;
 }
 module.exports = { fail: 'the main menu\'s ends are typed or moved', pass: 'the main menu\'s ends derived from the kinds\' goals, in should\'s order, byte-identical',

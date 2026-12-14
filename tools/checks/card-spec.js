@@ -67,7 +67,7 @@ function run(read, tracked, plant) {
   if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \} \}\) \/\* ONE WORD FOR THE ONE WRITABLE TAG \(owner, 13 Dec\) \*\/ \}\) \}\); \};/.test(ln)) out.push('js/learn.js tickAnswer_: the writable tag does not say the one word (Write…)');
   if (!/\|\| !cardDoable_\(x\)\)\) return \{\};/.test(sh)) out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place)');
   /* WHAT CAN BE DONE, FROM THE SCHEMA: a person (a task that adds an account) cannot; an icon (a task) can */
-  const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { ITEM_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } } } };
+  const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { TASK_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } } } };
   try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
   if (DC.r !== 'false,true') out.push('js/shell.js cardDoable_ is not derived from the schema (a person not done, an icon done): ' + DC.r);
   /* ONE VALUE OVER ALL IN VIEW: a blank is no value (the owner's own row among the people he made, tools/fixtures/made-up.js MADE_BY) */

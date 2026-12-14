@@ -24,12 +24,12 @@ function run(read, tracked, plant) {
     if (F && F.self) out.push('kinds.json ' + k + ' says find.self (one\'s own card is derived from the schema)');
     if (F && typeof F === 'object' && !Object.keys(F).length) out.push('kinds.json ' + k + ' keeps an empty find');
     if (S && typeof S === 'object' && Object.keys(S).every(x => x === 'say' || (S[x] && typeof S[x] === 'object' && Object.keys(S[x]).every(y => y === 'say')))) out.push('kinds.json ' + k + ' keeps a see that says nothing'); });
-  const src = (/^const kindSignsIn_ = [^\n]*/m.exec(sh) || [''])[0], C = { ITEM_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { adds: ['account'] }, venue: { adds: ['account'] } } } } };
+  const src = (/^const kindSignsIn_ = [^\n]*/m.exec(sh) || [''])[0], C = { TASK_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { adds: ['account'] }, venue: { adds: ['account'] } } } } };
   try { vm.runInNewContext(src + '; this.r = [kindSignsIn_("person"), kindSignsIn_("venue"), kindSignsIn_("task")].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,false') out.push('js/shell.js kindSignsIn_ is not read from the schema (a kind adding the sign-in field): ' + C.r);
   if (!/const ownCardOf_ = x => !!\(USER && x && kindSignsIn_\(x\.kind\)/.test(sh)) out.push('js/shell.js ownCardOf_ does not read kindSignsIn_');
   /* A FIELD ONLY THE SITE'S HOLDER SEES, FROM THE SCHEMA (was kinds.json person see.hide.admin): person `note` is `hide: "admin"`, and both
-     the phone's kinds (site-data kindsBare) and the backend's (cards-gen ITEM_STORE_KINDS) carry it as see.hide.admin. */
+     the phone's kinds (site-data kindsBare) and the backend's (cards-gen TASK_STORE_KINDS) carry it as see.hide.admin. */
   let SC; try { SC = JSON.parse(schema); } catch (e) { return out.concat('schema.json does not parse'); }
   if (((((SC.kinds || {}).person || {}).fields || {}).note || {}).hide !== 'admin') out.push('schema.json person note is not hidden from all but the site\'s holder (a leak)');
   if (!/, schemaSee\(k\)\)\]\)\);/.test(sd) || !/require\('\.\/lib\/site-data\.js'\)\.schemaSee\(k\)/.test(cg)) out.push('the phone or the backend does not read the schema\'s hidden fields (schemaSee): a leak');

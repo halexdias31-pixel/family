@@ -55,10 +55,10 @@ function kindParts() {
   /* PRIVATE SYSTEM RECORDS (data/settings/schema.json sees.private): made_by alone sees a row (items.gs taskMaySee_). */
   (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.private || {}).stored.forEach(k => { if (!kinds[k]) throw new Error('schema.json sees.private names ' + k + ', no stored kind'); kinds[k].private = true; });
   const L = j.ledger;
-  return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
+  return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst TASK_STORE_KINDS = '
     + JSON.stringify({ guest: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.guest /* a row shared with it is shared with everyone (schema.json sees.guest) */, maker: (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.maker || {}).fields || [] /* seen by the maker alone (schema.json sees.maker) */, moved: L.moved || [], never: L.never, items: L.items, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs itemCellSave_. */
-    + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
+    + 'const TASK_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
     /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
     + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';\n'
     /* EVERY TAB'S COLUMNS (owner queue 29 Nov, 8: sheet columns from the schema): kinds.json `ledger.columns`, made and widened by setup.gs ensureSchema_. */
@@ -78,7 +78,7 @@ function kindParts() {
     /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (`eink`: `plan` for every kind that is one's own ordered list, drawn from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
-    + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign({ eink: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])) /* THE E-INK SCREEN DRAWS FROM THE LIVE PLAN EVERY KIND THAT IS ONE'S OWN LIST (a `list.order`: one rule, owner 9 Dec: kind is just a detail; was kinds.json task eink) */ },
+    + 'const TASK_KIND_DETAILS = ' + JSON.stringify(Object.assign({ eink: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])) /* THE E-INK SCREEN DRAWS FROM THE LIVE PLAN EVERY KIND THAT IS ONE'S OWN LIST (a `list.order`: one rule, owner 9 Dec: kind is just a detail; was kinds.json task eink) */ },
       { /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
         fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.fields)).map(([a, v]) => [a, v.fields])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
@@ -100,7 +100,7 @@ function letterParts() {
   /* AND A RECORD'S (a booking's) `tags` and `record` (owner 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): `cardSiteParts_` reads the parts and their order off them. */
   Object.keys(kinds).forEach(k => { const c = kinds[k].card; if (c && c.letter) out[k] = { card: Object.assign({ letter: c.letter }, c.question && c.question.parts ? { question: { parts: c.question.parts } } : {},
     c.record ? { record: c.record, tags: c.tags || [] } : {}) }; });
-  return '/* from data/settings/kinds.json card.letter, card.question.parts, card.record and card.tags */\nconst ITEM_KINDS = ' + JSON.stringify({ kinds: out }) + ';';
+  return '/* from data/settings/kinds.json card.letter, card.question.parts, card.record and card.tags */\nconst TASK_KINDS = ' + JSON.stringify({ kinds: out }) + ';';
 }
 /* EVERY FIELD'S PROPERTIES (kinds.json \`fields\`: bounds, longest text): the server's \`askProps_\`, the same object form.js reads. */
 /* EACH KIND'S PROFILE PAGES AND FIELD GROUPS (kinds/<kind>.json `pages`, `groups`): the backend's PROFILE_GROUPS, PRICING_FIELDS, ... come from here. */

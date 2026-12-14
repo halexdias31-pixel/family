@@ -32,7 +32,7 @@ const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), SLICES = +arg('--slices'
     lines.forEach(l => console.log(as + ' ' + l));
     /* EACH LOADED LIBRARY ROW'S ANSWERS, AS COUNTS (the slices sit behind the library's own path, not in the records walked above): per facet,
        each value and how many rows answer it, so a step that stops reading a library column shows here. */
-    const lib = await pg.evaluate(() => { const n = {}; [{ rows: LEARN.books || [] }].concat(Object.values(LEARN.slices || {})).forEach(sl => ((sl && sl.rows) || []).forEach(r => (ITEM_KINDS.facets || []).forEach(f => {
+    const lib = await pg.evaluate(() => { const n = {}; [{ rows: LEARN.books || [] }].concat(Object.values(LEARN.slices || {})).forEach(sl => ((sl && sl.rows) || []).forEach(r => (TASK_KINDS.facets || []).forEach(f => {
       if (f.active === false || (f.read && f.read.by === 'fn')) return; let v = []; try { v = [].concat(detailOwn_(f, r) || []); } catch (e) { v = ['!']; } v.forEach(w => { const k = f.field + '=' + w; n[k] = (n[k] || 0) + 1; }); })));
       return Object.keys(n).sort().map(k => k + ' ' + n[k]); }).catch(e => ['!! ' + e.message]);
     lib.forEach(l => console.log(as + ' library ' + l));
