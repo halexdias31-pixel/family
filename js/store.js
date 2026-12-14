@@ -8,18 +8,18 @@ let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
 const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); localStorage.removeItem('familyData'); localStorage.removeItem(OUTBOX_KEY_); } } catch (e) { /* no storage: this visit only */ } };
-/* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
-   thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
+/* ONE LOADER (site.form, owner 4 Dec): every task the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
+   task sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
    STORE.said, so the screen stays as it was and the entry pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
 const STORE = { said: null, flying: 0 };
 /* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
-   the screen drawn again with what came. because: should.now (fewest things: one error, one way out) */
+   the screen drawn again with what came. because: should.now (fewest parts: one error, one way out) */
 /* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
 const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.flying++; return getNow_(u, o).finally(() => { if (n) STORE.flying--; }); };
 const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
-/* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
+/* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a task. */
 /* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
    every save and every entry, so the records built from it (shell.js stuffTasksBuild_) are built once a version. because: should.now */
 let STUFF_V_ = 0;
@@ -37,9 +37,9 @@ function guestUnkept_(b) {
   const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   return !!r && !can_('anyone', r[0], r[1]) && can_('member', r[0], r[1]);
 }
-/* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
+/* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does something a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;
-   it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
+   it goes when the request is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
 const WAIT = { n: 0, shown: 0, asked: false, due: false, since: 0 }; /* the dots only after 500 ms: a quick answer shows no wait at all (owner, 4 Dec). because: persons (noticing takes time) */
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };

@@ -1,7 +1,7 @@
 /* @family. — inbox.gs — THE EMAIL WIDGET (493): the owner's own Gmail, read-only, headers and snippets only (547), for an admin. docs/history/493-an-email-widget.md */
 
 /* WHY THE GMAIL REST API AND NOT GmailApp: GmailApp asks for the full mail.google.com scope (send, delete);
-   the REST API with the script's own token works on gmail.readonly, so this file cannot change a thing. */
+   the REST API with the script's own token works on gmail.readonly, so this file cannot change anything. */
 const INBOX_API_ = 'https://gmail.googleapis.com/gmail/v1/users/me/';
 const INBOX_SCOPE_ = 'https://www.googleapis.com/auth/gmail.readonly';
 

@@ -47,7 +47,7 @@ document.addEventListener('keydown', e => { const t = e.target; if (t && t.datas
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
 /* ONE SIGN FLOW (owner, item 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
    send: busy while it runs; a entry that is not a match is said inline on the path and the digits start again; no answer at all goes through the
-   one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest things: one error, one way out) */
+   one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest parts: one error, one way out) */
 function signSend_(body, ok, o = {}) {
   const step = SIGN.step, again = () => { SIGN.step = step; SIGN.busy = true; SIGN.said = ''; paint(); send(); };
   const back = () => { SIGN.busy = false; SIGN.pin = []; SIGN.step = step; SIGN.said = { w: 'no-connection-retry' }; }; /* a failure said on the card too, never silent */

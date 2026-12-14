@@ -63,7 +63,7 @@ function ownerOnly_(body) { return holdsSite_(findPerson('', S(body && body.pers
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
 /* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json library), said once there. because: word:derive (least work: a copy is work that helps nobody) */
 const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
-/* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a thing belongs with the end it was made for) */
+/* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a task belongs with the end it was made for) */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
 function readItemsRole_(me) {
   return me ? 'member' : 'anyone';
