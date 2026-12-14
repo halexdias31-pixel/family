@@ -11,4 +11,13 @@ async function draw(pg) {
     const first = row.querySelector('.pill');
     return { id: x.id, tags: [...d.querySelectorAll('[data-f]')].map(e => ({ f: e.dataset.f, say: e.textContent.trim() })), picFirst: !!first && /photo|picture/.test(first.className), text: d.textContent }; }), RECORDS);
 }
-module.exports = { RECORDS, draw };
+/* A QUESTION LEAF a guest reaches (AQA 8300 June 2023 Paper 2, question 1), its words the site-browser fixture's made-up ones (libWords):
+   `question(SB, js)` opens it and answers each question card's answer box (its key and label) and whether its words come before it. */
+const QUESTION_LEAF = '#type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question&paperId=Paper+2+%28Calculator%29&question=1';
+async function question(SB, js) {
+  const pg = await SB.open({ as: 'none', at: QUESTION_LEAF, js, ready: () => !!document.querySelector('#s-stuff .card .ans-box'), timeout: 120000 });
+  await SB.settled(pg, { timeout: 60000 });
+  const r = await pg.evaluate(() => ({ write: text_('write'), boxes: [...document.querySelectorAll('#s-stuff .card .ans-box')].map(b => ({ k: b.dataset.k || '', label: b.getAttribute('aria-label') || '', hint: b.placeholder || '' })) }));
+  await pg.close(); return r;
+}
+module.exports = { RECORDS, draw, QUESTION_LEAF, question };

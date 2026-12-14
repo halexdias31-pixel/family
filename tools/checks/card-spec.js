@@ -17,7 +17,8 @@ const PAGE_PLANTS = {
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
   qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
   fieldword: t => t.replace('const cardFieldWord_ = ', 'const cardFieldWord_ = () => false, cardFieldWordAll_ = '),
-  alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;') };
+  alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;'),
+  nonote: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', js: PAGE_PLANTS[plant], ready: () => typeof cardSplit_ === 'function' && typeof DATA === 'object', timeout: 120000 });
@@ -26,9 +27,9 @@ async function page(plant) {
       qualsParts: [{ subject: 'Bible and Theology', level: "Bachelor's degree", kind: 'subject' }, { subject: 'Physics', level: 'A-Level', kind: 'subject' }] };
     const q = { kind: 'person', person_id: 'PX2', first_name: 'Other', teaches: ['Maths'] };
     return { one: said(cardSplit_(p, null, [p, q], [p])), two: said(cardSplit_(p, null, [p, q], [p, q])) }; });
-  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+  await pg.close(); r.q = await require('../fixtures/rich-cards.js').question(SB, PAGE_PLANTS[plant]); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_LIST = ['', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike'];
+const PAGE_LIST = ['', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike', 'nonote'];
 const pageGot = p => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(x => ({ plant: x })))[PAGE_LIST.indexOf(PAGE_PLANTS[p] ? p : '')];
 function pageFaults(p) {
   const g = pageGot(p); if (!g || g.error || !g.one) return ['the card page did not open: ' + ((g && g.error) || '')];
@@ -36,6 +37,8 @@ function pageFaults(p) {
   if (!(one.includes('Maths') && one.includes('English'))) out.push('js/shell.js cardSplit_ does not give a list one tag per item: ' + one.join(' | '));
   if (!(one.includes('Bible and Theology') && one.includes("Bachelor's degree") && one.includes('Physics') && one.includes('A-Level'))) out.push('js/shell.js cardSplit_: a list of records (qualifications) is not one tag per part of each record: ' + one.join(' | '));
   if (one.includes('Role')) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Role")');
+  const qb = ((g.q || {}).boxes || []).filter(b => /^q/.test(b.k));
+  if (!qb.length || qb.some(b => b.label !== g.q.write)) out.push('js/learn.js tickAnswer_: the writable tag does not say the one word (Write…): ' + JSON.stringify(qb));
   if (two.includes('Maths')) out.push('js/shell.js cardSplit_ does not ask cardAlike_: a value every card in view shares is still a tag: ' + two.join(' | '));
   return out;
 }
@@ -49,7 +52,6 @@ function run(read, tracked, plant) {
   if (p === 'alltools') v = v.replace("T.filter(may)", "T.filter(may).slice(0, 2).concat([{ tap: 'more', word: 'more-tools' }])");
   if (p === 'actrow') css = css.replace('.card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }', '');
   if (p === 'narrow') css = css.replace('.card > div > :not(p.item):not([data-toggles]), ', '');
-  if (p === 'nonote') ln = ln.replace("label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };", "label: { w: 'answer-place' }, hint: { w: 'type-done' } }) }) }); };");
   if (p === 'facemark') sh = sh.replace(' || !cardDoable_(x))) return {};', ')) return {};');
   if (p === 'alike') sh = sh.replace('.filter(o => o.length && o.some(w => w != null && w !== \'\'))', '');
   if (p === 'wordsedge') css += '\n.card > div > figure.words { border: 0; }';
@@ -87,7 +89,6 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(ph + '; this.r = [cardPillHere_({}, [1], 0), cardPillHere_({ m: null }, [1, 2], 0), cardPillHere_({ m: 1440 * 10 + 1200 }, [1, 2], 0), cardPillHere_({ m: 1440 * 9 }, [1, 2], 0), cardPillHere_({ m: 1440 * 12 }, [1, 2], 0)].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,true,true,true') out.push('js/shell.js cardPillHere_: not every card has the one writable tag (owner, 13 Dec) (' + C.r + ')');
   if (!/cardPillHere_\(x, view, now\)/.test(card)) out.push('js/shell.js card_ does not draw the pill by cardPillHere_');
-  if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \} \}\) \/\* ONE WORD FOR THE ONE WRITABLE TAG \(owner, 13 Dec\) \*\/ \}\) \}\); \};/.test(ln)) out.push('js/learn.js tickAnswer_: the writable tag does not say the one word (Write…)');
   { const fn = (/^function cardScore_\([^)]*\) \{[\s\S]*?\n\}/m.exec(sh) || [''])[0], SC = { learnAsk_: () => null, learnKeyOf_: () => 'k1', learnWire_: () => '', cardDoable_: () => false };
     try { vm.runInNewContext(fn + '; this.r = JSON.stringify(cardScore_({ kind: "person" }));', SC); } catch (e) { SC.r = 'throws ' + e.message; }
     if (SC.r !== '{}') out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place): ' + SC.r); }
