@@ -24,7 +24,7 @@ function faults(read, plant) {
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     withWriteLock_ = fn => { fn(); }; clearCache = () => {}; submissionsTouched_ = () => {};
-    submissionsAppend_ = (pid, items) => { items.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: items.length, saved: {} }; };
+    submissionsAppend_ = (pid, rows) => { rows.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: rows.length, saved: {} }; };
     const C = { 'q:Q-1': { html: '<p>Work out 3&frasl;4 + 1&frasl;8 and 2^3</p>', answer: '9', accept: 'nine', mark_words: 'B1 SECRET-MW' },
       'q:Q-2': { lead: '<p>The table</p>', html: '<table><tr><td>x</td><td>1</td></tr></table>', answer: 'SECRET-KEY-77', accept: 'SECRET-ACC' },
       'q:Q-3': { html: '<p>Explain why.</p>' }, 'q:Q-4': { html: '<p>Draw it.</p>', answer: '5', answer_type: 'drawing' }, 'q:Q-5': { html: '<p>Half of 10?</p>', answer: '5' } };
