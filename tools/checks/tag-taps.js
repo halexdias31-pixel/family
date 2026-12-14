@@ -36,7 +36,7 @@ function faults(read, plant) {
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
-  if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ color: var\(--ink-bright\); font-weight: var\(--bold\);/.test(css) || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
+  if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
   if (plant === 'qnoattempt') ln = ln.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');");
   if (!/const entryKeyOf_ = x => learnKeyOf_\(x\) \|\| '';/.test(ln) || !/\(ENTRY_HOLD\[b\.dataset\.k\] = ENTRY_HOLD\[b\.dataset\.k\] \|\| \[\]\)\.push\(\{ at: Date\.now\(\), words: v, v: 'sent' \}\)/.test(ln)) out.push('js/learn.js: a question\'s answers are not its attempts (entries, one store)');

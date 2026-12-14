@@ -7,10 +7,10 @@ pre { white-space: pre-wrap; }
 html { font-size: var(--fs-text); background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0 auto;
-  max-width: var(--page);
+  max-width: var(--measure); /* ONE LAYOUT ON EVERY SCREEN (owner, 14 Dec): one column of cards, a phone's width, centred; the path above. tools/checks/layout-same.js */
   padding: calc(var(--space) * 4 + var(--safe-top)) calc(var(--space) * 2 + var(--safe-right)) calc(var(--space) * 4 + var(--safe-bottom)) calc(var(--space) * 2 + var(--safe-left)); /* clear of the status bar's fade. because: persons */
   background: var(--bg);
-  color: var(--act);
+  color: var(--ink);
   font: var(--fs-text)/normal var(--font);
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
@@ -23,7 +23,10 @@ p, ul, .card { margin: 0 0 var(--space); }
 .card > div > figure, .card > div > .play { flex: 1 1 var(--w, 100%); }
 .card > div > .ans { flex: 0 1 var(--w, var(--ans-w)); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): the typed place too, its own length, never the row's */ /* a picture fills; the typeable notes tag grows to the row's end (the mock's notes…) */
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
-.chips, .card > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tag-gap); margin: 0 0 var(--tag-gap); }
+.chips, .card > div { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--tag-gap); margin: 0 0 var(--tag-gap); } /* EVERY TAG ON A LINE SHARES ITS TOP (owner, 14 Dec: "12", "0", "of 1" floated mid-height beside a tall text tag). tools/checks/tag-tops.js */
+.ans p, .ans textarea { margin: 0; }
+::placeholder { color: var(--ink); opacity: var(--one); } /* "Write…" in the one ink (owner, 14 Dec) */
+svg text { fill: currentColor; } /* a figure's words and digits in the one ink (owner, 14 Dec: drawn digits very dim) */ /* the typed place a tag's height, no margin of its own (owner, 14 Dec: "Write…" the standard tag height) */
 form.act, .ans-draw { display: grid; gap: var(--space); margin: 0 0 var(--space); }
 .chips > *, form.act > *, button > *, .ans-draw > * { min-width: 0; }
 /* THE ONE PILL: every choice, typed place, reading, figure and drawing surface; its edge alone until chosen. because: site.form */
@@ -35,7 +38,7 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   font-size: var(--tag-fs);
   position: relative;
   font-variant-numeric: tabular-nums; /* one width per figure. (pills) because: site.form */
-  border: var(--tag-edge) solid var(--act); border-radius: var(--pill); background: none; color: var(--act);
+  border: var(--tag-edge) solid var(--act); border-radius: var(--pill); background: none; color: var(--ink); font-weight: var(--weight);
   text-decoration: none;
 }
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; }
@@ -43,10 +46,6 @@ button, a[href], .pill { display: inline-flex; align-items: center; white-space:
 button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach) 0; }
 input:not([type="checkbox"]), textarea, figure { display: block; width: 100%; margin: 0 0 var(--space); }
 .words { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--space); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): its words' own width, wrapping at the card's edge */
-/* SEVERAL CARDS SIDE BY SIDE ON A WIDE SCREEN (owner, 14 Dec): the cards in as many phone-wide columns as fit; the path and the steps across the top. */
-#s-stuff { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure)), 1fr)); column-gap: var(--space); align-items: start; }
-#s-stuff > :not(.card) { grid-column: var(--span-all); }
-#s-stuff > * { min-width: 0; }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
@@ -62,5 +61,5 @@ cite, [lang$="-Latn"] { font-style: italic; }
    an item, a full-width card, its title bold and its details smaller; done, a tick and the fill. A little space after the path and the row. because: site.form+persons (see clearly only what stands out) */
 #s-stuff > p.chips:has(+ .card) { padding-bottom: var(--space); }
 /* TEXT AND PICTURES ARE WIDE TAGS (owner, 13 Dec card spec; 13 Dec: "the diagram should be a wide tag like the question text"): a card's words and its figure keep the one pill's edge and corners, nothing takes them off. tools/checks/card-spec.js, pictures-pill.js */
-.card > p:first-child, .item { font-weight: bold; }
+
 .card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }

@@ -6,12 +6,12 @@
    across, filled as far as the thing is done: none, half (a real half) or full (the chosen fill). A done card greys; a lesson is the site's
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
-article.card { line-height: normal; padding: var(--card-pad); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
-.card > div > .item, .card > div > p.chips[data-toggles] { color: var(--ink-bright); font-weight: var(--bold); margin: 0; } /* EVERY TAG ONE LOOK (owner, 13 Dec tag rule): an action tag (Read aloud, Draw, Share) looks as every tag */
-.card > div > .words, .card > div > p:not(.item):not([data-toggles]) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
-.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-mute); font-size: var(--fs-small); }
-[data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink-bright); font-size: var(--fs-small); }
-[data-do="undo"] > span:last-child { color: var(--act); font-weight: var(--bold); }
+article.card { line-height: normal; padding: var(--card-pad); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
+.card > div > .item, .card > div > p.chips[data-toggles] { margin: 0; } /* EVERY TAG ONE LOOK (owner, 13 Dec tag rule): an action tag (Read aloud, Draw, Share) looks as every tag */
+.card > div > .words, .card > div > p:not(.item):not([data-toggles]) { font-size: var(--fs-small); line-height: normal; margin: 0; }
+.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); font-size: var(--fs-small); }
+[data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink); font-size: var(--fs-small); }
+
 /* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
    is a pointer, a quick press, and a new screen fading in when the address changes (shell.js paint sets data-enter). because: persons */
 button, a[href], [data-do] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick); }
@@ -24,23 +24,23 @@ button:active, a[href]:active { transform: scale(var(--press)); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
    white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. Only on a card with no name tag: where a name
    tag names the card (an icon, a tutor), its words are text, a wide tag like any other (owner, 13 Dec card spec). because: should (the owner's approval) */
-.card > div > .item:has(> .pill):not(:has(> .name)) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin-top: calc(var(--space) * .5); }
-.card > div > .item:has(> .pill):not(:has(> .name)) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
+.card > div > .item:has(> .pill):not(:has(> .name)) + .words { font-size: var(--fs-text); }
+.card > div > .item:has(> .pill):not(:has(> .name)) + .words > p { font-size: var(--fs-small); } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
-.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin: 0; } /* the one body's heading (view.js textBody_) */
-.words > * + * { margin-top: calc(var(--space) / 2); } /* its headings and paragraphs apart, from the one space */
+.words > .head { font-size: var(--fs-text); margin: 0; } /* the one body's heading (view.js textBody_) */
+.words > * { margin: 0; } /* A TEXT TAG'S PARAGRAPHS (owner, 14 Dec): no margins; the line gap from the token (--pill-line) alone */
 .frac, .vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: var(--lh-tight); } /* a fraction over its line, a column vector (js/shared-typeset.js) */
 .frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
 /* EVERY CARD A ROW OF TAGS (owner, 13 Dec card spec): its picture tag first, round (a photo, an icon or an initial), then its name tag in bold, then each detail its own tag; text and pictures are wide tags. tools/checks/card-spec.js */
-.face-photo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--pic-h); height: var(--pic-h); min-width: var(--pic-h); padding: 0; background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); }
-.pill.name { color: var(--ink-bright); font-weight: var(--bold); }
+.face-photo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--pic-h); height: var(--pic-h); min-width: var(--pic-h); padding: 0; background: var(--card-line) center / cover no-repeat; color: var(--ink); font-size: var(--fs-text); font-weight: var(--weight); }
+
 /* CHESS (owner, 8 Dec; js/chess.js): the board is the card's body, eight by eight, its squares the board's own buttons; every value from the roots. */
 .card .chess, .card .chess-promo { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, var(--board-max)); margin: var(--space) auto; container-type: inline-size; }
-.card .chess > *, .card .chess-promo > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; font-size: var(--board-fs); line-height: var(--lh-one); font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-variant-emoji: text; background: var(--fill-light); color: var(--light); -webkit-text-stroke: var(--hair) var(--dark); paint-order: stroke fill; }
+.card .chess > *, .card .chess-promo > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; font-size: var(--board-fs); line-height: var(--one); font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-variant-emoji: text; background: var(--fill-light); color: var(--light); -webkit-text-stroke: var(--hair) var(--dark); paint-order: stroke fill; }
 .card .chess > .dk { background: var(--fill-dark); }
 .card .chess > .bp, .card .chess-promo > .bp { color: var(--dark); -webkit-text-stroke: var(--hair) var(--light); }
 .card .chess > :is(.pick, .take, .can, .chk, .last) { box-shadow: inset 0 0 0 calc(var(--space) / 2) var(--act); }
