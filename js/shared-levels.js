@@ -10,8 +10,8 @@ const HH_MM_RE = /^\d\d:\d\d$/, HH_MM_PARTS_RE = /^(\d\d):(\d\d)$/; /* a time of
 /* A YES/NO WORD as a cell holds it, a number written as text, and a range's divider ("7–11", "7 to 11"): said once, the backend and tools read them too. */
 const BOOL_WORD_RE = /^(true|false)$/i, NUMBER_TEXT_RE = /^-?\d+(\.\d+)?$/, RANGE_SPLIT_RE = /\s*[–—/]\s*|\s+-\s+|\s+to\s+/i;
 const ISO_DAY_RE = /^\d{4}-\d\d-\d\d$/, ISO_DAY_PARTS_RE = /^(\d{4})-(\d{2})-(\d{2})$/, ISO_DAY_START_RE = /^\d{4}-\d\d-\d\d/; /* a day, and its year, month and day */
-const MONTH_NAMES = ['January','February','March','April','May','June',
-                     'July','August','September','October','November','December'];
+/* THE MONTHS' NAMES, FROM THE CALENDAR ITSELF (Intl, en-GB): never typed. because: world:time */
+const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(0, i)));
 /* ---------- from js/find-aloud.js ---------- */
 /* THE LIBRARY'S LEVELS, ONE TABLE (R4): data/settings/settings.json `levels` — each level's key stages, tiers, other spellings and rung. */
 const LEVEL_TABLE = SHARED_SETTINGS.levels.list;
