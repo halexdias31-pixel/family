@@ -6,7 +6,7 @@ const USAGE = `
 
   <what> is one of
     <module.py>            a transcription module (tools/content/specs/…, or one beside the PDFs): its rows are the spec
-    <family>               every module the family's row in data/settings/content.json names (e.g. P-AQA-7408-)
+    <family>               every module the family's row in data/settings/content.json names (e.g. P-<board>-7408-)
     library:<paper_id>     a paper already in the library, re-run from its card and its words (data-private/)
     <spec.json>            a spec this pipeline wrote before (data-private/specs/)
 
@@ -33,8 +33,8 @@ const USAGE = `
 
   node tools/content.js sets [--apply]                                                  one question set: every paper, worksheet, exercise, 5-a-day a set (tools/lib/sets.js; held by tools/one-set.js)
   node tools/content.js qideas [--apply]                                                one topic tree: each maths question's idea_id from data/settings/question-ideas.json (tools/lib/qideas.js; held by tools/one-topic.js)
-  node tools/content.js sciideas [--review <file>]                                     measure → merge → tag (one science card per idea: an AQA spec point; tools/lib/sci-ideas.js)
-  node tools/content.js family [--apply] [--ledger <dir>]                                facts → questions → write → pack (@family questions from the library: fact ids, one set per idea; tools/lib/family-q.js; held by tools/one-fact.js)
+  node tools/content.js sciideas [--review <file>]                                     measure → merge → tag (one science card per idea: one spec point; tools/lib/sci-ideas.js)
+  node tools/content.js family [--apply] [--ledger <dir>]                                facts → questions → write → pack (our own questions from the library: fact ids, one set per idea; tools/lib/family-q.js; held by tools/one-fact.js)
   node tools/content.js speccode [--apply]                                              derive → write (spec_code from a paper's own columns)
 
   node tools/content.js gen [<file>…] [-- <words>]                                     an outside source's card (settings.json sources gen) → its file (tools/gen.js's shapes)
@@ -517,7 +517,7 @@ const FAMILY = {
     const words = IM.words('questions');
     c.qs.forEach(x => { words[x.id] = x.words; });
     IM.writeWords('questions', words);
-    c.reg.about = 'FACT IDS AND @FAMILY QUESTIONS (owner, 20 Nov): written by `node tools/content.js family --apply` (tools/lib/facts.js, tools/lib/family-q.js), '
+    c.reg.about = 'FACT IDS AND OUR OWN QUESTIONS (owner, 20 Nov): written by `node tools/content.js family --apply` (tools/lib/facts.js, tools/lib/family-q.js), '
       + 'held by tools/one-fact.js. facts: id -> [card, field, line, hash of its words]; next: the last number given in each idea; retired: ids never given again; '
       + 'questions: base id -> {v version, h hash of its words, kind, idea, tests (fact ids), t its template: words pointing at facts}. No words here.';
     const out = { about: c.reg.about, facts: c.reg.facts, next: c.reg.next, retired: c.reg.retired, questions: c.reg.questions };
