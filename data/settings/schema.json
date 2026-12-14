@@ -135,7 +135,7 @@
        }, {
         "say": "THE GAME CONSOLE IS A GAME (owner, 13 Dec; the emulators of the older site): a game file the person owns, played on this device by jsnes, never sent (js/games.js emulatorBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "game-console",
-        "title": "Game console",
+        "title": "Console",
         "activity": "emulator",
         "category": "Game",
         "sharedWith": ["$guest"]

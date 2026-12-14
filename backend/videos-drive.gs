@@ -24,7 +24,10 @@ function videoRowOf_(f, path, V) {
   const sf = path.length ? /^(?:s|season|series)[\s._-]*(\d{1,2})$/i.exec(String(path[path.length - 1]).trim()) : null;
   const shows = sf ? path.slice(0, -1) : path, eOnly = sf && /^(?:.*?[\s._-])?(?:[Ee](?:p(?:isode)?)?[\s._-]*)?(\d{1,3})$/.exec(base.trim());
   const ep = videoEpisodeOf_(base) || (sf && eOnly && Number(eOnly[1]) ? { season: Number(sf[1]), episode: Number(eOnly[1]) } : null);
-  const title = ep ? videoEpisodeSay_(ep) : base.replace(/[([]\s*(?:19|20)[0-9]{2}\s*[)\]]/g, ' ').replace(/[._]+/g, ' ').replace(/\s{2,}/g, ' ').trim() || name;
+  /* A TITLE NEVER SAYS AGAIN A DETAIL THE TASK HAS (owner, 11 Dec: "Leviathan", not "Watch: Leviathan"): the year, which is its videoYear,
+     taken out wherever the name has it ("Some.Film.1999", "Film (1999)"). tools/checks/plain-titles.js */
+  const tidy = t => t.replace(/[._]+/g, ' ').replace(/\s{2,}/g, ' ').trim(), bare = tidy(base.replace(/[([]\s*(?:19|20)[0-9]{2}\s*[)\]]/g, ' '));
+  const title = ep ? videoEpisodeSay_(ep) : tidy(yr ? bare.replace(new RegExp('(^|[^0-9])' + yr + '(?![0-9])', 'g'), '$1 ') : bare) || bare || name; /* a film named only its year ("1917") keeps it */
   const M = f.videoMediaMetadata || {}, w = Number(M.width) || 0, h = Number(M.height) || 0, min = Math.round((Number(M.durationMillis) || 0) / 60000);
   const low = path.map(p => String(p).trim().toLowerCase());
   const named = Object.keys(V.types || {}).find(t => low.some(p => V.types[t].indexOf(p) !== -1));
