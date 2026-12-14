@@ -1,4 +1,6 @@
 /* @family. — 60_doGet.gs (7 of 8) THE PAYLOAD. § */
+/* The payload's parts made per viewer (freshFor_), never kept in a body a role shares. § */
+const DOGET_ = { perViewer: ['submissions', 'favLinks', 'setup', 'claudeNotes'] };
 
 
 
@@ -254,7 +256,7 @@ function getKeepAndSend_(payload, cacheKey) {
     viewerNet_(payload);
     const fresh = {};
     /* what freshFor_ makes per viewer, never kept in a body a role shares. because: should.private */
-    ['submissions', 'favLinks', 'setup', 'claudeNotes'].forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
+    DOGET_.perViewer.forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
     const body = JSON.stringify(payload);
     cachePut_(cacheKey, body);
     return jsonRaw_(payloadWithFresh_(body, fresh, false));

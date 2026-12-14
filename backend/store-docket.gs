@@ -7,7 +7,8 @@
 /* because: site.holds (the docket's words, said once) */
 const DOCKET_JOB = 'docket-rows-5dec', DOCKET_KIND = 'docket', DOCKET_LIST = 'Docket', DOCKET_ROW_ = 'docket-';
 /* A TASK ROW'S OWN DETAILS; a task's detail of the same name (or one starting with ~) is kept as ~name. */
-const DOCKET_OWN_ = ['list', 'person_id', 'order', 'keys', 'text_id'];
+const STORE_DOCKET_ = { own: ['list', 'person_id', 'order', 'keys', 'text_id'] };
+const DOCKET_OWN_ = STORE_DOCKET_.own;
 /* A PRAYER SAID ONCE (refactor round 1, 5 Dec): a task whose title is a chapter of a work in data/texts, whole (its first line the chapter's
    name, the rest its text exactly), is stored as that name and the chapter's id (`text_id`, `prayers/<chapter>`); read, its title is the
    name and the work's text again, so the Docket reads the same. A title that differs in any letter stays as it is. The texts:

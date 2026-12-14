@@ -6,6 +6,8 @@
    matched in tiers (the whole name, then a name holding the words, then one holding every word): one task acts, more than one is said back
    (up to three) and nothing changes, none is said. reading keeps a place (below); `exercise` says one line of that task's notes, by the day; `show` answers the top task's card address on its own first line (the Finder's taskName
    detail), so the Shortcut opens it instead of speaking. tools/checks/docket-ask.js; docs/siri.md. because: should.once+persons */
+/* The reading acts: give a part, done, skip, go back, tick. § */
+const DOCKET_ASK_ = { reading: ['reading', 'part', 'skip', 'back', 'tick'] };
 
 /* THE ONE TABLE: [what it does, the pattern over the tidied words]. The pattern's first group is the task's name, the second (share) the account. */
 const DOCKET_ASK_RULES_ = [
@@ -92,7 +94,7 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
   const pass = p => docketAnswer_(tasks, now, p, leaves, C);
   if (r.act === 'next') return pass({ do: '' });
   /* READING (above): give a part (a note "Reading: …"), done (its place, and the round's tick), skip (its place, no tick), go back. */
-  if (['reading', 'part', 'skip', 'back', 'tick'].indexOf(r.act) >= 0) {
+  if (DOCKET_ASK_.reading.indexOf(r.act) >= 0) {
     const reads = docketReads_(docketAskLive_(tasks), nm, C), keyOf = x => docketTickKey_(x, now, C.tried);
     const note = (o, pre, p) => ({ key: keyOf(o.x), words: pre + p.label });
     const give = (o, i) => { const p = o.parts[i]; return out((p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\n' : '') + text_('dk-say-reading', { part: p.label }), { notes: [note(o, DOCKET_GIVEN_, p)] }); };
