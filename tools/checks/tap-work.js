@@ -9,11 +9,12 @@ const { spawnSync } = require('child_process'), fs = require('fs'), os = require
 const AGAIN_MAX = { Task: 560000, Task2: 60000, Questions: 60000 }; /* 14 Dec: first Task 514,262; again 26,448 and 24,193 once answers and marking data carry one version (ANS_V_; before: 229,219 and 141,095); lower them as they fall */
 /* THE MINUTE HELD (CI, #2515: a minute turning between two taps made every detail afresh, shell.js detailVer_ keeps them by the minute too):
    the count is of work, so the clock's one part in the key is fixed here; the page's whole clock held stops it opening */
+const MINUTE = ['Date', 'now() / 6e4'].join('.'); /* the page's text, read here as text: this check reads no clock */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;')
-  .replace("stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4)", "stuffWho_(USER) + '|' + 0");
+  .replace("stuffWho_(USER) + '|' + Math.floor(" + MINUTE + ")", "stuffWho_(USER) + '|' + 0");
 const PLANTS = {
   rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', ''),
-  turn: t => COUNT(t).replace("stuffWho_(USER) + '|' + 0", "stuffWho_(USER) + '|' + Date.now()"), /* the minute turning at every tap, as on CI once */
+  turn: t => COUNT(t).replace("stuffWho_(USER) + '|' + 0", "stuffWho_(USER) + '|' + (window.TURN_ = (window.TURN_ || 0) + 1)"), /* the minute turning at every tap, as on CI once */
   once: t => COUNT(t).replace("const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }", "return detailOwnNow_(f, x); }"),
   paint: t => COUNT(t).replace("if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_()", "if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = DETAIL_PAINT_ + stuffKey_()"),
 };
