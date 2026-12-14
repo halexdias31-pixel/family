@@ -174,14 +174,10 @@ async function ownTask(w) {
   /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
   const f0 = w.fetch, gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
     if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
-  /* ITS DELETE, on its card (else, the task never drawn, the same function the pill calls, so nothing is left behind) */
-  { const more = card() && card().querySelector('[data-do="card-tool"][data-t="more"]'); if (more && !card().querySelector('[data-t="delete"]')) { more.click(); await new Promise(r => setTimeout(r, 300)); } } /* the tools behind the more tag (owner, 13 Dec card spec) */
-  const del = card() && card().querySelector('[data-do="card-tool"][data-t="delete"]');
-  if (del) del.click();
-  else { if (card()) out.push('no Delete on the card of a task one made');
-    w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')'); }
+  /* ITS DELETE: nothing is deleted on the site (owner, 13 Dec, no Delete tag); the one write marks it deleted (js/view.js itemDelete_), as Siri's would */
+  w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')');
   for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
-  if (held()) out.push('the task made was not deleted by its Delete (' + JSON.stringify(gone).slice(0, 200) + ')');
+  if (held()) out.push('the task made was not deleted by the one write (' + JSON.stringify(gone).slice(0, 200) + ')');
   /* AND ANY LEFT BY AN EARLIER RUN (one whose Delete failed), deleted the same way: one's own, titled as this check titles them */
   const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : [])'
     + '.filter(x => x.kind === "task" && !x.deleted && /^live-check [0-9a-z]+$/.test(String(x.title || "")) && me(x)); xs.forEach(x => itemDelete_(x)); return xs.length; })()'));
