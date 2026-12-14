@@ -13,10 +13,10 @@ const libInTasks_ = def => !!def && def.store === 'things';
 const libTaskParts_ = () => libTaskDefs_().map(d => ({ kind: LIB_TASK_KIND_, prefix: d.prefix }));
 const libTaskImg_ = def => storeTasks_([storePart_(LIB_TASK_KIND_, def.prefix)]);
 /* PURE: one task ({ id, json, sum }) as its store row's cells; its title derived from its content (js/shared-names.js libTitle_). */
-function libTaskCellsPure_(def, item) {
-  const fields = JSON.stringify({ activity: def.kind, sum: item.sum, content: JSON.parse(item.json) });
-  if (fields.length > LIB_TASK_MAX_) throw new Error(def.prefix + ':' + item.id + ' is ' + fields.length + ' characters, more than one cell holds');
-  return { id: def.prefix + ':' + item.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(item.json), def.kind + ' ' + item.id), fields: fields };
+function libTaskCellsPure_(def, task) {
+  const fields = JSON.stringify({ activity: def.kind, sum: task.sum, content: JSON.parse(task.json) });
+  if (fields.length > LIB_TASK_MAX_) throw new Error(def.prefix + ':' + task.id + ' is ' + fields.length + ' characters, more than one cell holds');
+  return { id: def.prefix + ':' + task.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(task.json), def.kind + ' ' + task.id), fields: fields };
 }
 /* PURE: a things row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
 function libTaskRowPure_(def, r) {

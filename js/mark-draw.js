@@ -6,7 +6,7 @@
    whole from js/find-pen.js (060ee600), unchanged but for the sketch. because: owner */
 const SVG_TRANSFORM_RE = /\btransform\s*=/; /* an SVG transform attribute, said once */
 const SVG_VIEWBOX_RE = /viewBox\s*=\s*["']\s*([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/; /* an SVG viewBox and its four numbers, said once */
-const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2;
+const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4;
 /* ---------- A DRAWN ANSWER IS MARKED BY ITS GEOMETRY (366) */
 /* The figure as numbers: its viewBox, its ruled grid (`padGrid_`) and its numeric labels, which give an axis its scale. */
 function drawFig_(svg) {
@@ -33,10 +33,11 @@ function drawFig_(svg) {
    degrees, so it reads to ±1°; the pen snaps a corner to a grid point within PEN_TOOLS.snapSq of a square, which can turn a line by up to the
    angle that snap makes over its length; a fingertip touches about 1 cm of glass, so a tap lands within half that of where it was meant,
    on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
-/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `exBand` how far round a drawn mark (times the
+/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `same` how near two values are the same (a fraction of the larger); `sides` how near a shape's shortest and longest sides are to count as equal; `cross` a cross's arm (times the square);
+   `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
+const MARK_DRAW_ = { same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -259,19 +260,19 @@ function drawShapes_(g) { const { H, R, near, dirOf, dDir, straights } = g;
   const same = (a, b, rel) => Math.abs(a - b) <= rel * Math.max(a, b);
   const SHAPE = {
     kite: (p, s) => p.length === 4 && ((same(s[0], s[1], 0.08) && same(s[2], s[3], 0.08)) || (same(s[1], s[2], 0.08) && same(s[3], s[0], 0.08))),
-    scalene: (p, s) => p.length === 3 && !same(s[0], s[1], 0.06) && !same(s[1], s[2], 0.06) && !same(s[0], s[2], 0.06),
-    right: (p, s, a) => p.length === 3 && a.some(x => Math.abs(x - 90) <= 4),
+    scalene: (p, s) => p.length === 3 && !same(s[0], s[1], MARK_DRAW_.same) && !same(s[1], s[2], MARK_DRAW_.same) && !same(s[0], s[2], MARK_DRAW_.same),
+    right: (p, s, a) => p.length === 3 && a.some(x => Math.abs(x - QUARTER_TURN) <= 4),
     acute: (p, s, a) => p.length === 3 && a.every(x => x < 87),
     notacute: (p, s, a) => p.length === 3 && a.some(x => x >= 88),
-    equilateral: (p, s) => p.length === 3 && same(Math.min.apply(null, s), Math.max.apply(null, s), 0.07),
-    square: (p, s, a) => p.length === 4 && same(Math.min.apply(null, s), Math.max.apply(null, s), 0.07) && a.every(x => Math.abs(x - 90) <= 4),
+    equilateral: (p, s) => p.length === 3 && same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides),
+    square: (p, s, a) => p.length === 4 && same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides) && a.every(x => Math.abs(x - QUARTER_TURN) <= 4),
     /* two lines of symmetry and no more: a rectangle or a rhombus that is not a square */
-    twosym: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && (a.every(x => Math.abs(x - 90) <= 4) || same(Math.min.apply(null, s), Math.max.apply(null, s), 0.07)),
+    twosym: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && (a.every(x => Math.abs(x - QUARTER_TURN) <= 4) || same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides)),
     /* four right angles: a rectangle (a square is one too), never a parallelogram that leans */
-    rectangle: (p, s, a) => p.length === 4 && a.every(x => Math.abs(x - 90) <= 4),
+    rectangle: (p, s, a) => p.length === 4 && a.every(x => Math.abs(x - QUARTER_TURN) <= 4),
     perpdiag: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) >= 86,
     notperpdiag: (p) => p.length === 4 && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) < 84,
-    isosceles: (p, s) => p.length === 3 && (same(s[0], s[1], 0.06) || same(s[1], s[2], 0.06) || same(s[0], s[2], 0.06)),
+    isosceles: (p, s) => p.length === 3 && (same(s[0], s[1], MARK_DRAW_.same) || same(s[1], s[2], MARK_DRAW_.same) || same(s[0], s[2], MARK_DRAW_.same)),
     /* both pairs of opposite sides parallel: a rectangle, rhombus or square is one too (439) */
     parallelogram: (p) => p.length === 4 && dDir(dirOf(p[0], p[1]), dirOf(p[3], p[2])) <= 4 && dDir(dirOf(p[1], p[2]), dirOf(p[0], p[3])) <= 4,
     /* rotational symmetry of order 2 and no line of symmetry: a parallelogram that is not a rectangle, rhombus or square */
@@ -371,7 +372,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
     },
     dir(it, ink, F, tol) {
       const to = it.to ? [F.v([it.to[0], it.to[1]]), F.v([it.to[2], it.to[3]])] : null;
-      const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? 90 : 0)) % HALF_TURN : it.ang;
+      const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? QUARTER_TURN : 0)) % HALF_TURN : it.ang;
       const S = straights(ink, F.sq * (it.min || MARK_DRAW_.minRun));
       const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= atol(near(s[0], s[1]), F))
         && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= tol / Math.abs(F.u[0]))
@@ -387,7 +388,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
       S.forEach((s, i) => S.forEach((t, j) => {
         if (j <= i) return;
         const d = dDir(dirOf(s[0], s[1]), dirOf(t[0], t[1])), at = atol(Math.min(near(s[0], s[1]), near(t[0], t[1])), F);
-        if (it.rel === 'perp' ? Math.abs(d - 90) <= at : d <= at && dLine(t[0], s[0], s[1]) > tol * 2) ok = true;
+        if (it.rel === 'perp' ? Math.abs(d - QUARTER_TURN) <= at : d <= at && dLine(t[0], s[0], s[1]) > tol * 2) ok = true;
       }));
       return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) };
     },
@@ -422,7 +423,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
         if (it.sas) {
           const [l1, l2, g] = it.sas, lt = tol / Math.abs(F.u[0]);
           /* `sim`: the right shape at any size, where the screen cannot be a ruler -- the two sides' ratio and the angle between them */
-          const fits = (x, y) => it.sim ? Math.abs(x / y - l1 / l2) <= 0.06 * l1 / l2 : Math.abs(x - l1) <= lt && Math.abs(y - l2) <= lt;
+          const fits = (x, y) => it.sim ? Math.abs(x / y - l1 / l2) <= MARK_DRAW_.same * l1 / l2 : Math.abs(x - l1) <= lt && Math.abs(y - l2) <= lt;
           if (p.length !== 3 || !p.some((v, i) => {
             const x = s[(i + 2) % 3], y = s[i];
             return Math.abs(a[i] - g) <= 4 && (fits(x, y) || fits(y, x));
@@ -532,7 +533,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
     },
     /* A BOX PLOT: the box's three upright lines at the quartiles and the median, the whiskers out to the least and greatest -- at whatever height it is drawn */
     box(it, ink, F, tol) {
-      const S = straights(ink, F.sq * 0.4), up = S.filter(s => dDir(dirOf(s[0], s[1]), 90) <= 8), across = S.filter(s => dDir(dirOf(s[0], s[1]), 0) <= 8);
+      const S = straights(ink, F.sq * 0.4), up = S.filter(s => dDir(dirOf(s[0], s[1]), QUARTER_TURN) <= 8), across = S.filter(s => dDir(dirOf(s[0], s[1]), 0) <= 8);
       const X = v => F.v([v, 0])[0], v = it.v;
       const atUp = x => up.some(s => Math.abs((s[0][0] + s[1][0]) / 2 - x) <= tol);
       const ends = across.map(s => [Math.min(s[0][0], s[1][0]), Math.max(s[0][0], s[1][0])]);
@@ -632,7 +633,7 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
       const band = Math.max(F.sq * (it.ftol || 1), rms * 1.5), R = it.region ? it.region.map(F.v) : null;
       const off = q => { if (R) return inside(q, R) ? 0 : Infinity; const f = F.f(q); return Math.abs(f[1] - y(f[0])) * uy; };
       const long = ink.filter(s => s.size >= Math.abs(w * F.u[0]) * 0.25);
-      const pts = [].concat.apply([], long.map(s => s.pl.length < 2 ? s.pl : [].concat.apply([], s.pl.slice(1).map((q, i) => samples(s.pl[i], q, F.sq * 0.25))))).filter(q => { const f = F.f(q)[0]; return f >= x0 && f <= x1; });
+      const pts = [].concat.apply([], long.map(s => s.pl.length < 2 ? s.pl : [].concat.apply([], s.pl.slice(1).map((q, i) => samples(s.pl[i], q, F.sq * MARK_DRAW_.cross5))))).filter(q => { const f = F.f(q)[0]; return f >= x0 && f <= x1; });
       const fx = pts.map(q => F.f(q)[0]), cov = fx.length ? (Math.max.apply(null, fx) - Math.min.apply(null, fx)) / w : 0;
       const ok = pts.length > 0 && cov >= (it.span || 0.8) && pts.every(q => off(q) <= band);
       return { ok: ok, ex: q => off(q) <= band * 1.5 };
@@ -667,7 +668,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
     const one = it => {
       const q = F.sq;
       if (it.k === 'any') return one(it.of[0]);
-      if (it.k === 'pts') it.at.map(F.v).forEach(p => { put([[p[0] - q * 0.2, p[1] - q * 0.2], [p[0] + q * 0.2, p[1] + q * 0.2]]); put([[p[0] + q * 0.2, p[1] - q * 0.2], [p[0] - q * 0.2, p[1] + q * 0.2]]); });
+      if (it.k === 'pts') it.at.map(F.v).forEach(p => { put([[p[0] - q * MARK_DRAW_.cross, p[1] - q * MARK_DRAW_.cross], [p[0] + q * MARK_DRAW_.cross, p[1] + q * MARK_DRAW_.cross]]); put([[p[0] + q * MARK_DRAW_.cross, p[1] - q * MARK_DRAW_.cross], [p[0] - q * MARK_DRAW_.cross, p[1] + q * MARK_DRAW_.cross]]); });
       if (it.k === 'segs') {
         (it.at || []).forEach(t => put([[t[0], t[1]], [t[2], t[3]]].map(F.v)));
         if (it.poly) put(it.poly.concat([it.poly[0]]).map(F.v));
@@ -699,7 +700,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
         if (one) put([[b[0] - d * q * 0.6, y - q * 0.45], [b[0], y], [b[0] - d * q * 0.6, y + q * 0.45]]);
-        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += 30) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, 90, r * 0.8), at(c, 270, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
+        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += 30) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, QUARTER_TURN, r * 0.8), at(c, HALF_TURN + QUARTER_TURN, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
       }
       if (it.k === 'fit') {
         const y = lsq(it.at, it.deg || 1), X = it.at.map(p => p[0]), x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), pl = [];
@@ -868,11 +869,11 @@ function drawMarker_() {
     });
     let all = 0, lost = 0;
     ink.forEach(s => {
-      const pts = s.pl.length === 1 ? s.pl : [].concat.apply([], s.pl.slice(1).map((q, i) => samples(s.pl[i], q, F.sq * 0.25).slice(1)));
+      const pts = s.pl.length === 1 ? s.pl : [].concat.apply([], s.pl.slice(1).map((q, i) => samples(s.pl[i], q, F.sq * MARK_DRAW_.cross5).slice(1)));
       pts.forEach(p => { all++; if (!exs.some(e => e(p))) lost++; });
     });
     const stray = all ? lost / all : 0;
-    if (!one_.loose && stray > 0.12 && lost * F.sq * 0.25 > F.sq) got = Math.max(0, got - 1);
+    if (!one_.loose && stray > 0.12 && lost * F.sq * MARK_DRAW_.cross5 > F.sq) got = Math.max(0, got - 1);
     return { got: Math.min(of, Math.floor(got * of / Math.max(1, total) + 1e-9)), of: of, each: each, stray: Math.round(stray * 100) / 100 };
   }
   const example = drawExample_(g);
