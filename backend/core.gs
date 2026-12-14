@@ -1387,8 +1387,8 @@ function dobRefusal_(fields) {
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + ('0' + mm).slice(-2) + ' in ' + yy + '.';
   const when = new Date(yy, mm - 1, dd);
-  if (when.getTime() > Date.now()) return 'That is in the future.';
-  if (yy < BIRTH_YEAR_MIN) return 'Check the year.';
+  if (when.getTime() > Date.now()) return text_('msg-date-future');
+  if (yy < BIRTH_YEAR_MIN) return text_('msg-check-year');
   return '';
 }
 
@@ -1405,7 +1405,7 @@ function isoRefusal_(v, what) {
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + m[2] + ' in ' + yy + '.';
   /* A YEAR SOMEONE ALIVE CAN MEET: not before the oldest living person's birth (BIRTH_YEAR_MIN), nor further ahead than that long life again. because: persons */
   const now = new Date().getFullYear();
-  if (yy < BIRTH_YEAR_MIN || yy > now + (now - BIRTH_YEAR_MIN)) return 'Check the year.';
+  if (yy < BIRTH_YEAR_MIN || yy > now + (now - BIRTH_YEAR_MIN)) return text_('msg-check-year');
   return '';
 }
 

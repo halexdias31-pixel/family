@@ -341,7 +341,7 @@ function markEquivKey_(x, given) {
   return Q === null ? null : true;
 }
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
-   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, convert). Only a question whose words carry no markup the pattern
+   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, root, reciprocal, share, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 /* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
 const markOneLetter_ = q => { const p = q.split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
@@ -377,6 +377,16 @@ const MARK_OPS = {
     else { const n = W[String(m[3]).toLowerCase()] || +m[3]; k = /^dec/i.test(m[4]) ? n : n - 1 - mag; }
     if (k >= fp.length) return +s; const D = +(ip + fp), drop = Math.pow(10, fp.length - k); if ((ip + fp).length > 15 || !Number.isSafeInteger(D * 2)) return null; /* whole numbers, held exactly */
     let q = Math.floor(D / drop); if (2 * (D - q * drop) >= drop) q += 1; return +(q + 'e' + (-k)); },
+  /* an exact root only (the square root of 64 is 8; of 50, no key: its rounding is the scheme's) */
+  root: m => { const k = /^cube/i.test(m[1]) ? 3 : 2, n = +m[2], r = Math.round(Math.pow(n, 1 / k)); return Math.pow(r, k) === n ? r : null; },
+  /* a reciprocal that is a short exact decimal (1/1.6 = 0.625; 1/3: no key) */
+  reciprocal: m => { const n = +m[1]; if (!n) return null; const v = +(1 / n).toPrecision(12); return v * n === 1 ? v : null; }, /* exact: 1/3 held to 12 figures times 3 is not 1 */
+  /* an amount shared in a ratio: every share (in order), the larger or smaller, or the share of the one named as receiving it */
+  share: m => { const R = [m[5], m[6], m[7]].filter(Boolean).map(Number), T = R.reduce((a, b) => a + b, 0), amt = +m[4], rest = String(m[8] || '').toLowerCase();
+    if (!T) return null; const S = R.map(r => amt * r / T), names = [m[1], m[2], m[3]].filter(Boolean).map(n => n.toLowerCase());
+    if (!rest) return S; if (/^work out the value of the larger share\.?$/.test(rest)) return Math.max(...S); if (/^work out the value of the smaller share\.?$/.test(rest)) return Math.min(...S);
+    const w = /^(?:work out )?how (?:much(?: money)?|many sweets) (?:does )?([a-z]+) (?:receives?|gets?|have|has)\??\.?$/.exec(rest); if (!w || names.length !== R.length) return null;
+    const i = names.indexOf(w[1]); return i < 0 ? null : S[i]; },
   convert: (m, lines, D) => { const U = {}; (D && D.rows || []).filter(r => r.kind === 'unit').forEach(r => String(r.names).split('/').forEach(n => { U[n.trim()] = r; }));
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {

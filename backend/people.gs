@@ -43,7 +43,7 @@ function emailRefusal_(want, me) {
     if (mine && key(pidOf_(r)) === mine) return false;      // your own row is not a clash
     return !!norm(r.email) && norm(r.email) === mail;
   });
-  return clash ? 'That e-mail address is already on another account.' : '';
+  return clash ? text_('msg-email-on-another') : '';
 }
 
 /* ONE FUNCTION THAT SAYS WHY A HANDLE IS REFUSED, OR NOTHING AT ALL. § */
@@ -58,7 +58,7 @@ function handleTrouble_(want, me, wordsOnly) {
   /* ---------- TWO FORMS, AND WHICH ONE EACH LINE BELOW USES IS THE WHOLE OF IT § */
   const shown = String(want == null ? '' : want).trim();
   const raw = shown.toLowerCase();
-  if (!raw) return 'Type the name you want.';
+  if (!raw) return text_('msg-type-name');
   if (!HANDLE_SHAPE.test(raw)) {
     return text_('handle-shape');
   }
@@ -376,9 +376,9 @@ function managerRefusal_(me, asked) {
   if (!me || !asked || !Object.prototype.hasOwnProperty.call(asked, MANAGER_FIELD)) return '';
   const want = S(asked[MANAGER_FIELD]);
   if (!want || want === S(me[MANAGER_FIELD])) return '';
-  if (key(want) === key(pidOf_(me))) return 'You cannot be your own manager.';
+  if (key(want) === key(pidOf_(me))) return text_('msg-own-manager');
   const row = readKind_('person').rows.find(r => key(pidOf_(r)) === key(want));
-  if (!teaches_(row)) return 'Your manager has to be one of the tutors.';
+  if (!teaches_(row)) return text_('msg-manager-tutor');
   return '';
 }
 
@@ -1080,11 +1080,11 @@ function adminPersonRefusal_(t, body, r) {
   if (!first || !last) return 'A first name and a last name, please.';
   if (email && !(r && norm(r.email) === norm(email)) && !FORM_TESTS.email(email)) return text_('email-does-not-look-right');
   const mine = x => !!r && pidOf_(x) === pidOf_(r);
-  if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return 'Somebody else already has that email address.';
+  if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return text_('msg-email-taken');
   const clash = findPerson((first + ' ' + last).trim());
   if (clash && !mine(clash)) return 'There is already somebody called ' + first + ' ' + last + '.';
   const dob = adminDobFields_(body.dob);
-  if (!dob) return 'The date of birth is not a date.';
+  if (!dob) return text_('msg-dob-not-date');
   const dobSaid = dobRefusal_(dob);
   if (dobSaid) return dobSaid;
   return '';
