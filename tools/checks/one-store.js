@@ -1,0 +1,19 @@
+/* @family. — tools/checks/one-store.js ONE CACHE, OUTBOX AND FETCH PATH (owner, 14 Dec; order of work: stability): in the site's own scripts only
+   js/store.js keeps anything in the browser (keepGet_, keepSet_, keepDrop_, keepFile_, the outbox) or asks the network (its one fetch). Not
+   counted: js/shared-*.js (run by the backend as well, where store.js is not), and the boot page and service worker (index.html, sw.js: other
+   contexts, before or outside the page's scripts). Planted: a second keep beside the store; a fetch of its own. because: should.once */
+'use strict';
+const WAYS = /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bcaches\.|\bfetch\(|\bXMLHttpRequest\b/;
+function run(read, tracked, plant) {
+  const p = plant && plant.p, out = [];
+  (tracked || []).filter(f => /^js\/[\w-]+\.js$/.test(f) && f !== 'js/store.js' && !/^js\/shared-/.test(f) && !/^js\/(kinds|settings|words-lang)\.js$/.test(f)).forEach(f => {
+    let s = read(f); if (p === 'keep' && f === 'js/shell.js') s += "\nconst x_ = () => localStorage.getItem('x');"; if (p === 'fetch' && f === 'js/learn.js') s += "\nconst y_ = () => fetch('/y');";
+    s.split('\n').forEach((l, i) => { const c = l.replace(require('../lib/gen.js').COMMENT_RE, ''); if (WAYS.test(c)) out.push(f + ':' + (i + 1) + ' keeps or fetches outside js/store.js: ' + c.trim().slice(0, 100)); }); });
+  return out;
+}
+module.exports = { run, fail: 'something keeps or fetches outside the one store path (js/store.js)', pass: 'only js/store.js keeps in the browser or asks the network',
+  breaks: [{ what: 'a second keep beside the store', p: 'keep' }, { what: 'a fetch of its own', p: 'fetch' }] };
+if (require.main === module) { const f = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), read = x => f.readFileSync(path.join(R, x), 'utf8'), tracked = require('child_process').execSync('git ls-files js', { cwd: R, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const o = run(read, tracked); o.forEach(x => console.error('one-store: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, tracked, b).length).map(b => b.what);
+  if (missed.length) console.error('one-store: planted break not caught: ' + missed.join(', '));
+  console.log('one-store: ' + (o.length || missed.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || missed.length ? 1 : 0); }
