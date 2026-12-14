@@ -156,7 +156,7 @@ const STORE_GAP_ = 40;
 const storePart_ = (kind, prefix) => kind + '/' + prefix;
 function storeParts_() {
   const out = {};
-  [typeof libThingParts_ === 'function' ? libThingParts_() : []].forEach(l => l.forEach(p => { (out[p.kind] = out[p.kind] || {})[p.prefix] = 1; }));
+  [typeof libTaskParts_ === 'function' ? libTaskParts_() : []].forEach(l => l.forEach(p => { (out[p.kind] = out[p.kind] || {})[p.prefix] = 1; }));
   return out;
 }
 function storeKeyPure_(parts, kind, id) {
@@ -348,7 +348,7 @@ const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
    items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
-const storeThings_ = kinds => storeImg_(TAB.things, kinds);
+const storeTasks_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
 /* ONE PERSON'S EVENT ROWS OF THESE KINDS, NOT THE WHOLE LOG (13 Dec, instant: a cold sign-in read every answer row of everyone to build one
    person's): the log's `who` column read once a request, then only the `data` cells of that person's rows, a span per run; each row's details
@@ -369,7 +369,7 @@ function storeEventsOf_(kinds, who) {
   }
   return out;
 }
-const storeThingsTab_ = () => TAB.things;
+const storeTasksTab_ = () => TAB.things;
 const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {
