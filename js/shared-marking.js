@@ -173,7 +173,7 @@ function markExprSame_(given, rule) {
 }
 /* THE KEY'S NUMBER, AND NO OTHER (owner: never a wrong score; 14 Dec: "35 + 1", "2 × 35" and "35 or 36" were each right against 35 m): a typed
    answer is the key's number when every number in it is that number; one that holds it among others is not marked by it (markNumAmong_). */
-const markNumOnly_ = (g, p) => { const n = markNums_(g); return n.length === 1 && (g.match(/\d+(?:\.\d+)?/g) || []).length === 1 && Math.abs(n[0] - p) < 1e-9; }; /* one number: 35 − 35 holds only 35s, and is 0 */
+const markNumOnly_ = (g, p) => { const n = markNums_(g); return n.length === 1 && g.split(/\D+/).filter(Boolean).length === 1 && Math.abs(n[0] - p) < 1e-9; }; /* one number: 35 − 35 holds only 35s, and is 0 */
 const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); if (!g) return false;
   return [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => markBare_(String(a == null ? '' : a))).some(w => w && w.split(/[()]|\bor\b/).map(p => p.trim())
     .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
