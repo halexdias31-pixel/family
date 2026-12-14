@@ -8,7 +8,7 @@ function nameBesideHandle_(name, handle) {
   return n.slice(-tail.length).toLowerCase() === tail.toLowerCase() ? n.slice(0, -tail.length) : n;
 }
 /* A LESSON'S HEADING, worked out on each read, never stored: who learns, and what; an id is never what a card is called. The backend titles
-   each lesson it sends with it (post-booking.gs); the front end works the same out from a row that comes without one. because: persons (a person means things by marks: proper names) */
+   each lesson it sends with it (post-booking.gs); the front end works the same out from a row that comes without one. because: persons (a person means what they say by marks: proper names) */
 const lessonHeading_ = (learner, subject) => [learner, subject].map(s => String(s == null ? '' : s).trim()).filter(Boolean).join(' — ');
 /* THE ONE DETAIL<->COLUMN NAME RULE (owner direction, 9 Dec; schema step 3, 13 Dec: one mapping, used everywhere): a task's detail (firstName)
    is its store column and its schema.json name (first_name). The site, the backend (by files.json's glob) and the tools (tools/lib/names.js)

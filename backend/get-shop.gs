@@ -66,7 +66,7 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
     id: jobId, rowIndex: j._row, type: 'job',
     /* SAID PLAINLY so the phone does not have to work it out — and so it cannot work it out
        wrongly and offer a join on something that is not open. */
-    /* WHICH KIND OF THING THIS IS, and it was not being sent at all. § */
+    /* WHICH KIND OF TASK THIS IS, and it was not being sent at all. § */
     kind: norm(j.kind) || '',
     /* AND WHAT A SEAT COSTS, for a class. § */
     openToOthers: openToOthers,

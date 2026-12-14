@@ -48,7 +48,7 @@ const fmtTime_ = t => {
 };
 /* A whole-hour span, 24-hour: 09:00–10:00. */
 const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
-/* ONE PLURAL (job R, 21 Nov): the word for n of a thing, `many` for an irregular (copy, copies); tools/one-plural.js keeps it the only one. */
+/* ONE PLURAL (job R, 21 Nov): the word for n of a task, `many` for an irregular (copy, copies); tools/one-plural.js keeps it the only one. */
 const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* Money always with pence: £12.00, and a minus sign before the pound. */
 /* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. Everyone sees prices (owner, 9 Dec). */

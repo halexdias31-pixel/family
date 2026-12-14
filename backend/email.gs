@@ -21,8 +21,8 @@ function emailOf_(e) {
   return { subject: S(e.subject), body: text, htmlBody: emailFrame_(html) };
 }
 
-/* ONE EMAIL SHAPE (owner, 4 Dec): an email about a thing says which thing (its words), what changed, and its link, the thing's path
-   address (the site's address with the thing picked, as js/shell.js pathAddr_ writes it); words from words.json. because: should.once */
+/* ONE EMAIL SHAPE (owner, 4 Dec): an email about a task says which task (its words), what changed, and its link, the task's path
+   address (the site's address with the task picked, as js/shell.js pathAddr_ writes it); words from words.json. because: should.once */
 const itemLink_ = id => SITE_URL + '#' + new URLSearchParams({ _pick: S(id) }).toString();
 function emailItem_(e) {
   const t = e.thing;

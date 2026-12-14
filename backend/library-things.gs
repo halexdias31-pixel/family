@@ -4,23 +4,23 @@
    its details `{ activity, sum, content }` (the content as JSON, its SHA-256 beside it, asked again of what is read). These rows are the
    library's, never a list's: the one read of tasks passes them over (core.gs storeRead_), so no list or payload carries them; they are served
    only by libContent_, an item at a time, as the tab's rows were. because: should.once+should.private */
-const LIB_THING_KIND_ = 'task';
+const LIB_TASK_KIND_ = 'task';
 /* A CELL HOLDS 50,000 CHARACTERS: an item whose row would be longer is refused (nothing written), never cut. */
-const LIB_THING_MAX_ = 49000;
+const LIB_TASK_MAX_ = 49000;
 const libTaskDefs_ = () => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).filter(d => d.store === 'things');
 const libInTasks_ = def => !!def && def.store === 'things';
 /* THE LIBRARY'S PARTS OF THE STORE (core.gs storeParts_): each things-kept file's rows are the part `task/<prefix>`, loaded only by these readers. */
-const libTaskParts_ = () => libTaskDefs_().map(d => ({ kind: LIB_THING_KIND_, prefix: d.prefix }));
-const libTaskImg_ = def => storeTasks_([storePart_(LIB_THING_KIND_, def.prefix)]);
+const libTaskParts_ = () => libTaskDefs_().map(d => ({ kind: LIB_TASK_KIND_, prefix: d.prefix }));
+const libTaskImg_ = def => storeTasks_([storePart_(LIB_TASK_KIND_, def.prefix)]);
 /* PURE: one item ({ id, json, sum }) as its store row's cells; its title derived from its content (js/shared-names.js libTitle_). */
 function libTaskCellsPure_(def, item) {
   const fields = JSON.stringify({ activity: def.kind, sum: item.sum, content: JSON.parse(item.json) });
-  if (fields.length > LIB_THING_MAX_) throw new Error(def.prefix + ':' + item.id + ' is ' + fields.length + ' characters, more than one cell holds');
-  return { id: def.prefix + ':' + item.id, kind: LIB_THING_KIND_, words: libTitle_(JSON.parse(item.json), def.kind + ' ' + item.id), fields: fields };
+  if (fields.length > LIB_TASK_MAX_) throw new Error(def.prefix + ':' + item.id + ' is ' + fields.length + ' characters, more than one cell holds');
+  return { id: def.prefix + ':' + item.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(item.json), def.kind + ' ' + item.id), fields: fields };
 }
 /* PURE: a things row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
 function libTaskRowPure_(def, r) {
-  if (S(r && r.kind) !== LIB_THING_KIND_ || S(r.id).indexOf(def.prefix + ':') !== 0) return null;
+  if (S(r && r.kind) !== LIB_TASK_KIND_ || S(r.id).indexOf(def.prefix + ':') !== 0) return null;
   let f = null;
   try { f = JSON.parse(S(r.fields)); } catch (err) { return null; }
   if (!f || f.activity !== def.kind || !f.content || typeof f.content !== 'object') return null;

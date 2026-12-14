@@ -421,7 +421,7 @@ function readCols_(name, cols) {
 }
 
 /* EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (holds; owner, 3 Dec, step b): each write a signed-in person makes also appends one
-   row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the details it touched (their names, never their
+   row to events_log: when, who, `write`, what (set, add, delete), which row (tab:id) and the details it touched (their names, never their
    values: the value stays in its one cell). each record is one more, never in place of one. because: site.holds */
 /* A ROW DELETED IS KEPT AS A RECORD, WHOLE (because: site.holds: the site has every record of what a person chose, said or made for all time, but
    when the law says it must not): its cells, all but a secret's (a PIN, a token), go into the events_log row of the delete, whoever or
@@ -1304,9 +1304,9 @@ function qualsIn(fields) {
     return q;
   }).filter(q => q.subject || q.level || q.institution || q.grade || q.completed);
 }
-/* A SUBJECT NAMED AS ITS LINK (owner, 4 Dec; fact site: every subject a teacher teaches is a link to the thing of that subject): the key of the
+/* A SUBJECT NAMED AS ITS LINK (owner, 4 Dec; fact site: every subject a teacher teaches is a link to the task of that subject): the key of the
    one subject list (js/shared.js SUBJECTS, from the register) the name says, through its mapped and short names, any case; '' when none
-   (a certificate such as DBS is no subject thing, and is kept as said). The write path keeps the key, never a variant. Pure. */
+   (a certificate such as DBS is no subject task, and is kept as said). The write path keeps the key, never a variant. Pure. */
 function subjectLinkPure_(name) {
   const t = subjectOn_(name), k = x => S(x).trim().toLowerCase(), short = Object.keys(SUBJECTS.short).find(x => k(SUBJECTS.short[x]) === k(t));
   return short || SUBJECTS.list.find(x => k(x) === k(t)) || '';
@@ -1421,7 +1421,7 @@ function sheetDate(v) {
  * A DATE AND A TIME, for a message.
  *
  * `fmtDate` gives the day, which is enough for a booking and useless for a conversation — two
- * messages on the same afternoon would show the same thing and could not be told apart.
+ * messages on the same afternoon would show the same and could not be told apart.
  */
 
 /* KEPT WHOLE BEFORE IT GOES (owner: backups before any Ledger deletion): rows appended to backup_deleted (when, kind, id, the item as JSON)
