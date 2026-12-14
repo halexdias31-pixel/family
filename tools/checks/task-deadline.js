@@ -8,7 +8,7 @@ function run(text, tracked, plant) {
   const out = []; let L = text('js/learn.js'); if (plant && plant.other) L = L.replace("deadline: dl == null ? '' : [dateTags_(dl, x, t0, d0)", "deadline: dl == null ? '' : [String(x.deadline)");
   const grab = re => (re.exec(L) || [''])[0];
   const c = { fmtWhen_: (ms, o) => new Intl.DateTimeFormat('en-GB', o).format(new Date(ms)), dayOrd_: n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th') };
-  try { vm.runInNewContext(grab(/^const dateTags_ = [^\n]*$/m) + '\nthis.f = dateTags_;', c); } catch (e) { return ['dateTags_ does not run: ' + e.message]; }
+  try { vm.runInNewContext(grab(require('../lib/date-tags.js').LINE) + '\nthis.f = dateTags_;', c); } catch (e) { return ['dateTags_ does not run: ' + e.message]; }
   const want = 'Thu \u00b7 7th \u00b7 Jan'; let got = ''; try { got = c.f(Date.UTC(2027, 0, 7) / 6e4); } catch (e) { got = e.message; }
   if (got !== want) out.push('the date rule says "' + got + '", not "' + want + '"');
   if (!/deadline: dl == null \? '' : \[dateTags_\(dl, x, t0, d0\), dlAt\]/.test(L)) out.push('tickDetailMore_ does not say the deadline by the date rule (dateTags_) and its time');
