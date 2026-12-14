@@ -70,7 +70,6 @@
   "backend/library-machine.gs": 2,
   "backend/people.gs": 2,
   "backend/post-account.gs": 1,
-  "backend/print-post.gs": 1,
   "backend/store-docket.gs": 2,
   "backend/store-shapes.gs": 1,
   "backend/store-things.gs": 4,

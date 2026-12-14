@@ -1,10 +1,10 @@
 /* @family. — js/shared-things.js ONE KIND OF STORED ROW (owner, 4 Dec): how a row's details become its things cells (id, kind, words, goal, set,
    time, details) and back, each value held once; code both sides run (backend/files.json takes js/shared*.js). each fact in one place. because: site.holds+should.once */
-const itemJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
+const taskJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
 /* A KIND'S THING SHAPE (tools/lib/thing.js) as the store splits a row by it. */
 const itemShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
 /* A ROW'S DETAILS ({h: stored value}, as items' data_1 holds them) AS ITS THINGS CELLS. */
-function itemCells_(T, d) {
+function taskCells_(T, d) {
   const rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };
   const enc = v => (v === undefined ? '' : JSON.stringify(v));
   const words = T.words && Object.prototype.hasOwnProperty.call(d, T.words) ? enc(cut(T.words)) : '';
@@ -13,17 +13,17 @@ function itemCells_(T, d) {
   const set = has ? JSON.stringify(T.set.map(f => (Object.prototype.hasOwnProperty.call(rest, f) ? cut(f) : null))) : '';
   return { words: words, goal: T.goal, set: set, time: time, fields: JSON.stringify(rest) };
 }
-/* A THINGS ROW BACK AS ITS DETAILS: the inverse of itemCells_. */
-function itemFields_(T, r) {
-  const d = itemJson_(r.fields) || {};
-  const w = itemJson_(r.words), t = itemJson_(r.time), s = itemJson_(r.set);
+/* A THINGS ROW BACK AS ITS DETAILS: the inverse of taskCells_. */
+function taskDetails_(T, r) {
+  const d = taskJson_(r.fields) || {};
+  const w = taskJson_(r.words), t = taskJson_(r.time), s = taskJson_(r.set);
   if (T.words && w !== undefined) d[T.words] = w;
   if (T.time && t !== undefined) d[T.time] = t;
   if (Array.isArray(s)) T.set.forEach((f, i) => { if (s[i] !== null && s[i] !== undefined) d[f] = s[i]; });
   return d;
 }
 /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
-const itemKey_ = (id, d) => JSON.stringify([String(id ?? ''), Object.keys(d).sort().map(k => [k, d[k]])]);
+const taskKey_ = (id, d) => JSON.stringify([String(id ?? ''), Object.keys(d).sort().map(k => [k, d[k]])]);
 /* ONE ROW PER ID (owner, 4 Dec): rows of one kind with the same id are one thing; the first written wins, a later identical copy is passed
    over, and a later copy that differs is a clash (named, never chosen between). An empty id is never merged. `key(r)` is the row's id,
    `same(a, b)` whether two rows hold the same. { rows, clash: [ids] } because: site.holds+should.once (each fact in one place) */

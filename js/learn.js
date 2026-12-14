@@ -522,7 +522,7 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 function learnKeep_(t, x, o) {
   const tr = LEARN.tried[t];
   if (!tr) return;
-  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
+  done_(t, taskCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
@@ -659,10 +659,10 @@ const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test
 const tickPlaceOf_ = x => stuffItemsBuild_().find(p => p && p !== x && String(p.id) === String(x.placeId)) || null;
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? tickPlaceOf_(x) : null;
-  const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
+  const dv = taskDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
   return [x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
-  return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
+  return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (taskDerived_(x) || {}).word ? { w: taskDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the thing's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
@@ -870,7 +870,7 @@ function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw
    (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
 function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
   const e = { at: Date.now(), words: v, v: 'said' }; (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e);
-  done_(t, itemCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
+  done_(t, taskCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
     if (TASK_RIGHT_(v) ? !done : done && !v) { if (v) { const r = stuffItemsBuild_().find(y => t === TICK_HOLD[pickKey_(y)] || t === learnKeyOf_(y)), b = r && entryKeyOf_(r); if (b) (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push({ at: Date.now(), words: v, v: 'right' }); } if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done, and what was written an entry; cleared: taken back */

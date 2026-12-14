@@ -1,5 +1,5 @@
 /* THE TIMED TASKS A PERSON IS ON (owner, 13 Dec: a lesson is a task): its people (person_id) name them. */
-const tasksWith_ = id => itemRows_('task').map(it => it.data).filter(d => !S(d[DELETED_F]) && listOf_(d[colName_('personId')]).map(S).indexOf(S(id)) !== -1 && (whenRead_(d).start || whenRead_(d).dates.length));
+const tasksWith_ = id => taskRows_('task').map(it => it.data).filter(d => !S(d[DELETED_F]) && listOf_(d[colName_('personId')]).map(S).indexOf(S(id)) !== -1 && (whenRead_(d).start || whenRead_(d).dates.length));
 /* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
   const id = pidOf_(r), now = tickIso_(Math.floor(Date.now() / 6e4));

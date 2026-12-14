@@ -128,7 +128,7 @@ function printAsk_(body, v) {
   luluBase_();
   const P = PRINT_(), ms = body.ms === true, papers = printPapersIn_(body);
   if (!papers.length) return { error: text_('print-nothing'), why: 'papers' };
-  const key = printKey_(papers, ms), open = printOrders_().find(o => o.who === v.id && o.key === key && ['requested', 'approved', 'printing'].indexOf(o.step) !== -1);
+  const key = printKey_(papers, ms), open = printOrders_().find(o => o.who === v.id && o.key === key && PRINT_OPEN.indexOf(o.step) !== -1);
   if (open) return { ok: true, key, step: open.step, said: printNotesPure_(open.step, open.tracking) };
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
   if (!ship) return { error: text_('print-no-address'), why: 'address' };

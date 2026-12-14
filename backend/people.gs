@@ -977,7 +977,7 @@ function alert_(person, kind, msg) {
   if (p && pidOf_(p) && NOTIFY_KINDS[S(kind)]) {
     try {
       /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
-      const cap = f => ((((itemKind_('task') || {}).list || {}).fields || (itemKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
+      const cap = f => ((((taskKind_('task') || {}).list || {}).fields || (taskKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
       itemPut_('task', null, whenSet_({ task_id: Utilities.getUuid(), person_id: [pidOf_(p)], list: NOTICE_LIST_,
         title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')) }, { day: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') }));
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
@@ -1105,7 +1105,7 @@ function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
   let t = null;
   try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
-  return (_cache.siteHolders_ = t ? taskOwners_(itemKind_('task'), t).map(key) : []);
+  return (_cache.siteHolders_ = t ? taskOwners_(taskKind_('task'), t).map(key) : []);
 }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 /* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */

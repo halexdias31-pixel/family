@@ -36,7 +36,7 @@ function faults(text, plant) {
     PPAR: '{ tier: "member", rank: "client", role: "client", family: ["PKID"], children: ["PKID"], reach: { PKID: ["family"] } }' };
   const ask = (pid, body) => JSON.parse($(`clearCache(); const me = read(TAB.people).rows.find(x => x.person_id === '${pid}');
     const v = Object.assign(taskViewer_(me), ${who[pid]}); const o = {};
-    Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { const spec = itemKind_(k); if (!spec || !spec.sheet || spec.sheet.to === 'events') return;
+    Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { const spec = taskKind_(k); if (!spec || !spec.sheet || spec.sheet.to === 'events') return;
       /* a row of this kind made by another, nothing shared, about another (every id column names POTH) */
       const d = { made_by: 'POTH', person_id: 'POTH', learner_id: 'POTH' }; [].concat(spec.sheet.owner || []).forEach(c => { d[c] = 'POTH'; });
       o[k] = [taskMaySee_(spec, d, v), taskMayWrite_(k, spec, v)].join('/'); });
