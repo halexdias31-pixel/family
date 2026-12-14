@@ -5,7 +5,7 @@
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
-  return answersLocked_(body, 'No answer to send.', pid => {
+  return answersLocked_(body, text_('msg-no-answer'), pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
     const out = submissionsAppend_(pid, body.items, body.sent);
