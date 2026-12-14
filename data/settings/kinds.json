@@ -341,7 +341,6 @@
       "f": "end",
       "typed": "date",
       "as": "end",
-      "type": "date",
       "say": "AN END DATE (Mark 2, item 7): a repeat comes back no later than this day; none, it never ends (js/shared-time.js tickEnd_)",
       "because": "site.holds"
      },
@@ -401,7 +400,6 @@
      },
      {
       "f": "minutes",
-      "type": "number",
       "given_by": "old",
       "min": 0,
       "max": 1440,
@@ -434,14 +432,12 @@
      },
      {
       "f": "year",
-      "type": "number",
       "min": 0,
       "max": 3000,
       "say": "a film's (or any work's) year, once the start of its notes"
      },
      {
       "f": "by",
-      "type": "text",
       "max": 120,
       "say": "a film's director (or any work's maker), once the start of its notes"
      },
@@ -458,7 +454,6 @@
      },
      {
       "f": "open",
-      "type": "flag",
       "say": "others may join it (once a booking's `open_to_others`)"
      },
      {
@@ -612,7 +607,6 @@
      },
      {
       "f": "replies",
-      "type": "titles",
       "max": 2000,
       "say": "THE OLD REPLY STORE, read by no code (owner, 9 Dec: replies are entries typed into the one pill, kept in the attempt record): each old line converted by job replies-entries-9dec, then cut; kept here only so no save drops one before the job has run"
      },
@@ -629,32 +623,6 @@
     "tab": "tasks",
     "owner": [
      "person_id"
-    ],
-    "columns": [
-     "task_id",
-     "title",
-     "notes",
-     "when",
-     "repeat",
-     "list",
-     "person_id",
-     "booking_id",
-     "item_id",
-     "replies",
-     "end",
-     "minutes",
-     "place",
-     "price",
-     "link",
-     "made_by",
-     "length",
-     "category",
-     "people",
-     "year",
-     "by",
-     "costs",
-     "people_max",
-     "open"
     ]
    },
    "find": {
