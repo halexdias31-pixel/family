@@ -9,17 +9,20 @@
    made-up keys are all alike. Failures counted by class, held at MAX. Planted: a wrong answer let through, the card's
    marks out of step with the pill's, a key that can not be marked said wrong. because: owner (never a wrong score) */
 'use strict';
-const MAX = {}; /* 14 Dec: 0 in every class once a scheme's points were said on the paper's marks (learn.js learnGot_: 100 disagreed, "34 of 34" against "30 of 30") */
+const MAX = {}; /* 14 Dec, on the cards: a stored verdict stood as stored (learn.js learnDone_ read tr.ok): 3 of 6 stored rights shown right though wrong now, 6 of 6 stored wrongs that are right shown wrong; 0 once learnOk_ marks every verdict again. Every question: 0 in every class once a scheme's points were said on the paper's marks (learn.js learnGot_: 100 disagreed, "34 of 34" against "30 of 30") */
+const CARD_PLANTS = ['send', 'stale'];
 const PLANTS = {
+  send: t => t.replace('const learnSend_ = t => {', 'const learnSend_ = t => { return;'),
+  stale: t => t.replace("if (verdict === 'right') { if (!String(given || '').trim()) return true; verdict = 'sent'; }", "if (verdict === 'right') return true;"),
   wrong: t => t.replace('function markAnswer_(x, given, verdict, A, D) {', "function markAnswer_(x, given, verdict, A, D) { if (/zzqx/.test(given)) return true;"),
   card: t => t.replace("const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];", "const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) + 1 : 1, tr = t && LEARN.tried[t];"),
   unmarked: t => t.replace('if (!markKeyed_(x, A, D)) return null;', 'if (!markKeyed_(x, A, D)) return false;'),
 };
 async function inPage(STRIDE) { const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in];
-  learnLoad_(); for (let i = 0; i < 600 && !LEARN.index; i++) await new Promise(r => setTimeout(r, 100));
+  learnLoad_(); while (!LEARN.index) { await new Promise(r => setTimeout(r, 100)); if (!LEARN.index && !asking_('index')) learnLoad_(); } /* no clock: the library is waited for, however busy the machine (the page's own limit ends a page that never comes) */
   LEARN.use = null; const n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
-  learnMarkData_(); for (let i = 0; i < 300 && !learnMarkData_(); i++) await new Promise(r => setTimeout(r, 100));
+  while (!learnMarkData_()) await new Promise(r => setTimeout(r, 100));
   const plain = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: s => String(s).replace(/["\\\]\[]/g, '\\$&') });
   const box = document.createElement('textarea'); box.className = 'ans-box'; document.body.appendChild(box);
@@ -56,20 +59,75 @@ async function inPage(STRIDE) { const gen_ = x => !!((LEARN.index || {}).gen || 
   return out;
 }
 
+/* ON THE CARDS AS A PERSON MEETS THEM (owner, 14 Dec): a few questions of each key's way (accept, rule, key alone, drawn, generated, none
+   marks), reached by tapping the Finder's own choices from Task, answered in the card's own box with Enter (learn.js learnSubmit_ ->
+   shell.js DO_.answer), the card's own mark read; the save a signed-in child sends read back as the next visit reads it (learn.js
+   learnSeed_): the same mark; a stored verdict marked again by the marker today (a "right" no longer right is not shown right, a "wrong"
+   that is right is). */
+async function onCards(O) { const PER = O.per, MAXN = O.max;
+  const wait = ms => new Promise(r => setTimeout(r, ms)), out = { n: 0, cls: {}, ex: {} }, bad = (c, id, d) => { out.cls[c] = (out.cls[c] || 0) + 1; (out.ex[c] = out.ex[c] || []).length < 4 && out.ex[c].push(id + ' ' + String(d).slice(0, 160)); };
+  if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: t => String(t).replace(/["\\\]\[]/g, '\\$&') }); /* jsdom has none; a browser has */
+  learnLoad_(); while (!LEARN.index) await wait(100);
+  const use0 = LEARN.use; LEARN.use = null; const nS = LEARN.index.slices.length;
+  for (let i = 0; i < nS; i += 8) await Promise.all(Array.from({ length: Math.min(8, nS - i) }, (_, j) => learnSlice_(i + j)));
+  while (!learnMarkData_()) await wait(100);
+  const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in], per = {}, pick = [];
+  learnRows_().forEach(r => { if (!learnWire_(r) || !learnAsk_(r)) return; const c = (gen_(r) ? 'generated ' : '') + (r.answer_type || 'untyped'); /* its words (accept, drawn key) come with the card: each answer type, each way it was made */
+    if ((per[c] = (per[c] || 0) + 1) <= PER && pick.length < MAXN) pick.push(r); }); pick.splice(0, pick.length, ...pick.filter((_, i) => i % O.parts === O.part)); out.types = Object.keys(per).length;
+  LEARN.use = use0; window.SAVES_ = [];
+  const plain = h => String(h == null ? '' : h).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const r of pick) { const x0 = recOf_(r, r.kind), k = learnKeyOf_(x0), id = (r.paper_id || '') + ' Q' + (r.question || '');
+    pathGo_({ t: 'clear' }); await wait(100);
+    for (let step = 0; step < 16 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); step++) {
+      const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; const D = detailDef_(f); return !!D && detailOwn_(D, x0).some(t => spellKey_(t) === spellKey_(v)); });
+      if (!b) break; b.click(); await wait(60); }
+    const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
+    const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
+    const acc = String(x[A.accept] || '').split(A.or).map(t => t.trim()).filter(t => t && !/^rule:/i.test(t)), key = drawn ? '' : acc[0] || plain(markKeyHead_(x[A.key]));
+    if (markable && !drawn && !key) { out.n--; continue; }
+    const card = () => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'), c = b && b.closest('.card'), t = s => { const e = c && c.querySelector('[data-f="' + s + '"]'); return e ? e.textContent.trim() : ''; }; return { got: t('got'), of: t('outOf') }; };
+    const enter = typed => { const S = drawn && typed === key ? DRAW_MARK.example(drawOne_(x[F.drawn]), drawFig_(x[F.figure])) : null;
+      LEARN.strokes[k] = S ? S.map(s => { const p = []; for (let j = 0; j + 1 < s.length; j += 2) p.push([Math.round(s[j] / 0.34), Math.round(s[j + 1] / 0.34)]); return p; }) : drawn ? [[[1, 1], [2, 2]]] : [];
+      const b = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); b.value = drawn ? '' : typed; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return card(); };
+    const full = c => !!c.of && c.got === c.of.replace(/\D+/g, ''), none = c => !c.got || c.got === '0';
+    const sent = () => (window.SAVES_.filter(s => s.key === k).pop() || {});
+    const reload = (verdict, answer) => { delete LEARN.tried[k]; LEARN.seeded.delete(k); LEARN.strokes[k] = []; DATA.submissions = { mine: { [k]: { verdict, at: 1, answer } } }; learnSeed_(); paint(); return card(); };
+    const right = enter(key), s1 = sent();
+    if (!markable) { if (!none(right)) bad('unmarkable shows a mark', id, JSON.stringify(right)); }
+    else { if (!full(right)) bad('key on the card not full', id, JSON.stringify([key.slice(0, 40), right]));
+      if (s1.verdict !== 'right') bad('saved verdict of the key not right', id, JSON.stringify(s1).slice(0, 120));
+      const back = reload(s1.verdict, s1.answer); if (JSON.stringify(back) !== JSON.stringify(right)) bad('reload says another mark', id, JSON.stringify([right, back])); }
+    LEARN.seeded.delete(k); delete LEARN.tried[k]; paint();
+    const wrong = enter('zzqx 987654321'), s2 = sent();
+    if (!none(wrong)) bad('wrong answer on the card scores', id, JSON.stringify(wrong));
+    if (s2.verdict === 'right') bad('saved verdict of a wrong answer right', id, JSON.stringify(s2).slice(0, 120));
+    if (markable && !none(reload('right', s2.answer))) bad('stored right no longer right shown right', id, s2.answer);
+    if (markable && !drawn && !full(reload('wrong', key))) bad('stored wrong that is right not shown right', id, key.slice(0, 40));
+    LEARN.seeded.delete(k); delete LEARN.tried[k]; delete DATA.submissions; }
+  return out;
+}
+
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'child', js: plant ? PLANTS[plant] : undefined, ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0 });
-  try { return await (await pg.evaluate(inPage, plant ? 25 : require('../lib/lib-full.js').ABSENT ? 10 : 1)); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+  const cards = CARD_PLANTS.indexOf(plant) !== -1 || /^cards/.test(plant), p = /^cards/.test(plant) ? '' : plant, part = /^cards(\d)/.test(plant) ? +plant.slice(5) : 0;
+  const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
+  const pg = await SB.open({ as: 'child', js: t => SEEN(p ? PLANTS[p](t) : t), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
+    ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: cards ? 2000 : 0 });
+  try { return cards ? await (await pg.evaluate(onCards, { per: 1, max: p ? 2 : 99, part, parts: p ? 1 : 2 }) /* the cards in two pages, side by side */) : await (await pg.evaluate(inPage, p ? 25 : require('../lib/lib-full.js').ABSENT ? 10 : 1)); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
-  const ins = [{ plant: '' }].concat(Object.keys(PLANTS).map(p => ({ plant: p }))), all = require('../lib/site-browser.js').pages(__filename, ins, 2), g = all[plant ? 1 + Object.keys(PLANTS).indexOf(plant) : 0];
-  if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
-  if (!plant) console.log('answer-path: ' + g.n + ' questions answered through the page (' + (g.unm || 0) + ' that no code can mark, ' + (g.typeOnly || 0) + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
-  if (!g.n) return ['no question with a key was answered'];
-  return Object.keys(g.cls).filter(c => g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; '));
+  const ins = [{ plant: '' }, { plant: 'cards0' }, { plant: 'cards1' }].concat(Object.keys(PLANTS).map(p => ({ plant: p }))), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
+  const g = all[plant ? 3 + Object.keys(PLANTS).indexOf(plant) : 0], cards = plant ? CARD_PLANTS.indexOf(plant) !== -1 : false;
+  const one = (g, name) => { if (!g || g.error) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
+    return Object.keys(g.cls).filter(c => g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; ')); };
+  if (plant) return one(g, plant);
+  const c = [all[1], all[2]].reduce((a, b) => (!a || a.error ? a : !b || b.error ? b : { n: a.n + b.n, cls: Object.assign({}, a.cls, ...Object.keys(b.cls).map(k => ({ [k]: (a.cls[k] || 0) + b.cls[k] }))), ex: Object.assign({}, b.ex, a.ex) }));
+  console.log('answer-path: ' + g.n + ' questions answered through the page (' + (g.unm || 0) + ' that no code can mark, ' + (g.typeOnly || 0) + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
+  if (c && !c.error) console.log('answer-path: ' + c.n + ' answered on their cards with Enter, saved and read back; failures ' + JSON.stringify(c.cls));
+  return one(g, 'every question').concat(one(c, 'on the cards'));
 }
 module.exports = { fail: 'an answer does not work out', pass: 'every question with a key: its key scores full marks, a wrong answer 0 or unmarked, pill and card agree',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a wrong answer let through', p: 'wrong' }, { what: 'the card out of step with the pill', p: 'card' }, { what: 'a key no code can mark said wrong', p: 'unmarked' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a wrong answer let through', p: 'wrong' }, { what: 'the card out of step with the pill', p: 'card' }, { what: 'a key no code can mark said wrong', p: 'unmarked' }, { what: 'Enter sends nothing', p: 'send' }, { what: 'a stored right kept though wrong now', p: 'stale' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('answer-path: ' + x));
