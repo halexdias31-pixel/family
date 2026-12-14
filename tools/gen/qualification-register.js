@@ -14,7 +14,7 @@ function subjectOf(title) {
 }
 async function shape(c) {
   const TYPES = c.types.split('; '), OFF_LADDER = c.offLadder.map(o => ({ subject: o.subject, source: o.source }));
-  const url = c.url || JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/countries.json'), 'utf8')).countries[c.country || 'england'].regulator.api;
+  const url = c.url || require('../lib/one-settings.js').values().examCountries.countries[c.country || 'england'].regulator.api;
   const subjects = {};
   for (const type of TYPES) {
     for (let page = 1; ; page++) {
