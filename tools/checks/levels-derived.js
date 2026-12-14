@@ -5,7 +5,7 @@
 'use strict';
 function faults(plant) {
   const fs = require('fs'), path = require('path'), crypto = require('crypto'), ROOT = path.join(__dirname, '..', '..'), out = [];
-  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).levels.value.list, I = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school.uk;
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).levels.value.list, I = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).iscedLevels.value.school.uk;
   const named = new Set(I.years.map(y => I.exams[y.stage] || y.stage));
   const list = plant && plant.typed ? S.map(e => (e.level === 'GCSE' ? Object.assign({}, e, { rung: 3 }) : e)) : S;
   list.filter(e => named.has(e.level) && (e.rung !== undefined || e.stages !== undefined)).forEach(e => out.push('settings.json levels types the rung or stages of ' + e.level + ' (the school years say them)'));

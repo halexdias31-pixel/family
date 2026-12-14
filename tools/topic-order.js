@@ -38,7 +38,7 @@ function link() {
   const topics = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/topics.json'), 'utf8'));
   /* A TOPIC'S WEB: its root's subject (only_subject) is the web's own name (its first word: English Language is english) or one of the
      subjects taxonomy.json files under it (Science: Biology, Chemistry, Physics); a subject with no web links nothing. because: word:derive (least work: code does it, not a person) */
-  const tax = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8'));
+  const tax = require('./lib/one-settings.js').values().taxonomy;
   const webOf = subj => { const s = String(subj || '').toLowerCase(), first = s.split(/\s+/)[0];
     const w = webs.find(x => x.sub === s || x.sub === first || [].concat((Object.entries(tax).find(([k]) => k.toLowerCase() === x.sub) || [, {}])[1].subjects || []).some(y => String(y).toLowerCase() === s));
     return w ? w.sub : null; };
@@ -67,5 +67,5 @@ function run() {
   return L;
 }
 module.exports = { run, link };
-module.exports.io = { reads: ['data/topics.json', 'data/web-*.json', 'data/questions.json', 'data/settings/concepts.json', 'data/settings/taxonomy.json'], writes: ['js/topic-order.js'] };
+module.exports.io = { reads: ['data/topics.json', 'data/web-*.json', 'data/questions.json', 'data/settings/concepts.json', 'data/settings/settings.json'], writes: ['js/topic-order.js'] };
 main(module, run);

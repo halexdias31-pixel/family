@@ -10,7 +10,9 @@ const SRC = ['js/shared-time.js', 'js/learn.js', 'backend/nightly.gs', 'backend/
 function faults(plant) {
   plant = plant || {}; const out = [];
   /* NOTHING HOLDS A PART OF THE DAY */
-  SRC.forEach(f => { const t = plant.file && plant.file[0] === f ? plant.file[1] : fs.readFileSync(path.join(ROOT, f), 'utf8');
+  /* settings.json as it ships: a build-only entry (site: false, tools/checks/build-only.js) never reaches a page or the backend, so its words (a topic id such as ...eco.cycles) hold no part of anyone's day */
+  const shipped = t => { const S = JSON.parse(t); Object.keys(S).forEach(k => { if (S[k] && S[k].site === false) delete S[k]; }); return JSON.stringify(S, null, 1); };
+  SRC.forEach(f => { let t = plant.file && plant.file[0] === f ? plant.file[1] : fs.readFileSync(path.join(ROOT, f), 'utf8'); if (f === 'data/settings/settings.json') t = shipped(t);
     [/TICK_CYCLE/, /tickCycleSet_/, /ownerDay/, /shared-when/, /whenOf_|ownerWhen_/, /"cycle"/, /"8h"/, /firstPart/, /\.cycles\b/].forEach(re => { if (re.test(t)) out.push(f + ' holds a part of the day: ' + re); }); });
   if (fs.existsSync(path.join(ROOT, 'js/shared-when.js'))) out.push('js/shared-when.js (the day-part reader) is back');
   const $ = L().book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Start' }] }] }).$;
@@ -21,7 +23,8 @@ function faults(plant) {
 }
 module.exports = { fail: 'a part of the day is still kept', pass: 'no parts of the day: only exact times and repeats',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'a day-part reader back', file: ['js/shared-time.js', 'const TICK_CYCLE = ["00:00", "08:00", "16:00"];'] }] };
+  breaks: [{ what: 'a day-part reader back', file: ['js/shared-time.js', 'const TICK_CYCLE = ["00:00", "08:00", "16:00"];'] },
+    { what: 'a part of the day in a shipped setting', file: ['data/settings/settings.json', JSON.stringify(Object.assign(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')), { planted: { value: { unit: 'cycle', cycles: ['"cycle"'] } } }))] }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('day-parts-gone: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) console.error('day-parts-gone: break not caught: ' + b.what); });
   console.log('day-parts-gone: ' + (f.length ? 'FAIL' : 'ok')); process.exit(f.length ? 1 : 0); }

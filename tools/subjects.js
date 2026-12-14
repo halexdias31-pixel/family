@@ -44,7 +44,7 @@ function base() {
 }
 function shortOf(b, T) { const { has, low, abbrev } = b;
   const short = {};
-  Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8'))).filter(k => k[0] !== '_').concat(T.map(t => t.name))
+  Object.keys(require('./lib/one-settings.js').values().taxonomy).filter(k => k[0] !== '_').concat(T.map(t => t.name))
     .forEach(k => { const a = !has.has(low(k)) && abbrev(k); if (a) short[a] = k.replace(/^./, c => c.toUpperCase()); });
   return short; }
 const listShort = () => { const b = base(); return { list: b.list, short: shortOf(b, trees()) }; };
@@ -97,5 +97,5 @@ function build() {
 }
 async function run() { return build(); }
 module.exports = { run, build, listShort };
-module.exports.io = { reads: ['data/settings/settings.json', 'data/settings/curriculum/**', 'data/settings/taxonomy.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared-subjects.js'] };
+module.exports.io = { reads: ['data/settings/settings.json', 'data/settings/curriculum/**', 'data/settings/settings.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared-subjects.js'] };
 if (require.main === module) Promise.resolve(build()).catch(e => { console.error('subjects: ' + (e.stack || e)); process.exit(1); });

@@ -13,7 +13,7 @@ function faults(plant) {
   list.filter(s => !reg.has(s.toLowerCase())).forEach(s => out.push('SUBJECTS lists ' + s + ', which no register or curriculum source names'));
   const az = list.slice().sort(); if (JSON.stringify(az) !== JSON.stringify(list)) out.push('SUBJECTS is not in A–Z order (an order typed by hand)');
   const subs = new Set([...reg]), typed = [];
-  const scan = (o, p) => { if (Array.isArray(o)) { if (o.length >= 3 && o.every(x => typeof x === 'string' && subs.has(x.toLowerCase())) && p !== 'taxonomy.json.Science.subjects') typed.push(p); o.forEach((v, i) => scan(v, p + '[' + i + ']')); }
+  const scan = (o, p) => { if (Array.isArray(o)) { if (o.length >= 3 && o.every(x => typeof x === 'string' && subs.has(x.toLowerCase())) && p !== 'settings.json.taxonomy.value.Science.subjects') typed.push(p); o.forEach((v, i) => scan(v, p + '[' + i + ']')); }
     else if (o && typeof o === 'object') Object.keys(o).forEach(k => scan(o[k], p + '.' + k)); };
   const dir = path.join(ROOT, 'data/settings');
   /* AN ENTRY GEN FILLS FROM A FETCHED CARD IS NOT HAND-TYPED (tools/lib/one-settings.js genFilled); every other entry is scanned as typed. */
