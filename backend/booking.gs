@@ -7,6 +7,8 @@
    task): every reader of bookings asks here, never the store by kind. Each table keeps its own rows, so a write goes back through the one it
    came from (booking-task-10dec moved every row once stored as kind booking). tools/checks/booking-readers.js. because: should.once */
 const BOOKING_ACTIVITY = 'booking';
+/* BOOKING'S OWN BOUND (owner, 14 Dec: a module's numbers named once): how far ahead an open-ended rule is walked, in weeks. */
+const BOOKING_ = { horizonWeeks: 20000 };
 function bookingTabs_() {
   const t = readKind_('task');
   return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
@@ -136,13 +138,13 @@ function lessonOccurPure_(it, untilDay) {
   const s = lsMin_(whenRead_(it).start), r = repeatRule_(it), list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
   if (s == null) return [];
   const last = untilDay ? lsMin_(S(untilDay).slice(0, ISO_DAY_LEN) + 'T23:59') : null;
-  const um = /^(\d{4})(\d\d)(\d\d)/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], 23, 59) / 6e4 : null;
+  const um = /^(\d{4})(\d\d)(\d\d)/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3]) / 6e4 + TICK_DAY_MIN - 1 /* the day's last minute */ : null;
   const bound = [last, until].filter(x => x != null), to = bound.length ? Math.min(...bound) : null;
   const rep = r.FREQ === 'DAILY' || r.FREQ === 'WEEKLY', none = rep && to == null && !(Math.floor(+r.COUNT) > 0); /* a rule with no bound and no COUNT has no last: none drawn */
   const at = v => { const m = lsMin_(v); return m == null ? '' : tickIso_(m); };
   const t = { when: tickIso_(s), rrule: rep ? rruleOf_(it).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
     moved: list(it.moved).map(x => S(x).split('=')).filter(p => at(p[0]) && at(p[1])).map(p => at(p[0]) + '=' + at(p[1])) };
-  return tickOccur_(t, s, to != null ? Math.max(to, s) : s + 20000 * 10080, { span: 'rule', ruleTo: none ? s - 1 : to != null ? to : Infinity, rdateTo: to != null ? to : Infinity }).map(tickIso_); // because: world:standards (a week is 10080 minutes)
+  return tickOccur_(t, s, to != null ? Math.max(to, s) : s + BOOKING_.horizonWeeks * 7 * TICK_DAY_MIN, { span: 'rule', ruleTo: none ? s - 1 : to != null ? to : Infinity, rdateTo: to != null ? to : Infinity }).map(tickIso_); // because: world:standards (a week is 10080 minutes)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
@@ -159,12 +161,12 @@ function lessonPlanPure_(it, endDay) {
 function availFromGapsPure_(tasks, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const hi = lo + AVAIL_DAYS.length * TICK_DAY_MIN, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
-    const d = Math.floor(m / 1440); busy[availCode_(pre[(d + 3) % 7], Math.floor((m % 1440) / 60))] = true; } };
+    const d = Math.floor(m / TICK_DAY_MIN); busy[availCode_(pre[(d + 3) % 7], Math.floor((m % TICK_DAY_MIN) / 60))] = true; } };
   (tasks || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
     const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
-    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(taskLen_(it)) || 60))); });
+    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? TICK_DAY_MIN : Math.max(1, N(taskLen_(it)) || 60))); });
   (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(taskLen_(l)) || 60)); }));
   const out = [];
   AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = availCode_(p, h); if (!busy[c]) out.push(c); }));
@@ -373,7 +375,7 @@ function authThrottle_(r) {
 function authWaitMins_(r) {
   const until = N(authThrottle_(r).until);
   const left = until - Date.now();
-  return left > 0 ? Math.ceil(left / 60000) : 0;
+  return left > 0 ? Math.ceil(left / 6e4) : 0;
 }
 
 
@@ -385,7 +387,7 @@ function authWrong_(t, r) {
   let until = 0, step = -1;
   if (n > AUTH.FREE_TRIES) {
     step = Math.min(n - AUTH.FREE_TRIES - 1, AUTH.WAITS.length - 1);
-    until = Date.now() + AUTH.WAITS[step] * 60000;
+    until = Date.now() + AUTH.WAITS[step] * 6e4;
   }
   try {
     authProps_().setProperty(authThrottleKey_(r), JSON.stringify({ n: n, until: until, at: Date.now() }));
