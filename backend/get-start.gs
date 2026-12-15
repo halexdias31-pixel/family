@@ -91,8 +91,6 @@ function getPayloadLists_() {
     /* `links: []` WAS FIRST ON THIS LINE. See "`links` IS NOT SENT AT ALL NOW" below. */
     promotions: [],
     campaigns: [],
-    /* What the search funnel asks and what it calls it — see the schema's steps. */
-    facets: [],
     /* And what its first two questions answer — see SCHEMA.kinds. */
     kinds: [],
     phoneCodes: PHONE_CODES, /* profileFields, clientFields, studentFields went (13 Dec): the page layouts went, and the site read none */
