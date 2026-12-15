@@ -11,6 +11,8 @@
 'use strict';
 /* js/store.js STORE_.loadWaitMs, replaced so a page here waits as long as it needs (tools/checks/signed-person.js too). */
 const LOAD_WAIT_RE = /loadWaitMs: \d+/;
+/* A SPEED-UP THAT SWAPS NOTHING FAILS (never a quiet slow pass): the pattern a check replaces must be in js/store.js (instant.js, signed-person.js too). */
+const swapMissing_ = re => re.test(require('fs').readFileSync(require('path').join(__dirname, '../../js/store.js'), 'utf8')) ? [] : ['js/store.js has nothing matching ' + re + ': the check\'s speed-up would swap nothing'];
 const { spawnSync } = require('child_process');
 const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 'P-E1', token: 'tok' };
 const PIN = '1357';
@@ -67,6 +69,7 @@ async function scenes(plant) {
 /* THE CLEAN RUN AND EVERY PLANTED BREAK, AT ONCE: one child process walks them side by side (each its own pages), and each run() reads its own. */
 let ALL = null;
 function faults(plant) {
+  { const m = swapMissing_(LOAD_WAIT_RE); if (m.length) return m; }
   if (!ALL) { const plants = [null].concat(module.exports.breaks);
     const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plants }), encoding: 'utf8', timeout: 170000 });
     try { ALL = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; } }
@@ -84,7 +87,7 @@ function faults(plant) {
   if (has('race') && (g.raceFirst !== 0 || g.race.user !== 'P-E2' || g.race.family !== 'P-E2')) bad('race', 'the saved session\'s late payload landed on the new person');
   return out;
 }
-module.exports = { LOAD_WAIT_RE,
+module.exports = { LOAD_WAIT_RE, swapMissing_,
   fail: 'a sign-in state is not drawn, or two sign-ins race', pass: 'ok, wrong PIN, offline and one retry, backend error, cold start and a saved-session race each drawn right',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'a late payload thrown away', race: true, only: ['cold'] }, { what: 'a payload for the person signed out kept', who: true, only: ['race'] }, { what: 'a failed load offering a sign-out', out: true, only: ['error'] }],

@@ -6,7 +6,7 @@
    Planted: no guest copy kept; the outbox not written; a save that never gives up (never said). because: should.now */
 'use strict';
 const { spawnSync } = require('child_process');
-const FAST = t => t.replace(/outboxTries: \d+, outboxWaitMs: \[[^\]]*\]/, 'outboxTries: 3, outboxWaitMs: [20, 20, 20, 20, 20, 20]');
+const FAST_RE = /outboxTries: \d+, outboxWaitMs: \[[^\]]*\]/, FAST = t => t.replace(FAST_RE, 'outboxTries: 3, outboxWaitMs: [20, 20, 20, 20, 20, 20]');
 const PLANTS = {
   undo: t => t.replace('.catch(() => { if (o.undo) o.undo();', '.catch(() => {'),
   guest: t => t.replace("const k = USER ? DATA_KEEP_ : GUEST_KEEP_;", "const k = USER ? DATA_KEEP_ : GUEST_KEEP_; if (!USER) return;"),
@@ -55,6 +55,7 @@ async function page(plant) {
   SB.closeAll && SB.closeAll(); return out;
 }
 function faults(plant) {
+  { const m = require('./sign-states.js').swapMissing_(FAST_RE); if (m.length) return m; }
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
   try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).split('\n').filter(l => l.length < 400).join('\n').slice(-900)]; /* the stack, not the bundle's one long line */ }
 }
