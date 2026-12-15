@@ -34,7 +34,7 @@ function smsSend_(to, body) {
   } catch (err) { return { ok: false, status: 0, error: 'fetch failed' }; }
   const status = res.getResponseCode();
   let d = {}; try { d = JSON.parse(res.getContentText()) || {}; } catch (err) { d = {}; }
-  if (status >= 200 && status < 300 && d.sid) return { ok: true, status: status, sid: String(d.sid) };
+  if (urlFetchOk_(status) && d.sid) return { ok: true, status: status, sid: String(d.sid) };
   return { ok: false, status: status, error: String(d.message || ('HTTP ' + status)).slice(0, 200).split(token).join('…').split(sid).join('…') };
 }
 

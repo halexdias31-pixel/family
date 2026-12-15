@@ -522,7 +522,7 @@ function postVideoPart_(body, action, began) {
       contentType: mime, headers: { 'Content-Range': 'bytes ' + st.at + '-' + end + '/' + size } });
     const code = res.getResponseCode();
     if (code === ACCT_.resumeIncomplete) { st.at = end + 1; cache.put(ck, JSON.stringify(st), ACCT_.cacheS); return jsonOut({ success: true, part, parts, at: st.at }); }
-    if (code !== 200 && code !== 201) return jsonOut({ error: text_('msg-drive-refused-part-of-try-again', { v1: (part + 1), v2: parts, v3: code }) });
+    if (!urlFetchOk_(code)) return jsonOut({ error: text_('msg-drive-refused-part-of-try-again', { v1: (part + 1), v2: parts, v3: code }) });
     cache.remove(ck);
     const id = S(JSON.parse(res.getContentText() || '{}').id);
     if (!id) return jsonOut({ error: text_('msg-drive-kept-the-video-but-sent') });

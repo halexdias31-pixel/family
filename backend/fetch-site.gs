@@ -26,5 +26,7 @@ function fetchSiteThenRaw_(path, take, site) {
 
 /* THE ONE WAY OUT TO THE NETWORK (stability refactor: one fetch path): every outside call the backend makes goes through these two, so a
    count, a log or a stand-in is put in one place (tools/checks/one-urlfetch.js). because: should.once */
+/* AN ANSWER THAT SUCCEEDED: any 2xx (RFC 9110 s.15.3), said once for every outside call. */
+function urlFetchOk_(code) { return Math.floor(code / 100) === 2; }
 function urlFetch_(url, opts) { return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); }
 function urlFetchAll_(reqs) { return UrlFetchApp.fetchAll(reqs); }

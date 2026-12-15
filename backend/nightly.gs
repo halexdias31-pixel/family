@@ -57,7 +57,7 @@ function namesScan_() {
     const part = files;
     urlFetchAll_(part.map(f => ({ url: GITHUB_RAW_REPO_ + '/main/' + f.split('/').map(encodeURIComponent).join('/'),
       muteHttpExceptions: true }))).forEach((res, k) => {
-      if (res.getResponseCode() !== 200) return;
+      if (!urlFetchOk_(res.getResponseCode())) return;
       res.getContentText().split('\n').forEach((l, n) => (l.toLowerCase().match(/[a-zà-ɏ]{3,}/g) || []).forEach(w => {
         if (names[w]) hits.push([w, part[k] + ':' + (n + 1)]);
       }));

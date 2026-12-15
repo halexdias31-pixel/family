@@ -6,6 +6,8 @@ const INBOX_API_ = 'https://gmail.googleapis.com/gmail/v1/users/me/';
 const INBOX_SCOPE_ = 'https://www.googleapis.com/auth/gmail.readonly';
 
 /* NOT AUTHORISED YET is the commonest failure on the day it ships, so it is said in the owner's words. */
+/* The answers that mean Gmail is not allowed yet: unauthorised and forbidden (RFC 9110 s.15.5.2, 15.5.4). § */
+const INBOX_HTTP_ = { refused: [401, 403] };
 const INBOX_NOT_ALLOWED_ = 'Gmail is not switched on yet. In the Apps Script editor run authoriseGmail and press Allow, '
   + 'ticking every box; only then Deploy → Manage deployments → New version.';
 
@@ -14,7 +16,7 @@ function inboxGet_(path) {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
   const code = r.getResponseCode();
   /* GOOGLE'S OWN WORDS IN THE LOG: a 403 is either the permission not allowed or the Gmail API not turned on — they need different fixes. */
-  if (code === 401 || code === 403) { let why = ''; try { why = JSON.parse(r.getContentText()).error.message; } catch (e) { /* a malformed stored value counts as absent */ } throw new Error(INBOX_NOT_ALLOWED_ + (why ? ' Google says: ' + why : '')); }
+  if (INBOX_HTTP_.refused.indexOf(code) !== -1) { let why = ''; try { why = JSON.parse(r.getContentText()).error.message; } catch (e) { /* a malformed stored value counts as absent */ } throw new Error(INBOX_NOT_ALLOWED_ + (why ? ' Google says: ' + why : '')); }
   if (String(code)[0] !== '2') throw /* RFC 9110 s.15: the first digit is the class; only 2xx is success. because: world:standards */ new Error('Gmail said ' + code + '.');
   return JSON.parse(r.getContentText());
 }
