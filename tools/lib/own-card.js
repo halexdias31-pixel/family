@@ -9,10 +9,14 @@ const OWN_STEP = `() => {
   const own = stuffTasksBuild_().find(x => ownCardOf_(x)); if (!own) return 'no own row among the people';
   for (const row of document.querySelectorAll('#s-stuff > p.chips:not(:first-child)')) {
     const cs = [...row.querySelectorAll('[data-do="filter"]')]; if (!cs.length) continue;
-    const f = cs[0].dataset.f, vs = [].concat(detailOwn_(f, own)).map(String);
+    const f = cs[0].dataset.f, vs = [].concat(detailOwn_(detailDef_(f) || f, own)).map(String);
     const c = cs.find(e => vs.indexOf(e.dataset.v) !== -1) || cs.find(e => e.dataset.v === ANY_);
     if (!c) return 'no choice at ' + f + ' keeps one\\'s own card';
     c.click(); return 'chose ' + f; }
   return 'no step left and no own card drawn';
 }`;
-module.exports = { OWN_STEP, STEPS: 10 };
+/* THE SIGN IN CARD THE SAME WAY (owner, 15 Dec: no Sign in exception): through Person's steps to the Sign in task (js/sign.js signTaskOf_), until its pill is in view. */
+const SIGN_STEP = OWN_STEP.replace("if (document.querySelector('#s-stuff .card [data-do=\"card-tool\"][data-t=\"signout\"]')) return 'there';", "if (document.querySelector('#s-stuff [data-sign]')) return 'there';")
+  .replace("const own = stuffTasksBuild_().find(x => ownCardOf_(x)); if (!own) return 'no own row among the people';", "const own = stuffTasksBuild_().find(signTaskOf_); if (!own) return 'no Sign in among the people';")
+  .replace("keeps one\\'s own card'", "keeps the Sign in card'").replace("'no step left and no own card drawn'", "'no step left and no Sign in card drawn'");
+module.exports = { OWN_STEP, SIGN_STEP, STEPS: 10 };
