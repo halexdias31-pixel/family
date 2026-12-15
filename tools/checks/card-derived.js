@@ -12,6 +12,7 @@ function run(read, tracked, plant) {
   if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
   if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
   if (p === 'nonotes') kinds = kinds.replace('"body": ["description", "notes"]', '"body": ["description"]');
+  if (p === 'nohide') sh = sh.replace('(TASK_KINDS.card || {}).hide || [], ', '');
   if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
   const out = []; let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse']; }
   ['person', 'task', 'answer'].forEach(k => { if ((K.kinds[k] || {}).card) out.push('kinds.json ' + k + ' keeps a card setting of its own'); });
@@ -19,8 +20,11 @@ function run(read, tracked, plant) {
   const D = (K.details || {}).card || {};
   if ((D.body || []).indexOf('notes') === -1) out.push('kinds.json details.card.body: a task\'s notes are not shown on every card (owner, 13 Dec)');
   if (!Array.isArray(D.photo) || !Array.isArray(D.hide) || !Array.isArray(D.id)) out.push('kinds.json details.card does not say the picture, hidden and id details for every kind');
-  if (!/const cardRule_ = x => Object\.assign\(\{\}, TASK_KINDS\.card \|\| \{\}, /.test(sh) || !/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
-  if (!/\(TASK_KINDS\.card \|\| \{\}\)\.hide/.test(sh)) out.push('js/shell.js cardHides_ does not hide the one rule\'s hidden details');
+  /* THE ONE RULE, RUN (js/shell.js cardRule_, cardHides_): details.card is every kind's rule, a kind's own only on top; its hidden details hidden */
+  { const ln = n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(sh) || [''])[0], R = { TASK_KINDS: { card: { photo: ['photo'], hide: ['secret'] } }, defOf_: () => ({}), learnAsk_: () => null };
+    try { vm.runInNewContext(ln('cardRule_') + '\n' + ln('cardHides_') + '; this.r = [JSON.stringify(cardRule_({ kind: "task" }).photo), cardHides_({ kind: "task" }).indexOf("secret") !== -1].join("|");', R); } catch (e) { R.r = 'throws ' + e.message; }
+    if (R.r !== '["photo"]|true') out.push('js/shell.js cardRule_ / cardHides_ do not read the one card rule (details.card) and hide its hidden details: ' + R.r); }
+  if (!/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
   const src = (/^const cardNameRule_ = [^\n]*\nconst cardName_ = [^\n]*/m.exec(sh) || [''])[0], person = (S.kinds || {}).person || {};
   const C = { TASK_KINDS: { schema: { kinds: { person: { name: person.name } } } }, sees_: () => true, nameOf_: x => x.title || '' };
   try { vm.runInNewContext(src + '; this.r = [cardName_({ kind: "person", title: "Ada Lovelace" }), cardName_({ kind: "person", title: "Hall Green Hall", bestRate: 9 }), cardName_({ kind: "task", title: "Pay rent" })].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
@@ -38,7 +42,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a card reads a kind\'s own card settings, or a name is said more fully than the schema says', pass: 'one card rule for every kind (details.card), no per-kind card settings or cardFields; a person\'s first name only, from the schema',
-  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a Drive file not its picture', p: 'nofile' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
+  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the rule\'s hidden details shown', p: 'nohide' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a Drive file not its picture', p: 'nofile' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('card-derived: planted break not caught: ' + missed.join(', '));
