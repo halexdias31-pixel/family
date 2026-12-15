@@ -17,12 +17,12 @@ const SD = require('./site-data.js');
 const QI = require('./qideas.js');
 
 const DIR = 'data/settings/curriculum';
-/* A COUNTRY'S DOCUMENT HEADINGS (<country>/headings.json, 26 Nov): every section heading of each document its subject files cite, exact, as
+/* A COUNTRY'S DOCUMENT HEADINGS (<country>/sources/manifest.json `headings`, 26 Nov): every section heading of each document its subject files cite, exact, as
    { <subject>: { <doc>: { cite, groups, skills } } } (tools/one-curriculum.js holds every `ref` to it). Not a subject file. */
 const HEADINGS = 'headings';
 function headings(e) {
-  const f = path.join(ROOT, path.dirname(e.file), HEADINGS + '.json');
-  return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8'))[e.subject] || null) : null;
+  const f = path.join(ROOT, path.dirname(e.file), 'sources', 'manifest.json'); /* its `headings` */
+  return fs.existsSync(f) ? ((JSON.parse(fs.readFileSync(f, 'utf8'))[HEADINGS] || {})[e.subject] || null) : null;
 }
 const headingsOf = e => { Object.defineProperty(e, 'H', { value: headings(e), enumerable: false, writable: true, configurable: true }); return e; };
 /* THE FIELD a question's nodes are written to, for every country (its first name, so the stored questions stay as they are). */
