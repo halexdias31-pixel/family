@@ -35,7 +35,7 @@ async function page(plant) {
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function faults(read, plant) {
-  let ln = read('js/learn.js');
+  let ln = read('js/learn.js') + '\n' + read('js/shared-lost.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
   if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
   if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')", ".replace(/shown below/gi, '')");

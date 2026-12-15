@@ -10,7 +10,7 @@ const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
-function learnBox(read) { const ln = read('js/learn.js'), box = {}, wl = lineSrc(ln, 'LEARN_PIC_') + (/^const learnWordsLost_ = [\s\S]*?\n(?=const )/m.exec(ln) || [''])[0];
+function learnBox(read) { const ln = read('js/learn.js') + '\n' + read('js/shared-lost.js'), box = {}, wl = lineSrc(ln, 'LEARN_PIC_') + lineSrc(ln, 'LEARN_LOST_MARK_') + (/^const learnWordsLost_ = [\s\S]*?\n(?=const )/m.exec(ln) || [''])[0];
   vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + wl + fnSrc(ln, 'learnStems_') + '\nthis.lost = learnFigLost_; this.stems = learnStems_; this.wordsLost = learnWordsLost_; this.PIC = LEARN_PIC_;', box); return box; }
 /* THE CLASSES: each a test of one question with its words merged in (x), true when it is broken that way. */
 const NUM = /-?\d+(?:[.,]\d+)?/g;
@@ -44,4 +44,10 @@ function audit(read) {
 module.exports = { audit, CLASSES, learnBox };
 if (require.main === module) { const r = audit(), li = process.argv.indexOf('--list');
   if (li > 0) { (process.argv[li + 1] === 'withheld' ? r.withheld : r.by[process.argv[li + 1]] || []).forEach(id => console.log(id)); process.exit(0); }
+  /* --status: EACH WITHHELD QUESTION SET broken IN data/question-status.json (sent with its slice; js/learn.js learnRowsNow_ then never offers it), only
+     where the held words are (a machine without them can not tell); never one set back: a fixed question is set ok again by the importer. */
+  if (process.argv.includes('--status')) { if (!r.held) { console.log('question-health: no held words here, data/question-status.json left as it is'); process.exit(0); }
+    const sf = path.join(ROOT, 'data/question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')); let n = 0;
+    r.withheld.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; n++; } });
+    if (n) fs.writeFileSync(sf, JSON.stringify(st)); console.log('question-health: ' + n + ' withheld question(s) set broken in data/question-status.json'); process.exit(0); }
   console.log(r.total + ' questions' + (r.held ? '' : ' (no held words here)') + ', ' + r.withheld.length + ' withheld (a figure or words that cannot be shown)'); Object.keys(r.by).forEach(c => console.log(String(r.by[c].length).padStart(7) + '  ' + c)); }

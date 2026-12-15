@@ -21,7 +21,7 @@ const PLANTS = {
 async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in];
   learnLoad_(); while (!LEARN.index) { await new Promise(r => setTimeout(r, 100)); if (!LEARN.index && !asking_('index')) learnLoad_(); } /* no clock: the library is waited for, however busy the machine (the page's own limit ends a page that never comes) */
   LEARN.use = null; const n = LEARN.index.slices.length;
-  const sl = [...Array(n).keys()].filter(i => (STRIDE < 25 ? i % O.parts === O.part : i % 10 === 0)); /* a planted page needs only a tenth of the library to be caught */
+  const sl = [...Array(n).keys()].filter(i => (O.tenth ? i % 10 === 0 : i % O.parts === O.part)); /* a planted page needs only a tenth of the library to be caught */
   for (let i = 0; i < sl.length; i += 8) await Promise.all(sl.slice(i, i + 8).map(learnSlice_));
   while (!learnMarkData_()) await new Promise(r => setTimeout(r, 100));
   const plain = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -126,7 +126,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
     ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: 2000 });
   try {
-    if (plant === 'plants') return await (await pg.evaluate(inPage, { stride: 50, part: 0, parts: 1 }));
+    if (plant === 'plants') return await (await pg.evaluate(inPage, { tenth: true, stride: 5, part: 0, parts: 1 }));
     if (plant === 'plants-cards') return await (await pg.evaluate(onCards, { per: 1, max: 2, part: 0, parts: 4 }));
     await pg.evaluate(() => { learnLoad_(); window.USE0_ = LEARN.use; }); /* the address's own share of the library, for the cards after */
     if (plant === 'one') { /* CI (no held words): one page, the library loaded once, ONE_PER of each answer type and way made answered, ONE_CARDS reached on their cards */
