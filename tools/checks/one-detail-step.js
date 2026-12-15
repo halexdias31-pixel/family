@@ -18,14 +18,20 @@ async function page(plant) {
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(q => ({ plant: q })))[Math.max(0, PAGE_PLANTS.indexOf(plant || ''))];
 const ONE = "return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }]";
-const ANY = 'if (anyOf.has(facet.field)) return;';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')"), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
+  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')");
   let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = kinds.replace('"from": "boardOf_"', '"from": "sourceOf_"');
   { const g = got(p === 'one' ? 'one' : ''); if (!g || g.error) out.push('the page did not open or nextStepsNow_ threw: ' + ((g && g.error) || ''));
     else if (g.got.length !== 1 || g.got[0].length !== 1) out.push('a step offers more than one detail (js/view.js nextStepsNow_): ' + JSON.stringify(g.got)); }
-  if (shell.indexOf(ANY) === -1) out.push('a step can draw Does not matter twice (js/shell.js nextRows_)');
+  /* ONE DOES NOT MATTER PER DETAIL (15 Dec: nextRows_'s guard against a second was dead and went): a step is one detail (above), and no path's own
+     file (tools/learn-paths.js, built) holds a detail twice; its break, a file holding one twice */
+  { const fs = require('fs'), path = require('path'), d = path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), 'data/q/path');
+    const files = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'))) : [];
+    if (p === 'any') files.push({ rows: [{ f: 'subject' }, { f: 'subject' }] });
+    if (!files.length) out.push('no path file built (data/q/path): run node tools/build.js --fast');
+    const twice = files.filter(j => { const fs2 = (j.rows || []).map(r => r.f); return new Set(fs2).size !== fs2.length; }).length;
+    if (twice) out.push(twice + ' path file(s) hold a detail twice, so a step would draw Does not matter twice (js/shell.js nextRows_)'); }
   if (!/"examBoard": \{ "part": "say", "from": "boardOf_"/.test(kinds)) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
   { const fn = (/^function boardOf_\([^)]*\) \{[^\n]*/m.exec(view) || [''])[0], B = {};
     try { require('vm').runInNewContext(fn + '; this.r = [boardOf_({ exam_board: "AQA" }).say, boardOf_({ company: "Corbett Maths" }).say].join("|");', B); } catch (e) { B.r = 'throws ' + e.message; }
