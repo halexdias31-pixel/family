@@ -1,4 +1,6 @@
 /* @family. — js/shared-typeset.js TYPESETTING: FRACTIONS, POWERS, VECTORS AND MARKUP, for the site and the email (backend/files.json takes js/shared*.js). because: should.once (the glob finds each piece, not a person) */
+/* How far ahead a typeset rule looks for its closing mark. § */
+const TYPESET_ = { look: 40 };
 /* A COLUMN VECTOR (importer, 6 Dec: a paper's vector read as ⟮top, bottom⟯): its entries, split at a comma, semicolon or gap, one above the
    other inside one group, drawn by the one block path as a fraction is (cardBlock_ group looks `vec`, `vec-e`). Unclosed, left as it is.
    tools/checks/typeset-vec.js. because: should.once */
@@ -186,7 +188,7 @@ function typesetPowers_(k) {
       end = z + 1;
     } else {
       const t = /^(?:-|&minus;|\u2212|\+)?(?:\d+(?:\.\d+)?|[A-Za-z\u0370-\u03ff]+|[\u00bc-\u00be\u2150-\u215e]|<i>[^<]*<\/i>)/
-        .exec(k.s.slice(p + 1, p + 40));
+        .exec(k.s.slice(p + 1, p + TYPESET_.look));
       if (!t) continue;
       exp = t[0];
       end = p + 1 + t[0].length;
@@ -238,7 +240,7 @@ function typesetFracs_(k) {
       num = k.s.slice(ls, le);
     }
     /* THE BOTTOM. */
-    const g = GAP.exec(k.s.slice(q, q + 40));
+    const g = GAP.exec(k.s.slice(q, q + TYPESET_.look));
     const rs = q + (g ? g[0].length : 0);
     let re, den;
     if (/^<sub\b/i.test(k.s.slice(rs, rs + 5))) {
@@ -249,7 +251,7 @@ function typesetFracs_(k) {
       re = termFwd(rs);
       if (re === rs) continue;
       if (FN.test(k.s.slice(rs, re))) {
-        const h = GAP.exec(k.s.slice(re, re + 40));
+        const h = GAP.exec(k.s.slice(re, re + TYPESET_.look));
         const more = h ? termFwd(re + h[0].length) : re;
         if (h && more > re + h[0].length) re = more;
       }

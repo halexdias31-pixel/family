@@ -106,11 +106,11 @@ const HANDLE_NO_LETTER = 'x';
 
 /* THE OLD SHAPES (342) are read, never made: an old handle is a sign-in alias in `handle_was`, and
    `handleAnswers_` still spells a long first name out in one. */
-const HANDLE_ = { virtues: ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'humble', 'wise', 'fair', 'caring', 'cheerful', 'hopeful', 'generous', 'grateful', 'faithful', 'joyful', 'calm', 'steady', 'true', 'careful', 'polite', 'helpful', 'bold', 'sincere', 'modest', 'noble', 'diligent', 'earnest', 'upright', 'valiant'], mailParts: ['subject', 'body', 'htmlBody'] };
+const HANDLE_ = { virtues: ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'humble', 'wise', 'fair', 'caring', 'cheerful', 'hopeful', 'generous', 'grateful', 'faithful', 'joyful', 'calm', 'steady', 'true', 'careful', 'polite', 'helpful', 'bold', 'sincere', 'modest', 'noble', 'diligent', 'earnest', 'upright', 'valiant'], mailParts: ['subject', 'body', 'htmlBody'], tailMin: 10, tailMax: 99 };
 const HANDLE_ADJ = HANDLE_.virtues;
 const HANDLE_FIRST_MAX = 9;
 const HANDLE_FALLBACK = 'friend';
-const HANDLE_TAIL_MIN = 10, HANDLE_TAIL_MAX = 99;
+const HANDLE_TAIL_MIN = HANDLE_.tailMin, HANDLE_TAIL_MAX = HANDLE_.tailMax;
 /* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: word:derive (least work: code does it, not a person) */
 const HANDLE_PARTS = PERSON_PARTS.handle; /* schema.json account.handle `parts` */
 const HANDLE_ORDERS = HANDLE_PARTS.flatMap(a => HANDLE_PARTS.filter(b => b !== a).map(b => [a, b, HANDLE_PARTS.find(c => c !== a && c !== b)]))
@@ -723,7 +723,7 @@ function kidNamesIndex_() {
   if (m.idx) return m.idx;
   /* `adult` AND `wholeAdult`: § */
   const out = { re: null, said: {}, whole: {}, wholeAny: false, adult: {}, wholeAdult: {} };
-  const word = w => reEsc_(w).replace(/['\u2019]/g, "(?:'|\u2019|&#39;|&#x27;|&apos;)");
+  const word = w => reEsc_(w).replace(/['\u2019]/g, "(?:'|\u2019|&#" + "'".charCodeAt(0) + ";|&#x27;|&apos;)");
   const alts = [];
   const add = (full, shown, pid) => {
     full = S(full).replace(/\s+/g, ' ').trim();
@@ -767,7 +767,7 @@ function kidNamesIndex_() {
   return out;
 }
 function kidNameKey_(s) {
-  return norm(s).replace(/&#39;|&#x27;|&apos;|\u2019/g, "'").replace(/\s+/g, ' ');
+  return norm(s).replace(new RegExp('&#' + "'".charCodeAt(0) + ';|&#x27;|&apos;|\u2019', 'g'), "'").replace(/\s+/g, ' ');
 }
 
 /* ---------- WHERE THE WHOLE-VALUE RULE DOES NOT REACH: A BOX THAT HOLDS ONE PART OF A NAME § */
@@ -880,7 +880,7 @@ function mailOut_(o) {
 function mailSend_(o, bare, viewer) {
   /* THE ONE MAIL SWITCH (owner, 9 Dec; settings.json `mail`): while off, nothing is sent, the refusal is logged, and false comes back. */
   if (!(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.send)) {
-    try { console.log('mail off: not sent (' + S(o && o.subject).slice(0, 80) + ')'); } catch (err) { /* logging never stops the caller */ }
+    try { console.log('mail off: not sent (' + S(o && o.subject).slice(0, LINE_MAX) + ')'); } catch (err) { /* logging never stops the caller */ }
     return false;
   }
   /* FOR THE PERSON IT GOES TO (342): § */
