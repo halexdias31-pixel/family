@@ -52,6 +52,6 @@ function postChangePin_(body, action, began) {
    `client_error`, of what the phone saw (its reason and address, capped; never a token or a PIN). Nothing else is written. because: site.holds */
 function postClientError_(body) {
   const cap = (x, n) => S(x).replace(/token=[^&\s]*/gi, 'token=…').slice(0, n);
-  recordEvent_(S(body && body.personId).slice(0, 40) || 'guest', 'client_error', cap(body && body.what, 300), cap(body && body.at, 200), { ua: cap(body && body.ua, 200) });
+  recordEvent_(S(body && body.personId).slice(0, TAG_MAX) || 'guest', 'client_error', cap(body && body.what, LINE_MAX), cap(body && body.at, LINE_MAX), { ua: cap(body && body.ua, LINE_MAX) });
   return jsonOut({ success: true });
 }

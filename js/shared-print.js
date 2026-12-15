@@ -3,6 +3,8 @@
    selection is the order: its papers, by paper id, each with the question rows in view ({ id, marks }). Its key, its binding and the four words a requester
    sees are worked out here once, so the phone and the backend (backend/files.json takes js/shared*.js by the glob) never disagree.
    Pure: no screen, no sheet, no network. because: should.once */
+/* The longest paper name a pack or an emailed sheet carries (backend/print-post.gs reads it too). § */
+const PRINT_SHARED_ = { nameMax: 120 };
 const PRINT_ = () => (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.print) || {};
 /* A SELECTION'S PAPERS: each record with a paper id, grouped by it in the order met, its rows' ids in order. Records without one (a task, a
    book) are not printed. A paper's name is the first one its rows give. */
@@ -10,7 +12,7 @@ function printPapersOf_(tasks) {
   const at = {}, out = [];
   [].concat(tasks || []).forEach(x => { const p = x && x.paper_id != null ? String(x.paper_id) : ''; const id = x && x.row_id != null ? String(x.row_id) : '';
     if (!p || !id) return;
-    if (!at[p]) { at[p] = { paper: p, name: String(x.name || x.title || p).slice(0, 120), rows: [] }; out.push(at[p]); }
+    if (!at[p]) { at[p] = { paper: p, name: String(x.name || x.title || p).slice(0, PRINT_SHARED_.nameMax), rows: [] }; out.push(at[p]); }
     if (!at[p].rows.some(r => r.id === id)) at[p].rows.push({ id, marks: Number(x.marks) || 0 }); });
   return out;
 }
