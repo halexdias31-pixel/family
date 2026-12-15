@@ -42,25 +42,12 @@ const child = (args, quiet) => new Promise(done => { let out = '', err = ''; con
 /* ONE QUEUE, LONGEST FIRST (the runner has four cores; four walks beside four rule workers were eight processes on them, and a long rule
    that the alphabet put last ran alone at the end): the walks, then each rule that opens the site (tools/lib/site-browser.js or a page
    process of its own), then the rest, by the same few workers. */
-const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'the slice limit over only the slices not in hand'], ['path-walk.js', '--fixed', 'seed 791915: Ideas a facet skipped'], ['path-walk.js', '--fixed', 'seed 313289: any work, then its book'], ['path-walk.js', '--fixed', 'seed 337453: words short hid a row'], ['path-walk.js', '--fixed', 'seed 202981: slices in hand, not the address'], ['path-walk.js', '--fixed', 'seed 370886: Texts split by work']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
-const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
 /* ONE OF n SHARDS (CI_SHARD=i/n, checks.yml: the runs side by side, one `checks` status over them): every walk and rule is in exactly one
    shard, dealt by shardDeal_ from its measured wall and CPU seconds (tools/ci-weights.json, refreshed by tools/ci-weights.js; unmeasured: 10 s if it opens pages, else 0.5 s).
    No shard given: all of them, as before. */
 const SHARD_ = /^(\d+)\/(\d+)$/.exec(process.env.CI_SHARD || '');
-const walkName_ = a => a.map(x => path.basename(x)).join(' ').replace(/\.js/, '');
-/* ONE RULE, BY THE RUNNER'S TIME (14 Dec: a shard holding one long rule and its share of CPU ran past 6 minutes): a shard lasts as long as its
-   longest single rule, or its CPU spread over its workers, whichever is more; each rule, longest wall first, goes where that end comes soonest. */
-const shardDeal_ = (items, n, wall, cpu, wide) => { const S = Array.from({ length: n }, () => ({ wall: 0, cpu: 0 })), at = {}, end = s => Math.max(s.wall, s.cpu / wide);
-  items.slice().sort((a, b) => wall(b) - wall(a) || cpu(b) - cpu(a) || (a < b ? -1 : 1)).forEach(k => {
-    let best = 0; S.forEach((s, i) => { const t = x => Math.max(x.wall, wall(k), (x.cpu + cpu(k)) / wide); if (t(s) < t(S[best]) || (t(s) === t(S[best]) && end(s) < end(S[best]))) best = i; });
-    S[best].wall = Math.max(S[best].wall, wall(k)); S[best].cpu += cpu(k); at[k] = best + 1; });
-  return { at, ends: S.map(end) }; };
-const shardOf_ = (() => { if (!SHARD_) return () => true; const n = +SHARD_[2], J = JSON.parse(read('tools/ci-weights.json')), W = J.cpu || {}, V = J.wall || {};
-  const items = WALKS_ALL.map(a => walkName_(a)).concat(RULES_ALL.map(f => f.slice(0, -3)));
-  const cpu = k => (W[k] != null ? W[k] : RULES_ALL.indexOf(k + '.js') !== -1 && heavy(k + '.js') ? 10 : 0.5), wall = k => (V[k] != null ? V[k] : cpu(k));
-  const { at } = shardDeal_(items, n, wall, cpu, 4 /* the runner's workers (ubuntu-latest: 4 cores, WIDE there) */);
-  return k => at[k] === +SHARD_[1]; })();
+const SD = require('./lib/shard-deal.js'), { WALKS_ALL, walkName_, heavy } = SD;
+const shardOf_ = (() => { if (!SHARD_) return () => true; const { at } = SD.deal(read, +SHARD_[2], RULES_ALL); return k => at[k] === +SHARD_[1]; })();
 const WALKS = WALKS_ALL.filter(a => shardOf_(walkName_(a)));
 const RULES = RULES_ALL.filter(f => shardOf_(f.slice(0, -3)));
 /* `--shards`: what this shard runs, and its measured weight, then stop (to see the split: CI_SHARD=1/2 node tools/ci.js --shards). */

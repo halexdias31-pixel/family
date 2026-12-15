@@ -12,9 +12,12 @@ function parse(log) { const out = {}; log.split('\n').forEach(l => { const m = R
 function main() {
   const run = process.argv[2] || JSON.parse(gh('repos/' + REPO + '/actions/runs?branch=main&status=success&per_page=20')).workflow_runs.find(r => r.name === 'Checks').id;
   const jobs = JSON.parse(gh('repos/' + REPO + '/actions/runs/' + run + '/jobs')).jobs.filter(j => /shard/.test(j.name));
-  const got = Object.assign({}, ...jobs.map(j => parse(gh('repos/' + REPO + '/actions/jobs/' + j.id + '/logs'))));
+  const logs = jobs.map(j => gh('repos/' + REPO + '/actions/jobs/' + j.id + '/logs')), got = Object.assign({}, ...logs.map(parse));
+  /* A SHARD'S OWN SETUP (checkout, install, build): its job's seconds less its rules' whole run, the most of any shard; ci-headroom holds the rest of the limit. */
+  const setup = Math.max(0, ...jobs.map((j, i) => { const m = /the whole run (\d+(?:\.\d+)?) s/.exec(logs[i]); return m ? (Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000 - +m[1] : 0; }));
   const J = JSON.parse(fs.readFileSync(FILE, 'utf8')); J.cpu = J.cpu || {}; J.wall = J.wall || {};
   Object.entries(got).forEach(([k, v]) => { J.wall[k] = v.wall; if (v.cpu != null) J.cpu[k] = v.cpu; });
+  if (setup > 0) J.setup = Math.round(setup);
   fs.writeFileSync(FILE, JSON.stringify(J, null, 1) + '\n');
   console.log('ci-weights: ' + Object.keys(got).length + ' rules and walks timed from run ' + run);
 }
