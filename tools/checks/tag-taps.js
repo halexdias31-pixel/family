@@ -34,14 +34,23 @@ function faults(read, plant) {
   if (/pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
   { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['shareable', 'readable', 'drawable'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action is a property tag named as an adjective)'); }); }
   /* A LINK: opens */
-  if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
+  { const jl = plant === 'nohref' ? ln.replace("attrs: { href: u, target: '_blank', rel: 'noopener' }", "attrs: { target: '_blank', rel: 'noopener' }") : ln;
+    const src = ['tickHost_', 'TICK_MEET_HOSTS'].map(n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(jl) || [''])[0]).join('\n') + '\n' + ((/^const tickJoinPill_ = [^\n]*\n[^\n]*/m.exec(jl) || [''])[0]);
+    const J = { tickLinkOf_: x => x.link || '', taskDerived_: () => null, pill_: (is, o) => '<' + is + ' ' + JSON.stringify(o.attrs || {}) + '>' };
+    try { vm.runInNewContext(src + '; this.r = tickJoinPill_({ link: "https://meet.google.com/abc-defg-hij" });', J); } catch (e) { J.r = 'throws ' + e.message; }
+    if (!/^<go [^>]*"href":"https:\/\/meet\.google\.com\/abc-defg-hij"/.test(J.r)) out.push('js/learn.js tickJoinPill_: a link tag does not open its link: ' + J.r); }
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
   if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
   if (['picspan', 'verbs', 'actsmall'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
-  if (/t: 'submit'/.test(sg) || !/t\.dataset\.sign && e\.key === 'Enter'\) \{ e\.preventDefault\(\); signAnswer_\(t\.value, t\);/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag, or its pill does not take Enter');
+  if (/t: 'submit'/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag');
+  /* ITS PILL TAKES ENTER, RUN (js/sign.js keydown): Enter in the sign box sends what is typed; another key does not */
+  { const sg2 = plant === 'signenter' ? sg.replace("t.dataset.sign && e.key === 'Enter'", "t.dataset.sign && e.key === 'Tab'") : sg, kd = (/^document\.addEventListener\('keydown', [^\n]*/m.exec(sg2) || [''])[0], sent = [];
+    const E = { document: { addEventListener: (n, f) => { if (n === 'keydown') E.h = f; } }, signAnswer_: v => sent.push(v) };
+    try { vm.runInNewContext(kd, E); const t = { dataset: { sign: '1' }, value: 'made 1234' }; E.h({ target: t, key: 'a', preventDefault() {} }); E.h({ target: t, key: 'Enter', preventDefault() {} }); } catch (e) { sent.push('throws ' + e.message); }
+    if (sent.join() !== 'made 1234') out.push('js/sign.js: the Sign in pill does not take Enter: ' + sent.join()); }
   if (plant === 'submitback') return out;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
@@ -55,7 +64,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'the question\'s answer tag not saying Write…', p: 'nowrite' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as a verb', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'a link tag with no link', p: 'nohref' }, { what: 'the sign-in pill deaf to Enter', p: 'signenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'the question\'s answer tag not saying Write…', p: 'nowrite' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as a verb', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
