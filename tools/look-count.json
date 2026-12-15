@@ -1,0 +1,2 @@
+{ "_about": "THE LOOKS RATCHET (owner, 15 Dec: everything looks the same, in colour, size and alignment): how many distinct values the site's css rules and js inline styles use per look, each var() resolved to :root (node tools/look-count.js --list). tools/checks/look-count.js fails above a count, and below it until it is lowered: only ever down.",
+  "max": { "colour": 12, "font-size": 6, "font-weight": 1, "radius": 5, "padding": 9, "gap": 2 } }
