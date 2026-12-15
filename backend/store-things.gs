@@ -64,7 +64,7 @@ function bookingsMatch_() {
   const tasks = bookingRows_(), ev = readKind_('booking_event').rows, byJob = {};
   ev.forEach(r => { const j = jobIdOf_(r); if (!j) return; (byJob[j] = byJob[j] || []).push(r); });
   const on = rows => { const st = {}; rows.forEach(r => { const who = key(r.actor), act = S(r.action); if (!who) return; if (act === EV_CANCEL) { delete st[key(r.target) || who]; return; } if (act === EV_BOOK) st[who] = true; }); return Object.keys(st); };
-  const out = { bookings: tasks.length, withLog: 0, matched: 0, onlyInLog: 0, onlyInTask: 0, peopleOnlyInLog: 0, logJobsWithoutTask: 0, logRows: ev.length };
+  const out = { bookings: tasks.length, withLog: 0, matched: 0, onlyInLog: 0, onlyInTask: 0, makerOnlyInTask: 0, namedOnlyInTask: 0, peopleNamedOnlyInTask: 0, peopleOnlyInLog: 0, logJobsWithoutTask: 0, logRows: ev.length };
   const ids = {};
   tasks.forEach(j => { const id = jobIdOf_(j) || S(j.id) || String(j._row); ids[id] = true;
     const fromTask = [S(j.made_by)].concat(listOf_(j.people), listOf_(j.shared_with)).map(key).filter(Boolean);
@@ -72,7 +72,11 @@ function bookingsMatch_() {
     if (!(byJob[id] || []).length) return; out.withLog++;
     const miss = fromLog.filter(x => fromTask.indexOf(x) === -1), extra = fromTask.filter(x => fromLog.indexOf(x) === -1);
     if (!miss.length) out.matched++; else { out.onlyInLog++; out.peopleOnlyInLog += miss.length; }
-    if (extra.length) out.onlyInTask++; });
+    if (extra.length) out.onlyInTask++;
+    /* the task's maker apart from its other people: who would see more only because they made it, and who because they are named on it */
+    const maker = key(j.made_by), named = extra.filter(x => x !== maker);
+    if (maker && extra.indexOf(maker) !== -1) out.makerOnlyInTask++;
+    if (named.length) { out.namedOnlyInTask++; out.peopleNamedOnlyInTask += named.length; } });
   Object.keys(byJob).forEach(j => { if (!ids[j]) out.logJobsWithoutTask++; });
   return out;
 }
