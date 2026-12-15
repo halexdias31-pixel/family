@@ -10,6 +10,8 @@ const vm = require('vm');
    breaks are edits to the served scripts, each by a name the fault names. */
 const PAGE_PLANTS = {
   unordered: t => t.replace('.concat(cardOrdered_(', '.concat(((a, ...r) => a)('),
+  nolead: t => t.replace('lead: [P.parts, play].filter(Boolean)', 'lead: []'),
+  leadlast: t => t.replace('o.lead || []', '[]'),
   soonback: t => t.replace(/\bin: ''(?=\s*,\s*place: tickMeetOf_)/, "in: sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } })") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js');
@@ -19,7 +21,7 @@ async function page(plant) {
   const soon = await pg.evaluate(() => text_('dk-in', { in: 'XX' }).replace('XX', '').trim());
   await pg.close(); SB.closeAll && SB.closeAll(); return { cards, R, soon };
 }
-const PAGE_LIST = ['', 'unordered', 'soonback'];
+const PAGE_LIST = ['', 'unordered', 'soonback', 'nolead', 'leadlast'];
 function pageFaults(p) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(x => ({ plant: x })))[PAGE_LIST.indexOf(PAGE_PLANTS[p] ? p : '')];
   if (!g || g.error || !g.cards) return ['the rich cards did not draw: ' + ((g && g.error) || '')];
@@ -28,6 +30,8 @@ function pageFaults(p) {
     if (r.some((x, i) => i && x < r[i - 1])) out.push('js/shell.js card_ does not order its tags by cardOrdered_ (' + c.id + ': ' + fs.join(', ') + ')'); });
   const lesson = g.cards.find(c => c.id === 'rc-lesson');
   if (!lesson || !lesson.picFirst) out.push('a card\'s photo is not its first tag');
+  const video = g.cards.find(c => c.id === 'rc-video'); /* its player leads the card (card_ `lead`, view.js taskCardOf_ draws it first) */
+  if (!video || !video.lead || !/\u25b6/.test(video.lead.text)) out.push('a card\'s pictures do not lead it (picture first): ' + JSON.stringify(video && video.lead));
   if (g.soon && g.cards.some(c => c.tags.some(t => t.say.indexOf(g.soon) === 0))) out.push('js/learn.js still says how soon ("in 1 d 7 h"): it repeats the date');
   return out;
 }
@@ -46,9 +50,6 @@ function run(read, tracked, plant) {
   const t = f => '<span data-f="' + f + '">' + f + '</span>';
   try { vm.runInNewContext(src + '; this.r = cardOrdered_([' + ['join', 'topic', 'withWho', 'howSoon', 'place', 'length', 'whenDue', 'subject'].map(f => JSON.stringify(t(f))).join(',') + ']).map(h => /data-f="([^"]+)"/.exec(h)[1]).join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'whenDue,howSoon,length,withWho,place,topic,subject,join') out.push('js/shell.js cardOrdered_ does not put a card\'s tags in the one order (when, length, people, place, subject, link): ' + C.r);
-  if (p === 'nolead') sh = sh.replace("lead: [P.parts, play].filter(Boolean)", 'lead: []');
-  if (p === 'leadlast') v = v.replace("[].concat(o.lead || [] /*", "[].concat([] /*");
-  if (!/lead: \[P\.parts, play\]\.filter\(Boolean\)/.test(sh) || !/\[\]\.concat\(o\.lead \|\| \[\]/.test(v)) out.push('a card\'s pictures do not lead it (picture first)');
   const tf = (/^const tickDur_ = [^\n]*/m.exec(ln) || [''])[0], L = { TICK_DAY_MIN: 1440 }, le = ((/length: (tickDur_\(len\)[^\n]*?) \/\*/.exec(ln) || [])[1] || "''");
   try { vm.runInNewContext(tf + '; const len = 90; this.r = ' + le + ';', L); } catch (e) { L.r = 'throws ' + e.message; }
   const S = require('./card-spec.js').tagSplit(sh); /* the one tag split, read from js/shell.js cardSplit_ */
