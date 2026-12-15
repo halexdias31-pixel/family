@@ -6,7 +6,7 @@
    the siblings rebuilt each paint. because: should.now */
 'use strict';
 const DUE_MAX = 5, COUNT_MAX = 2, SIBS_MAX = 0;
-const PLANTS = { due: t => t.replace('if (o && o.k === sig && o.now === String(now)) return o.v;', ''),
+const PLANTS = { due: t => t.replace('if (o && o.k === sig && o.now === String(now)) return o.v;', '').replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* the due day never kept, the list made again (as when its build is new) */
   sibs: t => t.replace('if (!m.has(k)) { CARD_SIBS_N_++;', 'if (true) { CARD_SIBS_N_++;') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};

@@ -643,7 +643,7 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 const SCREEN_ALL_ = new WeakMap(); let LIST_RUNS_ = 0;
 const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : ''), c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);
   if (c && c.k === k) return c.out;
-  LIST_RUNS_++; const out = listRows_(b.filter(x => kindOf_(x).label && !lostGlyphs_(x))); if (!STUFF_BUILDING_) SCREEN_ALL_.set(b, { k, out }); return out; };
+  LIST_RUNS_++; const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x))); /* the build in hand (b, kept) */ if (!STUFF_BUILDING_) SCREEN_ALL_.set(b, { k, out }); return out; };
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
