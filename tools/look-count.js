@@ -6,17 +6,17 @@
    look-count.js holds each count at tools/look-count.json. `node tools/look-count.js` prints the counts; `--list` each category's values. */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
-const COMMENT = /\/\*[\s\S]*?\*\//g;
+const COMMENT = require('./lib/gen.js').COMMENT_RE, { ROOT_RE } = require('./checks/css-literals.js'), DECL = new RegExp(require('./css-rules.js').DECL_SRC.source, 'g');
 const CAT = { colour: /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|caret-color|accent-color|text-decoration-color|box-shadow)$/,
   'font-size': /^font-size$/, 'font-weight': /^font-weight$/, radius: /^border(-(top|bottom)-(left|right))?-radius$/, padding: /^padding(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/, gap: /^(row-|column-)?gap$/ };
 const COLOUR = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|color-mix)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|\b(?:currentColor|transparent|white|black|red|blue|green|grey|gray)\b/gi;
-function tokens(css) { const T = {}; (css.replace(COMMENT, '').match(/:root\s*\{[^}]*\}/) || [''])[0].replace(/(--[\w-]+)\s*:\s*([^;]+);/g, (m, k, v) => { if (!(k in T)) T[k] = v.trim(); return m; }); return T; }
+function tokens(css) { const T = {}; (css.replace(COMMENT, '').match(new RegExp(ROOT_RE.source)) || [''])[0].replace(DECL, (m, k, v) => { if (!(k in T)) T[k] = v.trim(); return m; }); return T; }
 function resolve(v, T, d) { return (d || 0) > 12 ? v : v.replace(/var\((--[\w-]+)(?:\s*,\s*([^()]*))?\)/g, (m, k, f) => (k in T ? '(' + resolve(T[k], T, (d || 0) + 1) + ')' : f != null ? f : m)); }
 const norm = v => { let t = v.replace(/\s+/g, ' ').replace(/\s*!important/, '').trim(), was;
   do { was = t; t = t.replace(/(?<![\w-])\((\s*[^()\s,]+\s*)\)/g, '$1').replace(/(?<![\w-])\(\s*((?:calc|color-mix|min|max|env)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))\s*\)/g, '$1'); } while (t !== was);
   return t; };
 function decls(text, out, where) {
-  text.replace(COMMENT, '').replace(/:root\s*\{[^}]*\}/g, '').replace(/([^{}]*)\{([^{}]*)\}/g, (m, sel, body) => { body.split(';').forEach(d => { const x = /^\s*([\w-]+)\s*:\s*(.+?)\s*$/.exec(d); if (x && !/^--/.test(x[1])) out.push({ prop: x[1].toLowerCase(), value: x[2], where }); }); return m; });
+  text.replace(COMMENT, '').replace(ROOT_RE, '').replace(/([^{}]*)\{([^{}]*)\}/g, (m, sel, body) => { body.split(';').forEach(d => { const x = /^\s*([\w-]+)\s*:\s*(.+?)\s*$/.exec(d); if (x && !/^--/.test(x[1])) out.push({ prop: x[1].toLowerCase(), value: x[2], where }); }); return m; });
 }
 function inline(text, out, where) {
   (text.match(/style=\\?"([^"\\]*)\\?"/g) || []).forEach(s => { const body = s.replace(/^style=\\?"|\\?"$/g, '');
