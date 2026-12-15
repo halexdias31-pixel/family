@@ -1,11 +1,11 @@
 /* @family. — tools/checks/source-text-ratchet.js A CHECK PROVES BEHAVIOUR, NOT SPELLING (14 Dec: checks that demand a line of site code by its
    exact text break on every rename and prove nothing a run would not). Counts, in tools/checks/*.js, each positive source-text assertion:
-   `!/…/.test(v)`, `v.indexOf(…) === -1` or `!v.includes(…)` where v holds a site file read as text (read('js/…') or read('backend/…')), and `!/…/.test(read('js/…'))` inline (widened 15 Dec). Guards that forbid a pattern (no `!`) are not
+   `!/…/.test(v)`, `v.indexOf(…) === -1` or `< 0` or `!v.includes(…)` where v holds a site file read as text (read('js/…') or read('backend/…')), and `!/…/.test(read('js/…'))` inline (widened 15 Dec). Guards that forbid a pattern (no `!`) are not
    counted. Each should become a run of the code on made-up records, with its planted break failing that run. ALLOW only goes down: above it
    fails, below it fails until ALLOW is lowered. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 26;
-const INLINE = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(?:read|text)\(\s*'(?:js|backend)\//g, IDX = /\b(\w+)\.indexOf\((?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^()'"]|\([^()]*\))*\)\s*===?\s*-1|!\s*(\w+)\.includes\(/g;
+const ALLOW = 32;
+const INLINE = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(?:read|text)\(\s*'(?:js|backend)\//g, IDX = /\b(\w+)\.indexOf\((?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^()'"]|\([^()]*\))*\)\s*(?:===?\s*-1|<\s*0)|!\s*(\w+)\.includes\(/g;
 const READ = /\b(\w+)\s*=\s*(?:read|text)\(\s*'(?:js|backend)\/[^']+'\s*\)/g, POS = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(\w+)\s*\)/g;
 function count(files) {
   const at = {};
@@ -24,5 +24,6 @@ function run(text, tracked, plant) {
 }
 module.exports = { run, count, breaks: [{ what: 'a check that demands a line by its text', files: { 'tools/checks/x-src.js': "const sh = read('js/shell.js'); if (!/const best = ok\\.sort\\(/.test(sh)) out.push('x');" } },
   { what: 'a line demanded by indexOf', files: { 'tools/checks/x-idx.js': "const v = read('js/view.js'); if (v.indexOf('const best = ok.sort(') === -1) out.push('x');" } },
+  { what: 'a line demanded by indexOf < 0', files: { 'tools/checks/x-lt.js': "const v = read('js/view.js'); if (v.indexOf('const best') < 0) out.push('x');" } },
   { what: 'a line demanded by an inline read', files: { 'tools/checks/x-in.js': "if (!/const best/.test(read('js/view.js'))) out.push('x');" } }],
   fail: 'a check demands a line of site code by its exact text', pass: 'positive source-text assertions only go down' };
