@@ -45,20 +45,28 @@ const child = (args, quiet) => new Promise(done => { let out = '', err = ''; con
 const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'the slice limit over only the slices not in hand'], ['path-walk.js', '--fixed', 'seed 791915: Ideas a facet skipped'], ['path-walk.js', '--fixed', 'seed 313289: any work, then its book'], ['path-walk.js', '--fixed', 'seed 337453: words short hid a row'], ['path-walk.js', '--fixed', 'seed 202981: slices in hand, not the address'], ['path-walk.js', '--fixed', 'seed 370886: Texts split by work']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
 const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
 /* ONE OF n SHARDS (CI_SHARD=i/n, checks.yml: the runs side by side, one `checks` status over them): every walk and rule is in exactly one
-   shard, dealt heaviest first to the lightest shard by its measured CPU (tools/ci-weights.json; unmeasured: 10 s if it opens pages, else 0.5 s).
+   shard, dealt by shardDeal_ from its measured wall and CPU seconds (tools/ci-weights.json, refreshed by tools/ci-weights.js; unmeasured: 10 s if it opens pages, else 0.5 s).
    No shard given: all of them, as before. */
 const SHARD_ = /^(\d+)\/(\d+)$/.exec(process.env.CI_SHARD || '');
 const walkName_ = a => a.map(x => path.basename(x)).join(' ').replace(/\.js/, '');
-const shardOf_ = (() => { if (!SHARD_) return () => true; const n = +SHARD_[2], W = (JSON.parse(read('tools/ci-weights.json')).cpu) || {};
+/* ONE RULE, BY THE RUNNER'S TIME (14 Dec: a shard holding one long rule and its share of CPU ran past 6 minutes): a shard lasts as long as its
+   longest single rule, or its CPU spread over its workers, whichever is more; each rule, longest wall first, goes where that end comes soonest. */
+const shardDeal_ = (items, n, wall, cpu, wide) => { const S = Array.from({ length: n }, () => ({ wall: 0, cpu: 0 })), at = {}, end = s => Math.max(s.wall, s.cpu / wide);
+  items.slice().sort((a, b) => wall(b) - wall(a) || cpu(b) - cpu(a) || (a < b ? -1 : 1)).forEach(k => {
+    let best = 0; S.forEach((s, i) => { const t = x => Math.max(x.wall, wall(k), (x.cpu + cpu(k)) / wide); if (t(s) < t(S[best]) || (t(s) === t(S[best]) && end(s) < end(S[best]))) best = i; });
+    S[best].wall = Math.max(S[best].wall, wall(k)); S[best].cpu += cpu(k); at[k] = best + 1; });
+  return { at, ends: S.map(end) }; };
+const shardOf_ = (() => { if (!SHARD_) return () => true; const n = +SHARD_[2], J = JSON.parse(read('tools/ci-weights.json')), W = J.cpu || {}, V = J.wall || {};
   const items = WALKS_ALL.map(a => walkName_(a)).concat(RULES_ALL.map(f => f.slice(0, -3)));
-  const wt = k => (W[k] != null ? W[k] : RULES_ALL.indexOf(k + '.js') !== -1 && heavy(k + '.js') ? 10 : 0.5), load = new Array(n).fill(0), at = {};
-  items.slice().sort((a, b) => wt(b) - wt(a) || (a < b ? -1 : 1)).forEach(k => { const i = load.indexOf(Math.min(...load)); load[i] += wt(k); at[k] = i + 1; });
+  const cpu = k => (W[k] != null ? W[k] : RULES_ALL.indexOf(k + '.js') !== -1 && heavy(k + '.js') ? 10 : 0.5), wall = k => (V[k] != null ? V[k] : cpu(k));
+  const { at } = shardDeal_(items, n, wall, cpu, 4 /* the runner's workers (ubuntu-latest: 4 cores, WIDE there) */);
   return k => at[k] === +SHARD_[1]; })();
 const WALKS = WALKS_ALL.filter(a => shardOf_(walkName_(a)));
 const RULES = RULES_ALL.filter(f => shardOf_(f.slice(0, -3)));
 /* `--shards`: what this shard runs, and its measured weight, then stop (to see the split: CI_SHARD=1/2 node tools/ci.js --shards). */
-if (process.argv[2] === '--shards') { const W = JSON.parse(read('tools/ci-weights.json')).cpu || {}, names = WALKS.map(walkName_).concat(RULES.map(f => f.slice(0, -3)));
-  console.log(names.length + ' items, ' + names.reduce((n, k) => n + (W[k] || 0), 0).toFixed(1) + ' s measured: ' + names.join(', ')); process.exit(0); }
+if (process.argv[2] === '--shards') { const J = JSON.parse(read('tools/ci-weights.json')), W = J.cpu || {}, V = J.wall || {}, names = WALKS.map(walkName_).concat(RULES.map(f => f.slice(0, -3)));
+  const cpu = names.reduce((n, k) => n + (W[k] || 0), 0), wall = Math.max(0, ...names.map(k => V[k] || 0));
+  console.log(names.length + ' items, ' + cpu.toFixed(1) + ' s CPU, longest ' + wall.toFixed(1) + ' s, ends about ' + Math.max(wall, cpu / 4).toFixed(1) + ' s: ' + names.join(', ')); process.exit(0); }
 let ORDER = null; const order = () => ORDER || (ORDER = RULES.map((f, i) => i).sort((a, b) => heavy(RULES[b]) - heavy(RULES[a]) || a - b));
 const walkDone = []; let results = null; let next = 0, nextWalk = 0;
 const worker = async () => { for (;;) {
@@ -78,7 +86,7 @@ Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
   /* THE TABLE (owner, 7 Dec: the runner's own times): each rule and walk by wall time, longest first, with the CPU it and its pages spent */
   const T = results.map(o => ({ name: o.name, wall: o.wall || 0, cpu: o.cpu })).concat(walkDone.map(w => ({ name: w.name, wall: w.wall, cpu: w.cpu })))
     .sort((a, b) => b.wall - a.wall), sum = T.reduce((n, r) => n + (r.cpu || 0), 0);
-  console.log('ci: time   wall s    cpu s  rule'); T.slice(0, 25).forEach(r => console.log('ci: time ' + r.wall.toFixed(1).padStart(7) + ' ' + (r.cpu == null ? '-' : r.cpu.toFixed(1)).padStart(8) + '  ' + r.name));
+  console.log('ci: time   wall s    cpu s  rule'); T.forEach(r => console.log('ci: time ' + r.wall.toFixed(1).padStart(7) + ' ' + (r.cpu == null ? '-' : r.cpu.toFixed(1)).padStart(8) + '  ' + r.name));
   console.log('ci: time  total rule cpu ' + sum.toFixed(1) + ' s over ' + WIDE + ' workers; the whole run ' + ((Date.now() - T0_) / 1000).toFixed(1) + ' s');
   if (failed) console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); else console.log('ci: ' + RULES.length + ' rules held');
   /* A FAILED WALK IS SAID LAST, BESIDE THE RULES (CI, 13 Dec: "81 rules held", then exit 1 from a walk whose failure was far up the log) */
