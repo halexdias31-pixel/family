@@ -387,4 +387,4 @@ function run() {
 module.exports = { templateConcepts, paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/settings.json", "data/questions.json", "data/settings/settings.json#qgen", "data/settings/curriculum/**", "data/settings/settings.json#webDefinitions"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/settings.json", "!data/settings/settings.json#termDates", "data/questions.json", "data/settings/settings.json#qgen", "data/settings/curriculum/**", "data/settings/settings.json#webDefinitions"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
