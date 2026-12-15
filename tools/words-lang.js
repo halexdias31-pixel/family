@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
-const WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8'));
+const WJ = require('./lib/words-file.js').of(); /* settings.json words */
 const SV_ = k => require('./lib/one-settings.js').values()[k]; /* a setting's value, read the one way */
 const factWords = () => SV_('factWords') || [];
 /* WHAT SHOWS ON SCREEN: each fact word the page says (a literal W_('…') in js/), and in each language W_ gives its word there or, with
@@ -44,4 +44,4 @@ async function run() {
 module.exports = { run };
 if (require.main === module) run().catch(e => { console.error(e); process.exit(1); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/words.json", "data/settings/settings.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js"]};
+module.exports.io = {"reads": ["data/settings/settings.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js"]};

@@ -3,8 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('./lib/gen.js');
-const WF = path.join(ROOT, 'data/settings/words.json');
-const WJ = JSON.parse(fs.readFileSync(WF, 'utf8')), words = Object.assign({}, WJ.words || {});
+const WJ = require('./lib/words-file.js').of(), /* settings.json words */ words = Object.assign({}, WJ.words || {});
 /* ONE TEXT, ONE KEY (because: should.word — the site uses each word in one sense only; said once): a text written under two keys is refused, case, spacing and a closing full stop aside (tools/ssot-audit.js wordSame);
    the second key goes in `aliases`, pointing at the first. */
 { const seen = {}, two = [], same = require('./ssot-audit.js').wordSame;
