@@ -87,10 +87,7 @@ const opened = g => (!g || g.error ? ['the page did not open: ' + ((g && g.error
 /* OWNER: on each run */
 function owner(read, plant) {
   const out = [];
-  /* the heading is never a card pill: a line of cardSplit_ (js/shell.js), read as written */
-  let sh = read('js/shell.js'); if (plant === 'pill') sh = sh.replace(') && !f.heading', ')');
-  if (!/const cardSplit_ = [\s\S]{0,900}?open\.has\(f\.field\)(?: \|\| f\.attempt[^)]*\))?(?: && !f\.attempt\))? && !f\.heading/.test(sh)) out.push('a card may say its side of the boundary as a pill (js/shell.js cardSplit_)');
-  if (plant === 'pill') return out;
+  /* the heading is never a card pill: drawn and proven on the page by tools/checks/list-order.js (its break `headpill`) */
   seen(plant).forEach(g => {
     const no = opened(g); if (no) { out.push(no[0]); return; }
     const at = 'seed ' + g.seed;
@@ -174,7 +171,7 @@ module.exports = {
   pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today first, the undated last, no heading row; each lesson task once, at its occurrence in hand; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
-  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
+  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'a lesson task drawn twice', p: 'twice' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
