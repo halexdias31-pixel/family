@@ -69,7 +69,11 @@ function run(read, tracked, plant) {
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
       if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
-    if (!/^const label_ = \(k, p\) => \{ const o = \(\(TASK_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
+    /* label_ runs (js/view.js): a schema.json label first, else the name in words */
+    { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('if (o) return o;', '');
+      const i = vw.indexOf('const label_ = '), src = i < 0 ? '' : vw.slice(i, vw.indexOf('};\n', i) + 3), C = { TASK_KINDS: { schema: { labels: { made_by: 'Who made it' } } }, colName_: f => f, detailUnit_: () => '', detailSuffix_: () => '', capFirst_: t => t ? t[0].toUpperCase() + t.slice(1) : t };
+      try { require('vm').runInNewContext(src + 'this.r = [label_("task", "made_by"), label_("task", "examBoard")].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
+      if (C.r !== 'Who made it|Exam board') out.push('js/view.js label_ does not say a schema.json label first, else the name in words: ' + C.r); }
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
@@ -86,5 +90,5 @@ function run(read, tracked, plant) {
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
+module.exports = { run, breaks: [{ what: 'label_ skipping the schema labels', p: 'labels' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
   fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
