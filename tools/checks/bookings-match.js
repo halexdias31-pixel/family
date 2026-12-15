@@ -21,6 +21,7 @@ function faults(plant) {
   const c = counts(plant), out = [];
   if (c.bookings !== 2 || c.withLog !== 2) out.push('the made-up bookings were not both read with their log rows: ' + JSON.stringify(c));
   if (c.matched !== 1 || c.onlyInLog !== 1 || c.peopleOnlyInLog !== 1) out.push('a booking whose log names someone its task does not was not counted: ' + JSON.stringify(c));
+  if (c.makerOnlyInTask !== 2 || c.namedOnlyInTask !== 0) out.push('a task\'s maker was not told apart from its other people: ' + JSON.stringify(c));
   if (c.logJobsWithoutTask !== 1) out.push('log rows of a booking with no task were not counted: ' + JSON.stringify(c));
   return out;
 }
