@@ -154,7 +154,7 @@ function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].shee
    six hours, its ceiling) and largest piece (`cacheChunk`, under its 100 KB), how long one's own Ledger write counts as known (`ownMs`, its
    mark kept `ownS`), a signed-in warm-up's span and most (`warmMs`, `warmMax`), the settings kept (`settingsS`), and the year a blank date
    of birth was once written as (`blankDobYear`). */
-const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'] };
+const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'], deletedHeads: ['at', 'kind', 'id', 'item'] };
 const STORE_GAP_ = CORE_.storeGap;
 /* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
    part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
@@ -1441,7 +1441,7 @@ function deletedBackup_(lines) {
   if (!lines.length) return;
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('LEDGER_ID'));
   const bk = ss.getSheetByName('backup_deleted') || ss.insertSheet('backup_deleted');
-  if (!bk.getLastRow()) tabPut_(bk, 1, 1, [['at', 'kind', 'id', 'item']], true);
+  if (!bk.getLastRow()) tabPut_(bk, 1, 1, [CORE_.deletedHeads], true);
   const from = bk.getLastRow() + 1;
   tabPut_(bk, from, 1, lines, true);
   const back = tabRows_(bk, from, lines.length, 4);
