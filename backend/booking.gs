@@ -49,6 +49,25 @@ function participantsOf(jobId) {
   return Object.keys(state).map(k => state[k]);
 }
 
+/* WHO IS ON A BOOKING, TWO WAYS, COMPARED (owner's model, 15 Dec: a booking is a task shared with people): the people its book and cancel
+   log rows leave on (participantsOf), and the task's own people, maker and shared_with. `?bookings=match` answers counts only (no id, no name),
+   read-only, so the log's reading can be dropped only when nobody would see anyone differently. */
+function bookingsMatch_() {
+  const tasks = bookingRows_(), ev = readKind_('booking_event').rows, byJob = {};
+  ev.forEach(r => { const j = jobIdOf_(r); if (!j) return; (byJob[j] = byJob[j] || []).push(r); });
+  const on = rows => { const st = {}; rows.forEach(r => { const who = key(r.actor), act = S(r.action); if (!who) return; if (act === EV_CANCEL) { delete st[key(r.target) || who]; return; } if (act === EV_BOOK) st[who] = true; }); return Object.keys(st); };
+  const out = { bookings: tasks.length, withLog: 0, matched: 0, onlyInLog: 0, onlyInTask: 0, peopleOnlyInLog: 0, logJobsWithoutTask: 0, logRows: ev.length };
+  const ids = {};
+  tasks.forEach(j => { const id = jobIdOf_(j) || S(j.id) || String(j._row); ids[id] = true;
+    const fromTask = [S(j.made_by)].concat(listOf_(j.people), listOf_(j.shared_with)).map(key).filter(Boolean);
+    const fromLog = on(byJob[id] || []);
+    if (!(byJob[id] || []).length) return; out.withLog++;
+    const miss = fromLog.filter(x => fromTask.indexOf(x) === -1), extra = fromTask.filter(x => fromLog.indexOf(x) === -1);
+    if (!miss.length) out.matched++; else { out.onlyInLog++; out.peopleOnlyInLog += miss.length; }
+    if (extra.length) out.onlyInTask++; });
+  Object.keys(byJob).forEach(j => { if (!ids[j]) out.logJobsWithoutTask++; });
+  return out;
+}
 function clientsIn(jobId) { return participantsOf(jobId).filter(p => p.seat === 'client'); }
 function tutorsIn(jobId)  { return participantsOf(jobId).filter(p => p.seat === 'tutor'); }
 
