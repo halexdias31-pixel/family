@@ -7,7 +7,7 @@
    (a bullet or a number), and the level markers (a year heading, bold = Higher, the document's own level). read() turns a source into
    { headings, statements } with every heading's ref exactly as printed, every statement under its heading, each with its levels; tree() turns
    a subject's readings into a topic tree by formula (tools/spec-tree.js). Run by tools/build.js before one-curriculum: it writes the country's
-   headings.json, the generated tree, docs/curriculum-diff-<country>.md and docs/curriculum-gaps.md (tools/spec-tree.js), and checks
+   the manifest headings, the generated tree, docs/curriculum-diff-<country>.md and docs/curriculum-gaps.md (tools/spec-tree.js), and checks
    determinism (same source, same bytes), that every statement is matched to a generator or listed, and `--prove` breaks each. because: world:dfe */
 'use strict';
 const fs = require('fs');
@@ -155,7 +155,7 @@ function readAll(country, opt) {
   return out;
 }
 
-/* THE HEADINGS FILE (<country>/headings.json), from the readings: per subject, per document, cite / groups / skills as printed. A year
+/* THE HEADINGS FILE (<country>/sources/manifest.json `headings`), from the readings: per subject, per document, cite / groups / skills as printed. A year
    document's group is a section's heading itself, every year it appears (the layout's `groupText`). */
 function headingsFile(country, R, about) {
   const LY = layouts(country), M = manifest(country), out = { about };

@@ -423,4 +423,4 @@ function run() {
 main(module, run);
 module.exports = { run, build, fileText, readSources, solveUnits, unitsShown, linesOf, readEquation, termsOf, headOf, unitText, parseUnit, atomDims, sameDims, withDerived, retire, stored, OUT, BASE, FRAME, ERRORS };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/curriculum/**", "!data/settings/curriculum/*/headings.json", "!data/settings/curriculum/*/sources/tree-*.json"], "writes": ["data/settings/settings.json#qgenDerived"]};
+module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/curriculum/**", "!data/settings/curriculum/*/sources/manifest.json#headings", "!data/settings/curriculum/*/sources/tree-*.json"], "writes": ["data/settings/settings.json#qgenDerived"]};
