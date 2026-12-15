@@ -14,6 +14,7 @@ const ITEM_CARD_RE = /^const taskCardOf_ = [\s\S]*?\n  return pill_\('card'[^\n]
 /* THE CARD'S TAGS AS THE SITE DRAWS THEM (14 Dec: these were demands for lines of js/shell.js by their text): cardSplit_ run in the page on a
    made-up tutor, alone and beside a second card. Its planted breaks are the same edits, made to the served scripts. */
 const PAGE_PLANTS = {
+  nosplit: t => t.replace('String(say).split(split)', '[String(say)]'),
   listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach('),
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
   qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
@@ -23,18 +24,19 @@ const PAGE_PLANTS = {
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', js: PAGE_PLANTS[plant], ready: () => typeof cardSplit_ === 'function' && typeof DATA === 'object', timeout: 120000 });
-  const r = await pg.evaluate(() => { const said = o => o.pills.map(h => h.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'"));
+  const r = await pg.evaluate(RICH_ => { const said = o => o.pills.map(h => h.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'"));
     const p = { kind: 'person', person_id: 'PX1', first_name: 'Made', last_name: 'Up', role: 'Role', teaches: ['Maths', 'English'],
       qualsParts: [{ subject: 'Bible and Theology', level: "Bachelor's degree", kind: 'subject' }, { subject: 'Physics', level: 'A-Level', kind: 'subject' }] };
     const q = { kind: 'person', person_id: 'PX2', first_name: 'Other', teaches: ['Maths'] };
-    return { one: said(cardSplit_(p, null, [p, q], [p])), two: said(cardSplit_(p, null, [p, q], [p, q])) }; });
+    return { one: said(cardSplit_(p, null, [p, q], [p])), two: said(cardSplit_(p, null, [p, q], [p, q])), lesson: said(cardSplit_(RICH_[0], null, RICH_, [RICH_[0]])) }; }, require('../fixtures/rich-cards.js').RECORDS);
   await pg.close(); r.q = await require('../fixtures/rich-cards.js').question(SB, PAGE_PLANTS[plant]); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_LIST = ['', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike', 'nonote'];
+const PAGE_LIST = ['', 'nosplit', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike', 'nonote'];
 const pageGot = p => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(x => ({ plant: x })))[PAGE_LIST.indexOf(PAGE_PLANTS[p] ? p : '')];
 function pageFaults(p) {
   const g = pageGot(p); if (!g || g.error || !g.one) return ['the card page did not open: ' + ((g && g.error) || '')];
   const out = [], one = g.one, two = g.two;
+  if (!g.lesson || !['Fri', '8th', 'Jan'].every(t => g.lesson.includes(t))) out.push('js/shell.js cardSplit_ does not draw one tag per value (a date is four): ' + (g.lesson || []).join(' | '));
   if (!(one.includes('Maths') && one.includes('English'))) out.push('js/shell.js cardSplit_ does not give a list one tag per item: ' + one.join(' | '));
   if (!(one.includes('Bible and Theology') && one.includes("Bachelor's degree") && one.includes('Physics') && one.includes('A-Level'))) out.push('js/shell.js cardSplit_: a list of records (qualifications) is not one tag per part of each record: ' + one.join(' | '));
   if (one.includes('Role')) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Role")');
@@ -46,7 +48,6 @@ function pageFaults(p) {
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
   if (p === 'onedate') ln = ln.replace(require('../lib/date-tags.js').LINE, "const dateTags_ = (m, x, t0, d0) => fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });");
-  if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
   if (p === 'history') sh = sh.replace("tk ? tickBody_(x) : '',", "tk ? tickBody_(x) : '', tk ? entriesPart_(x) : '',");
   if (p === 'pillall') sh = sh.replace('const cardPillHere_ = () => true;', 'const cardPillHere_ = (x, view) => !view || view.length < 2;');
@@ -77,7 +78,6 @@ function run(read, tracked, plant) {
   const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false') out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
-  if (sh.indexOf('String(say).split(split)') === -1) out.push('js/shell.js cardSplit_ does not draw one tag per value');
   { const t = require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t.join('|') !== 'Thu|7th|Jan') out.push('js/learn.js a date is not its weekday, day and month, each its own tag: ' + JSON.stringify(t instanceof Error ? t.message : t)); }
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
