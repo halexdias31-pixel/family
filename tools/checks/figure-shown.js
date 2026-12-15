@@ -21,6 +21,19 @@ function missing(L, rows, stems, words, F) {
   L.stems(rows, stems, s => words[s.row_id] || null, F);
   return rows.filter(x => L.lost(x, F)).map(x => x.row_id);
 }
+/* A QUESTION WITH A LOST FIGURE, RUN (15 Dec; the question leaf of tools/fixtures/rich-cards.js): a shown question whose words come to name a
+   diagram it does not hold is no longer among learnRowsNow_'s rows. Planted (shown): the withhold dropped. */
+const PAGE_LIST = ['', 'shown'];
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js'), js = plant === 'shown' ? (t => t.replace(' && !learnFigLost_(x, F)', '')) : undefined;
+  const pg = await SB.open({ as: 'none', at: F.QUESTION_LEAF, js, ready: () => !!document.querySelector('#s-stuff .card .ans-box'), timeout: 120000 });
+  await SB.settled(pg, { timeout: 60000 });
+  const r = await pg.evaluate(() => { try { const use = new Set(Object.keys(LEARN.slices)), rows = learnRowsNow_(use), x = rows.find(y => y.kind === 'question' && LEARN.words[learnWire_(y)]); if (!x) return { error: 'no question with words' };
+      const w = LEARN.words[learnWire_(x)]; w.html = '<p>The diagram shows a prism. Work out its volume.</p>'; ['diagram', 'figure', 'stem'].forEach(k => { delete w[k]; delete x[k]; });
+      return { id: x.row_id, before: true, after: learnRowsNow_(use).some(y => y.row_id === x.row_id) }; } catch (e) { return { error: e.message }; } });
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function faults(read, plant) {
   let ln = read('js/learn.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
@@ -53,7 +66,8 @@ function faults(read, plant) {
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
   if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-6,Q-X-10,Q-X-11') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
-  if (!/!learnShort_\(x\) && !learnFigLost_\(x, F\)/.test(ln)) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show');
+  { const g = got(plant === 'shown' ? 'shown' : ''); if (!g || g.error) out.push('the question leaf did not open: ' + ((g && g.error) || ''));
+    else if (!g.before || g.after) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show: ' + JSON.stringify(g)); }
   if (plant) return out;
   /* THE HELD WORDS, where they are here */
   let held = null; try { held = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), 'data-private/questions.json'), 'utf8')); } catch (e) { held = null; }
@@ -71,3 +85,6 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
   run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: '"the shape" with no picture read as words', p: 'shape' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }, { what: 'every drawing asked for taken as the answer: Draw the line of symmetry on the diagram, with no diagram, shown', p: 'drawn' }] };
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+}
