@@ -16,7 +16,7 @@ function load(read, plant) {
   const lv = (PLANTS[plant] || (s => s))(read('js/mark-levels.js'));
   const box = { WORDS_FILE: {}, module: undefined };
   vm.runInNewContext(read('js/shared-marking.js') + '\n' + lv + '\nthis.M = markAnswer_;', box);
-  return { M: box.M, D: { rows: JSON.parse(read('data/settings/marking.json')) } };
+  return { M: box.M, D: { rows: require('../lib/marking-rows.js')(read) } };
 }
 const A = { key: 'answer', accept: 'accept', or: '|' }, Q = (html, answer, accept) => ({ html, answer, accept: accept || '' });
 /* [question, typed answer, true right / false wrong / null can not be marked] */

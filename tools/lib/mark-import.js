@@ -1,6 +1,6 @@
 /* @family. — tools/lib/mark-import.js THE ONE WOOD CHIPPER'S MARKING STEP (owner, 7 Dec; docs/derive.md "One marker"): at import, a question
-   that carries no `rule:` gets the one its type gives (marking.json `type` rows, by its id) or, with no scheme key, the key computed from its
-   own words (marking.json `compute` rows), written into its `accept` as data. The site's own marker code decides both (js/mark-levels.js
+   that carries no `rule:` gets the one its type gives (markRows `type` rows, by its id) or, with no scheme key, the key computed from its
+   own words (markRows `compute` rows), written into its `accept` as data. The site's own marker code decides both (js/mark-levels.js
    markTypeRule_), so the import and the card never differ. A scheme fed in later keeps its own rules: they refine, never get replaced.
    Pure: tools/content.js `keys` runs it on every imported row. because: owner */
 'use strict';
@@ -10,7 +10,7 @@ function marker() {
   if (M) return M;
   const box = { WORDS_FILE: {} }, read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   vm.runInNewContext(read('js/shared-marking.js') + '\n' + read('js/mark-levels.js') + '\nthis.T = markTypeRule_; this.K = markKeyed_;', box);
-  return (M = { T: box.T, K: box.K, D: { rows: JSON.parse(read('data/settings/marking.json')) } });
+  return (M = { T: box.T, K: box.K, D: { rows: require('./marking-rows.js')(read) } });
 }
 /* THE RULE A ROW GETS AT IMPORT: '' where it has one already or nothing decides one. */
 function ruleAtImport(row) {

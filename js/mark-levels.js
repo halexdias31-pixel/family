@@ -172,7 +172,7 @@ function markSumFrom_(body, given, of) {
   return { marks: ok ? of : 0, of, met: [], missed: ok ? [] : [body] };
 }
 /* ---------- LEVELS, BY QUESTION TYPE (docs/derive.md "One marker"; owner, 7 Dec: AQA 8700 Paper 1 Q4 is the same task every series): `rule:
-   levels p1q4; <indicative points>` names the type; its rows of kind `levels` in data/settings/marking.json (one per objective) are the rule set,
+   levels p1q4; <indicative points>` names the type; its rows of kind `levels` in settings.json markRows (one per objective) are the rule set,
    written once for every series' Q4. Each row weighs signals code counts in the answer (`quote 3 @2`: weight 3, full at 2); the weighted share
    is a level through the row's `cuts`, and the mark sits in the level by how far the share runs into it. Only the source text (the insert)
    and the indicative points come from the paper. An approximation of an examiner, deterministic and explained: the result lists each
@@ -251,7 +251,7 @@ function markLevels_(body, given, D, source) {
   return { marks: each.reduce((a, e) => a + e.mark, 0), of: each.reduce((a, e) => a + e.of, 0), level: Math.min(...each.map(e => e.level)), each,
     met: [].concat(...each.map(e => e.met)), missed: [].concat(...each.map(e => e.missed)) };
 }
-/* PEEL: the levels of kind `level` in marking.json, by the PEEL elements found in each paragraph (boxes of kind `box`): Point (the focus in its
+/* PEEL: the levels of kind `level` in markRows, by the PEEL elements found in each paragraph (boxes of kind `box`): Point (the focus in its
    first sentence), Evidence (a quotation found in the source), Explain (a technique word and an explaining word), Link (the focus in its last). */
 function markPeel_(body, given, of, D, source) {
   const rows = D && D.rows || []; if (!rows.length) return null;
@@ -290,7 +290,7 @@ function markEnglish_(type, body, given, of, D, source) {
   if (!C.length) return null; const met = C.filter(c => sig[c[1]] >= +c[2]).map(c => c[1]);
   return { marks: Math.min(of, met.length), of: Math.min(of, C.length), met, missed: C.map(c => c[1]).filter(c => met.indexOf(c) < 0) };
 }
-/* THE TYPES READ, by their first word; `levels` and `peel` need `D` (marking.json's rows, the word list), else null. */
+/* THE TYPES READ, by their first word; `levels` and `peel` need `D` (markRows's rows, the word list), else null. */
 function markRule_(rule, given, x, or, D, source) {
   if (/^\s*rule:\s*(?:count|set|ordered|sum|lowest)\b/i.test(rule) && /-\s*[(\[]/.test(markNorm_(given))) return null; /* a sign before a bracket (-(112)): its numbers or entries are not read with it, so not sure */
   const m = /^\s*rule:\s*([a-z]+)\b\s*(.*)$/i.exec(String(rule || '')); if (!m) return null;
@@ -307,12 +307,12 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'set' || type === 'ordered') { const r = markItems_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
-/* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
+/* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in markRows whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
 const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D) || markExprKey_(x, D); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
-/* AN EXPRESSION KEY IN ANY EQUAL, SIMPLIFIED FORM (marking.json `compute` rows of op expression: "find an expression for", "the nth term"):
+/* AN EXPRESSION KEY IN ANY EQUAL, SIMPLIFIED FORM (markRows `compute` rows of op expression: "find an expression for", "the nth term"):
    the scheme's key, where it is algebra in the question's own letters and simplified itself, gives `rule: simplest tidy K`: an equal answer
    in a simplified form (3 + 3n, 3(n + 1)) is full, an unequal one 0, an equal one left unsimplified can not be marked (never a wrong score).
    No key, a letter that could be a unit or a vector (g, m, s, l, p, h, i, j) the question does not name, two letters running (cm), an = or words in the key: null, and the key marks alone. because: owner */
@@ -346,7 +346,7 @@ function markEquivKey_(x, given) {
   if (/simplif/.test(w)) { const K = markAlgebra_('simplest', 'tidy ' + k, k, 1); if (!K || K.marks !== 1) return undefined; const R = markAlgebra_('simplest', 'tidy ' + k, g, 1); return R && R.marks === 1 ? true : undefined; }
   return Q === null ? null : true;
 }
-/* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
+/* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in markRows, each
    a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, root, reciprocal, share, rectangle, interest, average, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 /* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
@@ -372,7 +372,7 @@ const MARK_OPS = {
     const co = E.map(e => { const c = g(e, 0, 0), a = g(e, 1, 0) - c, b = g(e, 0, 1) - c; return Math.abs(g(e, 2, 3) - (2 * a + 3 * b + c)) > 1e-9 ? null : [a, b, c]; });
     if (co.some(c => !c)) return null; const [[a1, b1, c1], [a2, b2, c2]] = co, d = a1 * b2 - a2 * b1; if (!d) return null;
     return [(-c1 * b2 + c2 * b1) / d, (-a1 * c2 + a2 * c1) / d]; },
-  /* a metric amount changed to another metric unit, by the unit rows (`unit` in marking.json) */
+  /* a metric amount changed to another metric unit, by the unit rows (`unit` in markRows) */
   /* HCF or LCM of whole numbers listed (12, 18 and 21) */
   common: m => { const ns = String(m[2]).split(/\s*,\s*|\s+and\s+/).map(Number); if (ns.length < 2 || ns.some(n => !Number.isSafeInteger(n) || n < 1)) return null;
     const g = ns.reduce(markGcd_); return /^highest/i.test(m[1]) ? g : ns.reduce((a, b) => { const l = a / markGcd_(a, b) * b; return Number.isSafeInteger(l) ? l : NaN; }); },

@@ -19,7 +19,7 @@ const PLANTS = {
 function load(read, plant) {
   const P = PLANTS[plant], f = [read('js/shared-marking.js'), read('js/mark-levels.js')]; if (P) f[P[0]] = P[1](f[P[0]]);
   const box = { WORDS_FILE: {}, module: undefined }; vm.runInNewContext(f.join('\n') + '\nthis.M = markAnswer_; this.P = markPlain_;', box);
-  return { M: box.M, P: box.P, D: { rows: JSON.parse(read('data/settings/marking.json')) } };
+  return { M: box.M, P: box.P, D: { rows: require('../lib/marking-rows.js')(read) } };
 }
 const A = { key: 'answer', accept: 'accept', or: '|' };
 const MADE = [
