@@ -6,7 +6,7 @@
    Planted: no guest copy kept; the outbox not written; a save that never gives up (never said). because: should.now */
 'use strict';
 const { spawnSync } = require('child_process');
-const FAST = t => t.replace('OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000]', 'OUTBOX_TRIES = 3, OUTBOX_WAIT_MS = [20, 20, 20, 20, 20, 20]');
+const FAST = t => t.replace(/outboxTries: \d+, outboxWaitMs: \[[^\]]*\]/, 'outboxTries: 3, outboxWaitMs: [20, 20, 20, 20, 20, 20]');
 const PLANTS = {
   undo: t => t.replace('.catch(() => { if (o.undo) o.undo();', '.catch(() => {'),
   guest: t => t.replace("const k = USER ? DATA_KEEP_ : GUEST_KEEP_;", "const k = USER ? DATA_KEEP_ : GUEST_KEEP_; if (!USER) return;"),
