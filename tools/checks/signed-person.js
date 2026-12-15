@@ -18,7 +18,7 @@ async function scene(plant) {
   const mine = {}; for (let i = 0; i < 4000; i++) mine['q' + i] = ['right', 1793527200000, 'a'];
   pay.submissions = Object.assign({}, pay.submissions, { for: SB.USERS.admin.personId, mine }); pay.familyFor = SB.USERS.admin.personId;
   const reply = Object.assign({ success: true, site: true, payload: pay }, SB.USERS.admin);
-  const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 600000');
+  const js = t => { t = t.replace(require('./sign-states.js').LOAD_WAIT_RE, 'loadWaitMs: 600000');
     const bare = /-bare$/.test(plant || ''); plant = String(plant || '').replace(/-bare$/, '');
     if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('catch (e) { paintFailed_(e); } finally', 'catch (e) { throw e; } finally');
     if (plant === 'reentry') t = t.replace('if (STUFF_BUILDING_) return STUFF_BUILDING_;', '').replace('had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; }', 'had = null;').replace('if (o && o.v === v) return o.x;', '').replace('out.forEach(x => { if (!C.recs.has(x)) {', 'out.forEach(x => { if (true) {'); /* the guard, and what is kept once a version, which hides a build inside a build */

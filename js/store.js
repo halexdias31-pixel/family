@@ -56,7 +56,7 @@ const SAVE = { again: null, undo: null, until: 0 };
 /* THE STORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): how long an undo is offered (`undoMs`), the
    pause before an outbox reload (`reloadMs`) and before a wait is said (`waitMs`), how much of a failure is kept (`failSaid`), and the
    base a queued id is written in (`idBase`). */
-const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36 };
+const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500 };
 const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + STORE_.undoMs; setTimeout(waitPaint_, STORE_.undoMs + STORE_.waitMs / 10); }
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
@@ -83,7 +83,7 @@ const askCount_ = pre => [...ASKS_.on].filter(k => k.indexOf(pre) === 0).length;
 const askClear_ = pre => [...ASKS_.on].filter(k => k.indexOf(pre) === 0).forEach(askDone_);
 const askBatch_ = (name, k, run, most) => { const b = ASKS_.batch[name]; if (b) { b.push(k); return; } ASKS_.batch[name] = [k];
   Promise.resolve().then(() => { const keys = ASKS_.batch[name].splice(0, most || 60); delete ASKS_.batch[name]; run(keys); }); };
-const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000];
+const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = STORE_.outboxTries, OUTBOX_WAIT_MS = STORE_.outboxWaitMs;
 const OUTBOX = { live: {}, timer: null };
 const outboxRead_ = () => { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY_) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const outboxWrite_ = a => { try { if (a.length) localStorage.setItem(OUTBOX_KEY_, JSON.stringify(a)); else localStorage.removeItem(OUTBOX_KEY_); } catch (e) { /* no storage: this visit only */ } };
@@ -151,7 +151,7 @@ function sessionEnded_() {
 /* ANSWERS APPLY IN ORDER (owner, point 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
    last one applied, or one asked for another viewer, is dropped, so a stale or partial entry never overwrites a fuller, newer one. because: should.now (all shown is true now) */
 const LOADS = { asked: 0, applied: 0, whoIn: null };
-const LOAD_WAIT_MS = 20000;
+const LOAD_WAIT_MS = STORE_.loadWaitMs;
 /* THE LAST GOOD PAYLOAD, KEPT PER PERSON (owner, 5 Dec: a signed-in open showed empty card shapes for 6-10 s; owner, 9 Dec: a child's phone
    remembers their Docket just as the owner's does, one path for every signed-in person): drawn at once on the next open, then the fresh one
    replaces it quietly. Only what the backend sent this same person, kept whole (prices are hidden from nobody, owner 9 Dec). Cleared on sign-out
@@ -187,7 +187,7 @@ function load() {
   /* A HARD LIMIT (owner, 5 Dec): whatever hangs (the payload, the permissions, a throw), no payload in LOAD_WAIT_MS is said as a failure. */
   setTimeout(() => { if (window.PAYLOAD_IN || tag !== LOADS.asked) return;
     if (USER && !window.PAYLOAD_KEPT) loadFailed_('no-connection');
-    else if (!USER && !STORE.said && !window.PAYLOAD_KEPT) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + 500);
+    else if (!USER && !STORE.said && !window.PAYLOAD_KEPT) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + STORE_.loadGraceMs);
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* THE PERMISSIONS THE MOMENT THEY COME (owner, 13 Dec: a guest at Questions waited 7 s for the backend, the library hidden meanwhile because
      no permissions row yet opened it to anyone): the rows are a static file of the site, so they are put in hand at once, and a guest's screen
