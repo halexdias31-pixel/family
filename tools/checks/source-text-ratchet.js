@@ -4,7 +4,7 @@
    counted. Each should become a run of the code on made-up records, with its planted break failing that run. ALLOW only goes down: above it
    fails, below it fails until ALLOW is lowered. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 10;
+const ALLOW = 7;
 const INLINE = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(?:read|text)\(\s*'(?:js|backend)\//g, IDX = /\b(\w+)\.indexOf\((?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^()'"]|\([^()]*\))*\)\s*(?:===?\s*-1|<\s*0)|!\s*(\w+)\.includes\(/g;
 const READ = /\b(\w+)\s*=\s*(?:read|text)\(\s*'(?:js|backend)\/[^']+'\s*\)/g, POS = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(\w+)\s*\)/g;
 function count(files) {
