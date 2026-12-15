@@ -160,8 +160,7 @@ function settingsOut() {
   j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);
   /* AND WHAT A MEMBER AND A GUEST ARE SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): `serves`, never typed. */
   { const J = SD.json('data/settings/kinds.json'), KJ = J.kinds, KD = require('./kinds.js'); j.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
-  /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
-  { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  /* THE MAINSTREAM TERM DATES are settings.json termDates, already in j (tools/gen.js fills them from the councils' pages). */
   /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each settings.json `laws` entry with an `age` of majority, by country, never typed twice. */
   { const L = require('./lib/one-settings.js').values().laws || {}, m = L.majority; /* settings.json `laws` (was laws.json) */
     if (!m || !Number.isInteger(m.age)) throw new Error('settings.json laws: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }

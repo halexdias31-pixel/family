@@ -15,7 +15,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | notifyKinds | root | words in words.json `notify-<kind>-*` |
 | choices | root (ways); each `value` points to its home, never a copy | checked by tools/choices.js |
 | sources | root | |
-| calendar | root for names and kinds; its dates are term-dates.json's (D3 removed the typed `starts`) | |
+| calendar | root for names and kinds; its dates are settings.json termDates's (D3 removed the typed `starts`) | |
 | levels | root for tiers, other spellings and the levels off the school ladder; the school levels' rungs and stages are derived from isced.json (D4) | |
 | configSeeds | root for the config tab's first rows; **duplicate (D2)**: `google_client_id` also in brand.json; the four `formula_*` rows are empty wording seeds (price-formula-5dec), the formula itself is js/core-price.js | |
 
@@ -25,7 +25,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 |---|---|
 | kinds.json | root (kinds, cells, ledger, site, formSpecs…); js/kinds.js, backend/cards-gen.gs, permissions.json, kinds.schema.json derived |
 | words.json | root; WORDS_FILE in js/core.js derived; words.pt-BR.json derived (Wikidata) |
-| term-dates.json | derived (councils' published dates, tools/gen.js), copied into SHARED_SETTINGS.termDates |
+| settings.json termDates | derived (councils' published dates, tools/gen.js), copied into SHARED_SETTINGS.termDates |
 | brand.json | root for the name, slogan, site, phone, logos and the print palette (`ink`, `accent`, `ground`: a flyer's colours, read by no code, not the site's); `google_client_id` removed (D2) |
 | email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
 | facts.json, premises.json, definitions.json, settings.json `laws`, countries.json, settings.json `londonBoroughs`, settings.json `phoneCodes`, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
@@ -48,7 +48,7 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 
 1. **D1 colours: checked, no duplicate.** `--fill-dark` is generated from `--hue-1`; brand.json's palette is the print one, read by no code; email-look.json is the mail design. Nothing to remove.
 2. **D2 google_client_id: done.** One place, the Ledger's config row (what the backend reads, seeded blank by configSeeds); brand.json's unread copy removed; tools/checks/one-client-id.js holds it.
-3. **D3 break dates: done.** calendar keeps names and kinds; the typed usual start dates (read by no code) are gone; the dates are term-dates.json's. Proven byte-identical: lesson-dates, term-end, dated-items.
+3. **D3 break dates: done.** calendar keeps names and kinds; the typed usual start dates (read by no code) are gone; the dates are settings.json termDates's. Proven byte-identical: lesson-dates, term-end, dated-items.
 4. **D4 levels: done.** The rung and key stages of each level the school years name (SATs, KS3, GCSE, A-Level) are derived from isced.json school.uk at build (tools/cards-gen.js); settings.json levels keeps what is its own (tiers, other spellings, the levels off the school ladder). Byte-identical (tools/checks/levels-derived.js, tools/fixtures/levels.sha256).
 
 ## The deeper pass (6 Dec): kinds.json section by section, and the curriculum files
@@ -108,7 +108,7 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | Required tabs | settings.json requiredTabs | kinds.json ledger (the tabs the payload reads) | to do |
 | A paper's tier | the Ledger's typed tier | the paper's code (1H, 2F) | done (#1625) |
 | School levels' rungs and stages | settings.json levels | isced.json school years | done (D4) |
-| Break dates | settings.json calendar | term-dates.json (the councils) | done (D3) |
+| Break dates | settings.json calendar | settings.json termDates (the councils) | done (D3) |
 | DBS renewal (3 years) | settings.json dbsYears | the owner's choice (a root) | kept |
 | Notify kinds, config seeds, store trim, safety | settings.json | the owner's choices (roots) | kept |
 | Limits, units, days, time zone, currency | settings.json | the outside world (each cites its source) | kept |
