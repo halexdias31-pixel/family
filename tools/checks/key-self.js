@@ -74,12 +74,12 @@ function marker(read, plant) {
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'points0') lv = lv.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
-  const mo = s => plant === 'stored' ? s.replace("if (verdict === 'right') return true;", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';") : s;
+  const mo = s => plant === 'stored' ? s.replace("if (verdict === 'right' && !String(given || '').trim()) return true;", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';") : s;
   if (plant === 'zero') lv = lv.replace('return P && P.marks > 0 ? P : null;', 'return P;');
   if (plant === 'gap') lv = lv.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
   /* (the stored verdict is read again in the one entry, js/mark-levels.js markAnswer_) */
-  if (plant === 'stored') lv = lv.replace("if (verdict === 'right') return true;\n  /* A STORED", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';\n  /* A STORED");
+  if (plant === 'stored') lv = lv.replace("verdict = 'sent'; }\n  /* A STORED", "verdict = 'sent'; }\n  if (verdict === 'wrong') return false;\n  /* A STORED");
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +

@@ -486,7 +486,9 @@ function markCriteria_(x, given, A, D) {
   const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
 }
 function markAnswer_(x, given, verdict, A, D) {
-  if (verdict === 'right') return true;
+  /* A STORED "RIGHT" IS MARKED AGAIN TOO (owner, 14 Dec: answers "don't always work out"): it shows right only while the marker today says so;
+     one whose words have not come yet stands as stored. tools/checks/answer-path.js */
+  if (verdict === 'right') { if (!String(given || '').trim()) return true; verdict = 'sent'; }
   /* A STORED "WRONG" IS MARKED AGAIN (owner: never a wrong score; AQA 8525 June 2022 1A Q7 and others, keyed by a whole scheme page, kept 0 of 5):
      it stands only while the marker today is sure it is wrong; where it can not be marked yet, it says so. because: owner */
   if (!markKeyed_(x, A, D)) return null;

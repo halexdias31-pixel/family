@@ -461,7 +461,7 @@ function learnAnswerPart_(x) {
   const tr = LEARN.tried[t];
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
-  const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
+  const ok = learnOk_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
   return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
@@ -478,8 +478,11 @@ const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.gi
    reads as done the same way a tick does; one rule for every row. tools/checks/done-row.js */
 const ROW_ENDED_ = /^(done|ended|cancelled|canceled|complete|completed)$/i;
 const rowDone_ = x => !!(x && (x.done === true || /^true$/i.test(String(x.done == null ? '' : x.done)) || ROW_ENDED_.test(String(x.status == null ? '' : x.status).trim())));
-const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; const tr = LEARN.tried[t]; if (!tr) return 0; const G = learnAsk_(x) && learnGot_(x, tr, tr.ok);
-  return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null ? doneShare_(tr.v) : tr.ok === false ? 0 : 1; };
+/* AN ANSWER'S VERDICT TODAY (owner, 14 Dec): what was stored, marked again by the marker as it is now (learnMarkOf_); one rule for the card, the
+   pill and how much is done, so a stored verdict never says more than the marker does. tools/checks/answer-path.js */
+const learnOk_ = (x, tr) => learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
+const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; const tr = LEARN.tried[t]; if (!tr) return 0; const ask = learnAsk_(x), ok = ask ? learnOk_(x, tr) : tr.ok, G = ask && learnGot_(x, tr, ok);
+  return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
 const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
@@ -495,7 +498,7 @@ function learnMarkOf_(x, given, verdict) {
   const A = learnAsk_(x);
   /* a typed answer: the one marker (js/mark-levels.js markAnswer_), as an emailed sheet's entry is marked. because: owner */
   if (A && !x[learnForm_(x).drawn]) return markAnswer_(x, given, verdict, A, learnMarkData_());
-  if (verdict === 'right') return true;
+  if (verdict === 'right' && !String(given || '').trim()) return true; /* a stored right whose strokes have not come: as stored; else marked again */
   /* a drawn answer: the geometric marker, where its own example scores */
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), C = learnCriteria_(x, g);
