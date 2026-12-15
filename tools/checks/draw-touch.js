@@ -11,7 +11,7 @@ const PLANTS = { due: t => t.replace('if (o && o.k === sig && o.now === String(n
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};
   for (const [n, at] of [['one', '#type=Task&whose=Shared%20with%20me'], ['mine', '#type=Task&whose=Made%20by%20me']]) {
-    const pg = await SB.open({ as: 'child', at, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
+    const pg = await SB.open({ as: 'child', at, js: PLANTS[plant], now: SB.NOW, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
     await SB.settled(pg);
     out[n] = await pg.evaluate(() => { paint(); const a = TICK_DUE_N_, b = CARD_COUNT_N_, c = CARD_SIBS_N_; paint(); return { due: TICK_DUE_N_ - a, counts: CARD_COUNT_N_ - b, sibs: CARD_SIBS_N_ - c }; }); /* the page's clock is held (SB.NOW), so both paints are in the same minute by construction: a minute's turn (CI, 14 Dec: 8716 due days again) cannot fail it */
     await pg.close();
