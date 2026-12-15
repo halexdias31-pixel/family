@@ -56,6 +56,9 @@ async function signIn(w) {
   const people = await until(() => typeof w.kindSay_ === 'function' && [...d.querySelectorAll('#s-stuff [data-do="filter"]')].find(x => x.textContent.trim() === w.kindSay_({ kind: 'person' })), 60);
   if (!people) return 'sign-in: no Person on the home';
   people.click();
+  /* the Sign in card through Person's steps (owner, 15 Dec: no Sign in exception; tools/lib/own-card.js SIGN_STEP) */
+  { const { SIGN_STEP, STEPS } = require('./lib/own-card.js');
+    for (let i = 0; i < STEPS && !d.querySelector('#s-stuff [data-sign]'); i++) { await wait(1500); if (d.querySelector('#s-stuff [data-sign]')) break; const r = w.eval('(' + SIGN_STEP + ')()'); if (r !== 'there' && !/^chose /.test(r)) break; } }
   const box = await until(() => d.querySelector('#s-stuff [data-sign]'), 40);
   if (!box) return 'sign-in: no Sign in item under Person';
   box.value = TEST.handle + ' ' + TEST.pin; box.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); box.value = '';
@@ -233,6 +236,8 @@ async function webkitSignIn() {
   try {
     const p = await (await b.newContext(devices['iPhone 13'])).newPage();
     await p.goto(SITE + '?_=' + Date.now() + '#type=Person', { waitUntil: 'load', timeout: 60000 });
+    { const { SIGN_STEP, STEPS } = require('./lib/own-card.js'); await p.waitForSelector('#s-stuff [data-do="filter"]', { timeout: 60000 }).catch(() => null);
+      for (let i = 0; i < STEPS && !(await p.$('#s-stuff [data-sign]')); i++) { await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {}); const r = await p.evaluate(SIGN_STEP).catch(() => ''); if (r !== 'there' && !/^chose /.test(r)) break; } } /* through Person's steps (owner, 15 Dec) */
     const box = await p.waitForSelector('#s-stuff [data-sign]', { timeout: 60000 }).catch(() => null);
     if (!box) return ['WebKit sign-in: no Sign in item under Person'];
     /* BY LOCATOR, found afresh at each tap (live, 10 Dec: the screen painted again as its data came, and a held element was no longer attached) */

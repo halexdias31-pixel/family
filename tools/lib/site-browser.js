@@ -285,9 +285,13 @@ if (require.main === module && process.argv[2] === '--pages') {
 /* SIGNING IN THROUGH THE PERSON › SIGN IN ITEM (owner, 9 Dec: no sign-in screen): a person's value of the first split (js/shell.js kindSay_) tapped (when the item is not in view), then
    "handle PIN" typed into its one pill and sent with Enter. `home` then goes back to the Finder's home (the path cleared). */
 async function signInItem(pg, handle, pin, o = {}) {
-  await pg.evaluate(() => { if (document.querySelector('#s-stuff [data-sign]')) return; if (typeof pathGo_ === 'function') pathGo_({ t: 'clear' });
-    const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === kindSay_({ kind: 'person' })); if (b) b.click(); });
-  await pg.waitForFunction(() => !!document.querySelector('#s-stuff [data-sign]'), null, { timeout: 60000 }).catch(() => {}); /* a loaded machine is slow */
+  /* the Sign in card through Person's steps (owner, 15 Dec: no Sign in exception; tools/lib/own-card.js SIGN_STEP), each step waited for */
+  const { SIGN_STEP, STEPS } = require('./own-card.js');
+  if (!(await pg.evaluate(() => !!document.querySelector('#s-stuff [data-sign]')))) {
+    await pg.waitForFunction(() => typeof kindSay_ === 'function' && typeof DATA !== 'undefined', null, { timeout: 60000 }).catch(() => {});
+    await pg.evaluate(() => { location.hash = 'type=' + encodeURIComponent(kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' })); addrRead_(); paint(); });
+    await settled(pg).catch(() => {});
+    for (let i = 0; i < STEPS; i++) { const r = await pg.evaluate(SIGN_STEP); if (r === 'there' || !/^chose /.test(r)) break; await settled(pg).catch(() => {}); } }
   const ok = await pg.evaluate(t => { const b = document.querySelector('#s-stuff [data-sign]'); if (!b) return false; b.value = t; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true; }, handle + ' ' + pin);
   if (ok && o.home) { await pg.waitForFunction(() => !!USER, null, { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => { if (USER) pathGo_({ t: 'clear' }); }); }
   return ok;
