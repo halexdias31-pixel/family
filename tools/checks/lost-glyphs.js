@@ -9,7 +9,7 @@ const ROWS = [
   { id: 'c', kind: 'question', html: '<p>ok</p>', answer: ' 3 ', want: true },
   { id: 'd', kind: 'library', html: '<p> a dingbat in a book</p>', want: false }];
 function faults(read, plant) {
-  const learn = read('js/learn.js'), shell = read('js/shell.js'), out = [];
+  const learn = read('js/learn.js') + '\n' + read('js/shared-lost.js'), shell = read('js/shell.js'), out = [];
   const src = 'const KINDS_ = () => (' + JSON.stringify(require('../lib/kinds-src.js').kindsJson().kinds) + ');\nconst defOf_ = x => KINDS_()[x && x.kind];\n' + (learn.match(/^const LOST_GLYPH_ = .*$/m) || [''])[0] + '\n' + (learn.match(/^const lostGlyphs_ = .*$/m) || [''])[0];
   const box = {}; try { vm.runInNewContext(src + (plant === 'blind' ? '\nlostGlyphs_ = () => false;' : '') + '\nthis.f = lostGlyphs_;', box); } catch (e) { return ['js/learn.js lostGlyphs_ does not load: ' + e.message]; }
   ROWS.forEach(r => { if (box.f(r) !== r.want) out.push('row ' + r.id + (r.want ? ' with a lost glyph is shown' : ' is withheld, though whole')); });

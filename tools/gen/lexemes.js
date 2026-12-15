@@ -105,7 +105,7 @@ async function one(lang) {
 
 async function shape(c) {
   LANG_ITEM = c.items; ENDPOINT = c.endpoint; KAIKKI = c.kaikki; BATCH = c.batch;
-  WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8'));
+  WJ = require('../lib/words-file.js').of();
   for (const lang of WJ.languages || []) {
     if (!LANG_ITEM[baseOf(lang)]) throw new Error('words-lang: no Wikidata item for language ' + lang + ' (add it to the card\'s items)');
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');

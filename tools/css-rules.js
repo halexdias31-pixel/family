@@ -233,7 +233,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
   let shell = ''; try { shell = rootRead('js/shell.js'); } catch (e) {}
   const mark = (shell.match(CONST_MARK_RE) || [''])[0];
   if (shell && (!mark || /html:|<svg|<img|innerHTML/.test(mark.replace(/\/\*.*$/, '')))) say({ file: 'js/shell.js', line: 0, sel: 'MARK_' }, 'a picture in a path pill', null);
-  let words = ''; try { words = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}); } catch (e) {}
+  let words = ''; try { words = JSON.stringify(require('./lib/words-file.js').of().words || {}); } catch (e) {}
   [['index.html', html.replace(HTML_COMMENT, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
 }
@@ -367,5 +367,5 @@ if (require.main === module && process.argv.includes('--prove')) {
   Object.keys(JSP).forEach(k => { const got = reveals(f => (f === 'js/sign.js' ? JSP[k] + '\n' : '') + fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.sel === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
 }
-module.exports = { check, reveals, run, offUnit, ICON, looks, rules };
+module.exports = { check, reveals, run, offUnit, ICON, looks, rules, DECL_SRC };
 // @check --prove (tools/check.js runs it in CI)

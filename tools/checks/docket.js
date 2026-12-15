@@ -128,7 +128,7 @@ const PILLS = { at: '18:30', length: '2 h' };
 function lessonsOn(g, WANT, day) {
   const no = opened(g); if (no) return no;
   const { rows, cards } = g, out = [], seen = {};
-  (cards || []).forEach(c => { const txt = c[c.length - 1], n = txt.split(PILLS.at).length - 1, any = require('../../data/settings/words.json').words['dk-any-time'];
+  (cards || []).forEach(c => { const txt = c[c.length - 1], n = txt.split(PILLS.at).length - 1, any = require('../lib/words-file.js').of().words['dk-any-time'];
     if (txt.indexOf(any) !== -1) out.push('a timed lesson says "' + any + '": ' + txt.slice(0, 160));
     if (n !== 1) out.push('a timed lesson shows its time ' + n + ' times, not once: ' + txt.slice(0, 160));
     if (/\d\d:\d\d\s*\u2013/.test(txt)) out.push('a timed lesson shows a time range, not its start: ' + txt.slice(0, 160));

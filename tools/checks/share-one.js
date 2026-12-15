@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const FILES = ['js/learn.js', 'js/shell.js', 'js/view.js', 'data/settings/kinds.json', 'data/settings/words.json', 'backend/print-post.gs'];
 function run(text, tracked, plant) {
-  const src = {}; FILES.forEach(f => { src[f] = f === 'data/settings/kinds.json' ? require('../lib/kinds-text.js').text() : fs.readFileSync(path.join(ROOT, f), 'utf8'); });
+  const src = {}; FILES.forEach(f => { src[f] = f === 'data/settings/kinds.json' ? require('../lib/kinds-text.js').text() : require('../lib/words-file.js').reader(g => fs.readFileSync(path.join(ROOT, g), 'utf8'))(f); });
   if (plant) src[plant.file] = src[plant.file].replace(plant.from, plant.to);
   const bad = [], L = src['js/learn.js'];
   const parts = (/const SHARE_PARTS_ = \[([^\]]*)\]/.exec(L) || [])[1] || '';
