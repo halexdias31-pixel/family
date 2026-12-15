@@ -66,7 +66,7 @@ Counted on main at fb6f3007 (leaf values, `_about` included).
 | kinds.json, kinds.schema.json | 4,250 | **a** | replaced by schema.json |
 | permissions.json | 240 | **a** | becomes `sees` (3 fields) |
 | settings.json: tz, currency, units, days, outcomes, listedPending, notifyKinds, requiredTabs, storeTrim, signIn, limits, siteRules, choices | ~360 | **a** | types, lists and rules in schema |
-| settings.json: calendar, schoolYear, term-dates.json, dbsYears, levels, print, eink, safety, mail, videos, configSeeds, roomGroups, optionSeeds, holds, nightly | ~470 | **b** | owner's values: become owner-only setting tasks (notes) |
+| settings.json: calendar, schoolYear, settings.json termDates, dbsYears, levels, print, eink, safety, mail, videos, configSeeds, roomGroups, optionSeeds, holds, nightly | ~470 | **b** | owner's values: become owner-only setting tasks (notes) |
 | settings.json: sources, factWords, senses, endSay | ~790 | **b** | learning content, kept as data |
 | words.json (549), words.pt-BR.json (53) | 602 | **a/c** | ~480 labels derived from field names; ~70 real sentences kept in `labels` |
 | owner.json | 563 | **b** | the owner's one document; untouched |
