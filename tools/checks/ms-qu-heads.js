@@ -7,7 +7,7 @@ const T = ['Qu 1                Scheme                 Marks   AO', '  (a)  X~B(
   '\fQu 2                Scheme                 Marks   AO', '  (a)  0.33   B1', '                     Notes', '  (a) B1 for 0.33 only'].join('\n');
 function faults(plant) {
   let q = require('../gen/paper-pdfs.js').quHeads;
-  if (plant === 'heads') q = t => t; if (plant === 'notes') q = t => t.replace(/^\f?[ \t]*Qu(?:estion)?\.?[ \t]+(\d{1,2})[ \t]{2,}Scheme\b.*$/gm, '$1');
+  if (plant === 'heads') q = t => t; if (plant === 'notes') q = t => t.replace(require('../gen/paper-pdfs.js').QU_HEAD, '$1');
   const out = [], got = q(T), lines = got.split('\n').map(l => l.replace(/^\f/, ''));
   if (lines[0].trim() !== '1' || !lines.some(l => l.trim() === '2')) out.push('a "Qu N   Scheme" head is not its number alone: ' + JSON.stringify(lines.filter(l => /^\s*(Qu|\d)/.test(l))));
   if (/for the model|for awrt|for 0\.33 only/.test(got)) out.push('a Notes block under a question was kept as if answers');
