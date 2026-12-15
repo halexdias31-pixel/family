@@ -57,7 +57,6 @@ function run(read, tracked, plant) {
   if (p === 'alike') sh = sh.replace('.filter(o => o.length && o.some(w => w != null && w !== \'\'))', '');
   if (p === 'wordsedge') css += '\n.card > div > figure.words { border: 0; }';
   if (p === 'wordsname') css = css.replace(/:not\(:has\(> \.name\)\) \+ \.words \{/, ' + .words {');
-  if (p === 'ids') sh = sh.replace(/!\/\^\(id[^ ]*\.test\(f\.field\)/, 'true');
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
   if (p === 'nopic') v = v.replace("[pic, name, head]", "[name, head]");
   if (p === 'nokey') sg = sg.replace("pic: '\\u{1F511}', ", '');
@@ -83,7 +82,10 @@ function run(read, tracked, plant) {
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');
-  if (!/!\/\^\(id\|code\)\$\|_id\$\/\.test\(f\.field\)/.test(sh)) out.push('js/shell.js cardSplit_ may draw an id or code as a tag');
+  /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec): a card's tags are its steps' details (cardSplit_ draws only facets), and no step is an id or a code (15 Dec: the branch that skipped one was dead, so it went; this holds the data to it) */
+  { const fs = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.field === 'string') fs.push(o.field); Object.values(o).forEach(walk); } };
+    walk(require('../lib/site-data.js').facets().concat(p === 'ids' ? [{ field: 'venue_id', read: { by: 'row', col: 'venue_id' } }] : []));
+    const bad = fs.filter(f => /^(id|code)$|_id$/.test(f)); if (bad.length) out.push('a step is an id or a code, so a card could draw it as a tag: ' + bad.join(', ')); }
   if (/o\.code \?/.test(v)) out.push('js/view.js taskCardOf_ draws a code tag');
   /* WHERE THE PILL SHOWS: alone always; on a list only when due now or today */
   const ph = (/^const cardPillHere_ = [^\n]*/m.exec(sh) || [''])[0], C = { TICK_DAY_MIN: 1440, tickMin_: () => 1440 * 10 + 600, tickDueAt_: x => x.m };
