@@ -149,7 +149,7 @@ function build() {
 const { writeIfChanged } = require('./lib/gen.js');
 /* WHAT THE MODULE SHIPS (owner, 14 Dec: one rule): every settings entry but its `_about`s, the build's own lists (choices, sources, emailLook)
    and any entry marked BUILD-ONLY (`"site": false`: world data only the build reads, such as the subject register), which never reaches a page or the backend. */
-const shipped = (j, raw = require('./lib/one-settings.js').settings()) => JSON.parse(JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources' || k === 'emailLook' || (raw[k] && raw[k].site === false))) ? undefined : v; }));
+const shipped = (j, raw = require('./lib/one-settings.js').settings()) => JSON.parse(JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources' || k === 'words' || k === 'emailLook' || (raw[k] && raw[k].site === false))) ? undefined : v; }));
 function settingsOut() {
   const j = SD.settings();
   /* OUR PICTURES' NAMES (owner, 20 Nov) are settings.json `pictures`, the one list (PFP_PICTURES, PFP_ART's keys). */

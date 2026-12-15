@@ -7,7 +7,8 @@ const KS = require('./kinds-src.js');
 /* raw(rel): the parsed file, its derive metas resolved (resolve()), fresh each call (a check may change what it is handed), or null when it is not here. */
 function raw(rel) {
   const f = path.join(ROOT, rel);
-  if (rel === KS.KINDS) return resolve(KS.kindsJson(), rel); /* the kinds: schema.json's model (tools/lib/kinds-text.js) */
+  if (rel === KS.KINDS) return resolve(KS.kindsJson(), rel);
+  if (rel === require('./words-file.js').WORDS) return resolve(JSON.parse(JSON.stringify(require('./words-file.js').of())), rel); /* the words: settings.json words */ /* the kinds: schema.json's model (tools/lib/kinds-text.js) */
   return fs.existsSync(f) ? resolve(JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
 }
 /* THE DERIVE METAS (owner, 29 Nov; written by hand where wanted: tools/derive.js only reports where one would fit): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items

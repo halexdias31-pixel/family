@@ -51,7 +51,7 @@ const faults = r => { const out = [].concat(require('./sign-states.js').swapMiss
   if (!r.user) out.push('signed in on Person: nobody was signed in (' + r.text + ')');
   if (r.busy || r.was) out.push('signed in on Person: the screen stayed busy, nothing under its row (' + r.text + ')');
   if (!r.cards) out.push('signed in on Person: nothing drawn under the row, no card and no choice (' + r.text + ')');
-  { const lf = require('../../data/settings/words.json').words['load-failed'].split('{why}')[0].trim(); if (lf && String(r.text || '').indexOf(lf) !== -1 && String(r.text || '').indexOf(lf + ' planted') === -1) out.push('signed in on Person: the screen could not load (' + r.text + ')'); } /* the failure's own words (words.json load-failed); a guarded planted throw ('planted') is the load break's own, drawn as it should be */
+  { const lf = require('../lib/words-file.js').of().words['load-failed'].split('{why}')[0].trim(); if (lf && String(r.text || '').indexOf(lf) !== -1 && String(r.text || '').indexOf(lf + ' planted') === -1) out.push('signed in on Person: the screen could not load (' + r.text + ')'); } /* the failure's own words (words.json load-failed); a guarded planted throw ('planted') is the load break's own, drawn as it should be */
   if (!r.steps || !r.changed) out.push('signed in on Person: a tap did not change the screen (' + r.text + ')');
   return out; };
 if (require.main === module && process.argv[2] === '--scene') {

@@ -14,7 +14,7 @@ function run(text, tracked, plant) {
   { const t = require('../lib/date-tags.js').tags(js, words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t[1] !== '7th') out.push('a date\'s day tag (js/learn.js dateTags_) is ' + JSON.stringify(t instanceof Error ? t.message : t[1]) + ', not its ordinal 7th'); }
   return out;
 }
-const R = f => { try { return require('fs').readFileSync(require('path').join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } };
+const R = require('../lib/words-file.js').reader(f => { try { return require('fs').readFileSync(require('path').join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } });
 const L = R('js/learn.js'), W = R('data/settings/words.json');
 module.exports = { run, breaks: [
   { what: 'every day said "th"', files: { 'data/settings/words.json': W.replace('"day-ord-one": "{n}st"', '"day-ord-one": "{n}th"') } },

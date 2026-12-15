@@ -53,12 +53,14 @@ function audit(files) {
   const facts = new Map(); /* key -> {kind, show, at: Set('file:line')} */
   const add = (kind, key, show, f, line) => { const k = kind + '\u0000' + key; let x = facts.get(k);
     if (!x) facts.set(k, x = { kind, show, at: new Set(), files: new Set() }); x.at.add(f + ':' + line); x.files.add(f); };
-  const words = (() => { try { return JSON.parse(files['data/settings/words.json'] || '{}').words || {}; } catch (e) { return {}; } })();
+  /* THE WORDS: settings.json `words` (tools/lib/words-file.js), or a planted text under their old path */
+  const wordsText = files['data/settings/words.json'] || (() => { try { return JSON.stringify(JSON.parse(files['data/settings/settings.json']).words.value); } catch (e) { return null; } })();
+  const words = (() => { try { return JSON.parse(wordsText || '{}').words || {}; } catch (e) { return {}; } })();
   const wordTexts = new Set(Object.values(words).filter(s => typeof s === 'string' && s.split(' ').length >= 3 && !/\{/.test(s)));
   const settings = (() => { try { return JSON.parse(files['data/settings/settings.json'] || '{}'); } catch (e) { return {}; } })();
   /* settings' own leaves: strings of 8+ characters that are not prose (an id, a URL, a pattern), and numbers that are not small or round. */
   const setVals = new Map();
-  const walk = (v, p) => { if (/(^|\.)(_about|_[a-z]+|because|uses|unit|limits)$/.test(p) || /^settings\.(sources|choices|factWords)\b/.test(p)) return;
+  const walk = (v, p) => { if (/(^|\.)(_about|_[a-z]+|because|uses|unit|limits)$/.test(p) || /^settings\.(sources|choices|factWords|words)\b/.test(p)) return;
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, p + '.' + i));
     else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
     else if (typeof v === 'string' && v.length >= 8 && !/\s/.test(v) && !/^[\w-]+(\/[\w.*-]+)+\.\w+$/.test(v) && !/^[a-z]+$/.test(v) && !KEY_NAME.test(v)) setVals.set('s:' + v, p);
@@ -89,7 +91,7 @@ function audit(files) {
   /* logic: one function body in two places */
   Object.keys(files).filter(f => SOURCE(f) && !/^tools\/checks\//.test(f)).sort().forEach(f => bodies(stripComments(stripGen(files[f]))).forEach(x => add('logic', x.key, x.name + '()', f, x.line)));
   /* word: words.json's texts, and its keys, each once */
-  { const W = files['data/settings/words.json']; if (W) { let j = {}; try { j = JSON.parse(W); } catch (e) { j = {}; }
+  { const W = wordsText; if (W) { let j = {}; try { j = JSON.parse(W); } catch (e) { j = {}; }
     Object.entries(j.words || {}).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) add('word', 'T:' + wordSame(v), v + '  (' + k + ')', 'data/settings/words.json', k); });
     const keys = {}; (W.match(/^  "[^"]+":/gm) || []).forEach(m => { keys[m] = (keys[m] || 0) + 1; });
     Object.keys(keys).filter(k => keys[k] > 1).forEach(k => { for (let i = 0; i < keys[k]; i++) add('word', 'K:' + k, 'key written twice ' + k.trim(), 'data/settings/words.json', 'twice' + i); }); } }
@@ -117,7 +119,8 @@ function audit(files) {
 function trackedFiles() {
   const list = require('child_process').execSync('git ls-files js backend tools data/settings', { cwd: ROOT }).toString().split('\n')
     .filter(f => f && (SOURCE(f) || DATA(f)) && fs.existsSync(path.join(ROOT, f)));
-  const o = {}; list.forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); }); return o;
+  const o = {}; list.forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); });
+  return o;
 }
 
 function report(found) {
