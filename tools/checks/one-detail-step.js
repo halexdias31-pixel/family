@@ -3,13 +3,28 @@
    "Does not matter" is drawn once per detail (js/shell.js nextRows_), and Exam board reads the row's exam_board only, never its company
    (schema.json exam_board's part examBoard: boardOf_). Planted: the kinds' details all returned; a second Does not matter; the board read off the company. because: site.form */
 'use strict';
+/* ONE DETAIL, RUN (15 Dec): on the guest's page (jsdom), six made-up tasks that two details (category, subject) both split; nextStepsNow_
+   offers one group of one detail. Planted: every detail in view returned. */
+const PAGE_PLANTS = ['', 'one'];
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const js = plant === 'one' ? (t => t.replace(ONE, 'return best ? [Object.assign([{ facet: best[0], values: best[1] }, ...ok.slice(1).map(([facet, values]) => ({ facet, values }))]')) : undefined;
+  const pg = await SB.open({ as: 'none', at: '#type=Task', js, now: SB.NOW, ready: () => !!document.querySelector('#s-stuff [data-do]'), timeout: 90000 });
+  await SB.settled(pg);
+  const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ field: 'type', value: 'Task' }];
+    try { const t = [1, 2, 3, 4, 5, 6].map(i => ({ kind: 'task', id: 'OD' + i, title: 'T' + i, activity: 'icon', category: i % 2 ? 'Pa' : 'Qb', subject: i < 4 ? 'Ra' : 'Sb' }));
+      return { got: nextStepsNow_(t).map(g => g.map(c => c.facet.field)) }; } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(q => ({ plant: q })))[Math.max(0, PAGE_PLANTS.indexOf(plant || ''))];
 const ONE = "return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }]";
 const ANY = 'if (anyOf.has(facet.field)) return;';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')").replace(p === 'one' ? ONE : '\0', 'return best ? [Object.assign([{ facet: best[0], values: best[1] }, ...ok.slice(1).map(([facet, values]) => ({ facet, values }))]'), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
+  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')"), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
   let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = kinds.replace('"from": "boardOf_"', '"from": "sourceOf_"');
-  if (view.indexOf(ONE) === -1) out.push('the kinds\' step offers more than one detail (js/view.js nextStepsNow_)');
+  { const g = got(p === 'one' ? 'one' : ''); if (!g || g.error) out.push('the page did not open or nextStepsNow_ threw: ' + ((g && g.error) || ''));
+    else if (g.got.length !== 1 || g.got[0].length !== 1) out.push('a step offers more than one detail (js/view.js nextStepsNow_): ' + JSON.stringify(g.got)); }
   if (shell.indexOf(ANY) === -1) out.push('a step can draw Does not matter twice (js/shell.js nextRows_)');
   if (!/"examBoard": \{ "part": "say", "from": "boardOf_"/.test(kinds)) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
   { const fn = (/^function boardOf_\([^)]*\) \{[^\n]*/m.exec(view) || [''])[0], B = {};
@@ -19,3 +34,6 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'a Finder step mixes details', pass: 'one detail per step, one Does not matter, boards are boards',
   breaks: [{ what: 'kinds step returns every detail', p: 'one' }, { what: 'a second Does not matter', p: 'any' }, { what: 'board read off the company', p: 'board' }, { what: 'boardOf_ reading the company', p: 'boardco' }] };
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+}
