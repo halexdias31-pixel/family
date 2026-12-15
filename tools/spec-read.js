@@ -2,7 +2,7 @@
 /* @family. — tools/spec-read.js THE SPEC READER (26 Nov, step 1 of "a country's spec document goes in, the tree comes out MECHANICALLY": no AI,
    deterministic code). A source is a government document stored as its text (data/settings/curriculum/<country>/sources/<subject>-<doc>.tsv,
    one row per run of type: page, top, left, size, bold, text — pdftohtml's own reading of the PDF, made by tools/gen.js from its card (shape pdf-text); the manifest there
-   keeps each PDF's address, sha256 and date). A LAYOUT (sources/layouts.json) is data, not code: which lines are headings at which depth (by
+   keeps each PDF's address, sha256 and date). A LAYOUT (sources/manifest.json `layouts`) is data, not code: which lines are headings at which depth (by
    size, bold, indent, words), where the content begins and ends, what opens and closes a run of statements, what a statement looks like
    (a bullet or a number), and the level markers (a year heading, bold = Higher, the document's own level). read() turns a source into
    { headings, statements } with every heading's ref exactly as printed, every statement under its heading, each with its levels; tree() turns
@@ -22,7 +22,7 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
 /* ---- THE COUNTRY'S SOURCES ---- */
 function manifest(country) { return JSON.parse(fs.readFileSync(path.join(ROOT, DIR, country, SRC, 'manifest.json'), 'utf8')); }
-function layouts(country) { return JSON.parse(fs.readFileSync(path.join(ROOT, DIR, country, SRC, 'layouts.json'), 'utf8')); }
+function layouts(country) { return manifest(country).layouts; } /* the manifest's own `layouts` */
 function countries() {
   const abs = path.join(ROOT, DIR);
   return fs.readdirSync(abs).sort().filter(c => fs.existsSync(path.join(abs, c, SRC, 'manifest.json')));
@@ -148,7 +148,7 @@ function readAll(country, opt) {
   const M = opt.manifest || manifest(country), LY = opt.layouts || layouts(country), out = {};
   Object.keys(M.docs).forEach(k => {
     const d = M.docs[k], L = LY.layouts[d.layout];
-    if (!L) throw new Error('spec-read: ' + k + ' names layout ' + d.layout + ', which layouts.json does not have');
+    if (!L) throw new Error('spec-read: ' + k + ' names layout ' + d.layout + ', which the manifest layouts do not have');
     const text = opt.text && opt.text[k] != null ? opt.text[k] : sourceText(country, d.file);
     (out[d.subject] = out[d.subject] || {})[d.doc] = read(text, L, LY.levels && LY.levels[d.subject]);
   });

@@ -213,19 +213,19 @@ function sentences(text) {
   if (cur) out.push(cur);
   return out;
 }
-/* PASSAGES BY STAGE, as long as real papers' texts (sources/english-extract-lengths.json, tools/english-lengths.js: the median words of a text of
+/* PASSAGES BY STAGE, as long as real papers' texts (sources/manifest.json extractLengths, tools/english-lengths.js: the median words of a text of
    the KS1 and KS2 reading booklets and of the GCSE Language source extracts; KS3 between), within 15% of it, cut at sentence ends, quotation
    marks kept; from the same novels, 10 a stage spread through them */
 /* a passage whose quotation marks each open before they close, and all close inside it */
 const bal = p => { let d = 0; for (const ch of p) { if (ch === '“') d++; else if (ch === '”' && --d < 0) return false; } return d === 0 && (p.match(/"/g) || []).length % 2 === 0; };
 /* a sentence that does not close a quotation it did not open (a passage starts at one) */
 const opensFirst = x => { const c = x.indexOf('”'), o = x.indexOf('“'); return c < 0 || (o >= 0 && o < c); };
-const LENGTHS = 'data/settings/curriculum/uk/sources/english-extract-lengths.json';
+const LENGTHS = 'data/settings/curriculum/uk/sources/manifest.json'; /* its `extractLengths` */
 /* a stage's number is the one its name gives (KS1…KS3); the stage named without one (GCSE) is the next after them, not a typed 1..4. because: world */
 const stageNums = names => { const num = s => +(/\d+/.exec(s) || [0])[0], top = Math.max(...names.map(num));
   return Object.fromEntries(names.map(s => [s, num(s) || top + 1])); };
 function passages() {
-  const M = JSON.parse(fs.readFileSync(path.join(ROOT, LENGTHS), 'utf8')).median, med = {}, out = {}, N = stageNums(Object.keys(M));
+  const M = JSON.parse(fs.readFileSync(path.join(ROOT, LENGTHS), 'utf8')).extractLengths.median, med = {}, out = {}, N = stageNums(Object.keys(M));
   Object.keys(M).forEach(s => { const n = N[s]; med[n] = M[s]; out[n] = []; });
   const dir = path.join(ROOT, 'data/pdtexts'), runs = [];
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
