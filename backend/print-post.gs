@@ -54,7 +54,7 @@ function luluCall_(method, path, body) {
     headers: { Authorization: 'Bearer ' + luluToken_(), 'Cache-Control': 'no-cache' }, payload: body == null ? undefined : JSON.stringify(body) });
   const code = res.getResponseCode(), text = res.getContentText();
   let j = null; try { j = JSON.parse(text); } catch (e) { j = null; }
-  if (Math.floor(code / 100) !== 2) throw new Error('lulu ' + path + ' ' + code + ': ' + S(text).slice(0, PRINT_LIMITS_.saidMax)); /* any 2xx is an answer */
+  if (!urlFetchOk_(code)) throw new Error('lulu ' + path + ' ' + code + ': ' + S(text).slice(0, PRINT_LIMITS_.saidMax)); /* any 2xx is an answer */
   return j || {};
 }
 /* THE PRODUCT FOR A PAGE COUNT (settings.json print.pod), or null over the cap. */

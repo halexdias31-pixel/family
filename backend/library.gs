@@ -121,7 +121,7 @@ function libSource_(def, fetchText) {
     if (fetchText) text = fetchText(def.file);
     else {
       const res = urlFetch_(LIB_SOURCE_RAW + def.file, { muteHttpExceptions: true, followRedirects: true });
-      if (res.getResponseCode() !== 200) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' answered ' + res.getResponseCode() };
+      if (!urlFetchOk_(res.getResponseCode())) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' answered ' + res.getResponseCode() };
       text = String(res.getContentText('UTF-8'));
     }
   } catch (err) { return { error: def.file + ' could not be fetched (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')' }; }

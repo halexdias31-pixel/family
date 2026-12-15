@@ -64,8 +64,8 @@ function videosDriveList_(root) {
       /* ONE FOLDER DRIVE WILL NOT LIST IS SKIPPED AND LOGGED, never the whole list lost with it. */
       const res = urlFetch_(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
       let r = {};
-      try { r = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : {}; } catch (err) { r = {}; }
-      if (res.getResponseCode() !== 200) Logger.log('videos: a folder was not listed (' + res.getResponseCode() + ')');
+      try { r = urlFetchOk_(res.getResponseCode()) ? JSON.parse(res.getContentText()) : {}; } catch (err) { r = {}; }
+      if (!urlFetchOk_(res.getResponseCode())) Logger.log('videos: a folder was not listed (' + res.getResponseCode() + ')');
       (r.files || []).forEach(f => {
         if (f.mimeType === 'application/vnd.google-apps.folder') queue.push({ id: f.id, path: d.path.concat(f.name) });
         else if (/^video\//i.test(f.mimeType || '')) out.push({ f, path: d.path });
