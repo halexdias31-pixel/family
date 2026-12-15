@@ -6,7 +6,7 @@
    only by libContent_, a task at a time, as the tab's rows were. because: should.once+should.private */
 const LIB_TASK_KIND_ = 'task';
 /* A CELL HOLDS 50,000 CHARACTERS: a task whose row would be longer is refused (nothing written), never cut. */
-const LIB_TASK_MAX_ = 49000;
+const LIB_TASK_MAX_ = SHARED_SETTINGS.storeLimits.cellSafe;
 const libTaskDefs_ = () => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).filter(d => d.store === 'things');
 const libInTasks_ = def => !!def && def.store === 'things';
 /* THE LIBRARY'S PARTS OF THE STORE (core.gs storeParts_): each things-kept file's rows are the part `task/<prefix>`, loaded only by these readers. */

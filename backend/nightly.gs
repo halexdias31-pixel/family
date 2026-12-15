@@ -178,7 +178,7 @@ function quotaShares_(day, gone) {
   let u = {}; try { u = JSON.parse(PropertiesService.getScriptProperties().getProperty('QUOTA_USE') || '{}')[day] || {}; } catch (err) { u = {}; }
   const left = MailApp.getRemainingDailyQuota(), work = left > G.consumer.emails, lim = work ? G.workspace : G.consumer;
   const pace = used => used / Math.max(gone, Number.MIN_VALUE);
-  return { day: day, workspace: work, emails: pace((lim.emails - left) / lim.emails), runtime: pace((u.runMs || 0) / 60000 / lim.triggerMinutes),
+  return { day: day, workspace: work, emails: pace((lim.emails - left) / lim.emails), runtime: pace((u.runMs || 0) / 6e4 / lim.triggerMinutes),
     fetches: pace((u.fetches || 0) / lim.urlFetches) };
 }
 function quotaWarn_(out) {

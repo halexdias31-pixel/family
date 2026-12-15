@@ -28,7 +28,7 @@ function videoRowOf_(f, path, V) {
      taken out wherever the name has it ("Some.Film.1999", "Film (1999)"). tools/checks/plain-titles.js */
   const tidy = t => t.replace(/[._]+/g, ' ').replace(/\s{2,}/g, ' ').trim(), bare = tidy(base.replace(/[([]\s*(?:19|20)[0-9]{2}\s*[)\]]/g, ' '));
   const title = ep ? videoEpisodeSay_(ep) : tidy(yr ? bare.replace(new RegExp('(^|[^0-9])' + yr + '(?![0-9])', 'g'), '$1 ') : bare) || bare || name; /* a film named only its year ("1917") keeps it */
-  const M = f.videoMediaMetadata || {}, w = Number(M.width) || 0, h = Number(M.height) || 0, min = Math.round((Number(M.durationMillis) || 0) / 60000);
+  const M = f.videoMediaMetadata || {}, w = Number(M.width) || 0, h = Number(M.height) || 0, min = Math.round((Number(M.durationMillis) || 0) / 6e4);
   const low = path.map(p => String(p).trim().toLowerCase());
   const named = Object.keys(V.types || {}).find(t => low.some(p => V.types[t].indexOf(p) !== -1));
   /* AN EPISODE IS NEVER A MOVIE (owner, 13 Dec: one card under Breaking Bad): by length alone a 47-minute episode was a Movie and went under

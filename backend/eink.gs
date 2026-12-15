@@ -11,7 +11,7 @@
 
 const EINK_PROP_ = 'EINK', EINK_KEY_PROP_ = 'EINK_KEY', EINK_HEAD_ = 'eink-list';
 const einkProps_ = () => PropertiesService.getScriptProperties();
-const EINK_ = () => SHARED_SETTINGS.eink || { lines: 6, refreshMinutes: 15 };
+const EINK_ = () => SHARED_SETTINGS.eink;
 /* ONE LINE ON THE SCREEN: its first line, spaces made one, cut to a line's length. */
 const einkLine_ = t => S(t).split('\n')[0].replace(/\s+/g, ' ').trim().slice(0, LINE_MAX);
 /* THE SCREEN'S ANSWER (pure): `eink-list`, `= <heading>`, `~ <minutes between refreshes>`, then "- <line>" for each of the first `lines`
