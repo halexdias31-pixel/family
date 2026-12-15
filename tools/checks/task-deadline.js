@@ -11,8 +11,16 @@ function run(text, tracked, plant) {
   try { vm.runInNewContext(grab(require('../lib/date-tags.js').LINE) + '\nthis.f = dateTags_;', c); } catch (e) { return ['dateTags_ does not run: ' + e.message]; }
   const want = 'Thu \u00b7 7th \u00b7 Jan'; let got = ''; try { got = c.f(Date.UTC(2027, 0, 7) / 6e4); } catch (e) { got = e.message; }
   if (got !== want) out.push('the date rule says "' + got + '", not "' + want + '"');
-  if (!/deadline: dl == null \? '' : \[dateTags_\(dl, x, t0, d0\), dlAt\]/.test(L)) out.push('tickDetailMore_ does not say the deadline by the date rule (dateTags_) and its time');
-  if (!/const day = m == null \? ''[^\n]*: dateTags_\(m, x, t0, d0\)/.test(L)) out.push('the when is not said by the same date rule');
+  /* RUN tickDetailMore_ on a made-up task (when 7 Jan 2027, deadline 9 Jan 2027 09:30): its when and its deadline are the date rule's words, the deadline with its time */
+  { const i = L.indexOf('function tickDetailMore_('), src = i < 0 ? '' : L.slice(i, L.indexOf('\n/* A PLACE SAID CLEARLY', i));
+    const mins = v => { const t = Date.parse(String(v || '')); return isNaN(t) ? null : Math.round(t / 6e4); };
+    Object.assign(c, { localMinIso_: () => '2026-12-15T10:00', tickMin_: mins, TICK_DAY_MIN: 1440, tickDueAt_: x => mins(x.when), tickAt_: () => '', taskLen_: () => 0,
+      LEARN_: { hmAt: 11, hmEnd: 16 }, USER: null, tickDayWord_: (x, m) => 'W' + (m % 7), sharePeople_: () => [], tickDur_: () => '', tickMeetOf_: () => '', sayRaw_: () => '', tickPlaceSay_: () => '' });
+    let o; try { vm.runInContext(src + '\nthis.o = tickDetailMore_({ title: "Mend", when: "2027-01-07", deadline: "2027-01-09T09:30" });', vm.isContext(c) ? c : vm.createContext(c)); o = c.o; } catch (e) { o = { error: e.message }; }
+    const t0 = mins('2026-12-15T10:00'), d0 = Math.floor(t0 / 1440), x = { title: 'Mend', when: '2027-01-07', deadline: '2027-01-09T09:30' };
+    const wantWhen = c.f(mins('2027-01-07'), x, t0, d0), wantDl = c.f(mins('2027-01-09T09:30'), x, t0, d0) + ' \u00b7 09:30';
+    if (!o || o.error || o.when !== wantWhen) out.push('tickDetailMore_ does not say the when by the date rule: ' + JSON.stringify(o && (o.error || o.when)) + ' not ' + JSON.stringify(wantWhen));
+    if (o && !o.error && o.deadline !== wantDl) out.push('tickDetailMore_ does not say the deadline by the date rule (dateTags_) and its time: ' + JSON.stringify(o.deadline) + ' not ' + JSON.stringify(wantDl)); }
   const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.fields || {}).deadline || ((S.task || {}).fields || {}).deadline;
   if (!/deadline/.test(text('data/settings/schema.json'))) out.push('schema.json declares no task field deadline');
   if (!/"whenDue", "deadlineOn"/.test(require('../lib/kinds-text.js').text(text))) out.push('the card order does not put the deadline right after the due');
