@@ -4,7 +4,7 @@
    counted. ALLOW only goes down (15 Dec: 0, then 7 once reads behind a plant were counted), and at 0 none is allowed: a check runs the code on made-up records, with its planted break failing that run, or a
    branch nothing reaches is deleted. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 7;
+const ALLOW = 0;
 const INLINE = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(?:read|text)\(\s*'(?:js|backend)\//g, IDX = /\b(\w+)\.indexOf\((?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^()'"]|\([^()]*\))*\)\s*(?:===?\s*-1|<\s*0)|!\s*(\w+)\.includes\(/g;
 /* A VARIABLE HOLDING A SITE FILE: assigned any expression that reads one (directly, or behind a plant: `p ? p.x : read('js/…')`, `p.x || read(…)`, `read(…).replace(…)`; widened 15 Dec) */
 const READ = /\b(\w+)\s*=(?![=>])((?:(?!,\s*\w+\s*=(?![=>]))[^;\n])*)/g, SRC = /\b(?:read|text)\(\s*'(?:js|backend)\//, POS = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(\w+)\s*\)/g;

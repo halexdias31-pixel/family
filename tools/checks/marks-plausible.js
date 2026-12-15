@@ -31,9 +31,14 @@ function faults(read, plant) {
   const j = P.judge([{ row_id: 'Q-1CM-x-aqa-1a', marks: '2' }, { row_id: 'Q-1CM-x-aqa-1b', marks: '66' }], g, true);
   if (!j.fix.some(([id, m]) => id === 'Q-1CM-x-aqa-1b' && m === '')) out.push('a held part holding later questions keeps its marks (66), not emptied: ' + JSON.stringify(j.fix));
   /* THE LEDGER KEEPS EVERY ROW A PACK REPLACES BEFORE IT WRITES (owner, 13 Dec: back up first) */
-  const door = plant && plant.door ? plant.door(read('backend/library-machine.gs')) : read('backend/library-machine.gs');
-  const b = door.indexOf('libMachineBackup_(rows)'), w = door.indexOf('libImport_({ version: 1, note: text_(\'msg-machine-papers\'');
-  if (b < 0 || w < 0 || b > w || !/if \(saved\.error\) return/.test(door)) out.push('the machine door writes rows without backing up the held ones first');
+  /* RUN (backend/library-machine.gs postLibImportMachine_ in the vm, its planted text where planted): a pack backs up the held rows before it writes, and a failed backup writes nothing */
+  { const src = plant && plant.door ? { 'library-machine.gs': plant.door(read('backend/library-machine.gs')) } : {};
+    const B = require('../lib/backend-vm.js').load({ at: true, src, google: { Utilities: { computeDigest: () => [1, 2], DigestAlgorithm: {}, Charset: {} } } }); let r;
+    try { r = JSON.parse(B.$(`(() => { globalThis.CI_KEY_HASH = "0102"; globalThis.__o = []; jsonTry_ = f => f();
+      libMachineBackup_ = () => { __o.push("backup"); return globalThis.__fail ? { error: "backup failed" } : { kept: 1 }; }; libMachineDrops_ = () => ({ kept: 0 }); libImport_ = () => { __o.push("import"); return { counts: {} }; };
+      const body = { ciKey: "k", pack: { files: { questions: [{ id: "Q-X-1", html: "<p>q</p>" }] } } }; postLibImportMachine_(body); const ok = __o.join();
+      __o.length = 0; globalThis.__fail = true; const b = postLibImportMachine_(body); return JSON.stringify({ ok, failed: __o.join(), error: !!(b && b.error) }); })()`)); } catch (e) { r = { threw: e.message }; }
+    if (r.ok !== 'backup,import' || r.failed !== 'backup' || !r.error) out.push('the machine door writes rows without backing up the held ones first: ' + JSON.stringify(r)); }
   return out;
 }
 module.exports = { fail: 'an imported part may carry marks it swallowed from later questions', pass: 'a part that ran on into a later question has no marks: refused at import, emptied when held',
@@ -41,5 +46,6 @@ module.exports = { fail: 'an imported part may carry marks it swallowed from lat
   breaks: [{ what: 'the test gone', src: t => t.replace('const swallowed = (text, q) => {', 'const swallowed = () => false, swallowedWas = (text, q) => {') },
     { what: 'mint not refusing', src: t => t.replace("if (got.some(g => g.swallowed)) return", "if (false) return") },
     { what: 'judge keeping a held 66', src: t => t.replace("fix.push([r.row_id, '']);", '') },
+    { what: 'a failed backup writes all the same', door: t => t.replace('if (saved.error) return { error: saved.error };', '') },
     { what: 'no backup before the write', door: t => t.replace('const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };', 'const saved = { kept: 0 };') },
     { what: 'the layout rules dropped', sources: t => t.replace('"text": [\n     {\n      "say": "its handle', '"textOff": [\n     {\n      "say": "its handle') }] };

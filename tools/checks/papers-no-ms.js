@@ -27,8 +27,10 @@ function run(read, tracked, plant) {
   const later = read0.map(x => Object.assign({}, x, { answer: x.place === '1' ? '7 B2' : '2x B1' }));
   const j = judge(qs, later, false), ids = new Set(qs.map(r => r.row_id));
   if (j.miss.length || j.map.length !== 2 || j.map.some(([id, g]) => !ids.has(id) || !g.answer)) bad.push('the mark scheme added later does not attach to the questions already made, by id');
-  const gs = plant && plant.door != null ? plant.door : read('backend/library-machine.gs');
-  if (!/r\.answer == null \|\|/.test(gs)) bad.push('the machine door refuses a question sent without its answer');
+  /* THE DOOR TAKES A QUESTION WITHOUT ITS ANSWER, RUN (backend/library-machine.gs libMachineRowOk_ in the vm, its planted text where planted) */
+  { const B = require('../lib/backend-vm.js').load({ at: true, src: plant && plant.door != null ? { 'library-machine.gs': plant.door } : {} }); let r;
+    try { r = B.$('[libMachineRowOk_({ id: "Q-X-1", html: "<p>q</p>" }), libMachineRowOk_({ id: "Q-X-1", html: "<p>q</p>", answer: "7" })].join()'); } catch (e) { r = 'threw: ' + e.message; }
+    if (r !== 'true,true') bad.push('the machine door refuses a question sent without its answer: ' + r); }
   /* A QUESTION WITH NO KEY CAN NOT BE MARKED YET, RUN (js/mark-levels.js markKeyed_): no key, rule or type rule is unkeyed, a key keyed; the page
      route (a question no code can mark says so, never a number) is proven by tools/checks/answer-path.js, its break `unmarked` */
   { const ml = plant && plant.marks != null ? plant.marks : read('js/mark-levels.js'), K = { markRulesOf_: () => [], markTypeRule_: () => null };
@@ -46,5 +48,5 @@ module.exports = { run,
     { what: 'retired rows that block the paper being made again', mintFrom: (a, b, c) => P.mintFrom(a.map(r => Object.assign({}, r, { active: 'True' })), b, c) },
     { what: 'held papers read by paper_id alone', mintFrom: (a, b, c) => P.mintFrom(a.filter(r => /^P-/.test(String(r.paper_id))), b, c) },
     { what: 'a question with no key taken as keyed', marks: "const markKeyed_ = (x, A, D) => !!x;" },
-    { what: 'a door that demands an answer', door: "words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;" }
+    { what: 'a door that demands an answer', door: require('fs').readFileSync(require('path').join(__dirname, '../../backend/library-machine.gs'), 'utf8').replace("(r.answer == null || (typeof r.answer === 'string' && !!r.answer))", "(typeof r.answer === 'string' && !!r.answer)") }
   ] };

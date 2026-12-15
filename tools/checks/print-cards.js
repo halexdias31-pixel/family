@@ -8,7 +8,7 @@ const PLANT = "'<section class=\"print-paper\">' + by[p].map(x => card_(x, same,
 async function finder(o) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', now: SB.NOW, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000,
-    js: o.plant ? t => t.replace('shown.map((x, i) => card_(x, same, false, all, shown,', 'shown.map((x, i) => card_(x, same, true, all, shown,') : undefined });
+    js: o.plant === 'box' ? t => t.replace('(lo => shown.map(', '[taskCardOf_({ title: "x" })].concat((lo => shown.map(').replace('(leftOff_(shown))', '(leftOff_(shown)))') : o.plant ? t => t.replace('shown.map((x, i) => card_(x, same, false, all, shown,', 'shown.map((x, i) => card_(x, same, true, all, shown,') : undefined });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const shown = STUFF.sel, all = screenAll_(), same = cardSame_(shown), lo = leftOff_(shown);
     const cards = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('article.card')].map(e => e.outerHTML); };
@@ -36,7 +36,7 @@ async function page(o) { if (o.finder) return finder(o);
 function run(read, tracked, plant) {
   const out = [];
   /* THE FINDER DRAWS BY card_, RUN (15 Dec): on a made-up child's page, Task › Made by me, its cards are exactly card_ of what is in view, with paintPath_'s own arguments (STUFF.sel, screenAll_, cardSame_, leftOff_) */
-  { const [f] = require('../lib/site-browser.js').pages(__filename, [{ finder: true, plant: !!(plant && plant.bare) }]);
+  { const [f] = require('../lib/site-browser.js').pages(__filename, [{ finder: true, plant: plant && plant.box ? 'box' : !!(plant && plant.bare) }]);
     if (!f || f.error) out.push('the Finder page did not open: ' + ((f && f.error) || ''));
     else if (!f.n || !f.eq) out.push('the Finder does not draw its cards by card_ (js/shell.js paintPath_), as the print document does: ' + JSON.stringify(f)); }
   const SB = require('../lib/site-browser.js'), [g] = SB.pages(__filename, [{ plant: !!(plant && plant.extra) }]);
@@ -49,5 +49,5 @@ function run(read, tracked, plant) {
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s)).then(o => process.stdout.write(JSON.stringify(o), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }));
 }
-module.exports = { run, breaks: [{ what: 'a print-only element added to the printed copy', extra: true }, { what: 'the Finder drawing its cards another way', bare: true }],
+module.exports = { run, breaks: [{ what: 'a print-only element added to the printed copy', extra: true }, { what: 'the Finder drawing its cards another way', bare: true }, { what: 'a box of its own beside the list', box: true }],
   fail: 'the printed copy is not the site\'s own cards: draw it by card_ alone, with nothing added', pass: 'the printed copy is the site\'s own cards (card_), one section per paper' };
