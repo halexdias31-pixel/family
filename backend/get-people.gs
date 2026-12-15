@@ -200,7 +200,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   /* ---------- THE LIBRARY SPREADSHEET IS NOT READ HERE ANY MORE § */
 
   /* THE FUNNEL'S QUESTIONS. § */
-  /* ---------- `facets` IS READ OFF THE REPOSITORY NOW § */
+  /* ---------- THE STEPS ARE READ OFF THE REPOSITORY NOW § */
 
   /* THE FUNNEL'S ANSWERS. § */
   /* ---------- `kinds` IS READ OFF THE REPOSITORY NOW § */

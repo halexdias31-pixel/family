@@ -58,7 +58,7 @@ function faults(read, plant) {
   /* THE MARK AND A QUESTION'S NAME (owner, 13 Dec card v4): the mark is two tags after the words, a question named by its words: tools/checks/card-v4.js. */
   /* THE SCORE LAST IN THE ONE ORDER (js/shell.js stepOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
   { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
-    const fo = (/^const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { TASK_KINDS: { facets: [{ field: 'dkPart' }, { field: 'outOf', attempt: true }, { field: 'whenDue' }] }, DETAIL_N_: { outOf: 1, dkPart: 2, whenDue: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
+    const fo = (/^const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { TASK_KINDS: { steps: [{ field: 'dkPart' }, { field: 'outOf', attempt: true }, { field: 'whenDue' }] }, DETAIL_N_: { outOf: 1, dkPart: 2, whenDue: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
     try { vm.runInNewContext(fo + '\nthis.o = stepOrder_().map(f => f.field);', c); } catch (e) { out.push('stepOrder_ does not load: ' + e.message); }
     if (!c.o || c.o[c.o.length - 1] !== 'outOf') out.push('the score is not last in the one order: ' + JSON.stringify(c.o)); }
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */

@@ -207,7 +207,7 @@ function nextStepsLib_(items, path, n) {
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, TASK_KINDS.facets || [], TASK_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, TASK_KINDS.steps || [], TASK_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
   if (other.length > MEASURE_.keepMax) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };
 }
@@ -234,11 +234,11 @@ function nextStepsNow_(tasks) {
   /* A DETAIL EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
-     own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a task belongs with the end it was made for) */
+     own declared steps (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a task belongs with the end it was made for) */
   const lk = tasks.length && tasks.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(tasks.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
-  const own = lk && new Set(['type'].concat(...(TASK_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
+  const own = lk && new Set(['type'].concat(...(TASK_KINDS.steps || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
@@ -664,10 +664,10 @@ const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
   lines: Object.keys(x).filter(f => detailNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
 /* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): a task with its own answer (a question) is answered by it, every other task by the word done; no kind is marked to be one. because: should.once */
 const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
-/* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
+/* WHAT IT ASKS, SAID (the schema's `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
-/* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
+/* WHO MADE IT (the schema's `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
 /* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (sourceOf_). tools/checks/one-detail-step.js */
 function boardOf_(x) { const k = String(x.exam_board || '').trim(); return { say: k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : '' }; }

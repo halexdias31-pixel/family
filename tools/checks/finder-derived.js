@@ -7,7 +7,7 @@
    because: should.once+persons */
 'use strict';
 /* the order of the steps as written, in place of the nesting and the values in view */
-const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'TASK_KINDS.facets.indexOf(a[0]) - TASK_KINDS.facets.indexOf(b[0])');
+const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'TASK_KINDS.steps.indexOf(a[0]) - TASK_KINDS.steps.indexOf(b[0])');
 /* a hand-written list of steps back: only fields named in code are asked */
 const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|question)$/.test(f.field) || ");
 async function page(plant) {
@@ -19,7 +19,7 @@ async function page(plant) {
     const makers = ['Acme', 'Zeta'], colours = ['Red', 'Green', 'Blue'], items = [];
     makers.forEach(m => [1, 2, 3, 4].forEach(n => colours.forEach(c => items.push({ id: 'G' + items.length, name: m + ' ' + n + ' ' + c, gizmoModel: m.charAt(0) + n, gizmoColour: c, gizmoMaker: m }))));
     TASK_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
-    TASK_KINDS.facets.push({ field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] }, { field: 'gizmoMaker', kinds: ['gizmo'] });
+    TASK_KINDS.steps.push({ field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] }, { field: 'gizmoMaker', kinds: ['gizmo'] });
     if (typeof WORDS_FILE === 'object') WORDS_FILE['field-gizmoMaker'] = 'Who made it';
     const walk = path => { STUFF.filters = path; STUFF.base = path; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++;
       const recs = stuffTasksBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextSteps(mine), c = (g[0] || [])[0];

@@ -84,7 +84,7 @@ const LIBS_ = () => (typeof TASK_KINDS === 'object' && TASK_KINDS.library) || {}
 const libAct_ = x => (x && x.activity && (LIBS_()[x.activity] || KINDS_()[x.activity]) ? x.activity : x && x.kind);
 /* A RECORD'S DEFINITION (owner, 10 Dec: everything is a task): its activity's, when the activity defines its tasks (kinds.json activities.<a> `is`: icon, video), else its kind's. */
 const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
-/* A RECORD'S DETAIL KIND (step 3a): a library row folded into task answers its activity's details (kinds.json library.activities.<a>.facets). */
+/* A RECORD'S DETAIL KIND (step 3a): a library row folded into task answers its activity's details (its activity's steps). */
 const detailKind_ = x => libAct_(x);
 /* THE FIRST SPLIT, FROM THE STORED DATA (owner, 10 Dec: the first screen is derived, kind first, then activity, then teaches...): the first
    stored detail (the record's own `kind` and `activity`, then each detail read from a row, in the door order: view.js stepOrder_) whose values
@@ -181,8 +181,8 @@ let DETAIL_N_ = {};
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
 let DETAIL_C_ = null;
 function stepCount_(out) {
-  const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.facets || []).filter(f => f.active !== false);
-  const FS = TASK_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
+  const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.steps || []).filter(f => f.active !== false);
+  const FS = TASK_KINDS.steps || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
   if (!DETAIL_C_ || DETAIL_C_.data !== DATA || DETAIL_C_.L !== L || DETAIL_C_.tried !== tried || DETAIL_C_.fs !== FS || DETAIL_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: stepPlain_(f) }; };
@@ -213,7 +213,7 @@ function detailRecAdd_(c, d) {
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
 const stepPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
-const stepOrder_ = () => { const F = (TASK_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
+const stepOrder_ = () => { const F = (TASK_KINDS.steps || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the task is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => DETAIL_N_[f.field] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
@@ -226,11 +226,11 @@ const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v 
    of its tasks one value; a string is one value, whatever commas it holds. No reader splits a value (tools/checks/real-lists.js). because: word:word */
 /* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
    name it a stage, an exam when they name it an exam, else a qualification (the Level); so each is its own question, whatever cell it was
-   typed in (facets.json `school`). An exam says the stage it ends; once an exam is chosen, a record answers only the stages that exam ends. because: word:word (the site uses each word in one sense only), true-now, world:isced */
+   typed in (the schema's `school`). An exam says the stage it ends; once an exam is chosen, a record answers only the stages that exam ends. because: word:word (the site uses each word in one sense only), true-now, world:isced */
 const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
-const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.facets || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
+const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
@@ -240,7 +240,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
 function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind detail reads it by name (kinds.json read.by fn) */
-/* A RECORD IS ABOUT ITS FIRST TOPIC: a detail marked `primary` (facets.json) is answered by the first value of its list only, the topic the
+/* A RECORD IS ABOUT ITS FIRST TOPIC: a detail marked `primary` (the schema) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (something false shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each detail four or five times over, by the row, its ends,
    its values, its nesting and what the path keeps): a record's answer to a detail is kept until the next paint begins (paintPath_), when
@@ -254,7 +254,7 @@ let DETAIL_VER_ = '', DETAIL_VER_AT_ = [], DETAIL_VER_N_ = 0;
 /* compared as numbers, never a string built at each ask (15 Dec: ~470,000 asks a tap each built one, garbage the collector then swept); DETAIL_VER_N_ counts the versions made (tools/checks/tap-work.js) */
 const detailVer_ = () => { const a = DETAIL_VER_AT_, an = typeof ANS_V_ === 'number' ? ANS_V_ : 0, tr = typeof TRIED_V_ === 'number' ? TRIED_V_ : 0, st = typeof STUFF_V_ === 'number' ? STUFF_V_ : 0; /* an answer or new data between paints counts at once */
   if (a[0] !== DETAIL_PAINT_ || a[1] !== an || a[2] !== tr || a[3] !== st) { DETAIL_VER_AT_ = [DETAIL_PAINT_, an, tr, st]; DETAIL_VER_N_++; DETAIL_VER_ = stuffKey_() + '|' + an + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
-const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_SYM_ = Symbol('pure');
+const DETAIL_SYM_ = Symbol('steps'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_SYM_ = Symbol('pure');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_ = new WeakMap();
@@ -289,7 +289,7 @@ const detailRead_ = (f, w, c) => {
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
-const detailDef_ = name => (TASK_KINDS.facets || []).find(f => f.field === name) || { field: name };
+const detailDef_ = name => (TASK_KINDS.steps || []).find(f => f.field === name) || { field: name };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
