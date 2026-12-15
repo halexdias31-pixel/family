@@ -11,7 +11,8 @@ const AGAIN_MAX = { Task: 190000, Task2: 10000, Questions: 17000, TaskAsked: 520
    the count is of work, so the clock's one part in the key is fixed here; the page's whole clock held stops it opening */
 const MINUTE = ['Date', 'now() / 6e4'].join('.'); /* the page's text, read here as text: this check reads no clock */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;')
-  .replace("stuffWho_(USER) + '|' + Math.floor(" + MINUTE + ")", "stuffWho_(USER) + '|' + 0");
+  .replace("stuffWho_(USER) + '|' + Math.floor(" + MINUTE + ")", "stuffWho_(USER) + '|' + 0")
+  .replace("k = localMinIso_() + '|'", "k = '' + '|'"); /* and the screen list's minute (shell.js screenAll_; CI, 15 Dec: a minute turning mid-tap made a third list) */
 const PLANTS = {
   rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', '').replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* listed rows made afresh, the list made again at each ask (as when the minute turns) */
   turn: t => COUNT(t).replace("stuffWho_(USER) + '|' + 0", "stuffWho_(USER) + '|' + (window.TURN_ = (window.TURN_ || 0) + 1)"), /* the minute turning at every tap, as on CI once */
