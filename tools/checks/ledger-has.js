@@ -19,8 +19,12 @@ function faults(read, plant) {
   if (rows[3].lib_has !== 'html') out.push('a Ledger list without the words themselves (html) was taken');
   const at = pages.indexOf('?cards=has'), build = pages.indexOf('name: Build (generators');
   if (at < 0 || build < 0 || at > build) out.push('the deploy does not read the Ledger\'s word fields (?cards=has) before its build');
-  if (!/S\(p\.cards\) === 'has'\) return jsonRaw_\(JSON\.stringify\(libMachineHas_\(\)\)\)/.test(read('backend/doget.gs'))) out.push('the backend does not serve ?cards=has');
+  /* THE BACKEND SERVES IT, run (tools/lib/backend-vm.js): doGet ?cards=has answers libMachineHas_'s lists, raw */
+  { let got; try { const B = require('../lib/backend-vm.js').load({}); let dg = read('backend/doget.gs'); if (plant === 'serve') dg = dg.replace("if (S(p.cards) === 'has')", "if (S(p.cards) === 'hasnt')");
+      const i = dg.indexOf('function doGet('); B.$(dg.slice(i, dg.indexOf('\n}\n', i) + 2));
+      got = B.$('(() => { libMachineHas_ = () => ({ "Q-X-1": "html answer" }); jsonRaw_ = s => "raw " + s; return String(doGet({ parameter: { cards: "has" } })); })()'); } catch (e) { got = 'threw: ' + e.message; }
+    if (got !== 'raw {"Q-X-1":"html answer"}') out.push('the backend does not serve ?cards=has (doGet answered ' + String(got).slice(0, 120) + ')'); }
   return out;
 }
 module.exports = { fail: 'a card does not say the words the Ledger holds', pass: 'a held card\'s lib_has follows the Ledger (?cards=has) at every deploy',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the deploy not asking', p: 'ask' }, { what: 'the merge ignoring the Ledger', p: 'ignore' }, { what: 'a row without lib_has given one', p: 'every' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the deploy not asking', p: 'ask' }, { what: 'the merge ignoring the Ledger', p: 'ignore' }, { what: 'a row without lib_has given one', p: 'every' }, { what: 'the backend not serving ?cards=has', p: 'serve' }] };
