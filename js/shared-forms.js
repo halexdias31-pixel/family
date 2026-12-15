@@ -50,7 +50,7 @@ function clashOf_(rule, task, rows) {
     const d = clashDays_(r[rule.days]).find(x => days.indexOf(x) !== -1);
     if (d == null) continue;
     const name = String(r[rule.name] == null ? '' : r[rule.name]).trim() || 'another session';
-    return 'Overlaps ' + fmtWhen_(new Date(2024, 0, 1 + d), { weekday: 'long' }) /* 1 Jan 2024 was a Monday. because: world:standards */ + ' ' + fmtMin_(rs) + '–' + fmtMin_(re) + ' with ' + name + '.';
+    return 'Overlaps ' + fmtWhen_(new Date(COUNTRY_.mondayYear, 0, 1 + d), { weekday: 'long' }) /* 1 Jan 2024 was a Monday. because: world:standards */ + ' ' + fmtMin_(rs) + '–' + fmtMin_(re) + ' with ' + name + '.';
   }
   return '';
 }

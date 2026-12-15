@@ -1,4 +1,6 @@
 /* @family. — core-price.js THE ONE PRICE (owner, 17 Nov): every sum a price is made of, for the site and the server alike. */
+/* A discount rule with no threshold of its own never applies: its threshold is out of reach. § */
+const PRICE_RULE_ = { never: 999 };
 /* tools/cards-gen.js no longer copies it (unification 2): backend/files.json names this file, so Apps Script runs it as it stands (booking.gs priceCore_). */
 /* Pure: it reads DATA, `num`, `norm`, `askProps_`, `spaceFor` and `computeLessonDates`, and the server hands it its own of each. */
 
@@ -21,9 +23,9 @@ function activePromoFactor(ctx) {
 function promoApplies(p, ctx) {
   if (!p || !p.active) return false;
   switch (String(p.type || '').toLowerCase()) {
-    case 'bulk':          return ctx.lessonCount >= (parseFloat(p.threshold) || 999);
-    case 'multi_student': return ctx.n           >= (parseFloat(p.threshold) || 999);
-    case 'long_term':     return ctx.weeks       >= (parseFloat(p.threshold) || 999);
+    case 'bulk':          return ctx.lessonCount >= (parseFloat(p.threshold) || PRICE_RULE_.never);
+    case 'multi_student': return ctx.n           >= (parseFloat(p.threshold) || PRICE_RULE_.never);
+    case 'long_term':     return ctx.weeks       >= (parseFloat(p.threshold) || PRICE_RULE_.never);
     default: return false;
   }
 }
