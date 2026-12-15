@@ -649,7 +649,8 @@ function listRows_(all) {
 const LIST_ROW_ = new WeakMap();
 const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', k = LIST_ROW_.get(o.x);
   if (k && k.t === t && k.m === m) return k.row;
-  const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row }); return row; };
+  const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row });
+  const src = typeof REC_SRC_ === 'object' && o.x && typeof o.x === 'object' ? REC_SRC_.get(o.x) : null; if (src) REC_SRC_.set(row, src); /* the listed copy is its record's row still (15 Dec: a listed library card was asked every detail afresh, its row unknown) */ return row; };
 /* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
    tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
 const tickDaySay_ = m => sayRaw_({ w: LEARN_.daySays[tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });

@@ -253,7 +253,7 @@ let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
 let DETAIL_VER_ = '', DETAIL_VER_AT_ = '';
 const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
   if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
-const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('facet');
+const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('detail');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_ = new WeakMap();
@@ -286,7 +286,7 @@ const detailRead_ = (f, w, c) => {
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
-const detailDef_ = field => (TASK_KINDS.facets || []).find(f => f.field === field) || { field };
+const detailDef_ = name => (TASK_KINDS.facets || []).find(f => f.field === name) || { field: name };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
@@ -301,9 +301,19 @@ function detailAnswers_(tasks, f) {
   const had = c.m.get(f); if (had) return had;
   if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? tasks.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
+  /* A PLAIN COLUMN'S WORDS READ STRAIGHT (15 Dec: the first Task tap asked ~470,000 answers, most a column's one string): its answer is the
+     string's, read once per string as detailOwnNow_ reads it (DETAIL_STR_), without the record's own keeping around it. */
+  const plain = facetPlain_(f) && !f.whole && !f.primary, S = plain && (DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)));
   const steady = detailSteady_(f), a = new Array(tasks.length);
+  /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
+     book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
+  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.field] || []).length;
   for (let i = 0; i < tasks.length; i++) { const sl = steady && c.slots[i];
-    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; } else a[i] = detailOwn_(f, tasks[i]); }
+    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
+    else if (libNone && LIB_ROW_.has(REC_SRC_.get(tasks[i]) || tasks[i])) a[i] = SLICE_NONE_;
+    else if (plain) { const x = tasks[i], c = x && typeof x === 'object' ? detailCol_(f, x) : null, w = c != null ? x[c] : undefined;
+      if (typeof w === 'string') { let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); a[i] = o; } else a[i] = c != null ? detailRead_(f, w, c) : detailOwn_(f, x); }
+    else a[i] = detailOwn_(f, tasks[i]); }
   c.m.set(f, a); return a; }
 const detailValues = (tasks, f) => { const m = new Map(), A = detailAnswers_(tasks, f); tasks.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
