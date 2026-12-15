@@ -1,17 +1,7 @@
 {
  "_about": "tools/checks/arbitrary-ratchet.js (tools/arbitrary-audit.js): each file's count of what is still typed by hand in the code, class by class (words: sentences that belong in words.json; numbers: values that belong in settings.json; lists: hand lists of words; branches: branches on a named value). A file not here may hold none; lower an entry when one goes, never raise one (14 Dec).",
  "words": {},
- "numbers": {
-  "backend/library-machine.gs": 1,
-  "backend/people.gs": 3,
-  "js/core-price.js": 3,
-  "js/mark-levels.js": 1,
-  "js/shared-forms.js": 1,
-  "js/shared-names.js": 3,
-  "js/shared-print.js": 1,
-  "js/shared-typeset.js": 3,
-  "js/sign.js": 1
- },
+ "numbers": {},
  "lists": {
   "backend/constants.gs": 1,
   "backend/core.gs": 1,

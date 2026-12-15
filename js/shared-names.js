@@ -1,4 +1,6 @@
 /* @family. — js/shared-names.js NAMES AND LEVEL ORDER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
+/* A title cut to this many characters (its last one the ellipsis), and the place of a name not in the list (after every one). § */
+const NAMES_ = { titleCut: 80, last: 999 };
 /* ---------- from js/data.js ---------- */
 /* ---------- A NAME PRINTED ABOVE ITS OWN HANDLE DOES NOT SAY THE HANDLE TOO § */
 function nameBesideHandle_(name, handle) {
@@ -21,7 +23,7 @@ const detailName_ = c => String(c).replace(/_([a-z0-9])/g, (m, x) => x.toUpperCa
 function libTitle_(content, fallback) {
   const c = content && typeof content === 'object' ? content : {}, pick = [c.title, c.name, c.heading, c.text, c.body].find(v => typeof v === 'string' && v.trim());
   const t = pick ? pick.trim().split('\n')[0].trim() : '';
-  return t ? (t.length > 80 ? t.slice(0, 79).trim() + '\u2026' : t) : String(fallback || '');
+  return t ? (t.length > NAMES_.titleCut ? t.slice(0, NAMES_.titleCut - 1).trim() + '\u2026' : t) : String(fallback || '');
 }
 /* NAMES (owner, 8 Nov): § */
 /* A NAME TYPED IN LOWER CASE ("fin") IS STILL SHOWN WITH ITS CAPITAL; a handle keeps its own case. */
@@ -50,5 +52,5 @@ function qualLevel_(v) {
 /* because: world:isced (levels in their ladder order) */
 function qualRank_(v) {
   const i = SHARED_SETTINGS.levels.quals.list.indexOf(qualLevel_(v));
-  return i < 0 ? 999 : i;
+  return i < 0 ? NAMES_.last : i;
 }

@@ -49,7 +49,7 @@ function postLibImportMachine_(body) {
    (its cell read, no sure key: tools/gen/paper-pdfs.js rowOf) drops the answer it holds only where that answer is not firm (js/shared-marking.js
    markKeyFirm_: a scheme page, never a short key a person or an older read gave); a firm one, or none, is kept as it is (the null taken off).
    Each answer dropped is kept whole in the backup tab first (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
-const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = 45000;
+const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
   const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
@@ -57,7 +57,7 @@ function libMachineDrops_(rows) {
     if (row) { try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
     const a = held.answer == null ? '' : String(held.answer);
     if (!a.trim() || markKeyFirm_(a, held.accept)) { delete r.answer; return; }
-    const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE) cells.push(a.slice(i, i + LIB_MACHINE_PIECE)); out.push({ r: r, cells: cells }); });
+    const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
   if (!out.length) return { kept: 0 };
   try {
     const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, ['id', 'when', 'answer']);
@@ -77,7 +77,7 @@ function libMachineBackup_(rows) {
   const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
   rows.forEach(r => { const row = r && at[String(r.id)]; if (!row) return;
     const j = String(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json || ''), cells = [String(r.id), when];
-    for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE) cells.push(j.slice(i, i + LIB_MACHINE_PIECE)); out.push(cells); });
+    for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE()) cells.push(j.slice(i, i + LIB_MACHINE_PIECE())); out.push(cells); });
   if (!out.length) return { kept: 0 };
   try {
     const width = Math.max.apply(null, out.map(c => c.length)), bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, ['id', 'when', 'row']);

@@ -46,7 +46,7 @@ function printStepOf_(lulu) {
    (js/shared-text.js HTML_ENT). An emailed sheet's text part. */
 function printText_(html) {
   return String(html == null ? '' : html).replace(/<\s*(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, '\n').replace(/<li\b[^>]*>/gi, '- ').replace(/<\/t[dh]>/gi, ' ')
-    .replace(/<[^>]+>/g, '').replace(new RegExp(HTML_ENTITY_REF_RE.source, 'gi'), (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
+    .replace(/<[^>]+>/g, '').replace(new RegExp(HTML_ENTITY_REF_RE.source, 'gi'), (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? TEXT_.hex : 10))
       : (HTML_ENT[e] != null ? HTML_ENT[e] : m)).split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
 }
 

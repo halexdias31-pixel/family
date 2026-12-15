@@ -1,6 +1,8 @@
 /* @family. — js/sign.js SIGNING IN (owner, 9 Dec): the People › Sign in task's one pill takes "handle PIN" and sends the one `verifyLogin`.
    A PIN lives in that send and SIGN.pin (Change PIN) and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-const SIGN_WAIT_MS = 30000;
+/* How long a sign-in waits for the backend. § */
+const SIGN_ = { waitMs: 30000 };
+const SIGN_WAIT_MS = SIGN_.waitMs;
 const SIGN = { step: '', who: '', pin: [], busy: false, at: '' };
 /* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';

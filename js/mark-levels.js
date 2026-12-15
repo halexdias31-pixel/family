@@ -7,7 +7,7 @@
    rest openers, `variedLength`), the word frequency rank past which a word is rare (`rareRank`), the words under which an answer is short
    (`shortWords`), a level's share kept just below the next (`below1`) and its narrowest band (`minBand`), the digits a number is held
    exactly in (`digitsExact`), and a point's words said (`saysMax`). */
-const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.', signals: ['analysis', 'evaluate', 'compare', 'imagery'], numberTypes: ['count', 'lowest', 'mixed', 'standard'] };
+const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.', signals: ['analysis', 'evaluate', 'compare', 'imagery'], numberTypes: ['count', 'lowest', 'mixed', 'standard'], million: 1e6 };
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
@@ -377,7 +377,7 @@ const MARK_OPS = {
   common: m => { const ns = String(m[2]).split(/\s*,\s*|\s+and\s+/).map(Number); if (ns.length < 2 || ns.some(n => !Number.isSafeInteger(n) || n < 1)) return null;
     const g = ns.reduce(markGcd_); return /^highest/i.test(m[1]) ? g : ns.reduce((a, b) => { const l = a / markGcd_(a, b) * b; return Number.isSafeInteger(l) ? l : NaN; }); },
   /* a number rounded, half up, worked on its digits (3.65 to 1 d.p. is 3.7: no binary fraction in the way) */
-  round: m => { const s = String(m[1]).replace(/,/g, ''), W = { one: 1, two: 2, three: 3, four: 4 }, P = { ten: 10, hundred: 100, thousand: 1000, million: 1e6, 'whole number': 1, integer: 1 };
+  round: m => { const s = String(m[1]).replace(/,/g, ''), W = { one: 1, two: 2, three: 3, four: 4 }, P = { ten: 10, hundred: 100, thousand: 1000, million: LEVELS_.million, 'whole number': 1, integer: 1 };
     const [ip, fp = ''] = s.split('.'), mag = /[1-9]/.test(ip) ? ip.replace(/^0+/, '').length - 1 : -((/^0*/.exec(fp) || [''])[0].length + 1);
     let k; if (m[2]) { const step = P[m[2].toLowerCase()] || +m[2].replace(/,/g, ''); if (!(step >= 1) || !/^10*$/.test(String(step))) return null; k = -(String(step).length - 1); }
     else { const n = W[String(m[3]).toLowerCase()] || +m[3]; k = /^dec/i.test(m[4]) ? n : n - 1 - mag; }
