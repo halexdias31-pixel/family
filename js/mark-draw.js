@@ -41,7 +41,7 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360 };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360, gridSnap: 0.4, dupTol: 0.3, graphRun: 0.3, pointEx: 0.7, sharedTol: 0.1, lineEx: 0.4, dotMax: 0.6, sectorRay: 0.18, sectorEx: 1.1, wholeTol: 0.15, topGap: 0.4, curveMin: 0.8, curveEx: 0.3, longShare: 0.25, spanMin: 0.8 };
 const FULL_TURN = MARK_DRAW_.fullTurn, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4; /* a whole turn in degrees */
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
@@ -146,7 +146,7 @@ function drawFrame_() {
       if (nice) best.b = Math.sign(best.b) * pitch / nice;
       const p0 = best.a + best.b * best.v0;
       const g = lines.reduce((m, l) => Math.abs(l - p0) < Math.abs(m - p0) ? l : m, lines[0]);
-      if (Math.abs(g - p0) < pitch * 0.4) best.a += g - p0;
+      if (Math.abs(g - p0) < pitch * MARK_DRAW_.gridSnap) best.a += g - p0;
     }
     return best;
   }
@@ -184,7 +184,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
       for (let i = kept.length - 2; i > 0; i--) {
         const a = kept[i - 1], b = kept[i], c = kept[i + 1];
         const t = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) / R;
-        if (Math.min(t, FULL_TURN - t) < 12 && dSeg(b, a, c) <= F.sq * 0.3) kept.splice(i, 1);
+        if (Math.min(t, FULL_TURN - t) < 12 && dSeg(b, a, c) <= F.sq * MARK_DRAW_.dupTol) kept.splice(i, 1);
       }
       const segs = kept.map(p => {
         if (!G) return p;
@@ -231,7 +231,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
 function drawShapes_(g) { const { H, R, near, dirOf, dDir, straights } = g;
   /* closed shapes in the ink: corners joined across strokes, straight-on corners dropped */
   function polygons(ink, F, join) {
-    const S = straights(ink, F.sq * 0.3), nodes = [], edges = [];
+    const S = straights(ink, F.sq * MARK_DRAW_.graphRun), nodes = [], edges = [];
     const node = p => { let i = nodes.findIndex(n => near(n, p) <= join); if (i < 0) { nodes.push(p.slice()); i = nodes.length - 1; } return i; };
     S.forEach(s => { const a = node(s[0]), b = node(s[1]); if (a !== b && !edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))) edges.push([a, b]); });
     const nb = nodes.map((n, i) => edges.filter(e => e[0] === i || e[1] === i).map(e => e[0] === i ? e[1] : e[0]));
@@ -293,7 +293,7 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
       ink.forEach(s => { if (s.size <= small) marks.push(s.c); s.segs.forEach(p => marks.push(p)); });
       ink.forEach((s, i) => ink.forEach((t, j) => { if (j > i && s.size <= small && t.size <= small && near(s.c, t.c) <= small) marks.push([(s.c[0] + t.c[0]) / 2, (s.c[1] + t.c[1]) / 2]); }));
       const got = P.filter(p => marks.some(m => near(m, p) <= tol) || (it.onink && dInk(p, ink) <= tol)).length;
-      return { ok: got >= (it.need || P.length), ex: q => P.some(p => near(p, q) <= Math.max(tol * MARK_DRAW_.exBand, F.sq * 0.7)) };
+      return { ok: got >= (it.need || P.length), ex: q => P.some(p => near(p, q) <= Math.max(tol * MARK_DRAW_.exBand, F.sq * MARK_DRAW_.pointEx)) };
     },
     segs(it, ink, F, tol) {
       const base = (it.at || []).map(s => [[s[0], s[1]], [s[2], s[3]]]);
@@ -360,7 +360,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
       });
       const chosen = on.map((v, i) => v ? i : -1).filter(i => i >= 0);
       /* `touch`: how many sides the chosen cells share, which is what a perimeter asks of them */
-      const shared = (a, b) => a.filter(p => b.some(q => near(p, q) <= F.sq * 0.1)).length >= 2;
+      const shared = (a, b) => a.filter(p => b.some(q => near(p, q) <= F.sq * MARK_DRAW_.sharedTol)).length >= 2;
       let touch = 0;
       chosen.forEach((i, x) => chosen.forEach((j, y) => { if (y > x && shared(C[i], C[j])) touch++; }));
       const ok = (it.set ? it.set.some(w => w.length === chosen.length && w.every(i => chosen.indexOf(i) !== -1))
@@ -409,7 +409,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
           if (Math.abs(g - it.deg) <= atol(Math.min(near(v, a), near(v, b)), F)) ok = true;
         });
       }));
-      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= F.sq * 0.4) };
+      return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= F.sq * MARK_DRAW_.lineEx) };
     },
   };
 }
@@ -465,7 +465,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     scale(it, ink, F, tol) {
       const a = F.v(it.a), b = F.v(it.b);
       const S = straights(ink, F.sq * MARK_DRAW_.inkRun).sort((p, q) => near(q[0], q[1]) - near(p[0], p[1]));
-      const dots = ink.filter(s => s.size <= F.sq * 0.6).map(s => [s.c, s.c]);
+      const dots = ink.filter(s => s.size <= F.sq * MARK_DRAW_.dotMax).map(s => [s.c, s.c]);
       const s = S[0] || dots[0];
       if (!s) return { ok: false, ex: () => false };
       const tip = dSeg(s[0], a, b) <= dSeg(s[1], a, b) ? s[0] : s[1];
@@ -476,14 +476,14 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     pie(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
       const g = (it.given || []).slice();
-      rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 3)) g.push(b); });
+      rays(ink, c, r, MARK_DRAW_.sectorRay, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 3)) g.push(b); });
       g.sort((a, b) => a - b);
       const gaps = g.map((x, i) => ((g[(i + 1) % g.length] - x + FULL_TURN) % FULL_TURN) || FULL_TURN);
       const want = it.sect.slice(), at = atol(r, F);
       let hit = 0;
       gaps.forEach(d => { const k = want.findIndex(w => Math.abs(w - d) <= at); if (k >= 0) { want.splice(k, 1); hit++; } });
       const ok = it.need ? hit >= it.need : (hit === it.sect.length && gaps.length === it.sect.length);
-      return { ok: ok, ex: q => near(q, c) <= r * 1.1 };
+      return { ok: ok, ex: q => near(q, c) <= r * MARK_DRAW_.sectorEx };
     },
   };
 }
@@ -497,7 +497,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
       const ok = (() => {
         if (hull.length !== 6) return false;
         const e = hull.map((p, i) => near(p, hull[(i + 1) % 6]) / F.sq);
-        if (!e.every(v => Math.abs(v - Math.round(v)) < 0.15 && Math.round(v) > 0)) return false;
+        if (!e.every(v => Math.abs(v - Math.round(v)) < MARK_DRAW_.wholeTol && Math.round(v) > 0)) return false;
         const n = e.map(Math.round);
         return n[0] === n[3] && n[1] === n[4] && n[2] === n[5] && n[0] * n[1] * n[2] === it.vol
           && hull.every((p, i) => covered(p, hull[(i + 1) % 6], ink, tol));
@@ -507,7 +507,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
     /* HISTOGRAM OR BAR CHART: each bar's top, read off the ink; an axis with no numbers (`fx`, `fy`) is scaled from the bars themselves */
     hist(it, ink, F, tol) {
       const base = F.v([0, 0])[1];
-      const tops = straights(ink, F.sq * 0.5).filter(s => dDir(dirOf(s[0], s[1]), 0) <= 6 && Math.abs((s[0][1] + s[1][1]) / 2 - base) > F.sq * 0.4)
+      const tops = straights(ink, F.sq * 0.5).filter(s => dDir(dirOf(s[0], s[1]), 0) <= 6 && Math.abs((s[0][1] + s[1][1]) / 2 - base) > F.sq * MARK_DRAW_.topGap)
         .map(s => { const a = Math.min(s[0][0], s[1][0]), b = Math.max(s[0][0], s[1][0]); return { a: a, b: b, y: (s[0][1] + s[1][1]) / 2 }; })
         .sort((p, q) => p.a - q.a);
       /* `seq`: bars whose order and heights are known but not where they stand (a dual bar chart): the heights read left to right */
@@ -581,8 +581,8 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
     /* CONSTRUCTION ARCS: compass curves, near where the construction puts them */
     curves(it, ink, F) {
       const c = it.near ? F.v(it.near) : null, R_ = it.r ? it.r * Math.abs(F.u[0]) : Infinity;
-      const C = ink.filter(s => s.segs.length >= 4 && s.len >= F.sq * 0.8 && (!c || s.pl.some(p => near(p, c) <= R_)));
-      return { ok: C.length >= (it.n || 2), ex: q => C.some(s => dPoly(q, s.pl) <= F.sq * 0.3) };
+      const C = ink.filter(s => s.segs.length >= 4 && s.len >= F.sq * MARK_DRAW_.curveMin && (!c || s.pl.some(p => near(p, c) <= R_)));
+      return { ok: C.length >= (it.n || 2), ex: q => C.some(s => dPoly(q, s.pl) <= F.sq * MARK_DRAW_.curveEx) };
     },
     /* ARCS CENTRED ON GIVEN POINTS (a compass's marks): for each centre in `c` a stroke whose every point is one radius from it, within the one
        tolerance; `same`, one radius for them all (a perpendicular bisector's arcs); `r`, that radius in the frame's units. */
@@ -637,10 +637,10 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
       const uy = Math.abs(F.u[1]), rms = Math.sqrt(it.at.reduce((s, p) => s + Math.pow((p[1] - y(p[0])) * uy, 2), 0) / it.at.length);
       const band = Math.max(F.sq * (it.ftol || 1), rms * MARK_DRAW_.fitBand), R = it.region ? it.region.map(F.v) : null;
       const off = q => { if (R) return inside(q, R) ? 0 : Infinity; const f = F.f(q); return Math.abs(f[1] - y(f[0])) * uy; };
-      const long = ink.filter(s => s.size >= Math.abs(w * F.u[0]) * 0.25);
+      const long = ink.filter(s => s.size >= Math.abs(w * F.u[0]) * MARK_DRAW_.longShare);
       const pts = [].concat.apply([], long.map(s => s.pl.length < 2 ? s.pl : [].concat.apply([], s.pl.slice(1).map((q, i) => samples(s.pl[i], q, F.sq * MARK_DRAW_.cross5))))).filter(q => { const f = F.f(q)[0]; return f >= x0 && f <= x1; });
       const fx = pts.map(q => F.f(q)[0]), cov = fx.length ? (Math.max.apply(null, fx) - Math.min.apply(null, fx)) / w : 0;
-      const ok = pts.length > 0 && cov >= (it.span || 0.8) && pts.every(q => off(q) <= band);
+      const ok = pts.length > 0 && cov >= (it.span || MARK_DRAW_.spanMin) && pts.every(q => off(q) <= band);
       return { ok: ok, ex: q => off(q) <= band * MARK_DRAW_.fitBand };
     },
     /* `join` (402): a matching line — one stroke from inside box `a` to inside box `b`, either way. Boxes [x, y, w, h] in figure units, padded by `pad`. */
