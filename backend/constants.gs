@@ -44,7 +44,7 @@ const ADMIN_NAME = "@family.";
 /* THE DATA IS data/settings/settings.json `notifyKinds` (each email: the person's column that turns it off, whether it always goes); the words are text_('notify-<kind>-label|note|why'). */
 const NOTIFY_KINDS = Object.fromEntries(Object.entries(SHARED_SETTINGS.notifyKinds).map(([k, d]) => {
   const K = {};
-  ['col', 'always', 'hidden'].forEach(f => { if (d[f] !== undefined) K[f] = d[f]; });
+  Object.keys(d).forEach(f => { K[f] = d[f]; }); /* every fact the entry holds (col, always, hidden) */
   const said = { label: 'label', note: 'note' }; if (d.always) said.why = 'why';
   Object.keys(said).forEach(w => Object.defineProperty(K, w, { get: () => text_('notify-' + k + '-' + w), enumerable: true }));
   return [k, K];

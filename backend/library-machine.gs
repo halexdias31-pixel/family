@@ -49,6 +49,8 @@ function postLibImportMachine_(body) {
    (its cell read, no sure key: tools/gen/paper-pdfs.js rowOf) drops the answer it holds only where that answer is not firm (js/shared-marking.js
    markKeyFirm_: a scheme page, never a short key a person or an older read gave); a firm one, or none, is kept as it is (the null taken off).
    Each answer dropped is kept whole in the backup tab first (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
+/* The two backup tabs' headers. § */
+const LIB_MACHINE_ = { answerHeads: ['id', 'when', 'answer'], rowHeads: ['id', 'when', 'row'] };
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
@@ -60,7 +62,7 @@ function libMachineDrops_(rows) {
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
   if (!out.length) return { kept: 0 };
   try {
-    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, ['id', 'when', 'answer']);
+    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, LIB_MACHINE_.answerHeads);
     const vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill(''))), from = bk.getLastRow() + 1;
     if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
     bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
@@ -80,7 +82,7 @@ function libMachineBackup_(rows) {
     for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE()) cells.push(j.slice(i, i + LIB_MACHINE_PIECE())); out.push(cells); });
   if (!out.length) return { kept: 0 };
   try {
-    const width = Math.max.apply(null, out.map(c => c.length)), bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, ['id', 'when', 'row']);
+    const width = Math.max.apply(null, out.map(c => c.length)), bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads);
     const vals = out.map(c => c.concat(new Array(width - c.length).fill(''))), from = bk.getLastRow() + 1;
     if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
     bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
