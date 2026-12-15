@@ -12,7 +12,7 @@ function digestSlim_(html) {
   const name = {};
   let css = '', i = 0;
   pick.forEach(v => {
-    const c = 'z' + (i).toString(36);
+    const c = 'z' + (i).toString(TEXT_.idBase);
     if (css.length + v.length + c.length + 3 > DIGEST_STYLE_MAX) return;
     css += '.' + c + '{' + v + '}';
     name[v] = c;
