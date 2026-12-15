@@ -5,7 +5,18 @@
    of tools/ci.js. because: should.once */
 'use strict';
 const PLANT = "'<section class=\"print-paper\">' + by[p].map(x => card_(x, same, false, all, by[p], null)).join('')";
-async function page(o) {
+async function finder(o) {
+  const SB = require('../lib/site-browser.js');
+  const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', now: SB.NOW, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000,
+    js: o.plant ? t => t.replace('shown.map((x, i) => card_(x, same, false, all, shown,', 'shown.map((x, i) => card_(x, same, true, all, shown,') : undefined });
+  await SB.settled(pg);
+  const r = await pg.evaluate(() => { const shown = STUFF.sel, all = screenAll_(), same = cardSame_(shown), lo = leftOff_(shown);
+    const cards = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('article.card')].map(e => e.outerHTML); };
+    const want = cards(shown.map(x => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)).join('')), have = [...document.querySelectorAll('#s-stuff article.card')].map(e => e.outerHTML);
+    return { n: shown.length, have: have.length, eq: want.length === have.length && want.every((h, i) => h === have[i]) }; });
+  await pg.close(); return r;
+}
+async function page(o) { if (o.finder) return finder(o);
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof printHtml_ === 'function' && typeof learnRows_ === 'function' && learnRows_().length > 0, timeout: 60000,
     js: o.plant ? t => t.replace(PLANT, PLANT + " + '<div class=\"print-lines\"></div>'") : undefined });
@@ -23,8 +34,11 @@ async function page(o) {
   await pg.close(); return r;
 }
 function run(read, tracked, plant) {
-  const out = [], shell = read('js/shell.js');
-  if (shell.indexOf('shown.map((x, i) => card_(x, same, false, all, shown,') === -1) out.push('the Finder does not draw its cards by card_ (js/shell.js paintPath_), as the print document does');
+  const out = [];
+  /* THE FINDER DRAWS BY card_, RUN (15 Dec): on a made-up child's page, Task › Made by me, its cards are exactly card_ of what is in view, with paintPath_'s own arguments (STUFF.sel, screenAll_, cardSame_, leftOff_) */
+  { const [f] = require('../lib/site-browser.js').pages(__filename, [{ finder: true, plant: !!(plant && plant.bare) }]);
+    if (!f || f.error) out.push('the Finder page did not open: ' + ((f && f.error) || ''));
+    else if (!f.n || !f.eq) out.push('the Finder does not draw its cards by card_ (js/shell.js paintPath_), as the print document does: ' + JSON.stringify(f)); }
   const SB = require('../lib/site-browser.js'), [g] = SB.pages(__filename, [{ plant: !!(plant && plant.extra) }]);
   if (g.error) return out.concat('the page did not open: ' + g.error);
   if (!g.sections || g.n !== g.papers) out.push('the print document is not one section per paper and nothing else (' + g.n + ' for ' + g.papers + ')');
@@ -35,5 +49,5 @@ function run(read, tracked, plant) {
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s)).then(o => process.stdout.write(JSON.stringify(o), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }));
 }
-module.exports = { run, breaks: [{ what: 'a print-only element added to the printed copy', extra: true }],
+module.exports = { run, breaks: [{ what: 'a print-only element added to the printed copy', extra: true }, { what: 'the Finder drawing its cards another way', bare: true }],
   fail: 'the printed copy is not the site\'s own cards: draw it by card_ alone, with nothing added', pass: 'the printed copy is the site\'s own cards (card_), one section per paper' };
