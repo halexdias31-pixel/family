@@ -29,6 +29,8 @@ function text_(key, vars) {
   return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
 }
 /* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; times 24-hour (owner): 16:00. because: persons+world:cldr */
+/* A day to say a clock time on (any year), a year whose 1 January was a Monday, and the century a two-digit year is in. § */
+const COUNTRY_ = { anyYear: 2000, mondayYear: 2024, century: 2000 };
 const CLOCK_ = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
 /* MINUTES AFTER MIDNIGHT (a rule's 960) AS A CLOCK TIME, by the one format: 16:00. */
 const fmtMin_ = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
@@ -37,14 +39,14 @@ const fmtTime_ = t => {
   const s = String(t ?? '').trim();
   if (!s) return '';
   /* A BARE HOUR ("9", a sheet's 16) IS THAT HOUR ON THE DOT. */
-  if (/^\d{1,2}$/.test(s)) return fmtWhen_(new Date(2000, 0, 1, +s, 0), CLOCK_); /* because: world:standards (the calendar) */
+  if (/^\d{1,2}$/.test(s)) return fmtWhen_(new Date(COUNTRY_.anyYear, 0, 1, +s, 0), CLOCK_); /* because: world:standards (the calendar) */
   let h, min;
   const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
   const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
   if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
   else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
   else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
-  return fmtWhen_(new Date(2000, 0, 1, h, min), CLOCK_); /* because: world:standards (the calendar) */
+  return fmtWhen_(new Date(COUNTRY_.anyYear, 0, 1, h, min), CLOCK_); /* because: world:standards (the calendar) */
 };
 /* A whole-hour span, 24-hour: 09:00–10:00. */
 const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
@@ -99,7 +101,7 @@ const fmtDay_ = v => {
   if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
   const s = String(v ?? '').trim().toLowerCase();
   const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
-  const on = i => fmtWhen_(new Date(2024, 0, 1 + i), { weekday: 'short' }); /* 1 Jan 2024 was a Monday; because: world:standards */
+  const on = i => fmtWhen_(new Date(COUNTRY_.mondayYear, 0, 1 + i), { weekday: 'short' }); /* 1 Jan 2024 was a Monday; because: world:standards */
   if (s in pre) return on(pre[s]);
   const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
   return i === -1 ? String(v ?? '') : on(i);
@@ -142,8 +144,8 @@ function dateOf_(v, keepTime) {
     const loose = !iso && !dmy && t.match(/(?:^|[^\d\/\-.])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d\/\-.])/);
     if (iso && iso[7]) d = new Date(t);
     else if (iso) d = at(+iso[1], +iso[2], +iso[3], iso[4], iso[5], iso[6]);
-    else if (dmy) d = at(dmy[3].length === 2 ? 2000 + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
-    else if (loose) d = at(loose[3].length === 2 ? 2000 + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
+    else if (dmy) d = at(dmy[3].length === 2 ? COUNTRY_.century + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
+    else if (loose) d = at(loose[3].length === 2 ? COUNTRY_.century + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
     else if (!/[A-Za-z]/.test(t)) d = null;            // digits we cannot read day-first: never new Date()'s month-first guess
     else d = new Date(t);                              // a sheet's Date as text ("Sun Oct 25 2026 …"), "25 Oct 2026"
   }

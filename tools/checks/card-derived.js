@@ -5,6 +5,17 @@
    whole name said; the site-wide rule dropped. because: should.once+should.private */
 'use strict';
 const vm = require('vm');
+/* card_ READS THE ONE RULE, RUN ON THE PAGE (15 Dec; tools/fixtures/rich-cards.js): a video task's description is drawn as its body (details.card body) */
+const PLANTS_PAGE = { norule: t => t.replace('const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ') };
+const PAGE_LIST = ['', 'norule'];
+const EXTRA_ = () => null;
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), F = require('../fixtures/rich-cards.js');
+  const pg = await SB.open({ as: 'family', js: PLANTS_PAGE[plant], ready: () => typeof card_ === 'function' && typeof DATA === 'object', timeout: 120000 });
+  const cards = await F.draw(pg), extra = await pg.evaluate(EXTRA_);
+  await pg.close(); SB.closeAll && SB.closeAll(); return { cards, extra };
+}
+const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
   if (p === 'kindcard') kinds = kinds.replace('\n  "answer": {', '\n  "answer": {\n   "card": {"hide": ["at"]},');
@@ -24,7 +35,8 @@ function run(read, tracked, plant) {
   { const ln = n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(sh) || [''])[0], R = { TASK_KINDS: { card: { photo: ['photo'], hide: ['secret'] } }, defOf_: () => ({}), learnAsk_: () => null };
     try { vm.runInNewContext(ln('cardRule_') + '\n' + ln('cardHides_') + '; this.r = [JSON.stringify(cardRule_({ kind: "task" }).photo), cardHides_({ kind: "task" }).indexOf("secret") !== -1].join("|");', R); } catch (e) { R.r = 'throws ' + e.message; }
     if (R.r !== '["photo"]|true') out.push('js/shell.js cardRule_ / cardHides_ do not read the one card rule (details.card) and hide its hidden details: ' + R.r); }
-  if (!/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
+  { const g = got(PLANTS_PAGE[p] ? p : ''); if (!g || g.error || !g.cards) out.push('the rich cards did not draw: ' + ((g && g.error) || ''));
+    else { const vd = g.cards.find(c => c.id === 'rc-video'); if (!vd || vd.text.indexOf('A short film about rivers.') === -1) out.push('js/shell.js card_ does not read the one card rule (details.card): a description is not drawn as its body'); } }
   const src = (/^const cardNameRule_ = [^\n]*\nconst cardName_ = [^\n]*/m.exec(sh) || [''])[0], person = (S.kinds || {}).person || {};
   const C = { TASK_KINDS: { schema: { kinds: { person: { name: person.name } } } }, sees_: () => true, nameOf_: x => x.title || '' };
   try { vm.runInNewContext(src + '; this.r = [cardName_({ kind: "person", title: "Ada Lovelace" }), cardName_({ kind: "person", title: "Hall Green Hall", bestRate: 9 }), cardName_({ kind: "task", title: "Pay rent" })].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
@@ -43,7 +55,9 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'a card reads a kind\'s own card settings, or a name is said more fully than the schema says', pass: 'one card rule for every kind (details.card), no per-kind card settings or cardFields; a person\'s first name only, from the schema',
   breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the rule\'s hidden details shown', p: 'nohide' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a Drive file not its picture', p: 'nofile' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
-if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('card-derived: planted break not caught: ' + missed.join(', '));
   console.log('card-derived: ' + (o.length || missed.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || missed.length ? 1 : 0); }

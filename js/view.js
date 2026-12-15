@@ -208,8 +208,8 @@ function nextStepsLib_(items, path, n) {
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
   let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, TASK_KINDS.facets || [], TASK_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
-  if (other.length > 2000) return null;
-  return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
+  if (other.length > MEASURE_.keepMax) return null;
+  return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };
 }
 /* WHAT THE PATH KEEPS, KEPT TOO (live, 9 Dec: after the next choices were kept, a tap's 0.2-0.4 s was mostly kept_ asking each of ~16,000
    records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextStepsLib_: the
@@ -467,7 +467,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 } };
+const MEASURE_ = { ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -488,7 +488,7 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
 /* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json tasks): any text typed or pasted into its one typed pill is shown
    one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
-const SPEED_MS_ = 240;
+const SPEED_MS_ = MEASURE_.speedMs;
 function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   return pill_('form', { html: [pill_('long-box', { attrs: { class: 'speed-box', 'aria-label': String((x && x.title) || '') } }), pill_('said', { attrs: { class: ['pill', 'speed-out'] }, text: ' ' })] });
 }
@@ -601,7 +601,7 @@ const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) r
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
 const pickTyped_ = t => { const v = String(t.value).trim(); const k = (MAKE_.at || {}).kind;
   if (v) changeSet_(t.dataset.f, typed_(k, t.dataset.f, v)); };
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === MEASURE_.enterKey) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.mk) pickTyped_(t); });
 /* SETTINGS ARE THE PERSON'S OWN DETAILS (owner, 4 Dec): with their handle chosen, their own record's details (kinds/person.json `fields`: their
    one channel, how they travel, which emails) are pills, changed as any detail is (changePills_); no settings area of its own. because: should.oneway+persons */
@@ -619,7 +619,7 @@ const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (ev
 const CARD_NEXT_ = 2; /* because: word:time (everything is in a place at a time, and change takes time) */
 function cardNext_(x) {
   const now = tickMin_(new Date().toISOString()), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (whenRead_(x).start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (everything is in a place at a time, and change takes time) */
+  if (whenRead_(x).start != null) tickOccur_(x, now, now + TICK_.aheadDays * day).forEach(m => got.push(m)); /* because: word:time (everything is in a place at a time, and change takes time) */
   else { const w = whenRead_(x); [{ v: w.dates.concat(w.day != null ? [w.day] : []) }].concat(cardTimes_(x.kind).filter(f => f !== 'when' && WHEN_OLD_.indexOf(f) < 0).map(f => ({ v: x[f] }))).forEach(({ v: V }) => [].concat(V == null ? [] : V).forEach(v => { const hm = HH_MM_PARTS_RE.exec(String(v)); /* because: world:standards */
     const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); } /* because: world:standards */
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (everything is in a place at a time, and change takes time) */
