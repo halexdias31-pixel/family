@@ -52,7 +52,7 @@ function libDriveText_(f) {
   if (mime === 'application/vnd.google-apps.document') {
     const res = urlFetch_(DRIVE_FILES_API + '/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain',
       { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) throw new Error('Drive would not export it as text (' + res.getResponseCode() + ')');
+    if (res.getResponseCode() !== LIB_DRIVE_.httpOk) throw new Error('Drive would not export it as text (' + res.getResponseCode() + ')');
     return String(res.getContentText('UTF-8')).replace(/^﻿/, '');
   }
   return String(f.getBlob().getDataAsString('UTF-8')).replace(/^﻿/, '');
@@ -136,7 +136,7 @@ function libMayEmpty_(live, declared, unreleased, gone) {
   if (!(live >= LIB_EMPTY_MIN)) return 'the live public file read ' + (live || 0) + ' ids, not whole';
   if (live < declared) return 'the live public file has ' + live + ' ids and the repository ' + declared + ': unreleased public rows';
   if (unreleased > 0) return 'the pack carries ' + unreleased + ' card(s) the site has not released';
-  if (gone > Math.max(20, Math.ceil(live / 100))) return gone + ' rows not in the live file (too many to empty at once)';
+  if (gone > Math.max(LIB_DRIVE_.goneMin, Math.ceil(live / 100))) return gone + ' rows not in the live file (too many to empty at once)';
   return '';
 }
 const LIB_EMPTY_MIN = 100;
@@ -241,7 +241,8 @@ function libPackApply_(parsed, memo, step) {
 }
 
 /* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
-const LIB_ROWS_PER_LOCK = 20;
+const LIB_DRIVE_ = { rowsPerLock: 20, goneMin: 20, httpOk: 200, holdMs: 10000, holdAutoMs: 5000, holdByHandMs: 15000 };
+const LIB_ROWS_PER_LOCK = LIB_DRIVE_.rowsPerLock;
 function libRowsLocked_(fn) { return withWriteLock_(fn, { block: true, keepPayload: true }); }
 /* the tools' push, as before, marks the payload written */
 function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true }); }
@@ -265,7 +266,7 @@ function libImportLetGo_() {
 function libImport_(pack, by) {
   const parsed = libPackCheck_(pack);
   if (parsed.error) return { error: parsed.error + ' — nothing was written' };
-  if (!libImportHold_(10000)) return errOf_('err-busy', 'busy');
+  if (!libImportHold_(LIB_DRIVE_.holdMs)) return errOf_('err-busy', 'busy');
   try {
     const one = libPackApply_(parsed, {}, libRowsLockedPush_);
     if (one.error) return one;
@@ -297,7 +298,7 @@ function libImportDrive_(by, auto) {
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
-  if (files.length && !libImportHold_(auto ? 5000 : 15000)) {
+  if (files.length && !libImportHold_(auto ? LIB_DRIVE_.holdAutoMs : LIB_DRIVE_.holdByHandMs)) {
     if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
     return { error: text_('msg-busy-another-import-or-write-is'), why: 'busy' };
   }
