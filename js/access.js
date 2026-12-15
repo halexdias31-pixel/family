@@ -8,7 +8,7 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
    row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its details serve and
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
 const detailRule_ = x => { if (!x || typeof TASK_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
-  return (TASK_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
+  return (TASK_KINDS.steps || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
 /* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
 const guestShared_ = x => { const g = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
