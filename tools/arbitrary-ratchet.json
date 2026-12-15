@@ -22,7 +22,7 @@
   "backend/videos-drive.gs": 3,
   "backend/weekly.gs": 1,
   "js/core-price.js": 3,
-  "js/mark-draw.js": 25,
+  "js/mark-draw.js": 15,
   "js/mark-levels.js": 1,
   "js/shared-forms.js": 1,
   "js/shared-names.js": 3,
