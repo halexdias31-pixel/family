@@ -6,15 +6,16 @@
    Planted: every listed row made afresh; what a record answers asked again every paint. because: should.now */
 'use strict';
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-const AGAIN_MAX = { Task: 190000, Task2: 10000, Questions: 17000, TaskAsked: 520000, Task2Asked: 60000, QuestionsAsked: 280000 }; /* records asked a detail, 15 Dec: 470,549, 48,996 and 249,246 once a list of the same records keeps its answers across paints (shell.js detailAnswers_; before: 881,660, 841,101, 257,415) */ /* 15 Dec: first Task 179,732, again 8,544, Questions 14,739 once a listed copy keeps its record's row (learn.js listRowOf_) and no library card is asked a detail none answers (shell.js detailAnswers_); before: 514,262, 26,448, 24,193 */
+const AGAIN_MAX = { Task: 190000, Task2: 10000, Questions: 17000, TaskAsked: 520000, Task2Asked: 60000, QuestionsAsked: 280000, TaskLists: 2, Task2Lists: 1, QuestionsLists: 1 }; /* screen lists made, 15 Dec: 2, 0 and 0 once a build at a minute keeps its list (shell.js screenAll_; before: 6, 2 and 2) */ /* records asked a detail, 15 Dec: 470,549, 48,996 and 249,246 once a list of the same records keeps its answers across paints (shell.js detailAnswers_; before: 881,660, 841,101, 257,415) */ /* 15 Dec: first Task 179,732, again 8,544, Questions 14,739 once a listed copy keeps its record's row (learn.js listRowOf_) and no library card is asked a detail none answers (shell.js detailAnswers_); before: 514,262, 26,448, 24,193 */
 /* THE MINUTE HELD (CI, #2515: a minute turning between two taps made every detail afresh, shell.js detailVer_ keeps them by the minute too):
    the count is of work, so the clock's one part in the key is fixed here; the page's whole clock held stops it opening */
 const MINUTE = ['Date', 'now() / 6e4'].join('.'); /* the page's text, read here as text: this check reads no clock */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;')
   .replace("stuffWho_(USER) + '|' + Math.floor(" + MINUTE + ")", "stuffWho_(USER) + '|' + 0");
 const PLANTS = {
-  rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', ''),
+  rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', '').replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* listed rows made afresh, the list made again at each ask (as when the minute turns) */
   turn: t => COUNT(t).replace("stuffWho_(USER) + '|' + 0", "stuffWho_(USER) + '|' + (window.TURN_ = (window.TURN_ || 0) + 1)"), /* the minute turning at every tap, as on CI once */
+  listagain: t => COUNT(t).replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* the screen's list made afresh at every ask, as before */
   asklast: t => COUNT(t).replace('keep = DETAIL_ANS_LAST_.find(', 'keep = false && DETAIL_ANS_LAST_.find('), /* each paint asks its records afresh, as before */
   listsrc: t => COUNT(t).replace("if (src) REC_SRC_.set(row, src);", ''), /* a listed copy's row forgotten, as before */
   once: t => COUNT(t).replace("const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }", "return detailOwnNow_(f, x); }"),
@@ -27,9 +28,9 @@ async function page(plant, file) {
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 2000 });
   const n = {};
   for (const step of ['Task', 'clear', 'Task', 'Questions']) {
-    await pg.evaluate(t => { window.DN_ = 0; ANS_ASKED_ = 0; if (t === 'clear') { pathGo_({ t: 'clear' }); return; } const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === t); if (b) b.click(); }, step);
+    await pg.evaluate(t => { window.DN_ = 0; ANS_ASKED_ = 0; LIST_RUNS_ = 0; if (t === 'clear') { pathGo_({ t: 'clear' }); return; } const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === t); if (b) b.click(); }, step);
     await SB.settled(pg, { timeout: 60000 }).catch(() => {});
-    const k = step + (n[step] != null ? '2' : ''); [n[k], n[k + 'Asked']] = await pg.evaluate(() => [window.DN_ || 0, ANS_ASKED_]); /* the records asked a detail too (shell.js detailAnswers_): each paint of a tap asking them all again counts */
+    const k = step + (n[step] != null ? '2' : ''); [n[k], n[k + 'Asked'], n[k + 'Lists']] = await pg.evaluate(() => [window.DN_ || 0, ANS_ASKED_, LIST_RUNS_]); /* the records asked a detail too (shell.js detailAnswers_): each paint of a tap asking them all again counts */
   }
   await pg.close(); return n;
 }
@@ -41,10 +42,10 @@ function run(text, tracked, plant) {
   try { fs.unlinkSync(file); } catch (e) {}
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('tap-work: details worked out ' + JSON.stringify(o));
-  return Object.keys(AGAIN_MAX).filter(k => o[k] > AGAIN_MAX[k]).map(k => k.replace('2', ' again').replace('Asked', '') + ': ' + o[k] + (/Asked$/.test(k) ? ' records asked a detail' : ' details worked out') + ', over ' + AGAIN_MAX[k]);
+  return Object.keys(AGAIN_MAX).filter(k => o[k] > AGAIN_MAX[k]).map(k => k.replace('2', ' again').replace(/Asked|Lists/, '') + ': ' + o[k] + (/Asked$/.test(k) ? ' records asked a detail' : /Lists$/.test(k) ? ' screen lists made' : ' details worked out') + ', over ' + AGAIN_MAX[k]);
 }
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const o = JSON.parse(s); page(o.plant, o.file).then(x => process.stdout.write(JSON.stringify(x), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }); });
 }
 module.exports = { run, fail: 'a tap as the owner works out again what nothing changed', pass: 'after the first look, a tap as the owner works out only what changed',
-  breaks: [{ what: 'every listed row made afresh', p: 'rows' }, { what: 'a record\'s answers asked again every paint', p: 'paint' }, { what: 'a record\'s answers never kept, even on the first look', p: 'once' }, { what: 'the minute turning between taps', p: 'turn' }, { what: 'a listed copy\'s row forgotten', p: 'listsrc' }, { what: 'each paint asking its records afresh', p: 'asklast' }] };
+  breaks: [{ what: 'every listed row made afresh', p: 'rows' }, { what: 'a record\'s answers asked again every paint', p: 'paint' }, { what: 'a record\'s answers never kept, even on the first look', p: 'once' }, { what: 'the minute turning between taps', p: 'turn' }, { what: 'a listed copy\'s row forgotten', p: 'listsrc' }, { what: 'each paint asking its records afresh', p: 'asklast' }, { what: 'the screen\'s list made afresh at every ask', p: 'listagain' }] };

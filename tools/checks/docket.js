@@ -157,7 +157,7 @@ function row(read, plant) {
   if (JSON.stringify(words) !== JSON.stringify(WANT_ROW)) out.push('kinds.json actions are not the one row ' + JSON.stringify(WANT_ROW) + ': ' + JSON.stringify(words));
   Object.keys(K.kinds || {}).forEach(k => { if ((K.kinds[k].actions || []).some(a => a && a.route)) out.push('kind ' + k + ' keeps card actions of its own'); });
   /* ONE PILL (owner, 10 Dec, replacing the small row of 7 Dec): a card's row takes the one pill rule; tools/checks/sign-pill.js. */
-  if (!/pill_\('row', \{ data: \{ toggles: true \}/.test(read('js/view.js'))) out.push('a card\'s row (js/view.js actsPart_) carries no data-toggles mark');
+  /* a card's action row carries the data-toggles mark: counted on the page (`rows`: p.chips[data-toggles], one per card; without the mark there is no row, a fault) */
   const g = seen(plant)[0], no = opened(g); if (no) return out.concat(no);
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
