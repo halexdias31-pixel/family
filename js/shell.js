@@ -637,7 +637,13 @@ const chipNames_ = (all, detail) => { const by = CHIP_NAMES_.get(all) || CHIP_NA
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's tasks as its rows (learn.js listRows_). */
-const screenAll_ = () => listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
+/* THE SCREEN'S RECORDS, ONCE A BUILD AND MINUTE (15 Dec: a tap built the listed order of ~8,000 records several times, once for the path file's
+   question alone): the same build at the same minute with the same answers is the same list (learn.js listRows_ reads the clock to the minute,
+   the answers for what is done); a build still being made is never kept. LIST_RUNS_ counts the lists made (tools/checks/tap-work.js). */
+const SCREEN_ALL_ = new WeakMap(); let LIST_RUNS_ = 0;
+const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : ''), c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);
+  if (c && c.k === k) return c.out;
+  LIST_RUNS_++; const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x))); /* the build in hand (b, kept) */ if (!STUFF_BUILDING_) SCREEN_ALL_.set(b, { k, out }); return out; };
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
