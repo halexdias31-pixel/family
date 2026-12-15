@@ -296,9 +296,18 @@ const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x |
    time, ~2 s at 4x): a question's answer to a detail that does not move is read straight from its slice's build (learn.js learnSliceAns_, a
    place per row); every other answer as detailOwn_ gives it. The same answers, read in one pass. */
 const DETAIL_ANS_ = new WeakMap();
+/* THE SAME RECORDS, THE SAME ANSWERS, ACROSS PAINTS (15 Dec: a tap paints twice, and each paint asked the ~8,000 cards in view every detail
+   again, ~0.4 s): a list of the very records of one of the last asked, in its order, keeps its answers while the data, viewer, answers and minute
+   are the same (detailVer_); a school's or a price's are asked again each paint, as their own answers are (detailOwn_). */
+let DETAIL_ANS_LAST_ = [], ANS_ASKED_ = 0;
+const sameList_ = (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]));
 function detailAnswers_(tasks, f) {
-  let c = DETAIL_ANS_.get(tasks); if (!c || c.at !== DETAIL_PAINT_) DETAIL_ANS_.set(tasks, c = { at: DETAIL_PAINT_, m: new Map(), slots: null });
+  let c = DETAIL_ANS_.get(tasks);
+  if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;
+    c = { at: DETAIL_PAINT_, ver, list: tasks, m: new Map(keep ? [...keep.m].filter(([g]) => !g.school && !g.money) : []), slots: keep ? keep.slots : null };
+    DETAIL_ANS_.set(tasks, c); DETAIL_ANS_LAST_ = [c].concat(DETAIL_ANS_LAST_.filter(L => L !== keep)).slice(0, 4); } /* the last four lists asked (a tap and the way back) */
   const had = c.m.get(f); if (had) return had;
+  ANS_ASKED_ += tasks.length; /* the records asked, counted (tools/checks/tap-work.js) */
   if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? tasks.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
   /* A PLAIN COLUMN'S WORDS READ STRAIGHT (15 Dec: the first Task tap asked ~470,000 answers, most a column's one string): its answer is the
