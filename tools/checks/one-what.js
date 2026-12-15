@@ -26,7 +26,7 @@ function run(read, tracked, plant) {
     try { require('vm').runInNewContext(fn + '; this.r = [categorySay_({ kind: "task", category: "FOOD" }).say, categorySay_({ kind: "task", activity: "icon" }).say].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
     if (C.r !== 'Food,icon') out.push('js/view.js categorySay_ does not say what a task is (its category, else its activity): ' + C.r); }
   if (/\(type\|kindEnd\|activity\)|\w+\.length \? 1 : 0|carry\.get/.test(view)) out.push('js/view.js nextStepsNow_ pins a field first or keeps the half-the-rows threshold');
-  if (!/\|\| gen\(a\[0\], b\[0\]\) \|\|/.test(view)) out.push('js/view.js nextStepsNow_ is not ordered by the one generality rule `gen`');
+  /* the one generality rule `gen` orders: run on made-up tasks in tools/checks/general-step.js */
   if (/f: DELETED_F_|text: \{ w: 'deleted' \}/.test(shell) || fs.indexOf('state') !== -1) out.push('Deleted is offered as a choice (owner, 13 Dec: a deleted thing is never shown; tools/checks/never-deleted.js)');
   if (/do: 'make'|makePill_|newPart_|STUFF\.make/.test(shell + view)) out.push('the site still adds things (a make pill or STUFF.make): nothing is added on the site (owner, 13 Dec)');
   return out;
