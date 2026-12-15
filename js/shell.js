@@ -250,21 +250,24 @@ let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
 /* WHAT A RECORD ANSWERS IS KEPT WHILE NOTHING IT READS HAS CHANGED (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's
    details out ~497,000 times, every library record's answer-moved details again at each paint and each step warmed ahead): kept by its data and
    viewer (stuffKey_), the answers (TRIED_V_) and the minute (a time detail: Today, This week), asked once a paint; never by the paint alone. */
-let DETAIL_VER_ = '', DETAIL_VER_AT_ = '';
-const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
-  if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
-const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('detail');
+let DETAIL_VER_ = '', DETAIL_VER_AT_ = [], DETAIL_VER_N_ = 0;
+/* compared as numbers, never a string built at each ask (15 Dec: ~470,000 asks a tap each built one, garbage the collector then swept); DETAIL_VER_N_ counts the versions made (tools/checks/tap-work.js) */
+const detailVer_ = () => { const a = DETAIL_VER_AT_, an = typeof ANS_V_ === 'number' ? ANS_V_ : 0, tr = typeof TRIED_V_ === 'number' ? TRIED_V_ : 0, st = typeof STUFF_V_ === 'number' ? STUFF_V_ : 0; /* an answer or new data between paints counts at once */
+  if (a[0] !== DETAIL_PAINT_ || a[1] !== an || a[2] !== tr || a[3] !== st) { DETAIL_VER_AT_ = [DETAIL_PAINT_, an, tr, st]; DETAIL_VER_N_++; DETAIL_VER_ = stuffKey_() + '|' + an + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
+const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_SYM_ = Symbol('pure');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_ = new WeakMap();
 const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
-let STEADY_ = [null, null];
-const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !triedKeys_().length); }; /* one moved only by answers is steady while the viewer has none */
+let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
+const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
+  let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
 const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = FACET_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
-  const src = (detailPure_(f) || detailSteady_(f)) && REC_SRC_.get(x);
-  if (src && (detailPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
+  const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
+  const src = (pure || detailSteady_(f)) && REC_SRC_.get(x);
+  if (src && (pure || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   let s = x[DETAIL_SYM_];
   if (!s) { s = { at: '', v: [], pat: -1, p: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
