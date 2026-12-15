@@ -23,7 +23,7 @@ async function page(plant) {
     if (typeof WORDS_FILE === 'object') WORDS_FILE['field-gizmoMaker'] = 'Who made it';
     const walk = path => { STUFF.filters = path; STUFF.base = path; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++;
       const recs = stuffTasksBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextSteps(mine), c = (g[0] || [])[0];
-      return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.facet.field : '', values: c ? c.values.length : 0 }; };
+      return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.step.field : '', values: c ? c.values.length : 0 }; };
     const kinds = (() => { STUFF.filters = []; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++; const recs = stuffTasksBuild_();
       return [...new Set([].concat(...recs.map(x => detailOwn_(detailDef_('type'), x))))]; })();
     const out = { kinds, root: walk([]), maker: walk([{ field: 'gizmoMaker', value: 'Acme' }]), any: walk([{ field: 'gizmoMaker', value: ANY_ }]),
