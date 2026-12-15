@@ -8,6 +8,8 @@
               (js/shared-print.js sheetMarkPure_ → js/mark-levels.js markAnswer_, the site's one marker) and kept on the student's done record as an answer in
               the site is (dopost.gs submissionsAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
    A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the entries already read. No price anywhere. because: should.once+owner */
+/* An emailed sheet's id length, and how many answers one look at the inbox reads. § */
+const SHEET_MAIL_ = { idLen: 20, inboxMax: 20 };
 
 const SHEET_PROP_ = 'SHEET:';
 const sheetProps_ = () => PropertiesService.getScriptProperties();
@@ -33,7 +35,7 @@ function sheetSendOp_(body) {
   if (!row) return { error: text_('err-not-found'), why: 'who' };
   const to = sheetEmailOf_(row);
   if (!to) return { error: text_('sheet-no-email', { who: sheetWho_(row) }), why: 'email' };
-  const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
+  const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, SHEET_MAIL_.idLen), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
   const mail = sheetMailPure_(id, papers, content, body.words);
   mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printPdf_(mail.htmlBody, 'sheet-' + id).blob] /* the email's own sheet as its PDF: one look */ }, false, taskViewer_(row));
   sheetKeep_({ id, who: pidOf_(row), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
@@ -61,7 +63,7 @@ const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; ret
 const sheetMarkData_ = () => ({ rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) }); /* (made per call: no state kept across requests) */
 /* ONE SEND'S NEW ENTRIES, marked and kept on the student's record; the answers kept. */
 function sheetReadOne_(o) {
-  const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=20').messages || [];
+  const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=' + SHEET_MAIL_.inboxMax).messages || [];
   const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);
   if (!fresh.length) return [];
   const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, tasks = [], D = sheetMarkData_();

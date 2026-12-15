@@ -541,7 +541,7 @@ function postVideoPart_(body, action, began) {
    (`fnvBasis`, `fnvPrime`) for a cell's fingerprint, written in base `idBase`; Drive's "resume incomplete" answer to an upload part
    (`resumeIncomplete`, 308) and how long a part's place is kept (`cacheS`); a Docket cell's most characters (`cellMax`, under the
    sheet's 50,000); how far ahead dated tasks are laid (`aheadDays`); the placeholder year a blank date of birth was written in (`blankYear`). */
-const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeIncomplete: 308, cacheS: 21600, cellMax: 49000, aheadDays: 400, blankYear: 2000, docketWrites: ['add', 'ask', 'done', 'tick'] };
+const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeIncomplete: 308, cacheS: 21600, cellMax: SHARED_SETTINGS.storeLimits.cellSafe, aheadDays: 400, blankYear: 2000, docketWrites: ['add', 'ask', 'done', 'tick'] };
 const DOCKET_CELL_MAX = ACCT_.cellMax;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their tasks are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {

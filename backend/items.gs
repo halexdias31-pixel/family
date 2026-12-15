@@ -55,9 +55,9 @@ function itemPeople_(spec, data) {
 /* SHARING ONLY (owner, 9 Dec): a person in the task's set may see it, as they may write it (taskWrite_); a kind no see-word opens to its
    people (`admin` alone) still opens to those its owner columns name (a task's `person_id`, a list). because: should.once+persons */
 const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
-/* The words a set may say for itself rather than accounts. § */
-const SET_WORDS_ = { own: ['self', 'family', 'staff'] };
-const itemSetWords_ = via => [].concat(via || []).some(w => SET_WORDS_.own.indexOf(norm(w)) !== -1);
+/* The words a set may say for itself rather than accounts; the minutes around a new task looked at for an overlap; ids per Wikidata call (its own most). § */
+const TASKS_ = { own: ['self', 'family', 'staff'], overlapMin: 120, worldBatch: 50 };
+const itemSetWords_ = via => [].concat(via || []).some(w => TASKS_.own.indexOf(norm(w)) !== -1);
 /* WHO MAY CHANGE A ROW (owner, 9 Dec: no roles; the owner made the site's rows, so made_by and shared_with decide): its `made_by` and
    `shared_with`; a list kind's row (a task: anyone shares any task with anyone) or a row that names no maker, its owner columns too. No kind is
    anyone's by its name. tools/checks/no-roles.js. because: should.once+persons */
@@ -215,7 +215,7 @@ function taskWrite_(body, v) {
 /* THE OVERLAP WARNING FOR A TASK AS IT WOULD BE: its words, or ''. */
 function taskWarn_(kind, next, id) {
   const rows = taskRows_(kind).filter(it => it.id !== id && !S(it.data[DELETED_F])).map(it => Object.assign({}, it.data, { task_id: it.id }));
-  const c = taskOverlap_(next, rows, localIso_(), 120);
+  const c = taskOverlap_(next, rows, localIso_(), TASKS_.overlapMin);
   return c ? text_('msg-task-overlaps', { with: c.with || '?', at: c.at.replace('T', ' ') }) : '';
 }
 /* ---------- THE ONE GENERIC SAVE AND DELETE (owner, 29 Nov: one back-end handler). A kind's kinds.json `fields` say what a task holds: */
@@ -317,8 +317,8 @@ function itemWorldEntities_(title, year) {
   const films = ids.map(id => E[id]).filter(e => e && vals(e, 'P31').some(x => x.id === 'Q11424'));
   const people = films.reduce((a, e) => a.concat(vals(e, 'P57'), vals(e, 'P161')).map(x => x.id || x), []).filter((id, i, a) => a.indexOf(id) === i);
   const L = {};
-  for (let i = 0; i < people.length; i += 50) { /* because: world:wikidata */
-    const P = taskWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + 50).join('|')).entities || {}; /* because: world:wikidata */
+  for (let i = 0; i < people.length; i += TASKS_.worldBatch) { /* because: world:wikidata */
+    const P = taskWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + TASKS_.worldBatch).join('|')).entities || {}; /* because: world:wikidata */
     Object.keys(P).forEach(id => { const p = P[id]; L[id] = ((p.labels || {}).en || {}).value || ((p.sitelinks || {}).enwiki || {}).title || ''; });
   }
   const names = (e, p) => vals(e, p).map(x => L[x.id]).filter(Boolean).join(', ');

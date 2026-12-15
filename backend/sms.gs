@@ -4,7 +4,9 @@
    no trigger. The only way in is smsTest(), run by hand from the Apps Script editor (Run menu). No secret or full number is ever returned
    or logged (tools/checks/sms-off.js). */
 
-const SMS_MAX_ = 1600;
+/* A text's longest body (Twilio: 1,600 characters). § */
+const SMS_ = { bodyMax: 1600 };
+const SMS_MAX_ = SMS_.bodyMax;
 
 /* TWILIO_FROM: an E.164 number (a plus, the country code, then the number) or an alphanumeric sender name, 1–11 letters/digits/spaces with at least one letter.
    A sender name usually needs a paid (upgraded) Twilio account and is refused on a trial; some countries do not allow names at all. */
