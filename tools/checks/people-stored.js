@@ -25,7 +25,17 @@ function run(read, tracked, plant) {
   if (a.join() !== 'PX1') out.push('a stored person is not sent to exactly the viewers its set names (got ' + a.join() + ')');
   if (b) out.push('a guest is sent things-tab people');
   if (ctx.f(rows, 'PA')[0] && ctx.f(rows, 'PA')[0].first_name !== 'Zed') out.push('a stored person has no name');
-  if (!/^  getPersonRows_\(meAsked, payload\);$/m.test(dg)) out.push('backend/doget.gs does not send the things-tab people');
+  /* THE PAYLOAD SENDS THEM, run (tools/lib/backend-vm.js on an empty book): doget.gs getBuild_ hands its payload to getPersonRows_ */
+  { const V = require('../lib/backend-vm.js'), bk = V.book(), gi = dg.indexOf('function getBuild_('), gb = gi < 0 ? '' : dg.slice(gi, dg.indexOf('\n}\n', gi) + 2);
+    const B = V.load({ google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
+      PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {} }) },
+      LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
+    bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
+    const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows); const t = bk.tabs[n]; t.getName = () => n; t.setFrozenRows = () => {}; t.getMaxColumns = () => 26; t.getMaxRows = () => 1000; t.insertColumnsAfter = () => {}; };
+    const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
+    ['things', 'events_log', 'items', 'rooms'].forEach(n => mk(n, [V.HEAD[n]]));
+    let got; try { B.$(gb); got = B.$('(() => { getPersonRows_ = (m, pl) => { pl.persons = ["sent"]; }; clearCache(); return JSON.stringify(getBuild_({}, false, null, () => null, () => {}).payload.persons); })()'); } catch (e) { got = 'threw: ' + e.message; }
+    if (got !== '["sent"]') out.push('backend/doget.gs getBuild_ does not send the things-tab people (getPersonRows_): ' + got); }
   if (/if \(kindSignsIn_\(k\)\) \{ const si = signTask_\(/.test(sh)) out.push('signed in, the Sign out item is one of the people');
   return out;
 }

@@ -62,7 +62,8 @@ function faults(read, plant) {
     const on = R.filter(r => r && String(r.active) !== 'False');
     const qs = on.filter(r => r.kind === 'question').map(r => Object.assign({}, r, held[r.row_id] || {}));
     const n = missing(L, qs, on.filter(r => r.kind === 'preamble'), held, 'diagram');
-    const max = JSON.parse(read('tools/figure-ratchet.json')).max;
+    const max = JSON.parse(read('tools/figure-ratchet.json')).max, cov = require('../question-health.js').audit(read);
+    if (cov.wordless) { console.log('figure-shown: words for ' + (cov.total - cov.wordless) + ' of ' + cov.total + ' questions here, so not held: ' + n.length + ' name a figure and show none'); return out; } /* COVERAGE: held only where the local words cover every question */
     if (n.length > max) out.push(n.length + ' questions name a figure and show none, above tools/figure-ratchet.json ' + max + ': ' + n.slice(0, 8).join(', '));
     else if (n.length < max) out.push('tools/figure-ratchet.json allows ' + max + ' but only ' + n.length + ' remain: lower it');
   }

@@ -1,4 +1,6 @@
 /* @family. — js/shared-text.js ANSWER CELLS, CHARACTER REFERENCES AND RULES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once */
+/* Numbers this module reads: a hex entity's base, and a new id's base and the digits of its random tail. § */
+const TEXT_ = { hex: 16, idBase: 36, idTail: 4 };
 /* ---------- from js/find-cells.js ---------- */
 /* ---------- A GRID OR TABLE WITH BLANKS IS ANSWERED IN THE ONE BOX, ITS PARTS IN ORDER (359; owner, 22 Nov) */
 /* `cells` READ: one entry a blank, in reading order -- `{ label, ways }`, and `ways` empty for a blank not asked. */
@@ -13,7 +15,7 @@ const HTML_ENT = { frasl: '\u2044', times: '\u00d7', pi: '\u03c0', minus: '\u221
 function cellsOf_(x) {
   /* an HTML entity (`&rsquo;`) is its character first, so its `;` never splits a blank; a label is up to 60 characters (17 Nov) */
   const raw = String((x && x.cells) || '').replace(new RegExp(HTML_ENTITY_REF_RE.source, 'gi'), (m, e) => e[0] === '#'
-    ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
+    ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? TEXT_.hex : 10))
     : (HTML_ENT[e] || HTML_ENT[e.toLowerCase()] || m)).replace(/\u00a0/g, ' ').trim();
   if (!raw) return [];
   return raw.split(';').map((c, i) => {
@@ -40,4 +42,4 @@ function rulesSane_(v) {
    random tail, so two made in one millisecond are never the same id. Ids already stored keep their old forms and are read as they are;
    no stored id is renamed, and no id is shown. tools/one-id.js keeps every other id maker out. because: should.once */
 let NEW_ID_N_ = 0;
-function newId_(prefix) { return (prefix || '') + Date.now().toString(36) + (NEW_ID_N_++).toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+function newId_(prefix) { return (prefix || '') + Date.now().toString(TEXT_.idBase) + (NEW_ID_N_++).toString(TEXT_.idBase) + Math.floor(Math.random() * Math.pow(TEXT_.idBase, TEXT_.idTail)).toString(TEXT_.idBase); }

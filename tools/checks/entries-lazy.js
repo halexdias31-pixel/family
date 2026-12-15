@@ -23,16 +23,32 @@ function run(read, tracked, p) {
     if (/other-b|b-note/.test(a)) out.push('entriesOne_ gives another person\'s entries: ' + a);
     if (!c.e(null, ['Q-1']).error) out.push('entriesOne_ answers someone not signed in');
   } catch (err) { out.push('submissionsWire_/entriesOne_ do not run: ' + err.message); }
-  const it = read('backend/items.gs');
-  if (!/mode === 'entries'\) return entriesOne_\(row,/.test(it)) out.push('backend/items.gs has no `entries` mode for the token\'s own person');
-  if (!/function learnFill_\(/.test(read('js/learn.js'))) out.push('js/learn.js has no learnFill_ (a shown card fetching its own entries)');
+  /* THE ENTRIES MODE (backend/items.gs taskAnswer_), run: the token's own person and the keys asked go to entriesOne_, never the request's say */
+  let it = read('backend/items.gs'); if (p === 'mode') it = it.replace('return entriesOne_(row, body.keys);', 'return entriesOne_({ id: body.person }, body.keys);');
+  const noop = () => ({}), T = vm.createContext({ S: v => (v == null ? '' : String(v)), authWhoIs_: t => (t === 'tok-a' ? { id: 'PA' } : null), errOf_: (m, w) => ({ error: m, why: w }),
+    taskViewer_: r => r, text_: k => k, entriesOne_: (who, keys) => ({ who: who && who.id, keys }) });
+  ['taskReadOf_', 'taskWrite_', 'itemEvent_', 'taskSet_', 'itemTimeline_', 'itemDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_'].forEach(n => { T[n] = noop; });
+  try { vm.runInContext(fn(it, 'taskAnswer_') + 'this.ta = taskAnswer_;', T);
+    const g = T.ta({ token: 'tok-a', mode: 'entries', keys: ['Q-1'], person: 'PB' });
+    if (!g || g.who !== 'PA' || String(g.keys) !== 'Q-1') out.push('backend/items.gs mode entries does not answer the token\'s own person for the keys asked: ' + JSON.stringify(g));
+  } catch (err) { out.push('backend/items.gs taskAnswer_ does not run: ' + err.message); }
+  /* THE SHOWN CARD FETCHES ITS OWN (js/learn.js learnFill_), run on a made-up card: one ask for its key, its entries kept, its typed answer filled */
+  let ln = read('js/learn.js'); if (p === 'fill') ln = ln.replace("api({ action: 'item', mode: 'entries', keys })", "api({ action: 'item', keys })");
+  const lf = fn(ln, 'learnFill_'), asks = [], now = v => ({ then: (ok) => ok(v) });
+  const L = vm.createContext({ DATA: { submissions: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
+    asking_: () => false, askOnce_: () => {}, askDone_: () => {}, askBatch_: (m, k, f) => f([k]), asked_: f => f(),
+    api: q => { asks.push(q); return now(q.mode === 'entries' ? { items: { 'Q-1': { answer: 'forty-two', entries: [{ at: 1, words: 'ran late' }] } } } : {}); } });
+  try { vm.runInContext(lf + 'learnFill_("Q-1");', L);
+    if (asks.length !== 1 || asks[0].mode !== 'entries' || String(asks[0].keys) !== 'Q-1') out.push('learnFill_ does not ask once, in mode entries, for its own key: ' + JSON.stringify(asks));
+    if (!(L.ENTRY_FILL['Q-1'] || []).length || L.LEARN.tried['Q-1'].typed !== 'forty-two' || L.LEARN.tried['Q-1'].lazy) out.push('learnFill_ does not keep the card\'s entries and fill its typed answer');
+  } catch (err) { out.push('js/learn.js learnFill_ does not run: ' + err.message); }
   return out;
 }
 module.exports = {
   fail: 'sign-in carries typed words, or a task\'s entries are not fetched per task, or reach someone other than their typer',
   pass: 'sign-in brings only each key\'s mark; a task\'s typed answer and entries come per shown task, the asker\'s own alone',
   run: (read, tracked, b) => run(read, tracked, b && b.p),
-  breaks: [{ what: 'typed answers in the sign-in wire', p: 'long' }, { what: 'another person\'s entries per task', p: 'others' }],
+  breaks: [{ what: 'typed answers in the sign-in wire', p: 'long' }, { what: 'another person\'s entries per task', p: 'others' }, { what: 'a shown card asks without the entries mode', p: 'fill' }, { what: 'the entries mode answers whoever the request names', p: 'mode' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const f = module.exports.run(R, [], null); f.forEach(x => console.error('entries-lazy: ' + x)); console.log('entries-lazy: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
