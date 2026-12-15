@@ -27,7 +27,10 @@ function faults(read, p) {
   if (!/!t\.ask \|\| taskAct_\(x\) === 'answer'/.test(view)) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer');
   css.forEach(([f, t]) => t.replace(/\/\*[^]*?\*\//g, '').split('}').forEach(r => { const i = r.indexOf('{'); if (i < 0) return; const sel = r.slice(0, i).trim(), body = r.slice(i);
     if (PILL_SEL.test(sel) && SIZE.test(body) && !BASE.test(sel)) out.push(f + ': "' + sel.slice(0, 80) + '" sizes a pill apart from the one pill rule'); }));
-  if (!/tickPassed_\(a\[0\]\.m, d0\) - tickPassed_\(b\[0\]\.m, d0\)/.test(learn)) out.push('js/shared-time.js tickRowCmp_ does not put what is due now before times that passed');
+  /* DUE NOW FIRST, RUN (js/shared-time.js tickRowCmp_): on day 10, today undated (due now) before a time that passed this morning, then a later day, the undated last */
+  { const ln = n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(learn) || [''])[0], T = { TICK_DAY_MIN: 1440 }, D = 1440;
+    try { require('vm').runInNewContext(ln('tickPassed_') + '\n' + ln('tickPart_') + '\n' + ln('tickRowCmp_') + '; this.r = [[{ m: 9 * ' + D + ' + 600 }, 0, "passed"], [{ m: null }, 1, "undated"], [{ m: 12 * ' + D + ' }, 2, "later"], [{ m: 10 * ' + D + ' }, 3, "now"]].sort(tickRowCmp_(10)).map(r => r[2]).join();', T); } catch (e) { T.r = 'throws ' + e.message; }
+    if (T.r !== 'now,passed,later,undated') out.push('js/shared-time.js tickRowCmp_ does not put what is due now before times that passed: ' + T.r); }
   return out;
 }
 const breaks = [{ what: 'an id facet', p: 'idtag' }, { what: 'every tool on every card', p: 'tools' }, { what: 'a path pill sized apart', p: 'pill' }, { what: 'past times first', p: 'order' }];
