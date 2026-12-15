@@ -122,7 +122,7 @@ function libMachineHas_() {
   const last = sh ? sh.getLastRow() : 0, out = {};
   if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => {
     const row = libRowIn_(cells); if (!row.id) return;
-    try { const w = JSON.parse(row.json) || {}; out[row.id] = priv.filter(f => w[f] != null && String(w[f]).trim() !== '').join(' '); } catch (err) { /* an unreadable row is left out */ }
+    try { const w = JSON.parse(row.json) || {}; out[row.id] = priv.filter(f => w[f] != null && String(w[f]).trim() !== '').concat(lostTokens_(w)).join(' '); /* and what its words say of being shown whole (js/shared-lost.js) */ } catch (err) { /* an unreadable row is left out */ }
   });
   return out;
 }

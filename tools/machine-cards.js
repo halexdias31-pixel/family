@@ -20,7 +20,7 @@ function merged(rows, made) {
    `lib_has`; where the Ledger now holds other fields (an import added its key), it says those. Only a row that has `lib_has`, only a list the
    Ledger gives that still holds the row's words (`html`), never a word itself. */
 function withHas(rows, has) {
-  let n = 0; rows.forEach(r => { if (!r || !Object.prototype.hasOwnProperty.call(r, 'lib_has')) return; const h = has && has[r.row_id];
+  let n = 0; rows.forEach(r => { if (!r || !Object.prototype.hasOwnProperty.call(r, 'lib_has')) return; const h = has && typeof has[r.row_id] === 'string' ? has[r.row_id].split(/\s+/).filter(t => t && t[0] !== '~').join(' ') : has && has[r.row_id]; /* the names only: what the words say of being shown (~) is not a detail */
     if (typeof h !== 'string' || !/(^| )html( |$)/.test(h) || h === String(r.lib_has || '').trim()) return; r.lib_has = h; n++; });
   return n;
 }
@@ -37,10 +37,15 @@ function run() {
   const q = IM.cards('questions'), rows = fs.existsSync(FILE) ? merged(q.rows, JSON.parse(fs.readFileSync(FILE, 'utf8'))) : q.rows;
   const had = fs.existsSync(HAS) ? withHas(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))) : 0;
   if (rows.length !== q.rows.length || had) IM.writeCards('questions', rows, q.style);
+  /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
+     set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
+  if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))), sf = path.join(__dirname, '..', 'data', 'question-status.json');
+    const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
   console.log('machine-cards: ' + had + ' card(s) lib_has brought up to the Ledger');
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }
 if (require.main === module) run();
 module.exports = { run, merged, withHas };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = { reads: ['data/machine/*.json'], writes: ['data/questions.json#machine', 'data/questions.json#lib_has'] };
+module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js'], writes: ['data/questions.json#machine', 'data/questions.json#lib_has', 'data/question-status.json#lost'] };
