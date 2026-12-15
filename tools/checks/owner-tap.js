@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process'), fs = require('fs'), os = require
 /* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there; owner-tap flaked on #2395 and #2399), so the check is on
    WORK alone, counted in the page from the tap until the page settles (14 Dec: counted only inside click(), a tap whose paint came a moment later counted 0, so the planted break was caught or not by timing): the answers' keys listed (KEYS_MAX a tap) and tickDetail_'s occurrences worked out
    (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
-const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 1500; /* measured 11 Dec: 8,812 (a tap paints more than once); 15 Dec: 768 once a listed copy keeps its row (learn.js listRowOf_) */
+const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 1500, HANG_MS = 30000; /* measured 11 Dec: 8,812 (a tap paints more than once); 15 Dec: 768 once a listed copy keeps its row (learn.js listRowOf_) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
   .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.DETAIL_N_ = (window.DETAIL_N_ || 0) + 1;');
 const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ?', 'const triedKeys_ = () => (false ?'),
@@ -37,7 +37,9 @@ function faults(plant) {
   const file = path.join(os.tmpdir(), 'owner-tap-' + process.pid + '.json');
   const d = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')], { env: Object.assign({}, process.env, { SIGNED_COST_DUMP: file }), encoding: 'utf8', timeout: 60000 });
   if (!fs.existsSync(file)) return ['the owner-shaped payload was not made: ' + String(d.stderr || d.stdout).slice(0, 300)];
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: 170000 });
+  /* A PLANTED PAGE THAT CANNOT FINISH IS CAUGHT SOONER (15 Dec: the keys break listed every key at every ask, so the page never settled and held
+     the runner for the whole 170 s, every run): a break's page has HANG_MS, a clean one still 170 s. A page that answers nothing is a fault. */
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: plant ? HANG_MS : 170000 });
   try { fs.unlinkSync(file); } catch (e) {}
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickDetail_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); backend calls on taps: ' + o.calls.length);
@@ -48,7 +50,10 @@ function faults(plant) {
 module.exports = {
   fail: 'a tap signed in as the owner does too much work or calls the backend', pass: 'a tap signed in as the owner stays within its counted work (keys listed, tickDetail_ worked) and calls nothing',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the answers\' keys listed afresh at every ask', p: 'keys' }, { what: 'tickDetail_ worked out at every ask', p: 'facet' }],
+  /* ONE BREAK HERE, THE OTHER ITS OWN RULE (15 Dec: one rule ran 188 s on one worker): owner-tap-keys.js holds the keys break, so the shard
+     dealer spreads them; `faults` and `KEYS_BREAK` are shared. */
+  breaks: [{ what: 'tickDetail_ worked out at every ask', p: 'facet' }],
+  KEYS_BREAK: { what: 'the answers\' keys listed afresh at every ask', p: 'keys' }, faults,
   BUDGET_MS,
 };
 if (require.main === module && process.argv[2] === '--page') {
