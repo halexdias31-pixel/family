@@ -6,3 +6,5 @@
 /taxonomy-bulk.json
 /web-*.json
 /things/
+# BUILT BY tools/cards-gen.js from settings.json markRows (the marker's rows the site fetches).
+/mark-rows.json

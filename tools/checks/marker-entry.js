@@ -6,7 +6,7 @@
 const ENGINE = /\b(?:markTyped_|markRule_|markByScheme_|markLevels_|markScheme_)\(/, OK = ['js/shared-marking.js', 'js/mark-levels.js'];
 /* ONE ENTRY: markAnswer_ (js/mark-levels.js), called by the site's learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js) */
 const ENTRY = { 'js/learn.js': /return markAnswer_\(x, given, verdict, A, learnMarkData_\(\)\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/,
-  /* the emailed sheet marks with the site's data (marking.json, word-freq.json), so levels and PEEL rules mark as on the site */
+  /* the emailed sheet marks with the site's data (markRows, word-freq.json), so levels and PEEL rules mark as on the site */
   'backend/email-sheet.gs': /D = sheetMarkData_\(\)[\s\S]*sheetMarkPure_\([^;]*, null, D\)/ };
 function run(read, tracked, plant) {
   const src = f => plant && plant.files && f in plant.files ? plant.files[f] : read(f);

@@ -59,7 +59,7 @@ function sheetRepliesOp_(body) {
   return { ok: true, said: text_('sheet-marked', { n: tasks.length, right: n('right'), wrong: n('wrong'), later: n('sent') }) };
 }
 const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
-/* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from marking.json and word-freq.json): levels and PEEL rules read */
+/* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from markRows and word-freq.json): levels and PEEL rules read */
 const sheetMarkData_ = () => ({ rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) }); /* (made per call: no state kept across requests) */
 /* ONE SEND'S NEW ENTRIES, marked and kept on the student's record; the answers kept. */
 function sheetReadOne_(o) {

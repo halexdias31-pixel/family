@@ -1,6 +1,6 @@
 /* @family. — tools/checks/mark-algebra.js ALGEBRA MARKED EXACTLY (owner, 8 Dec; data/settings/owner.json: no AI in marking, never a wrong score):
    js/shared-marking.js markAlgebra_ (`rule: equiv E`, `rule: simplest simplify|expand|factorise E`) and js/mark-levels.js markAlgebraKey_ and markExprKey_ (an expression or nth term's key, `rule: simplest tidy K`)
-   (the key from a simplify, expand or factorise question's own expression, marking.json `compute` rows). Made-up answers: equal forms in
+   (the key from a simplify, expand or factorise question's own expression, markRows `compute` rows). Made-up answers: equal forms in
    any order, typed with − × ÷ and raised powers, are right; unequal ones are wrong; an equal answer not in the form asked is 0 under
    `simplest`; an answer whose exact form and values disagree (x + 1/10000000000 against x), or that can not be read (1/2x, √x), can not be
    marked (null), never scored. Keys computed from made-up questions, and a question with a power drawn beside a fraction's bar refused.
@@ -15,7 +15,7 @@ function load(read, plant) {
   if (plant === 'unit') { lv = lv.replace("vs.some(v => /[gmslphij]/.test(v) &&", "vs.some(v => false &&"); }
   if (plant === 'numeric') sm = sm.replace("return exact === null || value === null || exact !== value ? null : exact;", "return value;");
   const box = { WORDS_FILE: {} }; vm.runInNewContext(sm + '\n' + lv + '\nthis.A = markAlgebra_; this.K = markAlgebraKey_; this.E = markExprKey_;', box);
-  return { A: box.A, K: box.K, E: box.E, D: { rows: JSON.parse(read('data/settings/marking.json')) } };
+  return { A: box.A, K: box.K, E: box.E, D: { rows: require('../lib/marking-rows.js')(read) } };
 }
 /* [rule body type, body, typed answer, marks it must get (1 full, 0, null can not be marked)] */
 const CASES = [['equiv', 'x^2 + 5x + 6', '6 + 5x + x²', 1], ['equiv', 'x^2 + 5x + 6', '(x+2)(x+3)', 1], ['equiv', 'x^2 + 5x + 6', '(x+2)(x+4)', 0],

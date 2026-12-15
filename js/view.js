@@ -131,13 +131,13 @@ const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [RO
 /* A CARD'S END as a place in should's order (TASK_KINDS.ends); a card of no end comes after every end. because: site.form */
 const endAt_ = x => { const ends = TASK_KINDS.ends || [], E = TASK_KINDS.endOf || {}, D = typeof detailRule_ === 'function' && detailRule_(x), e = ends.indexOf(D && D.end != null ? D.end /* a detail's own end (access.js detailRule_) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
-function answerEnds_(tasks, facet, endAt) {
-  if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
+function answerEnds_(tasks, step, endAt) {
+  if (ENDS_NOW_ && ENDS_NOW_.has(step)) return ENDS_NOW_.get(step);
   const at = new Map(); let covered = 0;
-  const A = detailAnswers_(tasks, facet);
+  const A = detailAnswers_(tasks, step);
   tasks.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
     l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
-  if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
+  if (ENDS_NOW_) ENDS_NOW_.set(step, { at, covered });
   return { at, covered };
 }
 /* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextStepsLib_), so the warm-up (shell.js nextWarm_) can work them
@@ -242,18 +242,18 @@ function nextStepsNow_(tasks) {
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
-  const scan = full => stepOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
-    if (!full && probe.some(x => !detailOwn_(facet, x).length)) return;
+  const scan = full => stepOrder_().forEach(step => { if (none(step)) return;
+    if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.field)) || asked.indexOf(step.field) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
+    if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
-    const { at, covered } = answerEnds_(tasks, facet, endAt);
+    const { at, covered } = answerEnds_(tasks, step, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
-    const some = facet.some && covered && covered < tasks.length;
-    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, facet)) return;
-    const vals = detailValues(tasks, facet); if (!vals.length) return;
+    const some = step.some && covered && covered < tasks.length;
+    if ((at.size < 2 && !some && !(heads.has(step.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
+    const vals = detailValues(tasks, step); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
-      const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
+      const last = row[row.length - 1]; if (last && last.facet === step) last.values.push(v); else row.push({ facet: step, values: [v] }); });
   });
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);

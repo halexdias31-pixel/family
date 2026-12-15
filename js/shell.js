@@ -391,8 +391,8 @@ function nextRowsData_(all, tasks, f) { const out = [];
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
-  const putAny = (e, facet) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); }; /* one per detail, after its values: its place says which. because: should.still */
-  (pv ? pv.rows : nextRowsData_(all, tasks, f)).forEach(r => { const facet = detailDef_(r.f); putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); });
+  const putAny = (e, step) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(step)); }; /* one per detail, after its values: its place says which. because: should.still */
+  (pv ? pv.rows : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
@@ -721,8 +721,8 @@ function* nextWarmSteps_(base, field, value) {
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
     /* only the details the first look asks (view.js nextStepsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
-    for (const facet of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(facet) || facet.heading || asked.indexOf(facet.field) !== -1 || probe.some(x => !detailOwn_(facet, x).length) || !underOpen_(facet, items)) continue; yield;
-      STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, facet, endAt); } finally { ENDS_NOW_ = null; } }
+    for (const step of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(step) || step.heading || asked.indexOf(step.field) !== -1 || probe.some(x => !detailOwn_(step, x).length) || !underOpen_(step, items)) continue; yield;
+      STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, step, endAt); } finally { ENDS_NOW_ = null; } }
     yield; STUFF.filters = path.slice();
     const f = nextStep(items);
     if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;

@@ -24640,7 +24640,688 @@
  "londonBoroughs": {"_about":"LONDON'S LOCAL AUTHORITIES (owner, 30 Nov: boroughs from the official list): the 32 London boroughs and the City of London, as the London Government Act 1963 and the ONS name them (https://www.ons.gov.uk, local authority districts, region London). A source fact, copied once; the borough dropdown is this list (tools/cards-gen.js OPTION_SOURCES).","value":["Barking and Dagenham","Barnet","Bexley","Brent","Bromley","Camden","City of London","Croydon","Ealing","Enfield","Greenwich","Hackney","Hammersmith and Fulham","Haringey","Harrow","Havering","Hillingdon","Hounslow","Islington","Kensington and Chelsea","Kingston upon Thames","Lambeth","Lewisham","Merton","Newham","Redbridge","Richmond upon Thames","Southwark","Sutton","Tower Hamlets","Waltham Forest","Wandsworth","Westminster"],"unit":"London local authority","limits":"the ONS names, as the London Government Act 1963 sets them","because":"world:gov-uk","uses":"tools/cards-gen.js OPTION_SOURCES.boroughs (the borough dropdown)"},
  "gradeScales": {"_about":"EACH GRADE SCALE FROM ITS OUTSIDE SOURCE (owner, 7 Dec: no typed option lists). The regulators' and awarding bodies' own scales, highest first, each citing where it is published. A publisher's own scale (1st Class Maths, Corbettmaths: about 1-8) is not here: it is the set of grades its own rows carry, as its importer read them from its site (tools/checks/grades-derived.js derives it).","value":{"GCSE":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/gcse-new-grading-scale-factsheets","grades":["9","8","7","6","5","4","3","2","1","U"]},"A-Level":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A*","A","B","C","D","E","U"]},"AS":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A","B","C","D","E","U"]},"BTEC":{"source":"Pearson","cite":"https://qualifications.pearson.com/en/qualifications/btec-nationals.html","grades":["D*","D","M","P","U"],"say":{"D*":"Distinction*","D":"Distinction","M":"Merit","P":"Pass","U":"Unclassified"}}},"unit":"grade scale, highest first","limits":"each with its source and a citation (https)","because":"world:gov-uk","uses":"tools/checks/grades-derived.js"},
  "laws": {"_about":"THE LAWS THE SITE OBEYS (owner, 2 Dec: filled from public primary sources; because: persons+world:legislation). Each entry: `law` (its citation), `requires` (what it says, quoted or summarised from `url`, no advice added), `url` (the official page), `because` (the world:<source> in settings.json sources it is read from), `country` (ISO 3166-1 alpha-2 where it holds; GB-ENG/GB-EWS where narrower) and, where code must obey a number in it, that number (`age`, `days`). `code`: where the site obeys it, checked by tools/consequences.js (c:laws, c:majority, c:child-no-price, c:keep-days). `owner`: what only the owner can do (not code). The age of majority is read from here into SHARED_SETTINGS.majority by tools/cards-gen.js, never typed twice.","value":{"majority":{"law":"Family Law Reform Act 1969 s.1","requires":"\"a person shall attain full age on attaining the age of eighteen\" (England and Wales; Scotland: Age of Majority (Scotland) Act 1969 s.1; Northern Ireland: Age of Majority Act (Northern Ireland) 1969 s.1, both 18).","url":"https://www.legislation.gov.uk/ukpga/1969/46/section/1","because":"world:legislation","country":"GB","age":18,"code":"adultAge_ (js/shared-country.js, backend isChild_) reads SHARED_SETTINGS.majority, derived from this entry"},"parental-responsibility":{"law":"Children Act 1989 ss.2-3","requires":"\"parental responsibility\" means all the rights, duties, powers, responsibilities and authority which by law a parent of a child has in relation to the child and his property (s.3(1)); s.2 says who has it (a child's mother; the father if married to the mother at the birth or as s.4 provides; others by court order).","url":"https://www.legislation.gov.uk/ukpga/1989/41/section/3","because":"world:legislation","country":"GB-EWS","code":"a child's record is shown to the child, those who look after them, their tutors and the owner only (js/access.js, backend gate)"},"gdpr-principles":{"law":"UK GDPR art. 5","requires":"Personal data shall be processed lawfully, fairly and transparently; collected for specified, explicit and legitimate purposes; adequate, relevant and limited to what is necessary (data minimisation); accurate; kept in a form which permits identification no longer than necessary (storage limitation); and kept secure.","url":"https://www.legislation.gov.uk/eur/2016/679/article/5","because":"world:legislation","country":"GB","code":"backups and logs kept settings.json safety.keepDays, then deleted by the nightly job (backend/nightly.gs)"},"lawful-basis":{"law":"UK GDPR art. 6","requires":"Processing is lawful only if and to the extent that at least one basis applies: consent, contract, legal obligation, vital interests, public task or legitimate interests (art. 6(1)(a)-(f)).","url":"https://www.legislation.gov.uk/eur/2016/679/article/6","because":"world:legislation","country":"GB","owner":"name the basis for each kind of data in the privacy notice"},"child-consent-age":{"law":"UK GDPR art. 8 (as amended by Data Protection Act 2018 s.9)","requires":"Where consent is the basis for offering an information society service directly to a child, processing is lawful where the child is at least 13 years old; below 13, only if consent is given or authorised by the holder of parental responsibility.","url":"https://www.legislation.gov.uk/eur/2016/679/article/8","because":"world:legislation","country":"GB","age":13,"code":"a child's account is made by one who looks after them (people.gs), never by the child's own consent"},"privacy-notice":{"law":"UK GDPR art. 13","requires":"Where personal data are collected from the data subject, the controller shall provide at that time its identity and contact details, the purposes and lawful basis, the recipients, the retention period and the data subject's rights.","url":"https://www.legislation.gov.uk/eur/2016/679/article/13","because":"world:legislation","country":"GB","owner":"approve and publish the privacy notice (draft: docs/policies/privacy-notice.md)"},"childrens-code":{"law":"ICO Age appropriate design: a code of practice for online services (Data Protection Act 2018 s.123)","requires":"15 standards for online services likely to be accessed by children: best interests of the child, data protection impact assessments, age appropriate application, transparency, detrimental use of data, policies and community standards, default settings (high privacy), data minimisation, data sharing, geolocation, parental controls, profiling, nudge techniques, connected toys and devices, online tools.","url":"https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/","because":"world:ico","country":"GB","code":"no price shown to a child (js/cards-render.js); nothing moves unless chosen; no preset choices (c:no-preset)","owner":"a data protection impact assessment, and the code's statement on the site"},"data-protection-fee":{"law":"Data Protection (Charges and Information) Regulations 2018","requires":"\"organisations (including sole traders) that use personal information need to pay a data protection fee, unless they are exempt.\"","url":"https://ico.org.uk/for-organisations/data-protection-fee/","because":"world:ico","country":"GB","owner":"check exemption and register with the ICO (https://www.gov.uk/data-protection-register-notify-ico-personal-data)"},"dbs-checks":{"law":"Safeguarding Vulnerable Groups Act 2006; DBS eligibility guidance","requires":"The Disclosure and Barring Service's guidance sets whether a role working with children is eligible for a Basic, Standard, Enhanced or Enhanced with Barred List DBS check, including becoming a regulated activity provider and its responsibilities.","url":"https://www.gov.uk/government/publications/eligibility-for-roles-working-with-children","because":"world:gov-uk","country":"GB-EWS","owner":"hold a current DBS check for each tutor who teaches children"},"cancellation":{"law":"Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013 regs. 30, 36","requires":"For a service contract the cancellation period ends at the end of 14 days after the day on which the contract is entered into (reg. 30(2)); the trader must not begin the service within it unless the consumer has made an express request (reg. 36(1)).","url":"https://www.legislation.gov.uk/uksi/2013/3134/regulation/30","because":"world:legislation","country":"GB","days":14,"owner":"terms that state the 14-day right and ask for the express request when a lesson is booked within 14 days"}},"unit":"law","limits":"each from its official page (url), no advice added","because":"world:legislation","uses":"tools/cards-gen.js majority (SHARED_SETTINGS.majority), tools/checks consequences"},
- "termDates": {"_about":"THE MAINSTREAM TERM DATES (owner, 2 Dec): each country's school holidays by academic year, the dates most of its councils publish, read from their pages by tools/gen.js (world:gov-uk's card, shape council-pages) every build; GEN_KEEP keeps the committed ones.","value":{"countries":{"E":{"years":{"2026":[["2026-10-24","2026-11-01"],["2026-12-19","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-26","2027-04-11"],["2027-05-29","2027-06-06"],["2027-07-22","2027-08-31"]],"2027":[["2027-10-23","2027-10-31"],["2027-12-18","2028-01-03"],["2028-02-12","2028-02-20"],["2028-04-01","2028-04-17"],["2028-05-27","2028-06-04"],["2028-07-22","2028-08-31"]]}}},"source":"https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv (LGSL 36), each council's own page; the most common date per boundary"},"unit":"country -> academic year -> [first, last] day of each break","limits":"ISO dates","because":"world","uses":"SHARED_SETTINGS.termDates"},
+ "termDates": {"_about":"THE MAINSTREAM TERM DATES (owner, 2 Dec): each country's school holidays by academic year, the dates most of its councils publish, read from their pages by tools/gen.js (world:gov-uk's card, shape council-pages) every build; GEN_KEEP keeps the committed ones.","value":{"countries":{"E":{"years":{"2025":[["2025-10-25","2025-11-02"],["2025-12-20","2026-01-04"],["2026-02-14","2026-02-22"],["2026-03-28","2026-04-12"],["2026-05-23","2026-05-31"],["2026-07-18","2026-08-31"]],"2026":[["2026-10-24","2026-11-01"],["2026-12-19","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-26","2027-04-11"],["2027-05-29","2027-06-06"],["2027-07-21","2027-08-31"]],"2027":[["2027-10-23","2027-10-31"],["2027-12-18","2028-01-03"],["2028-02-12","2028-02-20"],["2028-04-01","2028-04-17"],["2028-05-27","2028-06-04"],["2028-07-22","2028-08-31"]]}}},"source":"https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv (LGSL 36), each council's own page; the most common date per boundary"},"unit":"country -> academic year -> [first, last] day of each break","limits":"ISO dates","because":"world","uses":"SHARED_SETTINGS.termDates"},
+ "markRows": {
+  "site": false,
+  "_about": "THE MARKER'S ROWS BY KIND (was data/settings/marking.json; owner, 9 Dec: the site and an emailed sheet mark alike): methods, level rule sets, word lists, PEEL boxes, question types, computed keys and units. Build-only: tools/cards-gen.js writes them for the site (data/mark-rows.json, fetched by js/learn.js learnMarkData_) and for the backend (MARK_DATA).",
+  "value": [
+   {
+    "kind": "method",
+    "name": "choice",
+    "tier": "dogma",
+    "says": "Options tapped as a set, against the key (choice_right)."
+   },
+   {
+    "kind": "method",
+    "name": "order",
+    "tier": "dogma",
+    "says": "Options in sequence, against every right order (choice_right ways)."
+   },
+   {
+    "kind": "method",
+    "name": "cells",
+    "tier": "dogma",
+    "says": "Each blank of a grid or table by its own exact ways (cells)."
+   },
+   {
+    "kind": "method",
+    "name": "accept",
+    "tier": "dogma",
+    "says": "Exact keys and aliases: numbers with tolerance, bands and units, fractions, algebra in any order, a forgiven typo (accept)."
+   },
+   {
+    "kind": "setting",
+    "name": "units",
+    "value": "when-asked",
+    "says": "A unit or % the key states is part of the answer only when the question asks for it (give units, give your answer in cm, as a percentage) or the row's mark scheme withholds a mark without it (unit required, correct unit, 1 mark for unit); otherwise a bare number earns it, as GCSE and A-level schemes credit it. The key opts out with the unit in brackets, 40.5 (%), or a bare way beside it, 40.5% | 40.5."
+   },
+   {
+    "kind": "setting",
+    "name": "forms",
+    "value": "when-asked",
+    "says": "A form the question asks for (as a fraction, in standard form, as a percentage), or the key names (form: fraction|standard|percent), is part of the answer where the key is written in it: an equal value in another form earns no mark (19/100, not 0.19; 6.75×10^-4, not 0.000675)."
+   },
+   {
+    "kind": "method",
+    "name": "levels",
+    "tier": "rules",
+    "says": "A long English answer (AQA 8700 Q2-Q5) by AQA level, mechanically (accept rule:levels <type>; <indicative points>): signals a script can see (quotations from the named lines, subject terms, analysis and evaluation words, indicative points, length; for Q5 paragraphs, vocabulary, sentence variety, punctuation range and spelling against data/word-freq.json) weighed by the type rows of kind levels below, distilled offline from AQA examiner-marked exemplars (tools/essay-cases.js). No AI at run time."
+   },
+   {
+    "kind": "method",
+    "name": "peel",
+    "tier": "rules",
+    "says": "A long English answer by PEEL elements and the level table below (accept rule:peel)."
+   },
+   {
+    "kind": "method",
+    "name": "points",
+    "tier": "rules",
+    "says": "Marking points counted, out of the maximum (accept rule:points)."
+   },
+   {
+    "kind": "method",
+    "name": "words",
+    "tier": "rules",
+    "says": "Key words, a point each (mark_words)."
+   },
+   {
+    "kind": "method",
+    "name": "equiv",
+    "tier": "rules",
+    "says": "An algebraic expression in any equal form (accept rule:equiv E): both read exactly to a ratio of polynomials with fraction coefficients, and valued at several points; both must agree, else it can not be marked (js/shared-marking.js markAlgebra_)."
+   },
+   {
+    "kind": "method",
+    "name": "simplest",
+    "tier": "rules",
+    "says": "Equal to E and in the form the question asks (accept rule:simplest simplify|expand|factorise E): collected like terms and fractions in lowest terms; no bracket left round a sum; every factor taken out and none that splits further over the whole numbers. Plainly not in the form is 0; a shape it can not decide can not be marked. `tidy` (an expression or nth term asked for, the key given): any simplified equal form is full, an unsimplified one can not be marked."
+   },
+   {
+    "kind": "method",
+    "name": "graph",
+    "tier": "rules",
+    "says": "Every visual maths answer drawn on the grid or pad (graphs, bar charts, plotted points and lines, shaded regions, constructions, angles, shapes, translations, reflections) held against its key geometrically: points, lines, lengths, angles and areas within tolerance (draw_answer)."
+   },
+   {
+    "kind": "method",
+    "name": "distilled",
+    "tier": "rules",
+    "says": "Long essays only (English, RS, History and the like): a rule set distilled offline for one part, rows of kind distilled {key, points}, marked as points. Data only; nothing is asked at run time."
+   },
+   {
+    "kind": "method",
+    "name": "unmarked",
+    "tier": "none",
+    "says": "No exact key and no mechanical rule (a photo of handwritten words or working; a photo of a drawn answer is read by its geometry and marked by the draw marker): saved, verdict unmarked. Never a person, never live AI."
+   },
+   {
+    "kind": "box",
+    "name": "Introduction",
+    "marks": "point"
+   },
+   {
+    "kind": "box",
+    "name": "Paragraph 1",
+    "marks": "point evidence explain link"
+   },
+   {
+    "kind": "box",
+    "name": "Paragraph 2",
+    "marks": "point evidence explain link"
+   },
+   {
+    "kind": "box",
+    "name": "Paragraph 3",
+    "marks": "point evidence explain link"
+   },
+   {
+    "kind": "level",
+    "level": "1",
+    "from": "1",
+    "name": "Simple, limited"
+   },
+   {
+    "kind": "level",
+    "level": "2",
+    "from": "4",
+    "name": "Some understanding and comment"
+   },
+   {
+    "kind": "level",
+    "level": "3",
+    "from": "7",
+    "name": "Clear, relevant"
+   },
+   {
+    "kind": "level",
+    "level": "4",
+    "from": "10",
+    "name": "Perceptive, detailed"
+   },
+   {
+    "kind": "technique",
+    "subject": "English Language",
+    "words": "metaphor~metaphors~metaphorical / simile~similes / personification~personifies~personified / alliteration~alliterative / sibilance~sibilant / onomatopoeia~onomatopoeic / imagery / semantic field / adjective~adjectives / adverb~adverbs / verb~verbs / noun~nouns / pronoun~pronouns / repetition~repeats~repeated / hyperbole / juxtaposition~juxtaposes / contrast~contrasts / oxymoron / pathetic fallacy / symbolism~symbol~symbolises / listing / triplet~tricolon / rhetorical question / short sentence~sentences / long sentence~sentences / minor sentence~sentences / complex sentence~sentences / simple sentence~sentences / exclamation~exclamatory / dialogue / tense / sensory language / connotation~connotations / foreshadowing~foreshadows / flashback / cyclical structure / shift~shifts / zooms~zoom / opening / ending~climax / tension / perspective~viewpoint / narrator / irony~ironic / tone"
+   },
+   {
+    "kind": "explain",
+    "subject": "English Language",
+    "words": "suggests~suggest~suggesting / implies~imply / shows~show~showing / conveys~convey / emphasises~emphasise~emphasizes~highlights~highlight / reveals~reveal / creates~create / connotes / makes the reader~makes us / effect~effects / evokes~evoke / reflects~reflect / portrays~portray / presents~present / because / so that / which means / this means"
+   },
+   {
+    "kind": "levels-words",
+    "name": "language",
+    "words": "adjective/adjectives/adverb/adverbs/verb/verbs/noun/nouns/pronoun/pronouns/simile/similes/metaphor/metaphors/metaphorical/personification/personifies/personified/alliteration/sibilance/sibilant/onomatopoeia/onomatopoeic/imagery/image/semantic field/lexical field/connotation/connotations/juxtaposition/juxtaposes/contrast/contrasts/repetition/repeated/listing/list/triplet/rule of three/hyperbole/exaggeration/rhetorical question/short sentence/simple sentence/complex sentence/compound sentence/minor sentence/fragment/exclamation/ellipsis/dash/colon/semicolon/first person/second person/third person/tone/mood/atmosphere/symbolism/symbolic/symbol/irony/ironic/sarcasm/sarcastic/oxymoron/emotive/superlative/modal/imperative/direct address/anecdote/pathetic fallacy/foreshadowing/register/colloquial/dialogue/phrase/present tense/past tense/zoomorphism/anthropomorphism/sensory/plosive/pun/paradox/euphemism/statistic/statistics/declarative/interrogative/abstract noun/comparative/premodifier/sentence form/sentence forms/word choice/language feature/language features/figurative/descriptive/description/narrative voice/humour/humorous/tricolon/asyndetic/syndetic/hyphenated"
+   },
+   {
+    "kind": "levels-words",
+    "name": "structure",
+    "words": "opening/opens/beginning/begins/ending/ends/end/shift/shifts/shifted/focus/focuses/focused/zooms/zoom/narrows/widens/flashback/flashbacks/cyclical/circular/perspective/narrator/narrative/viewpoint/paragraph/paragraphs/climax/tension/pace/pacing/chronological/sequence/introduces/introduced/develops/development/contrast/juxtaposition/dialogue/repetition/foreshadowing/foreshadows/structure/structural/structured/sentence/final/finally/resolution/turning point/interrupts/interruption/moves/transition/build-up/builds/building/cliffhanger/withholding/delayed/reveal/revelation/time/setting/motif/one-line paragraph/short paragraph/single-sentence/first person/third person/bookends/frames/framing"
+   },
+   {
+    "kind": "levels-words",
+    "name": "analysis",
+    "words": "suggests/suggest/suggesting/implies/imply/implying/connotes/connotation/connotations/creates/create/creating/effect/effects/emphasises/emphasise/emphasizes/emphasising/highlights/highlight/highlighting/conveys/convey/conveying/reflects/reflect/reveals/reveal/evokes/evoke/symbolises/symbolise/represents/indicates/reinforces/reinforce/signals/portrays/portray/presents/present/depicts/illustrates/demonstrates/as if/as though/perhaps/makes the reader/the reader/readers/we feel/we sense/encourages/positions/invites/heightens/intensifies/builds/captures/so that/in order to/which shows/this shows/shows that/shows how/because"
+   },
+   {
+    "kind": "levels-words",
+    "name": "evaluate",
+    "words": "agree/agreed/disagree/convincing/convincingly/convinced/effective/effectively/successful/successfully/succeeds/extent/partly/partially/to some degree/however/although/though/whereas/yet/i think/i believe/i feel/in my opinion/overall/ultimately/arguably/rather than/statement/student/the student/impression/impressions/i would/certainly/undoubtedly/somewhat/on the other hand/initially/at first/it could be argued/powerful/powerfully/skilful/skilfully/cleverly/vivid/vividly"
+   },
+   {
+    "kind": "levels-words",
+    "name": "compare",
+    "words": "whereas/while/whilst/similarly/likewise/both/in contrast/unlike/on the other hand/however/differ/differs/different/difference/differences/similar/similarity/the same/also/contrasts/contrasting/compared/in comparison/conversely/meanwhile/by contrast/alternatively/equally/in source a/in source b/source a/source b"
+   },
+   {
+    "kind": "levels-words",
+    "name": "imagery",
+    "words": "like a/like an/like the/as if/as though/as a/seemed to/as it/resembled/whispered/danced/crept/screamed/glittered/shimmered/smell/smelled/scent/taste/tasted/sound/silence/echoed/glow/glowing"
+   },
+   {
+    "kind": "levels",
+    "name": "p1q2",
+    "ao": "AO2",
+    "of": 8,
+    "terms": "language",
+    "weights": "inlines 3 @3; term 4 @6; analysis 3 @2; content 2 @2; words 1 @180",
+    "cuts": "0.10 0.40 0.55 0.80",
+    "short": 30
+   },
+   {
+    "kind": "levels",
+    "name": "p1q3",
+    "ao": "AO2",
+    "of": 8,
+    "terms": "structure",
+    "weights": "quote 4 @3; term 4 @4; analysis 1 @5; words 4 @380",
+    "cuts": "0.12 0.30 0.45 0.70",
+    "short": 30
+   },
+   {
+    "kind": "levels",
+    "name": "p1q4",
+    "ao": "AO4",
+    "of": 20,
+    "terms": "language",
+    "weights": "inlines 2 @2; evaluate 1 @10; analysis 1 @3; term 4 @4; words 3 @250",
+    "cuts": "0.08 0.30 0.50 0.70",
+    "short": 40
+   },
+   {
+    "kind": "levels",
+    "name": "p2q2",
+    "ao": "AO1",
+    "of": 8,
+    "terms": "compare",
+    "weights": "analysis 1 @8; content 1 @6; words 1 @250",
+    "cuts": "0.10 0.20 0.50 0.53",
+    "short": 30
+   },
+   {
+    "kind": "levels",
+    "name": "p2q3",
+    "ao": "AO2",
+    "of": 12,
+    "terms": "language",
+    "weights": "inlines 3 @3; term 4 @2; analysis 4 @2.5; content 1 @3; words 2 @150",
+    "cuts": "0.12 0.30 0.50 0.60",
+    "short": 30
+   },
+   {
+    "kind": "levels",
+    "name": "p2q4",
+    "ao": "AO3",
+    "of": 16,
+    "terms": "language",
+    "weights": "compare 3 @4; analysis 2 @5; term 1 @9; words 2 @350",
+    "cuts": "0.12 0.37 0.52 0.60",
+    "short": 40
+   },
+   {
+    "kind": "levels",
+    "name": "p1q5",
+    "ao": "AO5",
+    "of": 24,
+    "weights": "words 3 @650; paras 2 @8; rare 1 @0.45; imagery 2 @6; varied 1 @0.8",
+    "cuts": "0.15 0.35 0.55 0.75",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "p1q5",
+    "ao": "AO6",
+    "of": 16,
+    "weights": "spell 3 @0.88; demarc 2 @0.6; punct 2 @5; varied 1 @0.8; rare 1 @0.45",
+    "cuts": "0.15 0.35 0.55 0.75",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "p2q5",
+    "ao": "AO5",
+    "of": 24,
+    "weights": "words 3 @650; paras 2 @8; rare 1 @0.45; evaluate 2 @4; varied 1 @0.8",
+    "cuts": "0.15 0.35 0.55 0.75",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "p2q5",
+    "ao": "AO6",
+    "of": 16,
+    "weights": "spell 3 @0.88; demarc 2 @0.6; punct 2 @5; varied 1 @0.8; rare 1 @0.45",
+    "cuts": "0.15 0.35 0.55 0.75",
+    "short": 60
+   },
+   {
+    "kind": "levels-words",
+    "name": "literature",
+    "words": "method/methods/language/structure/form/imagery/image/metaphor/simile/symbol/symbolism/symbolic/motif/foreshadowing/foreshadows/irony/ironic/dramatic irony/juxtaposition/contrast/soliloquy/aside/monologue/dialogue/stage direction/stage directions/audience/reader/readers/narrator/narrative/first person/third person/tone/mood/atmosphere/verb/adjective/noun/imperative/rhetorical question/repetition/rhyme/rhyme scheme/enjambment/caesura/stanza/volta/sonnet/dramatic monologue/free verse/rhythm/meter/iambic/blank verse/prose/couplet/allegory/allusion/personification/pathetic fallacy/semantic field/connotation/connotations/characterisation/protagonist/antagonist/tragic hero/hamartia/climax/exposition/context/contextual/society/social/class/gender/patriarchal/patriarchy/victorian/elizabethan/jacobean/edwardian/religion/religious/supernatural/morality/moral/capitalism/socialism/responsibility/power/conflict/theme/themes/message/purpose/intention"
+   },
+   {
+    "kind": "levels",
+    "name": "l1shak",
+    "ao": "AO1-3",
+    "of": 30,
+    "terms": "literature",
+    "weights": "quote 3 @6; analysis 3 @8; term 2 @6; content 2 @5; evaluate 1 @3; words 3 @700; paras 1 @5",
+    "cuts": "0.05 0.25 0.40 0.55 0.70 0.85",
+    "names": "simple, explicit/supported, relevant/explained, structured/clear/thoughtful, developed/convincing, critical",
+    "short": 60,
+    "note": "Literature (8702), from AQA's examiner reports: the top levels quote briefly and often from across the whole text, name the writer's methods, tie context to the question and keep answering it"
+   },
+   {
+    "kind": "levels",
+    "name": "l1shak",
+    "ao": "AO4",
+    "of": 4,
+    "weights": "spell 3 @0.88; demarc 2 @0.6; punct 2 @5; rare 1 @0.45; varied 1 @0.8",
+    "cuts": "0.25 0.50 0.75",
+    "names": "threshold/intermediate/high",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "l1novel",
+    "ao": "AO1-3",
+    "of": 30,
+    "terms": "literature",
+    "weights": "quote 3 @6; analysis 3 @8; term 2 @6; content 2 @5; evaluate 1 @3; words 3 @700; paras 1 @5",
+    "cuts": "0.05 0.25 0.40 0.55 0.70 0.85",
+    "names": "simple, explicit/supported, relevant/explained, structured/clear/thoughtful, developed/convincing, critical",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "l2modern",
+    "ao": "AO1-3",
+    "of": 30,
+    "terms": "literature",
+    "weights": "quote 2 @5; analysis 3 @8; term 2 @6; content 3 @5; evaluate 1 @3; words 3 @700; paras 1 @5",
+    "cuts": "0.05 0.25 0.40 0.55 0.70 0.85",
+    "names": "simple, explicit/supported, relevant/explained, structured/clear/thoughtful, developed/convincing, critical",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "l2modern",
+    "ao": "AO4",
+    "of": 4,
+    "weights": "spell 3 @0.88; demarc 2 @0.6; punct 2 @5; rare 1 @0.45; varied 1 @0.8",
+    "cuts": "0.25 0.50 0.75",
+    "names": "threshold/intermediate/high",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "l2poetry",
+    "ao": "AO1-3",
+    "of": 30,
+    "terms": "literature",
+    "weights": "quote 2 @6; analysis 3 @8; term 2 @6; compare 3 @6; content 1 @4; words 3 @700; paras 1 @5",
+    "cuts": "0.05 0.25 0.40 0.55 0.70 0.85",
+    "names": "simple, explicit/supported, relevant/explained, structured/clear/thoughtful, developed/convincing, critical",
+    "short": 60
+   },
+   {
+    "kind": "levels",
+    "name": "l2unseen",
+    "ao": "AO1-2",
+    "of": 24,
+    "terms": "literature",
+    "weights": "quote 3 @5; analysis 3 @6; term 2 @5; content 1 @3; words 2 @450; paras 1 @4",
+    "cuts": "0.10 0.30 0.50 0.70",
+    "names": "simple, explicit/relevant, explained/clear/convincing, critical",
+    "short": 40
+   },
+   {
+    "kind": "levels",
+    "name": "l2pair",
+    "ao": "AO2",
+    "of": 8,
+    "terms": "literature",
+    "weights": "compare 3 @4; term 2 @3; analysis 2 @3; quote 1 @2; words 1 @250",
+    "cuts": "0.10 0.30 0.50 0.70",
+    "names": "simple/relevant/clear/convincing, critical",
+    "short": 30
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-1-2$",
+    "rule": "levels p1q2",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-1-3$",
+    "rule": "levels p1q3",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-1-4$",
+    "rule": "levels p1q4",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-1-5$",
+    "rule": "levels p1q5",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-2-2$",
+    "rule": "levels p2q2",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-2-3$",
+    "rule": "levels p2q3",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-2-4$",
+    "rule": "levels p2q4",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8700-\\w+-2-5$",
+    "rule": "levels p2q5",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-1-0[1-6]$",
+    "rule": "levels l1shak",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-1-(0[7-9]|1[0-3])$",
+    "rule": "levels l1novel",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-1M-\\d+$",
+    "rule": "levels l2modern",
+    "says": "the 2021-22 adapted papers: 1M is the modern texts, marked as every modern-text question"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-(2111|2206)-2-0[1-6]$",
+    "rule": "levels l1shak",
+    "says": "the 2021-22 adapted papers: Paper 2 opens with Shakespeare"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-1N-\\d+$",
+    "rule": "levels l1novel",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-1P-\\d+$",
+    "rule": "levels l2poetry",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-2-(0[1-9]|1\\d|2[0-4])$",
+    "rule": "levels l2modern",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-2-2[5-7]$",
+    "rule": "levels l2poetry",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-2-\\d\\d1$",
+    "rule": "levels l2unseen",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "type",
+    "row": "^Q-AQA-8702-\\w+-2-\\d\\d2$",
+    "rule": "levels l2pair",
+    "says": "the question type by its place on the paper: every series marked by the one rule set"
+   },
+   {
+    "kind": "compute",
+    "op": "value",
+    "pattern": "^(?:work out|calculate|evaluate)\\s*:?\\s*([-\\d.\\s+×÷x*\\/()^]+?)\\s*\\.?$",
+    "says": "a sum written out: its value"
+   },
+   {
+    "kind": "compute",
+    "op": "percent-of",
+    "pattern": "^(?:work out|calculate|find)\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s*of\\s*£?(\\d+(?:\\.\\d+)?)\\s*\\w*\\.?$",
+    "says": "a percentage of an amount"
+   },
+   {
+    "kind": "compute",
+    "op": "percent-change",
+    "pattern": "^(increase|decrease)\\s+£?(\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s*\\.?$",
+    "says": "an amount increased or decreased by a percentage"
+   },
+   {
+    "kind": "compute",
+    "op": "as-percent",
+    "pattern": "^(?:write|express)\\s+£?(\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s+as a percentage of\\s+£?(\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s*\\.?$",
+    "says": "one amount as a percentage of another"
+   },
+   {
+    "kind": "compute",
+    "op": "fraction-of",
+    "pattern": "^(?:work out|calculate|find)\\s+(?:\\(\\((\\d+)\\)\\/\\((\\d+)\\)\\)|(\\d+)\\s*\\/\\s*(\\d+))\\s+of\\s+£?(\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s*\\.?$",
+    "says": "a fraction of an amount"
+   },
+   {
+    "kind": "compute",
+    "op": "solve",
+    "pattern": "^solve\\s+([-\\d\\sa-z+×÷*\\/()=.]+?)\\s*\\.?$",
+    "says": "a linear equation in one letter: its root"
+   },
+   {
+    "kind": "compute",
+    "op": "quadratic",
+    "pattern": "^solve\\s+([-\\d\\sa-z+×÷*\\/()=.^]+?)\\s*\\.?$",
+    "says": "a quadratic equation in one letter: its roots"
+   },
+   {
+    "kind": "compute",
+    "op": "simultaneous",
+    "pattern": "^solve (?:algebraically )?the simultaneous equations\\b",
+    "says": "two linear equations in two letters: x, then y"
+   },
+   {
+    "kind": "compute",
+    "op": "simplify",
+    "pattern": "^simplify(?:\\s+fully|\\s+completely)?\\s*:?\\s*(.+?)\\s*\\.?$",
+    "says": "an expression to simplify: it collected, cancelled or factorised (rule: simplest simplify)"
+   },
+   {
+    "kind": "compute",
+    "op": "expand",
+    "pattern": "^(?:expand|multiply out)(?:\\s+and\\s+simplify(?:\\s+fully)?|\\s+fully)?\\s*:?\\s*(.+?)\\s*\\.?$",
+    "says": "brackets to expand: the polynomial collected (rule: simplest expand)"
+   },
+   {
+    "kind": "compute",
+    "op": "factorise",
+    "pattern": "^factori[sz]e(?:\\s+fully|\\s+completely)?\\s*:?\\s*(.+?)\\s*\\.?$",
+    "says": "an expression to factorise: common factors out, then rational roots (rule: simplest factorise)"
+   },
+   {
+    "kind": "compute",
+    "op": "expression",
+    "pattern": "^(?!.*(?:in the form|simplif|factori|expand|show that|prove|partial fraction|vector|identity|subject|equation)).*\\b(?:an expression|n ?th term)\\b",
+    "says": "an expression or nth term asked for: the scheme's key in any equal simplified form (rule: simplest tidy)"
+   },
+   {
+    "kind": "compute",
+    "op": "common",
+    "pattern": "^(?:find|work out|write down|calculate)\\s+the\\s+(highest common factor|lowest common multiple)(?:\\s*\\((?:hcf|lcm)\\))?\\s+of\\s+(\\d+(?:\\s*,\\s*\\d+)*\\s*,?\\s+and\\s+\\d+)\\s*\\.?$",
+    "says": "the highest common factor or lowest common multiple of whole numbers"
+   },
+   {
+    "kind": "compute",
+    "op": "round",
+    "pattern": "^round\\s+(\\d[\\d,]*(?:\\.\\d+)?)\\s+to\\s+(?:the\\s+)?(?:nearest\\s+([\\d,]+|ten|hundred|thousand|million|whole number|integer)|(\\d|one|two|three|four)\\s+(decimal places?|significant figures?))\\s*\\.?$",
+    "says": "a number rounded to a place or to significant figures (half up)"
+   },
+   {
+    "kind": "compute",
+    "op": "root",
+    "pattern": "^(?:find|work out|write down|what is)\\s+(?:the value of\\s+)?the\\s+(square|cube)\\s+root of\\s+(\\d+(?:\\.\\d+)?)\\s*[?.]?$",
+    "says": "the square or cube root of a number, where it is exact"
+   },
+   {
+    "kind": "compute",
+    "op": "reciprocal",
+    "pattern": "^(?:find|work out|write down)\\s+(?:the value of\\s+)?the reciprocal of\\s+(-?\\d+(?:\\.\\d+)?)\\.?(?:\\s+give your answer as a decimal\\.?)?$",
+    "says": "the reciprocal of a number, where it is an exact short decimal"
+   },
+   {
+    "kind": "compute",
+    "op": "share",
+    "pattern": "^(?:([a-z]+)(?:, ([a-z]+))? and ([a-z]+) |two friends )?share (?:£|\\$)?(\\d+(?:\\.\\d+)?)(?: sweets)? in the ratio (\\d+)\\s*:\\s*(\\d+)(?:\\s*:\\s*(\\d+))?\\.?\\s*(.*)$",
+    "says": "an amount shared in a ratio: each share, the larger or smaller, or a named person's"
+   },
+   {
+    "kind": "compute",
+    "op": "rectangle",
+    "pattern": "^a rectangle is (\\d+(?:\\.\\d+)?) ?(mm|cm|m|km) long and (\\d+(?:\\.\\d+)?) ?(mm|cm|m|km) wide\\.? work out its (area|perimeter)\\.?$",
+    "says": "a rectangle's area or perimeter from its length and width in one unit"
+   },
+   {
+    "kind": "compute",
+    "op": "interest",
+    "pattern": "^(?:([a-z]+) invests £(\\d+(?:\\.\\d+)?) for (\\d+) years in an account paying (\\d+(?:\\.\\d+)?)% (simple|compound) interest\\.? work out (?:the value of \\S+ investment at the end of \\3 years|how much interest \\S+ made at the end of the \\3 years)|£(\\d+(?:\\.\\d+)?) is invested in a bank for (\\d+) years\\.? the bank pays (simple) interest at a rate of (\\d+(?:\\.\\d+)?)% per year\\.? work out the total amount of simple interest[^.]*)\\.?$",
+    "says": "an amount invested at simple or compound interest: its value, or the interest, to the penny"
+   },
+   {
+    "kind": "compute",
+    "op": "average",
+    "pattern": "^(?:.*?(?:\\b(?:is|are|were)|:)\\s+)?((?:-?\\d+(?:\\.\\d+)?\\s*,\\s*){2,}(?:and\\s+)?-?\\d+(?:\\.\\d+)?)\\.?\\s+work out the (mean|median|range)\\b[^.]*\\.?$",
+    "says": "the mean, median or range of the numbers a question lists"
+   },
+   {
+    "kind": "compute",
+    "op": "convert",
+    "pattern": "^(?:change|convert)\\s+(\\d+(?:\\.\\d+)?)\\s*([a-z]+)\\s+(?:in)?to\\s+([a-z]+)\\s*\\.?$",
+    "says": "a metric amount in another metric unit"
+   },
+   {
+    "kind": "unit",
+    "of": "length",
+    "names": "mm/millimetre/millimetres/millimeter/millimeters",
+    "size": 0.001,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "length",
+    "names": "cm/centimetre/centimetres/centimeter/centimeters",
+    "size": 0.01,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "length",
+    "names": "m/metre/metres/meter/meters",
+    "size": 1,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "length",
+    "names": "km/kilometre/kilometres/kilometer/kilometers",
+    "size": 1000,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "mass",
+    "names": "mg/milligram/milligrams",
+    "size": 0.001,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "mass",
+    "names": "g/gram/grams",
+    "size": 1,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "mass",
+    "names": "kg/kilogram/kilograms",
+    "size": 1000,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "mass",
+    "names": "tonne/tonnes",
+    "size": 1000000,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "volume",
+    "names": "ml/millilitre/millilitres/milliliter/milliliters",
+    "size": 0.001,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "volume",
+    "names": "cl/centilitre/centilitres",
+    "size": 0.01,
+    "says": "SI Brochure, the metric prefixes"
+   },
+   {
+    "kind": "unit",
+    "of": "volume",
+    "names": "l/litre/litres/liter/liters",
+    "size": 1,
+    "says": "SI Brochure, the metric prefixes"
+   }
+  ],
+  "unit": "marking rows",
+  "because": "owner"
+ },
  "tz": {"value":"Europe/London","unit":"IANA time zone","limits":"one zone of the IANA tz database","because":"owner","uses":"SHARED_SETTINGS.tz"},
  "outcomes": {"_about":"AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec; owner.json): no attendance feature. A whole entry (trimmed, any case) that is one of these words is that outcome, stored as the verdict it makes on the one attempt row (`right`: done, 1 of 1; `said`: kept under it, not done); anything else typed is a private note (`said`). Each entry is its typer's alone (backend/doget.gs submissionsBuild_). Read by js/shared-marking.js outcomeOf_; held by tools/checks/outcomes.js.","value":{"done":"right","cancelled late":"right","absent":"right","cancelled":"said"},"unit":"outcome word -> stored verdict","limits":"each verdict right or said","because":"owner","uses":"SHARED_SETTINGS.outcomes (js/shared-marking.js outcomeOf_)"},
  "siteTask": {"value":"site-settings","unit":"task id","limits":"one task id in the things store","because":"owner","uses":"SHARED_SETTINGS.siteTask (backend/constants.gs SITE_TASK: the site's settings task; whoever it is shared with holds the site's settings, owner 11 Dec: no account is special)"},
