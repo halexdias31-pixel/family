@@ -6,7 +6,6 @@
    whole from js/find-pen.js (060ee600), unchanged but for the sketch. because: owner */
 const SVG_TRANSFORM_RE = /\btransform\s*=/; /* an SVG transform attribute, said once */
 const SVG_VIEWBOX_RE = /viewBox\s*=\s*["']\s*([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/; /* an SVG viewBox and its four numbers, said once */
-const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4;
 /* ---------- A DRAWN ANSWER IS MARKED BY ITS GEOMETRY (366) */
 /* The figure as numbers: its viewBox, its ruled grid (`padGrid_`) and its numeric labels, which give an axis its scale. */
 function drawFig_(svg) {
@@ -42,7 +41,8 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5 };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360 };
+const FULL_TURN = MARK_DRAW_.fullTurn, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4; /* a whole turn in degrees */
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -334,8 +334,8 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
       });
       const S = best ? best.S : [];
       /* `head`: a vector's arrowhead, ink at the far end that is not the shaft */
-      const headOk = !it.head || (S.length === 1 && ink.some(s => s.pl.some(p => near(p, S[0][1]) <= F.sq * 1.2 && near(p, S[0][1]) > tol * 0.5 && dLine(p, S[0][0], S[0][1]) > tol * 0.4)));
-      return { ok: !!best && best.n >= (it.need || S.length) && headOk, ex: q => S.concat(also).some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) || (it.head && S.length === 1 && near(q, S[0][1]) <= F.sq * 1.4) };
+      const headOk = !it.head || (S.length === 1 && ink.some(s => s.pl.some(p => near(p, S[0][1]) <= F.sq * MARK_DRAW_.headNear && near(p, S[0][1]) > tol * 0.5 && dLine(p, S[0][0], S[0][1]) > tol * MARK_DRAW_.headOff)));
+      return { ok: !!best && best.n >= (it.need || S.length) && headOk, ex: q => S.concat(also).some(s => dSeg(q, s[0], s[1]) <= tol * MARK_DRAW_.exBand) || (it.head && S.length === 1 && near(q, S[0][1]) <= F.sq * MARK_DRAW_.headEx) };
     },
     line(it, ink, F, tol) {
       const a = F.v(it.thru[0]), b = F.v(it.thru[1]);
@@ -705,7 +705,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
         if (one) put([[b[0] - d * q * MARK_DRAW_.arrowBack, y - q * MARK_DRAW_.arrowWide], [b[0], y], [b[0] - d * q * MARK_DRAW_.arrowBack, y + q * MARK_DRAW_.arrowWide]]);
-        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += FULL_TURN / 12) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, QUARTER_TURN, r * 0.8), at(c, HALF_TURN + QUARTER_TURN, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
+        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += FULL_TURN / 12) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * MARK_DRAW_.fillCross), at(c, HALF_TURN, r * MARK_DRAW_.fillCross)]); put([at(c, QUARTER_TURN, r * MARK_DRAW_.fillCross), at(c, HALF_TURN + QUARTER_TURN, r * MARK_DRAW_.fillCross)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * MARK_DRAW_.fillRing, c[1] + (p[1] - c[1]) * MARK_DRAW_.fillRing])); } });
       }
       if (it.k === 'fit') {
         const y = lsq(it.at, it.deg || 1), X = it.at.map(p => p[0]), x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), pl = [];
