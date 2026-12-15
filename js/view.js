@@ -250,7 +250,7 @@ function nextStepsNow_(tasks) {
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = facet.some && covered && covered < tasks.length;
-    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || facetWhy_(tasks, facet)) return;
+    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, facet)) return;
     const vals = detailValues(tasks, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
