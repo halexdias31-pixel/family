@@ -274,6 +274,12 @@ function markBesideNext(mine, qText) {
   const z = zero[0], nx = mine[mine.indexOf(z) + 1], e = nx ? marksEach(qText.get(nx.id) || '') : [];
   if (e.length >= 2 && nx.marks === e.reduce((a, m) => a + m, 0)) { z.marks = e[0]; nx.marks -= e[0]; }
 }
+/* A SCHEME WHOSE TABLE HEADS EACH QUESTION "Qu 6   Scheme   Marks   AO" (Pearson A level, 15 Dec: 9MA0 June 2024 Paper 31's parts read under
+   question 1): the number alone, its parts below it; and its Notes under each (the examiners' guidance to the parts above, "(c) B1 for 100")
+   are no answer, dropped to the next question's head. A scheme with no such heads is as it was. tools/checks/ms-qu-heads.js */
+const QU_HEAD = /^\f?[ \t]*Qu(?:estion)?\.?[ \t]+(\d{1,2})[ \t]{2,}Scheme\b.*$/gm;
+function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_HEAD.lastIndex = 0;
+  return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 async function read(chain, pid) {
@@ -306,7 +312,7 @@ async function read(chain, pid) {
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
-    const lines = (boxedMs ? msRaw : msRaw.replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
+    const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
@@ -771,4 +777,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { quHeads, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
