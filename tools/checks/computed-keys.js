@@ -1,5 +1,5 @@
 /* @family. — tools/checks/computed-keys.js A MATHS KEY COMPUTED FROM THE QUESTION (owner, 7 Dec; docs/derive.md "One wood chipper"): the
-   marker's `compute` rows (data/settings/marking.json, js/mark-levels.js markComputed_) work out a sum's value, a percentage of an amount and a
+   marker's `compute` rows (settings.json markRows, js/mark-levels.js markComputed_) work out a sum's value, a percentage of an amount and a
    linear equation's root, a percentage change, one amount as a percentage of another, a fraction of an amount, a quadratic's roots, a pair of simultaneous equations, the HCF or LCM of whole numbers, a number rounded, an exact root or reciprocal, an amount shared in a ratio, a rectangle's area or perimeter, money at simple or compound interest, the mean, median or range of a listed set and a metric conversion from the question's own words, and refuse words whose markup they could lose (a root, a power). Where the private
    words are held (never in CI), every computed key must equal its scheme's key: a disagreement is a fault to look into (the scheme wins on the
    card). Planted: the solver's sign turned, the markup guard dropped, HCF and LCM swapped, rounding left to binary fractions, a share given to the other person. because: owner */
@@ -32,7 +32,7 @@ function load(read, plant) {
   if (plant === 'median') lv = lv.replace('return s.length % 2 ? s[(s.length - 1) / 2] :', 'return s.length % 2 ? s[(s.length - 1) / 2] : s[s.length / 2] || ');
   if (plant === 'guard') lv = lv.replace("if (/[<&√∛]/.test(", 'if (false && /[<&√∛]/.test(');
   const box = { WORDS_FILE: {} }; vm.runInNewContext(read('js/shared-marking.js') + '\n' + lv + '\nthis.C = markComputed_; this.N = markNumsOf_;', box);
-  const D = { rows: JSON.parse(read('data/settings/marking.json')) }; return { C: h => box.C(h, D), N: box.N };
+  const D = { rows: require('../lib/marking-rows.js')(read) }; return { C: h => box.C(h, D), N: box.N };
 }
 function faults(read, plant, words) {
   let M; try { M = load(read, plant); } catch (e) { return ['the marker does not load: ' + e.message]; }

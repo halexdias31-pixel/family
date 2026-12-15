@@ -505,13 +505,13 @@ function learnMarkOf_(x, given, verdict) {
   if (verdict === 'wrong' && !g.trim()) return false;
   return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
 }
-/* THE MARKING DATA BY QUESTION TYPE (data/settings/marking.json: the level rule sets, word lists, PEEL boxes) and the spelling list
+/* THE MARKING DATA BY QUESTION TYPE (settings.json markRows: the level rule sets, word lists, PEEL boxes) and the spelling list
    (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
 let LEARN_MARK_DATA = null;
 function learnMarkData_() {
   /* through the one loader (store.js get_, learnGet_), never a fetch of its own (tools/checks/one-fetch.js). */
   if (!LEARN_MARK_DATA && typeof fetch === 'function') { const M = LEARN_MARK_DATA = { rows: null, freq: null };
-    learnGet_('data/settings/marking.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.rows = j; ANS_V_++; } });
+    learnGet_('data/mark-rows.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.rows = j; ANS_V_++; } });
     learnGet_('data/word-freq.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.freq = new Map((j.words || []).map((w, i) => [w, i])); ANS_V_++; } }); }
   return LEARN_MARK_DATA && LEARN_MARK_DATA.rows && LEARN_MARK_DATA.freq ? LEARN_MARK_DATA : null;
 }

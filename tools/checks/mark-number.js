@@ -12,7 +12,7 @@ const PLANTS = {
 function load(read, plant) {
   const sm = (PLANTS[plant] || (s => s))(read('js/shared-marking.js')), box = { WORDS_FILE: {}, module: undefined };
   vm.runInNewContext(sm + '\n' + read('js/mark-levels.js') + '\nthis.M = markAnswer_;', box);
-  return { M: box.M, D: { rows: JSON.parse(read('data/settings/marking.json')) } };
+  return { M: box.M, D: { rows: require('../lib/marking-rows.js')(read) } };
 }
 const A = { key: 'answer', accept: 'accept', or: '|' };
 const FAR = { html: '<p>How far did the car go?</p>', answer: '<b>35 m</b> &mdash; 7 × 5.', accept: '35 | 35 m' }, MEAN = { html: '<p>Work out the mean</p>', answer: '3', accept: '3 | 3.0' };

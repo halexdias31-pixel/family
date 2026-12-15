@@ -83,7 +83,7 @@ function marker(read, plant) {
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
-    'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
+    'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).map(mo).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
     '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
   box.mark.rule = box.rule; box.mark.method = box.method; box.mark.of = box.markOf; return box.mark;
@@ -94,7 +94,7 @@ const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s =
 function faults(read, plant, library) {
   let mark; try { mark = marker(read, plant); } catch (e) { return ['the marker does not load: ' + e.message]; }
   const out = [];
-  /* LEVELS BY TYPE (marking.json p1q2, every series' Paper 1 Q2): a developed analysis is a high level, a line of opinion the lowest, and the
+  /* LEVELS BY TYPE (markRows p1q2, every series' Paper 1 Q2): a developed analysis is a high level, a line of opinion the lowest, and the
      result lists the criteria met. */
   /* METHOD MARKS from the scheme's own M1 notes: the working shown earns them, never the accuracy mark */
   [['28 + 10 = 38, 38 ÷ 2 = 18', 1], ['38 ÷ 2 = 19', 0], ['10 + 28 = 38 so 19', 1]].forEach(([g, want]) => { const r = mark.method('<b>19</b> &mdash; M1 for 28 + 10 (= 38), A1 for 19', g, 2);
