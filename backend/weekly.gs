@@ -16,7 +16,7 @@ function weeklyOf_(tasks, now, pid) {
 /* THE WEEK AS AN EMAIL: plain HTML with the site's own link (never a redirect), or null when there is nothing to say. */
 function weeklyMail_(w, to) {
   if (!w || (!w.due.length && !w.shared.length)) return null;
-  const esc = t => S(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';'), day = m => new Date(m * 6e4).toISOString().slice(0, 16).replace('T', ' ');
+  const esc = t => S(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';'), day = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   const list = xs => '<ul>' + xs.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   const html = (w.due.length ? '<h3>' + esc(text_('weekly-due')) + '</h3>' + list(w.due.map(d => esc(day(d.at)) + ' · ' + esc(d.title))) : '')
     + (w.shared.length ? '<h3>' + esc(text_('weekly-shared')) + '</h3>' + list(w.shared.map(esc)) : '')

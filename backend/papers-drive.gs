@@ -8,7 +8,7 @@ function postPapersDrive_(body) {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
     if (!want) return { error: text_('msg-no-ci-key-deployed') };
     const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(body.ciKey || ''), Utilities.Charset.UTF_8)
-      .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+      .map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
     /* the folder: the Script Property, else the run's secret, else the Ledger's config row `papers_folder` (private: never sent to a phone) */
     const root = String(PropertiesService.getScriptProperties().getProperty('PAPERS_FOLDER') || body.folder || S(config()[PAPERS_FOLDER_KEY] || '')).trim();

@@ -26,11 +26,11 @@ const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
 function lessonPrice_(b, tutor, dates, minutes, n) {
   if (!dates.length) return null;
-  const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / 1440) + 3) % 7;
+  const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / TICK_DAY_MIN) + 3) % 7;
   let P = null;
   try {
     P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: listOf_(b.subject), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.link) ? 'Online' : ''),
-      day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: ['x'], dates: dates.map(LESSON_DMY_) });
+      day: LESSON_DAYS_[wd], time: d0.slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), hours: minutes / 60, slots: ['x'], dates: dates.map(LESSON_DMY_) });
   } catch (e) { P = null; }
   if (!P || !(N(P.price) > 0)) return null;
   return lessonPence_(P, dates.length);

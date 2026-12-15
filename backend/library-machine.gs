@@ -12,7 +12,7 @@ function postLibImportMachine_(body) {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
     if (!want) return { error: text_('msg-no-ci-key-deployed') };
     const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(body.ciKey || ''), Utilities.Charset.UTF_8)
-      .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+      .map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
     const pack = body.pack || {}, files = pack.files || {}, rows = files.questions || [];
     const vouch = pack.cards ? pack.cards.questions : [], carded = {};

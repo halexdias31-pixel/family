@@ -20,7 +20,7 @@ function printKey_(papers, ms) {
   const s = [].concat(papers || []).map(p => String(p && p.paper != null ? p.paper : p)).sort().join('|') + (ms ? '+ms' : '');
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-  return h.toString(36);
+  return h.toString(TEXT_.idBase);
 }
 /* THE BINDING BY PAGE COUNT (spec): coil up to coilMaxPages, perfect bound beyond; null over the cap or under one page. */
 function printBinding_(pages) {

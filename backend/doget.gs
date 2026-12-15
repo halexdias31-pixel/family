@@ -1,6 +1,6 @@
 /* @family. — 60_doGet.gs (7 of 8) THE PAYLOAD. § */
 /* The payload's parts made per viewer (freshFor_), never kept in a body a role shares. § */
-const DOGET_ = { perViewer: ['submissions', 'favLinks', 'setup', 'claudeNotes'] };
+const DOGET_ = { perViewer: ['submissions', 'favLinks', 'setup', 'claudeNotes'], asksS: 3600, tabsOkS: 600 };
 
 
 
@@ -94,7 +94,7 @@ function doGet(e) {
    the open waits for one round trip, not three. A entry that is not in is asked for by the site as before. because: should.now */
 /* AN HOUR (10 Dec: kept 300 s, the asks built after a deploy were gone before the first sign-in): the key already changes with any write, the
    Ledger's own stamp, the viewer's entries and the day. */
-const GET_ASKS_TTL = 3600;
+const GET_ASKS_TTL = DOGET_.asksS;
 /* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
 const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'video:fetch', body: {} }];
 function getAsks_(out, p, askedBy_) {
@@ -230,7 +230,7 @@ function getRouted_(p, migrated, askedBy_) {
 }
 
 /* THE TABS THE SITE CANNOT RUN WITHOUT: the answer that names the missing ones, or null. */
-const TABS_OK_TTL = 600;
+const TABS_OK_TTL = DOGET_.tabsOkS;
 function getRequiredTabs_() {
   /* ---------- THE TABS WHOSE ABSENCE MEANS THE DATABASE IS NOT CONNECTED § */
   const REQUIRED_TABS = SHARED_SETTINGS.requiredTabs; /* data/settings/settings.json `requiredTabs` */
@@ -323,7 +323,7 @@ function payloadWithFresh_(body, fresh, cached) {
 function submissionsWire_(sub) {
   const m = (sub && sub.mine) || {}, by = {};
   Object.keys(m).forEach(k => { const x = m[k] || {}, v = x.verdict == null ? '' : S(x.verdict), at = x.at == null ? '' : x.at;
-    (by[v] = by[v] || {})[k] = typeof at === 'number' && isFinite(at) && at >= 0 ? Math.round(at).toString(36) : at === '' ? '' : [at]; });
+    (by[v] = by[v] || {})[k] = typeof at === 'number' && isFinite(at) && at >= 0 ? Math.round(at).toString(TEXT_.idBase) : at === '' ? '' : [at]; });
   return { for: S(sub && sub.for), by, wire: 3 };
 }
 /* A TASK'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
