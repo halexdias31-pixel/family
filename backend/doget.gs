@@ -42,7 +42,7 @@ function doGet(e) {
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
     /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (store-shapes.gs shapesOld_). */
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
-    /* `?bookings=match`: who is on each booking by its log rows against its task's own people, counts only (booking.gs bookingsMatch_). */
+    /* `?bookings=match`: who is on each booking by its log rows against its task's own people, counts only (store-things.gs bookingsMatch_). */
     if (S(p.bookings) === 'match') return jsonRaw_(JSON.stringify(bookingsMatch_()));
     if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
