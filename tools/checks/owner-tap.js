@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process'), fs = require('fs'), os = require
 /* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there; owner-tap flaked on #2395 and #2399), so the check is on
    WORK alone, counted in the page from the tap until the page settles (14 Dec: counted only inside click(), a tap whose paint came a moment later counted 0, so the planted break was caught or not by timing): the answers' keys listed (KEYS_MAX a tap) and tickDetail_'s occurrences worked out
    (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
-const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 12000; /* measured 11 Dec: 8,812 (a tap paints more than once) */
+const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 1500; /* measured 11 Dec: 8,812 (a tap paints more than once); 15 Dec: 768 once a listed copy keeps its row (learn.js listRowOf_) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
   .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.DETAIL_N_ = (window.DETAIL_N_ || 0) + 1;');
 const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ?', 'const triedKeys_ = () => (false ?'),

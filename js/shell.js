@@ -253,7 +253,7 @@ let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
 let DETAIL_VER_ = '', DETAIL_VER_AT_ = '';
 const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
   if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
-const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('facet');
+const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('detail');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_ = new WeakMap();
@@ -286,7 +286,7 @@ const detailRead_ = (f, w, c) => {
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
-const detailDef_ = field => (TASK_KINDS.facets || []).find(f => f.field === field) || { field };
+const detailDef_ = name => (TASK_KINDS.facets || []).find(f => f.field === name) || { field: name };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
