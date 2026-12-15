@@ -166,7 +166,7 @@ function stuffItemsFill_(out) {
   /* A SLICE COME IS COUNTED ALONE (a page recounted every record each time a slice came): records are known by their kind and id; while
      the data is the same and none has gone, only the new ones are counted into the values already seen. A record with no id, new data or
      fewer records: all counted afresh. */
-  facetCount_(out);
+  stepCount_(out);
   return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || byTime_(a[2], b[2]) || a[1] - b[1]).map(e => e[2]);
 }
 /* THE QUESTIONS Find may ask, in kinds.json's detail order (because: word:derive (least work: code does it, not a person)); a record answers by its detail (the kind's own label for `type`). */
@@ -180,23 +180,23 @@ let DETAIL_N_ = {};
    learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. DETAIL_N_ is every detail's
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
 let DETAIL_C_ = null;
-function facetCount_(out) {
+function stepCount_(out) {
   const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.facets || []).filter(f => f.active !== false);
   const FS = TASK_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
   if (!DETAIL_C_ || DETAIL_C_.data !== DATA || DETAIL_C_.L !== L || DETAIL_C_.tried !== tried || DETAIL_C_.fs !== FS || DETAIL_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
-      return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: facetPlain_(f) }; };
+      return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: stepPlain_(f) }; };
     DETAIL_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
     if (L) F.forEach(f => { if (DETAIL_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => detailBump_(f, t, 1)); }); }
   const C = DETAIL_C_, now = new Set(out);
   C.recs.forEach((c, x) => { if (!now.has(x)) { detailRecAdd_(c, -1); C.recs.delete(x); } });
-  out.forEach(x => { if (!C.recs.has(x)) { const c = facetRecOf_(x, L, F); C.recs.set(x, c); detailRecAdd_(c, 1); } });
+  out.forEach(x => { if (!C.recs.has(x)) { const c = stepRecOf_(x, L, F); C.recs.set(x, c); detailRecAdd_(c, 1); } });
   DETAIL_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) DETAIL_N_[f.field] = m.size; });
 }
 const detailBump_ = (f, t, d) => { const m = DETAIL_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
 /* ONE RECORD'S OWN PART OF THE COUNTS, by the same rules as ever: a detail counted at build for the library or a slice is not asked of the rows
    it was counted for; a plain column's one string is its value; any other answer as detailOwn_ gives it. */
-function facetRecOf_(x, L, F) {
+function stepRecOf_(x, L, F) {
   const r = REC_SRC_.get(x), lib = !!L && !!r && LIB_ROW_.has(r), sets = !!L && !!r && !lib && typeof learnSliceSets_ === 'function' ? learnSliceSets_(r) : null;
   const inRest = !L || !r || (!lib && !sets), inRestB = !L || !(r && SLICE_ROW_.has(r) && typeof learnSliceSets_ === 'function' && learnSliceSets_(r)), fk = detailKind_(x), vals = [];
   F.forEach(f => { const R = DETAIL_C_.rule.get(f); if (f.kinds && f.kinds.indexOf(fk) === -1) return; if (R.pre ? !inRest : R.preSl ? !inRestB : false) return;
@@ -212,7 +212,7 @@ function detailRecAdd_(c, d) {
   if (n > 0) S.set(c.sets, n); else S.delete(c.sets);
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
-const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
+const stepPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
 const stepOrder_ = () => { const F = (TASK_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the task is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => DETAIL_N_[f.field] || Infinity, last = attemptLast_;
@@ -246,7 +246,7 @@ function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && 
    its values, its nesting and what the path keeps): a record's answer to a detail is kept until the next paint begins (paintPath_), when
    anything it reads (an answer, a tick, the clock) may have changed.
    Kept on the record itself under a symbol (no detail: Object.keys and JSON never see it), by the detail's own small number. */
-let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
+let DETAIL_PAINT_ = 0, STEP_IX_ = 0;
 /* WHAT A RECORD ANSWERS IS KEPT WHILE NOTHING IT READS HAS CHANGED (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's
    details out ~497,000 times, every library record's answer-moved details again at each paint and each step warmed ahead): kept by its data and
    viewer (stuffKey_), the answers (TRIED_V_) and the minute (a time detail: Today, This week), asked once a paint; never by the paint alone. */
@@ -263,7 +263,7 @@ let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decid
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
 const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
-  const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = FACET_IX_++);
+  const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
   const src = (pure || detailSteady_(f)) && REC_SRC_.get(x);
@@ -315,7 +315,7 @@ function detailAnswers_(tasks, f) {
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
   /* A PLAIN COLUMN'S WORDS READ STRAIGHT (15 Dec: the first Task tap asked ~470,000 answers, most a column's one string): its answer is the
      string's, read once per string as detailOwnNow_ reads it (DETAIL_STR_), without the record's own keeping around it. */
-  const plain = facetPlain_(f) && !f.whole && !f.primary, S = plain && (DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)));
+  const plain = stepPlain_(f) && !f.whole && !f.primary, S = plain && (DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)));
   const steady = detailSteady_(f), a = new Array(tasks.length);
   /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
      book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
@@ -328,7 +328,7 @@ function detailAnswers_(tasks, f) {
     else a[i] = detailOwn_(f, tasks[i]); }
   c.m.set(f, a); return a; }
 const detailValues = (tasks, f) => { const m = new Map(), A = detailAnswers_(tasks, f); tasks.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
-const facetWhy_ = () => '';
+const stepWhy_ = () => '';
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `library` `joined`: a paper's details are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
 const joinedOf_ = tasks => { const on = new Set(); tasks.forEach(y => { const j = (LIBS_()[libAct_(y)] || {}).joined;
