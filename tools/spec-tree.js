@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* @step — the spec reader (owner 26 Nov: a country's spec in, the tree out mechanically): data/settings/curriculum/<country>/sources (the gov.uk PDFs' stored text, layouts as data) -> <country>/headings.json, the generated tree sources/tree-<subject>.json, docs/curriculum-diff-<country>.md (switched live only if tagging and generated questions do not fall) and docs/curriculum-gaps.md (statements rules.json matches to no generator); the stored text its manifest's, the same bytes twice and in a fresh process, every statement matched or listed; --prove breaks each; fails the build */
+/* @step — the spec reader (owner 26 Nov: a country's spec in, the tree out mechanically): data/settings/curriculum/<country>/sources (the gov.uk PDFs' stored text, layouts as data) -> <country>/sources/manifest.json `headings`, the generated tree sources/tree-<subject>.json, docs/curriculum-diff-<country>.md (switched live only if tagging and generated questions do not fall) and docs/curriculum-gaps.md (statements rules.json matches to no generator); the stored text its manifest's, the same bytes twice and in a fresh process, every statement matched or listed; --prove breaks each; fails the build */
 /* @family. — tools/spec-tree.js THE TREE BY FORMULA (26 Nov, step 1 of "a country's spec goes in, the tree comes out MECHANICALLY"). From the
    readings of tools/spec-read.js (every source of data/settings/curriculum/<country>/sources/), for each country and subject:
-     - <country>/headings.json, written (the documents' headings as printed; one-curriculum holds every `ref` to it);
+     - <country>/sources/manifest.json `headings`, written (the documents' headings as printed; one-curriculum holds every `ref` to it);
      - THE GENERATED TREE (sources/tree-<subject>.json): a node per heading (a cross-document node where the same heading sits under the same
        parent: GCSE combined and separate, a year document's section every year), its name the heading as printed, its parent the heading
        above it, its levels on a leaf from the documents' level markers, its sources every heading it is (and a GCSE maths statement's code);
@@ -249,7 +249,8 @@ function build(opt) {
   const E = CU.entries(), rows = opt.rows || SD.json('data/questions.json'), RU = opt.rules || rulesOf();
   SR.countries().forEach(country => {
     const M = SR.manifest(country), LY = SR.layouts(country), R = SR.readAll(country, opt.read);
-    files[path.join(SR.DIR, country, 'headings.json')] = JSON.stringify(SR.headingsFile(country, R, ABOUT_H), null, 1) + '\n';
+    /* THE HEADINGS are the sources manifest's `headings` (one file with the documents it lists) */
+    files[path.join(SR.DIR, country, SR.SRC, 'manifest.json')] = JSON.stringify(Object.assign({}, M, { headings: SR.headingsFile(country, R, ABOUT_H) }), null, 2) + '\n';
     const per = {}, why = [];
     let E2 = E.slice(), EH = E.slice();
     Object.keys(R).forEach(sub => {
@@ -392,4 +393,4 @@ main(module, () => {
   return run();
 });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/curriculum/**", "data/settings/settings.json#qgenDerived", "data/settings/qgen-english.json", "data/settings/settings.json#qgenFacts", "data/questions.json"], "writes": ["data/settings/curriculum/*/headings.json", "data/settings/curriculum/*/sources/tree-*.json", "docs/curriculum-diff-*.md"]};
+module.exports.io = {"reads": ["data/settings/curriculum/**", "data/settings/settings.json#qgenDerived", "data/settings/qgen-english.json", "data/settings/settings.json#qgenFacts", "data/questions.json"], "writes": ["data/settings/curriculum/*/sources/manifest.json#headings", "data/settings/curriculum/*/sources/tree-*.json", "docs/curriculum-diff-*.md"]};

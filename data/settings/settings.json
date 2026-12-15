@@ -25709,8 +25709,8 @@
          "kind": "task",
          "activity": "topic",
          "because": "world:dfe",
-         "from": "data/settings/curriculum/uk/headings.json",
-         "each": "*.*.cite.*",
+         "from": "data/settings/curriculum/uk/sources/manifest.json",
+         "each": "headings.*.*.cite.*",
          "id": "topic:{k1}:{v}",
          "words": "{v}",
          "links": [
@@ -25719,7 +25719,7 @@
            }
          ],
          "reads": [
-           "data/settings/curriculum/uk/headings.json"
+           "data/settings/curriculum/uk/sources/manifest.json"
          ]
        },
        "data/things/tag.json": {
@@ -26324,7 +26324,6 @@
        "data/settings/qgen-facts.json": "tools/spec-facts.js",
        "data/settings/qgen-derived.json": "tools/spec-formulas.js",
        "data/settings/qgen-ranges.json": "tools/qgen-ranges.js",
-       "data/settings/curriculum/*/headings.json": "tools/spec-tree.js",
        "data/settings/curriculum/*/sources/tree-*.json": "tools/spec-tree.js",
        "data/settings/curriculum/uk/english.json": "tools/spec-tree.js",
        "data/settings/curriculum/uk/maths.json": "tools/spec-tree.js",

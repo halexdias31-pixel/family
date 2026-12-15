@@ -337,4 +337,4 @@ function run() {
 }
 module.exports = { run, build, rows, stageNums };
 main(module, run);
-module.exports.io = { reads: [SRC, GLOSS, UNDER, AOSRC, LENGTHS, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
+module.exports.io = { reads: [SRC, GLOSS, UNDER, AOSRC, LENGTHS + '#extractLengths', 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
