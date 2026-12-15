@@ -4,13 +4,13 @@
      KS1  the STA key stage 1 English reading Paper 2 reading booklets (gov.uk; a text's pages from the booklet's own Contents page)
      KS2  the STA key stage 2 English reading booklet (the same way)
      GCSE the AQA GCSE English Language (8700) source extracts the library holds (data-private/inserts.json; only the counts leave it)
-   and writes data/settings/curriculum/uk/sources/english-extract-lengths.json: each text's count and each stage's median. KS3 has no national
+   and writes data/settings/curriculum/uk/sources/manifest.json `extractLengths`: each text's count and each stage's median. KS3 has no national
    paper: its length is the midpoint of the KS2 and GCSE medians. Its PDFs are read by the one PDF-to-text path (tools/lib/pdf-text.js).
    Like spec-read --fetch, run when the papers change:
      node tools/english-lengths.js <dir of the STA PDFs> <data-private/inserts.json> */
 'use strict';
 const fs = require('fs'), path = require('path'), { pdftotext } = require('./lib/pdf-text.js');
-const OUT = 'data/settings/curriculum/uk/sources/english-extract-lengths.json';
+const OUT = 'data/settings/curriculum/uk/sources/manifest.json'; /* its `extractLengths` */
 const STA = {
   KS1: ['https://assets.publishing.service.gov.uk/media/683580683dd61280f46c03a1/2025_KS1_English_reading_Paper2_reading_booklet.pdf',
     'https://assets.publishing.service.gov.uk/media/6655b539dc15efdddf1a8449/STA248802e_2024_ks1_English_reading_Paper2_reading_booklet.pdf'],
@@ -36,7 +36,7 @@ function main(d, ins) {
   res.texts.GCSE = g;
   ['KS1', 'KS2', 'GCSE'].forEach(st => { res.median[st] = median(res.texts[st].map(x => x.words)); });
   res.median.KS3 = Math.floor((res.median.KS2 + res.median.GCSE) / 2);
-  fs.writeFileSync(OUT, JSON.stringify(res, null, 1) + '\n');
+  { const M = JSON.parse(fs.readFileSync(OUT, 'utf8')); M.extractLengths = res; fs.writeFileSync(OUT, JSON.stringify(M, null, 2) + '\n'); }
   console.log('english-lengths: median words', res.median);
 }
 if (require.main === module) main(process.argv[2], process.argv[3]);

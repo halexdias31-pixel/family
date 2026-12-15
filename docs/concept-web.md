@@ -76,7 +76,7 @@ A specification (AQA, Edexcel, OCR …) is a list over its country view. Each ro
 ## 6. What is reused and what is replaced
 
 **Reused as they are:**
-- The PDF readers and stored sources: `tools/spec-read.js`, `sources/*.tsv`, `layouts.json`, `manifest.json` (with hash checks), `headings.json`.
+- The PDF readers and stored sources: `tools/spec-read.js`, `sources/*.tsv`, `manifest.json` (its `layouts`) (with hash checks), `headings.json`.
 - The statement matcher and gaps report: `curriculum/rules.json` and `docs/curriculum-gaps.md`.
 - The pattern generators: `qgen.json`, `qgen-derived.json`, `tools/lib/qgen.js`, `tools/gen-questions.js`.
 - The marker and its cases (`tools/marker-cases.js`).
