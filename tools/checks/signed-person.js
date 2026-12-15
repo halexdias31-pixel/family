@@ -8,7 +8,7 @@
    leaves a live screen. Its breaks take the guards away (sign.js, shell.js paint; the draw then throwing every time), and the screen must then be caught dead. The page runs in a child process (the runner is synchronous). because: should.now+persons */
 'use strict';
 const { spawnSync } = require('child_process');
-const PIN = '1357';
+const PIN = '1357', GRACE_MS = 10000, HANG_MS = 30000;
 /* A LESSON AT A PLACE (owner, 11 Dec: his lessons carry a place, a person row; reading it asked the list being built, which counted the
    lesson again, for ever: "Maximum call stack size exceeded"). Its break takes away the build's guard (shell.js STUFF_BUILDING_). */
 const LESSON = () => { const at = '2027-06-01T18:00';
@@ -23,12 +23,18 @@ async function scene(plant) {
     if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('catch (e) { paintFailed_(e); } finally', 'catch (e) { throw e; } finally');
     if (plant === 'reentry') t = t.replace('if (STUFF_BUILDING_) return STUFF_BUILDING_;', '').replace('had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; }', 'had = null;').replace('if (o && o.v === v) return o.x;', '').replace('out.forEach(x => { if (!C.recs.has(x)) {', 'out.forEach(x => { if (true) {'); /* the guard, and what is kept once a version, which hides a build inside a build */
     if (plant === 'load') t = t.replace("if (USER && LOADS.flushed !== who) {", "if (USER) throw new Error('planted'); if (USER && LOADS.flushed !== who) {");
-    if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
+    if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) { window.__thrown = 1; throw new Error("planted"); }' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
   const pg = await SB.open({ as: 'none', js, timeout: 60000, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'),
     answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? LESSON() : q.action ? { success: true } : null) });
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
-  await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
+  /* WAITED FOR, BUT NOT LONG PAST A THROW (15 Dec: a planted unguarded draw kept the screen busy for the whole 60 s, every run): once a page error
+     or the planted throw has happened, the screen has GRACE_MS more to come back live, then it is looked at as it stands; with neither, the live
+     screen is waited for as before. A guarded throw comes back within a second or two. */
+  { const TICK = 100; let since = -1; /* counted in ticks, never the real clock (tools/checks/luck-free.js) */
+    for (let n = 0; n * TICK < 60000; n++) { if (await pg.evaluate(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'))) break;
+      if (pg.errors.length || await pg.evaluate(() => !!window.__thrown)) { since = since < 0 ? n : since; if ((n - since) * TICK > GRACE_MS) break; } await new Promise(r => setTimeout(r, TICK)); } }
+  const errs = pg.errors.slice();
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');
     return { user: !!USER, busy: s.hasAttribute('aria-busy'), was: s.hasAttribute('data-was'), cards: s.querySelectorAll('.card, [class*="card"], p.chips:not(:first-child) [data-do="filter"]').length /* a card, or the step's choices (no card before the leaf, owner 13 Dec) */,
       steps: [...s.querySelectorAll('[data-do="filter"], [data-do="reload"]')].length, html: s.innerHTML.length, text: s.textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
@@ -38,7 +44,7 @@ async function scene(plant) {
   await pg.evaluate(() => new Promise(r => setTimeout(r, 300)));
   const after = await pg.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
   await pg.close();
-  return Object.assign(a, { changed: before !== after });
+  return Object.assign(a, { changed: before !== after, errs });
 }
 const faults = r => { const out = [].concat(require('./sign-states.js').swapMissing_(require('./sign-states.js').LOAD_WAIT_RE)); if (out.length) return out;
   if (!r || r.error) return ['signed-person: the page did not run (' + ((r && r.error) || 'no answer') + ')'];
@@ -51,15 +57,19 @@ const faults = r => { const out = [].concat(require('./sign-states.js').swapMiss
 if (require.main === module && process.argv[2] === '--scene') {
   scene(process.argv[3] || null).then(r => { process.stdout.write(JSON.stringify(r)); }, e => { process.stdout.write(JSON.stringify({ error: String(e && e.stack || e).slice(0, 300) })); })
     .then(() => require('../lib/site-browser.js').closeAll()).then(() => process.exit(0));
-} else module.exports = {
-  fail: 'signed in on Person, the screen stayed busy or dead',
-  pass: 'signed in on Person (owner-shaped), something is drawn and a step tap changes the screen',
-  breaks: [{ what: 'the list rebuilt inside its own build (a lesson at a place)', plant: 'reentry' }, { what: 'load() throws as the sign-in lands, unguarded', plant: 'load-bare' }, { what: 'the draw throws once the payload is in, unguarded', plant: 'paint-bare' }],
-  run(read, tracked, plant) {
-    const one = (k, say) => { const p = spawnSync(process.execPath, [__filename, '--scene', k], { encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 24 });
+} else {
+  /* ONE SCENE AND ITS BREAK PER RULE (15 Dec: three scenes and three breaks in one rule ran 195 s on one worker): this rule is the plain sign-in
+     and its lesson-at-a-place break; signed-person-load.js and signed-person-paint.js are the throwing scenes, each its own rule, so the shard
+     dealer spreads them. `piece` makes each. */
+  const piece = (scene, say, brk) => ({
+    fail: 'signed in on Person, the screen stayed busy or dead' + say,
+    pass: 'signed in on Person (owner-shaped), something is drawn and a step tap changes the screen' + say,
+    breaks: [brk],
+    run(read, tracked, plant) {
+      /* A PLANTED PAGE THAT HANGS IS CAUGHT SOONER (15 Dec: the list rebuilt inside its own build now loops rather than overflowing the stack, and
+         held the runner for the whole 120 s): a break's page has HANG_MS, a clean one still 120 s. A hung page answers nothing, which is a fault. */
+      const k = plant ? plant.plant : scene, p = spawnSync(process.execPath, [__filename, '--scene', k], { encoding: 'utf8', timeout: plant ? HANG_MS : 120000, maxBuffer: 1 << 24 });
       let r = null; try { r = JSON.parse(p.stdout); } catch (e) { r = { error: (p.stderr || p.stdout || 'no output').slice(-300) }; }
-      return faults(r).map(f => f + say); };
-    if (plant) return one(plant.plant, ' (' + plant.what + ')');
-    return [].concat(one('', ''), one('load', ' (load() threw)'), one('paint', ' (the draw threw)'));
-  },
-};
+      return faults(r).map(f => f + (plant ? ' (' + plant.what + ')' : say)); } });
+  module.exports = Object.assign(piece('', '', { what: 'the list rebuilt inside its own build (a lesson at a place)', plant: 'reentry' }), { piece });
+}
