@@ -24,11 +24,31 @@ function faults(read, plant) {
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
     if (!c.f(['P1', 'P2'], 'P2')) out.push('a person on a shared task may not see it (items.gs sharedOn_)');
     if (c.f(['P1'], '')) out.push('a signed-out viewer counts as on a task (items.gs sharedOn_)'); }
-  if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
-  if (!/if \(!taskMayChange_\(kind, spec, next, v\) \|\| \(have && !taskMayChange_\(kind, spec, have\.data, v\)\)\)/.test(it) || !/if \(LIST_KINDS\[kind\] \|\| [^\n]*return taskOwners_\(spec, data \|\| \{\}\);/.test(it)) out.push('taskWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
+  /* THE REAL SHARE RULES, RUN (15 Dec; backend/items.gs in tools/lib/backend-vm.js, its planted text where a break plants it): on a made-up
+     tasks tab (T1, on P1 and P2), as P2 (on it) and P9 (not on it), neither an admin: who sees it (itemSharedWith_), who writes it (taskWrite_),
+     no leaving it, an unknown account refused, anyone added by account name (taskSet_). */
+  { const B = require('../lib/backend-vm.js').load({ at: true, src: { 'items.gs': it } });
+    let r; try { r = JSON.parse(B.$(`(() => { const spec = taskKind_("task");
+      const T = { sheet: {}, headers: ["task_id", "person_id", "title", "when", "made_by", "notes"], rows: [{ _row: 2, task_id: "T1", person_id: ["P1", "P2"], title: "Mend", made_by: "P1" }] };
+      read = () => T; readKind_ = () => T; clearCache = () => {}; taskRows_ = k => T.rows.map(x => ({ id: x.task_id, kind: k, data: Object.assign({}, x), _row: x }));
+      setCells = (t, x, o) => { Object.assign(x, o); return Object.keys(o); }; addRow = () => true;
+      findPerson = a => ({ P1: { person_id: "P1" }, P2: { person_id: "P2" }, P3: { person_id: "P3" } })[a] || null;
+      const m = { id: "P2", row: { person_id: "P2" } }, n = { id: "P9", row: { person_id: "P9" } }, w = (b, v) => { try { return taskWrite_(b, v); } catch (e) { return { error: e.message }; } }, s = (b, v) => { try { return taskSet_(b, v); } catch (e) { return { error: e.message }; } };
+      return JSON.stringify({ seeM: itemSharedWith_(spec, T.rows[0], m), seeN: itemSharedWith_(spec, T.rows[0], n),
+        wN: w({ kind: "task", item: { task_id: "T1", title: "Mine" } }, n), wM: w({ kind: "task", item: { task_id: "T1", title: "Mend it" } }, m),
+        self: s({ kind: "task", id: "T1", who: "P2", out: true }, m), unk: s({ kind: "task", id: "T1", who: "nobody" }, m),
+        add: s({ kind: "task", id: "T1", who: "P3" }, m), people: T.rows[0].person_id }); })()`)); } catch (e) { r = { error: e.message }; }
+    if (r.error) out.push('the share rules do not run: ' + r.error);
+    else {
+      if (!r.seeM) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
+      if (r.seeN) out.push('a person not on a shared task sees it (itemSharedWith_)');
+      if (!r.wM || !r.wM.ok) out.push('a person on a shared task may not write it (taskWrite_): ' + JSON.stringify(r.wM));
+      if (!r.wN || !r.wN.error) out.push('a person not on a shared task may write it (taskWrite_)');
+      if (!r.self || r.self.why !== 'self') out.push('a person may take themselves off a shared task (items.gs taskSet_): ' + JSON.stringify(r.self));
+      if (!r.unk || r.unk.why !== 'who') out.push('taskSet_ does not refuse an account that does not exist: ' + JSON.stringify(r.unk));
+      if (!r.add || !r.add.ok || String(r.people) !== 'P1,P2,P3') out.push('taskSet_ does not share a task with anyone by account name: ' + JSON.stringify(r.add) + ' ' + r.people);
+    } }
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
-  if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs taskSet_)');
-  if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid;') < 0) out.push('taskSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
   { const m = /function taskSet_\(body, v\) \{[\s\S]*?\n}\n/.exec(it); if (!m || /itemReach_|taskViewer_\(person\)|acceptedParents|childrenOf/.test(m[0])) out.push('sharing is gated by a relation (taskSet_ lets only linked people be added; owner.json: anyone shares any task with any account)'); }
   /* WHAT A SHARED TASK SENDS: its details, its price like any other (owner, 9 Dec). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
