@@ -1,4 +1,6 @@
 /* @family. — 50_setup.gs (6 of 8) BRINGING THE SHEET UP TO DATE, AND SAYING WHAT IS WRONG WITH IT. § */
+/* The width a setup report's labels are padded to. § */
+const SETUP_ = { labelPad: 18 };
 
 
 /* ---------- THE CODE'S OWN OPTION VALUES, ADDED WHERE MISSING — AND NOTHING ELSE TOUCHED § */
@@ -515,12 +517,12 @@ function checkEverything() {
   /* WHICH SHEET. "I changed the cell and nothing happened" is answered here more often than anywhere else — two spreadsheets open in two tabs is the easiest § */
   Object.keys(FILES).forEach(which => {
     const id = String(FILES[which] || '');
-    say((which + ' id').padEnd(18) + ': ' + (id || 'NOT SET'));
+    say((which + ' id').padEnd(SETUP_.labelPad) + ': ' + (id || 'NOT SET'));
     if (!id) return;
     /* THE NAME IS THE CHECK, not decoration. § */
     try {
-      say((which + ' name').padEnd(18) + ': ' + SpreadsheetApp.openById(id).getName());
-    } catch (err) { say((which + ' name').padEnd(18) + ': CANNOT OPEN IT — ' + err); }
+      say((which + ' name').padEnd(SETUP_.labelPad) + ': ' + SpreadsheetApp.openById(id).getName());
+    } catch (err) { say((which + ' name').padEnd(SETUP_.labelPad) + ': CANNOT OPEN IT — ' + err); }
   });
   say(''); say('If the site says the backend is older than it is, this number is not the question —');
   say('the DEPLOYMENT is. Deploy → Manage deployments → pencil → Version: New version.');
@@ -793,7 +795,7 @@ function autoMigrate_() {
 
     Logger.log('auto-migrated: ' + JSON.stringify(out));
     return out;
-  }, { wait: 10000, busy: () => ({ skipped: 'another request is doing it' }) });
+  }, { wait: SHARED_SETTINGS.lockWait.try, busy: () => ({ skipped: 'another request is doing it' }) });
 }
 
 /* ---------- ON AN ADMIN'S PAGE LOAD, WHAT USED TO BE RUN BY HAND (361) ----------
