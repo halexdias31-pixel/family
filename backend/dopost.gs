@@ -74,6 +74,7 @@ function doPost(e) {
     if (e && e.parameter && e.parameter.docket != null) { JSONP_CB = ''; return docketAddress_(e.parameter, true); }
     const body = JSON.parse(e.postData.contents);
     var action = S(body.action);
+    STORE_WHOLE_ = action === 'verifyLogin' && S(body.payload) === '1'; /* a sign-in that carries the payload reads the store tab once (core.gs storeImg_) */
     /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its entry. */
     /* WITH `payload: 1` THE WHOLE SIGN-IN (owner, 10 Dec: 15 s live): the payload and its asks timed too, and how big the entry was. */
     if (body.debugTiming) { READ_LOG_ = []; const out = timed_('sign-in', () => postRun_(body, action, began));

@@ -14,6 +14,7 @@ function doGet(e) {
     SETTINGS_KEPT_ON_ = true;
     /* NOBODY YET — the last request's viewer is not this one's (`NET_VIEWER_`, constants.gs; 342). */
     NET_VIEWER_ = null;
+    if (!(e && e.keepRead)) STORE_WHOLE_ = false; /* a fresh request reads only what it asks, until it builds a payload */
     /* Read once, at the top, so every exit from this function is wrapped the same way — including the early returns and the error at the bottom. § */
     JSONP_CB = String(((e && e.parameter) || {}).callback || '');
     const t0 = Date.now(), timings = {};
@@ -148,6 +149,7 @@ function getCached_(p, askedBy_, mark) {
 
 /* THE PAYLOAD BUILT: who is looking, then every part in order; the tabs come back for `?debugTiming`. */
 function getBuild_(p, behind, migrated, askedBy_, mark) {
+  STORE_WHOLE_ = true; /* the payload built afresh reads the store tab once (core.gs storeImg_) */
   /* WHO IS LOOKING, asked ONCE. § */
   /* AND ASKED OF THE TOKEN rather than of `?name=`. § */
   const meAsked = askedBy_();
