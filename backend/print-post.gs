@@ -20,9 +20,9 @@ const PRINT_PROP_ = 'PRINT:';
 const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token';
 /* PRINT AND POST'S OWN LIMITS, ONE TABLE (owner, 14 Dec: a module's numbers named once): a token kept for Lulu's `expires_in` (`tokenS` when
    it says none), at most `tokenMaxS` (the script cache's longest); a sent page at most `htmlMax` characters; a selection at most `papers`
-   papers of `rows` rows, a paper's id and a row's id `idMax` characters, a name `nameMax`; Lulu's title `titleMax`; an error said in
+   papers of `rows` rows, a paper's id and a row's id `idMax` characters, a name `PRINT_SHARED_.nameMax` (js/shared-print.js); Lulu's title `titleMax`; an error said in
    `saidMax`; an order's id in base `idBase` (letters and digits). */
-const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, nameMax: 120, titleMax: 250, saidMax: 300, idBase: 36 };
+const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, titleMax: 250, saidMax: LINE_MAX, idBase: 36 };
 
 /* ---------- LULU ---------- */
 /* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). AND ONLY LULU'S SANDBOX
@@ -125,7 +125,7 @@ function printTell_(o) {
 /* A SELECTION AS SENT (js/shared-print.js printPapersOf_), held to its shape: print and post and an emailed sheet read it the same. */
 function printPapersIn_(body) {
   return (Array.isArray(body.papers) ? body.papers : []).slice(0, PRINT_().papersMax || PRINT_LIMITS_.papers).map(p => ({
-    paper: S(p && p.paper).slice(0, PRINT_LIMITS_.idMax), name: S(p && p.name).slice(0, PRINT_LIMITS_.nameMax) || S(p && p.paper).slice(0, PRINT_LIMITS_.idMax),
+    paper: S(p && p.paper).slice(0, PRINT_LIMITS_.idMax), name: S(p && p.name).slice(0, PRINT_SHARED_.nameMax) || S(p && p.paper).slice(0, PRINT_LIMITS_.idMax),
     rows: (Array.isArray(p && p.rows) ? p.rows : []).slice(0, PRINT_LIMITS_.rows).map(r => ({ id: S(r && r.id).slice(0, PRINT_LIMITS_.idMax), marks: Number(r && r.marks) || 0 })).filter(r => /^[\w.:-]+$/.test(r.id)) }))
     .filter(p => p.paper && p.rows.length);
 }

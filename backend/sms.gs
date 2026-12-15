@@ -35,7 +35,7 @@ function smsSend_(to, body) {
   const status = res.getResponseCode();
   let d = {}; try { d = JSON.parse(res.getContentText()) || {}; } catch (err) { d = {}; }
   if (urlFetchOk_(status) && d.sid) return { ok: true, status: status, sid: String(d.sid) };
-  return { ok: false, status: status, error: String(d.message || ('HTTP ' + status)).slice(0, 200).split(token).join('…').split(sid).join('…') };
+  return { ok: false, status: status, error: String(d.message || ('HTTP ' + status)).slice(0, LINE_MAX).split(token).join('…').split(sid).join('…') };
 }
 
 /* THE OWNER'S TEST, run by hand: Apps Script editor → choose smsTest → Run → View → Logs. One fixed text to TWILIO_TEST_TO. */

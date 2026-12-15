@@ -22,7 +22,7 @@ function sheetEmailOf_(row) {
 const sheetWho_ = row => S(row && row.handle) || firstNameOf_(row) || S(row && row.title);
 /* THE EMAIL ITSELF (pure but for the words): subject with its tag, the sheet's cards, how to entry, the source. */
 function sheetMailPure_(id, papers, content, words) {
-  const what = S(words).slice(0, 200) || papers.map(p => p.name).join(', '), sheet = sheetEmailPure_(papers, content, text_, SITE_URL);
+  const what = S(words).slice(0, LINE_MAX) || papers.map(p => p.name).join(', '), sheet = sheetEmailPure_(papers, content, text_, SITE_URL);
   return emailOf_({ subject: what + ' ' + sheetTag_(id), heading: what, cards: sheet.cards,
     lines: [text_('sheet-reply-how'), text_('sheet-credit', { what: papers.map(p => p.name).join(', ') })], footer: BRAND_NAME });
 }
@@ -85,5 +85,5 @@ function sheetAnswer_(body, v) {
     if (op === 'send') return sheetSendOp_(body);
     if (op === 'replies') return sheetRepliesOp_(body);
     return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
-  } catch (e) { return { error: S(e && e.message || e).slice(0, 300), why: 'sheet' }; }
+  } catch (e) { return { error: S(e && e.message || e).slice(0, LINE_MAX), why: 'sheet' }; }
 }
