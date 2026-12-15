@@ -40,7 +40,7 @@ async function scene(plant) {
   await pg.close();
   return Object.assign(a, { changed: before !== after });
 }
-const faults = r => { const out = [];
+const faults = r => { const out = [].concat(require('./sign-states.js').swapMissing_(require('./sign-states.js').LOAD_WAIT_RE)); if (out.length) return out;
   if (!r || r.error) return ['signed-person: the page did not run (' + ((r && r.error) || 'no answer') + ')'];
   if (!r.user) out.push('signed in on Person: nobody was signed in (' + r.text + ')');
   if (r.busy || r.was) out.push('signed in on Person: the screen stayed busy, nothing under its row (' + r.text + ')');
