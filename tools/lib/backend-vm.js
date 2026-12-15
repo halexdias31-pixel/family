@@ -27,6 +27,7 @@ const files = dir => fs.readdirSync(dir).filter(f => f.endsWith('.gs'))
 /* load(opts): the backend's global scope.
    dir      the .gs folder (backend/)
    google   services to stand in for stubbed ones ({ MailApp: {...} })
+   src      a file's text in place of the disk's, by its name in the folder ({ 'items.gs': text }): a check's planted break
    console  the console the backend writes to (node's)
    at       a fixed clock (ms): new Date() and Date.now() say it; true means AT
    random   a fixed Math.random() value
@@ -42,7 +43,7 @@ function load(opts) {
   if (at != null) pre += 'const __D = Date; Date = class extends __D { constructor(...a) { if (a.length) super(...a); else super(' + at + '); } static now() { return ' + at + '; } };';
   if (o.random != null) pre += 'Math.random = () => ' + o.random + ';';
   if (pre) vm.runInContext(pre, ctx);
-  vm.runInContext(files(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n'), ctx, { filename: 'backend' });
+  vm.runInContext(files(dir).map(f => (o.src && o.src[f] != null ? o.src[f] : fs.readFileSync(path.join(dir, f), 'utf8'))).join('\n'), ctx, { filename: 'backend' });
   ctx.$ = code => vm.runInContext(code, ctx);
   return ctx;
 }
