@@ -588,22 +588,8 @@
   "person": {
    "say": "Ledger people tab"
   },
-  "setting": {
-   "find": {
-    "entries": {
-     "setting": {},
-     "history": {
-      "say": "History (owner, 18 Nov): every student's card in Settings › Student — pick a day, see its questions, marks and the Sunday email's own summary (`history` action: digestLearners_ + digestSummary_ over one day). js/work-file.js historyCard_."
-     }
-    }
-   }
-  },
-  "task": {
-   "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
-   "find": {
-    "from": "store"
-   }
-  }
+  "setting": {},
+  "task": {}
  }
  },
  "activities": {
