@@ -18,10 +18,11 @@ const PLANTS = {
   card: t => t.replace("const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];", "const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) + 1 : 1, tr = t && LEARN.tried[t];"),
   unmarked: t => t.replace('if (!markKeyed_(x, A, D)) return null;', 'if (!markKeyed_(x, A, D)) return false;'),
 };
-async function inPage(STRIDE) { const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in];
+async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in];
   learnLoad_(); while (!LEARN.index) { await new Promise(r => setTimeout(r, 100)); if (!LEARN.index && !asking_('index')) learnLoad_(); } /* no clock: the library is waited for, however busy the machine (the page's own limit ends a page that never comes) */
   LEARN.use = null; const n = LEARN.index.slices.length;
-  for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
+  const sl = [...Array(n).keys()].filter(i => (STRIDE < 25 ? i % O.parts === O.part : i % 10 === 0)); /* a planted page needs only a tenth of the library to be caught */
+  for (let i = 0; i < sl.length; i += 8) await Promise.all(sl.slice(i, i + 8).map(learnSlice_));
   while (!learnMarkData_()) await new Promise(r => setTimeout(r, 100));
   const plain = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: s => String(s).replace(/["\\\]\[]/g, '\\$&') });
@@ -69,18 +70,23 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
   if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: t => String(t).replace(/["\\\]\[]/g, '\\$&') }); /* jsdom has none; a browser has */
   learnLoad_(); while (!LEARN.index) await wait(100);
   const use0 = LEARN.use; LEARN.use = null; const nS = LEARN.index.slices.length;
-  for (let i = 0; i < nS; i += 8) await Promise.all(Array.from({ length: Math.min(8, nS - i) }, (_, j) => learnSlice_(i + j)));
+  const sl = [...Array(nS).keys()].filter(i => i % O.parts === O.part); /* each page its own share of the library, its answer types picked from it */
+  for (let i = 0; i < sl.length; i += 8) await Promise.all(sl.slice(i, i + 8).map(learnSlice_));
   while (!learnMarkData_()) await wait(100);
   const gen_ = x => !!((LEARN.index || {}).gen || {})[x.paper_id != null ? x.paper_id : x._in], per = {}, pick = [];
   learnRows_().forEach(r => { if (!learnWire_(r) || !learnAsk_(r)) return; const c = (gen_(r) ? 'generated ' : '') + (r.answer_type || 'untyped'); /* its words (accept, drawn key) come with the card: each answer type, each way it was made */
-    if ((per[c] = (per[c] || 0) + 1) <= PER && pick.length < MAXN) pick.push(r); }); pick.splice(0, pick.length, ...pick.filter((_, i) => i % O.parts === O.part)); out.types = Object.keys(per).length;
+    if (!per[c]) per[c] = r; }); /* each answer type's first in this page's share; the four pages take every fourth type each, so the four cover them all */
+  Object.keys(per).sort().filter((c, i) => O.parts === 1 || i % O.parts === O.part).slice(0, MAXN).forEach(c => pick.push(per[c])); out.types = pick.length;
   LEARN.use = use0; window.SAVES_ = [];
   const plain = h => String(h == null ? '' : h).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   for (const r of pick) { const x0 = recOf_(r, r.kind), k = learnKeyOf_(x0), id = (r.paper_id || '') + ' Q' + (r.question || '');
     pathGo_({ t: 'clear' }); await wait(100);
     for (let step = 0; step < 16 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); step++) {
       const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; const D = detailDef_(f); return !!D && detailOwn_(D, x0).some(t => spellKey_(t) === spellKey_(v)); });
-      if (!b) break; b.click(); await wait(60); }
+      if (!b) break; const was = JSON.stringify(STUFF.filters); b.click();
+      /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
+      while (JSON.stringify(STUFF.filters) === was) await wait(50);
+      while (!document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])')) { await wait(50); paint(); } }
     const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
     const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
     const acc = String(x[A.accept] || '').split(A.or).map(t => t.trim()).filter(t => t && !/^rule:/i.test(t)), key = drawn ? '' : acc[0] || plain(markKeyHead_(x[A.key]));
@@ -109,21 +115,24 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
 
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const cards = CARD_PLANTS.indexOf(plant) !== -1 || /^cards/.test(plant), p = /^cards/.test(plant) ? '' : plant, part = /^cards(\d)/.test(plant) ? +plant.slice(5) : 0;
+  const cards = CARD_PLANTS.indexOf(plant) !== -1 || /^cards/.test(plant), p = /^(cards|every)/.test(plant) ? '' : plant, part = /^cards(\d)/.test(plant) ? +plant.slice(5) : 0, every = /^every(\d)/.test(plant) ? +plant.slice(5) : 0;
   const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
   const pg = await SB.open({ as: 'child', js: t => SEEN(p ? PLANTS[p](t) : t), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
     ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: cards ? 2000 : 0 });
-  try { return cards ? await (await pg.evaluate(onCards, { per: 1, max: p ? 2 : 99, part, parts: p ? 1 : 2 }) /* the cards in two pages, side by side */) : await (await pg.evaluate(inPage, p ? 25 : require('../lib/lib-full.js').ABSENT ? 10 : 1)); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+  try { return cards ? await (await pg.evaluate(onCards, { per: 1, max: p ? 1 : 99, part, parts: p ? 1 : 4 }) /* the cards in four pages, side by side: each well inside a page's limit on a busy machine */) : await (await pg.evaluate(inPage, { stride: p ? 50 : require('../lib/lib-full.js').ABSENT ? 10 : 1, part: every, parts: 2 })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
-  const ins = [{ plant: '' }, { plant: 'cards0' }, { plant: 'cards1' }].concat(Object.keys(PLANTS).map(p => ({ plant: p }))), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
-  const g = all[plant ? 3 + Object.keys(PLANTS).indexOf(plant) : 0], cards = plant ? CARD_PLANTS.indexOf(plant) !== -1 : false;
-  const one = (g, name) => { if (!g || g.error) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
+  /* every question in two pages, the cards in four, each its own share of the library: each well inside a page's limit on a busy machine */
+  const ins = ['every0', 'every1', 'cards0', 'cards1', 'cards2', 'cards3'].concat(Object.keys(PLANTS)).map(p => ({ plant: p })), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
+  const ok_ = g => g && !g.error && g.cls, add = (k, a, b) => (a[k] || 0) + (b[k] || 0);
+  const sum = gs => gs.reduce((a, b) => (!ok_(a) ? a || { error: 'no page' } : !ok_(b) ? b || { error: 'no page' } : { n: add('n', a, b), ok: add('ok', a, b), unm: add('unm', a, b), typeOnly: add('typeOnly', a, b), types: add('types', a, b),
+    cls: Object.assign({}, a.cls, ...Object.keys(b.cls).map(k => ({ [k]: add(k, a.cls, b.cls) }))), ex: Object.assign({}, b.ex, a.ex) }));
+  const one = (g, name) => { if (!ok_(g)) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
     return Object.keys(g.cls).filter(c => g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; ')); };
-  if (plant) return one(g, plant);
-  const c = [all[1], all[2]].reduce((a, b) => (!a || a.error ? a : !b || b.error ? b : { n: a.n + b.n, cls: Object.assign({}, a.cls, ...Object.keys(b.cls).map(k => ({ [k]: (a.cls[k] || 0) + b.cls[k] }))), ex: Object.assign({}, b.ex, a.ex) }));
-  console.log('answer-path: ' + g.n + ' questions answered through the page (' + (g.unm || 0) + ' that no code can mark, ' + (g.typeOnly || 0) + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
-  if (c && !c.error) console.log('answer-path: ' + c.n + ' answered on their cards with Enter, saved and read back; failures ' + JSON.stringify(c.cls));
+  if (plant) return one(all[6 + Object.keys(PLANTS).indexOf(plant)], plant);
+  const g = sum(all.slice(0, 2)), c = sum(all.slice(2, 6));
+  if (ok_(g)) console.log('answer-path: ' + g.n + ' questions answered through the page (' + g.unm + ' that no code can mark, ' + g.typeOnly + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
+  if (ok_(c)) console.log('answer-path: ' + c.n + ' (' + c.types + ' answer types) answered on their cards with Enter, saved and read back; failures ' + JSON.stringify(c.cls));
   return one(g, 'every question').concat(one(c, 'on the cards'));
 }
 module.exports = { fail: 'an answer does not work out', pass: 'every question with a key: its key scores full marks, a wrong answer 0 or unmarked, pill and card agree',

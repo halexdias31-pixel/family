@@ -17,7 +17,7 @@ async function page(plant) {
     const x = stuffTasksBuild_().find(y => learnAsk_(y) && learnKeyOf_(y) && !LEARN.tried[learnKeyOf_(y)]), k = x && learnKeyOf_(x);
     if (!x) return { none: true };
     const before = got().length, was = detailOwn_(F, x).join();
-    LEARN.tried[k] = { typed: '1', ink: '', given: '1', ok: true, v: 'right', at: Date.now() }; paint();
+    LEARN.tried[k] = { typed: '', ink: '', given: '', ok: true, v: 'right', at: Date.now() }; /* a stored right whose words have not come stands as stored (a typed one is marked again: answer-path) */ paint();
     const y = stuffTasksBuild_().find(z => learnKeyOf_(z) === k);
     return { before, after: got().length, was, now: y ? detailOwn_(F, y).join() : '(gone)' };
   });

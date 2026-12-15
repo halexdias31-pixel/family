@@ -43,7 +43,7 @@ async function walk() {
      subject's level by turn): five passes over every question cost two minutes of a build */
   const kept = LEARN.slices; LEARN.slices = Object.fromEntries(Object.keys(kept).filter(i => i % 7 === 0).map(i => [i, kept[i]]));
   const base0 = look1(false), ctx = [];
-  LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '1', given: '1', ok: true, v: 'right', at: 1 }, doneScore_('right') || {})]).filter(e => e[0]));
+  LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '', given: '', ok: true, v: 'right', at: 1 }, doneScore_('right') || {}) /* a stored right as the next visit has it before its words come: right (a typed one is marked again) */]).filter(e => e[0]));
   ctx.push(look1(false)); LEARN.tried = {};
   const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ field: 'exam', value: e }]; ctx.push(look1(false)); }); STUFF.filters = was;
   const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.field] !== base0.per[f.field])).map(f => f.field);
@@ -81,7 +81,7 @@ async function walk() {
     if (seen.size >= LEARN_PATHS_MAX_) break; seen.add(b);
     LEARN.tried = {}; const v = look(base); if (!v) continue;
     /* the same address with an answer to every record in view (each a full mark): a file a viewer's answers would change is not `free` */
-    LEARN.tried = Object.fromEntries(v.items.map(x => [learnKeyOf_(x), Object.assign({ typed: '1', given: '1', ok: true, v: 'right', at: 1 }, doneScore_('right') || {})]).filter(e => e[0]));
+    LEARN.tried = Object.fromEntries(v.items.map(x => [learnKeyOf_(x), Object.assign({ typed: '', given: '', ok: true, v: 'right', at: 1 }, doneScore_('right') || {}) /* a stored right as the next visit has it before its words come: right (a typed one is marked again) */]).filter(e => e[0]));
     const w = look(base); LEARN.tried = {};
     const said = o => o && JSON.stringify([o.pass, o.f, o.rows, o.n, o.done]);
     const bits = new Uint8Array((cards.length + 7) >> 3);
