@@ -28,14 +28,17 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
   if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: s => String(s).replace(/["\\\]\[]/g, '\\$&') });
   const box = document.createElement('textarea'); box.className = 'ans-box'; document.body.appendChild(box);
   const out = { n: 0, ok: 0, cls: {}, ex: {} }, bad = (c, id, d) => { out.cls[c] = (out.cls[c] || 0) + 1; (out.ex[c] = out.ex[c] || []).length < 6 && out.ex[c].push(id + ' ' + String(d).slice(0, 140)); };
-  { const all = learnRows_().filter((x, i) => learnWire_(x) && learnAsk_(x) && (i % STRIDE === 0 || (STRIDE < 25 && gen_(x))));
+  /* WHICH QUESTIONS: every one in hand (the held words), else a sample of each answer type and each way it was made (O.per of each: CI's made-up keys are all alike) */
+  const per = {}, keep = (x, i) => { if (!learnWire_(x) || !learnAsk_(x)) return false; if (O.per) { const c = (gen_(x) ? 'generated ' : '') + (x.answer_type || ''); return (per[c] = (per[c] || 0) + 1) <= O.per; } return i % STRIDE === 0 || (STRIDE < 25 && gen_(x)); };
+  const picked = new Set(learnRows_().filter(keep).map(learnWire_));
+  { const all = learnRows_().filter(x => picked.has(learnWire_(x)));
     const ids = all.filter(x => String(x.lib_has || '').trim() && learnWire_(x)).map(learnWire_);
     const ix = LEARN.index || {}, gens = {}; all.forEach(x => { const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; if (g) (gens[g] = gens[g] || []).push(x); });
     out.genFiles = Object.keys(gens).length; for (const g of Object.keys(gens)) { const w = await learnGet_(g); gens[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.same_as || x.row_id] || {}; }); }
     const isGen = new Set([].concat(...Object.values(gens)).map(learnWire_));
     for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'item', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && d.items || {})[t] || {}; }); }
   }
-  const rows = learnRows_().filter((x, i) => learnWire_(x) && learnAsk_(x) && (i % STRIDE === 0 || (STRIDE < 25 && gen_(x)))); out.rows = rows.length;
+  const rows = learnRows_().filter(x => picked.has(learnWire_(x))); out.rows = rows.length; out.types = Object.keys(per).length;
   for (const r of rows) { const x = recOf_(r, r.kind); if (!x || !learnAsk_(x)) continue;
     if (!learnMarkable_(x)) { const k = learnKeyOf_(x); if (!k) continue; out.unm = (out.unm || 0) + 1; box.dataset.k = k; box.value = 'zzqx 987654321'; LEARN.strokes[k] = []; try { const g = learnGiven_({ dataset: { k } }, x); LEARN.tried[k] = g; const c = cardScore_(x); delete LEARN.tried[k];
       if (g.ok != null || (c && c.got && c.got !== '')) bad('unmarkable but marked', (x.paper_id || '') + ' Q' + (x.question || ''), JSON.stringify([g.ok, c])); } catch (e) { bad('throws: unmarkable', x.paper_id, e.message); } continue; }
@@ -115,6 +118,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
 
 /* SIX PAGES (CI, 15 Dec: eleven pages ran a shard past its six minutes): each quarter of the library in its own page, every question of it and
    its answer types on their cards; the planted breaks of every question in one page, those of the cards in another, each break known by its own class. */
+const ONE_PER = 40, ONE_CARDS = 4; /* CI: 40 of each answer type and way made (made-up keys alike); the Enter path is one for every type, shown on four */
 const PLANT_CLASS = { wrong: 'wrong scores', card: 'pill and card disagree', unmarked: 'unmarkable but marked', send: 'key on the card not full', stale: 'stored right no longer right shown right' };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), share = /^share(\d)/.test(plant) ? +plant.slice(5) : -1, plants = plant === 'plants-cards' ? CARD_PLANTS : plant === 'plants' ? Object.keys(PLANTS).filter(k => CARD_PLANTS.indexOf(k) === -1) : [];
@@ -124,22 +128,26 @@ async function page(plant) {
   try {
     if (plant === 'plants') return await (await pg.evaluate(inPage, { stride: 50, part: 0, parts: 1 }));
     if (plant === 'plants-cards') return await (await pg.evaluate(onCards, { per: 1, max: 2, part: 0, parts: 4 }));
-    await pg.evaluate(() => { learnLoad_(); window.USE0_ = LEARN.use; }); /* the address's own share of the library, for the cards after */ /* the address's own share of the library, for the cards after */
-    const e = await (await pg.evaluate(inPage, { stride: require('../lib/lib-full.js').ABSENT ? 10 : 1, part: share, parts: 4 }));
+    await pg.evaluate(() => { learnLoad_(); window.USE0_ = LEARN.use; }); /* the address's own share of the library, for the cards after */
+    if (plant === 'one') { /* CI (no held words): one page, the library loaded once, ONE_PER of each answer type and way made answered, ONE_CARDS reached on their cards */
+      const e = await (await pg.evaluate(inPage, { stride: 1, per: ONE_PER, part: 0, parts: 1 }));
+      return { every: e, cards: await (await pg.evaluate(onCards, { per: 1, max: ONE_CARDS, part: 0, parts: 1 })) }; }
+    const e = await (await pg.evaluate(inPage, { stride: 1, part: share, parts: 4 }));
     const g = await (await pg.evaluate(onCards, { per: 1, max: 99, part: share, parts: 4 }));
     return { every: e, cards: g };
   } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
-  const ins = ['share0', 'share1', 'share2', 'share3', 'plants', 'plants-cards'].map(p => ({ plant: p })), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
+  const held = !require('../lib/lib-full.js').ABSENT, shares = held ? ['share0', 'share1', 'share2', 'share3'] : ['one']; /* the full sweep only where the held words are */
+  const ins = shares.concat(['plants', 'plants-cards']).map(p => ({ plant: p })), all = require('../lib/site-browser.js').pages(__filename, ins, held ? 4 : 3);
   const ok_ = g => g && !g.error && g.cls, add = (k, a, b) => (a[k] || 0) + (b[k] || 0);
   const sum = gs => gs.reduce((a, b) => (!ok_(a) ? a || { error: 'no page' } : !ok_(b) ? b || { error: 'no page' } : { n: add('n', a, b), ok: add('ok', a, b), unm: add('unm', a, b), typeOnly: add('typeOnly', a, b), types: add('types', a, b),
     cls: Object.assign({}, a.cls, ...Object.keys(b.cls).map(k => ({ [k]: add(k, a.cls, b.cls) }))), ex: Object.assign({}, b.ex, a.ex) }));
   const one = (g, name, only) => { if (!ok_(g)) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
     return Object.keys(g.cls).filter(c => (!only || c.indexOf(only) === 0) && g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; ')); };
-  if (plant) return one(all[CARD_PLANTS.indexOf(plant) !== -1 ? 5 : 4], plant, PLANT_CLASS[plant]); /* each break by its own class, in the page that holds them all */
-  const sh = all.slice(0, 4), g = sum(sh.map(x => (x && x.every) || x)), c = sum(sh.map(x => (x && x.cards) || x));
-  if (ok_(g)) console.log('answer-path: ' + g.n + ' questions answered through the page (' + g.unm + ' that no code can mark, ' + g.typeOnly + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
+  if (plant) return one(all[shares.length + (CARD_PLANTS.indexOf(plant) !== -1 ? 1 : 0)], plant, PLANT_CLASS[plant]); /* each break by its own class, in the page that holds them all */
+  const sh = all.slice(0, shares.length), g = sum(sh.map(x => (x && x.every) || x)), c = sum(sh.map(x => (x && x.cards) || x));
+  if (ok_(g)) console.log('answer-path: ' + g.n + ' questions answered through the page (' + g.unm + ' that no code can mark, ' + (g.typeOnly || 0) + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
   if (ok_(c)) console.log('answer-path: ' + c.n + ' (' + c.types + ' answer types) answered on their cards with Enter, saved and read back; failures ' + JSON.stringify(c.cls));
   return one(g, 'every question').concat(one(c, 'on the cards'));
 }
