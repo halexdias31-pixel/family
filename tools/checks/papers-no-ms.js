@@ -29,8 +29,11 @@ function run(read, tracked, plant) {
   if (j.miss.length || j.map.length !== 2 || j.map.some(([id, g]) => !ids.has(id) || !g.answer)) bad.push('the mark scheme added later does not attach to the questions already made, by id');
   const gs = plant && plant.door != null ? plant.door : read('backend/library-machine.gs');
   if (!/r\.answer == null \|\|/.test(gs)) bad.push('the machine door refuses a question sent without its answer');
-  const L = plant && plant.learn != null ? plant.learn : read('js/learn.js');
-  if (!/return (?:x\[A\.key\] != null(;| \|\| (?:!!markRulesOf_\(x, A\)\.length \|\| )?!!markTypeRule_\()|markKeyed_\(x, A, )/.test(L) || !/const markKeyed_ = \(x, A, D\) => !!x && \(x\[A \? A\.key : 'answer'\] != null \|\|/.test(read('js/mark-levels.js')) || !/if \(ok == null \|\| !of\) return null;/.test(L)) bad.push('a question with no key could show 0 marks: it must say it can not be marked yet');
+  /* A QUESTION WITH NO KEY CAN NOT BE MARKED YET, RUN (js/mark-levels.js markKeyed_): no key, rule or type rule is unkeyed, a key keyed; the page
+     route (a question no code can mark says so, never a number) is proven by tools/checks/answer-path.js, its break `unmarked` */
+  { const ml = plant && plant.marks != null ? plant.marks : read('js/mark-levels.js'), K = { markRulesOf_: () => [], markTypeRule_: () => null };
+    try { require('vm').runInNewContext(((/^const markKeyed_ = [^\n]*/m.exec(ml)) || [''])[0] + '; this.r = [markKeyed_({ html: "q" }, { key: "answer" }, null), markKeyed_({ html: "q", answer: "7" }, { key: "answer" }, null)].join();', K); } catch (e) { K.r = 'throws ' + e.message; }
+    if (K.r !== 'false,true') bad.push('a question with no key could show 0 marks: it must say it can not be marked yet (js/mark-levels.js markKeyed_): ' + K.r); }
   return bad;
 }
 module.exports = { run,
@@ -42,5 +45,6 @@ module.exports = { run,
     { what: 'minting that ignores the printed total', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: (p, g, t, n) => M.mint(p, g.slice(), t, n) }); } },
     { what: 'retired rows that block the paper being made again', mintFrom: (a, b, c) => P.mintFrom(a.map(r => Object.assign({}, r, { active: 'True' })), b, c) },
     { what: 'held papers read by paper_id alone', mintFrom: (a, b, c) => P.mintFrom(a.filter(r => /^P-/.test(String(r.paper_id))), b, c) },
+    { what: 'a question with no key taken as keyed', marks: "const markKeyed_ = (x, A, D) => !!x;" },
     { what: 'a door that demands an answer', door: "words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;" }
   ] };
