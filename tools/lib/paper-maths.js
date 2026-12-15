@@ -48,7 +48,7 @@ const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 
   0x6f: '\u00b0',
   0xe6: '\u239b', 0xe7: '\u239c', 0xe8: '\u239d', 0xe9: '\u23a1', 0xea: '\u23a2', 0xeb: '\u23a3', 0xec: '\u23a7', 0xed: '\u23a8', 0xee: '\u23a9', 0xef: '\u23aa',
   0xf3: '\u2320', 0xf4: '\u23ae', 0xf5: '\u2321', 0xf6: '\u239e', 0xf7: '\u239f', 0xf8: '\u23a0', 0xf9: '\u23a4', 0xfa: '\u23a5', 0xfb: '\u23a6', 0xfc: '\u23ab', 0xfd: '\u23ac', 0xfe: '\u23ad' };
-const PUA = require('./site-re.js')('js/learn.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
+const PUA = require('./site-re.js')('js/shared-lost.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
 
 /* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
 function vectors(rows, bars) {
