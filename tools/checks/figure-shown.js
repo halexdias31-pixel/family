@@ -61,7 +61,9 @@ function faults(read, plant) {
     /* THE SHAPE (14 Dec): "the shape" or "this shape" with no picture names one; its name asked for, or a shape told in words, does not */
     { row_id: 'Q-X-11', paper_id: P, question: '11', html: '<p>What is the perimeter of the shape?</p>' },
     { row_id: 'Q-X-12', paper_id: P, question: '12', html: '<p>Write down the name of the shape.</p>' },
-    { row_id: 'Q-X-13', paper_id: P, question: '13', html: '<p>The shape of a box is a cuboid with sides 2 cm, 3 cm and 4 cm.</p>' }];
+    { row_id: 'Q-X-13', paper_id: P, question: '13', html: '<p>The shape of a box is a cuboid with sides 2 cm, 3 cm and 4 cm.</p>' },
+    /* A DIAGRAM IN GENERAL (15 Dec: a generated science task quoting "from a model or diagram" was withheld): "a" or "or diagram" names no figure; "the diagram" does */
+    { row_id: 'Q-X-14', paper_id: P, question: '14', html: '<p>Science task. The statement: deduce the formula from a model or diagram. Explain, for this statement.</p>' }];
   const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
