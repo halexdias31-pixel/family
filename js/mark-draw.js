@@ -42,7 +42,7 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75 };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04 };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -125,14 +125,14 @@ function drawFrame_() {
       const g = by[k].filter((l, i, a) => a.findIndex(o => o[0] === l[0]) === i);
       if (g.length < 3) return;
       /* a y label's number sits on its baseline, about a third of a line below the grid line it names */
-      const vs = g.map(l => l[0]), ps = g.map(l => axis === 'x' ? l[1] : l[2] - 3.5);
+      const vs = g.map(l => l[0]), ps = g.map(l => axis === 'x' ? l[1] : l[2] - MARK_DRAW_.labelLift);
       const n = vs.length, mv = vs.reduce((a, b) => a + b) / n, mp = ps.reduce((a, b) => a + b) / n;
       const sxx = vs.reduce((s, v) => s + (v - mv) * (v - mv), 0);
       if (!sxx) return;
       const b = vs.reduce((s, v, i) => s + (v - mv) * (ps[i] - mp), 0) / sxx, a = mp - b * mv;
       const res = Math.max.apply(null, vs.map((v, i) => Math.abs(a + b * v - ps[i])));
       const span = Math.abs(b) * (Math.max.apply(null, vs) - Math.min.apply(null, vs));
-      if (!b || res > span * 0.04 + 3) return;
+      if (!b || res > span * MARK_DRAW_.axisFit + 3) return;
       if (axis === 'x' ? b < 0 : b > 0) return;
       if (!best || n > best.n) best = { a: a, b: b, n: n, v0: vs[0], g: g };
     });
@@ -152,7 +152,7 @@ function drawFrame_() {
   }
   function frameOf(spec, fig) {
     const G = fig.grid, vb = fig.vb;
-    const sq = G && G.xs.length > 1 ? (G.xs[G.xs.length - 1] - G.xs[0]) / (G.xs.length - 1) : (spec.sq || 20);
+    const sq = G && G.xs.length > 1 ? (G.xs[G.xs.length - 1] - G.xs[0]) / (G.xs.length - 1) : (spec.sq || MARK_DRAW_.sqDefault);
     let o, u;
     const f = spec.frame;
     const sh = fig.shift || [0, 0];
@@ -267,16 +267,16 @@ function drawShapes_(g) { const { H, R, near, dirOf, dDir, straights } = g;
     kite: (p, s) => p.length === 4 && ((same(s[0], s[1], MARK_DRAW_.kite) && same(s[2], s[3], MARK_DRAW_.kite)) || (same(s[1], s[2], MARK_DRAW_.kite) && same(s[3], s[0], MARK_DRAW_.kite))),
     scalene: (p, s) => p.length === 3 && !same(s[0], s[1], MARK_DRAW_.same) && !same(s[1], s[2], MARK_DRAW_.same) && !same(s[0], s[2], MARK_DRAW_.same),
     right: (p, s, a) => p.length === 3 && a.some(x => Math.abs(x - QUARTER_TURN) <= 4),
-    acute: (p, s, a) => p.length === 3 && a.every(x => x < 87),
-    notacute: (p, s, a) => p.length === 3 && a.some(x => x >= 88),
+    acute: (p, s, a) => p.length === 3 && a.every(x => x < MARK_DRAW_.acuteBelow),
+    notacute: (p, s, a) => p.length === 3 && a.some(x => x >= MARK_DRAW_.notAcuteFrom),
     equilateral: (p, s) => p.length === 3 && same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides),
     square: (p, s, a) => p.length === 4 && same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides) && a.every(x => Math.abs(x - QUARTER_TURN) <= 4),
     /* two lines of symmetry and no more: a rectangle or a rhombus that is not a square */
     twosym: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && (a.every(x => Math.abs(x - QUARTER_TURN) <= 4) || same(Math.min.apply(null, s), Math.max.apply(null, s), MARK_DRAW_.sides)),
     /* four right angles: a rectangle (a square is one too), never a parallelogram that leans */
     rectangle: (p, s, a) => p.length === 4 && a.every(x => Math.abs(x - QUARTER_TURN) <= 4),
-    perpdiag: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) >= 86,
-    notperpdiag: (p) => p.length === 4 && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) < 84,
+    perpdiag: (p, s, a) => p.length === 4 && !SHAPE.square(p, s, a) && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) >= MARK_DRAW_.perpFrom,
+    notperpdiag: (p) => p.length === 4 && dDir(dirOf(p[0], p[2]), dirOf(p[1], p[3])) < MARK_DRAW_.notPerpBelow,
     isosceles: (p, s) => p.length === 3 && (same(s[0], s[1], MARK_DRAW_.same) || same(s[1], s[2], MARK_DRAW_.same) || same(s[0], s[2], MARK_DRAW_.same)),
     /* both pairs of opposite sides parallel: a rectangle, rhombus or square is one too (439) */
     parallelogram: (p) => p.length === 4 && dDir(dirOf(p[0], p[1]), dirOf(p[3], p[2])) <= 4 && dDir(dirOf(p[1], p[2]), dirOf(p[0], p[3])) <= 4,
@@ -709,7 +709,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
       }
       if (it.k === 'fit') {
         const y = lsq(it.at, it.deg || 1), X = it.at.map(p => p[0]), x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), pl = [];
-        for (let i = 0; i <= 40; i++) { const x = x0 + (x1 - x0) * i / 40; pl.push([x, y(x)]); }
+        for (let i = 0; i <= MARK_DRAW_.curveSteps; i++) { const x = x0 + (x1 - x0) * i / MARK_DRAW_.curveSteps; pl.push([x, y(x)]); }
         put(pl.map(F.v));
       }
       if (it.k === 'line') put(it.thru.map(F.v));
@@ -719,7 +719,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const pick = it.set ? it.set[0] : C.map((c, i) => i).filter(i => (it.given || []).indexOf(i) === -1).slice(0, it.need);
         pick.forEach(i => { const c = C[i].map(F.v); zig(c); zig(c); });
       }
-      if (it.k === 'radius') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put(it.dia ? [at(c, 60, r), at(c, 240, r)] : [c, at(c, 60, r)]); }
+      if (it.k === 'radius') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put(it.dia ? [at(c, MARK_DRAW_.radiusAt, r), at(c, MARK_DRAW_.radiusAt + HALF_TURN, r)] : [c, at(c, MARK_DRAW_.radiusAt, r)]); }
       if (it.k === 'dir' && it.to) {
         const a = F.v([it.to[0], it.to[1]]), b = F.v([it.to[2], it.to[3]]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         const d = [b[0] - a[0], b[1] - a[1]], L = H(d[0], d[1]), u = it.rel === 'perp' ? [-d[1] / L, d[0] / L] : [d[0] / L, d[1] / L];
