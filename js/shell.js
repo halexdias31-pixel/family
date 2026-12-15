@@ -376,7 +376,7 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrder
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
-const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
+const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f).flatMap(c => c.values));
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
@@ -386,8 +386,8 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, tasks, f) { const out = [];
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, tasks)).some; if (vs.length < (facet.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
-    const n = {}; vs.forEach(v => { const c = chipName_(all, facet, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: facet.field, v: vs, n }); }));
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.field, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.field, v: vs, n }); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };

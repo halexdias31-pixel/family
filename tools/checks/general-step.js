@@ -12,7 +12,7 @@ async function page(plant) {
   const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ field: 'type', value: 'Task' }];
     try { const o = stepOrder_().map(f => f.field), [early, late] = ['category', 'subject'].sort((a, b) => o.indexOf(a) - o.indexOf(b));
       const t = [1, 2, 3, 4, 5, 6].map(i => Object.assign({ kind: 'task', id: 'GS' + i, title: 'T' + i, activity: 'icon', [late]: i % 2 ? 'Pa' : 'Qb' }, i < 3 ? { [early]: i === 1 ? 'Ra' : 'Sb' } : {}));
-      const s = nextStepsNow_(t); return { early, late, got: s[0] && s[0][0] ? s[0][0].facet.field : null };
+      const s = nextStepsNow_(t); return { early, late, got: s[0] && s[0][0] ? s[0][0].step.field : null };
     } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

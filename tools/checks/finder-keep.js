@@ -30,7 +30,7 @@ async function page(plant) {
   await pg.evaluate(() => learnLoad_());
   await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 }).catch(() => {});
   const got = await pg.evaluate(() => {
-    const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.facet.field, c.values.map(String)])));
+    const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.step.field, c.values.map(String)])));
     const path = JSON.stringify([{ field: 'type', value: 'Task' }]);
     const was = STUFF.filters; STUFF.filters = JSON.parse(path); DETAIL_PAINT_++;
     const items = () => joinedOf_(kept_(screenAll_()));

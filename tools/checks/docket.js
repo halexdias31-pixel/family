@@ -68,7 +68,7 @@ async function page(seed, now, plant, docket, lessons) {
     const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i)
       .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (detailOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="day"]') }
         : /\bday\b/.test(e.className) ? { head: e.textContent.trim() } : null)).filter(Boolean);
-    return { later, none, seq, step: nextSteps(rows).some(g => g.some(c => c.facet.field === 'day')), listPart: typeof tickListPart_ === 'function' }; });
+    return { later, none, seq, step: nextSteps(rows).some(g => g.some(c => c.step.field === 'day')), listPart: typeof tickListPart_ === 'function' }; });
   const before = await read(), first = before.find(c => c.rows) || {};
   await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff article.card')].find(x => x.getAttribute('data-k') === k);
     const b = c && c.querySelector('.ans-box[data-k]'); if (b) { b.value = b.value || 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } }, first.k); /* Enter saves (no Submit tag) */
