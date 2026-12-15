@@ -57,7 +57,7 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
       if (w.ok === true || (wg && wg !== '0')) bad('wrong scores: ' + kind, id, JSON.stringify(w)); else if (a.ok === true && full) out.ok++;
     } catch (e) { bad('throws: ' + kind, id, e.message); }
   }
-  return out;
+  box.remove(); return out;
 }
 
 /* ON THE CARDS AS A PERSON MEETS THEM (owner, 14 Dec): a few questions of each key's way (accept, rule, key alone, drawn, generated, none
@@ -69,7 +69,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
   const wait = ms => new Promise(r => setTimeout(r, ms)), out = { n: 0, cls: {}, ex: {} }, bad = (c, id, d) => { out.cls[c] = (out.cls[c] || 0) + 1; (out.ex[c] = out.ex[c] || []).length < 4 && out.ex[c].push(id + ' ' + String(d).slice(0, 160)); };
   if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: t => String(t).replace(/["\\\]\[]/g, '\\$&') }); /* jsdom has none; a browser has */
   learnLoad_(); while (!LEARN.index) await wait(100);
-  const use0 = LEARN.use; LEARN.use = null; const nS = LEARN.index.slices.length;
+  const use0 = 'USE0_' in window ? window.USE0_ : LEARN.use; LEARN.use = null; const nS = LEARN.index.slices.length;
   const sl = [...Array(nS).keys()].filter(i => i % O.parts === O.part); /* each page its own share of the library, its answer types picked from it */
   for (let i = 0; i < sl.length; i += 8) await Promise.all(sl.slice(i, i + 8).map(learnSlice_));
   while (!learnMarkData_()) await wait(100);
@@ -86,7 +86,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
       if (!b) break; const was = JSON.stringify(STUFF.filters); b.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
       while (JSON.stringify(STUFF.filters) === was) await wait(50);
-      while (!document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])')) { await wait(50); paint(); } }
+      while (!document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])')) await wait(50); }
     const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
     const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
     const acc = String(x[A.accept] || '').split(A.or).map(t => t.trim()).filter(t => t && !/^rule:/i.test(t)), key = drawn ? '' : acc[0] || plain(markKeyHead_(x[A.key]));
@@ -113,24 +113,32 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
   return out;
 }
 
+/* SIX PAGES (CI, 15 Dec: eleven pages ran a shard past its six minutes): each quarter of the library in its own page, every question of it and
+   its answer types on their cards; the planted breaks of every question in one page, those of the cards in another, each break known by its own class. */
+const PLANT_CLASS = { wrong: 'wrong scores', card: 'pill and card disagree', unmarked: 'unmarkable but marked', send: 'key on the card not full', stale: 'stored right no longer right shown right' };
 async function page(plant) {
-  const SB = require('../lib/site-browser.js');
-  const cards = CARD_PLANTS.indexOf(plant) !== -1 || /^cards/.test(plant), p = /^(cards|every)/.test(plant) ? '' : plant, part = /^cards(\d)/.test(plant) ? +plant.slice(5) : 0, every = /^every(\d)/.test(plant) ? +plant.slice(5) : 0;
+  const SB = require('../lib/site-browser.js'), share = /^share(\d)/.test(plant) ? +plant.slice(5) : -1, plants = plant === 'plants-cards' ? CARD_PLANTS : plant === 'plants' ? Object.keys(PLANTS).filter(k => CARD_PLANTS.indexOf(k) === -1) : [];
   const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
-  const pg = await SB.open({ as: 'child', js: t => SEEN(p ? PLANTS[p](t) : t), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
-    ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: cards ? 2000 : 0 });
-  try { return cards ? await (await pg.evaluate(onCards, { per: 1, max: p ? 1 : 99, part, parts: p ? 1 : 4 }) /* the cards in four pages, side by side: each well inside a page's limit on a busy machine */) : await (await pg.evaluate(inPage, { stride: p ? 50 : require('../lib/lib-full.js').ABSENT ? 10 : 1, part: every, parts: 2 })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
+    ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: 2000 });
+  try {
+    if (plant === 'plants') return await (await pg.evaluate(inPage, { stride: 50, part: 0, parts: 1 }));
+    if (plant === 'plants-cards') return await (await pg.evaluate(onCards, { per: 1, max: 2, part: 0, parts: 4 }));
+    await pg.evaluate(() => { learnLoad_(); window.USE0_ = LEARN.use; }); /* the address's own share of the library, for the cards after */ /* the address's own share of the library, for the cards after */
+    const e = await (await pg.evaluate(inPage, { stride: require('../lib/lib-full.js').ABSENT ? 10 : 1, part: share, parts: 4 }));
+    const g = await (await pg.evaluate(onCards, { per: 1, max: 99, part: share, parts: 4 }));
+    return { every: e, cards: g };
+  } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
-  /* every question in two pages, the cards in four, each its own share of the library: each well inside a page's limit on a busy machine */
-  const ins = ['every0', 'every1', 'cards0', 'cards1', 'cards2', 'cards3'].concat(Object.keys(PLANTS)).map(p => ({ plant: p })), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
+  const ins = ['share0', 'share1', 'share2', 'share3', 'plants', 'plants-cards'].map(p => ({ plant: p })), all = require('../lib/site-browser.js').pages(__filename, ins, 4);
   const ok_ = g => g && !g.error && g.cls, add = (k, a, b) => (a[k] || 0) + (b[k] || 0);
   const sum = gs => gs.reduce((a, b) => (!ok_(a) ? a || { error: 'no page' } : !ok_(b) ? b || { error: 'no page' } : { n: add('n', a, b), ok: add('ok', a, b), unm: add('unm', a, b), typeOnly: add('typeOnly', a, b), types: add('types', a, b),
     cls: Object.assign({}, a.cls, ...Object.keys(b.cls).map(k => ({ [k]: add(k, a.cls, b.cls) }))), ex: Object.assign({}, b.ex, a.ex) }));
-  const one = (g, name) => { if (!ok_(g)) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
-    return Object.keys(g.cls).filter(c => g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; ')); };
-  if (plant) return one(all[6 + Object.keys(PLANTS).indexOf(plant)], plant);
-  const g = sum(all.slice(0, 2)), c = sum(all.slice(2, 6));
+  const one = (g, name, only) => { if (!ok_(g)) return ['the page did not open (' + name + '): ' + ((g && g.error) || '')]; if (!g.n) return ['no question with a key was answered (' + name + ')'];
+    return Object.keys(g.cls).filter(c => (!only || c.indexOf(only) === 0) && g.cls[c] > (MAX[c] || 0)).map(c => c + ': ' + g.cls[c] + ' (held at ' + (MAX[c] || 0) + '), e.g. ' + (g.ex[c] || []).slice(0, 3).join('; ')); };
+  if (plant) return one(all[CARD_PLANTS.indexOf(plant) !== -1 ? 5 : 4], plant, PLANT_CLASS[plant]); /* each break by its own class, in the page that holds them all */
+  const sh = all.slice(0, 4), g = sum(sh.map(x => (x && x.every) || x)), c = sum(sh.map(x => (x && x.cards) || x));
   if (ok_(g)) console.log('answer-path: ' + g.n + ' questions answered through the page (' + g.unm + ' that no code can mark, ' + g.typeOnly + ' marked by their type alone), ' + g.ok + ' right and wrong as they should be; failures ' + JSON.stringify(g.cls));
   if (ok_(c)) console.log('answer-path: ' + c.n + ' (' + c.types + ' answer types) answered on their cards with Enter, saved and read back; failures ' + JSON.stringify(c.cls));
   return one(g, 'every question').concat(one(c, 'on the cards'));
