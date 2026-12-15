@@ -20,7 +20,7 @@ function requestFresh_() {
   clearCache();
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
-  DOCKET_ON_ = null; DOCKET_RAW_ = false;
+  DOCKET_ON_ = null; DOCKET_RAW_ = false; STORE_WHOLE_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
@@ -195,7 +195,11 @@ function storeImg_(tab, kinds) {
     _cache[ck] = img;
   }
   const need = [];
-  img.keyOf.forEach((k, i) => { if (kinds.indexOf(k) !== -1 && !img.loaded[i + 2]) need.push(i + 2); });
+  /* ONE READ OF THE STORE TAB FOR A PAYLOAD (live, 15 Dec: a sign-in read the store's people, then its tasks, then its notes, ~3 s in three sheet calls):
+     a request that builds a payload (STORE_WHOLE_: a sign-in carrying one, a page load built afresh) takes every row at its first touch, in one
+     call; any other request only the kinds it asks. tools/checks/signin-reads.js counts it. */
+  const whole = STORE_WHOLE_ && tab !== TAB.events_log; /* the store, not the log */
+  img.keyOf.forEach((k, i) => { if ((whole || kinds.indexOf(k) !== -1) && !img.loaded[i + 2]) need.push(i + 2); });
   /* ONE CALL PER SPAN, NOT PER RUN (5 Dec): rows of a kind scattered by later appends (a Docket's rows) are read as one span when the */
   /* gaps between them are short, the rows between passed over, so a request pays a few sheet calls rather than one per run. */
   const wanted = {}; need.forEach(r => { wanted[r] = true; });
@@ -330,6 +334,8 @@ const STORE_TRIM_AT = SHARED_SETTINGS.storeTrim;
 
 /* READS TIMED WHEN ASKED (`debugTiming` on a POST, dopost.gs): each tab first read in the request, and how long it took. */
 var READ_LOG_ = null;
+/* A REQUEST THAT BUILDS A PAYLOAD READS THE STORE TAB WHOLE, once (storeImg_); set by doPost and doGet at their start. */
+var STORE_WHOLE_ = false;
 /* A STEP TIMED BESIDE THE READS when `debugTiming` asks (a write, a check): its name and milliseconds. */
 function timed_(name, fn) { if (!READ_LOG_) return fn(); const a = Date.now(); try { return fn(); } finally { READ_LOG_.push(['(' + name + ')', Date.now() - a]); } }
 /* THE ONE READ BY KIND (owner direction, 9 Dec: one Ledger table of tasks plus details, eventually): code outside the store layer names a

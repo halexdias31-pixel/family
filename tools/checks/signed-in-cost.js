@@ -5,13 +5,13 @@
    tools/live-check.js says the same live (requests and seconds). Planted: no payload on the reply. because: should.now */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
-const SHEET_CALLS = 11, AGAIN_CALLS = 5, ANSWERS_KB = 73; /* 13 Dec: 124 -> 73 KB, answers grouped by mark, times in base 36 (wire 3) */
+const SHEET_CALLS = 9, AGAIN_CALLS = 4, ANSWERS_KB = 73; /* 13 Dec: 124 -> 73 KB, answers grouped by mark, times in base 36 (wire 3) */
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
 const SERVICE_CALLS = 81, AGAIN_SERVICE_CALLS = 45; /* 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
 /* CELLS READ AND BYTES SENT (13 Dec, instant): the cold sign-in read 29,170 cells (the answers' whole tab) and sent 142 KB; signing in again
    read 1,149. A ratchet: lower them as they fall, never raise. */
-const CELLS = 13171, AGAIN_CELLS = 1149, REPLY_KB = 91; /* 142 -> 91 KB, wire 3; cells 29,170 -> 13,171 once only the person's answer rows are read (core.gs storeEventsOf_) */
+const CELLS = 13171, AGAIN_CELLS = 1156, REPLY_KB = 91; /* 142 -> 91 KB, wire 3; cells 29,170 -> 13,171 once only the person's answer rows are read (core.gs storeEventsOf_) */ /* 15 Dec: sheet calls 11 -> 9 and again 5 -> 4 once a payload build reads the store tab whole (core.gs storeImg_); 7 cells more again, in one call fewer */
 const _SHEET = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
 const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'submissionsWire_ = s => s;',
   /* the sign-in's own event row counted as a new Ledger again: every kept payload thrown away by each sign-in */
