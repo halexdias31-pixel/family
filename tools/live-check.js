@@ -237,7 +237,7 @@ async function webkitSignIn() {
     const p = await (await b.newContext(devices['iPhone 13'])).newPage();
     await p.goto(SITE + '?_=' + Date.now() + '#type=Person', { waitUntil: 'load', timeout: 60000 });
     { const { SIGN_STEP, STEPS } = require('./lib/own-card.js'); await p.waitForSelector('#s-stuff [data-do="filter"]', { timeout: 60000 }).catch(() => null);
-      for (let i = 0; i < STEPS && !(await p.$('#s-stuff [data-sign]')); i++) { await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {}); const r = await p.evaluate(SIGN_STEP).catch(() => ''); if (r !== 'there' && !/^chose /.test(r)) break; } } /* through Person's steps (owner, 15 Dec) */
+      for (let i = 0; i < 2 * STEPS && !(await p.$('#s-stuff [data-sign]')); i++) { await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1000); const r = await p.evaluate('(' + SIGN_STEP + ')()').catch(() => ''); if (r === 'there') break; } } /* through Person's steps (owner, 15 Dec) */
     const box = await p.waitForSelector('#s-stuff [data-sign]', { timeout: 60000 }).catch(() => null);
     if (!box) return ['WebKit sign-in: no Sign in item under Person'];
     /* BY LOCATOR, found afresh at each tap (live, 10 Dec: the screen painted again as its data came, and a held element was no longer attached) */
