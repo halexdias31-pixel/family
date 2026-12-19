@@ -361,17 +361,6 @@ function kindAsks_(tag) {
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
    `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
    worked out on each draw, never stored. because: word:derive (least work: a copy is work that helps nobody) */
-function kindRows_(R) {
-  let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: word:derive (least work: a copy is work that helps nobody) */
-  (R.open || []).forEach(f => { at = [].concat(...at.map(([v, o]) => (v && typeof v === 'object' ? Object.keys(v).map(n => [v[n], Object.assign({}, o, { [f]: n })]) : []))); });
-  if (!at.some(([v]) => v && typeof v === 'object')) return []; /* none (a guest's answers): no library looked up */
-  const nm = R.named ? Object.assign({}, R.named, { map: askPath_(DATA, R.named.from)[0] }) : null;
-  const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
-  return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);
-    (of.take || []).forEach(f => { if (x && x[f] != null && r[f] == null) r[f] = x[f]; });
-    /* `named`: the detail `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons (what is known about a person is shown only to them and those who look after them) */
-    if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
-}
 /* A RECORD'S TIME (kinds.json `order`: its first detail that holds one); a list of times gives its next from now, else its last. because: word:time (everything is in a place at a time, and change takes time) */
 /* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
 let NOW_MIN_ = [NaN, ''];

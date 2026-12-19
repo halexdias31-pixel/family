@@ -96,6 +96,7 @@
   "Sharing & accounts: a profile is a task about the person, shared like any task; accounts and profiles are the same thing (an account is a profile that can sign in). A profile photo is an image on the profile task. Your own card is your settings.",
   "Sharing & accounts: children can see prices; price hiding is removed. Price is just a detail on a task.",
   "Sharing & accounts: each person's answers are visible only to them: no summaries of others' attempts and no progress view (tools/checks/answers-own.js).",
+  "Sharing & accounts: a stored answer is seen by the child alone; the parents' and tutors' view of children's answers (the answer kind, submissions.kids) is removed (owner, 15 Dec: \"the student sees what they see and I see what I see; I don't even want to be able to see their attempts\"; 19 Dec: \"Yeah, sure, only a child can see their stored answers, fine.\"). tools/checks/answers-own.js.",
   "Sharing & accounts: the Share menu, the same on every card: copy link, image of the card, share with people, email a worksheet, print and post, and Show on e-ink (sends that one task to the screen). The e-ink screen is not an account.",
   "Sharing & accounts: A club is a task shared by many. Booking a lesson is adding a task (with a time, a place and a price); no lesson requests. No payments or invoices.",
   "Sharing & accounts: places (venues) are accounts no one signs into; lessons are shared with them like with a person (implementation later).",
