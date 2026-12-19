@@ -53,7 +53,6 @@
   --card-fill: color-mix(in srgb, var(--act) 9%, var(--bg));
   --card-line: color-mix(in srgb, var(--act) 32%, var(--bg));
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
-  --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
   --ink-bright: var(--light);
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
   --quick: .15s;
