@@ -459,9 +459,9 @@ function learnAnswerPart_(x) {
   const tr = LEARN.tried[t];
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
-  const ok = learnOk_(x, tr);
+  const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -479,10 +479,13 @@ const rowDone_ = x => !!(x && (x.done === true || /^true$/i.test(String(x.done =
 /* AN ANSWER'S VERDICT TODAY (owner, 14 Dec): what was stored, marked again by the marker as it is now (learnMarkOf_); one rule for the card, the
    pill and how much is done, so a stored verdict never says more than the marker does. tools/checks/answer-path.js */
 const learnOk_ = (x, tr) => learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; const tr = LEARN.tried[t]; if (!tr) return 0; const ask = learnAsk_(x), ok = ask ? learnOk_(x, tr) : tr.ok, G = ask && learnGot_(x, tr, ok);
+/* ONE SCORE OF AN ANSWER (15 Dec: the pill's words, whether it is full, and how much is done were three readings of it): today's verdict
+   (learnOk_), the marks got of the paper's (learnGot_), full when every mark is got (or right where there are no marks), and the words the
+   answer pill says. The card's marks (shell.js cardScore_) and how much is done read the same. */
+const learnScore_ = (x, tr) => { const ok = learnOk_(x, tr), G = learnGot_(x, tr, ok);
+  return { ok, G, full: G ? G.got >= G.of && G.of > 0 : ok === true, say: G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } }; };
+const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; const tr = LEARN.tried[t]; if (!tr) return 0; const ask = learnAsk_(x), S = ask ? learnScore_(x, tr) : { ok: tr.ok, G: null }, ok = S.ok, G = S.G;
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
-const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
-const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
