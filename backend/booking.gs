@@ -38,15 +38,10 @@ function eventsForJob(jobId) {
 
 /* ---------- WHO IS IN A JOB § */
 function participantsOf(jobId) {
-  /* BOOKED AT ONCE (book-at-once): a Book puts its actor on, a Cancel takes its target (or its actor) off; nothing else changes who is on. */
-  const state = {};
-  eventsForJob(jobId).forEach(e => {
-    const who = S(e.actor), act = S(e.action);
-    if (!who) return;
-    if (act === EV_CANCEL) { delete state[S(e.target) || who]; return; }
-    if (act === EV_BOOK) state[who] = { name: who, seat: norm(e.seat) === 'tutor' ? 'tutor' : 'client' };
-  });
-  return Object.keys(state).map(k => state[k]);
+  /* WHO IS ON A BOOKING IS ITS TASK'S PEOPLE (owner, 15 Dec: "everyone on the lesson task can see each other"): its maker, people and
+     shared_with, never the log's Book and Cancel rows; each one's seat from their own account (teaches_: a listed tutor or the owner). */
+  const j = bookingRows_().find(r => (jobIdOf_(r) || String(r._row)) === S(jobId));
+  return j ? bookingWho_(j).map(id => ({ name: id, seat: teaches_(findPerson(id)) ? 'tutor' : 'client' })) : [];
 }
 
 function clientsIn(jobId) { return participantsOf(jobId).filter(p => p.seat === 'client'); }

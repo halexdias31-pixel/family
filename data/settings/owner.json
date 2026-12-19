@@ -64,6 +64,8 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+    "Who sees whom on a lesson comes from its task, not the log (owner, 15 Dec: \"everyone on the lesson task can see each other\"): a booking task's maker, people and shared_with all see each other, each one's teaching seat from their own account; the event log's Book and Cancel rows are no longer read for it (backend booking.gs participantsOf, people.gs seesWhom_; tools/checks/signin-reads.js).",
+    "Claude's notes live in the store like every other kind (owner, 15 Dec: \"yeah, sure to number 3\"): the claude_notes tab is moved into the store by a backed-up owner job, its counts proven, then its tab no longer read.",
   "Finder: the site always opens at the most general Finder step, signed in or not, and goes general to specific (owner, 10 Dec); of details that cover the same cards, the one with fewer groups is asked first, before the evener split (owner, 14 Dec: Info cards ask subject first, then level).",
   "Tasks: overdue one-offs stay at the top (owner, 10 Dec).",
   "Privacy: people under 18 keep showing by first name only, for now (owner, 10 Dec).",

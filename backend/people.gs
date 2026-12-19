@@ -538,33 +538,16 @@ function seesWhom_(me) {
   ids[meId] = true;
   put(sharedProfiles_(meId));
   bookedCircles_().forEach(ring => {
-    if (has(ring.teach)) { put(ring.learn); put(ring.kin); }
-    if (has(ring.learn) || has(ring.kin)) put(ring.teach);
+    if (has(ring)) put(ring); /* everyone on a lesson task sees each other */
   });
   return ids;
 }
-/* EVERY LIVE BOOKING AS PEOPLE: its tutors, the students it is for, and those students' parents. A parent's booking is for the children it names, or all of them. */
+/* EVERY LIVE BOOKING AS ITS PEOPLE (owner, 15 Dec: "everyone on the lesson task can see each other"): each booking task's maker, people and
+   shared_with (booking.gs participantsOf), as rows. */
 function bookedCircles_() {
   let jobs = [];
   try { jobs = bookingRows_(); } catch (err) { return []; }
-  const out = [];
-  jobs.forEach(j => {
-    const jobId = jobIdOf_(j) || String(j._row);
-    let ps = [];
-    try { ps = participantsOf(jobId); } catch (err) { ps = []; }
-    const tutors = ps.filter(p => p.seat === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
-    if (!tutors.length) return;
-    const named = bookingPeople_(j).map(x => key(x)).filter(Boolean);
-    const children = [], families = [];
-    ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
-      children.push(c); families.push(c); /* every account is the same (owner, 9 Dec): each seat is a learner and kin */
-      const kids = sharedProfiles_(pidOf_(c));
-      const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
-      (named.length ? mine : kids).forEach(k => children.push(k));
-    });
-    out.push({ jobId, teach: tutors, learn: children, kin: families });
-  });
-  return out;
+  return jobs.map(j => participantsOf(jobIdOf_(j) || String(j._row)).map(p => findPerson(p.name)).filter(Boolean)).filter(r => r.length);
 }
 /* MAY THIS VIEWER SEE THIS PERSON — in their set, or an admin (whoever they talk to is the person responsible for the site). */
 function seesPerson_(vis, row) {
