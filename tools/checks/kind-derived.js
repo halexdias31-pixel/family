@@ -17,7 +17,7 @@ function run(read, tracked, plant) {
   if (p === 'noids') schema = schema.replace('"ids": { "suffix": "_id",', '"ids": {');
   if (p === 'nosetting') schema = schema.replace('"name": {"type": "text", "words": true}', '"name": {"type": "text"}');
   if (p === 'nocols') schema = schema.replace(/, "column": \d+/g, '');
-  if (p === 'listneed') kinds = kinds.replace('\n   "list": {', '\n   "list": {\n    "need": ["title"],');
+  if (p === 'listneed') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "list": {"need": ["title"]},');
   if (p === 'listfields') { const o = JSON.parse(kinds); (o.kinds.task.list = o.kinds.task.list || {}).fields = []; kinds = JSON.stringify(o); }
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
