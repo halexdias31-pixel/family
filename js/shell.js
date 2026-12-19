@@ -100,7 +100,12 @@ const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden details left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a detail is kept with the row across paints while the viewer is the same (detailOwn_). */
-const REC_SRC_ = new WeakMap();
+/* ONE NOTE PER OBJECT (owner, 15 Dec: fewer parts): what is kept beside a row or a record lives in one map, each entry's parts its own:
+   `src` the row a record was built from, `of` a row's record for a version ({v, x}), `sees` whether the viewer may see a record, `list` a
+   record's listed row at an occurrence ({t, m, row}: learn.js listRowOf_). */
+const REC_ = new WeakMap();
+const recE_ = x => { let e = REC_.get(x); if (!e) REC_.set(x, e = {}); return e; };
+const recSrc_ = x => { const e = x && typeof x === 'object' ? REC_.get(x) : null; return e ? e.src : undefined; };
 /* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
 const KIND_WITH_ = new WeakMap();
 const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
@@ -115,13 +120,11 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
 /* a row of an activity that defines its tasks is a task carrying that activity (kinds.json activities.<a> `is`). */
 /* ONE RECORD A ROW A VERSION (owner, 13 Dec: slowness): a row's record is kept on the row while the data's version and the viewer are the same,
    so a step that narrows the library builds the list again without building each record again (no reader changes one: tools/checks/build-once.js). */
-const REC_OF_ = new WeakMap();
 /* MAY THE VIEWER SEE IT, ONCE A RECORD (owner, 13 Dec: slowness): a record is made anew for a new data version or viewer (recOf_), so its answer is kept on it. */
-const REC_SEES_ = new WeakMap();
-const recSees_ = x => { const o = REC_SEES_.get(x); if (o !== undefined) return o; const v = !!sees_(x); REC_SEES_.set(x, v); return v; };
+const recSees_ = x => { const e = recE_(x); if (e.sees !== undefined) return e.sees; return (e.sees = !!sees_(x)); };
 let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffTasksBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
-const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
-  const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
+const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? (REC_.get(r) || {}).of : null; if (o && o.v === v) return o.x;
+  const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); recE_(x).src = r; if (r && typeof r === 'object') recE_(r).of = { v, x }; return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the details asks records for their place
    (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
    (once a build inside a build inside a build, for ever). tools/checks/build-reentry.js. */
@@ -154,7 +157,7 @@ function stuffItemsFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
+    if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
@@ -197,12 +200,10 @@ const detailBump_ = (f, t, d) => { const m = DETAIL_C_.cnt.get(f); if (!m) retur
 /* ONE RECORD'S OWN PART OF THE COUNTS, by the same rules as ever: a detail counted at build for the library or a slice is not asked of the rows
    it was counted for; a plain column's one string is its value; any other answer as detailOwn_ gives it. */
 function stepRecOf_(x, L, F) {
-  const r = REC_SRC_.get(x), lib = !!L && !!r && LIB_ROW_.has(r), sets = !!L && !!r && !lib && typeof learnSliceSets_ === 'function' ? learnSliceSets_(r) : null;
+  const r = recSrc_(x), lib = !!L && !!r && LIB_ROW_.has(r), sets = !!L && !!r && !lib && typeof learnSliceSets_ === 'function' ? learnSliceSets_(r) : null;
   const inRest = !L || !r || (!lib && !sets), inRestB = !L || !(r && SLICE_ROW_.has(r) && typeof learnSliceSets_ === 'function' && learnSliceSets_(r)), fk = detailKind_(x), vals = [];
   F.forEach(f => { const R = DETAIL_C_.rule.get(f); if (f.kinds && f.kinds.indexOf(fk) === -1) return; if (R.pre ? !inRest : R.preSl ? !inRestB : false) return;
-    const w = R.plain ? x[detailCol_(f, x)] : null, got = new Set();
-    if (R.plain && typeof w === 'string') { const t = w.trim(); if (t) got.add(t); } else for (const t of detailOwn_(f, x)) got.add(t);
-    got.forEach(t => vals.push([f, t])); });
+    new Set(R.plain ? detailPlainOwn_(f, x) : detailOwn_(f, x)).forEach(t => vals.push([f, t])); });
   return { vals, sets };
 }
 function detailRecAdd_(c, d) {
@@ -266,7 +267,7 @@ const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFroze
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
-  const src = (pure || detailSteady_(f)) && REC_SRC_.get(x);
+  const src = (pure || detailSteady_(f)) && recSrc_(x);
   if (src && (pure || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   let s = x[DETAIL_SYM_];
   if (!s) { s = { at: '', v: [], pat: -1, p: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
@@ -281,9 +282,13 @@ const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   const fn = f.read && f.read.by === 'fn' && (DETAIL_FN_.get(f) || (DETAIL_FN_.set(f, String(f.read.col).split('.')), DETAIL_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
-  if (typeof w === 'string' && !f.whole) { const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; }
-  return detailRead_(f, w, c); };
+  return fn || c == null ? detailRead_(f, w, c) : detailPlainOwn_(f, x); };
 const DETAIL_STR_ = new WeakMap();
+/* A PLAIN DETAIL'S ANSWER, ONE WAY FOR THE COUNTS AND THE ANSWERS ALIKE (owner, 15 Dec: fewer parts): a column's words read as detailOwnNow_
+   reads them, straight, without the record's own keeping around it (the counts and the answers hold their own). */
+const detailPlainOwn_ = (f, x) => { const c = x && typeof x === 'object' ? detailCol_(f, x) : undefined; if (c == null) return detailOwn_(f, x); const w = x[c];
+  if (typeof w !== 'string' || f.whole) return detailRead_(f, w, c);
+  const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; };
 const detailRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
@@ -311,20 +316,19 @@ function detailAnswers_(tasks, f) {
     DETAIL_ANS_.set(tasks, c); DETAIL_ANS_LAST_ = [c].concat(DETAIL_ANS_LAST_.filter(L => L !== keep)).slice(0, 4); } /* the last four lists asked (a tap and the way back) */
   const had = c.m.get(f); if (had) return had;
   ANS_ASKED_ += tasks.length; /* the records asked, counted (tools/checks/tap-work.js) */
-  if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? tasks.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
+  if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? tasks.map(x => { const r = recSrc_(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
   /* A PLAIN COLUMN'S WORDS READ STRAIGHT (15 Dec: the first Task tap asked ~470,000 answers, most a column's one string): its answer is the
      string's, read once per string as detailOwnNow_ reads it (DETAIL_STR_), without the record's own keeping around it. */
-  const plain = stepPlain_(f) && !f.whole && !f.primary, S = plain && (DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)));
+  const plain = stepPlain_(f);
   const steady = detailSteady_(f), a = new Array(tasks.length);
   /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
      book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
   const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.field] || []).length;
   for (let i = 0; i < tasks.length; i++) { const sl = steady && c.slots[i];
     if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
-    else if (libNone && LIB_ROW_.has(REC_SRC_.get(tasks[i]) || tasks[i])) a[i] = SLICE_NONE_;
-    else if (plain) { const x = tasks[i], c = x && typeof x === 'object' ? detailCol_(f, x) : null, w = c != null ? x[c] : undefined;
-      if (typeof w === 'string') { let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); a[i] = o; } else a[i] = c != null ? detailRead_(f, w, c) : detailOwn_(f, x); }
+    else if (libNone && LIB_ROW_.has(recSrc_(tasks[i]) || tasks[i])) a[i] = SLICE_NONE_;
+    else if (plain) a[i] = detailPlainOwn_(f, tasks[i]);
     else a[i] = detailOwn_(f, tasks[i]); }
   c.m.set(f, a); return a; }
 const detailValues = (tasks, f) => { const m = new Map(), A = detailAnswers_(tasks, f); tasks.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */

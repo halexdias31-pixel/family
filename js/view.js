@@ -197,12 +197,12 @@ const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in 
 const NEXT_STEPS_LIB_ = new Map(); /* by path, the last 12 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 function nextStepsLib_(items, path, n) {
-  if (typeof learnRows_ !== 'function' || typeof REC_SRC_ !== 'object') return null;
+  if (typeof learnRows_ !== 'function' || typeof recSrc_ !== 'function') return null;
   const rows = learnRows_(); if (!rows.length || !items.length) return null;
   const mine = nextStepsLib_.rows === rows ? nextStepsLib_.set : (nextStepsLib_.set = new Set(rows));
   nextStepsLib_.rows = rows;
   const src = new Array(items.length), other = [];
-  for (let i = 0; i < items.length; i++) { const x = items[i], r = REC_SRC_.get(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
+  for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
