@@ -51,7 +51,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
     const namesOk = !vis || iTeach || iBooked;
     const seatName = n => (!vis || iTeach || key(n) === key(meAskedName)) ? n : '';
 
-    const x = { jobId, cs, ts, confirmedTutor, maxKids, dates, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly, namesOk, seatName };
+    const x = { jobId, cs, ts, confirmedTutor, maxKids, dates, at, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly, namesOk, seatName };
     payload.clientClasses.push(Object.assign(jobCardWhat_(j, x, viewerIsAdmin, cfg), jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab)));
   });
   /* THE KEY THE SITE ACTUALLY ASKS FOR. § */
@@ -61,7 +61,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
 
 /* One job's card, what and when and what it costs (who sees which figure is decided in `getJobs_`). */
 function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
-  const { jobId, cs, maxKids, dates, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly } = x;
+  const { jobId, cs, maxKids, dates, at, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly } = x;
   return {
     id: jobId, rowIndex: j._row, type: 'job',
     /* SAID PLAINLY so the phone does not have to work it out — and so it cannot work it out
