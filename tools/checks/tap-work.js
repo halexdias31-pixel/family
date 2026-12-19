@@ -19,7 +19,7 @@ const PLANTS = {
   decide: t => COUNT(t).replace('let v = STEADY_[4].get(f);', 'let v; STEADY_[4].delete(f);'), /* each ask decides afresh, as before */
   listagain: t => COUNT(t).replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* the screen's list made afresh at every ask, as before */
   asklast: t => COUNT(t).replace('keep = DETAIL_ANS_LAST_.find(', 'keep = false && DETAIL_ANS_LAST_.find('), /* each paint asks its records afresh, as before */
-  listsrc: t => COUNT(t).replace("if (src) REC_SRC_.set(row, src);", ''), /* a listed copy's row forgotten, as before */
+  listsrc: t => COUNT(t).replace("if (e.src) recE_(row).src = e.src;", ''), /* a listed copy's row forgotten, as before */
   once: t => COUNT(t).replace("const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }", "return detailOwnNow_(f, x); }"),
   paint: t => COUNT(t).replace("DETAIL_VER_N_++; DETAIL_VER_ = stuffKey_()", "DETAIL_VER_N_++; DETAIL_VER_ = DETAIL_PAINT_ + stuffKey_()"),
 };
