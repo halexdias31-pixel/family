@@ -57,26 +57,5 @@ function storeTaskWrite_(img, c) {
   POST_WROTE = true;
   clearCache();
 }
-/* WHO IS ON A BOOKING, TWO WAYS, COMPARED (owner's model, 15 Dec: a booking is a task shared with people): the people its book and cancel
-   log rows leave on (participantsOf), and the task's own people, maker and shared_with. `?bookings=match` answers counts only (no id, no name),
-   read-only, so the log's reading can be dropped only when nobody would see anyone differently. */
-function bookingsMatch_() {
-  const tasks = bookingRows_(), ev = readKind_('booking_event').rows, byJob = {};
-  ev.forEach(r => { const j = jobIdOf_(r); if (!j) return; (byJob[j] = byJob[j] || []).push(r); });
-  const on = rows => { const st = {}; rows.forEach(r => { const who = key(r.actor), act = S(r.action); if (!who) return; if (act === EV_CANCEL) { delete st[key(r.target) || who]; return; } if (act === EV_BOOK) st[who] = true; }); return Object.keys(st); };
-  const out = { bookings: tasks.length, withLog: 0, matched: 0, onlyInLog: 0, onlyInTask: 0, makerOnlyInTask: 0, namedOnlyInTask: 0, peopleNamedOnlyInTask: 0, peopleOnlyInLog: 0, logJobsWithoutTask: 0, logRows: ev.length };
-  const ids = {};
-  tasks.forEach(j => { const id = jobIdOf_(j) || S(j.id) || String(j._row); ids[id] = true;
-    const fromTask = [S(j.made_by)].concat(listOf_(j.people), listOf_(j.shared_with)).map(key).filter(Boolean);
-    const fromLog = on(byJob[id] || []);
-    if (!(byJob[id] || []).length) return; out.withLog++;
-    const miss = fromLog.filter(x => fromTask.indexOf(x) === -1), extra = fromTask.filter(x => fromLog.indexOf(x) === -1);
-    if (!miss.length) out.matched++; else { out.onlyInLog++; out.peopleOnlyInLog += miss.length; }
-    if (extra.length) out.onlyInTask++;
-    /* the task's maker apart from its other people: who would see more only because they made it, and who because they are named on it */
-    const maker = key(j.made_by), named = extra.filter(x => x !== maker);
-    if (maker && extra.indexOf(maker) !== -1) out.makerOnlyInTask++;
-    if (named.length) { out.namedOnlyInTask++; out.peopleNamedOnlyInTask += named.length; } });
-  Object.keys(byJob).forEach(j => { if (!ids[j]) out.logJobsWithoutTask++; });
-  return out;
-}
+/* A BOOKING'S PEOPLE BY ID: its maker, its people and those it is shared with, each once (booking.gs participantsOf). */
+const bookingWho_ = j => [S(j && j.made_by)].concat(listOf_(j && j.people), listOf_(j && j.shared_with)).map(S).filter((x, i, a) => x && a.indexOf(x) === i);
