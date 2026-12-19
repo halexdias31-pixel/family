@@ -89,7 +89,7 @@ function docketInboxFrom_(src) {
       if (!Object.keys(given).length) { if (doneRow) doneTaps.push(there); else skipped.push(title); return; }
       Object.assign(there, tidy); updated.push(title + ' (' + Object.keys(given).join(', ') + ')'); if (doneRow) doneTaps.push(there); return;
     }
-    const made = Object.assign({ id: 'dk' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), title }, tidy); /* because: site.holds+persons (each person's thing, its words and time) */
+    const made = Object.assign({ id: newId_('dk'), title }, tidy); /* because: site.holds+persons (each person's thing, its words and time) */
     L.items.splice(at < 0 ? L.items.length : at, 0, made);
     added.push(title);
     if (doneRow) doneTaps.push(made); /* DONE IS A TAP RECORD (owner, 3 Dec): a `done` yes row is said done as a tap would say it (submissions), never a flag on the task. because: site.holds+persons */
@@ -109,7 +109,7 @@ function docketInboxFrom_(src) {
     const back = ownerMe_();
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
-  if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
+  if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: newId_('s'), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
     if (w && w.error) throw new Error(w.error + ' - the inbox rows were kept'); } /* because: persons (the owner reads what the inbox did) */
   done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */

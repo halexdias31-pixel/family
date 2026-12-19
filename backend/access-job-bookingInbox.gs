@@ -100,7 +100,7 @@ const BOOKING_REPEAT_ = { WEEKLY: 'weekly', DAILY: 'daily', MONTHLY: 'monthly', 
 function bookingInboxTaskPure_(b) {
   const rr = S(b.repeat).replace(/^RRULE:/i, '').trim(), parts = {}, u = rr && /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(rr);
   rr.split(';').filter(Boolean).forEach(x => { const m = /^([A-Z]+)=(.*)$/i.exec(x); parts[m ? m[1].toUpperCase() : '?'] = m ? m[2].toUpperCase() : x; });
-  const f = parts.FREQ && BOOKING_REPEAT_[parts.FREQ], wd = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][(Math.floor(Date.UTC(+S(b.start).slice(0, 4), +S(b.start).slice(5, 7) - 1, +S(b.start).slice(8, 10)) / 864e5) + 3) % 7];
+  const f = parts.FREQ && BOOKING_REPEAT_[parts.FREQ], wd = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][(Math.floor(Date.UTC(+S(b.start).slice(0, 4), +S(b.start).slice(5, 7) - 1, +S(b.start).slice(8, 10)) / DAY_MS_) + 3) % 7];
   /* the start's own weekday (BYDAY) is the same repeat; anything else a task's repeat cannot say is refused with its reason */
   if (rr && (!f || Object.keys(parts).some(k => k !== 'FREQ' && k !== 'UNTIL' && !(k === 'BYDAY' && parts.BYDAY === wd)))) return { why: 'repeat "' + rr + '" is not daily, weekly, monthly or yearly from its start (an UNTIL at most)' };
   const end = S(b.end).slice(0, 10) || (u ? u[1] + '-' + u[2] + '-' + u[3] : '');

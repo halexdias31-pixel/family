@@ -845,7 +845,7 @@ function jobsDone_() {
 function backupSeenOld_(props, all, name) {
   const k = 'SEEN_' + name, at = Date.parse(S(all[k]));
   if (!isFinite(at)) { props.setProperty(k, new Date().toISOString()); return false; }
-  return Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * 864e5;
+  return Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * DAY_MS_;
 }
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
@@ -861,7 +861,7 @@ function backupsExpire_() {
   /* A BACKUP LASTS AT LEAST safety.backupKeepDays (refactor round 1, 5 Dec: one went minutes after its job was proven): its age is from
      the job's first `migrated` events_log row; a backup whose age cannot be read is kept. */
   const ran = backupJobRanAt_(), old = name => { const at = named[name] && ran[named[name].id];
-    return !!at && Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * 864e5; };
+    return !!at && Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * DAY_MS_; };
   ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
     /* A BACKUP NO JOB NAMES (its job stripped or retired; 7 Dec: old backup_* tabs were kept for ever): its age is from when this first saw
        it (SEEN_<name>), and it goes once that is safety.backupKeepDays old. */
