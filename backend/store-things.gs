@@ -57,5 +57,5 @@ function storeTaskWrite_(img, c) {
   POST_WROTE = true;
   clearCache();
 }
-/* A BOOKING'S PEOPLE BY ID: its maker, its people and those it is shared with, each once (booking.gs participantsOf). */
-const bookingWho_ = j => [S(j && j.made_by)].concat(listOf_(j && j.people), listOf_(j && j.shared_with)).map(S).filter((x, i, a) => x && a.indexOf(x) === i);
+/* A BOOKING'S PEOPLE BY ID: its maker, the people it is for (person_id, the task's own owner column), its people and those it is shared with, each once (booking.gs participantsOf). */
+const bookingWho_ = j => [S(j && j.made_by)].concat(listOf_(j && j.person_id), listOf_(j && j.people), listOf_(j && j.shared_with)).map(S).filter((x, i, a) => x && a.indexOf(x) === i);
