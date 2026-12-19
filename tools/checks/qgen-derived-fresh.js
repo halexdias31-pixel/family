@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 function run(text, tracked, plant) {
   const SF = require('../spec-formulas.js'), opt = {};
-  if (plant && plant.drop) { const RU = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/rules.json'), 'utf8'));
+  if (plant && plant.drop) { const RU = JSON.parse(JSON.stringify(require('../lib/one-settings.js').values().curriculumRules));
     RU.rules = RU.rules.filter(r => !(r.subject === 'science' && (r.any || []).includes(plant.drop))); opt.rules = RU; }
   const made = JSON.stringify(SF.build(opt)), held = JSON.stringify(require('../lib/qgen-store.js').read('derived'));
   if (made === held) return [];
