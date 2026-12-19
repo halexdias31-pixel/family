@@ -102,7 +102,8 @@ function audit(files) {
     const gen = [].concat(j._generated || [], own, f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
     /* the one settings file is many entries, each once a file of its own: a fact stated in two entries is stated twice */
     const at = p => (f === 'data/settings/settings.json' ? f + '#' + p.split('.')[1] : f);
-    const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
+    /* a rule's `any` / `none` are patterns that match a text (curriculumRules), never the text stated again */
+    const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || /\.(any|none)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', at(p), p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
       else if (typeof v === 'string' && v.length >= 12 && (/ /.test(v) || /^https?:/.test(v))) add('data', 'S:' + v, v, at(p), p); };
