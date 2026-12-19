@@ -287,7 +287,7 @@ function profileMailPlan_(r, wanted, fields) {
     const cannot = 'We could not email ' + mailWant + ' just now, so nothing was saved. Try again later.';
     try {
       if (mailPlan === 'correct') {
-        mailKey = 'V' + Utilities.getUuid().replace(/-/g, '');
+        mailKey = 'V' + secretKey_();
         linkMail_({ first_name: r[colName_('firstName')], email: mailWant, handle: r.handle }, mailKey, false);
       } else {
         mailKey = 'M' + secretKey_();
@@ -303,7 +303,7 @@ function profileMailAfter_(r, mail) {
   const mailPlan = mail.plan, mailWant = mail.want, mailKey = mail.key;
   if (mailPlan === 'correct' || mailPlan === 'keep') authMoveDrop_(r);
   if (mailPlan === 'move') {
-    authMovePut_(r, { to: mailWant, key: mailKey, at: Date.now(), until: Date.now() + AUTH.MOVE_DAYS * 864e5 });
+    authMovePut_(r, { to: mailWant, key: mailKey, at: Date.now(), until: Date.now() + AUTH.MOVE_DAYS * DAY_MS_ });
   }
   /* A LINK HAS JUST GONE, so "Send the link again" counts its quarter hour from now (`resendLink`). */
   if (mailPlan === 'correct' || mailPlan === 'move') {
@@ -674,7 +674,7 @@ function postDocketAddressOf_(body) {
   let tok = TRUE_(body.renew) ? '' : S(P.getProperty(k));
   const first = key(pidOf_(siteHolderRow_() || {})) === key(pidOf_(me)); /* the first address made, the owner's (DOCKET_TOKEN) */
   if (!tok && !TRUE_(body.renew) && first) tok = S(P.getProperty(DOCKET_TOKEN_KEY));
-  if (!tok) { tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); P.setProperty(k, tok); if (first) P.deleteProperty(DOCKET_TOKEN_KEY); }
+  if (!tok) { tok = secretKey_(); P.setProperty(k, tok); if (first) P.deleteProperty(DOCKET_TOKEN_KEY); }
   const url = webAppUrl_();
   if (!url) return refuse_('err-docket-saved', 'no-url');
   return { success: true, address: url + '?docket=' + tok };

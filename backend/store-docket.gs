@@ -131,7 +131,7 @@ function docketWrite_(pid, value, also) {
   const same = (r, c) => ITEMS_COLS.filter(h => h !== 'id' && h !== 'kind').every(h => S(r[h]) === S(c[h]));
   const adds = [];
   want.forEach((d, i) => {
-    if (!at[i]) { adds.push(cellsOf(DOCKET_ROW_ + pid + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), 'task', T, d)); return; }
+    if (!at[i]) { adds.push(cellsOf(DOCKET_ROW_ + pid + '-' + newId_(), 'task', T, d)); return; }
     const c = cellsOf(S(at[i].x.r.id), 'task', T, d);
     if (!same(at[i].x.r, c)) setCells(img, at[i].x.r, { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields });
   });

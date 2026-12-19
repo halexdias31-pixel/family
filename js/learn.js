@@ -233,7 +233,7 @@ function learnSlicesAt_() {
      (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
      none came: one paper card was all it showed). because: site.form */
   /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its details afresh, ~0.25 s at 4x) */
-  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
+  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); recE_(x).src = x; LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => detailOwn_(f, c).length)));
   const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.field), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
@@ -647,11 +647,10 @@ function listRows_(all) {
    times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the
    call. The same built record at the same occurrence is now the same row object until the record itself is built
    again. tools/checks/owner-tap.js holds the count. */
-const LIST_ROW_ = new WeakMap();
-const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', k = LIST_ROW_.get(o.x);
+const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', e = recE_(o.x), k = e.list;
   if (k && k.t === t && k.m === m) return k.row;
-  const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row });
-  const src = typeof REC_SRC_ === 'object' && o.x && typeof o.x === 'object' ? REC_SRC_.get(o.x) : null; if (src) REC_SRC_.set(row, src); /* the listed copy is its record's row still (15 Dec: a listed library card was asked every detail afresh, its row unknown) */ return row; };
+  const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); e.list = { t, m, row };
+  if (e.src) recE_(row).src = e.src; /* the listed copy is its record's row still (15 Dec: a listed library card was asked every detail afresh, its row unknown) */ return row; };
 /* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
    tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
 const tickDaySay_ = m => sayRaw_({ w: LEARN_.daySays[tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
@@ -667,8 +666,8 @@ let TICK_DUE_N_ = 0;
 const tickWhenSig_ = x => TASK_KINDS.timing.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
 /* each paint builds its records anew, so they are known by kind and id (a record with neither by itself); the kept answers are dropped each minute. */
 let TICK_DUE_BY_ = { now: '', m: new Map() };
-/* a built record's source (shell.js REC_SRC_: the library row it was built from, the same object every paint), else itself. */
-const tickSrc_ = x => (typeof REC_SRC_ === 'object' && REC_SRC_ && REC_SRC_.get(x)) || x;
+/* a built record's source (shell.js recSrc_: the library row it was built from, the same object every paint), else itself. */
+const tickSrc_ = x => recSrc_(x) || x;
 const tickDueOf_ = (x, now) => { if (!x || typeof x !== 'object') return tickDueOfNow_(x, now);
   if (TICK_DUE_BY_.now !== String(now)) TICK_DUE_BY_ = { now: String(now), m: new Map() };
   const id = x.id != null && x.id !== '' ? x.id : x.sharedId != null ? x.sharedId : null, sig = tickWhenSig_(x);

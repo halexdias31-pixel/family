@@ -125,7 +125,7 @@ function storeCell_(v) {
   if (v && typeof v === 'object' && typeof v.$d === 'number') {
     const days = Math.floor(v.$d), d = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]);
     d.setDate(d.getDate() + days);
-    d.setMilliseconds(Math.round((v.$d - days) * 864e5));
+    d.setMilliseconds(Math.round((v.$d - days) * DAY_MS_));
     return d;
   }
   return v;
@@ -141,7 +141,7 @@ function storeCellOut_(v) {
   }
   if (!(v instanceof Date) || isNaN(v)) return v;
   const base = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
-  return { $d: Math.round((mid - base) / 864e5) + (v - mid) / 864e5 };
+  return { $d: Math.round((mid - base) / DAY_MS_) + (v - mid) / DAY_MS_ };
 }
 /* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in the things tab (store-things.gs). */
 const STORE_MARK = '~moved';
@@ -320,7 +320,7 @@ function storeSchema_(name, cols) {
 const STORE_TRIM_KINDS = Object.keys(SHARED_SETTINGS.storeTrim);
 function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
-  const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
+  const cut = Date.now() - keep * DAY_MS_, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
   /* because: should.private (old event rows trimmed after the owner's keep days, settings.json safety.keepDays) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };

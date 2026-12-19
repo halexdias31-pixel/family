@@ -421,7 +421,7 @@ function authClearThrottle_(t, r) {
 function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
 
 function authNewSession_(t, r) {
-  const token = Utilities.getUuid() + Utilities.getUuid();
+  const token = secretKey_();
   const props = authProps_();
   /* EVERY DEVICE STAYS SIGNED IN (owner, 11 Dec: any number of devices at once, until Sign out; 13 Dec: his iPhone's home-screen app asked
      for the PIN on every open, because each sign-in elsewhere ended his oldest session under the 8 Dec cap of three). Only unreadable sessions

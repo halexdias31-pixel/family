@@ -22,6 +22,15 @@ function faults(read, plant) {
     if (Object.keys(o).some(k => k !== 'mine' && k !== 'entries')) out.push('an attempts summary of other people is sent (' + Object.keys(o).filter(k => k !== 'mine' && k !== 'entries').join(', ') + ')');
     if (all.indexOf('q2') !== -1) out.push('a relation grants sight of someone else\'s answers (a parent is sent a child\'s answer)');
   } catch (e) { out.push('submissionsBuild_ does not run: ' + e.message); }
+  /* A STORED ANSWER IS THE CHILD'S ALONE, RUN (19 Dec, owner: "only a child can see their stored answers"; the backend in tools/lib/backend-vm.js,
+     its stored kind `answer` as the build lays it on, schema.json sees.audience.stored): the child sees it; a parent, a tutor and the owner do not */
+  { let r; try { const B = require('../lib/backend-vm.js').load({ at: true });
+      r = JSON.parse(B.$(`(() => { const spec0 = taskKind_("answer"); if (!spec0) return JSON.stringify({ error: "no stored answer kind" });
+        const spec = ${plant === 'widen' ? 'Object.assign({}, spec0, { see: { who: "signedIn" } })' : 'spec0'}, row = { person_id: "PK", learner_id: "PK", made_by: "PK", answer: "7" }, v = id => ({ id, row: { person_id: id } });
+        return JSON.stringify({ child: taskMaySee_(spec, row, v("PK")), parent: taskMaySee_(spec, row, v("PP")), tutor: taskMaySee_(spec, row, v("PT")), owner: taskMaySee_(spec, row, Object.assign(v("PO"), { admin: true, site: true })) }); })()`)); } catch (e) { r = { error: e.message }; }
+    if (r.error) out.push('the stored answer kind does not load: ' + r.error);
+    else { if (!r.child) out.push('a child does not see their own stored answer');
+      ['parent', 'tutor', 'owner'].forEach(w => { if (r[w]) out.push('a ' + w + ' sees a child\'s stored answer'); }); } }
   return out;
 }
 module.exports = {
@@ -29,7 +38,7 @@ module.exports = {
   fail: 'a person is sent someone else\'s answers (a parent a child\'s, a tutor a student\'s), or not their own',
   pass: 'each person is sent their own answers and nobody else\'s',
   run: (read, tr, b) => faults(read, b && b.p),
-  breaks: [{ what: 'a relation grants sight of someone\'s answers', p: 'relation' }, { what: 'an attempts summary of others', p: 'summary' }],
+  breaks: [{ what: 'a relation grants sight of someone\'s answers', p: 'relation' }, { what: 'an attempts summary of others', p: 'summary' }, { what: 'a stored answer open to every account', p: 'widen' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('answers-own: ' + x)); console.log('answers-own: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
