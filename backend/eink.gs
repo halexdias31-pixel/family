@@ -37,7 +37,7 @@ function einkListOf_(key) {
   const src = einkSource_();
   if (!src) return { text: einkText_(text_('eink-none'), []) };
   const plan = einkPlanKind_(src.kind) ? docketPlanOf_(false) : null;
-  return { text: einkText_(src.words, einkLinesPure_(src, plan, docketNow_())) };
+  return { text: einkText_(src.words, einkLinesPure_(src, plan, localIso_())) };
 }
 /* doGet's `?eink=<key>`: always plain text (the refusal too, which the screen reads as no list and keeps its last). */
 function einkAddress_(p) {

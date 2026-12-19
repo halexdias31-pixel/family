@@ -532,14 +532,9 @@ const TICK_TYPE_OK = {
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
   pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's task, its words and time) */
 /* A DETAIL HOLDS ONLY ITS TYPE: the typed details of `it` that do not ([name, why]). because: should.word (one sense only) */
-const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
-const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
 /* A REPEAT, SAID AS GOOGLE TASKS SAYS IT (owner, 4 Dec: never "part"): N hours said in hours, days or weeks; a
    monthly or yearly rrule as such; the words in words.json (rep-*). because: should.word+persons (a day is 24 hours; one sense only) */
-const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(), m = /MONTHLY|YEARLY/.exec(R); if (m) return text_(m[0] === 'MONTHLY' ? 'rep-monthly' : 'rep-yearly');
-  const n = +v, L = 24, W = 7 * L; if (!(n > 0)) return '';
-  return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n }); }; /* because: site.holds+persons */
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its details into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's task, its words and time) */
