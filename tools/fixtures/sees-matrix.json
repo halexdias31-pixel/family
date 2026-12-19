@@ -1,6 +1,4 @@
 {"rows":[
-["answer","made","made-answer","self,admin",{"guest":[false,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
-["answer","madeBy","made2-answer","self,admin",{"guest":[false,""],"self":[false,""],"parent":[false,""],"tutor":[true,""],"site":[false,""]}],
 ["booking","made","made-booking","self,family,staff,admin",{"guest":[false,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
 ["booking","madeBy","made2-booking","self,family,staff,admin",{"guest":[false,""],"self":[false,""],"parent":[false,""],"tutor":[true,""],"site":[false,""]}],
 ["icon","items0","icon-christ_pantokrator","anyone",{"guest":[true,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
