@@ -31,8 +31,6 @@ const WHERE = {
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
   /* ONE ROW PER THING (owner, 4 Dec): a kind is read here once its move is proven (things.gs). */
   things:         { file: 'ledger' },
-  /* AN ADMIN'S NOTE FOR CLAUDE ON A WIDGET OR CARD (484) — written directly by sessions too. Admin-only to read. */
-  claude_notes:   { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
   lib_projects:   { file: 'ledger' },
@@ -379,7 +377,6 @@ const ROOM_EDITABLE = flat(ROOM_GROUPS);
 /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): no stages, no answers, no paying on the site; the events log says only who booked and who
    took a booking away, and a person on a booking is booked. because: keeper+persons (each adult chooses their own way) */
 const EV_BOOK = 'Book';
-const EV_CANCEL = 'Cancel';
 
 
 /* ---------- COLUMNS (generated) ---------- */

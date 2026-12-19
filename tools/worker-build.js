@@ -22,7 +22,7 @@ function bundle() {
     + src + '\n'
     + '  return { doGet, doPost };\n'
     + '}\n'
-    /* THE TABS READ A BLOCK AT A TIME (kinds.json ledger.kept, less any the backend reads whole: claude_notes). */
+    /* THE TABS READ A BLOCK AT A TIME (schema.json ledger.kept). */
     + 'export const SPARSE = ' + JSON.stringify(declared.kept()) + ';\n';
 }
 
