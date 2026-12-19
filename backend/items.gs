@@ -387,7 +387,7 @@ function deletedRestore_(have, given) {
 /* PAST ITS DAYS: a `deleted` time older than safety.deletedDays. */
 function deletedOld_(when, now) {
   const at = Date.parse(S(when));
-  return !!S(when) && isFinite(at) && (now - at) > SHARED_SETTINGS.safety.deletedDays * 864e5;
+  return !!S(when) && isFinite(at) && (now - at) > SHARED_SETTINGS.safety.deletedDays * DAY_MS_;
 }
 /* KEPT WHOLE BEFORE IT GOES: core.gs deletedBackup_ (the sheet touched in core alone). */
 /* THE PURGE (keepWarm, once a day): every kind's rows and every Docket task deleted more than safety.deletedDays ago, backed up, then cut. */

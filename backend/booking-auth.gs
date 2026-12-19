@@ -16,7 +16,7 @@ function authPepper_() {
   lock.waitLock(SHARED_SETTINGS.lockWait.block);
   try {
     v = p.getProperty('PIN_PEPPER');
-    if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('PIN_PEPPER', v); }
+    if (!v) { v = secretKey_(); p.setProperty('PIN_PEPPER', v); }
   } finally { lock.releaseLock(); }
   return v;
 }
