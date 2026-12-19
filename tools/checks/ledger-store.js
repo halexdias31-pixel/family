@@ -38,25 +38,33 @@ function run(vmOpts) {
     ['x', 'site', 'health', 'ok', '', F({ at: '2020-01-01' })], ['x', 'site', 'health', 'ok', '', F({ at: '2026-11-19' })],
     ['x', 'site', 'health', 'ok', '', F({ at: '2020-02-01' })], ['x', 'site', 'lens', 'ok', '', F({ at: '2020-01-01' })]]);
   mk('items', [require('../lib/backend-vm.js').HEAD.items]);
-  mk('claude_notes', [['id', 'note', 'by', 'at'], ['n1', 'one', 'a', ''], ['n2', 'two', 'b', ''], ['n3', 'three', 'c', ''], ['n4', 'four', 'd', '']]);
+  /* A PLAIN TAB (no kind moved to the store), made for the check: every real tab is the store's now (claude_notes moved, 15 Dec). */
+  B.$('WHERE.plain = { file: "ledger" }; TAB.plain = "plain";');
+  mk('plain', [['id', 'note', 'by', 'at'], ['n1', 'one', 'a', ''], ['n2', 'two', 'b', ''], ['n3', 'three', 'c', ''], ['n4', 'four', 'd', '']]);
   const snap = what => steps.push(what + ' ' + F(Object.keys(bk.tabs).sort().map(n => [n, bk.tabs[n].v.map(r => r.map(c => (c instanceof Date ? 'D' : c)))])));
   const $ = (what, code) => { let r; try { r = B.$('(() => {' + code + '})()'); } catch (e) { r = 'threw: ' + e.message; } steps.push(what + ' => ' + F(r === undefined ? null : r)); snap(what); };
-  $('plain read', 'clearCache(); const t = read(TAB.claude_notes); return t.rows.map(r => r._row + r.id);');
-  $('plain setCell', 'const t = read(TAB.claude_notes); return setCell(t, t.rows[1], "note", "=2");');
-  $('plain setCells', 'const t = read(TAB.claude_notes); return setCells(t, t.rows[2], { note: "3", by: "z", at: "q", nope: 1 });');
-  $('plain addRow', 'const t = read(TAB.claude_notes); const r = addRow(t, { id: "n5", note: "five" }); return [r._row, t.rows.length];');
-  $('plain delRow', 'const t = read(TAB.claude_notes); delRow(t, t.rows[1]); return t.rows.map(r => r._row + r.id);');
-  $('plain readCols', 'clearCache(); return readCols_(TAB.claude_notes, ["id", "by"]).rows.map(r => r._row + r.id + r.by);');
+  $('plain read', 'clearCache(); const t = read(TAB.plain); return t.rows.map(r => r._row + r.id);');
+  $('plain setCell', 'const t = read(TAB.plain); return setCell(t, t.rows[1], "note", "=2");');
+  $('plain setCells', 'const t = read(TAB.plain); return setCells(t, t.rows[2], { note: "3", by: "z", at: "q", nope: 1 });');
+  $('plain addRow', 'const t = read(TAB.plain); const r = addRow(t, { id: "n5", note: "five" }); return [r._row, t.rows.length];');
+  $('plain delRow', 'const t = read(TAB.plain); delRow(t, t.rows[1]); return t.rows.map(r => r._row + r.id);');
+  $('plain readCols', 'clearCache(); return readCols_(TAB.plain, ["id", "by"]).rows.map(r => r._row + r.id + r.by);');
   $('moved read', 'clearCache(); return read(TAB.people).rows.map(r => r._row + r.first_name + r.person_id);');
   $('person ids', 'return ensurePersonIds_();');
   $('moved setCells', 'clearCache(); const t = read(TAB.people); return setCells(t, t.rows[2], { first_name: "Cyd" });');
   $('moved delRow', 'clearCache(); const t = read(TAB.people); return delRow(t, t.rows[0]);');
   $('trim', 'clearCache(); return storeTrim_(30);');
   $('thing write', 'clearCache(); const img = storeImg_(TAB.things, ["inbox"]); storeTaskWrite_(img, { id: "I1", kind: "inbox", words: "w", goal: "", set: "", time: "", fields: "{}" }); clearCache(); const j = storeImg_(TAB.things, ["inbox"]); storeTaskWrite_(j, { id: "I1", kind: "inbox", words: "w2", goal: "", set: "", time: "", fields: "{}" }); return storeImg_(TAB.things, ["inbox"]).rows.length;');
-  $('job one tab', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.claude_notes, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
-  $('job again', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.claude_notes, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
+  $('job one tab', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.plain, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
+  $('job again', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.plain, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
   $('job moved drop', 'return migrate_({ id: "t2", backup: "bk_t2", parts: [{ tab: TAB.people, from: t => t.rows.filter(r => r.first_name === "Bo"), to: () => null }] });');
-  $('job two tabs', 'return migrate_({ id: "t3", backup: "bk_t3", parts: [{ tab: TAB.claude_notes, from: t => t.rows.filter(r => r.id === "n1"), to: () => null }, { tab: TAB.people, from: t => t.rows.filter(r => r.first_name === "Cyd"), to: () => null }] });');
+  $('job two tabs', 'return migrate_({ id: "t3", backup: "bk_t3", parts: [{ tab: TAB.plain, from: t => t.rows.filter(r => r.id === "n1"), to: () => null }, { tab: TAB.people, from: t => t.rows.filter(r => r.first_name === "Cyd"), to: () => null }] });');
+  /* THE NOTES MOVE (job claude-notes-15dec): the old tab's rows copied into the store, a re-run copying nothing, the proof empty. */
+  mk('claude_notes', [['note_id', 'made_at', 'note', 'status'], ['N1', B.$('new Date(Date.UTC(2026, 10, 1))'), 'one', 'open'], ['N2', '', 'two', 'done'], ['', '', 'no id', '']]);
+  const notesRun = 'const p = claudeNotesJob_().parts[0]; return p.from(p.read()).map(p.make).length;';
+  $('notes move', notesRun);
+  $('notes again', notesRun);
+  $('notes proof', 'clearCache(); return [proofClaudeNotes_(), readKind_("claude_note").rows.map(r => r.note_id + ":" + r.note + ":" + (r.made_at && r.made_at.toISOString ? r.made_at.toISOString() : r.made_at)).join(",")];');
   $('schema', 'return ensureSchema_ ? Object.keys(ensureSchema_()).length : 0;');
   return steps;
 }
@@ -66,10 +74,12 @@ module.exports = {
     const out = scan(text, tracked);
     const s = run(), last = s.filter(x => / => /.test(x));
     /* WHAT THE STORE MUST HAVE DONE: each step's answer, the job deleting only the rows it named, on each tab. */
-    const want = { 'job two tabs': /"claude_notes",\[\["id","note","by","at"\],\["n4","FOUR"/, 'moved delRow': /"things"/ };
+    const want = { 'job two tabs': /"plain",\[\["id","note","by","at"\],\["n4","FOUR"/, 'moved delRow': /"things"/ };
     const snapOf = w => s.find(x => x.startsWith(w + ' [')) || '';
     if (!want['job two tabs'].test(snapOf('job two tabs'))) out.push('ledger store: a job dropping rows on two tabs deleted from the wrong tab');
     if (/Cyd/.test(snapOf('job two tabs').split('"things"')[1] || 'Cyd')) out.push('ledger store: a job dropping a moved row left it in things');
+    const notes = ['notes move => 2', 'notes again => 0', 'notes proof => ["","N1:one:2026-11-01T00:00:00.000Z,N2:two:"]'];
+    notes.forEach(w => { if (s.indexOf(w) < 0) out.push('ledger store: the notes move did not give ' + w + ' (' + (s.find(x => x.startsWith(w.split(' =>')[0] + ' =>')) || '').slice(0, 160) + ')'); });
     last.filter(x => /threw: /.test(x) && !/^schema/.test(x)).forEach(x => out.push('ledger store: ' + x.slice(0, 200)));
     return out;
   },
