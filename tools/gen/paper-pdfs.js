@@ -360,7 +360,7 @@ async function read(chain, pid) {
      marks, whose page text once became whole keys): each cell read by the one cell reader (tools/lib/ms-flow.js),
      its key taken only where it is sure, its "allow" notes as alternatives; any other cell gives no key (the row keeps what it holds, and an
      unkeyed one says "Can not be marked yet"), never the table's columns run together as a key */
-  const aqaTable = /^P-AQA-/.test(pid) && /Extra information|Marking guidance/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
+  const aqaTable = !!readOf(pid).cells /* a board whose source reads its scheme by cells (settings.json contentSources read.cells) */ && /Extra information|Marking guidance/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
   const shape = aqaTable ? MSF.shapeOf(readOf(pid).cells, pid) : null, csKey = new Map();
   if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;

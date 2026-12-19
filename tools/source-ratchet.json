@@ -1,9 +1,5 @@
 {
  "_about": "THE SOURCE-NAME RATCHET (owner, 9 Dec: every source is one entry in settings.json contentSources): the only places the importer's code may name a source (tools/source-audit.js), each 'file id': how many times. tools/checks/source-ratchet.js fails on a place not here, and on a count here above what the code has, so this list only ever shrinks: move the difference into a sources.json property read generically, then lower or delete the entry.",
- "allow": {
-  "tools/gen/paper-pdfs.js AQA": 1
- },
- "notes": {
-  "tools/gen/paper-pdfs.js AQA": "the AQA table reader (8525): parked by the owner (9 Dec), left alone; tools/checks/ms-cells.js reads it"
- }
+ "allow": {},
+ "notes": {}
 }
