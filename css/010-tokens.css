@@ -55,7 +55,6 @@
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
   --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
   --ink-bright: var(--light);
-  --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
   --quick: .15s;
   --bold: 600; /* ONE STRONG WEIGHT: a title, a heading, an initial, the Undo word. because: site.form */

@@ -8,9 +8,9 @@
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
 article.card { line-height: normal; padding: var(--card-pad); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
 .card > div > .item, .card > div > p.chips[data-toggles] { margin: 0; } /* EVERY TAG ONE LOOK (owner, 13 Dec tag rule): an action tag (Read aloud, Draw, Share) looks as every tag */
-.card > div > .words, .card > div > p:not(.item):not([data-toggles]) { font-size: var(--fs-small); line-height: normal; margin: 0; }
-.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); font-size: var(--fs-small); }
-[data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink); font-size: var(--fs-small); }
+.card > div > .words, .card > div > p:not(.item):not([data-toggles]) { font-size: var(--tag-fs); line-height: normal; margin: 0; }
+.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); font-size: var(--tag-fs); }
+[data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--hover-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink); font-size: var(--tag-fs); }
 
 /* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
    is a pointer, a quick press, and a new screen fading in when the address changes (shell.js paint sets data-enter). because: persons */
@@ -25,7 +25,7 @@ button:active, a[href]:active { transform: scale(var(--press)); }
    white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. Only on a card with no name tag: where a name
    tag names the card (an icon, a tutor), its words are text, a wide tag like any other (owner, 13 Dec card spec). because: should (the owner's approval) */
 .card > div > .item:has(> .pill):not(:has(> .name)) + .words { font-size: var(--fs-text); }
-.card > div > .item:has(> .pill):not(:has(> .name)) + .words > p { font-size: var(--fs-small); } /* its topic, the grey line under its words */
+.card > div > .item:has(> .pill):not(:has(> .name)) + .words > p { font-size: var(--tag-fs); } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */

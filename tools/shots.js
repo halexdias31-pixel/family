@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/shots.js KEY SCREENS, PHOTOGRAPHED AND COMPARED (a manual tool, never CI; it replaces the old gallery, 9 Dec). The built site
    (node tools/build.js --fast first) in a real chromium, the backend answered by the checks' one fixture (tools/lib/site-browser.js), the
-   clock held: home, Task, the question screens and their first card, Task › Made by me (the Docket) and Person, as a guest and as an admin, at 390 and 1280 px.
+   clock held, dark and light: home, Task, the question screens and their first card, Task › Made by me (the Docket) and Person, as a guest and as an admin, at 390 and 1280 px.
      node tools/shots.js shoot <dir>          the shots, into <dir>
      node tools/shots.js compare <a> <b>      each shot of <a> against <b>: identical, or the box that moved (pixels decoded in the browser)
    Prove a looks-only change: shoot on main, shoot on the branch, compare. Shoot main twice first: a region that moves between two runs of the
@@ -15,15 +15,15 @@ const STILL = '*, *::before, *::after { animation: none !important; transition: 
 /* each screen: the pills tapped from home ("@key" the site's own words for key, text_; "x?" only where it shows; "*" the first choice of each facet until a card shows) */
 /* the first screen is the first split of the stored data (owner, 10 Dec: Task | Person); one's own list is Task › Made by me (the Docket) */
 const SCREENS = [['home', []], ['task', ['Task']], ['questions', ['Task', 'GCSE?', 'Questions', 'Maths?', '*']], ['docket', ['Task', '@made-mine']], ['person', ['Person']]];
-const WIDTHS = [390, 1280], WHO = ['guest', 'admin'], NOW = 1796900000000;
+const WIDTHS = [390, 1280], WHO = ['guest', 'admin'], SCHEMES = ['dark', 'light'], NOW = 1796900000000; /* both screens' colours (15 Dec) */
 
 async function shoot(out) {
   fs.mkdirSync(out, { recursive: true });
   const base = await SB.serve(), br = await chromium.launch(), seen = [];
   const pills = pg => pg.locator('#s-stuff button, #s-stuff a[href]');
-  for (const as of WHO) for (const width of WIDTHS) {
+  for (const scheme of SCHEMES) for (const as of WHO) for (const width of WIDTHS) {
     const user = as === 'guest' ? null : USERS[as], body = JSON.stringify(SB.shaped(SB.PAYLOAD(), user));
-    const pg = await br.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: 'dark' });
+    const pg = await br.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: scheme });
     await pg.addInitScript(u => { try { localStorage.clear(); if (u) localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* storage blocked */ } }, user);
     await pg.addInitScript(n => { const R = Date; class H extends R { constructor(...a) { if (a.length) super(...a); else super(n); } static now() { return n; } } window.Date = H; }, NOW);
     await pg.route('**://script.google.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', body }));
@@ -44,8 +44,8 @@ async function shoot(out) {
       }
       if (!ok) { console.log('shots: no way to ' + as + ' ' + name); continue; }
       await pg.mouse.move(width - 1, 899); await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await pg.waitForTimeout(400);
-      const f = as + '-' + width + '-' + name + '.png'; await pg.screenshot({ path: path.join(out, f), fullPage: true }); seen.push(f);
-      if (name === 'questions') { const c = await pg.$('article.card'); if (c) { const g = as + '-' + width + '-card.png'; await c.screenshot({ path: path.join(out, g) }); seen.push(g); } }
+      const f = scheme + '-' + as + '-' + width + '-' + name + '.png'; await pg.screenshot({ path: path.join(out, f), fullPage: true }); seen.push(f);
+      if (name === 'questions') { const c = await pg.$('article.card'); if (c) { const g = scheme + '-' + as + '-' + width + '-card.png'; await c.screenshot({ path: path.join(out, g) }); seen.push(g); } }
     }
     await pg.close();
   }
