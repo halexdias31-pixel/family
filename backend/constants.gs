@@ -31,8 +31,6 @@ const WHERE = {
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
   /* ONE ROW PER THING (owner, 4 Dec): a kind is read here once its move is proven (things.gs). */
   things:         { file: 'ledger' },
-  /* AN ADMIN'S NOTE FOR CLAUDE ON A WIDGET OR CARD (484) — written directly by sessions too. Admin-only to read. */
-  claude_notes:   { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
   lib_projects:   { file: 'ledger' },

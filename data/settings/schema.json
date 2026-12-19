@@ -2367,11 +2367,10 @@
    ]
   },
   "kept": {
-   "say": "KEPT ON THEIR OWN TABS, ON PURPOSE (17 Nov): the library is 39,000 rows of chunked JSON read a few rows at a time by row number (library.gs libIndex_/libContent_). In the items tab, every request that reads any moved kind would load all of it; on their own tabs they are already one item a row ({id, checksum, parts, content_1..6}), described here by each kind`s sheet. claude_notes is written directly by sessions (facts moved to the store, 17 Nov).",
+   "say": "KEPT ON THEIR OWN TABS, ON PURPOSE (17 Nov): the library is 39,000 rows of chunked JSON read a few rows at a time by row number (library.gs libIndex_/libContent_). In the items tab, every request that reads any moved kind would load all of it; on their own tabs they are already one item a row ({id, checksum, parts, content_1..6}), described here by each kind`s sheet. claude_notes moved to the store too (owner, 15 Dec, job claude-notes-15dec).",
    "tabs": [
     "lib_questions",
-    "lib_projects",
-    "claude_notes"
+    "lib_projects"
    ]
   },
   "moved": [
@@ -2412,7 +2411,8 @@
    "task",
    "drive_area",
    "alert",
-   "hire"
+   "hire",
+   "claude_note"
   ],
   "movedSay": "THE KINDS KEPT IN THE ITEMS (or events) TAB (owner, 17 Nov): core.gs read/setCell/addRow route a listed kind there; each has a `~moved` marker row holding its columns. Their old tabs are locked and never read. A new kind is listed here and starts with SCHEMA's columns.",
   "never": [
