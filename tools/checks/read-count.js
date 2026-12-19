@@ -22,7 +22,7 @@ mk('things', [require('../lib/backend-vm.js').HEAD.things].concat(people, lesson
 mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
 const $ = c => B.$('(() => {' + c + '})()');
 $('holdsSite_ = r => String(r && r.person_id) === "P0";');
-  $('holdsSite_ = r => String(r && r.person_id) === "P0";');
+  $('holdsSite_ = r => String(r && r.person_id) === "P0"; localIso_ = () => "2026-11-20T10:00";'); /* the vm has no zone clock */
   if (plant) $(plant);
   $('clearCache(); docketDated_(); postDocketImport_({ personId: "P0", read: true }, "docketImport", ' + require('../lib/backend-vm.js').AT + ');');
   return cnt.getValues;

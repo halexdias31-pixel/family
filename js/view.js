@@ -655,7 +655,6 @@ const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
 const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (the schema's `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
-const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
 /* WHO MADE IT (the schema's `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
 /* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (sourceOf_). tools/checks/one-detail-step.js */

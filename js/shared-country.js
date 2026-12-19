@@ -156,10 +156,6 @@ function dateOf_(v, keepTime) {
 /* The site's one time zone, data/settings/settings.json `tz`; read when asked, so the backend's file order never matters. */
 const tz_ = () => SHARED_SETTINGS.tz;
 /* yyyy-mm-dd of that instant (now when none) in the one time zone: the day on a London wall, whatever the machine's clock says. */
-function todayIso_(at) {
-  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
-  const z = tz_(); let f = FMT_WHEN_.get('day|' + z); if (!f) FMT_WHEN_.set('day|' + z, f = new Intl.DateTimeFormat('en-CA', { timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit' })); return f.format(d);
-}
 /* 'YYYY-MM-DD HH:MM' of that instant (now when none) on a London wall (settings `tz`), never UTC: the day's parts 00:00, 08:00, 16:00 stay right in summer time. */
 /* one formatter per zone, and one answer per minute (it was a new Intl formatter on every call: 20 µs, thousands of times a draw). */
 const LOCAL_MIN_ = { tz: null, fmt: null, at: NaN, say: '' };

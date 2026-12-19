@@ -559,7 +559,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), localIso_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -575,7 +575,7 @@ function postDocketImport_(body, action, began) {
 function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, holdsSite_(me));
   return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
-    docketNow_().slice(0, ISO_DAY_LEN));
+    localIso_().slice(0, ISO_DAY_LEN));
 }
 /* DATED FACTS AS DOCKET TASKS (owner, 6 Dec, round 2: a person's or a place's dates are Docket tasks, birthdays the model): worked out from
    the details each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
@@ -583,13 +583,13 @@ function docketBirthdays_(me) {
 function docketDated_() {
   const people = readKind_('person').rows;
   return datedItemsPure_(people.filter(r => S(r[colName_('dbsCheckedOn')])).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
-    [], docketNow_().slice(0, ISO_DAY_LEN))
+    [], localIso_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
 /* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own details hold `book_days` (no column of its own) is booked that
    many days before the next lesson there; the task is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
-  const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + ACCT_.aheadDays * TICK_DAY_MIN).slice(0, ISO_DAY_LEN);
+  const places = allPlaces_(), now = localIso_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + ACCT_.aheadDays * TICK_DAY_MIN).slice(0, ISO_DAY_LEN);
   return bookItemsPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
     return pl ? { id: S(d.task_id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(d, S(d.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
 }
@@ -754,9 +754,8 @@ function docketAnswer_(tasks, now, q, leaves, ctx) {
 /* the person's kept answer keys (their entries), for a task asked again and again and a reading's ticks */
 /* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
-const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
-const docketLeaves_ = tasks => tickLeaves_(tasks, docketNow_());
+const docketLeaves_ = tasks => tickLeaves_(tasks, localIso_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */
 function docketSame_(a, b) {
   a = S(a); b = S(b);
@@ -774,7 +773,7 @@ function docketPlanOf_(withTried, who) {
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
-  const leads = docketLeads_(tasks, docketNow_());
+  const leads = docketLeads_(tasks, localIso_());
   Object.keys(leads).forEach(k => { const it = tasks.find(x => x && S(x.id) === k) || tasks[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own tasks, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
@@ -793,7 +792,7 @@ function docketAddress_(p, post) {
   const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(tasks.concat(shared), docketNow_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me),
+  const r = docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me),
     texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
