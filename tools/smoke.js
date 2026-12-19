@@ -144,10 +144,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
   if (!/^(Later)?(\|?No date)?$/.test(heads.join('|'))) bad.push('Docket: not the Docket order (Later, then No date), got ' + JSON.stringify(heads));
   /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): a "Join meeting" pill in its card's one row, a link that opens in a new tab. */
-  const join = await kid.evaluate(MEET => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
+  const join = await kid.evaluate(([MEET, NOW]) => { const at = new Date(NOW + 864e5).toISOString().slice(0, 10) + 'T18:00';
     const k = (stuffTasksBuild_().find(tickListed_) || {}).kind || 'docket', h = ((rows => rows.map(x => card_(x, [], false, rows, rows)).join('')) /* the list's rows (listRows_) by the one card */)(listRows_([{ id: 'L-on', kind: k, when: { start: at, dates: [at] }, rrule: '', minutes: 60, learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: MEET }]));
     const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="' + MEET + '"][target="_blank"]');
-    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }, require('./lib/made-up.js').MEET_URL); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
+    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }, [require('./lib/made-up.js').MEET_URL, SB.NOW]); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
   if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" pill in its card row opening a new tab: ' + JSON.stringify(join));
   /* A LINK THAT IS NO MEETING (owner, 5 Dec: a Google Doc said "Join meeting"): its one link line is "Open <host>", in a new tab. */
   const doc = await kid.evaluate(() => { const k = (stuffTasksBuild_().find(tickListed_) || {}).kind || 'docket', u = 'https://docs.google.com/document/d/x1/edit';
