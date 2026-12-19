@@ -5,7 +5,7 @@
    no key says it can not be marked yet, never 0. Planted: the key pill back on the answered question; the scheme item asking. because: should.grow */
 'use strict';
 const { spawnSync } = require('child_process');
-const TAIL = "{ on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) });";
+const TAIL = "{ on: S.full, text: S.say })] })) });";
 const PLANTS = {
   key: t => t.replace(TAIL, TAIL.slice(0, -1) + " + pill_('key', { html: learnHtml_(x[A.key]) });"),
   got: t => t.replace("got: tr && !unmarked ?", "got: tr ?"),
