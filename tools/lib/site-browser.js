@@ -44,7 +44,7 @@ function libWords(ids) {
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
 /* A FULLER DOCKET (SITE_DOCKET=full; tools/path-dump.js): timed, placed, shared and repeating tasks, so the Finder's task details all split. */
-const NOW = Date.now(); /* its one read of the clock: the fixture's days count from it, and a check that holds the page's clock (`now`) holds it here */
+const NOW = Date.UTC(2026, 11, 7, 9, 0); /* ONE FIXED INSTANT (no check rests on the real day, tools/checks/luck-free.js): the fixture's days count from it, every page's clock starts at it (below), and a check that holds the page's clock (`now`) holds it here */
 const FIXTURE_DAY_ = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10); /* the fixture's days, from NOW */
 const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
   { title: 'Revise fractions', when: d(1) + 'T16:00', minutes: 30, place: 'home', subject: 'Maths' },
@@ -170,6 +170,8 @@ async function open0(opts) {
       /* `now`: THE PAGE'S CLOCK HELD AT ONE INSTANT (path-walk: two loads of one address a minute apart drew "17 h 59" and "17 h 58"; the screen is a
          function of the address, the data and the time, so two screens are compared at the same time). The test's own waits are its own clock. */
       if (o.now != null) { const R = w.Date, at = +o.now; class Held extends R { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } } w.Date = Held; }
+      /* AND WITH NO `now`, THE PAGE'S CLOCK STARTS AT NOW AND RUNS ON (its waits and timers keep their real lengths; the day is never the real one) */
+      else { const R = w.Date, off = NOW - R.now(); class Shifted extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } } w.Date = Shifted; }
       w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
       ['IntersectionObserver', 'ResizeObserver'].forEach(n => { if (!w[n]) w[n] = class { observe() {} unobserve() {} disconnect() {} }; });
       Object.defineProperty(w, 'innerWidth', { configurable: true, value: o.desk ? 1280 : 390 }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: o.desk ? 800 : 844 });

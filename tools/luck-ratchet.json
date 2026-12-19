@@ -1,26 +1,4 @@
 {
  "_about": "tools/checks/luck-free.js: each file the real-clock reads and Math.random calls it may still make (9 Dec). Timing a wait or a deadline reads performance.now() (elapsed, never the date); lower an entry when a use goes, never raise one: hold the day fixed instead.",
- "allow": {
-  "tools/checks/docket-ids.js": {
-   "clock": 1
-  },
-  "tools/checks/owner.js": {
-   "clock": 1
-  },
-  "tools/checks/read-count.js": {
-   "clock": 1
-  },
-  "tools/checks/tick-counts.js": {
-   "clock": 1
-  },
-  "tools/lib/site-browser.js": {
-   "clock": 1
-  },
-  "tools/path-walk.js": {
-   "clock": 2
-  },
-  "tools/smoke.js": {
-   "clock": 1
-  }
- }
+ "allow": {}
 }

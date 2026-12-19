@@ -20,7 +20,7 @@ PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum
 /* SEED 202981: the rows held every slice in hand, not only those the address admits. */
 PLANTS['rows from every slice in hand'] = t => t.replace('.filter(i => use.has(i)).forEach(', '.forEach(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
-let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
+let seed = +(process.env.PATH_SEED || (parseInt(require('crypto').createHash('sha256').update(require('child_process').execSync('git rev-parse HEAD', { cwd: require('path').join(__dirname, '..') }).toString()).digest('hex').slice(0, 8), 16) % 1e6)); /* a walk per commit, the same each time it runs: the commit picks it, never the clock */
 const SEED0 = seed; /* said with any failure, a page that never settled too, so it can be walked again: PATH_SEED=<n> */
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
@@ -33,7 +33,7 @@ const under = pg => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > 
 const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 40000 }).catch(e => { throw Object.assign(new Error('never settled'), { unsettled: String(e && e.message || e) }); }); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
 /* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
    at the same time, so a live clock is part of the data, never a difference. */
-const NOW = Date.now();
+const NOW = SB.NOW; /* the pages' clock (tools/lib/site-browser.js) */
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
 const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */

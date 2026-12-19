@@ -12,15 +12,15 @@ async function page(plant) {
     js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => learnAsk_(x) && learnKeyOf_(x)))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
-  const r = await pg.evaluate(() => {
+  const r = await pg.evaluate(now => {
     const F = detailDef_('got'), got = () => stuffTasksBuild_().filter(x => detailOwn_(F, x).length);
     const x = stuffTasksBuild_().find(y => learnAsk_(y) && learnKeyOf_(y) && !LEARN.tried[learnKeyOf_(y)]), k = x && learnKeyOf_(x);
     if (!x) return { none: true };
     const before = got().length, was = detailOwn_(F, x).join();
-    LEARN.tried[k] = { typed: '', ink: '', given: '', ok: true, v: 'right', at: Date.now() }; /* a stored right whose words have not come stands as stored (a typed one is marked again: answer-path) */ paint();
+    LEARN.tried[k] = { typed: '', ink: '', given: '', ok: true, v: 'right', at: now }; /* a stored right whose words have not come stands as stored (a typed one is marked again: answer-path) */ paint();
     const y = stuffTasksBuild_().find(z => learnKeyOf_(z) === k);
     return { before, after: got().length, was, now: y ? detailOwn_(F, y).join() : '(gone)' };
-  });
+  }, SB.NOW);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 function faults(plant) {
