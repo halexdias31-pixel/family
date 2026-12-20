@@ -10,10 +10,10 @@ const docketTasksAll_ = got => cellTasks_(got).filter(x => x && typeof x === 'ob
 /* pure: the cell with an id on every task, and the card keys that change ([old, new]); null when every task has one. */
 /* THE SITE'S CARDS (js/view.js reads each line as its picks and plan cards, kinds.json docket.list.each): the backend has no KINDS_, so the
    expansion is lent here for the one read. */
-function docketIdsCards_(items) {
+function docketIdsCards_(tasks) {
   const had = typeof globalThis.KINDS_ !== 'undefined';
   if (!had) globalThis.KINDS_ = () => ({ task: { list: { each: ((LIST_KINDS.task || {}).each) || [] } } });
-  try { return taskRead_(items); } finally { if (!had) delete globalThis.KINDS_; }
+  try { return taskRead_(tasks); } finally { if (!had) delete globalThis.KINDS_; }
 }
 function docketIdsPure_(got) {
   const tasks = docketTasksAll_(got), need = tasks.filter(x => x.id == null || S(x.id) === '');

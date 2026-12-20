@@ -1,8 +1,8 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
-  /* THE DOCKET HEADER'S LISTS SAY tasks (owner, 20 Dec): each stored docket header whose lists still hold `items` written again through the one Docket write, which stores `tasks`; every row kept (backup first). */
+  /* THE DOCKET HEADER'S LISTS SAY tasks (owner, 20 Dec): each stored docket header whose lists still hold the old key written again through the one Docket write, which stores `tasks`; every row kept (backup first). */
   { id: 'docket-cell-tasks-20dec', proof: () => proofDocketCellTasks_(), backups: ['backup_docket_cell_tasks_20dec'], retry: true,
-    what: 'each docket header row whose lists still say items written again so they say tasks; every person\'s Docket reads the same before and after (each old header in the backup first)',
+    what: 'each docket header row whose lists still hold the old key written again under the new one; every person\'s Docket reads the same before and after (each old header in the backup first)',
     change: () => docketCellTasksJob_() },
   /* THE COLUMNS UNDER THEIR NEW NAMES (owner, 20 Dec): each old header cell renamed in place (core.gs colOldName_), cells untouched; the code reads both. */
   { id: 'col-names-20dec', proof: () => proofColNames_(), backups: ['backup_col_names_20dec'], retry: true,

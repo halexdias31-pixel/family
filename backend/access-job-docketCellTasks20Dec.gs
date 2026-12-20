@@ -17,6 +17,6 @@ function docketCellTasksMake_(r) {
   if (!after || after.rows.length !== n || !docketSameCell_(docketCellOf_(after.head.d, after.rows.map(x => x.d)), was)) return 'the Docket did not read the same after';
   return '';
 }
-function proofDocketCellTasks_() { const n = docketCellTasksLeft_().length; return n ? n + ' docket header(s) still say items' : ''; }
+function proofDocketCellTasks_() { const n = docketCellTasksLeft_().length; return n ? n + ' docket header(s) still hold the old key' : ''; }
 const docketCellTasksJob_ = () => ({ parts: [{ tab: 'docket headers', read: () => ({ headers: docketImg_().headers, rows: docketCellTasksLeft_() }), from: t => t.rows, make: docketCellTasksMake_ }],
   said: list => list.length + ' docket header(s) now say tasks' });

@@ -77,7 +77,7 @@ function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
   const tasks = rows.map(docketTaskOf_);
   const cell = JSON.parse(JSON.stringify(head.cell || {}));
-  /* A HEADER STORED EITHER WAY: `tasks` (since 20 Dec) or `items` (before docket-cell-tasks-20dec), read as the cell's own `items`. */
+  /* A HEADER STORED EITHER WAY (docket-cell-tasks-20dec): its new key read as the old one the cell is drawn with. */
   (cell.lists || []).forEach(L => { if (L && typeof L === 'object' && L.tasks !== undefined) { if (L.items === undefined) L.items = L.tasks; delete L.tasks; } });
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
