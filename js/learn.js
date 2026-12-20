@@ -318,7 +318,7 @@ function learnCheck_(x, given) {
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
    is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
-const lostGlyphs_ = x => !!x && (((defOf_(x) || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
+const lostGlyphs_ = x => !!x && !!(defOf_(x) || {}).answer && LOST_GLYPH_FIELDS_.some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 /* A LIST OF NUMBERS SAID AS A LIST (owner, 14 Dec: "6 8 11 14 16 18 25 27" read as one number): a table of one row whose every cell is a number
    is written as those numbers, comma-separated, each as it was (no value changed). One rule for every question. */
