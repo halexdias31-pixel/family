@@ -22,7 +22,7 @@ function pure(plant) {
   const score = w => $('const s = doneScore_(outcomeOf_(' + JSON.stringify(w) + ').verdict); return s ? s.got + "/" + s.of : "none";');
   ['done', 'Cancelled late', 'absent', ' DONE '].forEach(w => { const s = score(w); if (s !== '1/1') out.push('"' + w + '" is not counted as done, 1 of 1 (' + s + ')'); });
   ['cancelled', 'did some English', 'cancelled late, ill'].forEach(w => { const s = score(w); if (s !== 'none') out.push('"' + w + '" is counted as done (' + s + ')'); });
-  if ($('return String(SUBMISSION_VERDICT.test(outcomeOf_("cancelled").verdict) && SUBMISSION_VERDICT.test(outcomeOf_("a note").verdict));') !== 'true') out.push('the backend refuses the verdict of a cancel or a note (SUBMISSION_VERDICT)');
+  if ($('return String(ANSWER_ENTRY_VERDICT.test(outcomeOf_("cancelled").verdict) && ANSWER_ENTRY_VERDICT.test(outcomeOf_("a note").verdict));') !== 'true') out.push('the backend refuses the verdict of a cancel or a note (ANSWER_ENTRY_VERDICT)');
   return out;
 }
 /* ITS TYPER'S ALONE: the tutor's entry on a lesson the learner shares is never sent to the learner. */
@@ -33,7 +33,7 @@ function own(read, plant) {
   const help = require('./answers-own.js').helpOf(dg);
   if (!m) return ['backend/doget.gs has no entrysBuild_(pid)'];
   const S = v => (v == null ? '' : String(v).trim());
-  const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasMine_: x => x, QALIAS: {}, submissionKey_: k => k,
+  const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasMine_: x => x, QALIAS: {}, answerEntryKey_: k => k,
     attemptsAll_: () => [{ who: 'PT', key: 'habit:lesson:L1@2026-12-09T13:15', typed: 'cancelled late', got: 'right', when: 1, id: 'x1' },
       { who: 'PT', key: 'habit:lesson:L2@2026-12-07T18:30', typed: 'a note', got: 'said', when: 2, id: 'x2' }] });
   try { vm.runInContext(help + m[0] + 'this.b = entrysBuild_;', c);

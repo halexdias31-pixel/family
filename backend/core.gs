@@ -27,11 +27,14 @@ function requestFresh_() {
 }
 
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
+/* A TAB'S GLOSSARY NAME (docs/glossary.md), read first once job entries-tab-20dec has made it; the old name still read until then. */
+const TAB_NEW_NAME_ = { [TAB.submissions]: 'entries' };
+const tabNames_ = name => (TAB_NEW_NAME_[name] ? [TAB_NEW_NAME_[name], name] : [name]);
 function sheetFor_(name) {
   const w = WHERE[name];
-  if (!w) return { id: '', names: [name], make: name, away: '(not in WHERE)' };
+  if (!w) return { id: '', names: tabNames_(name), make: name, away: '(not in WHERE)' };
   return { id: FILES[w.file] || '',
-           names: [name],
+           names: tabNames_(name),
            make: name, away: w.file };
 }
 
@@ -64,6 +67,8 @@ function tabFind_(ss, names) {
   for (let i = 0; ss && i < names.length; i++) { const sh = ss.getSheetByName(names[i]); if (sh) return sh; }
   return null;
 }
+/* A WHOLE TAB COPIED UNDER A NEW NAME IN ITS OWN BOOK (a rename job: the old tab kept), or the tab already of that name. */
+function tabCopyAs_(sh, name) { const ss = sh.getParent(); return ss.getSheetByName(name) || sh.copyTo(ss).setName(name); }
 /* A TAB OF THE LEDGER BY NAME (one in WHERE, or a job's backup beside people), made with `head` as its header row when asked and missing;
    an empty one made so is given its header too. */
 function tabSheet_(name, head) {

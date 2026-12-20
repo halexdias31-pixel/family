@@ -251,13 +251,13 @@ function entrysAppend_(pid, tasks, sent) {
   let wrote = 0;
   tasks.forEach(it => {
     const id = S(it && it.id);
-    if (!SUBMISSION_ID.test(id)) return;
+    if (!ANSWER_ENTRY_ID.test(id)) return;
     const had = seen[id];
     if (had) { whole(had); saved[id] = { key: S(had.key), verdict: S(had.verdict), at: pressedMs(had) }; return; }
-    const k = submissionKey_(S(it && it.key));
+    const k = answerEntryKey_(S(it && it.key));
     if (!k || k.length > LINE_MAX) return;
     const verdict = S(it && it.verdict);
-    if (!SUBMISSION_VERDICT.test(verdict)) return;
+    if (!ANSWER_ENTRY_VERDICT.test(verdict)) return;
     const answer = it && it.answer !== undefined && it.answer !== null ? String(it.answer) : '';
     if (!answer.trim() || answer.length > ANSWER_TEXT_MAX) return;
     let at = Math.floor(Number(it && it.at));

@@ -14,7 +14,7 @@ function faults(read, plant) {
   if (/acceptedChildren|bookedCircles_|childrenOf|kids/.test(f[0])) out.push('entrysFor_ sends answers of people the viewer is related to (a child, a student)');
   if (/submissionsKidsOf_/.test(dg)) out.push('backend/doget.gs still names whose work else a viewer may read (submissionsKidsOf_)');
   const S = v => (v == null ? '' : String(v).trim());
-  const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasKey_: k => k, qAliasMine_: m => m, QALIAS: {}, submissionKey_: k => k,
+  const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasKey_: k => k, qAliasMine_: m => m, QALIAS: {}, answerEntryKey_: k => k,
     acceptedChildren: id => (id === 'P1' ? [{ person_id: 'P2' }] : []),
     attemptsAll_: () => [{ who: 'P1', key: 'q1', typed: 'a', got: 'right', when: 1, came: 1, id: 'x1' }, { who: 'P2', key: 'q2', typed: 'b', got: 'wrong', when: 2, came: 2, id: 'x2' }] });
   try { vm.runInContext(helpOf(dg) + m[0] + 'this.b = entrysBuild_;', c); const o = c.b('P1'), all = JSON.stringify(o);

@@ -12,7 +12,7 @@ function run(read, tracked, p) {
   if (!w || !e) return ['backend/doget.gs has no entrysWire_ or entriesOne_'];
   const mine = { PA: { mine: { 'Q-1': { verdict: 'right', at: 5, answer: 'forty-two', feedback: 'fine' } }, entries: { 'habit:t@once': [{ at: 1, words: 'ran late' }] } },
     PB: { mine: { 'Q-1': { verdict: 'wrong', at: 6, answer: 'other-b' } }, entries: { 'habit:t@once': [{ at: 2, words: 'b-note' }] } } };
-  const c = vm.createContext({ S: v => (v == null ? '' : String(v)), pidOf_: r => r && r.id, submissionKey_: k => k, errOf_: () => ({ error: 'x' }),
+  const c = vm.createContext({ S: v => (v == null ? '' : String(v)), pidOf_: r => r && r.id, answerEntryKey_: k => k, errOf_: () => ({ error: 'x' }),
     entrysFor_: me => Object.assign({ for: me.id }, mine[me.id]), ALL_: mine.PB,
     TEXT_: vm.runInNewContext('(' + /^const TEXT_ = (\{[^\n]*\});$/m.exec(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-text.js'), 'utf8'))[1] + ')') /* js/shared-text.js, as the backend has it */ });
   try { vm.runInContext(w + e + 'this.w = entrysWire_; this.e = entriesOne_;', c);

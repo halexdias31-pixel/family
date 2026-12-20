@@ -272,15 +272,15 @@ const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view
 /* THE WHOLE VOCABULARY OF `submissions.verdict`: § */
 /* AN OLD ROW'S FEEDBACK, cut to this when read (nothing writes it now: only code marks, owner 4 Dec). */
 /* A SUBMISSION'S KEY IS THE QUESTION'S (`q:<id>`), never the phone's box key: `ans:u:<person>:` stripped, as `subKeyOf_` (submit.js) does — the old photo path sent the box key, and those rows never came back to the box. */
-const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
+const answerEntryKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
 /* `back`: the person takes back what they said they did (a Docket item's I did it, owner 3 Dec). `forgot`: the person forgot the question
    they answered (fact `persons`: a person can forget a task they know): the rows before it are kept, the question asked as new. because: persons */
 /* ONLY CODE MARKS (owner, 4 Dec): no tutor's or AI's verdict is a word of it. because: keeper */
 /* `said`: what is typed into a task's pill that is not its done (owner, 9 Dec: the one pill): a private note, not marked, not wrong, no done. */
-const SUBMISSION_VERDICT = /^(said|right|wrong|sent|back|forgot|rule:\d{1,3}\/[1-9]\d{0,2})$/;
+const ANSWER_ENTRY_VERDICT = /^(said|right|wrong|sent|back|forgot|rule:\d{1,3}\/[1-9]\d{0,2})$/;
 /* AND THE PHONE'S NAME FOR A PRESS — its clock in ms, a dash, a random tail (`subId_` in js/submit.js).
    Checked for its shape so a retried send is recognised and nothing else rides in the column. */
-const SUBMISSION_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a person sent before keeps its id; new ones are newId_('s'). because: persons */
+const ANSWER_ENTRY_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a person sent before keeps its id; new ones are newId_('s'). because: persons */
 /* AND HOW LONG A QUESTION'S NAME MAY BE. § */
 const ATTEMPT_LABEL_MAX = SHARED_SETTINGS.limits.attemptLabelMax;
 /* AND A QUESTION'S WORDS — SCHEMA.submissions. § */
