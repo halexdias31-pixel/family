@@ -557,14 +557,14 @@ function taskEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = taskKind_(kind);
   if (!spec || spec.sheet.to !== 'events') return { error: text_('msg-there-is-no-event-called', { v1: kind }), why: 'kind' };
-  const ev = { at: new Date(), who: v.id, kind, what: S(body.what), item: S(body.item),
+  const ev = { at: new Date(), who: v.id, kind, what: S(body.what), target_task: S(body.item),
                data: JSON.stringify(body.data && typeof body.data === 'object' ? body.data : {}) };
   /* AN EVENT KIND IS NOT MOVED YET: it is appended to its own tab, in that tab's columns. */
   {
     const s = spec.sheet, row = Object.assign({}, body.data && typeof body.data === 'object' ? body.data : {});
     row[s.at] = ev.at; row[s.who] = ev.who;
     if (s.what) row[s.what] = ev.what;
-    if (s.item) row[s.item] = ev.item;
+    if (s.target_task) row[s.target_task] = ev.target_task;
     addRow(read(s.tab), row);
   }
   return { ok: true, kind, at: ev.at };
@@ -607,7 +607,7 @@ function taskTimeline_(body, v) {
   const who = v.id;
   const all = storeEvents_([]), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
   const rows = storeEvents_(kinds).rows.filter(r => key(r.who) === key(who))
-    .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: taskJson_(r.data) || {} }))
+    .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), target_task: S(r.target_task), data: taskJson_(r.data) || {} }))
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); // because: should.now (the newest first: what is true now)
   return { ok: true, who, rows };
 }

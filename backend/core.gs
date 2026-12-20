@@ -87,7 +87,7 @@ function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.delete
 /* THE HEADER ROW, each trimmed. */
 /* A COLUMN'S NEW NAME READ AS ITS OLD ONE (owner, 20 Dec; none of the new names is a header anywhere: schema.json): a header renamed by its job
    (col-names-20dec) is read and written under the name the code says, so both names work during the switch. */
-const colOldName_ = h => (h === 'target_task' ? 'item' : h);
+const colOldName_ = h => h; /* every header under its own name (col-names-20dec) */
 function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => colOldName_(String(h).trim())) : []; }
 /* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
 function tabWiden_(sh, have, missing) {
@@ -286,7 +286,7 @@ function storeSave_(t, row, fields) {
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
   if (th) { storeTaskPut_(it, row._item, S(row._item.kind), d); return; }
   const data = JSON.stringify(d);
-  setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
+  setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', target_task: ev.target_task ? row[ev.target_task] ?? '' : '', data: data });
 }
 function storeAdd_(t, obj) {
   const K = TASK_STORE_KINDS.kinds, home = t.moved.kinds.find(k => !K[k].sheet.via), sh = K[home].sheet;
@@ -295,7 +295,7 @@ function storeAdd_(t, obj) {
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
   /* AN ID ALREADY IN TASKS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
-  const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
+  const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', target_task: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, extras: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
   if (task && t.moved.items.kindOf) { t.moved.items.kindOf[task._row - 2] = S(task.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[task._row - 2] = t.moved.th ? storeKeyOf_(task) : S(task.kind); t.moved.items.loaded[task._row] = task; }
@@ -469,7 +469,7 @@ function recordEvent_(who, kind, what, task, data) {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
     const ev = _cache['~img:' + TAB.events_log] || _cache['~evhead'] || (_cache['~evhead'] = (sh => ({ sheet: sh, headers: sh ? tabHead_(sh) : [] }))(findSheet_(sheetFor_(TAB.events_log))));
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(task), data: JSON.stringify(data || {}) };
+    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) };
     tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
   } catch (err) { /* the record is extra; what it records has happened */ }
 }
