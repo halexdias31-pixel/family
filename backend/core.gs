@@ -182,7 +182,7 @@ function storeKeyPure_(parts, kind, id) {
 }
 const storeKeyOf_ = r => storeKeyPure_(storeParts_(), S(r && r.kind), S(r && r.id));
 /* A STORED KIND'S OLD NAME READ AS ITS NEW ONE (owner, 20 Dec; job entry-kind-20dec rewrites the cells): both read the same during the switch. */
-const kindNow_ = k => (k === 'submission' ? 'entry' : k);
+const kindNow_ = k => k; /* every kind under its own name (entry-kind-20dec proven live) */
 /* EVERY RAW KIND CELL OF A TAB (a kind rename job): [{ row, kind }] as the sheet holds them. */
 function tabKindsRaw_(tab) { const sh = findSheet_(sheetFor_(tab)); if (!sh || sh.getLastRow() < 2) return []; const H = tabHead_(sh), kc = H.indexOf('kind'); if (kc < 0) return [];
   return tabRows_(sh, 2, sh.getLastRow() - 1, 1, kc + 1).map((r, i) => ({ row: i + 2, kind: S(r[0]) })); }
