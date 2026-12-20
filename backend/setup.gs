@@ -873,7 +873,7 @@ function backupsExpire_() {
 function backupJobRanAt_() {
   const at = {};
   storeImg_(TAB.events_log, ['migrate']).rows.filter(r => S(r.kind) === 'migrate' && S(r.what) === 'migrated').forEach(r => {
-    const t = new Date(r.at).getTime(), id = S(r.item);
+    const t = new Date(r.at).getTime(), id = S(r.target_task);
     if (t && (!at[id] || t < at[id])) at[id] = t;
   });
   return at;

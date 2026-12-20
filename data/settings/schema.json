@@ -1364,7 +1364,7 @@
     "at": "at",
     "who": "actor",
     "what": "action",
-    "item": "job_id"
+    "target_task": "job_id"
    }
   },
   "claude_note": {
@@ -1404,7 +1404,7 @@
     "at": "at",
     "who": "learner_id",
     "what": "status",
-    "item": "week_of"
+    "target_task": "week_of"
    }
   },
   "exam": {
@@ -1471,7 +1471,7 @@
     "at": "at",
     "who": "device",
     "what": "version",
-    "item": ""
+    "target_task": ""
    }
   },
   "herd_question": {
@@ -1493,7 +1493,7 @@
     "at": "at",
     "who": "by_id",
     "what": "action",
-    "item": "for_id"
+    "target_task": "for_id"
    }
   },
   "lib_serve": {
@@ -1503,7 +1503,7 @@
     "at": "last_at",
     "who": "person_id",
     "what": "served",
-    "item": "day"
+    "target_task": "day"
    }
   },
   "library_card": {
@@ -1577,7 +1577,7 @@
     "at": "reacted_on",
     "who": "person_id",
     "what": "emoji",
-    "item": "post_id"
+    "target_task": "post_id"
    }
   },
   "receipt": {
@@ -1649,7 +1649,7 @@
     "at": "submitted_at",
     "who": "person_id",
     "what": "verdict",
-    "item": "key"
+    "target_task": "key"
    }
   },
   "trip": {
@@ -1665,7 +1665,7 @@
     "at": "voted_on",
     "who": "person_id",
     "what": "choice",
-    "item": "post_id"
+    "target_task": "post_id"
    }
   }
  },
@@ -2287,7 +2287,7 @@
     "who",
     "kind",
     "what",
-    "item",
+    "target_task",
     "data"
    ]
   },
