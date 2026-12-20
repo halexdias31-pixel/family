@@ -11,7 +11,7 @@ function chessKeyPure_(k) { const s = S(k); if (s.indexOf(CHESS_KEY_OLD_) !== 0)
 const chessKeyRead_ = () => { const t = readKind_('submission'); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; };
 const chessKeyRows_ = t => (t.rows || []).filter(r => chessKeyPure_(r.key) !== null);
 function chessKeyJob_() {
-  return { parts: [{ tab: TAB.submissions, read: chessKeyRead_, from: chessKeyRows_, to: r => ({ key: chessKeyPure_(r.key) }) }],
+  return { parts: [{ tab: TAB.entries, read: chessKeyRead_, from: chessKeyRows_, to: r => ({ key: chessKeyPure_(r.key) }) }],
     said: l => l.length + ' chess record(s) moved from ' + CHESS_KEY_OLD_ + ' to ' + CHESS_KEY_NEW_ + ' (each old key kept in the backup first)' };
 }
 function proofChessKey_() { clearCache(); const n = chessKeyRows_(chessKeyRead_()).length; return n ? n + ' record(s) still keyed ' + CHESS_KEY_OLD_ : ''; }

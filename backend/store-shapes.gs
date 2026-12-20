@@ -3,7 +3,7 @@
    Read-only; each count on its own, so one that cannot be read says `null` and the rest still answer. because: should.safe */
 function shapesOld_() {
   const out = {}, count = (k, fn) => { try { out[k] = fn(); } catch (err) { out[k] = null; } };
-  const things = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)).rows.filter(r => S(r.id) && S(r.id)[0] !== '~'); };
+  const things = () => { const i = storeImg_(TAB.tasks, []); return storeImg_(TAB.tasks, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)).rows.filter(r => S(r.id) && S(r.id)[0] !== '~'); };
   const detailsOf = r => taskDetails_(storeTaskShape_(S(r.kind)), r);
   /* the rows the task standard is for: a kind that has one (kinds.json `std`); a person, place or room keeps its own max_students, venue, room */
   const stdRows = () => things().filter(r => LIST_KINDS[S(r.kind)] && LIST_KINDS[S(r.kind)].std);
@@ -42,7 +42,7 @@ function shapesOld_() {
 }
 /* A JOB OVER EVERY TASK ROW'S DETAILS (the migrations person-list, site-settings, core-length: said once, in the store layer): the rows, each id once; and the part that
    writes a row's details as `pure` gives them (null: not this row), its set and its other details in the cells they were in. */
-const migrateTasksImg_ = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)); };
+const migrateTasksImg_ = () => { const i = storeImg_(TAB.tasks, []); return storeImg_(TAB.tasks, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)); };
 const migrateTaskDetails_ = r => taskDetails_(storeTaskShape_(S(r.kind)), r);
-const migrateTaskPart_ = (pure, from) => ({ tab: TAB.things, read: migrateTasksImg_, from,
+const migrateTaskPart_ = (pure, from) => ({ tab: TAB.tasks, read: migrateTasksImg_, from,
   to: r => { const c = taskCells_(storeTaskShape_(S(r.kind)), pure(migrateTaskDetails_(r))); return { set: c.set, fields: c.fields }; } });

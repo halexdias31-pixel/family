@@ -18,12 +18,12 @@ function faults(plant) {
   if (!pm || !/\.filter\(it => deletedOld_\(it\.data\[DELETED_F\], now\)\)/.test(pm[0])) out.push('the 30-day purge (backend/items.gs deletedPurge_) does not take deleted items alone');
   const files = fs.readdirSync(path.join(ROOT, 'backend')).filter(f => /\.gs$/.test(f) && f.indexOf('access-job-') !== 0 && f !== 'constants.gs' && f !== 'cards-gen.gs');
   files.forEach(f => { const t = (plant.file && plant.file[0] === f ? plant.file[1] : rd('backend/' + f)); 
-    code(t).split('\n').forEach((l, i) => { if (/(delRow|tabCut_|deleteRows?)\(/.test(l) && /submissions|replies|messages|attempt/i.test(l)) out.push('backend/' + f + ':' + (i + 1) + ' cuts attempts or messages: ' + l.trim().slice(0, 120)); }); });
+    code(t).split('\n').forEach((l, i) => { if (/(delRow|tabCut_|deleteRows?)\(/.test(l) && /entries|submissions|replies|messages|attempt/i.test(l)) out.push('backend/' + f + ':' + (i + 1) + ' cuts attempts or messages: ' + l.trim().slice(0, 120)); }); });
   return out;
 }
 module.exports = { code, fail: 'an attempt, done mark or message can be purged', pass: 'attempts, done marks and messages are kept forever; only deleted items (30 days) and health logs go',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'attempts in the trim', trim: { health: 'at', attempt: 'at' } }, { what: 'a purge of submissions', file: ['nightly.gs', 'function x() { tabCut_(read(TAB.submissions).sheet, [2]); }'] },
+  breaks: [{ what: 'attempts in the trim', trim: { health: 'at', attempt: 'at' } }, { what: 'a purge of submissions', file: ['nightly.gs', 'function x() { tabCut_(read(TAB.entries).sheet, [2]); }'] },
     { what: 'the deleted purge taking any old row', items: rd('backend/items.gs').replace('.filter(it => deletedOld_(it.data[DELETED_F], now))', '.filter(it => it.data)') }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('kept-forever: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) console.error('kept-forever: break not caught: ' + b.what); });
