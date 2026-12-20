@@ -34,7 +34,7 @@ function run(read, tracked, p) {
     if (!g || g.who !== 'PA' || String(g.keys) !== 'Q-1') out.push('backend/items.gs mode entries does not answer the token\'s own person for the keys asked: ' + JSON.stringify(g));
   } catch (err) { out.push('backend/items.gs taskAnswer_ does not run: ' + err.message); }
   /* THE SHOWN CARD FETCHES ITS OWN (js/learn.js learnFill_), run on a made-up card: one ask for its key, its entries kept, its typed answer filled */
-  let ln = read('js/learn.js'); if (p === 'fill') ln = ln.replace("api({ action: 'item', mode: 'entries', keys })", "api({ action: 'item', keys })");
+  let ln = read('js/learn.js'); if (p === 'fill') ln = ln.replace("api({ action: 'task', mode: 'entries', keys })", "api({ action: 'task', keys })");
   const lf = fn(ln, 'learnFill_'), asks = [], now = v => ({ then: (ok) => ok(v) });
   const L = vm.createContext({ DATA: { submissions: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
     asking_: () => false, askOnce_: () => {}, askDone_: () => {}, askBatch_: (m, k, f) => f([k]), asked_: f => f(),

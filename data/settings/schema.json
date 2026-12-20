@@ -2905,6 +2905,11 @@
     "feature": true
    },
    {
+    "name": "task",
+    "handler": "postTask_",
+    "feature": true
+   },
+   {
     "name": "libImportMachine",
     "handler": "postLibImportMachine_"
    },

@@ -343,7 +343,7 @@ const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map
 /* `also` (kinds.json): more paths read from the same answer, after `path` (the Docket's birthdays). `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
 /* AN ASK IS ONE TASK DOOR (kinds.json `item`: kind:verb, backend taskDoor_), keyed by it; an old `action` is read as it was. */
-const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'item', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
+const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'task', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
 const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
@@ -416,7 +416,7 @@ const taskCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
    the one save sends it, a failed save puts it back. because: should.once */
 const taskCellChange_ = (x, tasks, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = tasks(l.items || []); }); return c; };
-  const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
+  const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'task', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
@@ -450,7 +450,7 @@ const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && S
 const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
   const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
-  rd.onload = () => entry_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
+  rd.onload = () => entry_(() => api({ action: 'task', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
   rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
@@ -513,7 +513,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
      under one's own card to copy; never kept on the page. docs/siri.md. */
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
     CARD_TOOL_[k] = 'address'; CARD_ADDRESS_ = ''; paint();
-    asked_(() => api({ action: 'item', item: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
+    asked_(() => api({ action: 'task', item: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; 
@@ -569,7 +569,7 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one entry (entry_). because: persons (knows the one task they want by choosing) */
-const writeTask_ = (k, task) => entry_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
+const writeTask_ = (k, task) => entry_(() => api({ action: 'task', mode: 'write', kind: k, item: task }), () => kindAsks_());
 /* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
@@ -689,7 +689,7 @@ const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w)
 const activityWord_ = a => capFirst_(PLURAL_(String(((TASK_KINDS.activity || {})[a] || {}).noun || a)));
 /* THE ONE DONE RECORD: who, task, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (entries.mine, learnSeed_). because: should.once */
-const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
+const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'task', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE TASK PILL (one core, step c): every task's own pill, a Question's and a Docket task's alike, one mould carrying the task's action
    (taskAct_); a change here shows on every screen. because: should.once+site.form */

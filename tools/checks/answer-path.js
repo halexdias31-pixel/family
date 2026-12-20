@@ -123,7 +123,7 @@ const PLANT_CLASS = { wrong: 'wrong scores', card: 'pill and card disagree', unm
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), share = /^share(\d)/.test(plant) ? +plant.slice(5) : -1, plants = plant === 'plants-cards' ? CARD_PLANTS : plant === 'plants' ? Object.keys(PLANTS).filter(k => CARD_PLANTS.indexOf(k) === -1) : [];
   const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
-  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
+  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'task' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
     ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: 2000 });
   try {
     if (plant === 'plants') return await (await pg.evaluate(inPage, { tenth: true, stride: 5, part: 0, parts: 1 }));

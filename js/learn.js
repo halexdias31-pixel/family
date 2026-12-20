@@ -298,7 +298,7 @@ function learnWords_(shown) {
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'item', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
+    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
@@ -356,7 +356,7 @@ const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askB
 function learnFill_(t) {
   if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && DATA.submissions) || {}).for) return;
   askOnce_('entry:' + t);
-  askBatch_('entries', t, keys => asked_(() => api({ action: 'item', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
+  askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
         const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
           Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
@@ -723,10 +723,10 @@ function pushTap_() {
   /* THE PERMISSION FIRST, IN THIS TAP (iOS asks only from a user's tap). */
   Notification.requestPermission().then(p => {
     if (p !== 'granted') return say('push-denied');
-    return asked_(() => api({ action: 'item', mode: 'push', op: 'key' })).then(r => {
+    return asked_(() => api({ action: 'task', mode: 'push', op: 'key' })).then(r => {
       if (!r || !r.key) { PUSH.said = (r && r.error) || sayRaw_({ w: 'push-keys-missing' }); return paint(); }
       return navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription().then(old => old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes_(r.key) })))
-        .then(sub => asked_(() => api({ action: 'item', mode: 'push', op: 'on', sub: JSON.parse(JSON.stringify(sub)) })))
+        .then(sub => asked_(() => api({ action: 'task', mode: 'push', op: 'on', sub: JSON.parse(JSON.stringify(sub)) })))
         .then(o => { if (!o || !o.token) { PUSH.said = (o && o.error) || sayRaw_({ w: 'push-bad-sub' }); return paint(); }
           return keepFile_(PUSH_CACHE_, PUSH_KEY_URL_, { api: API, token: o.token })
             .then(() => { PUSH.said = o.said || sayRaw_({ w: 'push-on-done' }); paint(); }); });
@@ -771,7 +771,7 @@ const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people |
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
-  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
+  saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function taskPills_(x) {
   const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
@@ -809,7 +809,7 @@ function printPills_() {
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'item-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return [pill_('choice', { do: 'item-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
-const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
    (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
    (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
@@ -844,7 +844,7 @@ function sheetPills_(x) {
   if (SHEET.pick !== key) return [pill_('choice', { do: 'item-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
   return sharePeople_().map(p => pill_('choice', { do: 'item-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
 }
-const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'sheet' }, body))).then(r => {
+const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
   SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
 function sheetTap_(el) {
   const key = el.dataset.key, op = el.dataset.op;
@@ -876,7 +876,7 @@ const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head
   return { op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: '', words: t, lines: [t] }; };
 function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
-  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
+  asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
     EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function taskSetPerson_(el) {
@@ -884,7 +884,7 @@ function taskSetPerson_(el) {
   if (!x) return;
   const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
   const was = TASK_SET[k], had = k in TASK_SET; TASK_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  saved_(outbox_({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
+  saved_(outbox_({ action: 'task', mode: 'set', kind: x.kind, id: x.id, item: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
     { undo: () => { if (had) TASK_SET[k] = was; else delete TASK_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
