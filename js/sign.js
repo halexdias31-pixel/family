@@ -15,6 +15,24 @@ const SIGN_ITEMS_ = {};
 const signTask_ = (k, idf) => { const at = k + '|' + (idf || '') + '|' + (USER ? 1 : 0);
   return SIGN_ITEMS_[at] || (SIGN_ITEMS_[at] = { kind: k, _sign: true, [idf || 'person_id']: SIGN_ITEM_ID, first_name: sayRaw_({ w: USER ? 'sign-out' : 'sign-in-title' }), handle: '' }); };
 const signTaskOf_ = x => !!(x && x._sign);
+/* THE NEW TASK CARD (owner, 20 Dec: an ordinary card exactly like Sign in): made here, never stored, put among the tasks for a signed-in person
+   only (shell.js stuffTasksFill_), reached through Task's steps like any card. The same item as Sign in (`_sign`, so it is never split on and
+   draws by signCard_), its one Write… tag; Enter adds an undated one-off to their own tasks through the Siri address's one add (backend
+   post-account.gs docketDo_, by the docket:fetch door), made by them; then the tasks are loaded again. */
+const NEW_TASK_ID = '_new';
+const newTask_ = (k, idf) => { const at = 'new|' + k + '|' + (idf || '');
+  return SIGN_ITEMS_[at] || (SIGN_ITEMS_[at] = { kind: k, _sign: 'new', [idf || 'id']: NEW_TASK_ID, title: sayRaw_({ w: 'new-task' }), first_name: sayRaw_({ w: 'new-task' }) }); };
+const newTaskOf_ = x => !!(x && x._sign === 'new');
+const NEW_ = { said: '', busy: false };
+function newTaskAnswer_(typed, box) {
+  const v = String(typed || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (!USER || NEW_.busy) return;
+  if (!v) { NEW_.said = { w: 'new-task-how' }; paint(); return; }
+  if (box) box.value = '';
+  NEW_.busy = true; NEW_.said = { w: 'new-task-adding' }; paint();
+  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }), { again: () => newTaskAnswer_(v, null), undo: () => { NEW_.busy = false; } })
+    .then(d => { NEW_.busy = false; if (!d) return; NEW_.said = d.error ? d.error : d.said || { w: 'new-task-added' }; paint(); if (!d.error) Promise.resolve().then(load).catch(e => loadFailed_(String((e && e.message) || e))); });
+}
 /* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
 function signAnswer_(typed, box) {
@@ -41,10 +59,13 @@ function signAnswer_(typed, box) {
 }
 /* THE TASK'S CARD: its title, what the site said, the one pill and Submit, as on every task. because: site.form */
 /* AN ORDINARY CARD (owner, 13 Dec card spec): its picture tag a key, its name tag, its one text tag (how to sign in, or what the site said), the one pill. */
-const signCard_ = x => taskCardOf_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
+const signCard_ = x => newTaskOf_(x) ? newTaskCard_(x) : taskCardOf_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); signAnswer_(t.value, t); } });
+const newTaskCard_ = x => taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
+  pill_('line', { text: NEW_.said || { w: 'new-task-how' } }),
+  pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })] });
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t); else signAnswer_(t.value, t); } });
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
 /* ONE SIGN FLOW (owner, point 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to

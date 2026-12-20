@@ -558,6 +558,8 @@ function postDocketImport_(body, action, began) {
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
+  /* THE NEW TASK CARD (owner, 20 Dec): `words` adds an undated one-off to their own tasks, made by them, through the Siri address's one add (docketDo_). */
+  if (S(body.words).trim()) { const r = docketDo_(me, { do: 'add', words: S(body.words) }); return jsonOut(r.ok ? { success: true, said: r.say } : { error: r.say }); }
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), localIso_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
@@ -789,6 +791,12 @@ function docketAddress_(p, post) {
   if (!who) return say(text_('err-docket-token'));
   const act = S(p.do).toLowerCase();
   if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
+  return say(docketDo_(who, p).say);
+}
+/* WHAT THE ADDRESS DOES FOR `who` (their person row) with the query `p`: { say, ok }. One way for Siri and for the site's New task card
+   (owner, 20 Dec; postDocketImport_ with `words`, the one add). */
+function docketDo_(who, p) {
+  const say = s => ({ say: s, ok: false }), fine = s => ({ say: s, ok: true });
   const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
@@ -819,7 +827,7 @@ function docketAddress_(p, post) {
     let out = {}; try { out = JSON.parse(S(postSubmitAnswer_({ personId: pidOf_(me), items: said.concat(r.done ? [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }] : []), sent: Date.now() }, 'submitAnswer', Date.now()).getContent())); } catch (e) { out = {}; }
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  return say(r.say);
+  return fine(r.say);
 }
 /* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (sharedTasksOf_), its price to its maker alone. */
 function docketSharedOf_(me) { return sharedTasksOf_(taskViewer_(me)); }
