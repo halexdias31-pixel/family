@@ -58,7 +58,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the order lost', code: 'docketOrdered_ = rows => rows.reverse();' },
-    { what: 'two items of one title merged', code: 'const _w = docketWrite_; docketWrite_ = (p, v, a) => { let o = null; try { o = JSON.parse(v); } catch (e) { return _w(p, v, a); } if (o && o.lists) o.lists.forEach(L => { const seen = {}; L.items = (L.items || []).filter(i => { const k = i && i.title; if (seen[k]) return false; seen[k] = 1; return true; }); }); return _w(p, JSON.stringify(o), a); };' }],
+    { what: 'two items of one title merged', code: 'const _w = docketWrite_; docketWrite_ = (p, v, a) => { let o = null; try { o = JSON.parse(v); } catch (e) { return _w(p, v, a); } if (o && o.lists) o.lists.forEach(L => { const seen = {}; L.tasks = (L.tasks || []).filter(i => { const k = i && i.title; if (seen[k]) return false; seen[k] = 1; return true; }); }); return _w(p, JSON.stringify(o), a); };' }],
   fail: 'the Docket as rows does not hold', pass: 'the Docket as rows rebuilds every cell, writes back exactly, and leaves Find › Tasks as it was'
 };
 if (require.main === module) {

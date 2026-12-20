@@ -408,10 +408,10 @@ function deletedPurge_(force) {
   });
   const t = readKind_('person');
   t.rows.forEach(r => {
-    let c = null; try { c = JSON.parse(S(r.todo) || 'null'); } catch (e) { c = null; }
+    const c = cellOf_(S(r.todo));
     if (!c || !Array.isArray(c.lists)) return;
     const gone = [];
-    c.lists.forEach(L => { L.items = (L.items || []).filter(it => { const o = it && deletedOld_(it[DELETED_F], now); if (o) gone.push(it); return !o; }); });
+    c.lists.forEach(L => { L.tasks = (L.tasks || []).filter(it => { const o = it && deletedOld_(it[DELETED_F], now); if (o) gone.push(it); return !o; }); });
     if (!gone.length) return;
     deletedBackup_(gone.map(it => [at, 'docket', pidOf_(r) + ':' + S(it.id || it.title), JSON.stringify(it)]));
     setCell(t, r, 'todo', JSON.stringify(c));

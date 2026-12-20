@@ -54,7 +54,7 @@ function docketInboxFrom_(src) {
   got.lists = Array.isArray(got.lists) ? got.lists.filter(Boolean) : [];
   let L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
   if (!L) { L = { name: TICK_ONE_LIST, items: [] }; got.lists.push(L); }
-  L.items = (L.items || []).filter(Boolean);
+  L.tasks = (L.tasks || []).filter(Boolean);
   const added = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
   const lc = v => S(v).trim().toLowerCase();
   rows.forEach((r, i) => {
@@ -75,7 +75,7 @@ function docketInboxFrom_(src) {
     if (!title && !rep.length) return;
     const delTitle = del ? [title.toLowerCase()] : [];
     let at = -1, kept = 0;
-    L.items = L.items.filter(it => {
+    L.tasks = L.tasks.filter(it => {
       const k = lc(it.title);
       if (rep.indexOf(k) < 0 && delTitle.indexOf(k) < 0) { kept++; return true; }
       if (at < 0) at = kept;
@@ -84,18 +84,18 @@ function docketInboxFrom_(src) {
     /* A DELETE-ONLY ROW (owner, 25 Nov night): no title, only `replaces`, or `delete` yes: those tasks go, nothing is added. */
     if (!title || del) return;
     const doneRow = DOCKET_INBOX_YES.indexOf(lc(cell(r, 'done'))) >= 0;
-    const there = L.items.find(it => lc(it.title) === title.toLowerCase());
+    const there = L.tasks.find(it => lc(it.title) === title.toLowerCase());
     if (there) {
       if (!Object.keys(given).length) { if (doneRow) doneTaps.push(there); else skipped.push(title); return; }
       Object.assign(there, tidy); updated.push(title + ' (' + Object.keys(given).join(', ') + ')'); if (doneRow) doneTaps.push(there); return;
     }
     const made = Object.assign({ id: newId_('dk'), title }, tidy); /* because: site.holds+persons (each person's task, its words and time) */
-    L.items.splice(at < 0 ? L.items.length : at, 0, made);
+    L.tasks.splice(at < 0 ? L.tasks.length : at, 0, made);
     added.push(title);
     if (doneRow) doneTaps.push(made); /* DONE IS A TAP RECORD (owner, 3 Dec): a `done` yes row is said done as a tap would say it (entries), never a flag on the task. because: site.holds+persons */
   });
   /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own task straight after its row's (js/shared-time.js tickFlat_). because: site.holds+persons */
-  const flat = tickFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
+  const flat = tickFlat_(L.tasks), split = flat.length !== L.tasks.length; L.tasks = flat;
   if (added.length || removed.length || updated.length || split) {
     const titles = 'added (' + added.length + '): ' + added.join(' | ') + (skipped.length ? '; skipped (' + skipped.length + '): ' + skipped.join(' | ') : '')
       + (removed.length ? '; replaced (' + removed.length + '): ' + removed.join(' | ') : '') + (updated.length ? '; updated (' + updated.length + '): ' + updated.join(' | ') : '');

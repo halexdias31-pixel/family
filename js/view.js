@@ -415,7 +415,7 @@ const taskCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
 /* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
 const taskCellChange_ = (x, tasks, rows, again) => {
-  const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = tasks(l.items || []); }); return c; };
+  const cut = raw => { const c = cellOf_(raw || {}) || {}; (c.lists || []).forEach(l => { l.tasks = tasks(l.tasks || []); }); return c; };
   const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'task', door: 'save', what: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();

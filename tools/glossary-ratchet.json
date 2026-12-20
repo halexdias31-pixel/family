@@ -1,4 +1,4 @@
 { "_about": "THE GLOSSARY RATCHET (docs/glossary.md): each banned word and the word to say instead; `allow` is how many times each is said today in tracked js/, backend/ and data/settings/words.json (tools/checks/glossary.js). Lower a number when a rename lowers the count; never raise one.",
   "banned": { "item": "task", "thing": "task", "facet": "detail (or step, for a Finder choice)", "field": "detail", "submission": "entry", "reply": "entry", "author": "made_by", "creator": "made_by" },
-  "allow": { "item": 403, "thing": 29, "facet": 0, "field": 284, "submission": 15, "reply": 20, "author": 3, "creator": 0 }
+  "allow": { "item": 352, "thing": 29, "facet": 0, "field": 284, "submission": 15, "reply": 20, "author": 3, "creator": 0 }
 }

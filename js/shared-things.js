@@ -3,6 +3,13 @@
 const taskJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
 /* A KIND'S TASK SHAPE (tools/lib/thing.js) as the store splits a row by it. */
 const taskShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
+/* A DOCKET CELL READ ONE WAY, BOTH SIDES (owner, 20 Dec: the glossary's word): the parsed cell (a string or an object, copied) with each list's
+   tasks under `tasks`, a cell kept from before that said `items` read the same; null when it is not JSON. because: should.once */
+function cellOf_(v) {
+  let o = null; try { o = typeof v === 'string' ? JSON.parse(v || 'null') : (v == null ? null : JSON.parse(JSON.stringify(v))); } catch (err) { o = null; }
+  if (o && typeof o === 'object' && Array.isArray(o.lists)) o.lists.forEach(L => { if (L && typeof L === 'object' && L.tasks !== undefined) { if (L.tasks === undefined) L.tasks = L.tasks; delete L.tasks; } });
+  return o;
+}
 /* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS TASKS CELLS. */
 function taskCells_(T, d) {
   const rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };

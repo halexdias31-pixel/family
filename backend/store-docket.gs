@@ -61,12 +61,12 @@ function docketTaskOf_(d) {
 /* THE HEADER: the cell with its list's tasks left out (`items: []`: they are the person's rows, every one, so a row is never lost past a count);
    a cell of several lists (an old form) keeps each list's count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
 function docketHeadOf_(pid, value) {
-  let o = null; try { o = JSON.parse(S(value)); } catch (e) { o = null; }
+  const o = cellOf_(S(value));
   if (!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.lists)) return { head: { person_id: pid, raw: value == null ? '' : value }, items: [] };
-  const tasks = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.items)).length === 1;
+  const tasks = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.tasks)).length === 1;
   cell.lists = o.lists.map(L => {
-    if (!L || typeof L !== 'object' || !Array.isArray(L.items)) return L;
-    const c = Object.assign({}, L); delete c.items; c.tasks = one ? [] : { '~n': L.items.length }; L.items.forEach(x => tasks.push(x)); return c; /* stored as `tasks` (owner, 20 Dec; docket-cell-tasks-20dec) */
+    if (!L || typeof L !== 'object' || !Array.isArray(L.tasks)) return L;
+    const c = Object.assign({}, L); delete c.items; c.tasks = one ? [] : { '~n': L.tasks.length }; L.tasks.forEach(x => tasks.push(x)); return c; /* stored as `tasks` (owner, 20 Dec; docket-cell-tasks-20dec) */
   });
   return { head: { person_id: pid, cell: cell }, items: tasks };
 }
@@ -76,18 +76,16 @@ function docketOrdered_(rows) { return rows.sort((a, b) => Number(a.r._row) - Nu
 function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
   const tasks = rows.map(docketTaskOf_);
-  const cell = JSON.parse(JSON.stringify(head.cell || {}));
-  /* A HEADER STORED EITHER WAY (docket-cell-tasks-20dec): its new key read as the old one the cell is drawn with. */
-  (cell.lists || []).forEach(L => { if (L && typeof L === 'object' && L.tasks !== undefined) { if (L.items === undefined) L.items = L.tasks; delete L.tasks; } });
+  const cell = cellOf_(head.cell || {}) || {};
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
-    if (L && Array.isArray(L.items) && !L.items.length && at === 0 && last === null) { L.items = tasks.slice(); at = tasks.length; last = L; return; }
-    const n = L && L.items && typeof L.items === 'object' && !Array.isArray(L.items) ? L.items['~n'] : undefined;
+    if (L && Array.isArray(L.tasks) && !L.tasks.length && at === 0 && last === null) { L.tasks = tasks.slice(); at = tasks.length; last = L; return; }
+    const n = L && L.tasks && typeof L.tasks === 'object' && !Array.isArray(L.tasks) ? L.tasks['~n'] : undefined;
     if (typeof n !== 'number') return;
-    L.items = tasks.slice(at, at + n); at += n; last = L;
+    L.tasks = tasks.slice(at, at + n); at += n; last = L;
   });
   /* a row past the counts is never lost: it shows at the end of the last list. */
-  if (at < tasks.length && last) last.items = last.items.concat(tasks.slice(at));
+  if (at < tasks.length && last) last.tasks = last.tasks.concat(tasks.slice(at));
   return JSON.stringify(cell);
 }
 /* EVERY PERSON'S HEADER AND ROWS: { pid: { head: {r, d} | null, rows: [{r, d}] } }. */

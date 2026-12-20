@@ -1,7 +1,7 @@
 /* THE DOCKET HEADER'S LISTS SAY tasks, 20 DEC (docket-cell-tasks-20dec): a stored docket header row (store-docket.gs) whose lists still hold
    the old key is written again through docketWrite_, which stores the new one; the Docket each person reads is the same before and after,
    checked per person (the count proof: every task row still there, in the same order). Backup first; a re-run is "nothing to do". because: should.once+should.safe */
-const docketCellOld_ = d => ((d && d.cell && d.cell.lists) || []).some(L => L && typeof L === 'object' && L.items !== undefined);
+const docketCellOld_ = d => ((d && d.cell && d.cell.lists) || []).some(L => L && typeof L === 'object' && L.tasks !== undefined);
 /* one row per header still holding the old key. */
 function docketCellTasksLeft_() {
   const all = docketAll_(docketImg_());

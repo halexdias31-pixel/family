@@ -1,10 +1,10 @@
 /* A DOCKET CELL'S TASKS (every list's, in order) and the same as { L, x } pairs (its list beside each, so a job can splice); a cell that is not a
    Docket gives none. The one walk every owner job takes (7 Dec: twenty copies of it). because: should.once */
-const cellTasks_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
-const cellPairs_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
+const cellTasks_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.tasks) ? L.tasks : [])));
+const cellPairs_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.tasks) ? L.tasks.map(x => ({ L, x })) : [])));
 /* THE OWNER AND HIS DOCKET CELL, parsed (null when none or not JSON): the one read every owner job takes. because: should.once */
 function ownerMe_() { return ownerOf_(readKind_('person').rows); }
-function ownerCell_() { const me = ownerMe_(); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } }
+function ownerCell_() { const me = ownerMe_(); return cellOf_(S(me && me.todo)); }
 /* EVERY ONE OF `want` ({ title }) IS IN THE CELL, matched on its first line (titleKey_): the proof every "add these" owner job takes. */
 const cellHasTitles_ = (got, want) => { const have = cellTasks_(got).map(x => titleKey_(x && x.title)); return want.every(t => have.indexOf(titleKey_(t.title)) >= 0); };
 /* A migrate_ JOB ON THE OWNER'S TODO CELL: `edit(got)` returns the new cell's object, or null for nothing to do. */
@@ -16,14 +16,14 @@ function ownerOf_(rows) {
   const me = rows.find(r => holdsSite_(r)); if (me) return me;
   clearCache(); const fresh = readKind_('person').rows, again = fresh.find(r => holdsSite_(r));
   if (again) return rows.find(r => S(r.person_id) === S(again.person_id)) || again;
-  const day = fresh.filter(r => { try { const g = JSON.parse(S(r.todo)); return !!g && (g.cycle === 'owner' || g.cycle === 'keeper'); } catch (e) { return false; } });
+  const day = fresh.filter(r => { try { const g = cellOf_(S(r.todo)); return !!g && (g.cycle === 'owner' || g.cycle === 'keeper'); } catch (e) { return false; } });
   return day.length === 1 ? (rows.find(r => S(r.person_id) === S(day[0].person_id)) || day[0]) : null;
 }
 const ownerWhy_ = rows => { rows = Array.isArray(rows) ? rows : [];
   return 'no owner found (' + rows.length + ' people, ' + rows.filter(r => holdsSite_(r)).length + ' holding the site\'s settings task)'; };
 function ownerTodoJob_(edit, tidy) {
   return { tab: TAB.people, from: t => { const me = ownerOf_(t.rows); if (!me) throw new Error(ownerWhy_(t.rows)); return [me]; }, // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
-    to: row => { let got = null; try { got = JSON.parse(S(row.todo)); } catch (e) { got = null; }
+    to: row => { let got = null; got = cellOf_(S(row.todo));
       const out = got && typeof got === 'object' ? edit(got) : null;
       return out ? { todo: tidy ? taskTidy_(JSON.stringify(out)) : JSON.stringify(out) } : {}; } };
 }

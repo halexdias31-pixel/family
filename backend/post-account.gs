@@ -427,7 +427,7 @@ function taskOneList_(t) {
     .map(o => S(o && typeof o === 'object' ? o.name : o)).filter(Boolean); });
   const full = it => Object.keys(it).filter(k => it[k] !== '' && it[k] != null && it[k] !== false && !(Array.isArray(it[k]) && !it[k].length)).length;
   const tasks = [], at = {};
-  order.forEach(L => (Array.isArray(L.items) ? L.items : []).forEach(it => {
+  order.forEach(L => (Array.isArray(L.tasks) ? L.tasks : []).forEach(it => {
     if (!it || typeof it !== 'object') return;
     it = Object.assign({}, it);
     const sl = it.slot && slots[S(it.slot).trim().toLowerCase()];
@@ -439,7 +439,7 @@ function taskOneList_(t) {
     Object.keys(win).forEach(f => { const v = win[f]; if (!(v === '' || v == null || (Array.isArray(v) && !v.length)) || m[f] === undefined) m[f] = v; });
     tasks[at[k]] = m;
   }));
-  return Object.assign({}, t, { lists: [{ name: 'Docket', items: tasks }] });
+  return Object.assign({}, t, { lists: [{ name: 'Docket', tasks: tasks }] });
 }
 function taskOneCell_(raw) {
   let t = null;
@@ -450,7 +450,7 @@ function taskOneCell_(raw) {
 /* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no task failing the one validator (js/shared-time.js taskFaults_),
    else what is wrong with the first, so nothing is saved. An old task already stored as it is never blocks a save (it is flagged, not lost). */
 const taskCellBad_ = raw => { let t = null; try { t = JSON.parse(raw); } catch (e) { return []; }
-  return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
+  return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.tasks) ? L.tasks : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
 function taskCellFaults_(raw, was) {
   const had = taskCellBad_(was || '').map(x => JSON.stringify(x[0])), bad = taskCellBad_(raw).find(x => had.indexOf(JSON.stringify(x[0])) < 0);
   return bad ? 'A task is not valid (' + bad[1].join(', ') + '). Nothing was saved.' : '';
@@ -460,7 +460,7 @@ function taskTidy_(raw) {
   try { t = JSON.parse(raw); } catch (e) { return raw; }
   if (!t || !Array.isArray(t.lists)) return raw;
   t = taskOneList_(t);
-  t.lists.forEach(function (L) { L.items = listTidy_(TASK_KIND_DETAILS.was[DOCKET_KIND], L.items || []); });
+  t.lists.forEach(function (L) { L.tasks = listTidy_(TASK_KIND_DETAILS.was[DOCKET_KIND], L.tasks || []); });
   /* A NEW TASK ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), a task saved with no id is
      given one (the slug of its first line, unique in the Docket). because: should.once */
   if (docketIdsOn_()) { const used = {}; docketTasksAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
@@ -545,8 +545,8 @@ const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeInco
 const DOCKET_CELL_MAX = ACCT_.cellMax;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their tasks are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
-  const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.items) ? l.items : [])));
-  return all.length ? [{ name: 'Docket', items: listTidy_(TASK_KIND_DETAILS.was[DOCKET_KIND], all, 'whole') }] : [];
+  const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.tasks) ? l.tasks : [])));
+  return all.length ? [{ name: 'Docket', tasks: listTidy_(TASK_KIND_DETAILS.was[DOCKET_KIND], all, 'whole') }] : [];
 }
 /* THE OWNER'S ONE LIST'S TASKS, in order, from their todo cell. */
 /* `docketTasksOf_` is post-booking.gs's, the one copy. */
@@ -770,8 +770,8 @@ function docketPlanOf_(withTried, who) {
   const me = who || siteHolderRow_();
   if (!me || !pidOf_(me)) return null;
   let got = null;
-  try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  got = cellOf_(S(me.todo));
+  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.tasks) ? L.tasks : [])));
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
   const leads = docketLeads_(tasks, localIso_());
   Object.keys(leads).forEach(k => { const it = tasks.find(x => x && S(x.id) === k) || tasks[k]; if (it) it.lead = leads[k]; });
@@ -797,7 +797,7 @@ function docketAddress_(p, post) {
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
-    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', items: r.items }] })));
+    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: r.items }] })));
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
