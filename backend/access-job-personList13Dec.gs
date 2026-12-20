@@ -1,5 +1,5 @@
 /* A TASK'S PEOPLE A REAL LIST, 13 DEC (person-list-13dec): a task's `person_id` (the people it is theirs: a shared task, a booking) is
-   declared a list (data/settings/schema.json), so every things row of a task kind whose person_id is still a string has it written as the
+   declared a list (data/settings/schema.json), so every tasks row of a task kind whose person_id is still a string has it written as the
    array of its ids (trimmed, empty parts dropped; listLegacy_), in the same cell it was in; nothing else in the row changes. Only kind task: a person's own id,
    a Docket header, are not touched. Each old cell kept in backup_person_list_13dec first; a re-run is "nothing to do". Proven on a book() by
    tools/checks/person-list.js. because: should.once+should.safe */

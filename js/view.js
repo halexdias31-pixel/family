@@ -248,7 +248,7 @@ function nextStepsNow_(tasks) {
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(tasks, step, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
-    /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
+    /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
     if ((at.size < 2 && !some && !(heads.has(step.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
     const vals = detailValues(tasks, step); if (!vals.length) return;
@@ -342,7 +342,7 @@ const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 /* `also` (kinds.json): more paths read from the same answer, after `path` (the Docket's birthdays). `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
-/* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend taskDoor_), keyed by it; an old `action` is read as it was. */
+/* AN ASK IS ONE TASK DOOR (kinds.json `item`: kind:verb, backend taskDoor_), keyed by it; an old `action` is read as it was. */
 const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'item', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
@@ -422,7 +422,7 @@ const taskCellChange_ = (x, tasks, rows, again) => {
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
-const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
+const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (tasks.gs taskWrite_) */
     writeTask_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
   const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
@@ -556,7 +556,7 @@ const detailsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).field
   return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
 const typed_ = (k, f, v) => (detailUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
-/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs taskMayWrite_). */
+/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (tasks.gs taskMayWrite_). */
 const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && detailsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE DETAIL: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a detail
@@ -568,7 +568,7 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
-/* THE ONE WRITE, its answer said by the one entry (entry_). because: persons (knows the one thing they want by choosing) */
+/* THE ONE WRITE, its answer said by the one entry (entry_). because: persons (knows the one task they want by choosing) */
 const writeTask_ = (k, task) => entry_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
 /* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
@@ -645,7 +645,7 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 /* THE ONE TASK (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
-   choices its tasks share, never items. because: should.once */
+   choices its tasks share, never tasks. because: should.once */
 const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
 const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
   people: listOf_(x.person_id),
@@ -687,8 +687,8 @@ function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activ
    its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
 const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
 const activityWord_ = a => capFirst_(PLURAL_(String(((TASK_KINDS.activity || {})[a] || {}).noun || a)));
-/* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
-   Docket all read it back (submissions.mine, learnSeed_). because: should.once */
+/* THE ONE DONE RECORD: who, task, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
+   Docket all read it back (entries.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE TASK PILL (one core, step c): every task's own pill, a Question's and a Docket task's alike, one mould carrying the task's action

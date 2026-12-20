@@ -7,7 +7,7 @@ const JS_NAME_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/; /* a plain JavaScript name, sai
 function clearCache() {
   Object.keys(_cache).forEach(k => { delete _cache[k]; });
   /* The open documents go too. A handler clearing the row cache because it has just written is
-     asking for the sheet as it is NOW, and a held document object is the thing it would be read
+     asking for the sheet as it is NOW, and a held document object is the task it would be read
      through. */
   _open = {};
 }
@@ -109,7 +109,7 @@ function tabCut_(sh, at) {
   return r.length;
 }
 
-/* ---------- THE ONE STORE (owner, 17 Nov): a tab whose kind kinds.json `ledger.moved` lists is read from, and written to, the items tab. */
+/* ---------- THE ONE STORE (owner, 17 Nov): a tab whose kind kinds.json `ledger.moved` lists is read from, and written to, the tasks tab. */
 /* Every reader still asks `read(tab)` and gets { sheet, headers, rows } shaped as the tab was; setCell/setCells/addRow/delRow see `t.moved`. */
 /* A moved kind is the store's alone: its old tab is locked and never read or written again. */
 /* the owner's settled way (data/settings/settings.json choices): choices:records. because: owner */
@@ -143,10 +143,10 @@ function storeCellOut_(v) {
   const base = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
   return { $d: Math.round((mid - base) / DAY_MS_) + (v - mid) / DAY_MS_ };
 }
-/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in the things tab (store-things.gs). */
+/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, task, data}), the old row whole in `data`; an task kind's in the tasks tab (store-things.gs). */
 const STORE_MARK = '~moved';
 function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].sheet; return s.to === 'events' ? s : null; }
-/* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the items and events tabs are read as their `kind` column first, */
+/* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the tasks and events tabs are read as their `kind` column first, */
 /* then just the runs of rows of the kinds asked, so a request that wants the venues never reads the health log. One image */
 /* per tab per request, in the request cache (`clearCache` drops it); writes go through it as through any table. */
 /* THE CORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): Sheets' day zero (`sheetsDay0`, 30 Dec 1899:
@@ -182,7 +182,7 @@ function storeImg_(tab, kinds) {
       img.headers = tabHead_(sheet);
       const kc = img.headers.indexOf('kind');
       /* THE KEYS: a kind with parts has its rows' ids read too, only where some kind has parts; the id and kind columns side by side are read
-         in ONE sheet call (owner, 10 Dec: signed in was slow; every signed-in request read the whole things tab's kind column, then its id column). */
+         in ONE sheet call (owner, 10 Dec: signed in was slow; every signed-in request read the whole tasks tab's kind column, then its id column). */
       const parts = storeParts_(), ic = img.headers.indexOf('id'), both = ic >= 0 && Math.abs(ic - kc) === 1 && Object.keys(parts).length;
       const lo = both ? Math.min(ic, kc) : kc, cols = lr > 1 && kc >= 0 ? tabRows_(sheet, 2, lr - 1, both ? 2 : 1, lo + 1) : [];
       if (lr > 1 && kc >= 0) img.kindOf = cols.map(r => S(r[kc - lo]));
@@ -227,7 +227,7 @@ function storeBase_(name, kinds) {
 }
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
-  /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its details joined back from its parts. */
+  /* EVERY TASK KIND IS READ FROM TASKS (owner, 4 Dec: every move proven; the tasks tab is no longer read here), its details joined back from its parts. */
   /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
      so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
@@ -237,7 +237,7 @@ function storeRead_(name, kinds) {
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
-  /* IN THINGS, ONE ROW PER ID (tasksOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
+  /* IN TASKS, ONE ROW PER ID (tasksOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET TASK IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
   /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
@@ -255,7 +255,7 @@ function storeRead_(name, kinds) {
     const d = dOf(r);
     /* ITS ROW NUMBER AS THE OLD TAB HAD IT (the migration keeps the order): ids made of `_row` stay the same. */
     const row = { _row: i + 2 };
-    /* THE ITEMS ROW BEHIND IT, kept out of sight so no payload carries it. */
+    /* THE TASKS ROW BEHIND IT, kept out of sight so no payload carries it. */
     Object.defineProperty(row, '_item', { value: r, enumerable: false, writable: true });
     Object.keys(d).forEach(h => { if (headers.indexOf(h) < 0) headers.push(h); row[h] = storeCell_(d[h]); });
     rows.push(row);
@@ -282,7 +282,7 @@ function storeAdd_(t, obj) {
   Object.keys(obj).forEach(h => { if (t.headers.indexOf(h) < 0) t.headers.push(h); });
   const id = [].concat(sh.id || []).map(c => S(obj[c])).join(':');
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
-  /* AN ID ALREADY IN THINGS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
+  /* AN ID ALREADY IN TASKS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
   const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, fields: '{}' });
@@ -356,9 +356,9 @@ const pidOf_ = r => S(r && r.person_id);
 const pidsOf_ = r => listOf_(r && r.person_id);
 const firstNameOf_ = r => S(r && r.first_name), lastNameOf_ = r => S(r && r.last_name);
 const parentIdOf_ = r => S(r && r.parent_id), childIdOf_ = r => S(r && r.child_id); /* a family link's two people */
-const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowTaskIdOf_ = r => S(r && r.item_id), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, item, job and question */
-/* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
-   items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
+const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowTaskIdOf_ = r => S(r && r.item_id), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, task, job and question */
+/* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the tasks and events images (the
+   tasks tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
 const storeTasks_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
@@ -452,7 +452,7 @@ function recordWrite_(t, row, what, fields) {
    what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */
 function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
-   who, kind, what, item and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
+   who, kind, what, task and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
 function recordEvent_(who, kind, what, task, data) {
   try {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
@@ -1022,7 +1022,7 @@ function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
 /* ---------- CONFIG / OPTIONS / PRICING -------------------------------------------------------
    Three tabs replacing the old `category = variable`, `source_*` columns and surcharge rows. */
 
-/* THE SETTINGS ROWS, KEPT BETWEEN PAGE LOADS (speed, 5 Dec: reading them from things was most of a signed-in open's build). Only while a page
+/* THE SETTINGS ROWS, KEPT BETWEEN PAGE LOADS (speed, 5 Dec: reading them from tasks was most of a signed-in open's build). Only while a page
    load is answered (`SETTINGS_KEPT_ON_`, set by doGet alone), so a handler that writes a setting and reads it back always reads the sheet. Kept
    under their own generation (`SETTINGS_GEN`: a new one on any site write to config, options or pricing, recordWrite_, and on any edit to the
    Ledger by hand, onSheetChange) for at most SETTINGS_KEPT_TTL seconds; not the payload's, which a sign-in's own log row moves. A value a JSON
@@ -1132,7 +1132,7 @@ const OPTION_DERIVED_ = { subject: OPTION_SOURCES.subjects, exam_board: OPTION_S
   weekday: SHARED_SETTINGS.days.map(d => d[1]), start_time: AVAIL_HOURS.map(h => String(h).padStart(2, '0') + ':00') };
 function allOptionsRead_() {
   // band_type isn't a sheet list — a resource is banded by grade or by stage, and nothing else.
-  // Declared here so the field renders as a dropdown rather than a free-text trap.
+  // Declared here so the detail renders as a dropdown rather than a free-text trap.
   const out = { band_type: ['grade', 'stage'] };
   read(TAB.options).rows.forEach(r => {
     const l = S(r.list_name), v = S(r.value);

@@ -225,7 +225,7 @@ function taskStdFaults_(it) {
   return out;
 }
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
-/* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
+/* AN END DATE (Mark 2, tasks 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
    start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (everything is in a place at a time) */
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */

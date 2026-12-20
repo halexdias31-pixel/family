@@ -1,13 +1,13 @@
-/* EVERY DOCKET ITEM ITS OWN ID (refactor 3g, 7 Dec; the collision tools/checks/docket-props.js found: an item with no id is keyed by its title,
-   so two tasks, or two steps, of one title shared one tick). Each person's item with no `id` is given one: the slug of its first line
+/* EVERY DOCKET TASK ITS OWN ID (refactor 3g, 7 Dec; the collision tools/checks/docket-props.js found: an task with no id is keyed by its title,
+   so two tasks, or two steps, of one title shared one tick). Each person's task with no `id` is given one: the slug of its first line
    (tickSlug_), made unique in their Docket ("-2", "-3"); a reading's plan cards and a rotating line's picks keep the keys they had where the
-   slug is what keyed them. Each tick (a submissions row, habit:docket:<old>@…) of a card whose key changes is moved to the new key, so no
+   slug is what keyed them. Each tick (a entries row, habit:docket:<old>@…) of a card whose key changes is moved to the new key, so no
    place is lost; where two cards shared a key, its ticks go to the first. Steps already take their parent's id (js/shared-time.js tickFlat_).
-   Backup first; a re-run is "nothing to do". Saves then give a new item its id (taskTidy_, once this job is proven). Proven on a book() by
+   Backup first; a re-run is "nothing to do". Saves then give a new task its id (taskTidy_, once this job is proven). Proven on a book() by
    tools/checks/docket-ids.js. because: should.once+should.safe */
 const DOCKET_IDS_JOB = 'docket-ids-7dec';
 const docketTasksAll_ = got => cellTasks_(got).filter(x => x && typeof x === 'object');
-/* pure: the cell with an id on every item, and the card keys that change ([old, new]); null when every item has one. */
+/* pure: the cell with an id on every task, and the card keys that change ([old, new]); null when every task has one. */
 /* THE SITE'S CARDS (js/view.js reads each line as its picks and plan cards, kinds.json docket.list.each): the backend has no KINDS_, so the
    expansion is lent here for the one read. */
 function docketIdsCards_(items) {

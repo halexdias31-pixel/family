@@ -26,7 +26,7 @@ function doGet(e) {
     if (p.ping) { if (S(p.ping) === 'setup') setupOnAdminLoad_(); return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION })); }
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
-    /* THE E-INK SCREEN (eink.gs einkAddress_): `?eink=<key>`, the item action's mode `eink` op `list` as plain text. */
+    /* THE E-INK SCREEN (eink.gs einkAddress_): `?eink=<key>`, the task action's mode `eink` op `list` as plain text. */
     if (p.eink != null) return einkAddress_(p);
     /* A PHONE'S DUE-NOW TITLES (push.gs pushAddress_): `?push=<token>`, asked by sw.js when an (empty) push arrives. */
     if (p.push != null) return pushAddress_(p);
@@ -111,7 +111,7 @@ function getAsks_(out, p, askedBy_) {
       const kept = cacheGet_(key + a.ask);
       if (kept) { asks[a.ask] = JSON.parse(kept); return; }
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
-      /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, items.gs postTask_), as the site asks it (js/view.js askBody_). */
+      /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, tasks.gs postTask_), as the site asks it (js/view.js askBody_). */
       const body = Object.assign({}, a.body, { action: 'item', item: a.ask.split(':')[0], door: a.ask.split(':')[1], personId: pid, token: S(p.token) });
       const got = String(timed_(a.ask, () => postRun_(body, 'item', Date.now())).getContent());
       asks[a.ask] = JSON.parse(got);
@@ -319,7 +319,7 @@ function payloadWithFresh_(body, fresh, cached) {
 /* THE ANSWERS ON THE WIRE, SHORT (owner, 10 Dec: the owner's 4,000 answers were 265 KB on every open): each of `mine` as
    [verdict, at, answer, feedback], trailing blanks dropped; read back into objects by the site's one reader (js/learn.js doneOf_). */
 /* ONLY THE MARK AT SIGN-IN (owner, 12 Dec): each key as [verdict, at]; what was typed (the answer, feedback and the pill's entries) is
-   fetched per task when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
+   fetched per task when it is shown (entriesOne_, tasks.gs mode `entries`). tools/checks/entries-lazy.js. */
 /* GROUPED BY MARK, THE TIME IN BASE 36 (13 Dec, instant: the owner-shaped 4,000 answers were 124 KB of a 142 KB sign-in): `by` is
    { verdict: { key: at in base 36 ms } }, nothing lost; read back by js/learn.js doneOf_. A time that is no number goes as it is. */
 function entrysWire_(sub) {
@@ -416,8 +416,8 @@ function entrysFor_(me) {
 /* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place rows (store-places.gs placesTab_), any other its sheet.
    tools/checks/one-place.js runs it on a book(). because: should.safe */
 /* A TAB IS THERE IF ITS SHEET IS (6 Dec: every required tab was read whole only to see it was there, about a second of every load before the
-   first record): a tab already read is asked of what was read; any other only by its sheet's name, and a kind kept in the things tab by the
-   things tab's (its rows are built when a part of the page needs them, not to see they could be). */
+   first record): a tab already read is asked of what was read; any other only by its sheet's name, and a kind kept in the tasks tab by the
+   tasks tab's (its rows are built when a part of the page needs them, not to see they could be). */
 function tabsMissing_(names, kept) {
   return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
     && (name === storeTabOf_('venue') ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? storeTasksTab_() : name)))));

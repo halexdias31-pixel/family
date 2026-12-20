@@ -1,5 +1,5 @@
 /* @family. — backend/email-sheet.gs EMAIL A SHEET TO A STUDENT (owner, 8 Dec, queue 3: docs/owner-queue.md). One mode of the one action
-   `item` (items.gs taskAnswer_, mode `sheet`), the owner's alone:
+   `item` (tasks.gs taskAnswer_, mode `sheet`), the owner's alone:
      send     a Finder selection's papers (js/shared-print.js printPapersOf_, held by printPapersIn_) to one person: ONE email (backend/email.gs
               emailOf_) whose cards are the sheet (js/shared-print.js sheetEmailPure_: numbered questions with marks, fractions and powers set,
               tables, a working box and an answer line each; never what marks it), asking for the answers one per line, crediting the source,
@@ -78,7 +78,7 @@ function sheetReadOne_(o) {
   return tasks;
 }
 
-/* THE MODE (items.gs taskAnswer_): the owner's alone. */
+/* THE MODE (tasks.gs taskAnswer_): the owner's alone. */
 function sheetAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   if (!v.site) return { error: text_('err-not-authorised'), why: 'owner' };

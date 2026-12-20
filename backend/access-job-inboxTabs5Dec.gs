@@ -1,10 +1,10 @@
-/* ONE WAY IN (Mark 2, 14; owner, 4 Dec: the inbox is things): every row still waiting in the old docket_inbox and booking_inbox tabs copied into
-   an inbox thing (kind `inbox`, `to` docket or booking, status not yet applied, its columns its fields), read back and proven; from then on the
-   runs read the inbox things only (inboxTabsRetired_). The tabs themselves are kept (never deleted: the owner's data). A thing's id is the
+/* ONE WAY IN (Mark 2, 14; owner, 4 Dec: the inbox is tasks): every row still waiting in the old docket_inbox and booking_inbox tabs copied into
+   an inbox task (kind `inbox`, `to` docket or booking, status not yet applied, its columns its details), read back and proven; from then on the
+   runs read the inbox tasks only (inboxTabsRetired_). The tabs themselves are kept (never deleted: the owner's data). A thing's id is the
    row's cells, so a re-run finds every row already copied and says "nothing to do". because: should.once+site.holds */
 const INBOX_TABS_JOB = 'inbox-tabs-5dec';
 const INBOX_TABS_ = [{ tab: 'docket_inbox', to: 'docket' }, { tab: 'booking_inbox', to: 'booking' }];
-/* whether the old tabs are retired: the job ran (the runs then read the inbox things only). */
+/* whether the old tabs are retired: the job ran (the runs then read the inbox tasks only). */
 function inboxTabsRetired_() { try { return !!PropertiesService.getScriptProperties().getProperty('MIGRATED_' + INBOX_TABS_JOB); } catch (e) { return false; } }
 /* a cell as the runs read it: a sheet date as its day (and time), a sheet time as hh:mm. */
 function inboxTabsCell_(v) {
@@ -12,7 +12,7 @@ function inboxTabsCell_(v) {
   const hm = /(\d{1,2}):(\d{2})/.exec(fmtTime(v)), t = hm ? ('0' + hm[1]).slice(-2) + ':' + hm[2] : '';
   return v.getFullYear() < 1900 ? t : lsDay_(v) + (t && t !== '00:00' ? 'T' + t : '');
 }
-/* a waiting row's fields (empty cells left out), or null for an empty or done row. */
+/* a waiting row's details (empty cells left out), or null for an empty or done row. */
 function inboxTabsDetails_(row, H) {
   const d = {};
   let done = false;
@@ -28,7 +28,7 @@ function inboxTabsRead_(tab) {
   const v = sh.getRange(1, 1, sh.getLastRow(), Math.max(sh.getLastColumn(), 1)).getValues(), H = v[0].map(h => S(h).trim());
   return { headers: H, rows: v.slice(1).map((r, i) => { const o = { _row: i + 2 }; H.forEach((h, j) => { if (h) o[h] = r[j]; }); return o; }) };
 }
-/* the rows of one old tab not yet held as an inbox thing. */
+/* the rows of one old tab not yet held as an inbox task. */
 function inboxTabsLeft_(T, t) {
   const held = inboxTabsHeld_();
   return (t.rows || []).filter(r => { const d = inboxTabsDetails_(r, t.headers || []); return d && !held.has(inboxTabsId_(T.to, d)); });

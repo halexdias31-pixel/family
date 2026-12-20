@@ -117,7 +117,7 @@ function takesAllSeats_(loc) {
 /* ========== A LESSON IS AN EVENT ON THE ONE LIST (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; MONEY) ==========
    A lesson is a Docket event (kinds.json docket list: start, rrule, rdate, exdate, moved; the .ics standard) plus who (tutor, learner, payer),
    place/room or an online Meet link, and its price (no payment on the site, owner 28 Nov; the owner's private per-term paid tick). It lives
-   once, as its own lesson row of the things tab (store-places.gs, the only truth: no person keeps a copy), never written by a Docket
+   once, as its own lesson row of the tasks tab (store-places.gs, the only truth: no person keeps a copy), never written by a Docket
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
    in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
@@ -180,7 +180,7 @@ function lessonLengthsPure_(codes) {
 }
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, link (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
-   kept as a place row of the things tab (store-places.gs), never on the public venues list; a lesson points to it by its `place`. By id, else
+   kept as a place row of the tasks tab (store-places.gs), never on the public venues list; a lesson points to it by its `place`. By id, else
    by name (any case). Pure. */
 /* A PLACE'S NAME AS SHOWN: an online place kept for one learner (`learnerId`) is "Online (<their name>)", worked out when shown. */
 function placeNameOf_(p) {
@@ -318,7 +318,7 @@ function closeFinishedJobs() {
     }
   }));
 }
-/* SIGNING IN: HASHING, SESSIONS, AND NOT LETTING SOMEBODY GUESS THREE THINGS WERE WRONG AND THEY ARE THE THREE THINGS EVERY LOGIN GETS WRONG. § */
+/* SIGNING IN: HASHING, SESSIONS, AND NOT LETTING SOMEBODY GUESS THREE TASKS WERE WRONG AND THEY ARE THE THREE TASKS EVERY LOGIN GETS WRONG. § */
 /* ---------- THE SIMPLE VERSION: ONE `pin` CELL, AND NOTHING ELSE ON THE ROW § */
 /* THE NUMBERS ARE DATA: data/settings/settings.json `signIn`, as AUTH in constants.gs (loaded first). */
 

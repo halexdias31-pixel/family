@@ -12,7 +12,7 @@ const TYPESET_SLASH_RE = /&frasl;|\u2044|&#8260;/;
 function typeset_(html) {
   let s = String(html == null ? '' : html);
   if (s.indexOf('\u27ee') !== -1) s = vecHtml_(s);
-  /* NOTHING TO DO IS THE COMMON CASE -- most of the library is prose -- so it is the first thing
+  /* NOTHING TO DO IS THE COMMON CASE -- most of the library is prose -- so it is the first task
      asked, before a regex is built or a tag is read. */
   if (s.indexOf('^') === -1 && !TYPESET_SLASH_RE.test(s)) return s;
   const k = { s: s };

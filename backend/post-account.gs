@@ -84,7 +84,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
 }
 
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
-/* `profileWho_` WAS HERE: whose profile is items.gs taskCellWhose_ (`whose: target`). */
+/* `profileWho_` WAS HERE: whose profile is tasks.gs taskCellWhose_ (`whose: target`). */
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT DETAILS NEED AND THE SHEET LACKS, in words, or "". */
 function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
@@ -192,7 +192,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
   return rowsMoved;
 }
 
-/* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs taskSave_, kinds.json cells.profile: whose row, the write, the
+/* `postUpdateProfile_` WAS HERE: a profile is the one generic save (tasks.gs taskSave_, kinds.json cells.profile: whose row, the write, the
    admin's lens log); what a profile save does beyond storing is these three declared steps (TASK_HOOKS_.profile). Its details are declared
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each detail's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
@@ -348,7 +348,7 @@ function taskBase_(cell) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, ACCT_.fnvPrime) >>> 0; }
   return s.length.toString(ACCT_.idBase) + '.' + h.toString(ACCT_.idBase);
 }
-/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition TASK_HOOKS_.todo). */
+/* `postSaveTodo_` WAS HERE: saved by the one generic save (tasks.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition TASK_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what a task needs.
    `whole` makes every task whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the task
@@ -396,7 +396,7 @@ function listTaskTidy_(L, it, whole, n) {
     /* ONE TASK (owner, 9 Dec: all tasks are equal): a bare name (a tasks-tab row's list, "Ideas") is kept as written. */
     else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean); k = typeof v === 'string' ? cut(F, v).trim() : a.length ? a : ''; }
     if (whole) {
-      /* A DETAIL THAT HANGS ON ANOTHER: a daily item is never `done` (its `doneOn` says it); a mark only once marked. */
+      /* A DETAIL THAT HANGS ON ANOTHER: a daily task is never `done` (its `doneOn` says it); a mark only once marked. */
       if (F.off && out[F.off.f] === F.off.is) k = false;
       if (F.only && out[F.only.f] !== F.only.is) k = '';
       out[F.f] = k;
@@ -412,7 +412,7 @@ function listTaskTidy_(L, it, whole, n) {
 /* THE ONE LIST, EVERY DETAIL KEPT (owner, 28 Nov: the two-list shape came back on the live cell and the plan's job could not run): a cell of more than
    one list, or one list not named "Docket", is folded into one list "Docket": "Every 8 hours" first, "@ Desk" next, any other after, in their order;
    a task whose title (trimmed, any case) came already is merged into it, the one with more filled details winning each detail it holds, the other's
-   kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
+   kept where it has none; an old-shape task naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
    with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` detail), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
 /* because: should.once (fewest parts: the docket as one list) */
@@ -448,7 +448,7 @@ function taskOneCell_(raw) {
   return o === t ? raw : JSON.stringify(o);
 }
 /* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no task failing the one validator (js/shared-time.js taskFaults_),
-   else what is wrong with the first, so nothing is saved. An old item already stored as it is never blocks a save (it is flagged, not lost). */
+   else what is wrong with the first, so nothing is saved. An old task already stored as it is never blocks a save (it is flagged, not lost). */
 const taskCellBad_ = raw => { let t = null; try { t = JSON.parse(raw); } catch (e) { return []; }
   return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
 function taskCellFaults_(raw, was) {
@@ -469,10 +469,10 @@ function taskTidy_(raw) {
 }
 
 /* ---------- THE TIMETABLE, KEPT ON THE ACCOUNT § */
-/* `postSaveTimetable_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.timetable). */
+/* `postSaveTimetable_` WAS HERE: saved by the one generic save (tasks.gs taskSave_, kinds.json `cells`.timetable). */
 
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
-/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.notify, TASK_HOOKS_.notify). */
+/* `postSetNotify_` WAS HERE: saved by the one generic save (tasks.gs taskSave_, kinds.json `cells`.notify, TASK_HOOKS_.notify). */
 
 
 /* ---------- A TUTOR'S INTRO VIDEO, IN 4 MB PARTS (8 Nov): Apps Script cannot hold 100 MB, so each part goes on to a Drive resumable upload. */
@@ -605,7 +605,7 @@ function datedTasksPure_(tutors, lessons, today) {
   const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== ACCT_.blankYear + '-01-01';
   return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => whenWrite_({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }) }, { start: yearsOnPure_(t.dbs, Y) })) : [])
     /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: one learner's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
-       item says who and what ends, so two lessons that end together are one. */
+       task says who and what ends, so two lessons that end together are one. */
     .concat((lessons || []).filter(l => l && l.id && l.what && day(l.end) && l.end >= today).filter((l, k, a) => a.findIndex(o => o.what === l.what && o.end === l.end) === k)
       .map(l => whenWrite_({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }) }, { start: l.end })));
 }
@@ -680,7 +680,7 @@ function postDocketAddressOf_(body) {
   return { success: true, address: url + '?docket=' + tok };
 }
 /* Pure: the one list's tasks (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
-   { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
+   { say, tasks, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 /* SIRI'S THREE (owner, 13 Dec: read, tick, add, each one Shortcut of ~3 steps; docs/siri.md). WHAT IS NEXT: the person's tasks in the order
    the site shows them (js/shared-time.js tickSiteOrder_, listRows_'s own plan, minute and sort: one way), those due today or overdue
    (tickPart_ 0) and not ticked for the occurrence in hand (its tick key among their kept keys), standing lines aside. */

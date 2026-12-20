@@ -7,14 +7,14 @@
 
 /* listing a tutor ------------------------------------------------------------------------- `listed` decides whether a tutor appears on the site at all. § */
 /* ---------- IT LOOKED THE PERSON UP ITSELF, AND HALF THE ROSTER HAS NO `full_name` § */
-/* `postSetListed_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.listed). */
+/* `postSetListed_` WAS HERE: saved by the one generic save (tasks.gs taskSave_, kinds.json `cells`.listed). */
 
 /* JOINING A WAITLIST --------------------------------------------------------------------- A DIFFERENT PRODUCT IN THE SAME SHAPE. § */
 /* ---------- OPENING A WAITING LIST WITH NOBODY ON IT § */
 /* ---------- STARRING SOMETHING, AND UNSTARRING IT § */
-/* `postSpotlight_` WAS HERE: a spotlight is saved by the one generic save (items.gs taskSave_, kinds.json stored.spotlight). */
+/* `postSpotlight_` WAS HERE: a spotlight is saved by the one generic save (tasks.gs taskSave_, kinds.json stored.spotlight). */
 
-/* `postFavourite_` WAS HERE: a star is the one generic save, `on` false taking it off (items.gs taskSave_, kinds.json stored.favourite). */
+/* `postFavourite_` WAS HERE: a star is the one generic save, `on` false taking it off (tasks.gs taskSave_, kinds.json stored.favourite). */
 
 /* ---------- SUGGEST A CHANGE (494): one `claude_notes` row ----------
    An admin's is open at once and in the Drive file; anybody else's waits (`pending`) for Confirm or Dismiss. */

@@ -1,6 +1,6 @@
-/* @family. — backend/library-things.gs THE LIBRARY'S PRIVATE HALF IN THE ONE THINGS STORE (owner, 9 Dec; step 3a: the lib_* tabs move into
-   the one things store, one learning activity a PR). A library file whose activity says `store: things` (kinds.json `library.activities`,
-   LIB_FILES `store`) keeps each task's private details as one things row of kind `task`: its id the task's id on the wire (`in:<insert_id>`),
+/* @family. — backend/library-things.gs THE LIBRARY'S PRIVATE HALF IN THE ONE TASKS STORE (owner, 9 Dec; step 3a: the lib_* tabs move into
+   the one tasks store, one learning activity a PR). A library file whose activity says `store: things` (kinds.json `library.activities`,
+   LIB_FILES `store`) keeps each task's private details as one tasks row of kind `task`: its id the task's id on the wire (`in:<insert_id>`),
    its details `{ activity, sum, content }` (the content as JSON, its SHA-256 beside it, asked again of what is read). These rows are the
    library's, never a list's: the one read of tasks passes them over (core.gs storeRead_), so no list or payload carries them; they are served
    only by libContent_, a task at a time, as the tab's rows were. because: should.once+should.private */
@@ -18,7 +18,7 @@ function libTaskCellsPure_(def, task) {
   if (fields.length > LIB_TASK_MAX_) throw new Error(def.prefix + ':' + task.id + ' is ' + fields.length + ' characters, more than one cell holds');
   return { id: def.prefix + ':' + task.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(task.json), def.kind + ' ' + task.id), fields: fields };
 }
-/* PURE: a things row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
+/* PURE: a tasks row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
 function libTaskRowPure_(def, r) {
   if (S(r && r.kind) !== LIB_TASK_KIND_ || S(r.id).indexOf(def.prefix + ':') !== 0) return null;
   let f = null;
@@ -26,7 +26,7 @@ function libTaskRowPure_(def, r) {
   if (!f || f.activity !== def.kind || !f.content || typeof f.content !== 'object') return null;
   return { id: S(r.id).slice(def.prefix.length + 1), json: JSON.stringify(f.content), sum: S(f.sum) };
 }
-/* EVERY TASK OF A FILE IN THINGS, { id: { json, sum, row } } (the image read once a request; clearCache reads it afresh). */
+/* EVERY TASK OF A FILE IN TASKS, { id: { json, sum, row } } (the image read once a request; clearCache reads it afresh). */
 function libTasks_(def) {
   const img = libTaskImg_(def), out = {};
   img.rows.forEach(r => { const it = libTaskRowPure_(def, r); if (it && !out[it.id]) out[it.id] = { json: it.json, sum: it.sum, row: r }; });

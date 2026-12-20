@@ -1,6 +1,6 @@
 /* THE READING PLANS' LAST KEYS GONE, 13 DEC (cell-keys-gone-13dec): reading stops cycling (owner, 11 Dec) and nothing reads them now, so the
    owner's todo cell loses its top-level keys named in CELL_KEYS_GONE_ (the reading plans and their tracks). One migrate_ job on his todo cell
-   alone, backup first; written through the one cell path, so his docket header row (store-docket.gs) loses them too. Every list and item is
+   alone, backup first; written through the one cell path, so his docket header row (store-docket.gs) loses them too. Every list and task is
    left as it was; a re-run is "nothing to do". Proven on a book() by tools/checks/cell-keys-gone.js; tools/checks/no-select.js keeps any
    reader of them out. because: should.once+should.safe */
 const CELL_KEYS_GONE_ = ['plans', 'tracks'];

@@ -22,7 +22,7 @@ function postSubmitAnswer_(body, action, began) {
 
 /* `postSaveAnswers_` WAS HERE: a draft kept on the account (`answer:save`); no page sent one any more, so it went with answers-gone-7dec (7 Dec). */
 
-/* BOTH OF THEM: signed in, some items, then `write(personId)` under the lock on fresh rows; the stored payload stands. */
+/* BOTH OF THEM: signed in, some tasks, then `write(personId)` under the lock on fresh rows; the stored payload stands. */
 function answersLocked_(body, none, write) {
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-sign-in-first', 'not-signed-in');
@@ -37,7 +37,7 @@ function answersLocked_(body, none, write) {
 }
 
 
-/* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few items at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
+/* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few tasks at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
 /* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readTasks reads the library through libTasksEntry_ alone. */
 
 /* THE LIBRARY READ ITSELF, as a entry object: libItems and readTasks both answer through it, so their steps are one. */
@@ -58,12 +58,12 @@ function libTasksEntry_(body) {
 
 /* THE OWNER ALONE (owner, 9 Dec: no roles): each owner-only handler asks this first, of the row the token resolved to; null lets them through. */
 function ownerOnly_(body) { return holdsSite_(findPerson('', S(body && body.personId))) ? null : refuse_('err-not-authorised', 'not-allowed'); }
-/* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
+/* ONE WAY TO THE SERVER (step 2, slice 1): tasks of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
 /* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json library), said once there. because: word:derive (least work: a copy is work that helps nobody) */
 const readTasksLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
-/* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a task belongs with the end it was made for) */
+/* THE TABLE'S TASK KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a task belongs with the end it was made for) */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
 function readTasksRole_(me) {
   return me ? 'member' : 'anyone';
@@ -97,7 +97,7 @@ function postReadTasks_(body, action, began, verb) {
   const who = S(body.token) ? authWhoIs_(body.token) : null;
   if (S(body.token) && !who) return refuse_('err-sign-in-again', 'signed-out');
   body = Object.assign({}, body, { personId: who ? pidOf_(who) : '', name: who ? personDisplayName(who) : '' });
-  /* A LIBRARY ITEM IS ASKED BY ITS LEARNING ACTIVITY (step 3a: a folded kind is a task with `activity`), else by its kind. */
+  /* A LIBRARY TASK IS ASKED BY ITS LEARNING ACTIVITY (step 3a: a folded kind is a task with `activity`), else by its kind. */
   const kind = S(body.activity) || S(body.kind);
   const doors = taskDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readTasksOwn_(kind, doors[kind + ':' + verb], body, began, verb);
@@ -112,7 +112,7 @@ function postReadTasks_(body, action, began, verb) {
   return jsonOut(out);
 }
 
-/* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (taskMay_, permissions.json item rows), then answered */
+/* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (taskMay_, permissions.json task rows), then answered */
 /* by its handler in `taskDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
 function tasksWrite_(verb, body, began) {
   const b = Object.assign({}, body);

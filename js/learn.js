@@ -350,7 +350,7 @@ function doneOf_() {
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
 /* WHAT WAS TYPED, FETCHED PER TASK WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
-   entrysWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
+   entrysWire_); a shown card asks for its own answer and entries once (tasks.gs mode `entries`, the viewer's own alone), the keys
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
 const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
 function learnFill_(t) {

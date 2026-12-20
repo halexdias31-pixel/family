@@ -11,7 +11,7 @@ const CH_SQUARES = CH_START.length, CH_SIDE = Math.sqrt(CH_SQUARES), CH_FILES = 
 const chAt_ = n => (CH_SIDE - +n[1]) * CH_SIDE + CH_FILES.indexOf(n[0]); /* a square's index by its name (chSq_ says the other way) */
 const chIsWhite_ = p => p !== '_' && p === p.toUpperCase();
 const chColourOf_ = p => p === '_' ? null : (chIsWhite_(p) ? CH_WHITE : CH_BLACK);
-/* A position is the board plus the four things you cannot see on it: § */
+/* A position is the board plus the four tasks you cannot see on it: § */
 function chNewGame_() {
   return {
     board: CH_START.slice(),
