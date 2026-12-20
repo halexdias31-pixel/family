@@ -151,7 +151,7 @@ function libPackApply_(parsed, memo, step) {
   /* PLAN EVERYTHING FIRST, so a refusal leaves the Ledger untouched. */
   for (let k = 0; k < keys.length; k++) {
     const key = keys[k], def = LIB_FILES[key], th = libInTasks_(def);
-    /* A FILE KEPT IN TASKS (library-things.gs): its rows by id, no sheet of its own. */
+    /* A FILE KEPT IN TASKS (library-tasks.gs): its rows by id, no sheet of its own. */
     const held = th ? libTasks_(def) : null, sh = th ? null : libSheet_(def, 0);
     const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : libIndex_(def, sh, '', null);
     let foot = th ? 0 : Math.max(1, sh.getLastRow());

@@ -27,7 +27,7 @@ function docketInboxCell_(F, raw) {
   if (F.type === 'number') return { v: s };
   return { v: s };
 }
-/* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox tasks (store-things.gs inboxTasks_), each by the one run. */
+/* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox tasks (store-tasks.gs inboxTasks_), each by the one run. */
 function docketInboxRun_() {
   const t = readKind_('person'), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
   const out = [];

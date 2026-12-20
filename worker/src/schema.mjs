@@ -1,7 +1,7 @@
 /* @family. — worker/src/schema.mjs THE LEDGER IN D1 (docs/cloudflare-plan.md): one D1 table per Ledger tab, `t_<tab>`, its row number
    `_row` (the sheet's row: 1 is the header, kept in `_tabs`), one column per header, and `_t` the cell types Sheets keeps that SQLite would
    not (a date, a tick). Columns carry no type: SQLite keeps a number a number and text text, as a Sheets cell does. The tabs and columns
-   are DERIVED (tools/worker-build.js): the backend's WHERE, kinds.json ledger.columns (SCHEMA) and ledger.events, store-things.gs ITEMS_COLS;
+   are DERIVED (tools/worker-build.js): the backend's WHERE, kinds.json ledger.columns (SCHEMA) and ledger.events, store-tasks.gs ITEMS_COLS;
    a column a sheet grows later (core.gs tabWiden_) is added by the store as it is written. */
 export const table = name => 't_' + String(name).toLowerCase().replace(/[^a-z0-9_]/g, '_');
 export const q = id => '"' + String(id).replace(/"/g, '""') + '"';
