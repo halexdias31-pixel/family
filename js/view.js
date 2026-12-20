@@ -657,9 +657,8 @@ const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
 /* WHO MADE IT (the schema's `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
-/* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (sourceOf_). tools/checks/one-detail-step.js */
+/* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (js/access.js madeByName_). tools/checks/one-detail-step.js */
 function boardOf_(x) { const k = String(x.exam_board || '').trim(); return { say: k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : '' }; }
-function sourceOf_(x) { const k = String(x.exam_board || x.company || '').trim(); return { say: (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k }; } /* its published name (tools/source-names.js), never a URL */
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
