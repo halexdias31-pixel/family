@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE ENTRY KIND UNDER ITS GLOSSARY NAME (owner, 20 Dec): each events_log row of the old answer kind given kind entry, in place, nothing else changed (backup first). */
+  { id: 'entry-kind-20dec', proof: () => proofEntryKind_(), backups: ['backup_entry_kind_20dec'], retry: true,
+    what: 'each events_log row of the old answer kind given its glossary kind, entry, in place; every other cell untouched (each old kind cell in the backup first)',
+    change: () => entryKindJob_() },
   /* A TASK'S TARGET UNDER ITS NEW NAME (owner, 20 Dec): a task's old key written as target_id, nothing else changed (backup first). */
   { id: 'target-id-20dec', proof: () => proofTargetId_(), backups: ['backup_target_id_20dec'], retry: true,
     what: 'every task\'s old target key written as target_id, nothing else changed (each old cell kept in the backup first)',

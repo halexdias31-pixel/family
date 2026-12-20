@@ -232,7 +232,7 @@ function loginEntryFor_(r, token, extra) {
 }
 /* ---------- ONE ROW PER PRESS, APPENDED § */
 function entrysAppend_(pid, tasks, sent) {
-  const t = readKindCols_('submission', [colName_('personId'), colName_('eventId')]);
+  const t = readKindCols_('entry', [colName_('personId'), colName_('eventId')]);
   if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;
   const now = new Date(), nowMs = now.getTime();

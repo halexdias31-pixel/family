@@ -8,7 +8,7 @@ const CHESS_KEY_OLD_ = 'chess:chess', CHESS_KEY_NEW_ = 'task:chess';
 function chessKeyPure_(k) { const s = S(k); if (s.indexOf(CHESS_KEY_OLD_) !== 0) return null; const rest = s.slice(CHESS_KEY_OLD_.length);
   return rest === '' || /^[@#/]/.test(rest) ? CHESS_KEY_NEW_ + rest : null; }
 /* each record known by its own press id, as docket-ids-7dec did. */
-const chessKeyRead_ = () => { const t = readKind_('submission'); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; };
+const chessKeyRead_ = () => { const t = readKind_('entry'); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; };
 const chessKeyRows_ = t => (t.rows || []).filter(r => chessKeyPure_(r.key) !== null);
 function chessKeyJob_() {
   return { parts: [{ tab: TAB.entries, read: chessKeyRead_, from: chessKeyRows_, to: r => ({ key: chessKeyPure_(r.key) }) }],

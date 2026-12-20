@@ -753,7 +753,7 @@ function docketAnswer_(tasks, now, q, leaves, ctx) {
 }
 /* the person's kept answer keys (their entries), for a task asked again and again and a reading's ticks */
 /* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
-const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
+const docketTried_ = pid => { const t = readKindCols_('entry', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
 const docketLeaves_ = tasks => tickLeaves_(tasks, localIso_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */

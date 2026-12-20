@@ -181,6 +181,13 @@ function storeKeyPure_(parts, kind, id) {
   return m && p[m[1]] ? storePart_(kind, m[1]) : kind;
 }
 const storeKeyOf_ = r => storeKeyPure_(storeParts_(), S(r && r.kind), S(r && r.id));
+/* A STORED KIND'S OLD NAME READ AS ITS NEW ONE (owner, 20 Dec; job entry-kind-20dec rewrites the cells): both read the same during the switch. */
+const kindNow_ = k => (k === 'submission' ? 'entry' : k);
+/* EVERY RAW KIND CELL OF A TAB (a kind rename job): [{ row, kind }] as the sheet holds them. */
+function tabKindsRaw_(tab) { const sh = findSheet_(sheetFor_(tab)); if (!sh || sh.getLastRow() < 2) return []; const H = tabHead_(sh), kc = H.indexOf('kind'); if (kc < 0) return [];
+  return tabRows_(sh, 2, sh.getLastRow() - 1, 1, kc + 1).map((r, i) => ({ row: i + 2, kind: S(r[0]) })); }
+/* ONE KIND CELL WRITTEN IN PLACE, under the write lock. */
+function tabKindSet_(tab, row, kind) { withWriteLock_(() => { const sh = findSheet_(sheetFor_(tab)), kc = tabHead_(sh).indexOf('kind'); if (kc >= 0) tabPut_(sh, row, kc + 1, [[kind]]); }, { block: true }); }
 function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   let img = _cache[ck];
@@ -196,7 +203,7 @@ function storeImg_(tab, kinds) {
          in ONE sheet call (owner, 10 Dec: signed in was slow; every signed-in request read the whole tasks tab's kind column, then its id column). */
       const parts = storeParts_(), ic = img.headers.indexOf('id'), both = ic >= 0 && Math.abs(ic - kc) === 1 && Object.keys(parts).length;
       const lo = both ? Math.min(ic, kc) : kc, cols = lr > 1 && kc >= 0 ? tabRows_(sheet, 2, lr - 1, both ? 2 : 1, lo + 1) : [];
-      if (lr > 1 && kc >= 0) img.kindOf = cols.map(r => S(r[kc - lo]));
+      if (lr > 1 && kc >= 0) img.kindOf = cols.map(r => kindNow_(S(r[kc - lo])));
       if (lr > 1 && ic >= 0 && Object.keys(parts).length && img.kindOf.some(k => parts[k])) {
         const ids = both ? cols.map(r => [r[ic - lo]]) : tabRows_(sheet, 2, lr - 1, 1, ic + 1);
         img.keyOf = img.kindOf.map((k, i) => storeKeyPure_(parts, k, S(ids[i][0])));
@@ -222,6 +229,7 @@ function storeImg_(tab, kinds) {
       if (!wanted[need[a] + j]) return;
       const o = { _row: need[a] + j };
       img.headers.forEach((h, c) => { if (h) o[h] = v[c]; });
+      if (o.kind !== undefined && kindNow_(S(o.kind)) !== S(o.kind)) o.kind = kindNow_(S(o.kind));
       img.loaded[o._row] = o;
       /* THE IMAGE IS THE SHEET: its rows kept in the sheet's own order, whichever kinds were loaded first (no order chosen here). */
       const k = img.rows.length && img.rows[img.rows.length - 1]._row > o._row ? img.rows.findIndex(x => x._row > o._row) : -1;
