@@ -69,6 +69,11 @@ function tabFind_(ss, names) {
 }
 /* A WHOLE TAB COPIED UNDER A NEW NAME IN ITS OWN BOOK (a rename job: the old tab kept), or the tab already of that name. */
 function tabCopyAs_(sh, name) { const ss = sh.getParent(); return ss.getSheetByName(name) || sh.copyTo(ss).setName(name); }
+/* EVERY TAB'S HEADER AS THE SHEET SAYS IT (a column rename job): [{ tab, headers }], backups left out. */
+function tabHeadsRaw_() { return openCached_(ledgerId_()).getSheets().filter(sh => !/^backup_/.test(sh.getName()) && sh.getLastColumn())
+  .map(sh => ({ tab: sh.getName(), headers: sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim()) })); }
+/* ONE HEADER CELL RENAMED IN PLACE (its column's cells untouched), under the write lock. */
+function tabHeadRename_(tab, col, name) { withWriteLock_(() => { const sh = tabFind_(openCached_(ledgerId_()), [tab]); if (sh) tabPut_(sh, 1, col, [[name]]); }, { block: true }); clearCache(); }
 /* A TAB OF THE LEDGER BY NAME (one in WHERE, or a job's backup beside people), made with `head` as its header row when asked and missing;
    an empty one made so is given its header too. */
 function tabSheet_(name, head) {
