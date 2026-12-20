@@ -308,7 +308,7 @@ const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
 const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
-  return markLeadIn_(x.row_id, x, learnHas_(x)) || LOST_GLYPH_.test(String(x[A.key] == null ? '' : x[A.key])) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet". */
+  return markLeadIn_(x.row_id, x, learnHas_(x)) || (!!A.key && LOST_GLYPH_.test(String(x[A.key] == null ? '' : x[A.key]))) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet". */
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
