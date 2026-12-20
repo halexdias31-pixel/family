@@ -66,7 +66,7 @@ function docketHeadOf_(pid, value) {
   const tasks = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.items)).length === 1;
   cell.lists = o.lists.map(L => {
     if (!L || typeof L !== 'object' || !Array.isArray(L.items)) return L;
-    const c = Object.assign({}, L); c.items = one ? [] : { '~n': L.items.length }; L.items.forEach(x => tasks.push(x)); return c;
+    const c = Object.assign({}, L); delete c.items; c.tasks = one ? [] : { '~n': L.items.length }; L.items.forEach(x => tasks.push(x)); return c; /* stored as `tasks` (owner, 20 Dec; docket-cell-tasks-20dec) */
   });
   return { head: { person_id: pid, cell: cell }, items: tasks };
 }
@@ -77,6 +77,8 @@ function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
   const tasks = rows.map(docketTaskOf_);
   const cell = JSON.parse(JSON.stringify(head.cell || {}));
+  /* A HEADER STORED EITHER WAY: `tasks` (since 20 Dec) or `items` (before docket-cell-tasks-20dec), read as the cell's own `items`. */
+  (cell.lists || []).forEach(L => { if (L && typeof L === 'object' && L.tasks !== undefined) { if (L.items === undefined) L.items = L.tasks; delete L.tasks; } });
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
     if (L && Array.isArray(L.items) && !L.items.length && at === 0 && last === null) { L.items = tasks.slice(); at = tasks.length; last = L; return; }
