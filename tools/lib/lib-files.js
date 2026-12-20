@@ -14,7 +14,7 @@ function libFiles() {
       /* WHERE ITS PRIVATE HALF IS KEPT, said by every file (owner, 10 Dec): `things` (the one store, library-tasks.gs) or `tab` (its own Ledger tab). */
       if (L.store !== 'tasks' && !(L.store === 'tab' && L.tab)) throw new Error('library.activities.' + k + ' says no store: tasks, or tab with its tab');
       d.store = L.store;
-      if (L.joined) d.joined = { from: L.joined.from, by: L.joined.by, fields: L.joined.fields };
+      if (L.joined) d.joined = { from: L.joined.from, by: L.joined.by, details: L.joined.details };
       d.private = L.private;
       d.kind = k;
       out[L.name] = d;

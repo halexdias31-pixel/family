@@ -1,6 +1,6 @@
 
 /* DOCKET INBOX (owner, 25 Nov; one list, 25 Nov night; EVERY DETAIL, 28 Nov): a private Ledger tab `docket_inbox` that Claude, Gemini or the owner drops
-   rows into. Its columns are `title`, `replaces`, `delete` and one for EVERY detail kinds.json declares for a docket task (LIST_KINDS.docket.fields, the
+   rows into. Its columns are `title`, `replaces`, `delete` and one for EVERY detail kinds.json declares for a docket task (LIST_KINDS.docket.details, the
    one source: a new detail is a new column by itself); any other column (`note`, `list`) is ignored. A cell is read as its field's type: a `titles`
    detail " | "-separated, a flag yes/no, a number, a date, time or moment as written (a sheet date read as one); every given detail is put through
    listTaskTidy_, the site's own save tidy, and a value it would cut, change or drop refuses the whole row (named in the answer, the row left in the
@@ -45,7 +45,7 @@ function docketInboxFrom_(src) {
   const t = readKind_('person'), ss = t.sheet && t.sheet.getParent(), H = src.H;
   const col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : S(r[col(k)]).trim());
-  const LK = LIST_KINDS.docket, FIELDS = LK.fields.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);
+  const LK = LIST_KINDS.docket, FIELDS = LK.details.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);
   const me = t.rows.find(r => holdsSite_(r));
   if (!me) throw new Error('no owner found');
   const was = S(me.todo);
@@ -66,7 +66,7 @@ function docketInboxFrom_(src) {
     FIELDS.forEach(F => { const c = docketInboxCell_(F, r[col(F.f.toLowerCase())]); if (!c) return; if (c.why) why.push(c.why); else given[F.f] = c.v; });
     if (title.length > 300) why.push('title over 300 characters');
     const tidy = listTaskTidy_(LK, Object.assign({}, given), false, 0);
-    Object.keys(given).forEach(f => { const a = given[f], b = tidy[f], F = LK.fields.find(x => x.f === f);
+    Object.keys(given).forEach(f => { const a = given[f], b = tidy[f], F = LK.details.find(x => x.f === f);
       const same = Array.isArray(a) ? Array.isArray(b) && b.length === a.length && b.every((x, k) => x === a[k]) : F.type === 'number' ? b === Number(a) : b === a;
       if (!same) why.push(f + ' "' + (Array.isArray(a) ? a.join(' | ') : S(a)) + '" is not a ' + F.type + (F.type === 'number' ? ' from ' + F.min + ' to ' + F.max : '') + (F.max && F.type !== 'number' ? ' (at most ' + F.max + ' characters)' : '') + (F.options ? ' (' + F.options.join(', ') + ')' : '')); });
     if (!title && (Object.keys(given).length || del)) why.push('no title');

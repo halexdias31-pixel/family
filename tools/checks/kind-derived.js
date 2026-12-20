@@ -18,7 +18,7 @@ function run(read, tracked, plant) {
   if (p === 'nosetting') schema = schema.replace('"name": {"type": "text", "words": true}', '"name": {"type": "text"}');
   if (p === 'nocols') schema = schema.replace(/, "column": \d+/g, '');
   if (p === 'listneed') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "list": {"need": ["title"]},');
-  if (p === 'listfields') { const o = JSON.parse(kinds); (o.kinds.task.list = o.kinds.task.list || {}).fields = []; kinds = JSON.stringify(o); }
+  if (p === 'listfields') { const o = JSON.parse(kinds); (o.kinds.task.list = o.kinds.task.list || {}).details = []; kinds = JSON.stringify(o); }
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
   Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
@@ -34,10 +34,10 @@ function run(read, tracked, plant) {
   /* A FIELD ONLY THE SITE'S HOLDER SEES, FROM THE SCHEMA (was kinds.json person see.hide.admin): person `note` is `hide: "admin"`, and both
      the phone's kinds (site-data kindsBare) and the backend's (cards-gen TASK_STORE_KINDS) carry it as see.hide.admin. */
   let SC; try { SC = JSON.parse(schema); } catch (e) { return out.concat('schema.json does not parse'); }
-  if (((((SC.kinds || {}).person || {}).fields || {}).note || {}).hide !== 'admin') out.push('schema.json person note is not hidden from all but the site\'s holder (a leak)');
+  if (((((SC.kinds || {}).person || {}).details || {}).note || {}).hide !== 'admin') out.push('schema.json person note is not hidden from all but the site\'s holder (a leak)');
   if (!/, schemaSee\(k\)\)\]\)\);/.test(sd) || !/require\('\.\/lib\/site-data\.js'\)\.schemaSee\(k\)/.test(cg)) out.push('the phone or the backend does not read the schema\'s hidden fields (schemaSee): a leak');
   /* A KIND'S WORDS FROM THE SCHEMA (was kinds.json person thing.words): the field marked `words` (tools/lib/thing.js schemaWords). */
-  if (((((SC.kinds || {}).person || {}).fields || {}).first_name || {}).words !== true || !/T\.words \|\| schemaWords\(k\) \|\|/.test(read('tools/lib/thing.js'))) out.push('a person\'s words are not read from the schema field marked words');
+  if (((((SC.kinds || {}).person || {}).details || {}).first_name || {}).words !== true || !/T\.words \|\| schemaWords\(k\) \|\|/.test(read('tools/lib/thing.js'))) out.push('a person\'s words are not read from the schema field marked words');
   /* THE E-INK SCREEN'S LIVE PLAN: every kind that is one's own ordered list (`list.order`), never a kind's own `eink` (tools/cards-gen.js). */
   if (Object.keys(K).some(k => K[k].eink !== undefined) || !/filter\(\(\[, v\]\) => \(v\.list \|\| \{\}\)\.order\)\.map\(\(\[k\]\) => \[k, 'plan'\]\)/.test(cg)) out.push('the e-ink live plan is a kind\'s own setting, not one rule (a kind\'s own ordered list)');
   /* NEVER SENT, ONE LIST (ledger.never: a PIN for every kind, items.gs taskHidden_): no kind repeats it in its own sheet. */
@@ -47,13 +47,13 @@ function run(read, tracked, plant) {
   if ((SC.ids || {}).suffix !== '_id' || !/require\('\.\/schema\.js'\)\.idInto\(j, S\)/.test(read('tools/lib/kinds-src.js'))) out.push('a kind\'s row id is not read from the schema (ids)');
   Object.keys(SC.kinds || {}).forEach(k => { if (((K[k] || {}).sheet || {}).id) out.push('kinds.json ' + k + ' says its sheet id (the schema derives it)'); });
   if (Object.keys(SC.kinds || {}).some(k => (K[k] || {}).thing)) out.push('a kind the schema has still says its thing (its words are the schema field marked words)');
-  if ((((SC.kinds || {}).setting || {}).fields || {}).name === undefined || SC.kinds.setting.fields.name.words !== true) out.push('schema.json has no setting kind named by its words');
+  if ((((SC.kinds || {}).setting || {}).details || {}).name === undefined || SC.kinds.setting.details.name.words !== true) out.push('schema.json has no setting kind named by its words');
   /* A KIND'S STORED COLUMNS FROM THE SCHEMA (fields marked `column`, in order; tools/lib/schema.js columnsInto): no kind lists its own. */
   Object.keys(SC.kinds || {}).forEach(k => { if (((K[k] || {}).sheet || {}).columns) out.push('kinds.json ' + k + ' lists its sheet columns (the schema says them)'); });
-  { const F = ((SC.kinds || {}).task || {}).fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number'); if (cols.length < 20 || cols.indexOf('task_id') === -1) out.push('schema.json task does not mark its stored columns (column)'); }
+  { const F = ((SC.kinds || {}).task || {}).details || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number'); if (cols.length < 20 || cols.indexOf('task_id') === -1) out.push('schema.json task does not mark its stored columns (column)'); }
   /* A LIST'S STORE AND NEEDS ARE THE KIND'S (its sheet's tab; the schema's required fields: tools/lib/schema.js listInto) */
-  Object.keys(SC.kinds || {}).forEach(k => { const L = Object.assign({}, ((SC.kinds || {})[k] || {}).list, (K[k] || {}).list); if (L.fields) out.push('kinds.json ' + k + ' lists its list fields (one schema: schema.json fields with a form)'); });
-  { const F = ((SC.kinds || {}).task || {}).fields || {}; if (Object.keys(F).filter(f => F[f] && F[f].form).length < 40) out.push('schema.json task fields carry no list forms (form)'); }
+  Object.keys(SC.kinds || {}).forEach(k => { const L = Object.assign({}, ((SC.kinds || {})[k] || {}).list, (K[k] || {}).list); if (L.details) out.push('kinds.json ' + k + ' lists its list fields (one schema: schema.json fields with a form)'); });
+  { const F = ((SC.kinds || {}).task || {}).details || {}; if (Object.keys(F).filter(f => F[f] && F[f].form).length < 40) out.push('schema.json task fields carry no list forms (form)'); }
   Object.keys(K).forEach(k => { const L = Object.assign({}, ((SC.kinds || {})[k] || {}).list, K[k].list); if (L.store || L.need) out.push('kinds.json ' + k + ' says its list store or needs (the kind\'s sheet and the schema say them)'); });
   if (p !== 'noreq' && !/"title":\s*\{[^}]*"required": true/.test(schema)) out.push('schema.json task title is not required (a list needs it)');
   if ((K.person || {}).thing) out.push('kinds.json person still says its thing (the schema says its words)');

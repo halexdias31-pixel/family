@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   ctx.placeJoinPure_ = r => { const o = ctx.jsonOr_(r.extras, {}) || {}, w = ctx.taskJson_(r.words); if (w !== undefined && w !== '') o.name = w; return o; };
   ctx.storeRowsOf_ = (img, kind) => img.rows.filter(r => ctx.S(r.kind) === kind && ctx.S(r.id) && ctx.S(r.id)[0] !== '~'); ctx.personRows_ = img => ctx.storeRowsOf_(img, 'person');
   vm.runInNewContext(gp.slice(at, end) + '\nthis.f = personRowsFor_;', ctx);
-  const rows = [{ kind: 'person', id: 'PX1', words: '"Zed"', fields: '{"handle":"zed1"}', set: '["PX1","PA"]' },
+  const rows = [{ kind: 'person', id: 'PX1', words: '"Zed"', extras: '{"handle":"zed1"}', set: '["PX1","PA"]' },
     { kind: 'person', id: 'PX2', words: '"Yan"', set: '["PX2","PB"]' }, { kind: 'person', id: 'PL1', goal: 'place', words: '"Hall"', set: '["PL1","PA"]' }];
   const a = ctx.f(rows, 'PA').map(r => r.person_id), b = ctx.f(rows, '').length;
   if (a.join() !== 'PX1') out.push('a stored person is not sent to exactly the viewers its set names (got ' + a.join() + ')');

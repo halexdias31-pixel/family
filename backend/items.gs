@@ -152,9 +152,9 @@ function taskWrite_(body, v) {
   if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: text_('msg-send-the-item-as-an-object'), why: 'item' };
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   /* EACH SENT DETAIL AGAINST ITS DECLARATION (kinds.json `fields`), the checks' job done at save time. */
-  if (Array.isArray(spec.fields)) { /* a detail list (a person's `fields` are its settings' properties, not a list) */
+  if (Array.isArray(spec.details)) { /* a detail list (a person's `fields` are its settings' properties, not a list) */
     const bad = [];
-    spec.fields.forEach(F => { if ((F.given_by || 'person') === 'person' && given[F.f] !== undefined) { const r = taskDetail_(Object.assign({}, F, { need: false }), given[F.f]); if (r.bad) bad.push(r.bad); } });
+    spec.details.forEach(F => { if ((F.given_by || 'person') === 'person' && given[F.f] !== undefined) { const r = taskDetail_(Object.assign({}, F, { need: false }), given[F.f]); if (r.bad) bad.push(r.bad); } });
     if (bad.length) return { error: bad.join(' '), why: 'fields' };
   }
   /* A LIST KIND'S ROW (task, food: kinds.json `list`) goes through the one tidy as it is sent (post-account.gs listTidy_, `as-is`). */
@@ -169,7 +169,7 @@ function taskWrite_(body, v) {
   const have = taskRows_(kind).find(it => it.id === id);
   /* DETAILS THE WORLD GIVES (kinds `world`, owner 1 Dec): fetched afresh when the title is new or changed; anything sent for them is dropped. */
   if (spec.world) {
-    const wf = (spec.world.fields || []);
+    const wf = (spec.world.details || []);
     given = Object.assign({}, given); wf.forEach(f => { if ((spec.world.keep || []).indexOf(f) === -1 || have) delete given[f]; }); /* a new task keeps what its world spec says it may bring (`keep`, e.g. a year to tell two films apart) */
     if (S(given.title) && (!have || S(have.data.title) !== S(given.title))) {
       const got = taskWorld_(spec.world, given);
@@ -192,7 +192,7 @@ function taskWrite_(body, v) {
   if (have && given[DELETED_F] !== undefined) deletedColumn_(t);
   const known = t.headers;
   const bad = Object.keys(given).filter(f => known.indexOf(f) === -1 || hidden(f));
-  if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', fields: bad };
+  if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', details: bad };
   {
     const next = Object.assign({}, have ? have.data : {}, given);
     if (!taskMayChange_(kind, spec, next, v) || (have && !taskMayChange_(kind, spec, have.data, v))) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
@@ -259,7 +259,7 @@ function taskOptions_(name) {
 /* THE TASK A REQUEST DESCRIBES: each declared detail from `item` (or the body), validated; given_by filled. */
 function taskFromRequest_(spec, body, v) {
   const src = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : body, out = {}, bad = [];
-  (spec.fields || []).forEach(F => {
+  (spec.details || []).forEach(F => {
     const by = F.given_by || 'person';
     if (by === 'viewer') { out[F.f] = v.id; return; }
     if (by === 'now') { out[F.f] = new Date(); return; }
@@ -340,7 +340,7 @@ function taskViewerOf_(body) { return taskViewer_(findPerson('', S(body.personId
 function taskSaveOf_(kind, body, v) {
   if (Object.prototype.hasOwnProperty.call(TASK_CELL_KINDS, kind)) return taskCellSave_(kind, TASK_CELL_KINDS[kind], body, v);
   const spec = taskKind_(kind);
-  if (!spec || !spec.fields) return { error: text_('msg-that-kind-cannot-be-saved-here'), why: 'kind' };
+  if (!spec || !spec.details) return { error: text_('msg-that-kind-cannot-be-saved-here'), why: 'kind' };
   if (spec.toggle && !TRUE_(body[spec.toggle])) return taskDeleteOf_(kind, body, v);
   const made = taskFromRequest_(spec, body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
@@ -360,7 +360,7 @@ function taskDeleteOf_(kind, body, v) {
   const spec = taskKind_(kind);
   if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-deleted-here'), why: 'kind' };
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
-  const made = spec.fields ? taskFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
+  const made = spec.details ? taskFromRequest_(Object.assign({}, spec, { details: spec.details.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
   const have = taskFind_(kind, spec, made, body);
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
@@ -491,7 +491,7 @@ function taskCellSave_(kind, spec, body, v) {
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   const st = spec.store, H = TASK_HOOKS_[st.hook || kind] || {};
   const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
-  const fields = (spec.fields || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
+  const fields = (spec.details || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
   const made = taskFromRequest_(Object.assign({}, spec, { fields }), st.from === 'set' ? { data: src } : body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
   let it = made.item;
@@ -521,7 +521,7 @@ function taskCellSave_(kind, spec, body, v) {
   if (miss.length) return { error: text_('msg-the-sheet-has-no-column-open', { v1: miss.join('`, `') }) };
   const wrote = setCells(w.t, w.r, it) || [];
   clearCache();
-  if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(H.loose && body.fields ? body.fields : it));
+  if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(H.loose && body.details ? body.details : it));
   return H.post ? H.post(it, body, w.r, wrote, P) : { success: true, item: it };
 }
 
@@ -538,7 +538,7 @@ function taskPut_(kind, row, cells) {
   /* EVERY CELL AGAINST ITS DECLARATION (owner, 30 Nov: validation from the schema at save): each written detail a person gives is held to its
      kinds.json type, limits and options (taskDetail_, as taskSave_ is); a new row's needed details must be there. Nothing is written on a refusal. */
   const bad = [];
-  ((cell || spec).fields || []).filter(F => (F.given_by || 'person') === 'person').forEach(F => {
+  ((cell || spec).details || []).filter(F => (F.given_by || 'person') === 'person').forEach(F => {
     const v = cells[F.f];
     if (v === undefined) { if (!row && F.need) bad.push(F.f + ' is needed.'); return; }
     if (v instanceof Date) return;
@@ -629,7 +629,7 @@ function taskDocket_(body, v) {
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
    task's own words go: its title, notes, when (its due day), the set by account name, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = TASK_SHARED; /* schema.json kinds.task.fields `shared: true` (minutes is now length; board and spec were never task details) */ /* a lesson is a task (owner, 13 Dec): its rule, its changed dates, its Join link and its tags go too; price and costs to its maker alone (makerHides_) */ /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
+const SHARED_FIELDS_ = TASK_SHARED; /* schema.json kinds.task.details `shared: true` (minutes is now length; board and spec were never task details) */ /* a lesson is a task (owner, 13 Dec): its rule, its changed dates, its Join link and its tags go too; price and costs to its maker alone (makerHides_) */ /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf, viewerId) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */

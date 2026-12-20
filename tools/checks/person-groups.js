@@ -9,7 +9,7 @@ function run(read, tracked, plant) {
   Object.keys(F).filter(k => k !== '_about').forEach(k => { if (J(G[k]) !== J(F[k])) out.push('the ' + k + ' group is not as it was: ' + J(G[k])); });
   const SK = JSON.parse(read('data/settings/schema.json')).kinds, K = JSON.parse(require('../lib/kinds-text.js').text(read)).kinds;
   if (plant && plant.twice) K.person.groups = { quote: ['rate_per_hour'] };
-  Object.keys(SK).forEach(n => Object.values(SK[n].fields || {}).forEach(v => { if (v && v.group && ((K[n] || {}).groups || {})[v.group]) out.push('kinds.json ' + n + '.groups.' + v.group + ' says again what schema.json `group` says'); }));
+  Object.keys(SK).forEach(n => Object.values(SK[n].details || {}).forEach(v => { if (v && v.group && ((K[n] || {}).groups || {})[v.group]) out.push('kinds.json ' + n + '.groups.' + v.group + ' says again what schema.json `group` says'); }));
   return [...new Set(out)];
 }
 module.exports = { run, fail: 'a person field group changed, or is said twice', pass: 'each person field group is the schema\'s, and as it was',

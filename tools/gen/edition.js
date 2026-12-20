@@ -10,8 +10,8 @@ function shape(c) {
   const re = glob(c.file), files = walk('data').filter(f => re.test(f));
   if (!files.length) throw new Error('gen: edition ' + c.file + ' has no files');
   files.forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), o = Array.isArray(j) ? j[0] : j;
-    const gone = (c.fields || []).filter(k => !o || !(k in o)); if (gone.length) throw new Error('gen: ' + f + ' lacks ' + gone.join(', ')); });
-  console.log('gen: edition ' + c.file + ': ' + files.length + ' files, each with ' + ((c.fields || []).join(', ') || 'its text'));
+    const gone = (c.details || []).filter(k => !o || !(k in o)); if (gone.length) throw new Error('gen: ' + f + ' lacks ' + gone.join(', ')); });
+  console.log('gen: edition ' + c.file + ': ' + files.length + ' files, each with ' + ((c.details || []).join(', ') || 'its text'));
   return null;
 }
 module.exports = shape;

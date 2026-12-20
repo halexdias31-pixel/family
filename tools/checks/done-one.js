@@ -10,9 +10,9 @@ const ONE_RE = /function doneOf_\(\) \{[\s\S]*?\n}\n/;
 function reads(read, tracked, plant) {
   const out = [], top = (f, d, e) => f.indexOf(d + '/') === 0 && f.split('/').length === 2 && f.slice(-e.length) === e && f.indexOf('-gen') < 0;
   const files = tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0));
-  /* A SHARED TASK NEVER SENDS A DONE (schema.json kinds.task.fields `shared`, read by items.gs sharedRowPure_ as TASK_SHARED): each person ticks their own. */
-  { const F = JSON.parse(read('data/settings/schema.json')).kinds.task.fields, done = plant === 'shared' ? { shared: true } : F.done;
-    if (done && done.shared) out.push('a shared task sends its done to everyone on it (schema.json kinds.task.fields.done `shared`)'); }
+  /* A SHARED TASK NEVER SENDS A DONE (schema.json kinds.task.details `shared`, read by items.gs sharedRowPure_ as TASK_SHARED): each person ticks their own. */
+  { const F = JSON.parse(read('data/settings/schema.json')).kinds.task.details, done = plant === 'shared' ? { shared: true } : F.done;
+    if (done && done.shared) out.push('a shared task sends its done to everyone on it (schema.json kinds.task.details.done `shared`)'); }
   files.forEach(f => { let s = read(f);
     if (plant === 'second' && f === 'js/learn.js') s = s.replace('const sharedSeed_ = () => learnSeed_();', 'const sharedSeed_ = () => { learnSeed_(); [].concat(DATA.dockets || []).forEach(x => { if (x.done) LEARN.tried[learnKeyOf_(x)] = { v: "sent" }; }); };');
     /* A ROW SAID DONE (owner, 13 Dec: a row's own `done: true` or ended status reads as done, js/learn.js rowDone_) is the one other reader the owner asked for */

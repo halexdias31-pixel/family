@@ -21,7 +21,7 @@ function run(text, tracked, plant) {
     const wantWhen = c.f(mins('2027-01-07'), x, t0, d0), wantDl = c.f(mins('2027-01-09T09:30'), x, t0, d0) + ' \u00b7 09:30';
     if (!o || o.error || o.when !== wantWhen) out.push('tickDetailMore_ does not say the when by the date rule: ' + JSON.stringify(o && (o.error || o.when)) + ' not ' + JSON.stringify(wantWhen));
     if (o && !o.error && o.deadline !== wantDl) out.push('tickDetailMore_ does not say the deadline by the date rule (dateTags_) and its time: ' + JSON.stringify(o.deadline) + ' not ' + JSON.stringify(wantDl)); }
-  const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.fields || {}).deadline || ((S.task || {}).fields || {}).deadline;
+  const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.details || {}).deadline || ((S.task || {}).details || {}).deadline;
   if (!/deadline/.test(text('data/settings/schema.json'))) out.push('schema.json declares no task field deadline');
   if (!/"whenDue", "deadlineOn"/.test(require('../lib/kinds-text.js').text(text))) out.push('the card order does not put the deadline right after the due');
   ['tickSort_', 'tickDueOf_'].forEach(n => { const m = new RegExp('(?:const ' + n + ' = |function ' + n + '\\()[\\s\\S]*?\\n}', 'm').exec(L + text('js/shell.js')); if (m && /deadline/.test(m[0])) out.push(n + ' reads the deadline (it is shown, never what orders)'); });

@@ -378,10 +378,10 @@ const SETS = {
     console.log('sets: ' + m.sets + ' sets, kinds ' + m.kinds.join(' / ') + '; ' + m.orphans.length + ' question row(s) in no set, ' + m.wearing.length + ' wearing a kind of their own');
   },
   convert(c) {
-    const r = c.SE.unify(c.q.rows, L.defs().files.questions.joined.fields);
+    const r = c.SE.unify(c.q.rows, L.defs().files.questions.joined.details);
     c.q.rows = r.rows; c.t = r.t;
     /* AND EACH QUESTION SHOWN IN A SECOND SET (`same_as`) WEARS ITS SOURCE'S CARD, copied afresh */
-    const s = c.SE.same(c.q.rows, L.defs().files.questions.joined.fields, true);
+    const s = c.SE.same(c.q.rows, L.defs().files.questions.joined.details, true);
     console.log('sets: ' + s.links + ' question(s) shown in a second set, ' + s.fixed + ' card(s) copied afresh from their source' + (s.dangling.length ? ', ' + s.dangling.length + ' naming no question: ' + s.dangling.slice(0, 5).join(', ') : ''));
     const m = c.SE.measure(c.q.rows);
     console.log('sets: ' + r.t.kinds + ' set(s) given the one kind, ' + r.t.dropped + ' question kind word(s) dropped, ' + r.t.made.length + ' set row(s) made ('

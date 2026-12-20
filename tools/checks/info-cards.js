@@ -30,7 +30,7 @@ function run(read, tracked, plant) {
   { const aw = (/^const activityWord_ = [^\n]*/m.exec(view) || [''])[0], W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), PLURAL_: s => s + 's', TASK_KINDS: { activity: { content: { noun: 'info card' } } } };
     try { vm.runInNewContext(aw + '; this.r = activityWord_("content");', W); } catch (e) { W.r = 'throws ' + e.message; }
     if (W.r !== 'Info cards') out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name): ' + W.r); }
-  if (!(((S.kinds || {}).task || {}).fields || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
+  if (!(((S.kinds || {}).task || {}).details || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
   if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');
   return out;
 }

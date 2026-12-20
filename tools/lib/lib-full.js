@@ -226,12 +226,12 @@ function pendingTwins(rows, nameOf) {
 /* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov), by kinds.json `library.activities.question.joined`: joinPaper(rows) fills each row's card from its
    paper's row; stripPaper(rows) takes the copies off again. Only the build reads it (the site joins in learn.js learnJoin_). */
 function paperEach(rows, join, each) {
-  if (!join || !Array.isArray(join.fields) || !Array.isArray(rows)) return rows;
+  if (!join || !Array.isArray(join.details) || !Array.isArray(rows)) return rows;
   const card = new Map();
   rows.forEach(r => { if (r && r.kind === join.from) card.set(r[join.by], r); });
   rows.forEach(r => {
     const c = r && r.kind !== join.from && card.get(r[join.by]);
-    if (c) join.fields.forEach(f => each(r, c, f));
+    if (c) join.details.forEach(f => each(r, c, f));
   });
   return rows;
 }

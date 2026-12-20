@@ -60,7 +60,7 @@ const tickRepRule_ = () => (tickListKind_().repeatRule || {});
    are fixed periods ( `every: N` alone is N hours); 'week' with `on` (weekdays, MO..SU) and 'month' with `on` (days of the month) are
    calendar rules and keep real dates (rent, bills): they are read as the RRULE they are (rruleOf_). */
 /* THE REPEAT UNITS: the docket's `unit` detail's options in kinds.json (hour, day, week, month), never typed here. */
-const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
+const REPEAT_UNITS_ = () => ((tickListKind_().details || []).find(F => F.f === 'unit') || {}).options || [];
 /* ONE REPEAT, ONE PLACE (owner, 11 Dec: one task standard): the rule lives in `repeat` { every, unit, on }; the details read from it as from
    the task, the old top-level `every`, `unit` and `on` still read until the Ledger's tasks are all standard (taskStd_). */
 const repeatObj_ = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -522,7 +522,7 @@ const tickSiteOrder_ = (tasks, now) => { const d0 = Math.floor(tickMin_(now) / T
    picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's task, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
-const tickTypedOf_ = () => (tickListKind_().fields || [])
+const tickTypedOf_ = () => (tickListKind_().details || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed details, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),

@@ -1,5 +1,5 @@
 /* @family. — tools/checks/person-edit.js WHO MAY EDIT A PERSON'S FIELD IS THE SCHEMA'S (13 Dec: the profile page layouts went): the backend's
-   PROFILE_EDITABLE, PROFILE_READONLY and venue fields, derived from data/settings/schema.json kinds.person.fields `edit` (constants.gs editOf_),
+   PROFILE_EDITABLE, PROFILE_READONLY and venue fields, derived from data/settings/schema.json kinds.person.details `edit` (constants.gs editOf_),
    are the lists the layouts gave (tools/fixtures/person-edit.json): editable and readonly exactly, venue as a set. because: should.once */
 'use strict';
 function run(read, tracked, plant) {

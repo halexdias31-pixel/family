@@ -67,7 +67,7 @@ const { seeWhoOf } = require('./schema.js'); /* one statement (step 5) */
    (its repeat rule, rotations, plans, places, `each`), given to each such list here, so no kind keeps them as its own. */
 function tasked(o) {
   const R = Object.fromEntries(Object.entries((o.details || {}).task || {}).filter(([k]) => k !== 'say'));
-  Object.values(o.kinds || {}).forEach(K => { const L = K && K.list; if (L && (L.fields || []).some(f => f && f.f === 'when')) K.list = Object.assign({}, R, L); });
+  Object.values(o.kinds || {}).forEach(K => { const L = K && K.list; if (L && (L.details || []).some(f => f && f.f === 'when')) K.list = Object.assign({}, R, L); });
   return o;
 }
 function audienced(o) {
@@ -87,16 +87,16 @@ const library = () => ({ activities: Object.fromEntries(Object.entries(activitie
 /* A FIELD'S DERIVED PARTS ARE FACETS (owner, 13 Dec: field types declare their derived parts once): each schema.json field's `parts`, read
    through its kind's one `parts.from` (a task's: js/learn.js tickDetail_), one facet a part, carried by that kind. */
 const partFacets = () => { const S = json('data/settings/schema.json').kinds || {};
-  return [].concat(...Object.keys(S).map(k => { const from = (S[k].parts || {}).from, F = S[k].fields || {}; if (!from) return [];
+  return [].concat(...Object.keys(S).map(k => { const from = (S[k].parts || {}).from, F = S[k].details || {}; if (!from) return [];
     /* EVERYTHING IS A TASK (owner, 13 Dec): a part applies to every record that carries it, no kind listed; a part may name its own reader
        (`from`); a field whose type comes last (schema.json types `last`: a score) has parts that come last too (`attempt`, js/view.js attemptLast_). */
     const T = json('data/settings/schema.json').types || {};
     return [].concat(...Object.keys(F).map(fd => Object.entries(F[fd].parts || {}).map(([name, p]) => { const f = Object.assign({ detail: name }, p, { read: Object.assign({ by: 'fn', col: (p.from || from) + (p.part ? '.' + p.part : '') }, p.choose ? { choose: true } : {}), of: fd }, (T[F[fd].type] || {}).last ? { attempt: true } : {}); delete f.part; delete f.from; delete f.choose; return f; }))); })); };
 /* A FACET'S NATURE FROM ITS FIELD'S TYPE (owner, 13 Dec: flags become schema field types, one rule each): a facet on a schema field of type
    money is a price (`money`: said only where the viewer may see it, js/shell.js detailOwnNow_). */
-const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
+const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].details || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
 const FIELD_PROPS = ['school', 'primary', 'cut', 'spec', 'also']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
-const fieldProps = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => FIELD_PROPS.forEach(p => { if (d && d[p] != null) (t[fd] = t[fd] || {})[p] = d[p]; }))); return t; };
+const fieldProps = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].details || {}).forEach(([fd, d]) => FIELD_PROPS.forEach(p => { if (d && d[p] != null) (t[fd] = t[fd] || {})[p] = d[p]; }))); return t; };
 const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f => { const p = Object.assign({}, P[f.detail] || {}), also = p.also; delete p.also;
   /* a field's other column (schema.json `also`: a library tab's own spelling) is read where its own is empty */
   return Object.assign({}, f, T[f.detail] === 'money' ? { money: true } : {}, p, also && !f.read ? { read: { by: 'row', col: also } } : {}); }); };
@@ -105,7 +105,7 @@ const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f 
    unless a facet already says it (its extras). Free text, ids, times and money are never steps by this rule. */
 const STEP_TYPE = d => d && !d.system && (d.type === 'word' || d.type === 'repeat' || (d.type === 'list' && d.of === 'word'));
 const ruleFacets = have => { const S = json('data/settings/schema.json').kinds || {};
-  return [].concat(...Object.keys(S).map(k => Object.entries(S[k].fields || {}).filter(([fd, d]) => STEP_TYPE(d) && (k === 'task' || d.show) && !have.has(fd)).map(([fd]) => (k === 'task' ? { detail: fd } /* everything is a task: every record may carry it */ : { detail: fd, kinds: [k] })))); };
+  return [].concat(...Object.keys(S).map(k => Object.entries(S[k].details || {}).filter(([fd, d]) => STEP_TYPE(d) && (k === 'task' || d.show) && !have.has(fd)).map(([fd]) => (k === 'task' ? { detail: fd } /* everything is a task: every record may carry it */ : { detail: fd, kinds: [k] })))); };
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   /* AND EACH LIBRARY ACTIVITY'S (step 3a): a kind folded into task keeps its facets on its activity, carried by rows of that activity. */
   const acts = Object.fromEntries(Object.entries(o.activities || {}).filter(([k]) => k !== 'say'));
@@ -142,7 +142,7 @@ const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMa
    `hide: "admin"` (its own or what its kind is) is sent to the site's holder alone; the phone (js/access.js kindHides_) and the backend
    (items.gs taskHidden_) both read it as the kind's `see.hide.admin`. tools/checks/sees-matrix.js, sees-matrix-backend.js. because: should.private */
 const schemaSee = k => { const S = json('data/settings/schema.json').kinds || {}, K = S[k]; if (!K) return null;
-  const F = Object.assign({}, K.is && S[K.is] ? S[K.is].fields : {}, K.fields || {}), admin = Object.keys(F).filter(f => F[f] && F[f].hide === 'admin');
+  const F = Object.assign({}, K.is && S[K.is] ? S[K.is].details : {}, K.details || {}), admin = Object.keys(F).filter(f => F[f] && F[f].hide === 'admin');
   return admin.length ? { hide: { admin } } : null; };
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, ((o, sv) => (sv ? Object.assign(o, { see: Object.assign({}, o.see, sv) }) : o))(Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v])), schemaSee(k))]));
 const settings = () => require('./one-settings.js').values();

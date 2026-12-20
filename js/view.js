@@ -236,8 +236,8 @@ function nextStepsNow_(tasks) {
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
      own declared steps (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a task belongs with the end it was made for) */
   const lk = tasks.length && tasks.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(tasks.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
-  /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
-  const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
+  /* and a detail the list itself declares (its `list.details`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
+  const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).details || []).map(f => f.f))));
   const own = lk && new Set(['type'].concat(...(TASK_KINDS.steps || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.detail && lf.has(f.of))).map(f => f.detail)));
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
@@ -293,7 +293,7 @@ const nextStep = tasks => ((nextSteps(tasks)[0] || [])[0] || {}).step || null;
    `labels` the only exceptions, no words.json key saying a label the rule gives, tools/checks/schema.js): its words split at each capital, a
    trailing Id or unit dropped; a name that reads badly is renamed, never labelled (tools/checks/step-names.js); a sum in pence (its schema `unit`, else a name ending Pence) is
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
-const listDetailOf_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
+const listDetailOf_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).details) || []).find(d => d.f === p) || {};
 const detailInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
    code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of detail names (the record's or any schema's) — known by the name's and the value's shape, never a detail list. because: word:notice (a person can notice only so much at once) */
@@ -304,7 +304,7 @@ const detailMachine_ = (p, v, r) => { const s = String(v).trim();
     || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => detailNames_().has(w) || (!!r && w in r && w !== p))); };
 /* Every detail name any kind's schema declares: a value that is only these names ("html lead answer") lists details, a machine's note. */
 let detailNames__ = null;
-const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
+const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).details || []).map(f => f.f)).filter(Boolean)));
 /* A NUMBER WITH A UNIT IS ONE DETAIL (settings.json `units`): a name ending in a unit's word (sizeGb) is that unit, its name said without it and
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
@@ -547,11 +547,11 @@ function kindMake_() {
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
 /* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a task is made by picking its kind, then each of its typed details by
-   picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
+   picking (kinds.json `list.details`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
    already held, else typed); the task exists once its last detail is filled, sent as the one action `item` (mode write). A task is changed by
    tapping one of its detail pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own details (their
    settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
-const detailsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
+const detailsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).details) || (Array.isArray(K.details) ? K.details : Object.keys(K.details || {}).map(f => Object.assign({ f }, K.details[f])));
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
   return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
@@ -602,7 +602,7 @@ const mePart_ = () => { if (!USER || !mayEdit_('person')) return ''; const x = O
 /* the heading is the kind's first needed detail (`list.need`), else the record's proper name; a detail is part of the rule by its schema (`rule`). */
 const cardHead_ = x => { const n = (((defOf_(x) || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (everything is in a place at a time, and change takes time) */
-  return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
+  return [].concat(K.order || [], (((K.list || {}).details) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or
    tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (everything is in a place at a time, and change takes time) */
 const CARD_NEXT_ = 2; /* because: word:time (everything is in a place at a time, and change takes time) */

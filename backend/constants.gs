@@ -137,7 +137,7 @@ const VIDEOS_FOLDER_KEY = 'videos_folder';
 const REELS_FOLDER_KEY = 'reels_folder';
 const CONFIG_PRIVATE = [POLICY_ADDRESS_KEY, PAPERS_FOLDER_KEY, VIDEOS_FOLDER_KEY, REELS_FOLDER_KEY];
 /* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov: the business is an account like any other): the config keys `business:save` may write, admin only. */
-/* POLICY_KEYS is written into cards-gen.gs from kinds.json cells.business.fields (one list). */
+/* POLICY_KEYS is written into cards-gen.gs from kinds.json cells.business.details (one list). */
 /* THE RULES (496): config's `rules` row, `{set, hist}`; js/rules.js registers each rule. A locked one is in RULES_LOCKED and never saved universal. */
 const RULES_KEY = 'rules';
 /* THE IDS AND THE LOCKED ONES ARE settings.json `siteRules` (SHARED_SETTINGS); tools/shared-lists.js holds js/rules.js to them. */
@@ -323,7 +323,7 @@ const AGE_OPTIONS = SCHEMA_LISTS.age; /* data/settings/schema.json lists.age */
 const LESSON_FIELDS = PERSON_GROUPS.session;
 const LESSON_OPTIONS = SCHEMA_LISTS.sessionHours;
 
-/* ---------- WHAT A PERSON MAY EDIT: schema.json kinds.person.fields `edit` (PERSON_EDIT, tools/cards-gen.js), a detail in PAGE_PARTS_ standing for
+/* ---------- WHAT A PERSON MAY EDIT: schema.json kinds.person.details `edit` (PERSON_EDIT, tools/cards-gen.js), a detail in PAGE_PARTS_ standing for
    its parts (availability: every hour's slot). because: word:derive (least work: a copy is work that helps nobody) */
 const PAGE_PARTS_ = () => ({ availability: AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => availCode_(p, h))), []) });
 const editOf_ = who => { const parts = PAGE_PARTS_(); return [].concat(...PERSON_EDIT[who].map(f => parts[f] || [f])); };

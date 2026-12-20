@@ -1,6 +1,6 @@
 /* @family. — tools/checks/task-book.js BOOKING IS ADDING A TASK (owner, 9 Dec, data/settings/owner.json decisions): any task may have a day
    and time (`when`), a length (`length`, whole minutes; ONE TASK STANDARD, owner 11 Dec), an `end`, a `place` and a `price`, asked by the one make (js/view.js detailsOf_ over kinds.json
-   task `list.fields`) and kept by the one save (backend/items.gs taskWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
+   task `list.details`) and kept by the one save (backend/items.gs taskWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
    tasks is warned (js/shared-time.js taskOverlap_), never refused. Made-up people and rows only. because: should.once+word:time+persons */
 'use strict';
 let B;
@@ -10,8 +10,8 @@ function faults(read, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const $ = n => B.$(n), out = [];
   /* THE ONE FORM AND THE ONE STORE HOLD EACH DETAIL */
-  const K = plant.kinds || require('../lib/kinds-src.js').kindsJson(), T = K.kinds.task, F = ((T.list || {}).fields || []);
-  want.forEach(f => { if (!F.some(x => x.f === f)) out.push('the one add-task form does not ask ' + f + ' (kinds.json task list.fields)');
+  const K = plant.kinds || require('../lib/kinds-src.js').kindsJson(), T = K.kinds.task, F = ((T.list || {}).details || []);
+  want.forEach(f => { if (!F.some(x => x.f === f)) out.push('the one add-task form does not ask ' + f + ' (kinds.json task list.details)');
     if ((T.sheet.columns || []).indexOf(f) < 0) out.push('a task row has no ' + f + ' column (kinds.json task sheet.columns)'); });
   const pf = F.find(x => x.f === 'price'); if (pf && pf.unit !== 'GBP') out.push('a task\'s price is not kept in pounds (ONE TASK STANDARD, owner 11 Dec)');
   /* THE SAVE KEEPS THEM, A MOMENT TOO */
@@ -55,7 +55,7 @@ module.exports = {
   fail: 'booking a lesson is not just adding a task (one form, one save, one overlap warning)',
   pass: 'booking is adding a task: when, length, end, place and price by the one form and save; one overlap warning',
   breaks: [
-    { what: 'no price on the form', kinds: (() => { const k = kinds(); k.kinds.task.list.fields = k.kinds.task.list.fields.filter(f => f.f !== 'price'); return k; })() },
+    { what: 'no price on the form', kinds: (() => { const k = kinds(); k.kinds.task.list.details = k.kinds.task.list.details.filter(f => f.f !== 'price'); return k; })() },
     { what: 'lesson:make back', booking: 'function postMakeLesson_() {}' },
     { what: 'overlap only on equal starts', overlap: (a, rows, now) => B.$('taskOverlap_')(a, (rows || []).filter(r => r.when === a.when), now) },
     { what: 'overlap across people', overlap: (a, rows, now) => B.$('taskOverlap_')(a, (rows || []).map(r => Object.assign({}, r, { person_id: a.person_id })), now) },
