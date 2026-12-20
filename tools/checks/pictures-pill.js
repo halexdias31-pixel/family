@@ -11,7 +11,7 @@ const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 
 const PLANT_CSS = { own: '.card img, .card video { border-radius: 2px; }' };
 async function page(i, plant) {
   const SB = require('../lib/site-browser.js'), P = PAGES[i];
-  const pg = await SB.open({ as: P.as, at: P.at, answer: q => ((q.action === 'task' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL] } : null),
+  const pg = await SB.open({ as: P.as, at: P.at, answer: q => ((q.action === 'task' && q.what + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL] } : null),
     ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(({ card, plant, css, WANT_ }) => {

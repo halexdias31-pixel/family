@@ -10,7 +10,7 @@ const KINDS = '|| gen(a[0], b[0]) ||';
 const PLANTS = { flat: t => t.replace(KINDS, '||') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'admin', at: '#type=Task', js: PLANTS[plant], answer: q => ((q.action === 'task' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: FILMS } : null),
+  const pg = await SB.open({ as: 'admin', at: '#type=Task', js: PLANTS[plant], answer: q => ((q.action === 'task' && q.what + ':' + q.door === 'video:fetch') ? { success: true, videos: FILMS } : null),
     ready: () => !!document.querySelector('#s-stuff') && typeof ASKS_ === 'object' && !!ASKS_.rows.video, timeout: 90000 });
   await SB.settled(pg);
   const taps = [];
