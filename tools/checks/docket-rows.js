@@ -43,7 +43,7 @@ function faults(plant) {
     if (rows('POWN') !== o.lists[0].tasks.length) out.push(what + ': ' + rows('POWN') + ' rows for ' + o.lists[0].tasks.length + ' items'); });
   const items = s('return JSON.stringify(docketTasksOf_(read(TAB.people).rows.find(x => x.person_id === "POWN")));');
   if (canon(items) !== canon(s('return JSON.stringify(docketTasksOf_({ todo: ' + JSON.stringify(JSON.stringify(o3)) + ' }));'))) out.push('docketTasksOf_ reads the rows differently');
-  if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'First' }] }] })) !== '{"lists":[{"items":[{"title":"First"}],"name":"Docket"}],"v":1}') out.push('a first Docket did not become rows');
+  if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'First' }] }] })) !== '{"lists":[{"name":"Docket","tasks":[{"title":"First"}]}],"v":1}') out.push('a first Docket did not become rows');
   if (write('POWN', '') !== '' || rows('POWN')) out.push('a cleared Docket kept its rows');
   if (tasks() !== tasksBefore) out.push('Find › Tasks changed after the writes');
   if (cellA() !== JSON.stringify(OWN)) out.push("a write after the move changed the cell");

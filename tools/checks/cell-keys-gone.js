@@ -27,7 +27,7 @@ function faults(plant) {
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const got = cellOf('POWN') || {};
   ['plans', 'tracks'].forEach(k => { if (k in got) out.push('the cell still holds ' + k); });
-  const titles = (((got.lists || [])[0] || {}).items || []).map(x => x.title);
+  const titles = (((got.lists || [])[0] || {}).tasks || []).map(x => x.title);
   if (JSON.stringify(titles) !== JSON.stringify(items.map(x => x.title))) out.push('the items after the job: ' + JSON.stringify(titles));
   {
     const head = bk.tabs.tasks.v.slice(1).find(r => r[1] === 'docket' && String(r[0]) === 'POWN');

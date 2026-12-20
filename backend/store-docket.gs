@@ -58,7 +58,7 @@ function docketTaskOf_(d) {
   if (x) it.title = it.title + '\n' + x.text;
   return it;
 }
-/* THE HEADER: the cell with its list's tasks left out (`items: []`: they are the person's rows, every one, so a row is never lost past a count);
+/* THE HEADER: the cell with its list's tasks left out (`tasks: []`: they are the person's rows, every one, so a row is never lost past a count);
    a cell of several lists (an old form) keeps each list's count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
 function docketHeadOf_(pid, value) {
   const o = cellOf_(S(value));
