@@ -20,7 +20,7 @@ function inboxTabsDetails_(row, H) {
   return Object.keys(d).length && !done ? d : null;
 }
 const inboxTabsId_ = (to, d) => 'inbox-' + to + '-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, taskKey_(to, d))).slice(0, 16);
-function inboxTabsHeld_() { return new Set(storeImg_(TAB.things, [INBOX_KIND]).rows.filter(r => S(r.kind) === INBOX_KIND).map(r => S(r.id))); }
+function inboxTabsHeld_() { return new Set(storeImg_(TAB.tasks, [INBOX_KIND]).rows.filter(r => S(r.kind) === INBOX_KIND).map(r => S(r.id))); }
 /* an old tab's rows by its own header (the tabs are not in WHERE: they sit in the Ledger beside people). */
 function inboxTabsRead_(tab) {
   const ss = readKind_('person').sheet.getParent(), sh = ss.getSheetByName(tab);
@@ -36,7 +36,7 @@ function inboxTabsLeft_(T, t) {
 function inboxTabsMake_(T, t, r) {
   const d = inboxTabsDetails_(r, t.headers || []);
   if (!d) return '';
-  const img = storeImg_(TAB.things, [INBOX_KIND]);
+  const img = storeImg_(TAB.tasks, [INBOX_KIND]);
   const cells = taskCells_(storeTaskShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));
   storeTaskWrite_(img, Object.assign({ id: inboxTabsId_(T.to, d), kind: INBOX_KIND }, cells));
   return '';

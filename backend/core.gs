@@ -241,7 +241,7 @@ function storeRead_(name, kinds) {
   /* EVERY TASK KIND IS READ FROM TASKS (owner, 4 Dec: every move proven; the tasks tab is no longer read here), its details joined back from its parts. */
   /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
      so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
-  const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
+  const it = storeImg_(ev ? TAB.events_log : TAB.tasks, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
   const dOf = r => { if (th) return taskDetails_(storeTaskShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   /* ONLY THE ROWS OF THE KEYS ASKED (a part loaded earlier in this request is not a kind's row). */
   const all = it.rows.filter(r => kinds.indexOf(th ? storeKeyOf_(r) : S(r.kind)) !== -1);
@@ -371,7 +371,7 @@ const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the tasks and events images (the
    tasks tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
-const storeTasks_ = kinds => storeImg_(TAB.things, kinds);
+const storeTasks_ = kinds => storeImg_(TAB.tasks, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
 /* ONE PERSON'S EVENT ROWS OF THESE KINDS, NOT THE WHOLE LOG (13 Dec, instant: a cold sign-in read every answer row of everyone to build one
    person's): the log's `who` column read once a request, then only the `data` cells of that person's rows, a span per run; each row's details
@@ -392,7 +392,7 @@ function storeEventsOf_(kinds, who) {
   }
   return out;
 }
-const storeTasksTab_ = () => TAB.things;
+const storeTasksTab_ = () => TAB.tasks;
 const storeSheetIn_ = (ss, tab) => tabFind_(ss, tabNames_(tab));
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {

@@ -33,7 +33,7 @@ function faults(plant) {
   const g = cellOf('POWN'), ids = g.lists[0].items.map(x => x.id);
   if (ids.some(x => !x) || new Set(ids).size !== ids.length) out.push('the ids are ' + JSON.stringify(ids));
   if (JSON.stringify(ids) !== '["walk","walk-2","morning-prayers","x1","car-mot"]') out.push('the ids are ' + JSON.stringify(ids) + ', not the slugs');
-  const keys = JSON.parse($('clearCache(); return JSON.stringify(readCols_(TAB.submissions, ["person_id", "key"]).rows.map(r => S(r.person_id) + " " + S(r.key)).sort());') || '[]');
+  const keys = JSON.parse($('clearCache(); return JSON.stringify(readCols_(TAB.entries, ["person_id", "key"]).rows.map(r => S(r.person_id) + " " + S(r.key)).sort());') || '[]');
   const want = ['POTHER habit:docket:walk@2026-12-07/1', 'POWN habit:docket:car-mot@once', 'POWN habit:docket:morning-prayers-s2@2026-12-07/1',
     'POWN habit:docket:walk@2026-12-06/1', 'POWN habit:docket:walk@2026-12-07/1', 'POWN habit:docket:x1@once'];
   if (JSON.stringify(keys) !== JSON.stringify(want)) out.push('the ticks after the job: ' + JSON.stringify(keys));

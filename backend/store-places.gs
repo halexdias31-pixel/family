@@ -27,7 +27,7 @@ const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify
 /* THE KINDS THIS STORE HOLDS: a place is a person row. */
 const PLACE_KINDS = ['person'];
 /* ---------- WHERE THEY ARE READ: tasks only. */
-function placeImg_() { const img = storeImg_(TAB.things, PLACE_KINDS); img.tab = TAB.things; return img; }
+function placeImg_() { const img = storeImg_(TAB.tasks, PLACE_KINDS); img.tab = TAB.tasks; return img; }
 const storeRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
    place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket task's place, the venues and pricing through placesTab_) is this. */

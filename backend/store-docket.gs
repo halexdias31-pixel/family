@@ -101,10 +101,10 @@ function docketAll_(img) {
   Object.keys(by).forEach(k => docketOrdered_(by[k].rows));
   return by;
 }
-const docketImg_ = () => storeImg_(TAB.things, ['task', DOCKET_KIND]);
+const docketImg_ = () => storeImg_(TAB.tasks, ['task', DOCKET_KIND]);
 /* THE ONE READ: each person with a header gets `todo` rebuilt from their rows (core.gs read, the people tab). */
 function docketRead_(t) {
-  if (!t || t.docketed || !t.rows || !t.rows.length || !tabSheet_(TAB.things)) return t;
+  if (!t || t.docketed || !t.rows || !t.rows.length || !tabSheet_(TAB.tasks)) return t;
   Object.defineProperty(t, 'docketed', { value: true, enumerable: false });
   /* ONLY ON DEMAND (5 Dec): the tasks rows are read, once per request, the first time any person's `todo` is asked for, and each */
   /* person's cell rebuilt once, when theirs is; a page load that never looks at a Docket never reads them. Set, it holds what was set. */
@@ -142,7 +142,7 @@ function docketWrite_(pid, value, also) {
   else adds.unshift(hc);
   if (adds.length) { const H = tabHead_(img.sheet); tabAppend_(img.sheet, adds.map(c => H.map(h => (c[h] === undefined ? '' : c[h]))), true); }
   const gone = old.filter(o => !o.used).map(o => o.x.r);
-  gone.forEach(r => recordWrite_({ tab: TAB.things, headers: img.headers }, r, 'delete', []));
+  gone.forEach(r => recordWrite_({ tab: TAB.tasks, headers: img.headers }, r, 'delete', []));
   if (gone.length) {
     const cut = gone.map(r => r._row);
     tabCut_(img.sheet, cut);
@@ -166,7 +166,7 @@ function docketRawPeople_() {
 function docketRowsJob_() {
   return { tab: TAB.people, read: () => { DOCKET_RAW_ = true; clearCache(); const t = read(TAB.people); DOCKET_RAW_ = false; return t; },
     from: t => {
-      const by = tabSheet_(TAB.things) ? docketAll_(docketImg_()) : {};
+      const by = tabSheet_(TAB.tasks) ? docketAll_(docketImg_()) : {};
       return t.rows.filter(r => S(r.person_id) && S(r.todo) !== '').filter(r => {
         const b = by[S(r.person_id)];
         if (!b || !b.head) { if (b && b.rows.length) throw new Error('rows but no header for ' + S(r.person_id) + ': nothing copied'); return true; }
@@ -235,7 +235,7 @@ const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) |
 function docketTextsJob_() {
   const T = () => storeTaskShape_('task');
   const named = r => { const d = taskDetails_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
-  return { tab: TAB.things, kinds: ['task'],
+  return { tab: TAB.tasks, kinds: ['task'],
     from: t => t.rows.filter(r => docketIsRow_(r) && named(r).length).map(r => {
       const d = taskDetails_(T(), r), ids = named(r), id = docketTextOf_(d.title);
       if (ids.length !== 1 || !id) throw new Error('the Docket row ' + S(r.id) + ' is named as a prayer but its text is not the work\'s - nothing changed');

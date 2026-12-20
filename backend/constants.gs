@@ -64,15 +64,15 @@ const TAB = {
   herd: 'herd',
   facts: 'facts',
   /* The one tasks tab and the one events tab (kinds.json `ledger`). */
-  items: 'items', events_log: 'events_log', things: 'tasks',
+  items: 'items', events_log: 'events_log', tasks: 'tasks',
   /* Every receipt ever issued, kept as it was issued. See the schema below. */
   receipts: 'receipts',
   /* The calendar of festivals, as rules rather than dates — see the schema. */
   holidays: 'holidays',
   /* What each learner drew on a question — see SCHEMA.answers. */
   answers: 'answers',
-  /* Every answer each learner sent, and its verdict — see SCHEMA.submissions. */
-  submissions: 'entries',
+  /* Every answer each learner sent, and its verdict — see SCHEMA.entries. */
+  entries: 'entries',
   /* What the weekly parent email sent, or would have — see SCHEMA.digest_log. */
   digest_log: 'digest_log',
   /* A question somebody reported — see SCHEMA.reports. */
@@ -283,13 +283,13 @@ const ANSWER_ENTRY_VERDICT = /^(said|right|wrong|sent|back|forgot|rule:\d{1,3}\/
 const ANSWER_ENTRY_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a person sent before keeps its id; new ones are newId_('s'). because: persons */
 /* AND HOW LONG A QUESTION'S NAME MAY BE. § */
 const ATTEMPT_LABEL_MAX = SHARED_SETTINGS.limits.attemptLabelMax;
-/* AND A QUESTION'S WORDS — SCHEMA.submissions. § */
+/* AND A QUESTION'S WORDS — SCHEMA.entries. § */
 const ATTEMPT_WORDS_MAX = SHARED_SETTINGS.limits.attemptWordsMax;
 
 
 /* ---------- APPLYING TO TEACH (400) ---------- */
 
-/* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
+/* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.entries § */
 const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
 
 

@@ -23,7 +23,7 @@ function faults(plant) {
 }
 module.exports = { code, fail: 'an attempt, done mark or message can be purged', pass: 'attempts, done marks and messages are kept forever; only deleted items (30 days) and health logs go',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'attempts in the trim', trim: { health: 'at', attempt: 'at' } }, { what: 'a purge of submissions', file: ['nightly.gs', 'function x() { tabCut_(read(TAB.submissions).sheet, [2]); }'] },
+  breaks: [{ what: 'attempts in the trim', trim: { health: 'at', attempt: 'at' } }, { what: 'a purge of submissions', file: ['nightly.gs', 'function x() { tabCut_(read(TAB.entries).sheet, [2]); }'] },
     { what: 'the deleted purge taking any old row', items: rd('backend/items.gs').replace('.filter(it => deletedOld_(it.data[DELETED_F], now))', '.filter(it => it.data)') }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('kept-forever: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) console.error('kept-forever: break not caught: ' + b.what); });

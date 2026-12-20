@@ -20,7 +20,7 @@ function faults(plant) {
   const run = () => $('return migrate_(Object.assign({ id: "chess-key-13dec", backup: "backup_chess_key_13dec" }, chessKeyJob_()));');
   const said = run();
   if (/threw/.test(String(said)) || said === 'nothing to do') return ['the job: ' + said];
-  const keys = JSON.parse($('clearCache(); return JSON.stringify(readCols_(TAB.submissions, ["person_id", "key"]).rows.map(r => S(r.person_id) + " " + S(r.key)).sort());') || '[]');
+  const keys = JSON.parse($('clearCache(); return JSON.stringify(readCols_(TAB.entries, ["person_id", "key"]).rows.map(r => S(r.person_id) + " " + S(r.key)).sort());') || '[]');
   const want = ['PKID chess:chessboard', 'PKID task:chess', 'PKID task:chess@once', 'POTHER habit:task:walk@n0'];
   if (JSON.stringify(keys) !== JSON.stringify(want)) out.push('the records after the job: ' + JSON.stringify(keys));
   if (!bk.tabs.backup_chess_key_13dec || bk.tabs.backup_chess_key_13dec.v.length < 2) out.push('no backup written');
