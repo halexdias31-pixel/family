@@ -790,7 +790,7 @@ const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DAT
 /* WHAT A TOOL ACTS ON (owner, 13 Dec: print and post and the e-ink are tools, tasks under Task › Tool): the last selection in view that was not
    the tools' own (shell.js keeps it as each path is drawn), so a selection is chosen in the Finder and then sent from its tool. */
 const TOOL_FROM_ = { sel: [] };
-const toolFrom_ = shown => { if (shown.length && !shown.some(x => x && x.category === 'Tool')) TOOL_FROM_.sel = shown; };
+const toolFrom_ = shown => { if (shown.length && !shown.some(x => x && ((TASK_KINDS.activity || {})[x.activity] || {}).group)) TOOL_FROM_.sel = shown; };
 /* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
 function printOwnPills_(x) {
   if (!USER || !x) return [];

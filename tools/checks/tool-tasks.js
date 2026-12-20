@@ -10,10 +10,10 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tool', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tools', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(async () => {
-    const xs = stuffTasksBuild_(), ids = xs.filter(x => x.category === 'Tool').map(x => x.id);
+    const xs = stuffTasksBuild_(), ids = xs.filter(x => categorySay_(x).say === 'Tools').map(x => x.id);
     const sp = xs.find(x => x.activity === 'speedReader'), lg = xs.find(x => x.activity === 'legoVerifier');
     const html = (sp ? card_(sp, null, false, xs, xs) : '') + (lg ? card_(lg, null, false, xs, xs) : '');
     const fire = (b, v) => { if (b) { b.value = v; b.dispatchEvent(new Event('input', { bubbles: true })); } };

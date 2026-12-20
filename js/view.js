@@ -675,11 +675,10 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
    textbooks): the activity the task holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
    name, else its own key; a task with no activity takes no part in the step. because: word:derive */
-/* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
-   film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
-   details for one question. tools/checks/one-what.js. because: should.once */
-function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => activityWord_(k) === a); /* a library row's own `category` is its topic, not what it is */
-  const c = !lib && x && typeof taskArea_ === 'function' ? taskArea_(x) : ''; return { say: c ? capFirst_(String(c).toLowerCase()) : a }; }
+/* WHAT IS THIS, ONE DETAIL (owner, 21 Dec: no free-typed label; the label comes from something real): said from the task's activity
+   alone, its kinds `group` (Games, Tools) else the activity's own word; a task with no activity takes no part. tools/checks/one-what.js. because: should.once */
+function categorySay_(x) { const a = activitySay_(x).say, k = x && x.activity, g = k && ((TASK_KINDS.activity || {})[k] || {}).group;
+  return { say: g ? activityWord_(g) : a }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }

@@ -8,11 +8,10 @@
    anonymised owner Docket (tools/fixtures/owner-docket.js) and seeded random tasks of every schema field, at several seeds:
    - THE DOCKET HOLDS FOR EVERY TASK (refactor 3b): each card a non-empty body or pills, no "· N" in its title, never "Untitled", exactly the
      one action row; no two cards alike (one key each); completing one (Submit) never removes it.
-   - CATEGORY PREFIXES ARE A FACET (refactor 3e): "Car: …", "Tool: …", "Money: …", "Home: …", "Site: …" each carry the category pill (category) of
-     their prefix, read from the title (js/shared-time.js taskArea_), and no other card carries one.
+   - NO FREE-TYPED LABEL (owner, 21 Dec): no Docket card carries a category pill; a title's lead word ("Car: …") stays in its title.
    - A FACET THAT ORDERS A LIST HEADS IT (3i, #1687's one boundary): today's rows first, unheaded, then one "Later" heading right before the
      first later row; never a card pill, never a step; no Docket-only screen code (tickListPart_).
-   Planted: a "· N" title, a second action row, no area read, the heading never drawn, the heading as a pill (in js/shell.js cardSplit_).
+   Planted: a "· N" title, a second action row, the heading never drawn, the heading as a pill (in js/shell.js cardSplit_).
    because: should.once+owner+site.form+word:time 
 
    LESSONS: EVERY LESSON IN THE WEEK AHEAD IS ON THE DOCKET (owner, 6 Dec: Monday's new lessons, the daily
@@ -34,7 +33,6 @@ const PLANTS = {
   /* owner */
   dotn: t => t.replace("L || tk ? esc(sp.title ||", "L || tk ? esc(sp.title + ' · 4' ||"),
   tworows: t => t.replace("actsPart_(x)]", "actsPart_(x), actsPart_(x)]"),
-  noarea: t => t.replace("const m = /^\\s*([A-Z][A-Za-z]{1,15}):\\s+\\S/.exec(", "const m = null && /x/.exec("),
   head: t => t.replace("shown.map((x, i) => card_(x,", "shown.map((x, i) => (i ? '' : pill_('day', { html: [pill_('day-name', { text: 'Later' })] })) + card_(x,"),
   /* lessons */
   range: t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)"),
@@ -101,12 +99,8 @@ function owner(read, plant) {
       if (c.rows !== 1) out.push(w + c.rows + ' action rows, not one');
       if (seen[c.k]) out.push(w + 'twice'); seen[c.k] = 1; });
     if (g.done && !g.after.some(c => c.k === g.done)) out.push(at + ': completing ' + g.done + ' removed it');
-    /* category prefixes are a facet */
-    const areas = {};
-    /* a card never says one word twice (shell.js cardAtoms_): an area another pill already says ("Home: …" at the place home) is said once, there */
-    g.before.forEach(c => { const m = /^\s*([A-Z][A-Za-z]+):\s/.exec(c.title), want = m && !c.said.some(s => s.split(/\W+/).indexOf(m[1].toLowerCase()) !== -1) ? m[1] : ''; if (m) areas[m[1]] = 1;
-      if (c.area.trim() !== want) out.push(at + ': "' + c.title.slice(0, 40) + '" has area "' + c.area + '", not "' + want + '"'); });
-    ['Car', 'Tool', 'Money', 'Home', 'Site'].forEach(a => { if (!areas[a]) out.push(at + ': no card of the area ' + a); });
+    /* no free-typed label (owner, 21 Dec): a Docket task has no activity, so no card carries a category pill, whatever its title says */
+    g.before.forEach(c => { if (c.area.trim()) out.push(at + ': "' + c.title.slice(0, 40) + '" carries the category "' + c.area + '" with no activity to say it'); });
     /* one boundary, as headings */
     const H = g.heads, cards = H.seq.filter(s => 'card' in s), heads = H.seq.map((s, i) => [s, i]).filter(([s]) => 'head' in s);
     if (H.listPart) out.push('the Docket has screen code of its own (tickListPart_)');
@@ -168,10 +162,10 @@ function row(read, plant) {
 const AREA = { owner: (read, p) => owner(read, p), lessons: (read, p) => lessons(p), row: (read, p) => row(read, p) };
 module.exports = {
   fail: "the Docket breaks an invariant: a card, an area, its one boundary, a lesson's occurrence, or the one bottom row",
-  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today first, the undated last, no heading row; each lesson task once, at its occurrence in hand; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
+  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; no label pill; today first, the undated last, no heading row; each lesson task once, at its occurrence in hand; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
-  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }].map(b => Object.assign({ area: 'owner' }, b))
+  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'a heading row drawn', p: 'head' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'a lesson task drawn twice', p: 'twice' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };

@@ -18,7 +18,7 @@ const OVERRIDES = 2;
    sentence from code into words.json is neutral and reusing an existing key lowers it. Lower WORDS when the total drops. */
 const WORDS = 559, LABEL_WORDS = 1; /* 563 -> 559 (14 Dec): four identifiers named in their module tables. 562 -> 563 (owner, 14 Dec): the chosen Does not matter's path tag, "Any {detail}", is a new word */
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
-  people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
+  people: ['P-0002'], madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
   entries: [{ by: 'P-0002', at: '2026-01-05T17:00Z', done: true, score: 3 }], sharedWith: ['P-0003'] };
 const GOOD_PERSON = { id: 'P-0002', title: 'Made-up Person', account: { handle: 'made1', born: '2015-03-01' }, address: 'x' };

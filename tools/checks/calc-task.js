@@ -8,14 +8,14 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tool', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tools', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffTasksBuild_().filter(x => x.activity === 'calculator'), x = xs[0];
     const html = x ? card_(x, null, false, xs, xs) : '';
     const b = document.querySelector('#s-stuff .calc-box'); if (b) { b.value = '2+3*4'; b.dispatchEvent(new Event('input', { bubbles: true })); }
     const out = (document.querySelector('#s-stuff .calc-out') || {}).textContent || '';
-    return { n: xs.length, cat: x ? String(x.category || '') : '', html, out, acts: ((TASK_KINDS.every || []).map(a => a.tap)) };
+    return { n: xs.length, cat: x ? categorySay_(x).say : '', html, out, acts: ((TASK_KINDS.every || []).map(a => a.tap)) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
@@ -24,7 +24,7 @@ function faults(read, plant) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
-  if (g.n !== 1 || g.cat !== 'Tool') out.push('the Finder holds ' + g.n + ' calculator tasks (category "' + g.cat + '"), not one under Tool');
+  if (g.n !== 1 || g.cat !== 'Tools') out.push('the Finder holds ' + g.n + ' calculator tasks (category "' + g.cat + '"), not one under Tools');
   if (!require('../lib/patterns.js').CARD_START.test(g.html) || !/calc-box/.test(g.html)) out.push('the calculator is not drawn through the one card_: ' + g.html.slice(0, 200));
   if (!/= 14/.test(g.out)) out.push('typing 2+3*4 at Task › Tool does not say = 14 ("' + g.out + '")');
   if (g.acts.indexOf('calc') !== -1) out.push('a calculator is still a button on every card');
