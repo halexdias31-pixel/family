@@ -6,7 +6,7 @@ const vm = require('vm');
 const ROWS = [
   { id: 'a', kind: 'question', html: '<p>The vector   translates A to B.</p>', want: true },
   { id: 'b', kind: 'question', html: '<p>Work out 3 × 1000</p>', want: false },
-  { id: 'c', kind: 'question', html: '<p>ok</p>', answer: ' 3 ', want: true },
+  { id: 'c', kind: 'question', html: '<p>ok</p>', answer: ' 3 ', want: false }, /* a garbled key alone: shown, marks nothing (owner, 20 Dec) */
   { id: 'd', kind: 'library', html: '<p> a dingbat in a book</p>', want: false }];
 function faults(read, plant) {
   const learn = read('js/learn.js') + '\n' + read('js/shared-lost.js'), shell = read('js/shell.js'), out = [];

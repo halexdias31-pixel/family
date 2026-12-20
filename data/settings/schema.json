@@ -613,10 +613,9 @@
     "lostGlyphs": [
      "html",
      "text",
-     "words",
-     "answer"
+     "words"
     ],
-    "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields carry a private-use glyph is not shown (js/learn.js lostGlyphs_).",
+    "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields (what is shown) carry a private-use glyph is not shown (js/learn.js lostGlyphs_); a key carrying one marks nothing (learnAsk_, owner 20 Dec).",
     "accept": "accept",
     "or": "|",
     "unseen": [
