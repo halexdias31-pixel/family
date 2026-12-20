@@ -633,7 +633,7 @@ function docketAgainPure_(raw, id, on) {
   let t = null; try { t = JSON.parse(raw); } catch (e) { return null; }
   if (!t || !Array.isArray(t.lists)) return null;
   t = taskOneList_(t);
-  const it = [].concat(...t.lists.map(L => (Array.isArray(L.items) ? L.items : []))).find(x => x && S(x.id) === S(id));
+  const it = cellTasks_(t).find(x => x && S(x.id) === S(id));
   if (!S(id) || !it) return null;
   if (on) it.again = true; else delete it.again;
   return JSON.stringify(t);
