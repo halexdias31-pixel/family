@@ -8,15 +8,15 @@ function docketTidyIds_(pid) { clearCache(); const b = docketAll_(docketImg_())[
 const docketTidyCatOff_ = x => !!x && typeof x === 'object' && x.category != null && DOCKET_TIDY_KEEP_.indexOf(S(x.category).trim().toLowerCase()) < 0;
 function proofDocketTidy_() {
   const me = ownerMe_(); if (!me) return 'no owner found';
-  const left = docketTidyIds_(me.person_id).filter(id => DOCKET_TIDY_GONE_.indexOf(id) >= 0).length, cats = cellItems_(ownerCell_()).filter(docketTidyCatOff_).length;
+  const left = docketTidyIds_(me.person_id).filter(id => DOCKET_TIDY_GONE_.indexOf(id) >= 0).length, cats = cellPairs_(ownerCell_()).map(p => p.x).filter(docketTidyCatOff_).length;
   return left || cats ? left + ' task(s) still to delete, ' + cats + ' hand-typed category(ies) left' : '';
 }
 const docketTidyJob_ = () => ownerTodoJob_(got => {
-  const me = ownerMe_(), ids = me ? docketTidyIds_(me.person_id) : [], tasks = cellItems_(got);
+  const me = ownerMe_(), ids = me ? docketTidyIds_(me.person_id) : [], tasks = cellPairs_(got).map(p => p.x);
   if (tasks.length !== ids.length) return null; /* the cell is not what the rows give: change nothing */
   const gone = tasks.filter((x, i) => DOCKET_TIDY_GONE_.indexOf(ids[i]) >= 0), cats = tasks.filter(docketTidyCatOff_);
   if (!gone.length && !cats.length) return null;
-  got.lists.forEach(L => { if (L && Array.isArray(L.items)) L.items = L.items.filter(x => gone.indexOf(x) < 0); });
+  got.lists.forEach(L => Object.keys(L || {}).forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => gone.indexOf(x) < 0); })); /* each list's tasks */
   cats.forEach(x => { delete x.category; });
   return got;
 });
