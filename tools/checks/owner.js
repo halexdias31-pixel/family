@@ -22,7 +22,7 @@ async function page(plant) {
       const k = x ? learnKeyOf_(x) : '', html = x ? card_(x, null, false, rows, [x]) /* the seedling alone: on a list the pill shows only when due today (owner, 13 Dec card spec) */ : '';
       if (k) LEARN.tried[k] = { given: '1', ok: true, at: now };
       const after = listRows_(stuffTasksBuild_().filter(y => y.madeBy && y.list === 'Ideas')).map(y => y.id);
-      return { by: xs.map(y => madeByOf_(y)).filter((v, i, a) => a.indexOf(v) === i), site: siteAccount_(), ids: xs.map(y => y.id), label: x ? detailOwn_(detailDef_('list'), x).join() : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
+      return { by: xs.map(y => makerId_(y)).filter((v, i, a) => a.indexOf(v) === i), site: siteAccount_(), ids: xs.map(y => y.id), label: x ? detailOwn_(detailDef_('list'), x).join() : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
     }, SB.NOW);
     await pg.close();
   }

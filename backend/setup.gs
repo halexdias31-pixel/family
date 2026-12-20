@@ -227,7 +227,7 @@ function makeBrandAccount(pin) {
     if (norm(existing.verified) === 'pending') { setCell(t, existing, 'verified', 'TRUE'); fixed.push('verified'); }
     if (S(existing.listed) === '') { setCell(t, existing, 'listed', 'FALSE'); fixed.push('listed'); }
     clearCache();
-    const out = { alreadyExisted: true, name: personDisplayName(existing),
+    const out = { alreadyExisted: true, name: fmtName_(existing),
                   personId: S(existing.person_id), fixed: fixed };
     Logger.log(JSON.stringify(out, null, 2));
     return out;
@@ -372,18 +372,18 @@ function dpTutors_(add) {
     if (teaches_(r)) {
       // Availability is ONE cell, not a column per hour — `availSet` unpacks it.
       if (!Object.keys(availSet(tutorAvail_(r))).length) {
-        add('stops bookings', personDisplayName(r) + ' has no free hours',
+        add('stops bookings', fmtName_(r) + ' has no free hours',
             'Their Docket fills the week: nothing can be booked with them until it has a gap.');
       }
       if (!N(r.rate_per_hour)) {
-        add('stops bookings', personDisplayName(r) + ' has no hourly rate',
+        add('stops bookings', fmtName_(r) + ' has no hourly rate',
             text_('dp-no-rate'));
       }
     }
     /* Email is how everybody finds out anything. Without one, every notification this system
        sends to that person is thrown away silently. */
     if (!S(r.email)) {
-      add('nobody is told', personDisplayName(r) + ' (' + role + ') has no email address',
+      add('nobody is told', fmtName_(r) + ' (' + role + ') has no email address',
           text_('dp-no-email'));
     }
   });
@@ -402,7 +402,7 @@ function dpPlaceHours_(add) {
 function dpShares_(add) {
   /* THE EXTRA SEAT IS EACH TUTOR'S OWN SHARE (owner, 28 Nov), at most 1: a figure above it prices as 1. */
   read(TAB.people).rows.forEach(r => {
-    if (N(r.extra_seat_rate) > 1) add('pricing looks wrong', personDisplayName(r) + "'s extra seat is " + N(r.extra_seat_rate),
+    if (N(r.extra_seat_rate) > 1) add('pricing looks wrong', fmtName_(r) + "'s extra seat is " + N(r.extra_seat_rate),
       'It is a FRACTION of their rate, at most 1 — it prices as 1. A value above 1 is usually a pound figure.');
   });
 }

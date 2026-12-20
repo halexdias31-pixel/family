@@ -557,7 +557,8 @@ function seesPerson_(vis, row) {
   return holdsSite_(row);
 }
 
-/* FIRST AND LAST, AND NOTHING ELSE. `full_name` was the same fact typed a third time and the people
+/* THE WHOLE NAME AS A LOOKUP KEY ONLY (owner, 20 Dec: names everywhere show the first name): matching, mail and keys read it; anything
+   shown to a person says fmtName_ (js/shared-names.js), the one name rule. FIRST AND LAST, AND NOTHING ELSE. `full_name` was the same fact typed a third time and the people
    tab's redesign dropped it — see `SCHEMA.people`. */
 function personDisplayName(r) {
   return (firstNameOf_(r) + ' ' + lastNameOf_(r)).trim();
@@ -678,13 +679,13 @@ function kidFirstShared_(r) {
 /* A person's name as it may leave the server, TO THIS REQUEST'S VIEWER (`NET_VIEWER_`). § */
 function nameFor_(r, cardHasHandle) {
   if (!r) return '';
-  if (!minorName_(r) && netSeesWhole_(r[colName_('personId')])) return personDisplayName(r);
+  if (!minorName_(r) && netSeesWhole_(r[colName_('personId')])) return fmtName_(r);
   return nameToOthers_(r, cardHasHandle);
 }
 /* The name as anybody who is not this person or an admin may have it: § */
 function nameToOthers_(r, cardHasHandle) {
   if (!r) return '';
-  if (!namePrivate_(r)) return personDisplayName(r);
+  if (!namePrivate_(r)) return fmtName_(r);
   const first = kidFirst_(r);
   if (!cardHasHandle && firstNameOf_(r) && S(r.handle) && kidFirstShared_(r)) {
     return first + ' (@' + S(r.handle) + ')';
