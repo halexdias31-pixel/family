@@ -64,7 +64,7 @@ const TAB = {
   herd: 'herd',
   facts: 'facts',
   /* The one tasks tab and the one events tab (kinds.json `ledger`). */
-  items: 'items', events_log: 'events_log', things: 'things',
+  items: 'items', events_log: 'events_log', things: 'tasks',
   /* Every receipt ever issued, kept as it was issued. See the schema below. */
   receipts: 'receipts',
   /* The calendar of festivals, as rules rather than dates — see the schema. */
@@ -72,7 +72,7 @@ const TAB = {
   /* What each learner drew on a question — see SCHEMA.answers. */
   answers: 'answers',
   /* Every answer each learner sent, and its verdict — see SCHEMA.submissions. */
-  submissions: 'submissions',
+  submissions: 'entries',
   /* What the weekly parent email sent, or would have — see SCHEMA.digest_log. */
   digest_log: 'digest_log',
   /* A question somebody reported — see SCHEMA.reports. */

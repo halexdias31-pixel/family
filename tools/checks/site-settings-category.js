@@ -16,7 +16,7 @@ function faults(plant) {
   const person = ['PA', 'person', '"Made"', 'own', JSON.stringify(['PA']), '', JSON.stringify({ made_by: 'PB', person_id: 'PA' })];
   const task = [SITE, 'task', '"Site settings"', 'again', JSON.stringify([['PA']]), '', JSON.stringify({ notes: 'the site' })];
   const kept = ['T-2', 'task', '"Another"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ notes: 'mine' })];
-  mk('things', [V().HEAD.things, person, task, kept]);
+  mk('tasks', [V().HEAD.things, person, task, kept]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   if (plant && plant.pure) $('siteSettingsPure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "site-settings-category-13dec", backup: "backup_site_settings_13dec" }, siteSettingsJob_()));');

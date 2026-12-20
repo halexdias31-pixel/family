@@ -23,7 +23,7 @@ function job(code) {
   const row = (id, kind, f) => [id, kind, '', '', '', '', JSON.stringify(f)];
   const P = pid => row(pid, 'person', { person_id: pid, first_name: 'Made' + pid, last_name: 'Up', email: pid.toLowerCase() + '@example.com', date_of_birth: '1990-01-01' });
   /* the site's settings task, made by POWN and shared with PSHR; the old address row names POTH, which must decide nothing. */
-  mk('things', [V.HEAD.things, P('POWN'), P('PSHR'), P('POTH'), row('S1', 'setting', { key: 'owner_email', value: 'poth@example.com' })]);
+  mk('tasks', [V.HEAD.things, P('POWN'), P('PSHR'), P('POTH'), row('S1', 'setting', { key: 'owner_email', value: 'poth@example.com' })]);
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   const $ = c => B.$('(() => {' + c + '})()');

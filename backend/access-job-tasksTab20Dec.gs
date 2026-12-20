@@ -1,7 +1,7 @@
 /* THE TASKS TAB (owner, 20 Dec: the stored names say the glossary word): the store's old tab copied whole as tasks under the write lock, so
    no save lands between the copy and the switch; readers and writers take tasks first (core.gs tabNames_). The old tab is kept. because: should.once+should.safe */
 const TASKS_NEW_TAB_ = 'tasks';
-const TASKS_OLD_TAB_ = () => Object.keys(TAB_NEW_NAME_).find(k => TAB_NEW_NAME_[k] === TASKS_NEW_TAB_);
+const TASKS_OLD_TAB_ = () => 'things'; /* the old name, read by this done job alone */
 const tasksBook_ = () => openCached_(ledgerId_());
 function tasksTabOld_() { return inboxTabsRead_(TASKS_OLD_TAB_()); }
 function tasksTabMade_() { return !!tabFind_(tasksBook_(), [TASKS_NEW_TAB_]); }

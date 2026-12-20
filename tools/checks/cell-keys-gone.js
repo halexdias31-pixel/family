@@ -16,7 +16,7 @@ function faults(plant) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
   const items = [{ title: 'Book dentist' }, { title: 'Walk', every: 1, minutes: 20 }];
-  mk('things', [V().HEAD.things, person('A', 'POWN', { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04', cuts: 1 }], tracks: [{ id: 't1' }], lists: [{ name: 'Docket', items }] }), person('B', 'POTHER', other)]);
+  mk('tasks', [V().HEAD.things, person('A', 'POWN', { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04', cuts: 1 }], tracks: [{ id: 't1' }], lists: [{ name: 'Docket', items }] }), person('B', 'POTHER', other)]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

@@ -34,7 +34,7 @@ export function tabsOf(d) {
   Object.keys(d.schema || {}).forEach(n => add(n, d.schema[n]));
   (d.where || []).forEach(n => add(n, []));
   if (d.events) add(d.events.tab, d.events.columns);
-  if (d.things) add('things', d.things);
+  if (d.things) add('tasks', d.things);
   return Object.keys(tabs).sort().map(n => ({ name: n, cols: colsOf(tabs[n]) }));
 }
 export function migrationSql(tabs) {

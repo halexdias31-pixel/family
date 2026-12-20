@@ -33,7 +33,7 @@ function run(read, tracked, plant) {
     bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
     const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows); const t = bk.tabs[n]; t.getName = () => n; t.setFrozenRows = () => {}; t.getMaxColumns = () => 26; t.getMaxRows = () => 1000; t.insertColumnsAfter = () => {}; };
     const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
-    ['things', 'events_log', 'items', 'rooms'].forEach(n => mk(n, [V.HEAD[n]]));
+    ['events_log', 'items', 'rooms'].forEach(n => mk(n, [V.HEAD[n]])); mk('tasks', [V.HEAD.things]);
     let got; try { B.$(gb); got = B.$('(() => { getPersonRows_ = (m, pl) => { pl.persons = ["sent"]; }; clearCache(); return JSON.stringify(getBuild_({}, false, null, () => null, () => {}).payload.persons); })()'); } catch (e) { got = 'threw: ' + e.message; }
     if (got !== '["sent"]') out.push('backend/doget.gs getBuild_ does not send the things-tab people (getPersonRows_): ' + got); }
   if (/if \(kindSignsIn_\(k\)\) \{ const si = signTask_\(/.test(sh)) out.push('signed in, the Sign out item is one of the people');

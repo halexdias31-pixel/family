@@ -16,7 +16,7 @@ function faults(plant) {
   const person = ['PA', 'person', '"Made"', 'own', JSON.stringify(['PA']), '', JSON.stringify({ made_by: 'PB', person_id: 'PA' })];
   const task = ['T-1', 'task', '"Made-up task"', 'again', JSON.stringify(['PA, PB']), '', JSON.stringify({ notes: 'a, b' })];
   const kept = ['T-2', 'task', '"Already"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ tags: ['one, two'] })];
-  mk('things', [V().HEAD.things, person, task, kept]);
+  mk('tasks', [V().HEAD.things, person, task, kept]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   if (plant && plant.pure) $('personListPure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "person-list-13dec", backup: "backup_person_list_13dec" }, personListJob_()));');

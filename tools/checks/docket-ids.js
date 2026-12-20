@@ -18,9 +18,9 @@ function faults(plant) {
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }, { title: 'Walk', every: 3 },
     { title: 'Morning prayers', every: 3, steps: ['First prayer', 'Second prayer'] }, { id: 'x1', title: 'Book dentist' }, { title: 'Car: MOT\nbook it' }] }] };
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }] }] };
-  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', other)]);
+  mk('tasks', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
-  mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
+  mk('entries', [require('../lib/backend-vm.js').HEAD.submissions]);
   let n = 0; const tick = (pid, k) => $('return JSON.stringify(entrysAppend_("' + pid + '", [{ id: "sdkid' + (++n) + 'abcdef", key: ' + JSON.stringify('habit:docket:' + k) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], ' + Date.UTC(2026, 11, 7, 9, 0) + '));');
   tick('POWN', 'Walk@2026-12-06/1'); tick('POWN', 'Walk@2026-12-07/1'); tick('POWN', 'Second prayer@2026-12-07/1');
   tick('POWN', 'Car: MOT\nbook it@once'); tick('POWN', 'x1@once'); tick('POTHER', 'Walk@2026-12-07/1');

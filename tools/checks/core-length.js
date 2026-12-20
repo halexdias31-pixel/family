@@ -17,7 +17,7 @@ function faults(plant) {
   const task = ['T-1', 'task', '"Made-up task"', 'again', JSON.stringify([['PA']]), '', JSON.stringify({ minutes: 45, notes: 'n' })];
   const both = ['T-2', 'task', '"Both"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ minutes: 30, length: 60 })];
   const kept = ['T-3', 'task', '"Already"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ length: 20 })];
-  mk('things', [V().HEAD.things, person, task, both, kept]);
+  mk('tasks', [V().HEAD.things, person, task, both, kept]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   if (plant && plant.pure) $('coreLengthPure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "core-length-14dec", backup: "backup_core_length_14dec" }, coreLengthJob_()));');

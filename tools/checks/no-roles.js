@@ -17,7 +17,7 @@ function backend(code) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const row = (id, kind, f) => [id, kind, '', '', '', '', JSON.stringify(f)];
   const P = (pid, extra) => row(pid, 'person', Object.assign({ person_id: pid, first_name: 'Made' + pid, last_name: 'Up', handle: 'h' + pid, email: pid.toLowerCase() + '@example.com', date_of_birth: '1990-01-01', made_by: 'POWN' }, extra));
-  mk('things', [V.HEAD.things,
+  mk('tasks', [V.HEAD.things,
     P('POWN', { role: 'owner' }), P('PADM', { role: 'owner, teacher' }), P('PTUT', { role: 'teacher', listed: 'TRUE' }),
     P('PKID', { role: 'child', date_of_birth: '2016-01-01' }), P('PPAR', { role: 'carer' }), P('PPLN', {}), P('POTH', {}),
     row('F1', 'family_link', { link_id: 'F1', parent_id: 'PPAR', child_id: 'PKID', state: 'accepted' }),

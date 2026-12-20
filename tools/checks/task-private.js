@@ -16,7 +16,7 @@ function faults(read, plant) {
   const items = R('backend/items.gs'), i = items.indexOf('function taskMaySee_'), body = items.slice(i, items.indexOf('\n}', i));
   if (/activity/.test(body)) out.push('taskMaySee_ reads a row\'s activity: no activity is seen differently');
   const L = require('../lib/docket-rows.js'), x = L.book(), $ = x.$, J = JSON.stringify, H = require('../lib/backend-vm.js').HEAD;
-  x.mk('things', [H.things,
+  x.mk('tasks', [H.things,
     ['PA', 'person', J('Ann'), 'own', J(['PA', '']), '', J({ role: 'admin', last_name: 'Made', handle: 'ann_calm1' })],
     ['PB', 'person', J('Bo'), 'own', J(['PB', 'PA']), '', J({ last_name: 'Made', handle: 'bo_kind2' })],
     ['PC', 'person', J('Cy'), 'own', J(['PC', 'PA']), '', J({ last_name: 'Made', handle: 'cy_bold3' })],
