@@ -9,12 +9,16 @@ const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.tes
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
   || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
 /* WHAT THE BACKEND SAYS OF A ROW'S WORDS, beside the names of the details it holds (library-machine.gs libMachineHas_, `?cards=has`), no word
-   itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture. */
+   itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture. */
 const lostTokens_ = w => { const h = String((w && w.html) || ''), own = LEARN_PIC_.test(h) || /<svg|<img/i.test(String((w && w.diagram) || ''));
-  return [LEARN_LOST_MARK_.test(h) ? '~ph' : '', Object.keys(w || {}).some(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])) ? '~glyph' : '', learnFigNeed_(h) && !own ? '~fig' : '', LEARN_PIC_.test(h) ? '~pic' : ''].filter(Boolean); };
+  return [LEARN_LOST_MARK_.test(h) ? '~ph' : '', Object.keys(w || {}).some(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])) ? '~glyph' : '', ...Object.keys(w || {}).filter(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])).map(f => '~glyph:' + f), learnFigNeed_(h) && !own ? '~fig' : '', LEARN_PIC_.test(h) ? '~pic' : ''].filter(Boolean); };
 /* THE ROWS THAT CANNOT BE SHOWN WHOLE, from the public rows and those words (tools/machine-cards.js, at the deploy): a placeholder; or a figure
    referred to that no row of its question (its stem, a part: js/learn.js learnStems_) holds as a figure or a picture in its words. */
-const lostIds_ = (rows, has) => { const k = r => r.paper_id + '|' + r.question, toks = id => String((has && has[id]) || '').split(/\s+/), fig = new Set();
+/* `details` (the schema's question answer.lostGlyphs, the site's own rule: js/learn.js lostGlyphs_): a glyph withholds a row only where it sits in
+   one of them; a note, an accept list or the card's copy hides nothing (20 Dec). A row the Ledger names no glyph detail of keeps `~glyph`. */
+const glyphLost_ = (t, details) => { if (t.indexOf('~glyph') === -1) return false; const at = t.filter(x => x.indexOf('~glyph:') === 0);
+  return !details || !at.length || at.some(x => details.indexOf(x.slice(7)) !== -1); };
+const lostIds_ = (rows, has, details) => { const k = r => r.paper_id + '|' + r.question, toks = id => String((has && has[id]) || '').split(/\s+/), fig = new Set();
   rows.forEach(r => { const t = toks(r.row_id); if (r.paper_id && (t.indexOf('diagram') !== -1 || t.indexOf('~pic') !== -1)) fig.add(k(r)); });
-  return rows.filter(r => { const t = toks(r.row_id); return t.indexOf('~ph') !== -1 || t.indexOf('~glyph') !== -1 || (t.indexOf('~fig') !== -1 && !fig.has(k(r))); }).map(r => r.row_id); };
+  return rows.filter(r => { const t = toks(r.row_id); return t.indexOf('~ph') !== -1 || glyphLost_(t, details) || (t.indexOf('~fig') !== -1 && !fig.has(k(r))); }).map(r => r.row_id); };
 if (typeof module !== 'undefined') module.exports = { learnFigNeed_, learnWordsLost_, LEARN_PIC_, LEARN_LOST_MARK_, LOST_GLYPH_, lostTokens_, lostIds_ };
