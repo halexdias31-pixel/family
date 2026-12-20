@@ -12,9 +12,9 @@ function proofDocketTidy_() {
   return left || cats ? left + ' task(s) still to delete, ' + cats + ' hand-typed category(ies) left' : '';
 }
 const docketTidyJob_ = () => ownerTodoJob_(got => {
-  const me = ownerMe_(), ids = me ? docketTidyIds_(me.person_id) : [], items = cellItems_(got);
-  if (items.length !== ids.length) return null; /* the cell is not what the rows give: change nothing */
-  const gone = items.filter((x, i) => DOCKET_TIDY_GONE_.indexOf(ids[i]) >= 0), cats = items.filter(docketTidyCatOff_);
+  const me = ownerMe_(), ids = me ? docketTidyIds_(me.person_id) : [], tasks = cellItems_(got);
+  if (tasks.length !== ids.length) return null; /* the cell is not what the rows give: change nothing */
+  const gone = tasks.filter((x, i) => DOCKET_TIDY_GONE_.indexOf(ids[i]) >= 0), cats = tasks.filter(docketTidyCatOff_);
   if (!gone.length && !cats.length) return null;
   got.lists.forEach(L => { if (L && Array.isArray(L.items)) L.items = L.items.filter(x => gone.indexOf(x) < 0); });
   cats.forEach(x => { delete x.category; });
