@@ -52,7 +52,7 @@ function whole(plant) {
   if (plant === 'raw') B.$("taskStd_ = it => ({ task: it })");
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
   if (plant === 'order') re('docketNext_', 'tickSiteOrder_(', '((a) => a.map((_, i) => i))(');
-  if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { submissionsAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
+  if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { entrysAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
   if (plant === 'get') re('docketAddress_', '&& !post) return', '&& false) return');
   if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => holdsSite_(r)) : null; return pid ?') + ')')");
   const cell = F.CELL(); cell.lists[0].items = cell.lists[0].items.filter(x => !x.tracks)
@@ -69,9 +69,9 @@ function whole(plant) {
     ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s, getContent: () => s }) }) };
     Utilities = { getUuid: () => '0123-4567' }; tzNow_ = () => '2026-12-12 10:00'; webAppUrl_ = () => 'https://script.example/exec';
     postSavePerson_ = (b, f, v) => { __rows.find(r => r.person_id === b.personId)[f] = v; return { getContent: () => '{"success":true}' }; };
-    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
+    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; entrysTouched_ = () => {};
     requestFresh_ = () => {}; ledgerId_ = () => ''; SpreadsheetApp = { flush: () => {} }; printTicked_ = () => {};
-    submissionsAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
+    entrysAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
     docketSharedOf_ = () => []; docketLeads_ = () => ({});
     readKindCols_ = () => ({ rows: __ticks.map(k => ({ person_id: k.split(' ')[0], key: k.split(' ')[1] })) }); /* their kept keys: the ticks written */
   })()`);

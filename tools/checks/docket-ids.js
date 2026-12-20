@@ -21,7 +21,7 @@ function faults(plant) {
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
-  let n = 0; const tick = (pid, k) => $('return JSON.stringify(submissionsAppend_("' + pid + '", [{ id: "sdkid' + (++n) + 'abcdef", key: ' + JSON.stringify('habit:docket:' + k) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], ' + Date.UTC(2026, 11, 7, 9, 0) + '));');
+  let n = 0; const tick = (pid, k) => $('return JSON.stringify(entrysAppend_("' + pid + '", [{ id: "sdkid' + (++n) + 'abcdef", key: ' + JSON.stringify('habit:docket:' + k) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], ' + Date.UTC(2026, 11, 7, 9, 0) + '));');
   tick('POWN', 'Walk@2026-12-06/1'); tick('POWN', 'Walk@2026-12-07/1'); tick('POWN', 'Second prayer@2026-12-07/1');
   tick('POWN', 'Car: MOT\nbook it@once'); tick('POWN', 'x1@once'); tick('POTHER', 'Walk@2026-12-07/1');
   { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) return [f]; }

@@ -8,11 +8,11 @@ function postSubmitAnswer_(body, action, began) {
   return answersLocked_(body, text_('msg-no-answer'), pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
-    const out = submissionsAppend_(pid, body.items, body.sent);
-    /* WRITTEN, THEN FLUSHED, THEN SAID — the stamp `submissionsFor_` keys this child's copy by moves only once the rows are on the sheet for another request to read § */
+    const out = entrysAppend_(pid, body.items, body.sent);
+    /* WRITTEN, THEN FLUSHED, THEN SAID — the stamp `entrysFor_` keys this child's copy by moves only once the rows are on the sheet for another request to read § */
     if (out.wrote) {
       try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
-      submissionsTouched_(pid);
+      entrysTouched_(pid);
       /* THE OWNER'S TICK ON AN "Approve print" TASK APPROVES IT (backend/print-post.gs printTicked_); a failure there never loses the tick. */
       try { printTicked_(pid, body.items); } catch (err) { /* said on the requester's task when asked for its status */ }
     }
@@ -38,10 +38,10 @@ function answersLocked_(body, none, write) {
 
 
 /* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few items at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
-/* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readTasks reads the library through libItemsReply_ alone. */
+/* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readTasks reads the library through libTasksEntry_ alone. */
 
 /* THE LIBRARY READ ITSELF, as a entry object: libItems and readTasks both answer through it, so their steps are one. */
-function libItemsReply_(body) {
+function libTasksEntry_(body) {
   /* A GUEST (owner, 15 Nov) reads by the device she says she is — questions too (owner, 17 Nov: kinds.json `see.who: anyone`). */
   const guest = S(body.guest).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX);
   const me = findPerson('', S(body.personId)) || (guest ? { person_id: 'guest:' + guest, roles: '' } : null);
@@ -70,7 +70,7 @@ function readTasksRole_(me) {
 }
 /* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `taskDoors_` (kinds.json `posts` `items`). */
 /* `self` is your own only; `other` is somebody else's, an admin's alone; `logged` leaves a lens_log row of ids; `blank` lets an admin ask for none (a new person's form). */
-function readItemsOwn_(kind, how, body, began, verb) {
+function readTasksOwn_(kind, how, body, began, verb) {
   const me = findPerson('', S(body.personId));
   const role = readTasksRole_(me);
   if (!me || !pidOf_(me) || !taskMay_(kind, verb || 'read', role)) return refuse_('err-not-authorised', 'refused');
@@ -91,7 +91,7 @@ function readItemsOwn_(kind, how, body, began, verb) {
   }
   return how.other(o, kind + ':' + (verb || 'read'), began);
 }
-function postReadItems_(body, action, began, verb) {
+function postReadTasks_(body, action, began, verb) {
   verb = verb === 'list' ? 'list' : 'read';
   /* THE GATE IS `anyone` (15 Nov), so WHO ASKS IS THE TOKEN'S, never a personId the request names; a dead token is signed out, not a guest. */
   const who = S(body.token) ? authWhoIs_(body.token) : null;
@@ -100,21 +100,21 @@ function postReadItems_(body, action, began, verb) {
   /* A LIBRARY ITEM IS ASKED BY ITS LEARNING ACTIVITY (step 3a: a folded kind is a task with `activity`), else by its kind. */
   const kind = S(body.activity) || S(body.kind);
   const doors = taskDoors_();
-  if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
+  if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readTasksOwn_(kind, doors[kind + ':' + verb], body, began, verb);
   if (verb === 'list' || !readTasksLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
   const me = who;
   if (!taskMay_(READ_ITEMS_SHELF[kind], 'read', readTasksRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
   const pre = readTasksLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
-  const out = libItemsReply_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
+  const out = libTasksEntry_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
   out.kind = kind;
   return jsonOut(out);
 }
 
 /* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (taskMay_, permissions.json item rows), then answered */
 /* by its handler in `taskDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
-function itemsWrite_(verb, body, began) {
+function tasksWrite_(verb, body, began) {
   const b = Object.assign({}, body);
   delete b.item;
   return taskDoor_(S(body.item), verb, b, began);

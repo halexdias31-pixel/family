@@ -147,7 +147,7 @@ function markPoints_(body, given, of) {
 }
 /* SET and ORDERED: the answer's tasks (split at commas, new lines and arrows), each spelt one way (`spell h~heads t~tails`); a set is every listed
    item once and nothing more, an ordered list is one accept's tasks in its order. */
-function markItems_(body, given, x, kind, or) {
+function markTasks_(body, given, x, kind, or) {
   const cl = body.split(/\s*,\s*/), spell = {};
   cl.slice(1).forEach(c => { const m = /^\s*spell\s+(.*)$/i.exec(c); if (m) m[1].split(/\s+/).forEach(g => { const s = g.toLowerCase().split('~'); s.forEach(t => { spell[t] = s[0]; }); }); });
   const task = s => String(s).toLowerCase().replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ').split(/[^a-z0-9.]+/).filter(t => t && t !== 'and').map(t => spell[t] || t);
@@ -304,7 +304,7 @@ function markRule_(rule, given, x, or, D, source) {
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
   if (type === 'sum') return /\bfrom\b/i.test(body) ? markSumFrom_(body, given, of) : markNumbers_('sum ' + body, given, x, of);
   if (type === 'equiv' || type === 'simplest') return markAlgebra_(type, body, given, of); /* js/shared-marking.js: exact normal form and values both, else null */
-  if (type === 'set' || type === 'ordered') { const r = markItems_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
+  if (type === 'set' || type === 'ordered') { const r = markTasks_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in markRows whose `row` pattern

@@ -38,9 +38,9 @@ function faults(plant) {
     ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s, getContent: () => s }) }) };
     Utilities = { getUuid: () => '0123-4567' }; tzNow_ = () => '2026-12-12 10:00';
     postSavePerson_ = (b, f, v) => { __rows.find(r => r.person_id === b.personId)[f] = v; return { getContent: () => '{"success":true}' }; };
-    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
+    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; entrysTouched_ = () => {};
     requestFresh_ = () => {}; ledgerId_ = () => ''; SpreadsheetApp = { flush: () => {} }; printTicked_ = () => {};
-    submissionsAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
+    entrysAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
     docketLeads_ = () => ({}); readKindCols_ = () => ({ rows: __ticks.map(k => ({ person_id: k.split(' ')[0], key: k.split(' ')[1] })) });
     docketSharedOf_ = () => [{ id: 'shared-T9', sharedId: 'T9', title: 'Fix the fence', made_by: 'P088' }, { id: 'shared-T8', sharedId: 'T8', title: 'Paint the hall', made_by: 'P077' }];
     taskSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
@@ -121,9 +121,9 @@ function reading(plant) {
     ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s, getContent: () => s }) }) };
     Utilities = { getUuid: () => '0123-4567' }; tzNow_ = () => '2026-12-12 10:00';
     postSavePerson_ = (b, f, v) => { __rows[0][f] = v; return { getContent: () => '{"success":true}' }; };
-    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
+    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; entrysTouched_ = () => {};
     requestFresh_ = () => {}; ledgerId_ = () => ''; SpreadsheetApp = { flush: () => {} }; printTicked_ = () => {};
-    submissionsAppend_ = (pid, rows) => { rows.forEach(r => __att.push({ key: r.key, typed: r.answer, got: r.verdict, when: ++clock })); return { wrote: rows.length }; };
+    entrysAppend_ = (pid, rows) => { rows.forEach(r => __att.push({ key: r.key, typed: r.answer, got: r.verdict, when: ++clock })); return { wrote: rows.length }; };
     readKindCols_ = (k, cols) => ({ rows: __att.map(a => ({ person_id: 'P088', key: a.key, answer: a.typed, verdict: ${plant === 'note'} && cols.length < 4 ? 'right' : a.got, [colName_('pressedAt')]: Date.UTC(2026, 11, 12, 9, 0) + a.when * 1000 })) });
     docketLeads_ = () => ({}); docketSharedOf_ = () => []; fetchSiteThenRaw_ = () => ({ got: ${JSON.stringify(TEXTS)} });
   })()`);

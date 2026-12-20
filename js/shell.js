@@ -108,7 +108,7 @@ const recE_ = x => { let e = REC_.get(x); if (!e) REC_.set(x, e = {}); return e;
 const recSrc_ = x => { const e = x && typeof x === 'object' ? REC_.get(x) : null; return e ? e.src : undefined; };
 /* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
 const KIND_WITH_ = new WeakMap();
-const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
+const kindTasksWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
 /* A KIND'S ROWS WITH THE PAYLOAD LISTS IT NAMES (kinds.json `with.lists`: a tutor is a person): each listed row joined onto the kept row of the
    same id (its details added), else one row more; one array while the lists are the same, so what was worked out of them is kept. because: should.once */
 const ROWS_WITH_ = new WeakMap();
@@ -144,14 +144,14 @@ function stuffTasksBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
   const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; } /* the counts that went with that build */
   const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length : ''].join('|');
-  try { const got = stuffItemsFill_(out);
+  try { const got = stuffTasksFill_(out);
     if (stuffKey_() === k) { if (String(k).split('|')[0] !== STUFF_KEEP_V_) { STUFF_BUILT_.clear(); STUFF_KEEP_V_ = String(k).split('|')[0]; } /* a new data version: the old builds go */
       STUFF_BUILT_.set(k, { out: got, n: DETAIL_N_ }); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
     return got; } finally { STUFF_BUILDING_ = null; } /* a build that moved the version (a slice asked) is not kept */
 }
-function stuffItemsFill_(out) {
+function stuffTasksFill_(out) {
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
+    const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.items && Array.isArray(kept) ? kindTasksWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (recSees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (a kind that signs in, from the schema: kindSignsIn_): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -498,7 +498,7 @@ const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function'
    the name of a detail the record holds (its `account`), is no tag. tools/checks/card-spec.js */
 const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
 const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
-const cardFieldWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.field) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
+const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.field) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
@@ -509,7 +509,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
          record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
       if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
-      if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
+      if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */

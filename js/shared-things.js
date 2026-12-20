@@ -2,7 +2,7 @@
    time, details) and back, each value held once; code both sides run (backend/files.json takes js/shared*.js). each fact in one place. because: site.holds+should.once */
 const taskJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
 /* A KIND'S THING SHAPE (tools/lib/thing.js) as the store splits a row by it. */
-const itemShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
+const taskShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
 /* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS THINGS CELLS. */
 function taskCells_(T, d) {
   const rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };
@@ -27,7 +27,7 @@ const taskKey_ = (id, d) => JSON.stringify([String(id ?? ''), Object.keys(d).sor
 /* ONE ROW PER ID (owner, 4 Dec): rows of one kind with the same id are one task; the first written wins, a later identical copy is passed
    over, and a later copy that differs is a clash (named, never chosen between). An empty id is never merged. `key(r)` is the row's id,
    `same(a, b)` whether two rows hold the same. { rows, clash: [ids] } because: site.holds+should.once (each fact in one place) */
-function itemsOnce_(rows, key, same) {
+function tasksOnce_(rows, key, same) {
   const first = {}, out = [], clash = [];
   rows.forEach(r => {
     const k = key(r);

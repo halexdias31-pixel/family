@@ -38,7 +38,7 @@ function signInRow_(t0, r, body, by) {
      (core.gs ledgerStamp_), so each sign-in threw every kept payload away and the next open, this one's included, built it again. No payload
      reads a sign-in row, so it is the backend's own write, as a tick is. because: should.now */
   ledgerOwnWrite_();
-  try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, null)); }
+  try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginEntryFor_(r, tok, null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
       error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});
@@ -177,7 +177,7 @@ function familyNamesOf_(r) {
 
 /* `extra` IS WHAT ONE DOOR HAS TO SAY THAT THE OTHERS DO NOT — Google taking a PENDING row back
    (`googleLogin`). Laid over the entry, so the phone reads one shape whichever door it came through. */
-function loginReplyFor_(r, token, extra) {
+function loginEntryFor_(r, token, extra) {
 // 'parent'/'kid' are what the frontend calls client/student.
   /* THE ENTRY IS FOR THE PERSON SIGNING IN (342): § */
   netViewerSet_(r);
@@ -227,7 +227,7 @@ function loginReplyFor_(r, token, extra) {
   return jsonOut(out);
 }
 /* ---------- ONE ROW PER PRESS, APPENDED § */
-function submissionsAppend_(pid, tasks, sent) {
+function entrysAppend_(pid, tasks, sent) {
   const t = readKindCols_('submission', [colName_('personId'), colName_('eventId')]);
   if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;

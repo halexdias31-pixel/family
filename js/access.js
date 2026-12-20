@@ -36,7 +36,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
-const fieldServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'object' && TASK_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
+const detailServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'object' && TASK_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = detailRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (detailRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
@@ -79,7 +79,7 @@ function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
   if (field && makerOnly_(x, field, u)) return false;
-  if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
+  if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && detailServes_(x, field, u);
   if (u) return allowedFor_(x, u);
   return readable_('anyone', x);
 }

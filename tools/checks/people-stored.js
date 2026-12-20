@@ -2,7 +2,7 @@
    person row of the things tab, was on no screen; and a "Sign out" card sorted among the people):
    1. backend/store-places.gs personRowsFor_ sends a stored person (not a place) to each viewer its set names, and to nobody else;
    2. backend/doget.gs builds the payload with it (getPersonRows_), and js/shell.js reads it as the person kind's rows (DATA.persons);
-   3. signed in, the Sign in/out item is not one of the people (js/shell.js stuffItemsFill_). Made-up rows only.
+   3. signed in, the Sign in/out item is not one of the people (js/shell.js stuffTasksFill_). Made-up rows only.
    Planted: the set ignored; the read dropped; the sign item kept signed in. because: persons */
 'use strict';
 const vm = require('vm');

@@ -336,7 +336,7 @@ const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));
    of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No task detail says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
-  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
+  /* THE WIRE'S SHORT FORM (backend doget.gs entrysWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
   const sub = D.submissions || {}, w = sub.mine || {}, m = {};
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   /* wire 3: { verdict: { key: at in base 36 } }, a time that was no number as [at] */
@@ -350,7 +350,7 @@ function doneOf_() {
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
 /* WHAT WAS TYPED, FETCHED PER TASK WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
-   submissionsWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
+   entrysWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
 const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
 function learnFill_(t) {
@@ -461,7 +461,7 @@ function learnAnswerPart_(x) {
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -773,7 +773,7 @@ function taskShareTyped_(x, who) {
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
   saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
-function itemPills_(x) {
+function taskPills_(x) {
   const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
   if (!ppl.length && !pr.length && !typed.length) return '';
   const k = pickKey_(x), set = taskSetOf_(x);

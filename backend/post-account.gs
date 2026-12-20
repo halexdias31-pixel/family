@@ -574,7 +574,7 @@ function postDocketImport_(body, action, began) {
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, holdsSite_(me));
-  return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
+  return birthdayTasksPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
     localIso_().slice(0, ISO_DAY_LEN));
 }
 /* DATED FACTS AS DOCKET TASKS (owner, 6 Dec, round 2: a person's or a place's dates are Docket tasks, birthdays the model): worked out from
@@ -582,7 +582,7 @@ function docketBirthdays_(me) {
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
   const people = readKind_('person').rows;
-  return datedItemsPure_(people.filter(r => S(r[colName_('dbsCheckedOn')])).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
+  return datedTasksPure_(people.filter(r => S(r[colName_('dbsCheckedOn')])).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
     [], localIso_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
@@ -590,18 +590,18 @@ function docketDated_() {
    many days before the next lesson there; the task is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
   const places = allPlaces_(), now = localIso_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + ACCT_.aheadDays * TICK_DAY_MIN).slice(0, ISO_DAY_LEN);
-  return bookItemsPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
+  return bookTasksPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
     return pl ? { id: S(d.task_id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(d, S(d.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
 }
 /* Pure. One task per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
-function bookItemsPure_(lessons, today) {
+function bookTasksPure_(lessons, today) {
   return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && ISO_DAY_RE.test(S(l.next)) && l.next >= today).map(l => {
     const d = new Date(Date.UTC(+l.next.slice(0, 4), +l.next.slice(5, 7) - 1, +l.next.slice(8, 10) - Math.floor(+l.days))).toISOString().slice(0, ISO_DAY_LEN);
     return whenWrite_({ id: 'book-' + l.id + '-' + l.next, title: text_('dk-book-place', { place: l.place, day: fmtDate(l.next) }) }, { start: d }); });
 }
 /* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
 const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
-function datedItemsPure_(tutors, lessons, today) {
+function datedTasksPure_(tutors, lessons, today) {
   const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== ACCT_.blankYear + '-01-01';
   return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => whenWrite_({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }) }, { start: yearsOnPure_(t.dbs, Y) })) : [])
     /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: one learner's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
@@ -617,7 +617,7 @@ function birthdayPeoplePure_(rows, links, me, owner) {
   return (rows || []).filter(r => { const p = pidOf_(r); return p && p !== id &&
     (ids[p] || owner); });
 }
-function birthdayItemsPure_(people, today) {
+function birthdayTasksPure_(people, today) {
   return people.filter(p => p && p.id && p.first && ISO_DAY_RE.test(p.dob) && p.dob !== ACCT_.blankYear + '-01-01').map(p => {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */

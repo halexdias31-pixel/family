@@ -18,7 +18,7 @@ const PAGE_PLANTS = {
   listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach('),
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
   qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
-  fieldword: t => t.replace('const cardFieldWord_ = ', 'const cardFieldWord_ = () => false, cardFieldWordAll_ = '),
+  fieldword: t => t.replace('const cardDetailWord_ = ', 'const cardDetailWord_ = () => false, cardFieldWordAll_ = '),
   alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;'),
   nonote: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }") };
 async function page(plant) {
@@ -75,8 +75,8 @@ function run(read, tracked, plant) {
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
   if (QP.r !== "Bible and Theology|Bachelor's degree") out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
-  const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
-  try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
+  const fw = (/^const cardDetailWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
+  try { vm.runInNewContext(fw + '; this.r = [cardDetailWord_({ account: {} }, { field: "type" }, "Account"), cardDetailWord_({}, { field: "role" }, "Role"), cardDetailWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false') out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
   { const t = require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t.join('|') !== 'Thu|7th|Jan') out.push('js/learn.js a date is not its weekday, day and month, each its own tag: ' + JSON.stringify(t instanceof Error ? t.message : t)); }
   /* NO HISTORY, NO CODE OR ID */

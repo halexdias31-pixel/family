@@ -39,7 +39,7 @@ const docketIsRow_ = r => S(r && r.kind) === TASK_KIND_DETAILS.was[DOCKET_KIND] 
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;
 function docketRowsOn_() { return !DOCKET_RAW_; }
 /* ONE TASK AS A TASK ROW'S DETAILS, and back. `keys` only when the store would hand the details back in another order. */
-function docketFieldsOf_(pid, it, n) {
+function docketDetailsOf_(pid, it, n) {
   const d = {};
   if (!it || typeof it !== 'object' || Array.isArray(it)) d['~raw'] = it === undefined ? null : it;
   else Object.keys(it).forEach(k => { d[docketEsc_(k)] = it[k]; });
@@ -124,7 +124,7 @@ function docketRead_(t) {
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
-  const T = storeTaskShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
+  const T = storeTaskShape_('task'), want = w.items.map((it, i) => docketDetailsOf_(pid, it, i));
   /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
   const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, taskCells_(Tk, d));

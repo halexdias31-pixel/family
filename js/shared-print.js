@@ -95,7 +95,7 @@ function sheetEmailPure_(papers, content, say, base) {
 }
 /* A REPLY'S ANSWERS BY NUMBER: "1) 9", "1. 9", "1: 9", "Q1 9" or "Question 1: 9"; with no numbered line, each line in turn is the next
    answer. The quoted email (lines from "On … wrote:", "From:", or starting ">") is not the entry. */
-function sheetReplyPure_(text) {
+function sheetEntryPure_(text) {
   const mine = [];
   for (const l of String(text == null ? '' : text).replace(/\r/g, '').split('\n')) {
     if (/^\s*On\b.*\bwrote:\s*$/.test(l) || /^\s*-{2,}\s*Original Message/i.test(l) || /^\s*From:\s/.test(l) || /^\s*Sent from my\b/i.test(l)) break;

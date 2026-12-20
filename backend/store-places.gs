@@ -8,7 +8,7 @@ const jsonOr_ = (v, d) => { const x = taskJson_(v); return x === undefined ? d :
    person, its goal `place` (what makes it one, as `teaches` makes a tutor), its set [its own id, the owner] as a person's [person_id,
    shared_with]; and back (placeJoinPure_). place-person-10dec moved the old place rows. because: should.once */
 const PLACE_GOAL_ = 'place';
-function placeItemPure_(p, owner) {
+function placeTaskPure_(p, owner) {
   const o = Object.assign({}, p), name = o.name; delete o.name; delete o.lead;
   return { id: S(p.id), kind: 'person', words: name === undefined ? '' : JSON.stringify(name), goal: PLACE_GOAL_, set: JSON.stringify([S(p.id), owner ? S(owner) : null]), time: '', fields: JSON.stringify(o) };
 }
@@ -69,7 +69,7 @@ function placeSet_(t, row, values) {
     if (v === '') delete p[k]; else p[k] = v;
     row[f] = storeCellOut_(v); changed.push(f);
   });
-  if (changed.length) { const c = placeItemPure_(p, ''); c.set = S(h.set); storeTaskWrite_(img, c); }
+  if (changed.length) { const c = placeTaskPure_(p, ''); c.set = S(h.set); storeTaskWrite_(img, c); }
   return changed;
 }
 /* THE PLACES ONE PERSON KEEPS. */

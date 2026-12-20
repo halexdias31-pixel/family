@@ -6,7 +6,7 @@
               with the printable PDF (backend/print-post.gs, never the mark scheme). To the person's own email, else a parent's.
      entries  the entries to a send, read from the owner's Gmail (backend/inbox.gs, read only), each answer marked by the one marker
               (js/shared-print.js sheetMarkPure_ → js/mark-levels.js markAnswer_, the site's one marker) and kept on the student's done record as an answer in
-              the site is (dopost.gs submissionsAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
+              the site is (dopost.gs entrysAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
    A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the entries already read. No price anywhere. because: should.once+owner */
 /* An emailed sheet's id length, and how many answers one look at the inbox reads. § */
 const SHEET_MAIL_ = { idLen: 20, inboxMax: 20 };
@@ -49,7 +49,7 @@ function sheetPlainOf_(part) {
   for (const p of part.parts || []) { const t = sheetPlainOf_(p); if (t) return t; }
   return '';
 }
-function sheetRepliesOp_(body) {
+function sheetEntriesOp_(body) {
   const id = S(body.id).replace(/[^a-z0-9]/gi, ''), sends = id ? [sheetSendOf_(id)].filter(Boolean) : sheetSends_();
   if (id && !sends.length) return { error: text_('err-not-found'), why: 'send' };
   const tasks = [];
@@ -68,11 +68,11 @@ function sheetReadOne_(o) {
   if (!fresh.length) return [];
   const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, tasks = [], D = sheetMarkData_();
   fresh.forEach(m => { const msg = inboxGet_('messages/' + encodeURIComponent(S(m.id)) + '?format=full'), at = Number(msg.internalDate) || Date.now();
-    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => tasks.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
+    sheetMarkPure_(o.papers, content, sheetEntryPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => tasks.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
   let out = {};
-  const busy = withWriteLock_(() => { clearCache(); out = tasks.length ? submissionsAppend_(o.who, tasks) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
+  const busy = withWriteLock_(() => { clearCache(); out = tasks.length ? entrysAppend_(o.who, tasks) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
   if ((busy && busy.busy) || out.error) throw new Error(out.error || text_('err-busy-resend'));
-  if (out.wrote) submissionsTouched_(o.who);
+  if (out.wrote) entrysTouched_(o.who);
   fresh.forEach(m => o.read.push(S(m.id)));
   sheetKeep_(o);
   return tasks;
@@ -85,7 +85,7 @@ function sheetAnswer_(body, v) {
   try {
     const op = S(body.op);
     if (op === 'send') return sheetSendOp_(body);
-    if (op === 'replies') return sheetRepliesOp_(body);
+    if (op === 'replies') return sheetEntriesOp_(body);
     return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
   } catch (e) { return { error: S(e && e.message || e).slice(0, LINE_MAX), why: 'sheet' }; }
 }

@@ -14,7 +14,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   mk('things', [V().HEAD.things]); mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]); mk('submissions', [V().HEAD.submissions]);
-  let n = 0; const rec = (pid, k) => $('return JSON.stringify(submissionsAppend_("' + pid + '", [{ id: "schk' + (++n) + 'abcdefgh", key: ' + JSON.stringify(k) + ', answer: "e4", verdict: "said", at: Date.UTC(2026, 11, 13, 9, 0), label: "x" }], Date.UTC(2026, 11, 13, 9, 0)));');
+  let n = 0; const rec = (pid, k) => $('return JSON.stringify(entrysAppend_("' + pid + '", [{ id: "schk' + (++n) + 'abcdefgh", key: ' + JSON.stringify(k) + ', answer: "e4", verdict: "said", at: Date.UTC(2026, 11, 13, 9, 0), label: "x" }], Date.UTC(2026, 11, 13, 9, 0)));');
   rec('PKID', 'chess:chess'); rec('PKID', 'chess:chess@once'); rec('PKID', 'chess:chessboard'); rec('POTHER', 'habit:task:walk@n0');
   if (plant && plant.code) $(plant.code);
   const run = () => $('return migrate_(Object.assign({ id: "chess-key-13dec", backup: "backup_chess_key_13dec" }, chessKeyJob_()));');

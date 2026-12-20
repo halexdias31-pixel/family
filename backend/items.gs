@@ -19,7 +19,7 @@ function taskViewer_(row) {
   return { row, id, site: holdsSite_(row), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names: every account is the same (owner, 9 Dec), so a guest or a member. */
-function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
+function taskRole_(v) { return !v.row ? 'anyone' : 'member'; }
 
 /* WHOSE A TASK IS: the values of its kind's `owner` columns (a cell may list several, comma-separated). */
 /* ONE DETAIL FOR EVERYONE (owner, 9 Dec): every stored kind's people are its `made_by` and its `shared_with`, beside any owner column the
@@ -44,12 +44,12 @@ function taskMaySee_(spec, data, v) {
   if (words.indexOf('signedin') !== -1) return true;
   /* ONE SET CHECK (should): the viewer's own id against the ids the task names (its owner columns, its person or learner); never a relation. */
   // because: word:derive (the schema's id columns a row names its people by)
-  return itemSharedWith_(spec, data, v, words);
+  return taskSharedWith_(spec, data, v, words);
 }
 /* THE TASK'S PEOPLE, the one privacy question of the door (owner, 9 Dec: who sees what is decided ONLY per task: a task shared with three
    people is seen by those three, plus whoever made it; no relation, "family" or "teaches", widens it; children still never see prices):
    its owner columns and the person or learner it names. tools/checks/per-task.js holds it. */
-function itemPeople_(spec, data) {
+function taskPeople_(spec, data) {
   return taskOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
 /* SHARING ONLY (owner, 9 Dec): a person in the task's set may see it, as they may write it (taskWrite_); a kind no see-word opens to its
@@ -57,17 +57,17 @@ function itemPeople_(spec, data) {
 const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
 /* The words a set may say for itself rather than accounts; the minutes around a new task looked at for an overlap; ids per Wikidata call (its own most). § */
 const TASKS_ = { own: ['self', 'family', 'staff'], overlapMin: 120, worldBatch: 50 };
-const itemSetWords_ = via => [].concat(via || []).some(w => TASKS_.own.indexOf(norm(w)) !== -1);
+const taskSetWords_ = via => [].concat(via || []).some(w => TASKS_.own.indexOf(norm(w)) !== -1);
 /* WHO MAY CHANGE A ROW (owner, 9 Dec: no roles; the owner made the site's rows, so made_by and shared_with decide): its `made_by` and
    `shared_with`; a list kind's row (a task: anyone shares any task with anyone) or a row that names no maker, its owner columns too. No kind is
    anyone's by its name. tools/checks/no-roles.js. because: should.once+persons */
-function itemWriters_(kind, spec, data) {
+function taskWriters_(kind, spec, data) {
   if (LIST_KINDS[kind] || !S((data || {})[colName_('madeBy')])) return taskOwners_(spec, data || {});
   const out = []; [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
-const taskMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && itemWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
-function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
+const taskMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && taskWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
+function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (taskSetWords_(via) && sharedOn_(taskPeople_(spec, data), v.id)); }
 
 /* THE DETAILS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
@@ -97,12 +97,12 @@ function taskIdOf_(sheet, row) {
 }
 /* A ROW'S KIND BY A RELATION OF ITS PERSON (kinds.json `kindBy.relation`, relationsOf_: one who teaches is a tutor), never a label. because: persons */
 const kindByHolds_ = (b, row) => !!b && (b.relation ? !!relationsOf_(row)[b.relation] : norm(row[b.column]).indexOf(b.match) !== -1);
-function itemKindOf_(kind, sheet, row) {
+function taskKindOf_(kind, sheet, row) {
   const b = sheet.kindBy;
   return kindByHolds_(b, row) ? b.kind : kind;
 }
 /* A BLOB KIND (the library) keeps its JSON in six chunks, as lib_* always did. */
-function itemBlob_(row, pre) {
+function taskBlob_(row, pre) {
   let s = '';
   for (let i = 1; i <= 6; i++) s += S(row[pre + i]);
   try { return JSON.parse(s); } catch (err) { return null; }
@@ -113,8 +113,8 @@ function taskRows_(kind) {
   /* THE ONE STORE (core.gs `read`): a moved kind's rows come from the items tab, the rest from their own tab, shaped alike. */
   return read(home.tab).rows.map(r => {
     const id = taskIdOf_(home, r);
-    if (!id || itemKindOf_(homeKind, home, r) !== kind) return null;
-    const data = home.blob ? (itemBlob_(r, 'content_') || {}) : Object.assign({}, r);
+    if (!id || taskKindOf_(homeKind, home, r) !== kind) return null;
+    const data = home.blob ? (taskBlob_(r, 'content_') || {}) : Object.assign({}, r);
     delete data._row; delete data._item;
     return { id, kind, data, _row: r };
   }).filter(Boolean);
@@ -142,7 +142,7 @@ function taskMayWrite_(kind, spec, v) {
      each to the rows whose set names them. */
   if (LIST_KINDS[kind] && (spec.sheet.owner || []).length) return true;
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self');
-  return taskMay_(kind, 'save', itemRole_(v));
+  return taskMay_(kind, 'save', taskRole_(v));
 }
 const MADE_BY_F_ = () => colName_('madeBy'); /* asked when used: colName_ is js/shared-names.js, loaded after this file */
 function taskWrite_(body, v) {
@@ -172,7 +172,7 @@ function taskWrite_(body, v) {
     const wf = (spec.world.fields || []);
     given = Object.assign({}, given); wf.forEach(f => { if ((spec.world.keep || []).indexOf(f) === -1 || have) delete given[f]; }); /* a new task keeps what its world spec says it may bring (`keep`, e.g. a year to tell two films apart) */
     if (S(given.title) && (!have || S(have.data.title) !== S(given.title))) {
-      const got = itemWorld_(spec.world, given);
+      const got = taskWorld_(spec.world, given);
       if (got.bad) return { error: got.bad, why: 'world' };
       wf.forEach(f => { given[f] = got[f] === undefined ? '' : got[f]; });
     }
@@ -239,7 +239,7 @@ function taskDetail_(F, v) {
   if (t === 'word') return { v: norm(s) };
   if (t === 'person') return findPerson(s) ? { v: s } : say('is nobody this site knows.');
   if (t === 'choice') {
-    const opts = Array.isArray(F.options) ? F.options : itemOptions_(F.options);
+    const opts = Array.isArray(F.options) ? F.options : taskOptions_(F.options);
     return opts.indexOf(s) !== -1 ? { v: s } : say('must be one of ' + opts.join(', ') + '.');
   }
   if (t === 'date') return ISO_DAY_RE.test(s) ? { v: s } : say('must be a date (yyyy-mm-dd).');
@@ -252,7 +252,7 @@ function taskDetail_(F, v) {
   return say('has an unknown type ' + t + '.');
 }
 /* OPTIONS NAMED BY A WORD rather than listed (one list, never two): `person.facts.keys`. */
-function itemOptions_(name) {
+function taskOptions_(name) {
   if (name === 'person.facts.keys') return PERSON_FACT_KEYS;
   return [];
 }
@@ -271,14 +271,14 @@ function taskFromRequest_(spec, body, v) {
 }
 /* DETAILS GIVEN BY THE WORLD (owner, 1 Dec; because: world:wikidata): fetched at save time from a public source, never typed. */
 /* `world.from` names the source; wikidata finds a film by its English title (and the year, when sent as a hint). */
-function itemWorld_(world, out) {
+function taskWorld_(world, out) {
   if (world.from !== 'wikidata') return { bad: 'unknown source ' + world.from + '.' };
   const title = S(out.title).trim(), year = Number(S(out.year)) || 0;
   if (!title) return {};
   const pick = rows => (year && rows.find(r => r.year === year)) || rows.sort((a, b) => b.cast.length - a.cast.length)[0]; /* the sent year chooses among same-titled films, else the best-documented (because: world:wikidata) */
   let hit = null;
-  try { hit = pick(itemWorldSparql_(title)); } catch (err) { hit = null; }
-  if (!hit) { try { hit = pick(itemWorldEntities_(title, year)); } catch (err) { return { bad: 'Wikidata could not be reached; try again.' }; } }
+  try { hit = pick(taskWorldSparql_(title)); } catch (err) { hit = null; }
+  if (!hit) { try { hit = pick(taskWorldEntities_(title, year)); } catch (err) { return { bad: 'Wikidata could not be reached; try again.' }; } }
   return hit || { bad: 'No film called ' + title + ' is on Wikidata.' }; /* because: world:wikidata */
 }
 /* ONE WIKIDATA FETCH, tried again once when the service answers 5xx or not at all (because: world:standards). */
@@ -291,7 +291,7 @@ function taskWorldGet_(url) {
   }
 }
 /* THE FILM BY ITS ENGLISH TITLE OR ALIAS, from the query service. */
-function itemWorldSparql_(title) {
+function taskWorldSparql_(title) {
   const q = 'SELECT ?f (MIN(YEAR(?d)) AS ?year) (SAMPLE(?rt) AS ?runtime)'
     + ' (GROUP_CONCAT(DISTINCT ?dl; separator=", ") AS ?director) (GROUP_CONCAT(DISTINCT ?cl; separator=", ") AS ?cast) WHERE {'
     + ' ?f rdfs:label|skos:altLabel ' + JSON.stringify(title) + '@en; wdt:P31/wdt:P279* wd:Q11424.' /* Wikidata's own vocabulary (because: world:standards) */
@@ -305,7 +305,7 @@ function itemWorldSparql_(title) {
 }
 /* THE FILM BY SEARCH, when the query service finds none (a task can lack its English label): the entity search, and the English */
 /* Wikipedia article of that title, each task kept only when it is an instance of film; its facts read from the entity itself. */
-function itemWorldEntities_(title, year) {
+function taskWorldEntities_(title, year) {
   const API = 'https://www.wikidata.org/w/api.php?format=json&', enc = encodeURIComponent;
   const found = (taskWorldGet_(API + 'action=wbsearchentities&type=item&language=en&limit=10&search=' + enc(title)).search || []).map(h => h.id);
   const pages = [title, title + ' (film)'].concat(year ? [title + ' (' + year + ' film)'] : []).join('|'); /* because: world:wikidata */
@@ -336,9 +336,9 @@ function taskFind_(kind, spec, task, body) {
   if (!spec.match) return null;
   return rows.find(it => spec.match.every(c => key(it.data[c]) === key(task[c]))) || null;
 }
-function itemViewerOf_(body) { return taskViewer_(findPerson('', S(body.personId)) || null); }
-function itemSaveOf_(kind, body, v) {
-  if (Object.prototype.hasOwnProperty.call(TASK_CELL_KINDS, kind)) return itemCellSave_(kind, TASK_CELL_KINDS[kind], body, v);
+function taskViewerOf_(body) { return taskViewer_(findPerson('', S(body.personId)) || null); }
+function taskSaveOf_(kind, body, v) {
+  if (Object.prototype.hasOwnProperty.call(TASK_CELL_KINDS, kind)) return taskCellSave_(kind, TASK_CELL_KINDS[kind], body, v);
   const spec = taskKind_(kind);
   if (!spec || !spec.fields) return { error: text_('msg-that-kind-cannot-be-saved-here'), why: 'kind' };
   if (spec.toggle && !TRUE_(body[spec.toggle])) return taskDeleteOf_(kind, body, v);
@@ -487,7 +487,7 @@ const TASK_HOOKS_ = {
   business: { post: (it, body, t) => { const out = {}; POLICY_KEYS.forEach(k => { const row = t.rows.find(x => norm(x.key) === k); out[k] = row ? S(row.value) : ''; });
     return { success: true, business: out }; } },
 };
-function itemCellSave_(kind, spec, body, v) {
+function taskCellSave_(kind, spec, body, v) {
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   const st = spec.store, H = TASK_HOOKS_[st.hook || kind] || {};
   const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
@@ -551,9 +551,9 @@ function taskPut_(kind, row, cells) {
 }
 
 /* THE DOOR HANDLERS kinds.json `posts` names (`taskSave_`; a read is `taskReadOf_`, above): handed kind:verb, as every door handler is. */
-function taskSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
+function taskSave_(body, action, began) { const o = taskSaveOf_(S(action).split(':')[0], body, taskViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
-function itemEvent_(body, v) {
+function taskEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = taskKind_(kind);
   if (!spec || spec.sheet.to !== 'events') return { error: text_('msg-there-is-no-event-called', { v1: kind }), why: 'kind' };
@@ -602,7 +602,7 @@ function taskSet_(body, v) {
 
 /* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the owner may
    ask for anyone's (`who`). No per-kind history and no "past answers" door. because: should.once+should.private */
-function itemTimeline_(body, v) {
+function taskTimeline_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const who = v.id;
   const all = storeEvents_([]), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
@@ -615,7 +615,7 @@ function itemTimeline_(body, v) {
 /* ---------- ONE DO-LATER LIST (owner, 4 Dec): any task (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
    it: a task whose `item_id` is that task, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
    is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does something in one way for all its parts) */
-function itemDocket_(body, v) {
+function taskDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const task = S(body.item);
   if (!task) return { error: text_('err-not-found'), why: 'item' };
@@ -644,7 +644,7 @@ function sharedTasksOf_(v) {
   const rows = taskRows_('task').filter(it => !S(it.data[DELETED_F]) && taskMaySee_(K, it.data, v));
   return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
-/* `sharedReplyAdd_`, `itemTasksOf_` AND `itemReplyAdd_` WERE HERE: the Entry button and its store (a task's `replies` detail) folded into the
+/* `sharedEntryAdd_`, `taskTasksOf_` AND `taskEntryAdd_` WERE HERE: the Entry button and its store (a task's `replies` detail) folded into the
    one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old entries converted by job replies-entries-9dec. */
 
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
@@ -654,7 +654,7 @@ function taskAnswer_(body) {
   const v = taskViewer_(row), mode = S(body.mode || 'read');
   /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
      (backend/email-sheet.gs), the Docket's due tasks on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
-  const MODES = { read: taskReadOf_, write: taskWrite_, event: itemEvent_, set: taskSet_, timeline: itemTimeline_, docket: itemDocket_,
+  const MODES = { read: taskReadOf_, write: taskWrite_, event: taskEvent_, set: taskSet_, timeline: taskTimeline_, docket: taskDocket_,
     print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* a task's own typed entries, when it is shown (doget.gs) */
@@ -662,15 +662,15 @@ function taskAnswer_(body) {
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readTasks/saveItem/deleteItem were, answered by the */
 /* very same handlers (post-learning.gs), so every check, detail and side effect of the old door is kept. */
-function postItem_(body, action, began) {
+function postTask_(body, action, began) {
   const door = S(body.door);
-  if (door === 'get' || door === 'list') return postReadItems_(body, 'item', began, door === 'list' ? 'list' : 'read');
+  if (door === 'get' || door === 'list') return postReadTasks_(body, 'item', began, door === 'list' ? 'list' : 'read');
   /* ONE DOOR (owner, 9 Dec): save, delete, or any other verb kinds.json `posts` `items` names for this kind (answer:save, lesson:fetch…). */
   if (door === 'save' || door === 'delete' || (/^\w+$/.test(door) && Object.prototype.hasOwnProperty.call(taskDoors_(), S(body.item) + ':' + door))) {
     /* SIGNED IN: the token names the person, never the request. */
     const denied = gateDenied_('self', body);
     if (denied) return jsonOut(denied === text_('err-sign-in-again') ? { error: denied, why: 'signed-out' } : { error: denied });
-    return itemsWrite_(door, body, began);
+    return tasksWrite_(door, body, began);
   }
   if (door) return jsonOut({ error: text_('msg-door-is-get-list-save-or'), why: 'door' });
   return jsonOut(taskAnswer_(body));

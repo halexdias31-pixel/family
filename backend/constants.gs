@@ -340,7 +340,7 @@ const FIELD_OPTIONS = {
 /* ---------- AND THE LISTS THE CODE OWNS, sent in the same `validations` shape § */
 const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       min_hours: LESSON_OPTIONS, max_hours: LESSON_OPTIONS,
-                      get travel_mode() { return travelModeField_().options; } }; // because: word:derive (least work: a copy is work that helps nobody)
+                      get travel_mode() { return travelModeDetail_().options; } }; // because: word:derive (least work: a copy is work that helps nobody)
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
 const VENUE_FIELDS = editOf_('venue');

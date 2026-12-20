@@ -1,7 +1,7 @@
 /* @family. — tools/checks/task-sharing.js SHARING A TASK WITH PEOPLE (owner.json decisions, Sharing, 9 Dec): a task carries its people (its
    `person_id` set, a comma list of accounts); anyone adds anyone by typing an account name, an existing account only (a place or a device,
    the e-ink screen, may have one); everyone on it sees it, ticks it and edits it; nobody takes themselves off; what each types into its pill is their own (tools/checks/pill-entries.js);
-   its details go to all on it, its price too (owner, 9 Dec: a price is a plain detail). One door (backend/items.gs `item`, mode set), its one sharing question (itemSharedWith_). because: should.once+persons */
+   its details go to all on it, its price too (owner, 9 Dec: a price is a plain detail). One door (backend/items.gs `item`, mode set), its one sharing question (taskSharedWith_). because: should.once+persons */
 'use strict';
 const vm = require('vm');
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
@@ -11,7 +11,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', js, now: SB.NOW, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { try { const x = stuffTasksBuild_().find(y => taskShareable_(y)); if (!x) return { error: 'no shareable task' };
-      const d = document.createElement('div'); d.innerHTML = itemPills_(x); const f = d.querySelector('form[data-share]');
+      const d = document.createElement('div'); d.innerHTML = taskPills_(x); const f = d.querySelector('form[data-share]');
       return { k: pickKey_(x), share: f ? f.dataset.share : null, box: !!(f && f.querySelector('[name="w"]')) }; } catch (e) { return { error: e.message }; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
@@ -37,7 +37,7 @@ function faults(read, plant) {
     if (!c.f(['P1', 'P2'], 'P2')) out.push('a person on a shared task may not see it (items.gs sharedOn_)');
     if (c.f(['P1'], '')) out.push('a signed-out viewer counts as on a task (items.gs sharedOn_)'); }
   /* THE REAL SHARE RULES, RUN (15 Dec; backend/items.gs in tools/lib/backend-vm.js, its planted text where a break plants it): on a made-up
-     tasks tab (T1, on P1 and P2), as P2 (on it) and P9 (not on it), neither an admin: who sees it (itemSharedWith_), who writes it (taskWrite_),
+     tasks tab (T1, on P1 and P2), as P2 (on it) and P9 (not on it), neither an admin: who sees it (taskSharedWith_), who writes it (taskWrite_),
      no leaving it, an unknown account refused, anyone added by account name (taskSet_). */
   { const B = require('../lib/backend-vm.js').load({ at: true, src: { 'items.gs': it } });
     let r; try { r = JSON.parse(B.$(`(() => { const spec = taskKind_("task");
@@ -46,14 +46,14 @@ function faults(read, plant) {
       setCells = (t, x, o) => { Object.assign(x, o); return Object.keys(o); }; addRow = () => true;
       findPerson = a => ({ P1: { person_id: "P1" }, P2: { person_id: "P2" }, P3: { person_id: "P3" } })[a] || null;
       const m = { id: "P2", row: { person_id: "P2" } }, n = { id: "P9", row: { person_id: "P9" } }, w = (b, v) => { try { return taskWrite_(b, v); } catch (e) { return { error: e.message }; } }, s = (b, v) => { try { return taskSet_(b, v); } catch (e) { return { error: e.message }; } };
-      return JSON.stringify({ seeM: itemSharedWith_(spec, T.rows[0], m), seeN: itemSharedWith_(spec, T.rows[0], n),
+      return JSON.stringify({ seeM: taskSharedWith_(spec, T.rows[0], m), seeN: taskSharedWith_(spec, T.rows[0], n),
         wN: w({ kind: "task", item: { task_id: "T1", title: "Mine" } }, n), wM: w({ kind: "task", item: { task_id: "T1", title: "Mend it" } }, m),
         self: s({ kind: "task", id: "T1", who: "P2", out: true }, m), unk: s({ kind: "task", id: "T1", who: "nobody" }, m),
         add: s({ kind: "task", id: "T1", who: "P3" }, m), people: T.rows[0].person_id }); })()`)); } catch (e) { r = { error: e.message }; }
     if (r.error) out.push('the share rules do not run: ' + r.error);
     else {
-      if (!r.seeM) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
-      if (r.seeN) out.push('a person not on a shared task sees it (itemSharedWith_)');
+      if (!r.seeM) out.push('the one sharing question (taskSharedWith_) does not let the people on a task see it');
+      if (r.seeN) out.push('a person not on a shared task sees it (taskSharedWith_)');
       if (!r.wM || !r.wM.ok) out.push('a person on a shared task may not write it (taskWrite_): ' + JSON.stringify(r.wM));
       if (!r.wN || !r.wN.error) out.push('a person not on a shared task may write it (taskWrite_)');
       if (!r.self || r.self.why !== 'self') out.push('a person may take themselves off a shared task (items.gs taskSet_): ' + JSON.stringify(r.self));
@@ -75,7 +75,7 @@ function faults(read, plant) {
       got = B.$('(() => { findPerson = () => ({ person_id: "P2", todo: "" }); jsonOut = o => o; sharedTasksOf_ = v => [{ id: "shared-T1", for: v && v.id }]; taskViewer_ = r => ({ id: r && r.person_id, row: r }); docketTasksOf_ = () => []; docketLeads_ = () => []; holdsSite_ = () => false; return JSON.stringify(postDocketImport_({ read: true, personId: "P2" }, "x", 0).shared); })()');
     } catch (e) { got = 'threw: ' + e.message; }
     if (got !== '[{"id":"shared-T1","for":"P2"}]') out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`): ' + got); }
-  /* THE SHARE BOX, RUN (js/learn.js itemPills_ / sharePart_ on a made-up child's page): a shareable task's pills hold a form for it by its key, with a box for the account name */
+  /* THE SHARE BOX, RUN (js/learn.js taskPills_ / sharePart_ on a made-up child's page): a shareable task's pills hold a form for it by its key, with a box for the account name */
   { const g = got(plant === 'box' ? 'box' : ''); if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || ''));
     else if (!g.k || g.share !== g.k || !g.box) out.push('the one card has no box to share a task by account name (js/learn.js sharePart_): ' + JSON.stringify(g)); }
   return out;

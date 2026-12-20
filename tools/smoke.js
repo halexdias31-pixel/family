@@ -2,7 +2,7 @@
 /* @family. — tools/smoke.js THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes so a typo cannot blank the live site): the built
    site, in jsdom, signed out: the first paint is the Finder's home (no sign-in screen, no Guest), then Task and Maths, each with no page error. Then a made-up
    signed-in child (tools/lib/site-browser.js fixture, no real data): her Task › Made by me list (the Docket) paints, a tap fills a task, and the one item pill (js/view.js
-   itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
+   taskPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
 const SB = require('./lib/site-browser.js');
 const W = require('./words.js').words(); /* the site's own words, never typed again */

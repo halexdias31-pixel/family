@@ -276,7 +276,7 @@ function renderCard(spec) {
   let row = '';
   /* `toolRow: { key }` (a question): every tile shown, nothing behind a More, the row its part's tool row (`.qt-row`). */
   const tr = spec.toolRow ? { look: 'qt-row', key: spec.toolRow.key || '' } : null;
-  /* `cut` (a card holding a tool, cardOfItem_'s `tool`): its laid-out lines after the body, its open form (`kc-form`), its lifted tiles in the row. */
+  /* `cut` (a card holding a tool, cardOfTask_'s `tool`): its laid-out lines after the body, its open form (`kc-form`), its lifted tiles in the row. */
   const cut = spec.cut || {}, lines = body + (cut.lines || '');
   try { row = typeof kcActRow_ === 'function' ? kcActRow_(x, '', tile_(spec.tiles || []) + (cut.tiles || ''), tr) : tileWrap_(tile_(spec.tiles || []), 'kc-row'); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'card:tiles'); }
   const cls = 'card fc kc kc-' + kind + (spec.look ? ' ' + spec.look : '') + (spec.off ? ' is-off' : '');

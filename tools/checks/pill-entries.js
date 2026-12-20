@@ -35,16 +35,16 @@ function book(plant, read) {
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   $('const t = readKind_("task"); addRow(t, ' + JSON.stringify({ task_id: 'T1', title: 'Club', person_id: 'PA,PB' }) + '); clearCache(); return "";');
   /* WHO SEES WHAT: A's note on the shared task and A's answer to a question reach nobody but A; a note is no done. */
-  $('submissionsAppend_("PA", [{ id: "sentry1abcdefgh", key: "habit:docket:shared-T1@once", answer: "running late", verdict: "said", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }, { id: "sentry2abcdefgh", key: "Q-maths-1", answer: "42", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 5), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
+  $('entrysAppend_("PA", [{ id: "sentry1abcdefgh", key: "habit:docket:shared-T1@once", answer: "running late", verdict: "said", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }, { id: "sentry2abcdefgh", key: "Q-maths-1", answer: "42", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 5), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   let dg = read('backend/doget.gs');
   if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;').replace('attemptsAll_(pid).forEach', 'attemptsAll_().forEach'); /* the read narrowed to the person too (core.gs storeEventsOf_): both undone */
   if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', "const b = (x.got === 'said' || /^habit:/.test(S(k)) ? S(k) : '');");
-  if (plant && plant.p) { const r = $('submissionsBuild_ = ' + /function submissionsBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function submissionsBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
+  if (plant && plant.p) { const r = $('entrysBuild_ = ' + /function entrysBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function entrysBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
   const rowsB = JSON.parse($('clearCache(); return JSON.stringify(sharedTasksOf_({ row: {}, id: "PB" }));') || '[]');
   if (/running late|"42"/.test(JSON.stringify(rowsB))) out.push('a person\'s entry is sent to another member of a shared task: entries are private');
-  const subB = JSON.parse($('clearCache(); return JSON.stringify(submissionsBuild_("PB"));') || '{}');
+  const subB = JSON.parse($('clearCache(); return JSON.stringify(entrysBuild_("PB"));') || '{}');
   if (/"42"|running late/.test(JSON.stringify(subB))) out.push('another person\'s entries or answers are in this person\'s own submissions: visible to others');
-  const subA = JSON.parse($('clearCache(); return JSON.stringify(submissionsBuild_("PA"));') || '{}');
+  const subA = JSON.parse($('clearCache(); return JSON.stringify(entrysBuild_("PA"));') || '{}');
   if ((subA.mine || {})['habit:docket:shared-T1@once']) out.push('a note stands as the task\'s done state (submissions.mine)');
   if (!((subA.entries || {})['habit:docket:shared-T1@once'] || []).some(e => e.words === 'running late')) out.push('a person\'s own note is not kept under that occurrence (submissions.entries)');
   if (!((subA.entries || {})['Q-maths-1'] || []).some(e => e.words === '42')) out.push('a question\'s answer is not kept as an attempt (owner, 13 Dec tag rule: the mark\'s tap shows one\'s attempts): ' + JSON.stringify(subA.entries));

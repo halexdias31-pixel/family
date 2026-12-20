@@ -1,5 +1,5 @@
 /* @family. — tools/checks/sign-in-reads.js SIGN-IN ANSWERS FROM THE PERSON'S OWN ROW (live-check, 6 Dec: the PIN took up to 29 s to answer):
-   on a book(), the sign-in reply (backend/dopost.gs loginReplyFor_) reads no tab the payload brings straight after (submissions, favourites,
+   on a book(), the sign-in reply (backend/dopost.gs loginEntryFor_) reads no tab the payload brings straight after (submissions, favourites,
    answers) and at most MAX tabs in all. because: should.now */
 'use strict';
 const MAX = 6, NEVER = ['submissions', 'favourites', 'answers', 'events', 'jobs'];
@@ -11,7 +11,7 @@ function faults(plant) {
   const $ = c => B.$('(() => {' + c + '})()');
   if (plant && plant.code) $(plant.code);
   const got = JSON.parse($('clearCache(); const r = read(TAB.people).rows[0] || { person_id: "P1", first_name: "A" }; READ_LOG_ = []; ' +
-    'const out = JSON.parse(loginReplyFor_(r, "tok", null).getContent()); const log = READ_LOG_; READ_LOG_ = null; return JSON.stringify({ ok: out.success === true, reads: log.map(x => x[0]) });'));
+    'const out = JSON.parse(loginEntryFor_(r, "tok", null).getContent()); const log = READ_LOG_; READ_LOG_ = null; return JSON.stringify({ ok: out.success === true, reads: log.map(x => x[0]) });'));
   const out = [];
   if (!got.ok) out.push('the sign-in reply did not say success');
   got.reads.filter(t => NEVER.indexOf(t) !== -1).forEach(t => out.push('sign-in reads ' + t + ', which the payload brings'));
@@ -20,5 +20,5 @@ function faults(plant) {
 }
 module.exports = { fail: 'sign-in reads more than the person\'s own row needs', pass: 'sign-in answers from the person\'s row, reading none of the payload\'s tabs',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the sign-in reply reading the submissions again', code: 'const f1 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { read(TAB.submissions); return f1(r, t, e); };' }, { what: 'the sign-in reply reading answers again', code: 'const f0 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { read(TAB.answers); return f0(r, t, e); };' }] };
+  breaks: [{ what: 'the sign-in reply reading the submissions again', code: 'const f1 = loginEntryFor_; loginEntryFor_ = function (r, t, e) { read(TAB.submissions); return f1(r, t, e); };' }, { what: 'the sign-in reply reading answers again', code: 'const f0 = loginEntryFor_; loginEntryFor_ = function (r, t, e) { read(TAB.answers); return f0(r, t, e); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-in-reads: ' + x)); console.log('sign-in-reads: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

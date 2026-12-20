@@ -105,13 +105,13 @@ function getAsks_(out, p, askedBy_) {
   JSONP_CB = '';
   /* KEPT PER VIEWER (owner, 8 Dec: speed): each ask's answer is kept GET_ASKS_TTL s under the payload's own generation and this viewer's
      entries stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
-  const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
+  const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + entrysStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
       const kept = cacheGet_(key + a.ask);
       if (kept) { asks[a.ask] = JSON.parse(kept); return; }
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
-      /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, items.gs postItem_), as the site asks it (js/view.js askBody_). */
+      /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, items.gs postTask_), as the site asks it (js/view.js askBody_). */
       const body = Object.assign({}, a.body, { action: 'item', item: a.ask.split(':')[0], door: a.ask.split(':')[1], personId: pid, token: S(p.token) });
       const got = String(timed_(a.ask, () => postRun_(body, 'item', Date.now())).getContent());
       asks[a.ask] = JSON.parse(got);
@@ -293,12 +293,12 @@ function familyOf_(me) {
 }
 
 /* ---------- THE STORED BODY, WITH THIS VIEWER'S ENTRIES (AND AN ADMIN'S FILMS) LAID ON § */
-function submissionsNow_(viewer) {
-  try { return submissionsFor_(viewer); }
+function entrysNow_(viewer) {
+  try { return entrysFor_(viewer); }
   catch (err) { return { for: '', mine: {} }; }
 }
 function freshFor_(viewer) {
-  const out = { submissions: submissionsNow_(viewer) };
+  const out = { submissions: entrysNow_(viewer) };
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }
   /* THE NET, for the half laid on a kept body — which goes out through `jsonRaw_`, not `jsonOut`: the one net (people.gs viewerNet_). */
@@ -308,7 +308,7 @@ function freshFor_(viewer) {
 function payloadWithFresh_(body, fresh, cached) {
   const f = fresh || {};
   return String(body).slice(0, -1)
-    + ',"submissions":' + JSON.stringify(submissionsWire_(f.submissions || { for: '', mine: {} }))
+    + ',"submissions":' + JSON.stringify(entrysWire_(f.submissions || { for: '', mine: {} }))
     + ',"favLinks":' + JSON.stringify(Array.isArray(f.favLinks) ? f.favLinks : [])
     + (Array.isArray(f.personFacts) ? ',"personFacts":' + JSON.stringify(f.personFacts) : '')
     + (f.setup ? ',"setup":' + JSON.stringify(f.setup) : '')
@@ -322,34 +322,34 @@ function payloadWithFresh_(body, fresh, cached) {
    fetched per task when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
 /* GROUPED BY MARK, THE TIME IN BASE 36 (13 Dec, instant: the owner-shaped 4,000 answers were 124 KB of a 142 KB sign-in): `by` is
    { verdict: { key: at in base 36 ms } }, nothing lost; read back by js/learn.js doneOf_. A time that is no number goes as it is. */
-function submissionsWire_(sub) {
+function entrysWire_(sub) {
   const m = (sub && sub.mine) || {}, by = {};
   Object.keys(m).forEach(k => { const x = m[k] || {}, v = x.verdict == null ? '' : S(x.verdict), at = x.at == null ? '' : x.at;
     (by[v] = by[v] || {})[k] = typeof at === 'number' && isFinite(at) && at >= 0 ? Math.round(at).toString(TEXT_.idBase) : at === '' ? '' : [at]; });
   return { for: S(sub && sub.for), by, wire: 3 };
 }
 /* A TASK'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
-   pill's entries under it, nobody else's (the one build, submissionsFor_, reads only the viewer's rows). */
+   pill's entries under it, nobody else's (the one build, entrysFor_, reads only the viewer's rows). */
 function entriesOne_(me, keys) {
   if (!me || !pidOf_(me)) return errOf_('err-sign-in-first', 'not-signed-in');
-  const s = submissionsFor_(me), out = {};
+  const s = entrysFor_(me), out = {};
   (Array.isArray(keys) ? keys : []).slice(0, 60).forEach(k0 => { const k = submissionKey_(S(k0)); if (!k) return;
     const m = s.mine[k] || {}; out[S(k0)] = { answer: S(m.answer), feedback: S(m.feedback), entries: (s.entries || {})[k] || [] }; });
   return { success: true, items: out };
 }
 /* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */
-function submissionsStamp_(who) {
-  /* once a request, as payloadGen_ (core.gs); a press here drops it (submissionsTouched_) */
+function entrysStamp_(who) {
+  /* once a request, as payloadGen_ (core.gs); a press here drops it (entrysTouched_) */
   const memo = '~subs:' + S(who);
   if (_cache[memo] !== undefined) return _cache[memo];
   try { return (_cache[memo] = PropertiesService.getScriptProperties().getProperty('SUBS_AT:' + S(who)) || '0'); }
   catch (err) { return '0'; }
 }
-function submissionsCacheKey_(who) {
-  return 'subs|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + S(who) + '|' + submissionsStamp_(who);
+function entrysCacheKey_(who) {
+  return 'subs|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + S(who) + '|' + entrysStamp_(who);
 }
 /* AFTER A PRESS IS ON THE SHEET: that person's copy is stale. */
-function submissionsTouched_(pid) {
+function entrysTouched_(pid) {
   try {
     const props = PropertiesService.getScriptProperties();
     const now = String(Date.now());
@@ -376,7 +376,7 @@ const attemptsAll_ = pid => ((pid && typeof storeEventsOf_ === 'function' && sto
 const entryKey_ = (k, v) => S(k); /* EVERYTHING WRITTEN IS AN ENTRY (owner, 13 Dec: the writable tag clears; what was written is kept), on every task and question */ /* a note on any task, anything typed on a Docket line, and each answer to a question (owner, 13 Dec tag rule: the mark's tap shows one's attempts) */
 const entryOf_ = x => ({ at: x.when, words: x.typed, v: x.got });
 const ENTRY_GONE_ = ['back', 'forgot'];
-function submissionsBuild_(pid) {
+function entrysBuild_(pid) {
   const mine = {}, entries = {};
   attemptsAll_(pid).forEach(x => {
     const who = x.who, k = submissionKey_(x.key);
@@ -397,16 +397,16 @@ function submissionsBuild_(pid) {
 }
 /* EACH PERSON'S ANSWERS ARE THEIRS ALONE (owner, 9 Dec): no parent, carer, tutor or admin is sent another person's answers or a summary of
    them; tools/checks/answers-own.js. */
-function submissionsFor_(me) {
+function entrysFor_(me) {
   const out = { for: '', mine: {} };
   if (!me || !pidOf_(me)) return out;
   const pid = pidOf_(me);
   out.for = pid;
   /* THE KEY ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
-  const keyMine = submissionsCacheKey_(pid);
+  const keyMine = entrysCacheKey_(pid);
   let got = null; try { const t = cacheGet_(keyMine); got = t ? JSON.parse(t) : null; } catch (err) { got = null; }
   if (!got || !got.mine) {
-    got = submissionsBuild_(pid);
+    got = entrysBuild_(pid);
     try { cachePut_(keyMine, JSON.stringify(got)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
   }
   out.mine = got.mine || {}; out.entries = got.entries || {};
