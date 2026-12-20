@@ -413,8 +413,8 @@ function learnMarkable_(x) {
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
-const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>|<svg\b[\s\S]*?<\/svg>/gi) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
-  const words = s.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ').split(/<\/?(?:p|div|li|tr|td|th|h[1-6]|br)\b[^>]*>/i).map(b => b.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>/gi) || []).concat(s.match(SVG_ALL_) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
+  const words = s.replace(SVG_ALL_, ' ').split(/<\/?(?:p|div|li|tr|td|th|h[1-6]|br)\b[^>]*>/i).map(b => b.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   return { pics, words }; };
 const partSeen_ = (h, before) => { const a = partMarks_(h), b = partMarks_([].concat(before).join(' '));
   return a.pics.length ? a.pics.every(p => b.pics.indexOf(p) !== -1) : a.words.every(w => b.words.indexOf(w) !== -1); };

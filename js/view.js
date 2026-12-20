@@ -108,13 +108,13 @@ const taskCardOf_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.sl
    the figure's own (a suffix from its content, the references to it too), so two figures on one screen never draw each other's grid, clip or pattern. */
 function svgOwn_(svg) {
   const got = new Map(); /* each part's rules in the sheet's order, then its own style last: the later wins, as CSS has it */
-  svg.querySelectorAll('style').forEach(st => String(st.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}@]+)\{([^{}]*)\}/g, (m, sel, body) => {
+  svg.querySelectorAll('style').forEach(st => String(st.textContent || '').replace(/([^{}@]+)\{([^{}]*)\}/g, (m, sel, body) => {
     const decl = body.trim().replace(/;?\s*$/, ''); if (!decl || /url\(\s*['"]?(?!#)|expression|javascript:/i.test(decl)) return m;
     sel.split(',').map(x => x.trim()).filter(x => /^[\w.#\s>-]+$/.test(x)).forEach(x => { try { svg.querySelectorAll(x).forEach(n => got.set(n, (got.get(n) || '') + decl + ';')); } catch (e) { /* a selector this browser does not read is left */ } });
     return m; }));
   got.forEach((d, n) => n.setAttribute('style', d + (n.getAttribute('style') || '')));
   const ids = [...svg.querySelectorAll('[id]')].map(n => n.id); if (!ids.length) return;
-  const sfx = '-f' + [...svg.outerHTML].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) /* by its own content: the same figure the same ids each paint, another figure others */, own = new Set(ids), re = /url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g;
+  const sfx = '-f' + svg.outerHTML.length + '-' + svg.querySelectorAll('*').length /* by its own content: the same figure the same ids each paint, another figure others */, own = new Set(ids), re = /url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g;
   svg.querySelectorAll('[id]').forEach(n => { n.id = n.id + sfx; });
   svg.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
     if ((a.name === 'href' || a.name === 'xlink:href') && /^#/.test(a.value) && own.has(a.value.slice(1))) n.setAttribute(a.name, a.value + sfx);
