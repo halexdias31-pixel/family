@@ -26,7 +26,7 @@ function getRun_(p, migrated) {
      names, and a job's report is read by them alone. */
   netViewerSet_(who);
   try {
-    return jsonOut({ version: BACKEND_VERSION, ran: S(p.run), by: personDisplayName(who),
+    return jsonOut({ version: BACKEND_VERSION, ran: S(p.run), by: fmtName_(who),
                      migrated: migrated, result: job(S(p.arg)) });
   } catch (err) {
     /* The message, not a stack trace, and NOT a 500 page — a job that throws should read as a

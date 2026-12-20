@@ -56,10 +56,9 @@ const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((t
 /* ONE'S OWN IDS and A ROW'S MAKER: said once, read everywhere. */
 const myIds_ = u => [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
 const makerId_ = x => { const raw = String((x && (x.made_by || x.madeBy)) || ''); return raw === '$site' ? siteAccount_() : raw; };
-const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy));
 /* MADE BY YOU, OR SHARED WITH YOU (owner, 9 Dec: who sees a task is decided only by the task): a task that says who made it is seen by that
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */
-const madeSeen_ = (x, u) => { const me = myIds_(u), by = madeByOf_(x);
+const madeSeen_ = (x, u) => { const me = myIds_(u), by = makerId_(x);
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
 /* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, a task made by
    my account, a row that names me as its owner); else nothing, and the task takes no part in the step. */

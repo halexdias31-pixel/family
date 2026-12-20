@@ -63,7 +63,7 @@ function postGetProfile_(body, action, began) {
   const r = findPerson(body.target);
   if (!r) return refuse_('err-no-that-person', 'not-found');
   const out = profileOf_(r);
-  return jsonOut({ success: true, profile: out, name: personDisplayName(r),
+  return jsonOut({ success: true, profile: out, name: fmtName_(r),
                    personId: pidOf_(r) });
 }
 

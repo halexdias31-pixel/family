@@ -22,7 +22,7 @@ const bookingDetails_ = () => (TASK_KIND_DETAILS.details || {})[BOOKING_ACTIVITY
    read. `personNameOf_`: the name for an id, or the value as it is. */
 function personNameOf_(v) {
   const k = key(v), r = k ? readKind_('person').rows.find(x => key(pidOf_(x)) === k) : null;
-  return r ? personDisplayName(r) : S(v);
+  return r ? fmtName_(r) : S(v);
 }
 
 
@@ -389,7 +389,7 @@ function authWrong_(t, r) {
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   /* Told on the FIRST rung only — an email per guess is a mailbox nobody reads. */
   if (step !== 0) return;
-  const said = text_('mail-attempts-said', { brand: BRAND_NAME, who: S(r.handle) ? '@' + S(r.handle) : personDisplayName(r), n: n });
+  const said = text_('mail-attempts-said', { brand: BRAND_NAME, who: S(r.handle) ? '@' + S(r.handle) : fmtName_(r), n: n });
   try { notify(personDisplayName(r), () => text_('mail-attempts-subject'), () => said + text_('mail-attempts-own-tail'), 'security'); }
   catch (err) { /* a failed warning must not block the sign-in throttle */ }
   /* ---------- AND A CHILD WITH NO ADDRESS HAS A GROWN-UP WHO IS TOLD § */
