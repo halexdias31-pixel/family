@@ -11,7 +11,7 @@ const plant = process.argv[2] === '--plant' ? process.argv[3] : '';
 const tabs = F.tabs(), thing = (id, kind, words, fields) => [id, kind, JSON.stringify(words), '', '', '', JSON.stringify(fields)];
 for (let i = 0; i < 20; i++) tabs.tasks.push(thing('PX' + i, 'person', 'Made' + i, { person_id: 'PX' + i, first_name: 'Made' + i, last_name: 'Up', handle: 'mu' + i }));
 tabs.tasks.push(thing('owner_email', 'setting', 'owner_email', { key: 'owner_email', value: F.USERS.admin.handle + '@x.invalid' }));
-for (let i = 0; i < 4000; i++) tabs.events_log.push(['2026-11-' + String(1 + i % 28).padStart(2, '0') + 'T10:00', F.USERS.admin.personId, 'submission', '', '', JSON.stringify({ person_id: F.USERS.admin.personId, key: 'q' + i, label: 'Q', answer: 'a', verdict: 'right', submitted_at: '2026-11-01T10:00' })]);
+for (let i = 0; i < 4000; i++) tabs.events_log.push(['2026-11-' + String(1 + i % 28).padStart(2, '0') + 'T10:00', F.USERS.admin.personId, 'entry', '', '', JSON.stringify({ person_id: F.USERS.admin.personId, key: 'q' + i, label: 'Q', answer: 'a', verdict: 'right', submitted_at: '2026-11-01T10:00' })]);
 const bk = BV.book(), props = new Map(Object.entries(F.PROPS)), C = { calls: 0, cells: 0, svc: 0 };
 let wrote = 0; /* writes to the book so far: the Ledger file's last-changed time (DriveApp, below) */
 const mk = (n, rows) => { const s = bk.sheet(n, rows); s.getName = () => n; s.setFrozenRows = () => s; s.getMaxColumns = () => Math.max(26, s.getLastColumn());
