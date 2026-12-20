@@ -713,7 +713,7 @@ const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
 const pushCan_ = () => typeof navigator === 'object' && 'serviceWorker' in navigator && typeof window === 'object' && 'PushManager' in window && typeof Notification === 'function';
 function pushPills_(x) {
   if (!USER || !x || (tickDueOf_(x, localMinIso_()) == null && !atOf_(x))) return []; /* any task with a time or due detail: what is due now is the notification */
-  return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'item-push', text: { w: 'push-on' } })]);
+  return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'task-push', text: { w: 'push-on' } })]);
 }
 const pushKeyBytes_ = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 function pushTap_() {
@@ -736,7 +736,7 @@ function pushTap_() {
 /* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
    goes into it (children never see prices): any price pill or detail is taken out first. Nothing is sent. */
-const imagePills_ = x => (x ? [pill_('choice', { do: 'item-image', text: { w: 'share-image' } })] : []);
+const imagePills_ = x => (x ? [pill_('choice', { do: 'task-image', text: { w: 'share-image' } })] : []);
 const imageOf_ = card => { const c = card.cloneNode(true);
   c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
   const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || LEARN_.shotW), h = Math.max(1, Math.ceil(r.height) || LEARN_.shotH), cs = getComputedStyle(document.body);
@@ -753,7 +753,7 @@ function imageTap_(el) {
 }
 /* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
 const LINK = { said: '' };
-const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'item-link', text: { w: 'share-link' } })] : []);
+const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'task-link', text: { w: 'share-link' } })] : []);
 function linkTap_() {
   const a = location.origin + location.pathname + pathAddr_(), cb = typeof navigator === 'object' && navigator.clipboard;
   const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
@@ -777,7 +777,7 @@ function taskPills_(x) {
   const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
   if (!ppl.length && !pr.length && !typed.length) return '';
   const k = pickKey_(x), set = taskSetOf_(x);
-  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
+  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'task-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
 }
 /* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
@@ -796,7 +796,7 @@ function printOwnPills_(x) {
   if (!USER || !x) return [];
   const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.item_id || ''));
   if (own) return may_('site') ? [pill_('go', { attrs: { href: driveOpen_(own[2]), target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
-    pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
+    pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
 }
 /* PRINT AND POST IS A TOOL (owner, 13 Dec): its task draws "Ask for a printed copy" for the papers of the last selection chosen. */
@@ -806,8 +806,8 @@ function printPills_() {
   const papers = printSel_();
   if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
-  if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'item-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  return [pill_('choice', { do: 'item-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
+  if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
+  return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
 const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
@@ -839,10 +839,10 @@ function sheetPills_(x) {
   const papers = printSel_();
   if (!papers.length) return [];
   const key = printKey_(papers, false);
-  const replies = pill_('choice', { do: 'item-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
+  const replies = pill_('choice', { do: 'task-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
   if (SHEET.said[key]) return [pill_('said', { text: SHEET.said[key] }), replies];
-  if (SHEET.pick !== key) return [pill_('choice', { do: 'item-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
-  return sharePeople_().map(p => pill_('choice', { do: 'item-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
+  if (SHEET.pick !== key) return [pill_('choice', { do: 'task-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
+  return sharePeople_().map(p => pill_('choice', { do: 'task-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
   SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
@@ -866,9 +866,9 @@ function einkPad_() { const one = TOOL_FROM_.sel.length === 1 ? TOOL_FROM_.sel[0
 function einkPills_(x, bare) {
   if (!USER || !may_('site') || (!x && !bare)) return [];
   if (!x) return EINK.said ? [pill_('said', { text: EINK.said })] : [pill_('said', { text: sayRaw_({ w: 'eink-choose' }) })];
-  const show = pill_('choice', { do: 'item-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
+  const show = pill_('choice', { do: 'task-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
   if (!EINK.said) return [show];
-  return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'item-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
+  return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
 }
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
    the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */

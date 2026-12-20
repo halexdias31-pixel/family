@@ -29,7 +29,7 @@ function run(text, tracked, plant) {
   /* the image leaves out every price before it is drawn */
   const im = L.slice(L.indexOf('const imageOf_ = '), L.indexOf('\nfunction imageTap_'));
   if (!/\[data-f\*="price" i\]/.test(im) || !/\.remove\(\)/.test(im)) bad.push('the card image does not take out prices first (children never see prices)');
-  if (!/'item-image': el => imageTap_\(el\)/.test(src['js/shell.js'])) bad.push('Share as image has no handler');
+  if (!/'task-image': el => imageTap_\(el\)/.test(src['js/shell.js'])) bad.push('Share as image has no handler');
   if (/\.kind ===|kind === '/.test(body)) bad.push('a Share part has a per-kind special case');
   if (/price|cost|pence|£/i.test(body)) bad.push('a Share part names a price (children never see prices)');
   let W = {}; try { W = JSON.parse(src['data/settings/words.json']).words || {}; } catch (e) { W = {}; }
@@ -44,7 +44,7 @@ module.exports = {
     { what: 'prices left in the card image', file: 'js/learn.js', from: ', [data-f*="price" i], [data-f*="pence" i]', to: ', [data-f*="pence" i]' },
     { what: 'the link dropped from Share', file: 'js/learn.js', from: 'x => linkPills_(x), x => printOwnPills_(x)', to: 'x => printOwnPills_(x)' },
     { what: 'print and post back in Share', file: 'js/learn.js', from: 'x => sheetPills_(x),', to: 'x => sheetPills_(x), x => printPills_(x),' },
-    { what: 'a print button on the bottom row', file: 'js/view.js', from: "pill_('choice', { do: 'card-tool'", to: "pill_('choice', { do: 'item-print'" },
+    { what: 'a print button on the bottom row', file: 'js/view.js', from: "pill_('choice', { do: 'card-tool'", to: "pill_('choice', { do: 'task-print'" },
     { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "function sheetPills_(x) {", to: "function sheetPills_(x) { if (x && x.kind === 'docket') return [];" },
     { what: 'a price shown in print and post', file: 'js/learn.js', from: "if (said) return [pill_('said', { text: said })", to: "if (said) return [pill_('said', { text: said + papers.price })" },
     { what: 'print-off says something else', file: 'data/settings/words.json', from: '"print-off": "Print and post is not set up', to: '"print-off": "Print and post is off' },

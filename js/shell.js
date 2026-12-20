@@ -863,13 +863,13 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
-  'item-set': taskSetPerson_,
-  'item-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
-  'item-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
-  'item-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
-  'item-eink': el => einkTap_(el), /* the e-ink screen's source, under Share (learn.js einkPills_) */
-  'item-image': el => imageTap_(el), /* the card as a PNG, under Share (learn.js imagePills_) */
-  'item-link': () => linkTap_(), /* the page's link, copied, under Share (learn.js linkPills_) */
+  'task-set': taskSetPerson_,
+  'task-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
+  'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
+  'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
+  'task-eink': el => einkTap_(el), /* the e-ink screen's source, under Share (learn.js einkPills_) */
+  'task-image': el => imageTap_(el), /* the card as a PNG, under Share (learn.js imagePills_) */
+  'task-link': () => linkTap_(), /* the page's link, copied, under Share (learn.js linkPills_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
