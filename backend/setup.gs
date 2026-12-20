@@ -342,7 +342,7 @@ function dataProblems(deep) {
 
   /* Columns something has actually tried to write to during THIS request and could not find. § */
   WRITE_MISSES.forEach(x => {
-    add('a value went nowhere', 'Something wrote to ' + x.tab + '.' + x.field + ', which is not '
+    add('a value went nowhere', 'Something wrote to ' + x.tab + '.' + x.detail + ', which is not '
         + 'a column',
         'Open the site once as an admin. Until then anything saved to that field is discarded.');
   });

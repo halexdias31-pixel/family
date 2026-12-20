@@ -8,7 +8,7 @@
    - ADD: nothing is added on the site (owner, 13 Dec): no make pill.
    Planted: each put back. because: should.once+site.form */
 'use strict';
-function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (typeof o.field === 'string' && ('read' in o || 'active' in o)) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
+function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (typeof o.detail === 'string' && ('read' in o || 'active' in o)) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), shell = read('js/shell.js');
@@ -17,7 +17,7 @@ function run(read, tracked, plant) {
   if (p === 'add') view += "\nconst makePill_ = k => pill_('choice', { do: 'make', data: { k } });";
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   /* every step as built (kinds.json and the schema fields' own steps and parts, tools/lib/site-data.js); the break: an activity step beside category */
-  const fs = facets(require('../lib/site-data.js').facets().concat(p === 'activity' ? [{ field: 'activity', read: { by: 'row', col: 'activity' } }] : p === 'region' ? [{ field: 'region', read: { by: 'row', col: 'region' } }] : []), []).map(f => f.field);
+  const fs = facets(require('../lib/site-data.js').facets().concat(p === 'activity' ? [{ detail: 'activity', read: { by: 'row', col: 'activity' } }] : p === 'region' ? [{ detail: 'region', read: { by: 'row', col: 'region' } }] : []), []).map(f => f.detail);
   ['activity', 'region', 'taskKind', 'siteArea', 'location'].forEach(f => { if (fs.indexOf(f) !== -1) out.push('kinds.json still has a `' + f + '` detail beside the one ' + (/activity|taskKind/.test(f) ? 'category' : 'place')); });
   if (fs.filter(f => f === 'category').length !== 1) out.push('kinds.json: "what is this" is not one `category` detail (found ' + fs.filter(f => f === 'category').length + ')');
   if (fs.filter(f => f === 'place').length !== 1) out.push('kinds.json: "where" is not one `place` detail');

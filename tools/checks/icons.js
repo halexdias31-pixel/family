@@ -5,7 +5,7 @@
 'use strict';
 const PLANTS = {
   nopic: t => t.replace("const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p])", "const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && !/^icon-/.test(x.id) && cardMarkup_(x[p])"),
-  nonarrow: t => t.replace(".forEach(f => { if (f.field !== but && f.value !== ANY_)", ".forEach(f => { if (f.field !== but && f.field !== 'topic' && f.value !== ANY_)"),
+  nonarrow: t => t.replace(".forEach(f => { if (f.detail !== but && f.value !== ANY_)", ".forEach(f => { if (f.detail !== but && f.detail !== 'topic' && f.value !== ANY_)"),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

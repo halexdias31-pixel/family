@@ -10,7 +10,7 @@ function run(text, tracked, plant) {
     t.split('\n').forEach((l, i) => { if (TYPED.test(l)) bad.push(f + ':' + (i + 1) + ' a building-instructions link typed by hand, not derived from set_number'); });
   });
   let K = {}; try { K = JSON.parse(files && files['data/settings/kinds.json'] || require('../lib/kinds-text.js').text(text)); } catch (e) { K = {}; }
-  const r = (((K.derive || {}).value) || []).find(x => x.field === 'set_number');
+  const r = (((K.derive || {}).value) || []).find(x => x.detail === 'set_number');
   if (!r || String(r.link || '').indexOf('{set_number}') === -1) bad.push('data/settings/kinds.json: no `derive` rule makes the link from {set_number}');
   return bad;
 }

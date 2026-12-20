@@ -216,7 +216,7 @@ function merge(rows, words, m, o) {
         const iw = [...new Set(wordsOf(item))], sc = id => iw.reduce((t, w) => t + (prof[id].has(w) ? 1 / df[w] : 0), 0);
         const best = cands.slice(1).sort((a, b) => sc(b) - sc(a))[0];
         if (sc(best) >= minScore && sc(best) > 2 * sc(c.idea)) { to = best; how = 'score'; unruled++; }
-        if (o.log) o.log.push({ key: placeKey(wk(c), f, item), from: wk(c), field: f, item, to, how: to === c.idea ? 'stays' : 'score' });
+        if (o.log) o.log.push({ key: placeKey(wk(c), f, item), from: wk(c), detail: f, item, to, how: to === c.idea ? 'stays' : 'score' });
         if (process.env.IDEAS_LOG) console.log(JSON.stringify({ key: placeKey(wk(c), f, item), idea: c.idea, item, to, cands: cands.map(id => [id, +sc(id).toFixed(2)]) }));
       }
       if (to !== c.idea) moved++;

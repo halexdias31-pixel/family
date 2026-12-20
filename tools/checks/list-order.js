@@ -13,7 +13,7 @@ async function page(plant) {
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const c = [...document.querySelectorAll('#s-stuff .card')], p = c[0] && c[0].parentElement; if (!p) return { error: 'no card drawn' };
     const k = [...p.children], a = k.indexOf(c[0]), b = k.lastIndexOf(c.filter(x => x.parentElement === p).pop());
-    const heads = stepOrder_().filter(f => f.heading).map(f => f.field), pills = c.flatMap(e => [...e.querySelectorAll('p.item [data-f]')].map(t => t.dataset.f)).filter(f => heads.indexOf(f) !== -1);
+    const heads = stepOrder_().filter(f => f.heading).map(f => f.detail), pills = c.flatMap(e => [...e.querySelectorAll('p.item [data-f]')].map(t => t.dataset.f)).filter(f => heads.indexOf(f) !== -1);
     return { pills, cards: c.length, between: k.slice(a, b + 1).filter(e => !e.classList.contains('card')).map(e => e.tagName + '.' + e.className) }; });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

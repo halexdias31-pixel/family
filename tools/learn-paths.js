@@ -35,9 +35,9 @@ async function walk() {
     facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(detailKind_(x)) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
       const l = detailOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
       if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);
-        if (l.length) { const a = (c.f[f.field] = c.f[f.field] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[c.ids.get(r.row_id)] = a.at.get(k); } }
-      if (!keep || !l.length) return; if (LIB_ROW_.has(r)) l.forEach(t => v.add(t)); else { const i = SLICE_ROW_.get(r), m = (sl[i] = sl[i] || {}); l.forEach(t => (m[f.field] = m[f.field] || new Set()).add(t)); } });
-      per[f.field] = h; if (keep && v.size) o[f.field] = [...v].sort(); }); return { o, per, sl, col }; };
+        if (l.length) { const a = (c.f[f.detail] = c.f[f.detail] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[c.ids.get(r.row_id)] = a.at.get(k); } }
+      if (!keep || !l.length) return; if (LIB_ROW_.has(r)) l.forEach(t => v.add(t)); else { const i = SLICE_ROW_.get(r), m = (sl[i] = sl[i] || {}); l.forEach(t => (m[f.detail] = m[f.detail] || new Set()).add(t)); } });
+      per[f.detail] = h; if (keep && v.size) o[f.detail] = [...v].sort(); }); return { o, per, sl, col }; };
   const all0 = look1(true), sets = all0.o;
   /* what moves is a fact of the facets' own code over a record, proven on the cards, the books and a sample of slices (every seventh, each
      subject's level by turn): five passes over every question cost two minutes of a build */
@@ -45,13 +45,13 @@ async function walk() {
   const base0 = look1(false), ctx = [];
   LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '', given: '', ok: true, v: 'right', at: 1 }, doneScore_('right') || {}) /* a stored right as the next visit has it before its words come: right (a typed one is marked again) */]).filter(e => e[0]));
   ctx.push(look1(false)); LEARN.tried = {};
-  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ field: 'exam', value: e }]; ctx.push(look1(false)); }); STUFF.filters = was;
-  const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.field] !== base0.per[f.field])).map(f => f.field);
+  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ detail: 'exam', value: e }]; ctx.push(look1(false)); }); STUFF.filters = was;
+  const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.detail] !== base0.per[f.detail])).map(f => f.detail);
   /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
-  const tried = facets.filter(f => !f.money && ctx[0].per[f.field] !== base0.per[f.field] && ctx.slice(1).every(c => c.per[f.field] === base0.per[f.field])).map(f => f.field);
+  const tried = facets.filter(f => !f.money && ctx[0].per[f.detail] !== base0.per[f.detail] && ctx.slice(1).every(c => c.per[f.detail] === base0.per[f.detail])).map(f => f.detail);
   /* a facet of a value per paper or so (paperId: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
-  const live = facets.filter(f => (moves.indexOf(f.field) !== -1 && tried.indexOf(f.field) === -1) || (sets[f.field] || []).length > 500).map(f => f.field);
-  const sliceLive = facets.filter(f => moves.indexOf(f.field) !== -1 && tried.indexOf(f.field) === -1).map(f => f.field); /* each slice's own lists are short */
+  const live = facets.filter(f => (moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1) || (sets[f.detail] || []).length > 500).map(f => f.detail);
+  const sliceLive = facets.filter(f => moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1).map(f => f.detail); /* each slice's own lists are short */
   live.forEach(k => { delete sets[k]; });
   /* AND EACH QUESTION'S OWN ANSWERS (`ids`, the rows by row_id; `cols`, each facet that does not move: its answers once and a place per row), so
      the Finder asks a question that came nothing it was asked at build (learn.js learnSliceAns_) */
@@ -71,9 +71,9 @@ async function walk() {
     const rows = nextRowsData_(cap.all, cap.items, cap.f);
     if (!rows.length) return null;
     const done = rows.map(r => r.v.map(v => doneUnder_(cap.all, detailDef_(r.f), v) ? 1 : 0).join('')).join('|');
-    return { pass: STUFF.filters.slice(base.length).map(c => c.field), f: cap.f.field, rows, n: cap.items.length, done, items: cap.items };
+    return { pass: STUFF.filters.slice(base.length).map(c => c.detail), f: cap.f.detail, rows, n: cap.items.length, done, items: cap.items };
   };
-  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ field: 'type', value: shelf }]];
+  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ detail: 'type', value: shelf }]];
   while (todo.length) {
     const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue;
     /* NEAREST FIRST, AT MOST LEARN_PATHS_MAX_ (11 Dec: Task's first step became activity, eight ways, and the walk grew from 25 addresses to 122,
@@ -86,9 +86,9 @@ async function walk() {
     const said = o => o && JSON.stringify([o.pass, o.f, o.rows, o.n, o.done]);
     const bits = new Uint8Array((cards.length + 7) >> 3);
     v.items.forEach(x => { const i = at.get(String(x.paper_id)); if (i != null) bits[i >> 3] |= 1 << (i & 7); });
-    out.push({ key: learnPathKey_(base), file: { base: base.map(c => [c.field, String(c.value)]), pass: v.pass, f: v.f, rows: v.rows, n: v.n,
+    out.push({ key: learnPathKey_(base), file: { base: base.map(c => [c.detail, String(c.value)]), pass: v.pass, f: v.f, rows: v.rows, n: v.n,
       ids: btoa(String.fromCharCode(...bits)), kinds, lang: lang_(), free: said(v) === said(w) } });
-    if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', field: r.f, value: x }).base)));
+    if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', detail: r.f, value: x }).base)));
   }
   return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts, slices };
 }

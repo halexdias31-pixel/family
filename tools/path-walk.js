@@ -120,9 +120,9 @@ if (process.argv[2] === '--breaks') {
       if (typeof learnPathView_ === 'function' && (() => { try { const v = learnPathView_(); return v && v !== 'coming'; } catch (e) { return false; } })()) return '';
       const items = joinedOf_(kept_(stuffTasksBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signTaskOf_ !== 'function' || !signTaskOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextStep(items);
       const cards = (STUFF.sel || []).filter(x => !(typeof signTaskOf_ === 'function' && signTaskOf_(x))).length; /* no card before the leaf, but the Sign in item (owner, 13 Dec; one's own card waits too, owner 14 Dec) */
-      if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
-      if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
-      return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
+      if (!f || /^(type|kindEnd)$/.test(f.detail)) return '';
+      if (cards) return f.detail + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
+      return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.detail + '"]') ? '' : f.detail + ' still splits ' + items.length + ' things, yet no row offers it'; });
     if (early) bad.push('a facet skipped: ' + early + ' after: ' + did.join(' › '));
     /* A PLANTED WALK OPENS ONLY THE PAGE ITS BREAK SHOWS ON: the fresh load at its last step (the walk there is the unplanted walks' to hold). */
     if (PLANT && i < SCRIPT.length - 1) continue;

@@ -8,7 +8,7 @@ const STUFF = { base: [], filters: [] };
    alone, a Does not matter too (each is its own pill, owner 7 Dec). Pure. because: site.form */
 function pathReduce_(st, act) {
   const base = (st.base || []).slice();
-  if (act.t === 'add') { base.push({ field: String(act.field), value: String(act.value) }); }
+  if (act.t === 'add') { base.push({ detail: String(act.detail), value: String(act.value) }); }
   else if (act.t === 'remove') { const i = Number(act.i); if (i >= 0 && i < base.length) base.splice(i, 1); } /* that pill alone: every step, a Does not matter too, is its own pill (owner, 7 Dec) */
   else if (act.t === 'clear') { base.length = 0; }
   /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,
@@ -20,9 +20,9 @@ function pathReduce_(st, act) {
    `any` those chosen as Does not matter (kept in the address), `open` every detail the tasks in view still answer that no choice fixed
    (Does not matter or not yet chosen). The one place the view asks. because: site.form */
 function pathSteps_(items) {
-  const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(f => ({ field: f.field, value: f.value })), any = STUFF.filters.filter(f => f.value === ANY_).map(f => f.field);
-  const set = new Set(fixed.map(f => f.field));
-  const open = stepOrder_().map(f => f.field).filter(fd => !set.has(fd) && (items || []).some(x => detailOwn_(detailDef_(fd), x).length));
+  const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(f => ({ detail: f.detail, value: f.value })), any = STUFF.filters.filter(f => f.value === ANY_).map(f => f.detail);
+  const set = new Set(fixed.map(f => f.detail));
+  const open = stepOrder_().map(f => f.detail).filter(fd => !set.has(fd) && (items || []).some(x => detailOwn_(detailDef_(fd), x).length));
   return { fixed, any, open };
 }
 function pathGo_(act) { const r = pathReduce_({ base: STUFF.base }, act); STUFF.base = r.base; if (r.out) return signOut_(); paint(); }
@@ -47,7 +47,7 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A DETAIL'S VALUES SHARE: a kind its end (TASK_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, tasks) => { const ends = TASK_KINDS.ends || [];
-  if (f.field === 'type') { const end = {}, kinds = {}; tasks.forEach(x => { const e = (TASK_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
+  if (f.detail === 'type') { const end = {}, kinds = {}; tasks.forEach(x => { const e = (TASK_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
     /* an own list with no rows yet (the Docket) stands at its kind's end too. because: persons+site.form */
     Object.keys(KINDS_()).forEach(k => { const v = kindSay_({ kind: k }), e = (TASK_KINDS.endOf || {})[k]; if (!end[v] && e) { end[v] = e; (kinds[e] = kinds[e] || new Set()).add(v); } });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
@@ -90,7 +90,7 @@ const detailKind_ = x => libAct_(x);
    stored detail (the record's own `kind` and `activity`, then each detail read from a row, in the door order: view.js stepOrder_) whose values
    across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by label_; no door or
    shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
-const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
+const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.detail)).filter((f, i, a) => a.indexOf(f) === i);
   for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
     if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
   return { f: 'kind' }; };
@@ -187,14 +187,14 @@ function stepCount_(out) {
   const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.steps || []).filter(f => f.active !== false);
   const FS = TASK_KINDS.steps || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
   if (!DETAIL_C_ || DETAIL_C_.data !== DATA || DETAIL_C_.L !== L || DETAIL_C_.tried !== tried || DETAIL_C_.fs !== FS || DETAIL_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
-    const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
-      return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: stepPlain_(f) }; };
+    const rule = f => { const pre = !!L && (L.live || []).indexOf(f.detail) === -1 && !((L.tried || []).indexOf(f.detail) !== -1 && tried);
+      return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.detail) === -1 && !((L.tried || []).indexOf(f.detail) !== -1 && tried)), plain: stepPlain_(f) }; };
     DETAIL_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
-    if (L) F.forEach(f => { if (DETAIL_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => detailBump_(f, t, 1)); }); }
+    if (L) F.forEach(f => { if (DETAIL_C_.rule.get(f).pre) (L.sets[f.detail] || []).forEach(t => detailBump_(f, t, 1)); }); }
   const C = DETAIL_C_, now = new Set(out);
   C.recs.forEach((c, x) => { if (!now.has(x)) { detailRecAdd_(c, -1); C.recs.delete(x); } });
   out.forEach(x => { if (!C.recs.has(x)) { const c = stepRecOf_(x, L, F); C.recs.set(x, c); detailRecAdd_(c, 1); } });
-  DETAIL_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) DETAIL_N_[f.field] = m.size; });
+  DETAIL_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) DETAIL_N_[f.detail] = m.size; });
 }
 const detailBump_ = (f, t, d) => { const m = DETAIL_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
 /* ONE RECORD'S OWN PART OF THE COUNTS, by the same rules as ever: a detail counted at build for the library or a slice is not asked of the rows
@@ -209,18 +209,18 @@ function stepRecOf_(x, L, F) {
 function detailRecAdd_(c, d) {
   c.vals.forEach(([f, t]) => detailBump_(f, t, d));
   if (!c.sets) return; const S = DETAIL_C_.sl, n = (S.get(c.sets) || 0) + d;
-  if ((d > 0 && n === 1) || (d < 0 && n === 0)) DETAIL_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => detailBump_(f, t, d)); });
+  if ((d > 0 && n === 1) || (d < 0 && n === 0)) DETAIL_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.detail] || []).forEach(t => detailBump_(f, t, d)); });
   if (n > 0) S.set(c.sets, n); else S.delete(c.sets);
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
 const stepPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
 const stepOrder_ = () => { const F = (TASK_KINDS.steps || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the task is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
-  const n = f => DETAIL_N_[f.field] || Infinity, last = attemptLast_;
-  return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
+  const n = f => DETAIL_N_[f.detail] || Infinity, last = attemptLast_;
+  return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].detail < b[0].detail ? -1 : a[0].detail > b[0].detail ? 1 : 0)).map(x => x[0]); };
 /* A DETAIL'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
 const DETAIL_COLS_ = new Map(), DETAIL_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
-const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; DETAIL_COLS_.set(f, cs); }
+const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.detail).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; DETAIL_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
    that holds several values comes as an array (data/settings/schema.json `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
@@ -231,7 +231,7 @@ const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v 
 const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
-const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
+const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.detail] == null ? [] : x[f.detail]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
@@ -262,7 +262,7 @@ const DETAIL_PURE_ = new WeakMap();
 const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
-  let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
+  let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
 const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
@@ -277,7 +277,7 @@ const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFroze
   if (s.pat !== DETAIL_PAINT_) { s.pat = DETAIL_PAINT_; s.p = []; }
   const o = s.p[i]; return o !== undefined ? o : (s.p[i] = detailOwnNow_(f, x)); };
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
-  if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
+  if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.detail)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the task itself says. because: site.form */
   const fn = f.read && f.read.by === 'fn' && (DETAIL_FN_.get(f) || (DETAIL_FN_.set(f, String(f.read.col).split('.')), DETAIL_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
@@ -293,8 +293,8 @@ const detailRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
-  return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
-const detailDef_ = name => (TASK_KINDS.steps || []).find(f => f.field === name) || { field: name };
+  return f.primary && c && c !== f.detail ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
+const detailDef_ = name => (TASK_KINDS.steps || []).find(f => f.detail === name) || { detail: name };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
@@ -324,9 +324,9 @@ function detailAnswers_(tasks, f) {
   const steady = detailSteady_(f), a = new Array(tasks.length);
   /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
      book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
-  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.field] || []).length;
+  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.detail] || []).length;
   for (let i = 0; i < tasks.length; i++) { const sl = steady && c.slots[i];
-    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
+    if (sl && !learnSliceMv_(sl[0]).has(f.detail)) { const k = sl[0].cols[f.detail], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
     else if (libNone && LIB_ROW_.has(recSrc_(tasks[i]) || tasks[i])) a[i] = SLICE_NONE_;
     else if (plain) a[i] = detailPlainOwn_(f, tasks[i]);
     else a[i] = detailOwn_(f, tasks[i]); }
@@ -348,16 +348,16 @@ const ANY_ = '\u2217';
    value, tag, count or card ever sees it. tools/checks/never-deleted.js. because: should.once+persons */
 const DELETED_F_ = 'deleted';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
-const kept_ = (tasks, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+const kept_ = (tasks, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.detail !== but && f.value !== ANY_) by.set(f.detail, (by.get(f.detail) || new Set()).add(spellKey_(f.value))); });
   /* each chosen detail found once, not once a record (a detail not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [detailDef_(fd), vs]);
   const A = defs.map(([F]) => detailAnswers_(tasks, F));
   return tasks.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
-const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
+const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.detail, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS DETAIL (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose tasks are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
-const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);
+const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.detail === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
   const xs = DONE_KEPT_.xs.filter(x => detailOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
 /* A COLLECTION IS NEVER A CARD (owner, 6 Dec: three papers drawn as task cards): a value that holds other tasks (a paper of questions, any
@@ -366,10 +366,10 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
    `library` `joined.kind`: a paper onto its questions, by paper_id) holds other tasks. It shapes the Finder's choices; it is never a card. */
 const PARENT_KINDS_ = () => new Set(Object.keys(LIBS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
 const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));
-const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
+const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.detail, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
-const partName_ = (f, v) => (detailSay_(f, v) || (f.field === 'part' && /^\d+$/.test(String(v)) ? '.' + v
-  : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : '')); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
+const partName_ = (f, v) => (detailSay_(f, v) || (f.detail === 'part' && /^\d+$/.test(String(v)) ? '.' + v
+  : f.detail === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : '')); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    detail still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
@@ -378,10 +378,10 @@ const partName_ = (f, v) => (detailSay_(f, v) || (f.field === 'part' && /^\d+$/.
    9 Dec: all tasks are equal, one Tasks). because: persons */
 function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrdered_({ kind: k }) && sees_({ kind: k })) : []; }
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
-const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
+const ownListChosen_ = () => STUFF.filters.some(x => x.detail === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
 const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f).flatMap(c => c.values));
-  return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
+  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
 const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => {
@@ -390,8 +390,8 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, tasks, f) { const out = [];
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.field, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
-    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.field, v: vs, n }); }));
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
@@ -406,8 +406,8 @@ function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = n
   if (!STUFF.filters.length) { rows.clear(); said.clear(); const hv = homeVals_(all);
     /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO, AND FIRST IN ITS ROW (owner.json Finder; owner, 14 Dec): every value at once.
        tools/checks/finder-steps.js. because: should.still */
-    if (hv.length) putAny(hv[0][1], { field: 'type' });
-    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v))); }
+    if (hv.length) putAny(hv[0][1], { detail: 'type' });
+    hv.forEach(([v, e]) => put(e, filterPill_(all, { detail: 'type' }, v))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other detail as `detailPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme task draws it). because: should.grow */
@@ -481,14 +481,14 @@ const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open details of the ca
 let CARD_SIBS_ = { k: '', m: new Map() }, CARD_SIBS_N_ = 0; /* CARD_SIBS_N_: siblings worked out (tools/checks/draw-touch.js) */
 const cardLoadKey_ = all => [typeof LOADS === 'object' ? LOADS.applied : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', (all || []).length, USER ? USER.personId || '' : ''].join('|');
 const cardSibsKept_ = all => { const lk = cardLoadKey_(all); if (CARD_SIBS_.k !== lk) CARD_SIBS_ = { k: lk, m: new Map() }; return CARD_SIBS_.m; };
-const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; if (!last || !all) return [x]; const k = JSON.stringify(STUFF.filters) + '\u0001' + x.kind /* the whole path: the siblings are what every other step keeps (path-walk 469415: Icons taken off kept the Icons siblings) */, m = typeof cardSibsKept_ === 'function' ? cardSibsKept_(all) : null; if (!m) return kept_(all, last.field).filter(y => y.kind === x.kind); if (!m.has(k)) { CARD_SIBS_N_++; m.set(k, kept_(all, last.field).filter(y => y.kind === x.kind)); } return m.get(k); };
+const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; if (!last || !all) return [x]; const k = JSON.stringify(STUFF.filters) + '\u0001' + x.kind /* the whole path: the siblings are what every other step keeps (path-walk 469415: Icons taken off kept the Icons siblings) */, m = typeof cardSibsKept_ === 'function' ? cardSibsKept_(all) : null; if (!m) return kept_(all, last.detail).filter(y => y.kind === x.kind); if (!m.has(k)) { CARD_SIBS_N_++; m.set(k, kept_(all, last.detail).filter(y => y.kind === x.kind)); } return m.get(k); };
 /* EACH DETAIL'S VALUES COUNTED ONCE A VIEW (owner, 13 Dec: slowness): how many of the view hold a value, and how many hold each one, so asking
    whether a value is on all of them reads no task again. CARD_COUNT_N_ counts the views counted (tools/checks/draw-touch.js). */
 const CARD_COUNTS_ = new WeakMap(); let CARD_COUNT_N_ = 0;
-const cardCounts_ = (f, view) => { let m = CARD_COUNTS_.get(view); if (!m) CARD_COUNTS_.set(view, m = new Map()); let c = m.get(f.field); if (c) return c;
+const cardCounts_ = (f, view) => { let m = CARD_COUNTS_.get(view); if (!m) CARD_COUNTS_.set(view, m = new Map()); let c = m.get(f.detail); if (c) return c;
   CARD_COUNT_N_++; c = { n: 0, by: new Map() };
   view.forEach(y => { const o = detailOwn_(f, y); if (!o.length || !o.some(w => w != null && w !== '')) return; c.n++; new Set(o.filter(w => w != null && w !== '').map(spellKey_)).forEach(k => c.by.set(k, (c.by.get(k) || 0) + 1)); });
-  m.set(f.field, c); return c; };
+  m.set(f.detail, c); return c; };
 /* ONE VALUE OVER ALL IN VIEW (owner, 13 Dec: "Halex" on every card of Made by me): a blank is no value, so a card that holds none (one's own row,
    made by no one) never keeps a value every other card shares; the value is said only where it tells cards apart. tools/checks/card-alike.js */
 const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function' ? cardCounts_(f, view) : null; if (c) return c.n > 1 && c.by.get(spellKey_(v)) === c.n; const k = spellKey_(v); let n = 0; for (const y of view) { const o = [detailOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
@@ -498,26 +498,26 @@ const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function'
    the name of a detail the record holds (its `account`), is no tag. tools/checks/card-spec.js */
 const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
 const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
-const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.field) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
+const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.detail) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per task, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
-  stepOrder_().filter(f => (open.has(f.field) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
-    ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
+  stepOrder_().filter(f => (open.has(f.detail) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
+    ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.detail])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
       /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
          record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
-      if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
+      if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.detail, v: t, say: t })); return; }
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
-    const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
-    if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
+    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
+    if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
-    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.field, v, say: t })); }); }); /* one tag per value */
+    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */
@@ -565,7 +565,7 @@ const cardPicTag_ = u => pill_('picture', { attrs: { href: u.replace(/([?&]sz=)w
    name) is said that way, never more. tools/checks/card-derived.js */
 const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, (defOf_(x) || {}).card || {});
 const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
-const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.field) && x[R.field] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
+const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
 const cardEarly_ = (x, f) => false; /* NO CARD BEFORE ITS BRANCH, THE SIGN IN CARD TOO (owner, 15 Dec: no exception; it is reached through Person's steps like one's own card): tools/checks/leaf-cards.js */
 const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
@@ -627,10 +627,10 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
     last: ans }; }; /* what marks it is never on the question (its mark scheme task is). because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this detail with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
-const chipName_ = (all, f, v) => { if (f.field === 'type' || !detailMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
+const chipName_ = (all, f, v) => { if (f.detail === 'type' || !detailMachine_(f.detail, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.detail).get(v) || [];
   return ns.length === 1 ? chosenOff_(ns[0]) : v; };
 /* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen subject that begins a name is left off it. because: should.now */
-const chosenOff_ = n => STUFF.filters.filter(f => detailDef_(f.field).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
+const chosenOff_ = n => STUFF.filters.filter(f => detailDef_(f.detail).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and detail (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
 const chipNames_ = (all, detail) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(detail)) return by.get(detail);
@@ -700,7 +700,7 @@ function nextWarm_() {
     if (!gen) { if (!todo.length) return;
       const t = todo.shift();
       /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
-      const nb = pathReduce_({ base }, { t: 'add', field: t[0], value: t[1] }).base;
+      const nb = pathReduce_({ base }, { t: 'add', detail: t[0], value: t[1] }).base;
       if (typeof learnPathFile_ === 'function' && learnPathFile_(nb)) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; }
       /* THE LAST STEP WITH A FILE (its next taps have none): the library is asked now, while the person reads, so the deeper tap finds it in hand */
       if (typeof learnPathFile_ === 'function' && learnPathFile_(base) && !asking_('index')) learnLoad_();
@@ -714,7 +714,7 @@ function nextWarm_() {
 /* ONE CHOICE FOLLOWED AS ITS TAP WOULD (pathReduce_, then the passes of one real choice), off screen, a detail a step (view.js answerEnds_
    kept by path); the path is put back by the caller after every step. */
 function* nextWarmSteps_(base, field, value) {
-  const path = pathReduce_({ base }, { t: 'add', field, value }).base.slice();
+  const path = pathReduce_({ base }, { t: 'add', detail: field, value }).base.slice();
   for (let i = 0; i < 6; i++) {
     STUFF.filters = path.slice(); DETAIL_PAINT_++;
     const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null;
@@ -722,15 +722,15 @@ function* nextWarmSteps_(base, field, value) {
     if (typeof learnSlicesNeed_ === 'function') learnSlicesNeed_(items); /* what the tap will ask of the cards, kept by path (learn.js) */
     if (typeof learnNextFiles_ === 'function') learnNextFiles_(items); /* and its files asked now, while the person reads */
     const lib = nextStepsLib_(items, key, n); if (!lib) return;
-    const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
+    const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.detail);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
     /* only the details the first look asks (view.js nextStepsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
-    for (const step of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(step) || step.heading || asked.indexOf(step.field) !== -1 || probe.some(x => !detailOwn_(step, x).length) || !underOpen_(step, items)) continue; yield;
+    for (const step of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(step) || step.heading || asked.indexOf(step.detail) !== -1 || probe.some(x => !detailOwn_(step, x).length) || !underOpen_(step, items)) continue; yield;
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, step, endAt); } finally { ENDS_NOW_ = null; } }
     yield; STUFF.filters = path.slice();
     const f = nextStep(items);
-    if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
-    path.push({ field: f.field, value: ANY_ });
+    if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
+    path.push({ detail: f.detail, value: ANY_ });
   }
 }
 function paintPath_() {
@@ -745,15 +745,15 @@ function paintPath_() {
   /* THE FIRST STEP IS THE FIRST SPLIT OF THE STORED DATA (owner, 10 Dec; topSplit_): no shelf is typed. because: should.now (fewest parts) */
   /* THE PATH'S OWN FILE (learn.js learnPathView_): its rows stand for the library's, and nothing of the library is counted. because: should.now */
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
-  if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
+  if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ detail: field, value: ANY_ }));
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
   const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signTaskOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(tasks);
   NEXT_WARM_NOT_ = tasks.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextStepsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (!lean && f && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(tasks, []) && !f.some && rowReal_(all, tasks, f) === 1) {
-    STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
+  if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && rowReal_(all, tasks, f) === 1) {
+    STUFF.filters.push({ detail: f.detail, value: ANY_ }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only so much at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list; no end with steps of its own (owner, 7 Dec: Tutoring's tutors and
@@ -778,7 +778,7 @@ function paintPath_() {
     /* A DOES NOT MATTER THE PERSON CHOSE IS A TAG ON THE PATH (owner, 14 Dec, reversing 13 Dec's removal): "Any subject", from the
        detail's own name (label_), tappable like any path tag to go back to that step. Only a chosen step: one the Finder passed by itself
        is not theirs, and no row of unchosen Any is ever drawn; the next step's choices stay below. tools/checks/any-pill.js. because: site.form */
-    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-detail', vars: { detail: label_('', x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
+    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-detail', vars: { detail: label_('', x.detail).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.detail === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { detail: x.detail }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat([waitPill_()]);
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT); /* LOAD BEFORE SHOWING (form). because: site.form */
@@ -838,7 +838,7 @@ const allowsPart_ = () => { const kids = parentKids_(); if (!kids.length) return
   const row = kids.flatMap(c => (STUFF.filters.length ? [b(c, 'only')] : []).concat((c.allows || []).length ? [b(c, 'all')] : [])); /* the pills. because: site.form */
   return row.length ? pill_('row', { html: row }) : ''; };
 const allowSet_ = el => { const c = parentKids_().find(k => k.personId === el.dataset.c); if (!c) return;
-  const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ field: f.field, value: f.value })) : [];
+  const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ detail: f.detail, value: f.value })) : [];
   api({ action: 'task', door: 'save', item: 'allows', personId: USER.personId || '', childId: c.personId, allows: JSON.stringify(allows) })
     .then(d => { if (d && d.success) { c.allows = d.allows || []; paint(); } }).catch(() => {}); };
 const go = () => paint();
@@ -851,7 +851,7 @@ const DO_ = {
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
   signout: () => pathGo_({ t: 'signout' }), /* the one way to sign out (owner, 6 Dec) */
-  filter: el => pathGo_({ t: 'add', field: el.dataset.f, value: el.dataset.v }),
+  filter: el => pathGo_({ t: 'add', detail: el.dataset.f, value: el.dataset.v }),
   unfilter: el => pathGo_({ t: 'remove', i: Number(el.dataset.i) }),
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
@@ -878,12 +878,12 @@ document.addEventListener('click', e => { const el = e.target.closest && !e.targ
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, f.value)); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (USER) keepSet_('familyPath', { p: USER.personId || '', a }); if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ field: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ field: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; { const k = keepGet_('familyPath'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); }

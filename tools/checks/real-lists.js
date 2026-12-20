@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   const names = require('../lib/schema.js').listFields().concat(['sharedWith']);
   /* beside a list detail's name, in a facet reader, or a person's id or a quote's subjects and slots (a task's people, a quote's
      parts: carried as lists end to end); the readers learn.js taskSetOf_, shared-levels.js levelsIn_ and shared-time.js taskOverlap_ */
-  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|taskSetOf_|taskOverlap_)\\b|detailRead_|schoolWords_|x\\[f\\.field\\]|x\\[detailCol_');
+  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|taskSetOf_|taskOverlap_)\\b|detailRead_|schoolWords_|x\\[f\\.detail\\]|x\\[detailCol_');
   /* (1) the readers */
   tracked.filter(SCAN).forEach(f => { const lines = txt(f).split('\n'); let inRead = false;
     lines.forEach((l, i) => { if (/^const detailRead_ = /.test(l)) inRead = true; else if (inRead && /^const /.test(l)) inRead = false;
@@ -34,10 +34,10 @@ function run(read, tracked, plant) {
   if (a < 0 || b < 0) out.push('js/shell.js has no detailRead_ to test');
   else { const ctx = { subjectSplit_: x => ({ subject: x.subject }) }; vm.createContext(ctx); vm.runInContext(sh.slice(a, b) + '\nthis.detailRead_ = detailRead_;', ctx);
     const R = (f, w, c) => JSON.stringify(Array.from(ctx.detailRead_(f, w, c)));
-    const cases = [[[{ field: 'paperId' }, 'Animals, including humans'], ['Animals, including humans']],
-      [[{ field: 'level' }, ['KS1', 'KS2']], ['KS1', 'KS2']],
-      [[{ field: 'topic', primary: true }, ['Forces', 'Motion'], 'topics'], ['Forces']],
-      [[{ field: 'topic', primary: true }, ['Forces', 'Animals, including humans'], 'topic'], ['Forces', 'Animals, including humans']]];
+    const cases = [[[{ detail: 'paperId' }, 'Animals, including humans'], ['Animals, including humans']],
+      [[{ detail: 'level' }, ['KS1', 'KS2']], ['KS1', 'KS2']],
+      [[{ detail: 'topic', primary: true }, ['Forces', 'Motion'], 'topics'], ['Forces']],
+      [[{ detail: 'topic', primary: true }, ['Forces', 'Animals, including humans'], 'topic'], ['Forces', 'Animals, including humans']]];
     cases.forEach(([args, want]) => { const got = R(...args); if (got !== JSON.stringify(want)) out.push('detailRead_ answers ' + JSON.stringify(args[1]) + ' as ' + got + ', not ' + JSON.stringify(want)); }); }
   /* (2b) the library build: two papers of one name, KS1 and KS2, and an idea whose name holds a comma */
   if (!plant || plant.file !== 'js/shell.js') {

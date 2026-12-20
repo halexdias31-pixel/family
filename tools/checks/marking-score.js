@@ -10,7 +10,7 @@ const PLANTS = {
   key: t => t.replace(TAIL, TAIL.slice(0, -1) + " + pill_('key', { html: learnHtml_(x[A.key]) });"),
   got: t => t.replace("got: tr && !unmarked ?", "got: tr ?"),
   inline: t => t.replace('cardMarkup_(x[f]) || cardInline_(x[f]) ?', 'cardMarkup_(x[f]) ?'),
-  asks: t => t.replace('if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;', 'if (!A) return null;'),
+  asks: t => t.replace('if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;', 'if (!A) return null;'),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -22,7 +22,7 @@ async function page(plant) {
     const ms = learnScheme_(Object.assign({}, Q)), N = Object.assign({}, Q, { row_id: 'S-Q-TEST-1MA1-1H-05', lib_has: 'html' }); delete N.answer; delete N.accept;
     LEARN.tried[learnWire_(N)] = { typed: '6', ink: '', given: '6', ok: null };
     const say = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
-    return { q: say(card_(Object.assign({}, Q))), m: ms ? say(card_(ms)) : '', mBox: ms ? /data-task=/.test(card_(ms)) : true, side: ms && ms[(TASK_KINDS.kinds.question.answer.side || {}).field],
+    return { q: say(card_(Object.assign({}, Q))), m: ms ? say(card_(ms)) : '', mBox: ms ? /data-task=/.test(card_(ms)) : true, side: ms && ms[(TASK_KINDS.kinds.question.answer.side || {}).detail],
       want: (TASK_KINDS.kinds.question.answer.side || {}).scheme, n: say(card_(N)), nGot: cardScore_(N).got, cant: sayRaw_({ w: 'cant-mark-yet' }), zero: sayRaw_({ w: 'got-of', vars: { got: 0, of: 2 } }) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

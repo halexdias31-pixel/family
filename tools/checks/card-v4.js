@@ -31,7 +31,7 @@ function run(read, tracked, plant) {
   if (D.r !== '<said>0</said><said>of 2</said>|<said>1</said><said>of 2</said>|<said>of 2</said>|') out.push('js/shell.js doneTags_: the mark is not a got tag ("0" before a try) and an "of N" tag: ' + D.r);
   const wi = card.indexOf("P.words.length || body.length ? pill_('reading'"), di = card.indexOf('doneTags_(x)');
   if (di === -1 || wi === -1 || di < wi) out.push('js/shell.js card_ does not draw the mark after the words');
-  if (/\|\| f\.attempt \/\*|open\.has\(f\.field\) \|\| f\.attempt/.test(sh)) out.push('js/shell.js cardSplit_ still draws the mark among the tags before the words');
+  if (/\|\| f\.attempt \/\*|open\.has\(f\.detail\) \|\| f\.attempt/.test(sh)) out.push('js/shell.js cardSplit_ still draws the mark among the tags before the words');
   /* (4) A QUESTION'S OWN AIDS ARE TAGS */
   const at = (/^const CARD_AIDS_ = [^\n]*\nconst aidTags_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], A = { pill_: PILL, pickKey_: () => 'k', CARD_TOOL_: {} };
   try { vm.runInNewContext(at + '; this.r = aidTags_({ needs: ["Protractor", "Compass"] }).join("") + "|" + aidTags_({}).join("");', A); } catch (e) { A.r = 'throws ' + e.message; }

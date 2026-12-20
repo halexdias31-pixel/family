@@ -650,8 +650,8 @@ function delRow(t, row, erase) {
 function missedWrite_(t, field) {
   let tab = '?';
   try { tab = t.sheet.getName(); } catch (err) { /* a sheet with no name is just reported without one */ }
-  if (!WRITE_MISSES.some(x => x.tab === tab && x.field === field)) {
-    WRITE_MISSES.push({ tab: tab, field: field });
+  if (!WRITE_MISSES.some(x => x.tab === tab && x.detail === field)) {
+    WRITE_MISSES.push({ tab: tab, detail: field });
   }
 }
 
@@ -685,7 +685,7 @@ function jsonOut(obj) {
     if (obj.success) {
       delete obj.success;
       obj.error = 'Nothing was saved for: '
-        + missed.map(x => x.tab + '.' + x.field).join(', ')
+        + missed.map(x => x.tab + '.' + x.detail).join(', ')
         + '. Those columns are not in the sheet — deploy and reload, or open the site once as an admin.';
     }
   }

@@ -3,7 +3,7 @@
    Planted: the word gone; a count of one said. because: should.word */
 'use strict';
 const vm = require('vm');
-function details(o, out) { if (Array.isArray(o)) o.forEach(v => details(v, out)); else if (o && typeof o === 'object') { if (typeof o.field === 'string') out.push(o); Object.values(o).forEach(v => details(v, out)); } return out; }
+function details(o, out) { if (Array.isArray(o)) o.forEach(v => details(v, out)); else if (o && typeof o === 'object') { if (typeof o.detail === 'string') out.push(o); Object.values(o).forEach(v => details(v, out)); } return out; }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let W = read('data/settings/words.json'), sh = read('js/shell.js');

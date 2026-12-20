@@ -159,14 +159,14 @@ function nextEndsOf_(path, lib) {
 /* A STEP IS A DETAIL'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
    when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
    through the web), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
-const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
+const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.detail) && !(f.read && f.read.by === 'fn')));
 /* WHAT IS GOT COMES AFTER WHAT THE TASK IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
 /* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen (a part named on its own, `alone`, once its parent is
    answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every task has one parent only; its address is
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
    every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
-const underOpen_ = (f, tasks) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
+const underOpen_ = (f, tasks) => !f.under || STUFF.filters.some(c => c.detail === f.under && (c.value !== ANY_ || f.alone))
   || detailValues(tasks, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
@@ -227,7 +227,7 @@ function keptKept_(all) {
   return out;
 }
 function nextStepsNow_(tasks) {
-  const asked = STUFF.filters.map(f => f.field), ends = TASK_KINDS.ends || [], rows = new Map();
+  const asked = STUFF.filters.map(f => f.detail), ends = TASK_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
   const heads = new Set(stepOrder_().map(f => f.under).filter(Boolean));
@@ -238,19 +238,19 @@ function nextStepsNow_(tasks) {
   const lk = tasks.length && tasks.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(tasks.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
-  const own = lk && new Set(['type'].concat(...(TASK_KINDS.steps || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
+  const own = lk && new Set(['type'].concat(...(TASK_KINDS.steps || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.detail && lf.has(f.of))).map(f => f.detail)));
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => stepOrder_().forEach(step => { if (none(step)) return;
-    if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.field)) || asked.indexOf(step.field) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
+    if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(tasks, step, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
-    if ((at.size < 2 && !some && !(heads.has(step.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
+    if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
     const vals = detailValues(tasks, step); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
@@ -262,7 +262,7 @@ function nextStepsNow_(tasks) {
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.step) || by.set(c.step, []).get(c.step)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
@@ -272,7 +272,7 @@ function nextStepsNow_(tasks) {
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
     return any && new Set(inside.values()).size < inside.size; };
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
-  const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
+  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail)));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
@@ -359,7 +359,7 @@ function kindAsks_(tag) {
     .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
-   `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
+   `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.detail`, while that record is in hand —
    worked out on each draw, never stored. because: word:derive (least work: a copy is work that helps nobody) */
 /* A RECORD'S TIME (kinds.json `order`: its first detail that holds one); a list of times gives its next from now, else its last. because: word:time (everything is in a place at a time, and change takes time) */
 /* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
@@ -381,9 +381,9 @@ const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): a task holding a rule's detail (a LEGO set's `set_number`) is named by the
    world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the task. because: word:derive */
 const taskDerived_ = r => { const D = (typeof TASK_KINDS === 'object' && TASK_KINDS.derive) || [];
-  const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
-  const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
-  return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.field + '}', encodeURIComponent(v)) }; };
+  const d = r ? D.find(x => r[x.detail] != null && String(r[x.detail]).trim() !== '') : null; if (!d) return null;
+  const v = String(r[d.detail]).trim(), n = (d.names || {})[v] || {};
+  return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.detail + '}', encodeURIComponent(v)) }; };
 const nameOf_ = r => ((taskDerived_(r) || {}).name) || r.name || r.title || r.handle || '';
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];

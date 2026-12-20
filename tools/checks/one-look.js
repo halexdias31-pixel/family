@@ -11,7 +11,7 @@ const PILL_ONE = s => /(^|[\s>+~])(button|a\[href\]|\.pill)(\[[^\]]*\]|:[\w-]+(\
 const PILL_SEL = { test: sel => sel.split(',').map(x => x.trim()).some(PILL_ONE) };
 const SIZE = /(^|;|\{)\s*(padding|font-size|line-height|min-height|border-color)\s*:/;
 const BASE = /^button, a\[href\], \.pill, input/;
-function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (o.field && o.read) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
+function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (o.detail && o.read) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
 function faults(read, p) {
   const out = [];
   let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), shell = read('js/shell.js'), learn = read('js/learn.js') + read('js/shared-time.js');
@@ -21,7 +21,7 @@ function faults(read, p) {
   if (p === 'order') learn = learn.replace('|| tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) ', '');
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   /* every facet as built (kinds.json and the schema fields' parts, tools/lib/site-data.js); the break: made by said as its id */
-  facets(require('../lib/site-data.js').facets().concat(p === 'idtag' ? [{ field: 'author', read: { by: 'row', col: 'made_by' } }] : []), []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.field + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
+  facets(require('../lib/site-data.js').facets().concat(p === 'idtag' ? [{ detail: 'author', read: { by: 'row', col: 'made_by' } }] : []), []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.detail + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
   const acts = ((K.actions || {}).value) || [];
   ['read', 'draw'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
   { const g = got(p === 'tools' ? 'tools' : ''); if (!g || g.error) out.push('the question leaf did not open: ' + ((g && g.error) || ''));

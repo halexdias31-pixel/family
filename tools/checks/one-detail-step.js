@@ -11,9 +11,9 @@ async function page(plant) {
   const js = plant === 'one' ? (t => t.replace(ONE, 'return best ? [Object.assign([{ step: best[0], values: best[1] }, ...ok.slice(1).map(([step, values]) => ({ step, values }))]')) : undefined;
   const pg = await SB.open({ as: 'none', at: '#type=Task', js, now: SB.NOW, ready: () => !!document.querySelector('#s-stuff [data-do]'), timeout: 90000 });
   await SB.settled(pg);
-  const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ field: 'type', value: 'Task' }];
+  const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ detail: 'type', value: 'Task' }];
     try { const t = [1, 2, 3, 4, 5, 6].map(i => ({ kind: 'task', id: 'OD' + i, title: 'T' + i, activity: 'icon', category: i % 2 ? 'Pa' : 'Qb', subject: i < 4 ? 'Ra' : 'Sb' }));
-      return { got: nextStepsNow_(t).map(g => g.map(c => c.step.field)) }; } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
+      return { got: nextStepsNow_(t).map(g => g.map(c => c.step.detail)) }; } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(q => ({ plant: q })))[Math.max(0, PAGE_PLANTS.indexOf(plant || ''))];
