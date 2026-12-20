@@ -1,8 +1,8 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
-  /* A TASK'S TARGET UNDER ITS NEW NAME (owner, 20 Dec): a task's old item_id detail written as target_id, nothing else changed (backup first). */
+  /* A TASK'S TARGET UNDER ITS NEW NAME (owner, 20 Dec): a task's old key written as target_id, nothing else changed (backup first). */
   { id: 'target-id-20dec', proof: () => proofTargetId_(), backups: ['backup_target_id_20dec'], retry: true,
-    what: 'every task\'s old item_id detail written as target_id, nothing else changed (each old cell kept in the backup first)',
+    what: 'every task\'s old target key written as target_id, nothing else changed (each old cell kept in the backup first)',
     change: () => targetIdJob_() },
   /* THE DOCKET HEADER'S LISTS SAY tasks (owner, 20 Dec): each stored docket header whose lists still hold the old key written again through the one Docket write, which stores `tasks`; every row kept (backup first). */
   { id: 'docket-cell-tasks-20dec', proof: () => proofDocketCellTasks_(), backups: ['backup_docket_cell_tasks_20dec'], retry: true,
