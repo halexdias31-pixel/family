@@ -145,8 +145,8 @@ function printAsk_(body, v) {
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
-  const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), item_id: 'print:' + key, person_id: [v.id] } }, v);
-  const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
+  const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), target_id: 'print:' + key, person_id: [v.id] } }, v);
+  const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, target_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
   return { ok: true, key, step: o.step, said: printNotesPure_(o.step) };

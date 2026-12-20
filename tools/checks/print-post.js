@@ -78,7 +78,7 @@ function faults(read, plant) {
   if (/<script/i.test(pdf.html || '')) out.push('a script in the sent page reached the PDF');
   if (!/src="data:image\/png;base64,/.test(pdf.html || '')) out.push('a Drive picture was not inlined as data (the converter fetches nothing)');
   if (order.pages !== 2) out.push('the page count is not the PDF\'s own (' + order.pages + ')');
-  if (!his || his.item_id !== 'print:' + order.id + '@' + order.file) out.push('the owner\'s task does not carry the PDF for its Preview PDF tag: ' + (his && his.item_id));
+  if (!his || (his.target_id || his.item_id) !== 'print:' + order.id + '@' + order.file) out.push('the owner\'s task does not carry the PDF for its Preview PDF tag: ' + (his && (his.target_id || his.item_id)));
 
   /* (3) the binding */
   const bind = JSON.parse($('return JSON.stringify([printBinding_(2), printBinding_(SHARED_SETTINGS.print.coilMaxPages), printBinding_(SHARED_SETTINGS.print.coilMaxPages + 1), printBinding_(SHARED_SETTINGS.print.capPages + 1)]);') || '[]');

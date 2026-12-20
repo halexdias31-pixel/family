@@ -590,7 +590,7 @@ function taskSet_(body, v) {
     if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
-    return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || askedId, item_id: askedId, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
+    return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || askedId, target_id: askedId, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
   const have = taskRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = listOf_(have.data[own]), out = body.out === true;
@@ -622,7 +622,7 @@ function taskDocket_(body, v) {
   const have = taskRows_('task').find(it => rowTaskIdOf_(it.data) === task && pidsOf_(it.data).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return taskWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return taskDeleteOf_('task', { task_id: have.id }, v);
-  return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || task, item_id: task, person_id: [v.id] } }, v);
+  return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || task, target_id: task, person_id: [v.id] } }, v);
 }
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
