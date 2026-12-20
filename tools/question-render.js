@@ -126,7 +126,7 @@ async function onPage(ids, widths, W) {
     await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('familyUser', JSON.stringify({ name: 'Render Check', personId: 'P-RENDER', role: 'Student', roles: ['student'], token: 'render' })); } catch (e) { /* none */ } });
     /* THE WORDS AS THE BACKEND SERVES THEM (`item` get): from this copy's own words, so a paper's question is seen whole */
     await ctx.route(/script\.google/, rt => { let b = {}; try { b = JSON.parse(rt.request().postData() || '{}'); } catch (e) { b = {}; }
-      const items = {}; if (b.action === 'item' && b.door === 'get') (b.ids || []).forEach(t => { const w = W[String(t).replace(/^q:/, '')]; if (w) items[t] = w; });
+      const items = {}; if (/^(item|task)$/.test(b.action) && b.door === 'get') (b.ids || []).forEach(t => { const w = W[String(t).replace(/^q:/, '')]; if (w) items[t] = w; });
       return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items, missing: [] }) }); });
     await ctx.route(u => u.href.startsWith(BASE), rt => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
       return fs.existsSync(f) && fs.statSync(f).isFile() ? rt.fulfill({ path: f }) : rt.continue(); });

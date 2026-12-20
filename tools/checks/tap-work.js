@@ -26,7 +26,7 @@ const PLANTS = {
 async function page(plant, file) {
   const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8'));
   const pg = await SB.open({ as: 'admin', payload: JSON.stringify(Object.assign(JSON.parse(SB.PAYLOAD()), own)), js: PLANTS[plant] || COUNT,
-    answer: q => (own.asks && q.action === 'item' && own.asks[q.item + ':' + q.door]) || null,
+    answer: q => (own.asks && /^(item|task)$/.test(q.action) && own.asks[q.item + ':' + q.door]) || null,
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 2000 });
   const n = {};
   for (const step of ['Task', 'clear', 'Task', 'Questions']) {
