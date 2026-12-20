@@ -16,7 +16,7 @@ const LESSON = () => { const at = '2027-06-01T18:00';
 async function scene(plant) {
   const SB = require('../lib/site-browser.js'), pay = JSON.parse(SB.PAYLOAD());
   const mine = {}; for (let i = 0; i < 4000; i++) mine['q' + i] = ['right', 1793527200000, 'a'];
-  pay.submissions = Object.assign({}, pay.submissions, { for: SB.USERS.admin.personId, mine }); pay.familyFor = SB.USERS.admin.personId;
+  pay.entries = Object.assign({}, pay.entries, { for: SB.USERS.admin.personId, mine }); pay.familyFor = SB.USERS.admin.personId;
   const reply = Object.assign({ success: true, site: true, payload: pay }, SB.USERS.admin);
   const js = t => { t = t.replace(require('./sign-states.js').LOAD_WAIT_RE, 'loadWaitMs: 600000');
     const bare = /-bare$/.test(plant || ''); plant = String(plant || '').replace(/-bare$/, '');

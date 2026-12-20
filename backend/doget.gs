@@ -1,6 +1,6 @@
 /* @family. — 60_doGet.gs (7 of 8) THE PAYLOAD. § */
 /* The payload's parts made per viewer (freshFor_), never kept in a body a role shares. § */
-const DOGET_ = { perViewer: ['submissions', 'favLinks', 'setup', 'claudeNotes'], asksS: 3600, tabsOkS: 600 };
+const DOGET_ = { perViewer: ['entries', 'favLinks', 'setup', 'claudeNotes'], asksS: 3600, tabsOkS: 600 };
 
 
 
@@ -80,8 +80,8 @@ function doGet(e) {
 
     /* `payload.timings` WAS HERE on every load, read by nothing; `?debugTiming=1` above is how the timings are asked for (433). */
     /* ---------- KEPT, AND THEN SENT § */
-    /* ---------- WITHOUT `submissions`, WHICH GOES ON FRESH EVERY TIME § */
-    /* BY NAME IN A LIST, not `payload.submissions` here: `check-payload.js` counts every `payload.<key>` as a
+    /* ---------- WITHOUT `entries`, WHICH GOES ON FRESH EVERY TIME § */
+    /* BY NAME IN A LIST, not `payload.entries` here: `check-payload.js` counts every `payload.<key>` as a
        key sent, and a line that takes a key OUT would answer for one that was never put in. */
     return getAsks_(getKeepAndSend_(payload, cacheKey), p, askedBy_);
   } catch (err) {
@@ -298,7 +298,7 @@ function entrysNow_(viewer) {
   catch (err) { return { for: '', mine: {} }; }
 }
 function freshFor_(viewer) {
-  const out = { submissions: entrysNow_(viewer) };
+  const out = { entries: entrysNow_(viewer) };
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }
   /* THE NET, for the half laid on a kept body — which goes out through `jsonRaw_`, not `jsonOut`: the one net (people.gs viewerNet_). */
@@ -308,7 +308,7 @@ function freshFor_(viewer) {
 function payloadWithFresh_(body, fresh, cached) {
   const f = fresh || {};
   return String(body).slice(0, -1)
-    + ',"submissions":' + JSON.stringify(entrysWire_(f.submissions || { for: '', mine: {} }))
+    + ',"entries":' + JSON.stringify(entrysWire_(f.entries || { for: '', mine: {} }))
     + ',"favLinks":' + JSON.stringify(Array.isArray(f.favLinks) ? f.favLinks : [])
     + (Array.isArray(f.personFacts) ? ',"personFacts":' + JSON.stringify(f.personFacts) : '')
     + (f.setup ? ',"setup":' + JSON.stringify(f.setup) : '')
@@ -337,7 +337,7 @@ function entriesOne_(me, keys) {
     const m = s.mine[k] || {}; out[S(k0)] = { answer: S(m.answer), feedback: S(m.feedback), entries: (s.entries || {})[k] || [] }; });
   return { success: true, items: out };
 }
-/* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */
+/* ---------- `payload.entries`, BUILT FOR ONE VIEWER § */
 function entrysStamp_(who) {
   /* once a request, as payloadGen_ (core.gs); a press here drops it (entrysTouched_) */
   const memo = '~subs:' + S(who);

@@ -36,7 +36,7 @@ function run(read, tracked, p) {
   /* THE SHOWN CARD FETCHES ITS OWN (js/learn.js learnFill_), run on a made-up card: one ask for its key, its entries kept, its typed answer filled */
   let ln = read('js/learn.js'); if (p === 'fill') ln = ln.replace("api({ action: 'task', mode: 'entries', keys })", "api({ action: 'task', keys })");
   const lf = fn(ln, 'learnFill_'), asks = [], now = v => ({ then: (ok) => ok(v) });
-  const L = vm.createContext({ DATA: { submissions: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
+  const L = vm.createContext({ DATA: { entries: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
     asking_: () => false, askOnce_: () => {}, askDone_: () => {}, askBatch_: (m, k, f) => f([k]), asked_: f => f(),
     api: q => { asks.push(q); return now(q.mode === 'entries' ? { items: { 'Q-1': { answer: 'forty-two', entries: [{ at: 1, words: 'ran late' }] } } } : {}); } });
   try { vm.runInContext(lf + 'learnFill_("Q-1");', L);
