@@ -64,7 +64,7 @@ const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_i
    never said; the account's display name (fmtName_) from the people the viewer holds, else nothing. tools/checks/one-look.js. */
 function madeByName_(x, u = USER) { const raw = String((x && (x.made_by || x.madeBy)) || ''), id = raw === '$site' ? siteAccount_() : raw; if (!id) return {};
   /* ONE'S OWN IS SAID "me" (owner, 20 Dec: his own tasks read "@family", the site account's name): the viewer's own id is never said by name. */
-  if (u && [u.personId, u.person_id, u.id].filter(Boolean).map(String).indexOf(id) !== -1) return { say: text_('made-me') };
+  if (u && [u.personId, u.person_id, u.id].filter(Boolean).map(String).indexOf(id) !== -1) return { say: text_('me') };
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
     .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
   return { say: p ? fmtName_(p) : '' }; }
