@@ -12,7 +12,7 @@ const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], slots: [{
 const TWO = { v: 1, lists: [{ name: 'Every 8 hours', items: [{ title: 'Walk' }] }, { name: 'Other', note: 'kept', items: [{ title: 'Walk' }, { title: 'Run' }] }] };
 function faults(plant) {
   const out = [], x = L().book(OWN), $ = x.$, s = $;
-  x.bk.tabs.things.v.push(x.person('B', 'PTWO', TWO).slice(), x.person('C', 'PRAW', 'not json').slice(), x.person('D', 'PNONE').slice(),
+  x.bk.tabs.tasks.v.push(x.person('B', 'PTWO', TWO).slice(), x.person('C', 'PRAW', 'not json').slice(), x.person('D', 'PNONE').slice(),
     ['T1', 'task', '"Pay the window cleaner"', 'again', '["PTWO"]', '"2026-12-20"', JSON.stringify({ task_id: 'T1', list: 'Home' })]);
   if (plant && plant.code) s(plant.code);
   const tasks = () => s('clearCache(); return JSON.stringify(read(TAB.tasks).rows.map(r => Object.assign({}, r)));');
@@ -30,11 +30,11 @@ function faults(plant) {
   const after = cells(), canon = v => { try { return JSON.stringify(srt(JSON.parse(v))); } catch (e) { return v; } };
   before.forEach(([p, v], i) => { if (canon(v) !== canon((after[i] || [])[1]) && v !== (after[i] || [])[1]) out.push(p + "'s Docket reads differently from rows: " + (after[i] || [])[1]); });
   if (tasks() !== tasksBefore) out.push('Find › Tasks reads differently: ' + tasks());
-  const cellA = () => { const r = x.bk.tabs.things.v.find(r => r[0] === 'A' && r[1] === 'person'); try { return JSON.parse(r[6]).todo; } catch (e) { return null; } };
+  const cellA = () => { const r = x.bk.tabs.tasks.v.find(r => r[0] === 'A' && r[1] === 'person'); try { return JSON.parse(r[6]).todo; } catch (e) { return null; } };
   if (cellA() !== JSON.stringify(OWN)) out.push("the owner's cell was not kept as it was");
   /* writes: each a whole cell, read back exactly. */
   const write = (pid, o) => s('const t = read(TAB.people), r = t.rows.find(x => x.person_id === "' + pid + '"); setCell(t, r, "todo", ' + JSON.stringify(typeof o === 'string' ? o : JSON.stringify(o)) + '); clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
-  const rows = pid => x.bk.tabs.things.v.filter(r => r[1] === 'task' && String(r[0]).indexOf('docket-' + pid + '-') === 0).length;
+  const rows = pid => x.bk.tabs.tasks.v.filter(r => r[1] === 'task' && String(r[0]).indexOf('docket-' + pid + '-') === 0).length;
   const steps = [];
   const o1 = JSON.parse(JSON.stringify(OWN)); o1.lists[0].items.reverse(); steps.push(['reversed', o1]);
   const o2 = JSON.parse(JSON.stringify(o1)); o2.lists[0].items[1].title = 'Changed'; o2.lists[0].items.splice(3, 1); o2.lists[0].items.push({ title: 'Same' }, { title: 'New', every: 2 }); steps.push(['changed, removed, added', o2]);

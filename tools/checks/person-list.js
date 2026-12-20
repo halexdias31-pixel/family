@@ -16,13 +16,13 @@ function faults(plant) {
   const person = ['PA', 'person', '"Made"', 'own', JSON.stringify(['PA']), '', JSON.stringify({ made_by: 'PB', person_id: 'PA' })];
   const task = ['T-1', 'task', '"Made-up task"', 'again', JSON.stringify(['PA, PB']), '', JSON.stringify({ notes: 'a, b' })];
   const kept = ['T-2', 'task', '"Already"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ tags: ['one, two'] })];
-  mk('tasks', [V().HEAD.things, person, task, kept]);
+  mk('tasks', [V().HEAD.tasks, person, task, kept]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   if (plant && plant.pure) $('personListPure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "person-list-13dec", backup: "backup_person_list_13dec" }, personListJob_()));');
   const said = run();
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
-  const row = id => bk.tabs.things.v.slice(1).find(r => String(r[0]) === id) || [];
+  const row = id => bk.tabs.tasks.v.slice(1).find(r => String(r[0]) === id) || [];
   const J = v => { try { return JSON.parse(v); } catch (e) { return null; } };
   if (JSON.stringify(row('PA')) !== JSON.stringify(person)) out.push('a person row changed: ' + JSON.stringify(row('PA')));
   if (row('T-1')[4] !== JSON.stringify([['PA', 'PB']])) out.push('the task\'s person_id after the job: ' + row('T-1')[4]);

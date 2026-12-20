@@ -8,7 +8,7 @@ function faults(plant) {
   const out = [], L = require('../lib/docket-rows.js'), x = L.book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }, { title: 'Read' }] }] }), $ = x.$;
   { const f = L.on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
-  const sh = x.bk.tabs.things, H = sh.v[0], words = 'Made-up insert words. '.repeat(50);
+  const sh = x.bk.tabs.tasks, H = sh.v[0], words = 'Made-up insert words. '.repeat(50);
   const lib = n => { const content = { source_text: words + n }, fields = JSON.stringify({ activity: 'insert', sum: 's' + n, content });
     return H.map(h => (h === 'id' ? 'in:INS-' + n : h === 'kind' ? 'task' : h === 'fields' ? fields : '')); };
   /* library rows above, between and below the Docket's own rows */

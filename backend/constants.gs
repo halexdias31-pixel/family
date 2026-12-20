@@ -30,7 +30,7 @@ const WHERE = {
   /* THE STORE: one tab of tasks and one of events (kinds.json `ledger`); every moved kind lives here (core.gs `read`). */
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
   /* ONE ROW PER TASK (owner, 4 Dec): a kind is read here once its move is proven (tasks.gs). */
-  things:         { file: 'ledger' },
+  tasks:          { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
   lib_projects:   { file: 'ledger' },

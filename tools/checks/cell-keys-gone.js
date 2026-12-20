@@ -16,7 +16,7 @@ function faults(plant) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
   const items = [{ title: 'Book dentist' }, { title: 'Walk', every: 1, minutes: 20 }];
-  mk('tasks', [V().HEAD.things, person('A', 'POWN', { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04', cuts: 1 }], tracks: [{ id: 't1' }], lists: [{ name: 'Docket', items }] }), person('B', 'POTHER', other)]);
+  mk('tasks', [V().HEAD.tasks, person('A', 'POWN', { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04', cuts: 1 }], tracks: [{ id: 't1' }], lists: [{ name: 'Docket', items }] }), person('B', 'POTHER', other)]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
@@ -30,7 +30,7 @@ function faults(plant) {
   const titles = (((got.lists || [])[0] || {}).items || []).map(x => x.title);
   if (JSON.stringify(titles) !== JSON.stringify(items.map(x => x.title))) out.push('the items after the job: ' + JSON.stringify(titles));
   {
-    const head = bk.tabs.things.v.slice(1).find(r => r[1] === 'docket' && String(r[0]) === 'POWN');
+    const head = bk.tabs.tasks.v.slice(1).find(r => r[1] === 'docket' && String(r[0]) === 'POWN');
     if (head && /"(plans|tracks)"/.test(String(head[6]))) out.push('the docket header row still holds plans or tracks');
   }
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
