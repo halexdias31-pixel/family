@@ -335,7 +335,7 @@ function entriesOne_(me, keys) {
   const s = entrysFor_(me), out = {};
   (Array.isArray(keys) ? keys : []).slice(0, 60).forEach(k0 => { const k = answerEntryKey_(S(k0)); if (!k) return;
     const m = s.mine[k] || {}; out[S(k0)] = { answer: S(m.answer), feedback: S(m.feedback), entries: (s.entries || {})[k] || [] }; });
-  return { success: true, items: out };
+  return { success: true, tasks: out };
 }
 /* ---------- `payload.entries`, BUILT FOR ONE VIEWER § */
 function entrysStamp_(who) {

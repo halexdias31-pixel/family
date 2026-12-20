@@ -53,7 +53,7 @@ const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
     { title: 'Practise with Ada', when: d(3) + 'T10:00', minutes: 45, shared_with: ['P002'], subject: 'Maths' },
     { title: 'Tidy desk', when: d(5), place: 'home' }]; };
 function fixtureAnswer(q, user) {
-  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
+  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, tasks: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
   if (!(q.action === 'task' && q.what + ':' + q.door === 'docket:fetch')) return null;
   /* THE LESSON THEY SHARE IS A TASK (owner, 13 Dec): tomorrow 18:00, made by the site's holder, the tutor, the child and the payer on it; its

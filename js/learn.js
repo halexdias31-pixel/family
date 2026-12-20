@@ -298,7 +298,7 @@ function learnWords_(shown) {
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
+    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.tasks || d.items || {} : null)).catch(() => got(ids, null));
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
@@ -356,7 +356,7 @@ const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askB
 function learnFill_(t) {
   if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && (DATA.entries || DATA.submissions)) || {}).for) return;
   askOnce_('entry:' + t);
-  askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
+  askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && (r.tasks || r.items)) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
         const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
           Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });

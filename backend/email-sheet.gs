@@ -35,7 +35,7 @@ function sheetSendOp_(body) {
   if (!row) return { error: text_('err-not-found'), why: 'who' };
   const to = sheetEmailOf_(row);
   if (!to) return { error: text_('sheet-no-email', { who: sheetWho_(row) }), why: 'email' };
-  const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, SHEET_MAIL_.idLen), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
+  const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, SHEET_MAIL_.idLen), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).tasks;
   const mail = sheetMailPure_(id, papers, content, body.words);
   mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printPdf_(mail.htmlBody, 'sheet-' + id).blob] /* the email's own sheet as its PDF: one look */ }, false, taskViewer_(row));
   sheetKeep_({ id, who: pidOf_(row), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
@@ -66,7 +66,7 @@ function sheetReadOne_(o) {
   const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=' + SHEET_MAIL_.inboxMax).messages || [];
   const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);
   if (!fresh.length) return [];
-  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, tasks = [], D = sheetMarkData_();
+  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).tasks, tasks = [], D = sheetMarkData_();
   fresh.forEach(m => { const msg = inboxGet_('messages/' + encodeURIComponent(S(m.id)) + '?format=full'), at = Number(msg.internalDate) || Date.now();
     sheetMarkPure_(o.papers, content, sheetEntryPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => tasks.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
   let out = {};

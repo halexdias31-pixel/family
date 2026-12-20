@@ -53,7 +53,7 @@ function libTasksEntry_(body) {
   if (ids.length > LIB_PER_CALL) return { error: text_('msg-at-most-items-at-a-time', { v1: LIB_PER_CALL }) };
   if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
   const got = libContent_(ids);
-  return { success: true, items: got.items, missing: got.missing, gen: libGen_() };
+  return { success: true, tasks: got.tasks, missing: got.missing, gen: libGen_() };
 }
 
 /* THE OWNER ALONE (owner, 9 Dec: no roles): each owner-only handler asks this first, of the row the token resolved to; null lets them through. */
