@@ -65,14 +65,14 @@ function checkValue(M, spec, v, field, out) {
       v.forEach(x => checkValue(M, Object.assign({}, spec, { type: spec.of }), x, field + '[]', out)); return;
     case 'object':
       if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
-      if (spec.fields) Object.keys(v).forEach(k => spec.fields[k] ? checkValue(M, spec.fields[k], v[k], field + '.' + k, out) : out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] }));
-      else Object.keys(v).forEach(k => { if (spec.keys && spec.keys.indexOf(k) === -1) out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] });
+      if (spec.fields) Object.keys(v).forEach(k => spec.fields[k] ? checkValue(M, spec.fields[k], v[k], field + '.' + k, out) : out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] }));
+      else Object.keys(v).forEach(k => { if (spec.keys && spec.keys.indexOf(k) === -1) out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] });
         else if (spec.of) checkValue(M, spec.of, v[k], field + '.' + k, out); });
       return;
     case 'repeat': case 'entry': {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
       const F = M.S.types[t].fields;
-      Object.keys(v).forEach(k => F[k] ? checkValue(M, F[k], v[k], field + '.' + k, out) : out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] }));
+      Object.keys(v).forEach(k => F[k] ? checkValue(M, F[k], v[k], field + '.' + k, out) : out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] }));
       if (t === 'repeat' && (v.every == null || v.unit == null)) bad('required');
       return; }
     default: bad('type');
@@ -82,11 +82,11 @@ function checkValue(M, spec, v, field, out) {
 /* ONE ROW (a plain object of fields) as a task or person. */
 function validate(M, row, kind) {
   const F = M.kinds[kind || 'task'], out = [], seen = {};
-  if (!F) return [{ field: '(kind)', rule: 'unknown', value: kind }];
+  if (!F) return [{ detail: '(kind)', rule: 'unknown', value: kind }];
   Object.keys(row).forEach(k0 => { const k = snake(k0); seen[k] = 1;
-    if (!F[k]) return out.push({ field: k, rule: 'unknown', value: row[k0] });
+    if (!F[k]) return out.push({ detail: k, rule: 'unknown', value: row[k0] });
     checkValue(M, F[k], row[k0], k, out); });
-  Object.keys(F).forEach(k => { if (F[k].required && !seen[k]) out.push({ field: k, rule: 'required', value: undefined }); });
+  Object.keys(F).forEach(k => { if (F[k].required && !seen[k]) out.push({ detail: k, rule: 'required', value: undefined }); });
   return out;
 }
 
@@ -107,7 +107,7 @@ const shape = v => v === undefined ? '(absent)' : JSON.stringify(v).replace(/[A-
 function tally(M, rows, n) {
   const by = {}; let bad = 0;
   rows.forEach(({ kind, row }) => { const f = validate(M, row, kind); if (f.length) bad++;
-    f.forEach(x => { const k = kind + '\t' + x.field.replace(/\[\]/g, '[]') + '\t' + x.rule, e = by[k] || (by[k] = { n: 0, ex: [] }); e.n++;
+    f.forEach(x => { const k = kind + '\t' + x.detail.replace(/\[\]/g, '[]') + '\t' + x.rule, e = by[k] || (by[k] = { n: 0, ex: [] }); e.n++;
       const s = shape(x.value); if (e.ex.length < (n || 3) && e.ex.indexOf(s) === -1) e.ex.push(s); }); });
   return { rows: rows.length, bad, by };
 }
@@ -151,7 +151,7 @@ function seeWhoOf(aud, at) {
 function findInto(j, S) {
   const K = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
   Object.keys(K).forEach(k => Object.entries(K[k].fields || {}).filter(([, d]) => d && d.find).forEach(([fd, d]) => {
-    const f = Object.assign({ field: fd }, typeof d.find === 'object' ? d.find : {});
+    const f = Object.assign({ detail: fd }, typeof d.find === 'object' ? d.find : {});
     if (k === 'task') { j.site = j.site || {}; (j.site.facets = j.site.facets || []).push(f); return; }
     const T = (j.kinds || {})[k]; if (!T) throw new Error('schema.json ' + k + ' declares a step, no such kind'); (T.facets = T.facets || []).push(f); }));
   return j;
@@ -163,7 +163,7 @@ function audienceInto(j, S) {
   Object.keys(A.kinds || {}).forEach(k => { const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (!K) throw new Error('schema.json sees.audience.kinds names ' + k + ', no kind or activity'); K.audience = A.kinds[k].slice(); });
   Object.keys(A.stored || {}).forEach(k => { const K = (j.stored || {})[k]; if (!K) throw new Error('schema.json sees.audience.stored names ' + k + ', no stored kind'); K.see = Object.assign({ who: seeWhoOf(A.stored[k], k) }, K.see || {}); });
   const facets = [].concat(((j.site || {}).facets) || [], ...Object.values(j.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(j.activities || {}).map(K => (K && K.facets) || []));
-  Object.keys(A.details || {}).forEach(f => { const on = facets.filter(x => x && x.field === f); if (!on.length) throw new Error('schema.json sees.audience.details names ' + f + ', no facet'); on.forEach(x => { x.audience = A.details[f].slice(); }); });
+  Object.keys(A.details || {}).forEach(f => { const on = facets.filter(x => x && x.detail === f); if (!on.length) throw new Error('schema.json sees.audience.details names ' + f + ', no facet'); on.forEach(x => { x.audience = A.details[f].slice(); }); });
   return j;
 }
 /* WHO MAY POST EACH ACTION OR ITEM DOOR, FROM THE SCHEMA ALONE (step 5): data/settings/schema.json can.posts laid on kinds.json as it is read:

@@ -23,10 +23,10 @@ async function page(plant) {
 }
 function faults(plant, read) {
   const out = [];
-  if (read) { const K = JSON.parse(require('../lib/kinds-text.js').text(read)), site = ((K.site || {}).facets || []).map(f => f.field);
-    const all = require('../lib/site-data.js').facets(), on = f => all.some(x => x.field === f && !x.kinds && (site.indexOf(f) !== -1 || x.of)); /* a site facet, or a task field's part (schema.json marks: everything is a task) */
+  if (read) { const K = JSON.parse(require('../lib/kinds-text.js').text(read)), site = ((K.site || {}).facets || []).map(f => f.detail);
+    const all = require('../lib/site-data.js').facets(), on = f => all.some(x => x.detail === f && !x.kinds && (site.indexOf(f) !== -1 || x.of)); /* a site facet, or a task field's part (schema.json marks: everything is a task) */
     if (!['outOf', 'got'].every(on)) out.push('the score facets are not read for every record (a site facet or a task field part, no kind listed): some cards show none');
-    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
+    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.detail)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
   const ins = [{ plant: '' }, { plant: 'kind' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
   if (!g.chess) out.push('no chess item on the admin\'s page to tick');

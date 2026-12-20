@@ -33,9 +33,9 @@ const BAD = [ /* [row change, field, rule] */
 function fixture(M, plant) {
   const out = [], good = Object.assign({}, GOOD_TASK, plant && plant.p === 'fixture' ? { length: '1 h' } : {});
   const g = V.validate(M, good, 'task').concat(V.validate(M, GOOD_PERSON, 'person'));
-  if (g.length) out.push('the good fixture rows fail: ' + g.slice(0, 3).map(x => x.field + ' ' + x.rule).join(', '));
+  if (g.length) out.push('the good fixture rows fail: ' + g.slice(0, 3).map(x => x.detail + ' ' + x.rule).join(', '));
   BAD.forEach(([ch, field, rule]) => { const r = Object.assign({}, GOOD_TASK, ch); Object.keys(r).forEach(k => r[k] === undefined && delete r[k]);
-    if (!V.validate(M, r, 'task').some(x => x.field === field && x.rule === rule)) out.push('the validator missed ' + field + ' ' + rule + ' in ' + JSON.stringify(ch)); });
+    if (!V.validate(M, r, 'task').some(x => x.detail === field && x.rule === rule)) out.push('the validator missed ' + field + ' ' + rule + ' in ' + JSON.stringify(ch)); });
   return out;
 }
 function run(read, tracked, plant) {
@@ -78,7 +78,7 @@ function run(read, tracked, plant) {
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
     [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: data/settings/schema.json sees.audience says it'); }));
-    [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.field + ' says its audience: data/settings/schema.json sees.audience.details says it'); });
+    [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.detail + ' says its audience: data/settings/schema.json sees.audience.details says it'); });
     if (plant && plant.p === 'roles') KJ.posts.actions[0].roles = 'anyone';
     (((KJ.posts || {}).actions) || []).forEach(a => { if (a && a.roles !== undefined) out.push('kinds.json posts action ' + a.name + ' says its roles: data/settings/schema.json can.posts says it'); });
     Object.keys(((KJ.posts || {}).items) || {}).forEach(k => { if (KJ.posts.items[k].roles !== undefined) out.push('kinds.json posts item ' + k + ' says its roles: data/settings/schema.json can.posts says it'); });

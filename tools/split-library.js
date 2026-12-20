@@ -62,7 +62,7 @@ function split(rows, status, tax) {
 }
 /* A PAPER CARD'S FIELDS NO SCREEN READS (the print and the link are the backend's own, from the Ledger): never sent to a phone. */
 const FIND_DROP = ['source_url', 'description', 'printable', 'trackable', 'print_required', 'pages_checked'];
-/* THE CARDS AS COLUMNS: { n, cols: { field: [values, places] } }, a place 0 for a card without the field, else 1 + its value's place; read
+/* THE CARDS AS COLUMNS: { n, cols: { detail: [values, places] } }, a place 0 for a card without the field, else 1 + its value's place; read
    back by js/learn.js learnFind_ into the same cards. */
 function findColumns(cards) {
   const cols = {};

@@ -15,7 +15,7 @@ const ITEM_CARD_RE = /^const taskCardOf_ = [\s\S]*?\n  return pill_\('card'[^\n]
    made-up tutor, alone and beside a second card. Its planted breaks are the same edits, made to the served scripts. */
 const PAGE_PLANTS = {
   nosplit: t => t.replace('String(say).split(split)', '[String(say)]'),
-  listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach('),
+  listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.detail])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.detail])).forEach('),
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
   qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
   fieldword: t => t.replace('const cardDetailWord_ = ', 'const cardDetailWord_ = () => false, cardFieldWordAll_ = '),
@@ -76,15 +76,15 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
   if (QP.r !== "Bible and Theology|Bachelor's degree") out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
   const fw = (/^const cardDetailWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
-  try { vm.runInNewContext(fw + '; this.r = [cardDetailWord_({ account: {} }, { field: "type" }, "Account"), cardDetailWord_({}, { field: "role" }, "Role"), cardDetailWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
+  try { vm.runInNewContext(fw + '; this.r = [cardDetailWord_({ account: {} }, { detail: "type" }, "Account"), cardDetailWord_({}, { detail: "role" }, "Role"), cardDetailWord_({ account: {} }, { detail: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false') out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
   { const t = require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t.join('|') !== 'Thu|7th|Jan') out.push('js/learn.js a date is not its weekday, day and month, each its own tag: ' + JSON.stringify(t instanceof Error ? t.message : t)); }
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');
   /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec): a card's tags are its steps' details (cardSplit_ draws only facets), and no step is an id or a code (15 Dec: the branch that skipped one was dead, so it went; this holds the data to it) */
-  { const fs = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.field === 'string') fs.push(o.field); Object.values(o).forEach(walk); } };
-    walk(require('../lib/site-data.js').facets().concat(p === 'ids' ? [{ field: 'venue_id', read: { by: 'row', col: 'venue_id' } }] : []));
+  { const fs = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.detail === 'string') fs.push(o.detail); Object.values(o).forEach(walk); } };
+    walk(require('../lib/site-data.js').facets().concat(p === 'ids' ? [{ detail: 'venue_id', read: { by: 'row', col: 'venue_id' } }] : []));
     const bad = fs.filter(f => /^(id|code)$|_id$/.test(f)); if (bad.length) out.push('a step is an id or a code, so a card could draw it as a tag: ' + bad.join(', ')); }
   if (/o\.code \?/.test(v)) out.push('js/view.js taskCardOf_ draws a code tag');
   /* WHERE THE PILL SHOWS: alone always; on a list only when due now or today */

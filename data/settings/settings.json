@@ -17553,12 +17553,12 @@
      {
       "facet": "histKind",
       "label": "Topic",
-      "field": "histKind"
+      "detail": "histKind"
      },
      {
       "facet": "histPart",
       "label": "Part",
-      "field": "histPart"
+      "detail": "histPart"
      }
     ],
     "parts": {

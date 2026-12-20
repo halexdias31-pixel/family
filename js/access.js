@@ -8,7 +8,7 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
    row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its details serve and
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
 const detailRule_ = x => { if (!x || typeof TASK_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
-  return (TASK_KINDS.steps || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
+  return (TASK_KINDS.steps || []).find(f => (f.audience || f.end != null) && h(x[f.detail])) || null; };
 /* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
 const guestShared_ = x => { const g = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
@@ -44,7 +44,7 @@ const detailServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'ob
    does not answer it is. None is no limit. because: persons (a person notices only so much at once) */
 const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? u.allows : [];
   if (!a.length || typeof detailOwn_ !== 'function') return true;
-  const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });
+  const by = {}; a.forEach(c => { (by[c.detail] = by[c.detail] || []).push(spellKey_(c.value)); });
   return Object.keys(by).every(f => { const own = detailOwn_(detailDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its details. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */

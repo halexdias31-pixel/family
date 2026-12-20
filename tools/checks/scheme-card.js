@@ -11,7 +11,7 @@ async function page(o) {
   const pg = await SB.open({ as: 'none', at: BASE + o.side, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000,
     js: o.plant ? t => t.replace('.push([t, x.same_as || x.row_id])', '.push([t, x.row_id])') : undefined });
   await SB.settled(pg, { timeout: 60000 }).catch(() => {});
-  const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#s-stuff .card').length, chosen: STUFF.filters.some(f => f.field === 'question') }));
+  const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#s-stuff .card').length, chosen: STUFF.filters.some(f => f.detail === 'question') }));
   await pg.close(); return r;
 }
 function run(text, tracked, plant) {

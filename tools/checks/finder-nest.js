@@ -5,14 +5,14 @@
    kinds.json carries a typed order number (`sort_order`). because: should.once+persons */
 'use strict';
 const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'attemptLast_(a[0]) - attemptLast_(b[0]) || rank(a[0]) - rank(b[0])');
-const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || (a[0].field', '(a[0].field');
+const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || (a[0].detail', '(a[0].detail');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof nextStep === 'function' && typeof TASK_KINDS === 'object', timeout: 60000, js: plant === 'typed' ? PLANT_TYPED : plant === 'count' ? PLANT_COUNT : undefined });
   const got = await pg.evaluate(() => {
-    const F = (TASK_KINDS.steps || []).filter(f => f.active !== false), by = n => F.find(f => f.field === n);
+    const F = (TASK_KINDS.steps || []).filter(f => f.active !== false), by = n => F.find(f => f.detail === n);
     const a = by('exam'), b = by('tier'); if (!a || !b) return { err: 'no exam or tier facet' };
-    const was = Object.assign({}, DETAIL_N_), run = (sa, sb, items) => { DETAIL_N_ = { exam: sa, tier: sb }; /* only the two facets weighed: the page's own counts (the door counts its records ahead, js/shell.js nextWarm_) are not what this asks */ const f = nextStep(items); return f ? f.field : ''; };
+    const was = Object.assign({}, DETAIL_N_), run = (sa, sb, items) => { DETAIL_N_ = { exam: sa, tier: sb }; /* only the two facets weighed: the page's own counts (the door counts its records ahead, js/shell.js nextWarm_) are not what this asks */ const f = nextStep(items); return f ? f.detail : ''; };
     const [FD, HI] = SHARED_SETTINGS.levels.list.find(l => l.level === 'GCSE').tiers; /* the register's tiers */
     const mk = (n, ea, tb) => Array.from({ length: n }, (_, i) => ({ kind: 'question', id: 'Q' + i, name: 'Q' + i, exam: ea(i), tier: tb(i) }));
     /* tier inside exam: T1, T2 only under GCSE; T3, T4 only under A-Level */
@@ -21,7 +21,7 @@ async function page(plant) {
     const inTier = mk(8, i => ['GCSE', 'A-Level', 'Entry', 'Award'][i >> 1], i => (i < 4 ? HI : FD));
     const cross = mk(8, i => (i % 2 ? 'GCSE' : 'A-Level'), i => (i < 4 ? HI : FD));
     const out = { examHolds: run(9, 1, inExam), tierHolds: run(1, 9, inTier), crossA: run(2, 5, cross), crossB: run(5, 2, cross), crossTie: run(3, 3, cross),
-      written: a.field < b.field ? 'exam' : 'tier' /* a tie falls to the field's own name (js/shell.js stepOrder_), never the order written */ };
+      written: a.detail < b.detail ? 'exam' : 'tier' /* a tie falls to the field's own name (js/shell.js stepOrder_), never the order written */ };
     DETAIL_N_ = was; return out; });
   await pg.close(); SB.closeAll && SB.closeAll(); return got;
 }
@@ -34,7 +34,7 @@ function faults(plant) {
   if (g.tierHolds !== 'tier') out.push('every exam lies inside one tier, but ' + (g.tierHolds || 'nothing') + ' was offered first (exam typed first)');
   if (g.crossA !== 'exam' || g.crossB !== 'tier') out.push('of two facets that do not nest, the one with fewer values was not first (' + g.crossA + ', ' + g.crossB + ')');
   if (g.crossTie !== g.written) out.push('two facets with as many values did not fall to the field name (' + g.crossTie + ')');
-  const K = require('../lib/kinds-text.js').text() + (plant && plant.number ? '\n{"field": "x", "sort_order": 1}' : '');
+  const K = require('../lib/kinds-text.js').text() + (plant && plant.number ? '\n{"detail": "x", "sort_order": 1}' : '');
   const typed = (K.match(/"sort_order"\s*:\s*-?[0-9.]+/g) || []).length; if (typed) out.push('kinds.json types ' + typed + ' order number(s) (sort_order) again');
   return out;
 }

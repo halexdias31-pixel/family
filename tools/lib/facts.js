@@ -25,7 +25,7 @@ function cardsOf(rows, words) {
 /* ITS ITEMS, in order: field, line number, words. */
 function itemsOf(card) {
   const out = [];
-  FIELDS.forEach(f => S(card.w[f]).split('|').forEach((t, n) => { t = t.trim(); if (t && !HIGHER.test(t)) out.push({ field: f, n, text: t }); }));
+  FIELDS.forEach(f => S(card.w[f]).split('|').forEach((t, n) => { t = t.trim(); if (t && !HIGHER.test(t)) out.push({ detail: f, n, text: t }); }));
   return out;
 }
 
@@ -44,14 +44,14 @@ function assign(reg, cards) {
   /* 1. THE SAME WORDS: the same card first, then anywhere in the subject */
   cards.forEach(c => itemsOf(c).forEach(it => {
     const h = hash(it.text), cand = (byHash[c.subject + '|' + h] || []).filter(id => !claimed.has(id));
-    const id = cand.find(x => reg.facts[x][0] === c.key && reg.facts[x][1] === it.field) || cand.find(x => reg.facts[x][0] === c.key) || cand[0];
+    const id = cand.find(x => reg.facts[x][0] === c.key && reg.facts[x][1] === it.detail) || cand.find(x => reg.facts[x][0] === c.key) || cand[0];
     const f = Object.assign({ idea: c.idea, card: c.key, node: c.node, subject: c.subject, h }, it);
     if (id) { claimed.add(id); f.id = id; } else pending.push(f);
     out.push(f);
   }));
   /* 2. EDITED IN PLACE: an unclaimed id at the same card, field and line; 3. else a new number in its idea */
   pending.forEach(f => {
-    const old = byPlace[f.card + '|' + f.field + '|' + f.n];
+    const old = byPlace[f.card + '|' + f.detail + '|' + f.n];
     if (old && !claimed.has(old)) { claimed.add(old); f.id = old; return; }
     const n = (reg.next[f.idea] || 0) + 1;
     reg.next[f.idea] = n;
@@ -59,7 +59,7 @@ function assign(reg, cards) {
     made.push(f.id);
   });
   out.forEach(f => {
-    const was = reg.facts[f.id], now = [f.card, f.field, f.n, f.h];
+    const was = reg.facts[f.id], now = [f.card, f.detail, f.n, f.h];
     if (was && JSON.stringify(was) !== JSON.stringify(now)) moved.push(f.id);
     reg.facts[f.id] = now;
     const m = /^(.*)\.f(\d+)$/.exec(f.id);

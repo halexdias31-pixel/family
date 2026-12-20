@@ -7,11 +7,11 @@
 'use strict';
 const ALLOW = { hand: 0, fn: 0, flags: 0, tie: 0, renamed: 0 }; /* 13 Dec */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
-const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
+const SUBJ = /f\.detail\s*[!=]==\s*'subject'/g, TIE = /const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
 function count(kindsText, shellText) {
   const n = { hand: 0, fn: 0, flags: 0, tie: 0, renamed: 0 }; let k; try { k = JSON.parse(kindsText); } catch (e) { return null; }
   (function walk(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(a => { const b = o[a];
-    if (a === 'facets' && Array.isArray(b)) b.forEach(f => { if (!f || typeof f !== 'object') return; n.hand++; if (f.read && f.read.by === 'fn') n.fn++; if (f.read && f.read.by === 'row' && f.read.col && f.read.col !== f.field) n.renamed++; FLAGS.forEach(g => { if (g in f) n.flags++; }); });
+    if (a === 'facets' && Array.isArray(b)) b.forEach(f => { if (!f || typeof f !== 'object') return; n.hand++; if (f.read && f.read.by === 'fn') n.fn++; if (f.read && f.read.by === 'row' && f.read.col && f.read.col !== f.detail) n.renamed++; FLAGS.forEach(g => { if (g in f) n.flags++; }); });
     else walk(b); }); })(k);
   n.flags += (shellText.match(SUBJ) || []).length; n.tie = (shellText.match(TIE) || []).filter(d => /a\[1\]\s*-\s*b\[1\]/.test(d)).length; return n;
 }
@@ -26,10 +26,10 @@ const fs = require('fs'), path = require('path'), R = f => { try { return fs.rea
 const K = require('../lib/kinds-text.js').text(R), S = R('js/shell.js');
 const addFacet = f => { try { const k = JSON.parse(K); (k.kinds.task.facets = k.kinds.task.facets || []).push(f); return JSON.stringify(k); } catch (e) { return K; } };
 module.exports = { run, breaks: [
-  { what: 'a hand facet entry', files: { 'data/settings/kinds.json': addFacet({ field: 'planted' }) } },
-  { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', read: { by: 'fn', col: 'tickDetail_.planted' } }) } },
-  { what: 'a hand-picked name for a field', files: { 'data/settings/kinds.json': addFacet({ field: 'plantedName', read: { by: 'row', col: 'planted' } }) } },
-  { what: 'a per-facet flag', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', money: true }) } },
+  { what: 'a hand facet entry', files: { 'data/settings/kinds.json': addFacet({ detail: 'planted' }) } },
+  { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ detail: 'planted', read: { by: 'fn', col: 'tickDetail_.planted' } }) } },
+  { what: 'a hand-picked name for a field', files: { 'data/settings/kinds.json': addFacet({ detail: 'plantedName', read: { by: 'row', col: 'planted' } }) } },
+  { what: 'a per-facet flag', files: { 'data/settings/kinds.json': addFacet({ detail: 'planted', money: true }) } },
   { what: 'a tie broken by file order', files: { 'js/shell.js': S + "\nconst stepOrder_ = () => F.sort((a, b) => n(a) - n(b) || a[1] - b[1]).map(x => x[0]);" } }],
   count: () => count(K, S),
   fail: 'the Finder grew more hand-picked: declare the detail in data/settings/schema.json and let the Finder derive it', pass: 'the Finder no more hand-picked than before' };

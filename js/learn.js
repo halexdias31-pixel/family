@@ -32,7 +32,7 @@ const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
    from them until it is chosen. because: should.now */
 function learnPrefetch_(tasks, f) {
   const ix = LEARN.index;
-  if (!ix || !f || f.field !== 'paperId' || LEARN.pre === tasks.length) return;
+  if (!ix || !f || f.detail !== 'paperId' || LEARN.pre === tasks.length) return;
   LEARN.pre = tasks.length;
   [...new Set(tasks.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
     const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];
@@ -54,10 +54,10 @@ function learnPrefetch_(tasks, f) {
    questions come, a path that ends in cards), the library as before. A file is a stand-in only while it is the truth for this viewer: their
    language, no rows of their own on the path's kinds, and their answers either none or not read by it (`free`). because: should.now */
 const LEARN_PATH_DEPTH_ = 3;
-const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field, String(c.value)])); let h = 0x811c9dc5;
+const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.detail, String(c.value)])); let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(LEARN_.hex)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
-  return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
+  return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].detail === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 /* a viewer with tasks of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !triedKeys_().length)
   && !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say))
@@ -72,7 +72,7 @@ function learnPathView_() {
 }
 /* A PATH'S FILE ASKED ONCE A VISIT (the tap's own, or the next taps' while the person reads, shell.js nextWarm_); when it comes, the screen is
    drawn again only if it is still that path's. */
-const learnPathSaid_ = base => JSON.stringify(base.map(c => [c.field, String(c.value)]));
+const learnPathSaid_ = base => JSON.stringify(base.map(c => [c.detail, String(c.value)]));
 function learnPathAsk_(base) {
   const f = learnPathFile_(base); if (!f || LEARN.paths[f] !== undefined) return;
   const b = learnPathSaid_(base); LEARN.paths[f] = 'coming';
@@ -106,9 +106,9 @@ const SLICE_NONE_ = Object.freeze([]);
 const learnSliceMv_ = c => c._mv || (c._mv = new Set(c.moves || []));
 const learnSliceAt_ = (c, r) => (c._at || (c._at = new Map(c.ids.map((id, p) => [id, p])))).get(r.row_id);
 function learnSliceAns_(r, f) {
-  const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.field) || !detailSteady_(f)) return undefined;
+  const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.detail) || !detailSteady_(f)) return undefined;
   const p = learnSliceAt_(c, r); if (p === undefined) return undefined;
-  const k = c.cols[f.field]; if (!k) return SLICE_NONE_;
+  const k = c.cols[f.detail]; if (!k) return SLICE_NONE_;
   const j = k[1][p]; if (!j) return SLICE_NONE_; const l = k[0][j - 1]; if (!Object.isFrozen(l)) Object.freeze(l); return l; }
 const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;
 /* THE FINDER'S CARDS READ BACK (tools/split-library.js findColumns): each column's values once and a place per card; `at` (the card's slice)
@@ -149,7 +149,7 @@ function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* no
    once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
 const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 /* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
-const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.field] === S.question) delete x[S.field]; return learnScheme_(x); };
+const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.detail] === S.question) delete x[S.detail]; return learnScheme_(x); };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -208,14 +208,14 @@ const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
    itself is said to be the Question side. because: should.grow+should.once */
 function learnScheme_(x) {
   const A = (defOf_(x) || {}).answer, S = A && A.side, t = learnWire_(x);
-  if (!S || !t || x[S.field]) return null;
-  x[S.field] = S.question;
+  if (!S || !t || x[S.detail]) return null;
+  x[S.detail] = S.question;
   if (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1) return null;
   const hide = libOf_(libAct_(x)).private || [], m = {};
   Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
-  return Object.assign(m, { [S.field]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
+  return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
@@ -235,8 +235,8 @@ function learnSlicesAt_() {
   /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its details afresh, ~0.25 s at 4x) */
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); recE_(x).src = x; LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
-  const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => detailOwn_(f, c).length)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.field), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
+  const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.detail] != null ? S[f.detail] : (S[f.detail] = cards.some(c => detailOwn_(f, c).length)));
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
   if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
@@ -307,7 +307,7 @@ function learnWords_(shown) {
 const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
-const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
+const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
   return markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
@@ -457,7 +457,7 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (something false shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
-  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
+  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */

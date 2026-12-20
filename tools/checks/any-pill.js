@@ -23,8 +23,8 @@ function faults(read, plant) {
   /* the reducer, pure: taking the second of three pills off leaves the other two */
   const sh = plant === 'reducer' ? read('js/shell.js').replace('base.splice(i, 1);', 'base.splice(Math.max(0, i - 1), 1);') : read('js/shell.js'), src = (/^function pathReduce_\(st, act\) \{[\s\S]*?\n\}$/m.exec(sh) || [''])[0], box = { ANY_: '∗' };
   try { vm.runInNewContext(src + '\nthis.r = pathReduce_;', box); } catch (e) { return ['pathReduce_ does not load: ' + e.message]; }
-  const base = [{ field: 'type', value: 'Task' }, { field: 'category', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
-  if (JSON.stringify(r.base.map(f => f.field)) !== '["type","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
+  const base = [{ detail: 'type', value: 'Task' }, { detail: 'category', value: '∗' }, { detail: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
+  if (JSON.stringify(r.base.map(f => f.detail)) !== '["type","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
   const ins = [{ plant: '' }, { plant: 'missing' }, { plant: 'every' }], g = require('../lib/site-browser.js').pages(__filename, ins)[{ missing: 1, every: 2 }[plant] || 0];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   const anys = g.before.filter(t => /^Any /.test(t));

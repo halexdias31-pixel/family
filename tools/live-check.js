@@ -169,7 +169,7 @@ async function ownTask(w) {
   const tasks = await until(() => pill(w.eval('kindSay_({ kind: "task" })')), 40); if (tasks) { tasks.click(); await wait(2500); }
   for (let k = 0; k < 14 && !pill(text('made-mine')); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
   /* the step as a pill when the Finder asks it; when it does not (too few tasks to split), the same step the pill takes (js/shell.js `filter`) */
-  const mine = pill(text('made-mine')) || { click: () => w.eval('pathGo_({ t: "add", field: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })') };
+  const mine = pill(text('made-mine')) || { click: () => w.eval('pathGo_({ t: "add", detail: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })') };
   { mine.click(); await wait(2500); for (let k = 0; k < 8 && !d.querySelector('#s-stuff article.card'); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } }
   const card = () => [...d.querySelectorAll('#s-stuff article.card')].find(c => c.textContent.indexOf(title) !== -1), found = !!card();
   const off = w.eval('JSON.stringify(STUFF.base.map(f => f.value))');

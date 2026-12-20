@@ -26,14 +26,14 @@ const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), SLICES = +arg('--slices'
         if (!f) { out.push((path.join(' › ') || '(top)') + ' => ' + items.map(id).sort().join(' ')); return; }
         const by = new Map(); items.forEach(x => { let v = []; try { v = [].concat(detailOwn_(f, x) || []); } catch (e) {} (v.length ? v : ['∅']).forEach(w => { w = String(w); if (!by.has(w)) by.set(w, []); by.get(w).push(x); }); });
         if (by.size < 2 && by.has('∅')) { out.push(path.join(' › ') + ' => ' + items.map(id).sort().join(' ')); return; }
-        [...by.keys()].sort().forEach(v => { const was = STUFF.filters.slice(); STUFF.filters.push({ field: f.field, value: v }); walk(by.get(v), path.concat(f.field + '=' + v), d + 1); STUFF.filters = was; }); };
+        [...by.keys()].sort().forEach(v => { const was = STUFF.filters.slice(); STUFF.filters.push({ detail: f.detail, value: v }); walk(by.get(v), path.concat(f.detail + '=' + v), d + 1); STUFF.filters = was; }); };
       const all = joinedOf_(kept_(stuffTasksBuild_().filter(x => kindOf_(x).label))).filter(x => !(typeof signTaskOf_ === 'function' && signTaskOf_(x)));
       walk(all, [], 0); return out; }, DEPTH);
     lines.forEach(l => console.log(as + ' ' + l));
     /* EACH LOADED LIBRARY ROW'S ANSWERS, AS COUNTS (the slices sit behind the library's own path, not in the records walked above): per facet,
        each value and how many rows answer it, so a step that stops reading a library column shows here. */
     const lib = await pg.evaluate(() => { const n = {}; [{ rows: LEARN.books || [] }].concat(Object.values(LEARN.slices || {})).forEach(sl => ((sl && sl.rows) || []).forEach(r => (TASK_KINDS.steps || []).forEach(f => {
-      if (f.active === false || (f.read && f.read.by === 'fn')) return; let v = []; try { v = [].concat(detailOwn_(f, r) || []); } catch (e) { v = ['!']; } v.forEach(w => { const k = f.field + '=' + w; n[k] = (n[k] || 0) + 1; }); })));
+      if (f.active === false || (f.read && f.read.by === 'fn')) return; let v = []; try { v = [].concat(detailOwn_(f, r) || []); } catch (e) { v = ['!']; } v.forEach(w => { const k = f.detail + '=' + w; n[k] = (n[k] || 0) + 1; }); })));
       return Object.keys(n).sort().map(k => k + ' ' + n[k]); }).catch(e => ['!! ' + e.message]);
     lib.forEach(l => console.log(as + ' library ' + l));
     await pg.close();

@@ -7,7 +7,7 @@
    because: site.form */
 'use strict';
 const PLANTS = {
-  home: t => t.replace("if (hv.length) putAny(hv[0][1], { field: 'type' });", ''),
+  home: t => t.replace("if (hv.length) putAny(hv[0][1], { detail: 'type' });", ''),
   last: t => t.replace('putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v)));', 'r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); putAny(r.end, step);'),
   step: t => t.replace('putAny(r.end, step); r.v.forEach', 'r.v.forEach'),
   one: t => t.replace('const rowReal_ = (', 'const rowReal_ = (...a) => (n => (n === 1 ? 2 : n))(rowRealAll_(...a)), rowRealAll_ = ('),
@@ -21,13 +21,13 @@ async function page(plant) {
     ['Acme', 'Zeta'].forEach(m => [1, 2, 3].forEach(n => ['Red', 'Blue', 'Gold'].forEach(c => items.push({ id: 'G' + items.length, name: m + ' ' + n + ' ' + c, gizmoMaker: m,
       gizmoModel: m.charAt(0) + n, gizmoColour: c, gizmoShape: n === 1 ? (m === 'Acme' ? 'Round' : 'Square') : undefined, gizmoSize: n === 1 ? (c === 'Red' ? 'S' : 'L') : undefined }))));
     TASK_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
-    TASK_KINDS.steps.push({ field: 'gizmoMaker', kinds: ['gizmo'] }, { field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] },
-      { field: 'gizmoShape', kinds: ['gizmo'] }, { field: 'gizmoSize', kinds: ['gizmo'], under: 'gizmoShape' });
+    TASK_KINDS.steps.push({ detail: 'gizmoMaker', kinds: ['gizmo'] }, { detail: 'gizmoModel', kinds: ['gizmo'] }, { detail: 'gizmoColour', kinds: ['gizmo'] },
+      { detail: 'gizmoShape', kinds: ['gizmo'] }, { detail: 'gizmoSize', kinds: ['gizmo'], under: 'gizmoShape' });
     DETAIL_PAINT_++; paint(); });
   await SB.settled(pg);
   const look = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], by = {};
     bs.forEach(b => { if (b.dataset.v !== '∗') by[b.dataset.f] = (by[b.dataset.f] || 0) + 1; });
-    return { hash: decodeURIComponent(location.hash), passed: STUFF.filters.slice(STUFF.base.length).map(f => f.field + '=' + f.value),
+    return { hash: decodeURIComponent(location.hash), passed: STUFF.filters.slice(STUFF.base.length).map(f => f.detail + '=' + f.value),
       any: bs.filter(b => b.dataset.v === '∗').map(b => b.dataset.f), first: bs.reduce((o, b) => (b.dataset.f in o ? o : Object.assign(o, { [b.dataset.f]: b.dataset.v })), {}), by, cards: STUFF.shown, row: bs.map(b => b.dataset.f + ':' + b.dataset.v).join(' ') }; });
   const tap = v => pg.evaluate(v => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(b => b.dataset.v === v); if (b) b.click(); return !!b; }, v);
   const nav = async d => { await pg.evaluate(d => history.go(d), d); await new Promise(r => setTimeout(r, 300)); await SB.settled(pg); };

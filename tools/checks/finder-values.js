@@ -18,14 +18,14 @@ async function page(plant) {
     /* the counts and what can carry them are of every record, the same at every step (a guest's): proven once, on the first */
     res.push(Object.assign({ at }, await pg.evaluate(whole => {
       DETAIL_PAINT_++; const all = stuffTasksBuild_(), items = kept_(all), g = nextSteps(items)[0] || [], c = g[0];
-      const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.step.field).map(b => b.dataset.v);
-      const offered = c ? nextRowsData_(all, items, c.step).filter(r => r.f === c.step.field).flatMap(r => r.v) : [];
+      const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.step.detail).map(b => b.dataset.v);
+      const offered = c ? nextRowsData_(all, items, c.step).filter(r => r.f === c.step.detail).flatMap(r => r.v) : [];
       const held = c ? [...new Set([].concat(...items.map(x => detailOwn_(c.step, x))))] : [];
-      const exact = {}; if (whole) (TASK_KINDS.steps || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
+      const exact = {}; if (whole) (TASK_KINDS.steps || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.detail] = v.size; });
       /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
          facetsRead name it) answers it, so counting only those kinds' records skips nothing */
-      const skipped = !whole ? [] : (TASK_KINDS.steps || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
-      return { skipped, field: c ? c.step.field : '', drawn: JSON.stringify(drawn.slice().sort()) === JSON.stringify(offered.map(String).sort()) ? '' : drawn.join(', ') + ' / ' + offered.join(', '), missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(DETAIL_N_) === JSON.stringify(exact) };
+      const skipped = !whole ? [] : (TASK_KINDS.steps || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.detail + ' (carried by ' + f.kinds.join(', ') + ')'));
+      return { skipped, detail: c ? c.step.detail : '', drawn: JSON.stringify(drawn.slice().sort()) === JSON.stringify(offered.map(String).sort()) ? '' : drawn.join(', ') + ' / ' + offered.join(', '), missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(DETAIL_N_) === JSON.stringify(exact) };
     }, at === STEPS[0])));
     await pg.close();
   }
@@ -36,7 +36,7 @@ function faults(plant) {
   let res; try { res = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [];
   res.forEach(s => { if (s.drawn) out.push(s.at + ': the pills drawn are not what the library offers: ' + s.drawn.slice(0, 200));
-    if (s.missing.length) out.push(s.at + ': ' + s.field + ' leaves out ' + s.missing.slice(0, 5).join(', ') + ' (held by records in view)');
+    if (s.missing.length) out.push(s.at + ': ' + s.detail + ' leaves out ' + s.missing.slice(0, 5).join(', ') + ' (held by records in view)');
     (s.skipped || []).forEach(k => out.push(s.at + ': a record that can carry a value is not counted: ' + k + '; name it in that kind\'s facetsRead'));
     if (!s.counted) out.push(s.at + ': the facets are ranked by counts that are not over every record (a sample)'); });
   return out;

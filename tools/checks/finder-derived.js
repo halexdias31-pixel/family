@@ -9,7 +9,7 @@
 /* the order of the steps as written, in place of the nesting and the values in view */
 const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'TASK_KINDS.steps.indexOf(a[0]) - TASK_KINDS.steps.indexOf(b[0])');
 /* a hand-written list of steps back: only fields named in code are asked */
-const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|question)$/.test(f.field) || ");
+const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|question)$/.test(f.detail) || ");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof nextSteps === 'function' && typeof TASK_KINDS === 'object' && typeof DATA === 'object', timeout: 90000,
@@ -19,14 +19,14 @@ async function page(plant) {
     const makers = ['Acme', 'Zeta'], colours = ['Red', 'Green', 'Blue'], items = [];
     makers.forEach(m => [1, 2, 3, 4].forEach(n => colours.forEach(c => items.push({ id: 'G' + items.length, name: m + ' ' + n + ' ' + c, gizmoModel: m.charAt(0) + n, gizmoColour: c, gizmoMaker: m }))));
     TASK_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
-    TASK_KINDS.steps.push({ field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] }, { field: 'gizmoMaker', kinds: ['gizmo'] });
+    TASK_KINDS.steps.push({ detail: 'gizmoModel', kinds: ['gizmo'] }, { detail: 'gizmoColour', kinds: ['gizmo'] }, { detail: 'gizmoMaker', kinds: ['gizmo'] });
     if (typeof WORDS_FILE === 'object') WORDS_FILE['field-gizmoMaker'] = 'Who made it';
     const walk = path => { STUFF.filters = path; STUFF.base = path; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++;
       const recs = stuffTasksBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextSteps(mine), c = (g[0] || [])[0];
-      return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.step.field : '', values: c ? c.values.length : 0 }; };
+      return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, detail: c ? c.step.detail : '', values: c ? c.values.length : 0 }; };
     const kinds = (() => { STUFF.filters = []; if (typeof DETAIL_PAINT_ === 'number') DETAIL_PAINT_++; const recs = stuffTasksBuild_();
       return [...new Set([].concat(...recs.map(x => detailOwn_(detailDef_('type'), x))))]; })();
-    const out = { kinds, root: walk([]), maker: walk([{ field: 'gizmoMaker', value: 'Acme' }]), any: walk([{ field: 'gizmoMaker', value: ANY_ }]),
+    const out = { kinds, root: walk([]), maker: walk([{ detail: 'gizmoMaker', value: 'Acme' }]), any: walk([{ detail: 'gizmoMaker', value: ANY_ }]),
       label: label_('', 'gizmoMaker'), plain: label_('', 'gizmoColour') };
     STUFF.filters = []; STUFF.base = []; return out; });
   await pg.close(); SB.closeAll && SB.closeAll(); return got;
@@ -38,15 +38,15 @@ function faults(plant) {
   if (g.root.all !== 24) out.push('the made-up kind\'s 24 items were not read as records (' + g.root.all + ')');
   /* its value on the first step is its own stored kind, said by the one rule (js/shell.js topSplit_, owner 10 Dec), never its typed find label */
   if (g.kinds.indexOf('Gizmo') === -1) out.push('the made-up kind is not among the kinds as its own word (Gizmo): ' + g.kinds.join(', '));
-  if (g.root.field !== 'gizmoMaker') out.push('every model lies inside one maker, but ' + (g.root.field || 'nothing') + ' was asked first');
-  if (g.maker.n !== 12 || g.maker.field !== 'gizmoColour') out.push('under Acme, colour (3 values) should come before model (4): got ' + (g.maker.field || 'nothing') + ' over ' + g.maker.n);
-  if (g.any.field !== 'gizmoColour') out.push('"Does not matter" for maker should leave colour next: got ' + (g.any.field || 'nothing'));
+  if (g.root.detail !== 'gizmoMaker') out.push('every model lies inside one maker, but ' + (g.root.detail || 'nothing') + ' was asked first');
+  if (g.maker.n !== 12 || g.maker.detail !== 'gizmoColour') out.push('under Acme, colour (3 values) should come before model (4): got ' + (g.maker.detail || 'nothing') + ' over ' + g.maker.n);
+  if (g.any.detail !== 'gizmoColour') out.push('"Does not matter" for maker should leave colour next: got ' + (g.any.detail || 'nothing'));
   if (g.label !== 'Gizmo maker') out.push('a step is not named by its own field (a hand label was read): ' + g.label);
   if (g.plain !== 'Gizmo colour') out.push('a field with no words is not said by its own name: ' + g.plain);
   const K = JSON.parse(require('../lib/kinds-text.js').text());
   if (plant && plant.list) K.kinds.task.find = Object.assign({}, K.kinds.task.find, { facets: ['type', 'subject'] });
   if (plant && plant.label) K.kinds.question.facets[0].label = 'grade';
-  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its name is its field\'s own name'); });
+  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.detail + ': a facet names its label (' + f.label + '); its name is its field\'s own name'); });
   Object.keys(K.kinds).forEach(k => { if (((K.kinds[k] || {}).find || {}).facets) out.push(k + ': a hand-written Finder list (find.facets) is back; declare the fields as its `facets` instead'); });
   return out;
 }

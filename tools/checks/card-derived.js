@@ -19,7 +19,7 @@ const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LI
 function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
   if (p === 'kindcard') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "card": {"hide": ["at"]},');
-  if (p === 'whole') schema = schema.replace('"name": { "field": "title", "show": "first"', '"name": { "field": "title", "show": "whole"');
+  if (p === 'whole') schema = schema.replace('"name": { "detail": "title", "show": "first"', '"name": { "detail": "title", "show": "whole"');
   if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
   if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
   if (p === 'nonotes') kinds = kinds.replace('"body": ["description", "notes"]', '"body": ["description"]');

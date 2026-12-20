@@ -22,7 +22,7 @@ function faults(plant) {
   if (plant === 'read') view = view.replace('const label_ = (k, p) => {', "const label_ = (k, p) => { const w = WORDS_FILE['field-' + p]; if (w) return w;");
   Object.keys(W.words || {}).concat(Object.keys(W.aliases || {})).forEach(k => { if (/^field-/.test(k)) out.push('words.json names a field by hand: ' + k + ' (rename the field instead)'); });
   Object.entries(W.aliases || {}).forEach(([k, v]) => { if (/^field-/.test(v)) out.push('words.json alias ' + k + ' points at a field name by hand: ' + v); });
-  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => ['label', 'name', 'words'].forEach(p => { if (f && p in f) out.push(f.field + ': a facet carries a hand-written ' + p); }));
+  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => ['label', 'name', 'words'].forEach(p => { if (f && p in f) out.push(f.detail + ': a facet carries a hand-written ' + p); }));
   const VERBS = ['get', 'save', 'read', 'fetch'];
   Object.entries(K.activities || {}).forEach(([a, v]) => { if (v && typeof v === 'object' && 'shelf' in v) out.push('activity ' + a + ' names a shelf by hand: ' + v.shelf); });
   if ('door' in (K.details || {})) out.push('kinds.json details.door names doors by hand: the first screen is derived (js/shell.js topSplit_)');
@@ -32,7 +32,7 @@ function faults(plant) {
   const walk = (o, at) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach((x, i) => walk(x, at + '[' + i + ']'));
     Object.entries(o).forEach(([k, v]) => { if (k === 'door' && typeof v === 'string' && VERBS.indexOf(v) === -1) out.push(at + '.door names a door by hand: ' + v); walk(v, at + '.' + k); }); };
   walk(K, 'kinds.json');
-  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && f.field === 'shelf') out.push('a `shelf` facet: the library\'s shelves are typed again'); });
+  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && f.detail === 'shelf') out.push('a `shelf` facet: the library\'s shelves are typed again'); });
   if ('shelf' in (W.words || {})) out.push('words.json says a `shelf` word: no shelf is named');
   if ('labelGaps' in S) out.push('settings.json lists label gaps again (labelGaps): a step\'s name is its field\'s');
   const def = (/^const label_ = [\s\S]*?\n(?=const )/m.exec(view) || [''])[0];

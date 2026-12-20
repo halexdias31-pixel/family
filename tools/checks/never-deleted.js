@@ -10,13 +10,13 @@ function run(text, tracked, plant) {
   const src = [grab(/^const DELETED_F_ = [^\n]*$/m), grab(/^const isDeleted_ = [^\n]*$/m), grab(/^const kept_ = [\s\S]*?\n  return \w+\.filter\([^\n]*/m)].join('\n');
   if (!/const kept_/.test(src)) return ['js/shell.js has no kept_'];
   const recs = [{ kind: 'task', id: 'a', subject: 'Maths' }, { kind: 'task', id: 'b', subject: 'Maths', deleted: '2026-12-01T10:00:00Z' }, { kind: 'person', id: 'c' }, { kind: 'person', id: 'd', deleted: '2026-12-02T10:00:00Z' }];
-  const paths = [[], [{ field: 'subject', value: 'Maths' }], [{ field: 'subject', value: '∗' }]];
-  paths.forEach(filters => { const c = { STUFF: { filters }, ANY_: '∗', spellKey_: v => String(v).toLowerCase(), detailDef_: f => ({ field: f }),
-      detailAnswers_: (items, F) => items.map(x => (x[F.field] == null ? [] : [x[F.field]])) };
+  const paths = [[], [{ detail: 'subject', value: 'Maths' }], [{ detail: 'subject', value: '∗' }]];
+  paths.forEach(filters => { const c = { STUFF: { filters }, ANY_: '∗', spellKey_: v => String(v).toLowerCase(), detailDef_: f => ({ detail: f }),
+      detailAnswers_: (items, F) => items.map(x => (x[F.detail] == null ? [] : [x[F.detail]])) };
     try { vm.runInNewContext(src + '\nthis.kept = kept_(' + JSON.stringify(recs) + ');', c); } catch (e) { out.push('kept_ does not run: ' + e.message); return; }
     const shown = (c.kept || []).filter(x => x.deleted).map(x => x.id); if (shown.length) out.push('a path (' + JSON.stringify(filters) + ') keeps deleted thing(s) ' + shown.join(', ')); });
-  const F = require('../lib/site-data.js').facets().filter(f => f.field === 'state' || f.of === 'deleted' || f.field === 'deleted' || /stateOf_|isDeleted_/.test(JSON.stringify(f.read || {})));
-  if (F.length) out.push('a Finder step reads the deleted detail: ' + F.map(f => f.field).join(', '));
+  const F = require('../lib/site-data.js').facets().filter(f => f.detail === 'state' || f.of === 'deleted' || f.detail === 'deleted' || /stateOf_|isDeleted_/.test(JSON.stringify(f.read || {})));
+  if (F.length) out.push('a Finder step reads the deleted detail: ' + F.map(f => f.detail).join(', '));
   return out;
 }
 module.exports = { run, breaks: [{ what: 'deleted things kept again', keep: true }],

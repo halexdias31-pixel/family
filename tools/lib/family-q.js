@@ -68,10 +68,10 @@ function make(facts) {
   const ring = f => [byIdea[f.idea], byNode[f.node] || [], bySub[f.subject]];
   const termOf = f => F.part(f.text, 'term'), defOf = f => F.part(f.text, 'def');
   const vocab = {};
-  Object.keys(byIdea).forEach(k => { vocab[k] = new Set(); byIdea[k].filter(f => f.field === 'words').forEach(f => F.toks(termOf(f)).forEach(w => vocab[k].add(F.bare(w).toLowerCase()))); });
+  Object.keys(byIdea).forEach(k => { vocab[k] = new Set(); byIdea[k].filter(f => f.detail === 'words').forEach(f => F.toks(termOf(f)).forEach(w => vocab[k].add(F.bare(w).toLowerCase()))); });
   /* each sentence's gap, once: its own question and its siblings' distractors read the same */
   const gap = {};
-  facts.filter(f => f.field === 'points').forEach(f => { gap[f.id] = numberGap(f.text) ? Object.assign({ number: true }, numberGap(f.text)) : wordGap(f.text, vocab[f.idea]) || lastGap(f.text); });
+  facts.filter(f => f.detail === 'points').forEach(f => { gap[f.id] = numberGap(f.text) ? Object.assign({ number: true }, numberGap(f.text)) : wordGap(f.text, vocab[f.idea]) || lastGap(f.text); });
   /* a card's own words: a gap's other options are never one of them (on the card, an option could be true too) */
   const cardWords = {};
   facts.forEach(f => { const s = cardWords[f.card] = cardWords[f.card] || new Set(); F.toks(f.text).forEach(w => s.add(F.bare(w).toLowerCase())); });
@@ -100,22 +100,22 @@ function make(facts) {
   };
   const out = [];
   facts.forEach(f => {
-    if (f.field === 'words' && termOf(f) && defOf(f)) {
+    if (f.detail === 'words' && termOf(f) && defOf(f)) {
       /* NAME IT: the term, and a sibling term in the idea the same meaning fits (one contains the other: "Cell", "Chemical cell") */
       const t = norm(termOf(f));
-      const also = byIdea[f.idea].filter(g => g.id !== f.id && g.field === 'words' && norm(termOf(g)) !== t && (norm(termOf(g)).includes(t) || t.includes(norm(termOf(g)))) && norm(defOf(g)) === norm(defOf(f)));
+      const also = byIdea[f.idea].filter(g => g.id !== f.id && g.detail === 'words' && norm(termOf(g)) !== t && (norm(termOf(g)).includes(t) || t.includes(norm(termOf(g)))) && norm(defOf(g)) === norm(defOf(f)));
       const keys = ['{' + f.id + '|term}'].concat(also.map(g => '{' + g.id + '|term}'));
       out.push({ base: baseId(f.id, 'name'), kind: 'name', idea: f.idea, tests: [f.id].concat(also.map(g => g.id)),
         t: { html: '<p>What is the word for this?</p><p><i>{' + f.id + '|def}</i></p>', accept: keys.join(' | '), answer: '<b>{' + f.id + '|term}</b>' } });
       const q = pick(f, 'meaning', '<p>Which is the meaning of <b>{' + f.id + '|term}</b>?</p><p>Tick <b>one</b> box.</p>', () => 'def',
-        g => g.field === 'words' && !!defOf(g) && norm(termOf(g)) !== t && !has(defOf(g), termOf(f)));
+        g => g.detail === 'words' && !!defOf(g) && norm(termOf(g)) !== t && !has(defOf(g), termOf(f)));
       if (q) out.push(q);
-    } else if (f.field === 'formulas' && termOf(f) && defOf(f)) {
+    } else if (f.detail === 'formulas' && termOf(f) && defOf(f)) {
       const n = norm(termOf(f));
       const q = pick(f, 'formula', '<p>Which is right for <b>{' + f.id + '|term}</b>?</p><p>Tick <b>one</b> box.</p>', () => 'def',
-        g => g.field === 'formulas' && !!defOf(g) && norm(termOf(g)) !== n && first(termOf(g)) !== first(termOf(f)));
+        g => g.detail === 'formulas' && !!defOf(g) && norm(termOf(g)) !== n && first(termOf(g)) !== first(termOf(f)));
       if (q) out.push(q);
-    } else if (f.field === 'points' && gap[f.id]) {
+    } else if (f.detail === 'points' && gap[f.id]) {
       const g = gap[f.id], r = g.i + (g.j > g.i ? '-' + g.j : '');
       if (g.chem) {
         const w = '{' + f.id + '|word:' + r;
@@ -129,7 +129,7 @@ function make(facts) {
       } else {
         const mine = new Set(F.toks(f.text).map(w => F.bare(w).toLowerCase()));
         const q = pick(f, 'gap', '<p>Which word fills the gap?</p><p><i>{' + f.id + '|gap:' + r + '}</i></p><p>Tick <b>one</b> box.</p>',
-          x => 'word:' + gap[x.id].i, x => x.field === 'points' && gap[x.id] && !gap[x.id].number && !!gap[x.id].word && !mine.has(gap[x.id].word.toLowerCase()) && !cardWords[f.card].has(gap[x.id].word.toLowerCase()),
+          x => 'word:' + gap[x.id].i, x => x.detail === 'points' && gap[x.id] && !gap[x.id].number && !!gap[x.id].word && !mine.has(gap[x.id].word.toLowerCase()) && !cardWords[f.card].has(gap[x.id].word.toLowerCase()),
           /* from the subject's other nodes: a word of the same topic could fill the gap too ("defend against infection") */
           [bySub[f.subject].filter(x => x.node !== f.node)]);
         if (q) out.push(q);

@@ -30,8 +30,8 @@ async function page(mode) {
       for (const v of vals) { STUFF.filters = at.slice(); STUFF.base = at.slice(); paint(); await wait(30);
         const b = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="question"]')].find(e => e.dataset.v === v); if (!b) continue;
         if (O.mode !== 'clean' && p === caseRow.paper_id && String(v) === String(caseRow.question)) wires.forEach(t => { LEARN.words[t] = Object.assign({}, LEARN.words[t] || {}, { html: '<p>for 0 \ue000 x \ue000 360</p>' }); }); /* its words come, glyph-laden, after it was offered, before the tap */
-        out.tapped++; b.click(); await until(() => STUFF.filters.some(f => f.field === 'question') || !document.querySelector('#s-stuff [data-do="filter"][data-f="question"]'));
-        await wait(30); if (!STUFF.filters.some(f => f.field === 'question' && String(f.value) === String(v))) out.vanished.push(p + ' question ' + v); } }
+        out.tapped++; b.click(); await until(() => STUFF.filters.some(f => f.detail === 'question') || !document.querySelector('#s-stuff [data-do="filter"][data-f="question"]'));
+        await wait(30); if (!STUFF.filters.some(f => f.detail === 'question' && String(f.value) === String(v))) out.vanished.push(p + ' question ' + v); } }
     return out; }, { mode, CASE })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 const MODES = ['clean', 'marked', 'unmarked'];

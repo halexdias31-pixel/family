@@ -105,7 +105,7 @@ function fileText(rows, style) {
   return '[\n' + rows.map(r => rowText(r, style)).join(',\n') + '\n]\n';
 }
 
-/* THE PRIVATE HALF ON THIS MACHINE: { id: {field: value} }, one item a line. */
+/* THE PRIVATE HALF ON THIS MACHINE: { id: {detail: value} }, one item a line. */
 const privatePath = name => path.join(PRIVATE_DIR, name + '.json');
 function readPrivate(name) {
   const p = privatePath(name);

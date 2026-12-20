@@ -4,8 +4,8 @@
 function tagsKept_(tags) {
   const out = [];
   CARD_TAGS.kinds.forEach(k => {
-    const mine = (tags || []).filter(t => t && k.fields.indexOf(t.field) >= 0)
-      .sort((a, b) => k.fields.indexOf(a.field) - k.fields.indexOf(b.field));
+    const mine = (tags || []).filter(t => t && k.fields.indexOf(t.detail) >= 0)
+      .sort((a, b) => k.fields.indexOf(a.detail) - k.fields.indexOf(b.detail));
     if (!mine.length) return;
     out.push(k.join ? Object.assign({}, mine[0], { text: mine.map(t => t.text).join('') }) : mine[0]);
   });

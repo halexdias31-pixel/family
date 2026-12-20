@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const { main } = require('./lib/gen.js');
 /* WHAT ONE ROOT FIELD GIVES (kinds.json `derive`, owner 6 Dec): each rule with its world file read here, at build, into `names` ({value: {name, theme}}), so the browser names an item by its root and no name is typed on it. because: word:derive */
 const deriveOf_ = j => (((j.derive || {}).value) || []).map(r => { let rows = []; try { rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', r.from), 'utf8')); } catch (e) { rows = []; }
-  return Object.assign({}, r, { names: rows.reduce((o, x) => (x && x[r.field] ? (o[x[r.field]] = { name: x.name || '', theme: x.theme || '' }, o) : o), {}) }); });
+  return Object.assign({}, r, { names: rows.reduce((o, x) => (x && x[r.detail] ? (o[x[r.detail]] = { name: x.name || '', theme: x.theme || '' }, o) : o), {}) }); });
 const ROOT = path.resolve(__dirname, '..');
 /* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into TASK_KINDS.schema at
    build, never typed in js/: each kind's fields by the site's own name (js/shared-names.js detailName_: made_by -> madeBy) with its type, its
@@ -23,7 +23,7 @@ function schemaOf_() {
     return o; };
   const kinds = {};
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
-    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { field: K.name.field, show: K.name.show } } : {}); });
+    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { detail: K.name.detail, show: K.name.show } } : {}); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
   return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).fields || []).map(N.detailName) };
 }
@@ -87,7 +87,7 @@ function fieldEndsOf(K, end, cols, prices) {
 const endSay = () => (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/settings.json'), 'utf8')).endSay || {}).value || {};
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
-    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.card || {}).tags || [], (v.facets || []).map(f => f.field))); }; /* a kind's fields: every one it declares (its sheet, list, fields, card tags and facets), never a separate Finder list */
+    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.card || {}).tags || [], (v.facets || []).map(f => f.detail))); }; /* a kind's fields: every one it declares (its sheet, list, fields, card tags and facets), never a separate Finder list */
   const has = (k, ws) => ws.some(w => F(k).has(w)), aud = k => [].concat((K[k] || {}).audience || []);
   const end = {}, why = {}, ruleAt = {}, rank = endRank_(endSay(), ruleAt);
   const set = (k, e, r, i) => { if (!end[k]) { end[k] = e; why[k] = r; } if (ruleAt[e] == null || i < ruleAt[e]) ruleAt[e] = i; };
