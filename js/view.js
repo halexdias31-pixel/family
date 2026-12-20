@@ -666,8 +666,8 @@ function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':'
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
 const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
 /* A ROW'S DATE, ONE READER (owner, 20 Dec: one function each, everything calls it): its exam year, its month (the stored month, else the month in
-   its name, "— 7 June"), and its day from its name. Every date step and tag reads it (schema.json parts `from: dateOf_`). */
-function dateOf_(x) { const m = +x.month, d = taskNameDate_(x);
+   its name, "— 7 June"), and its day from its name. Every date step and tag reads it (schema.json parts `from: rowDate_`). */
+function rowDate_(x) { const m = +x.month, d = taskNameDate_(x);
   return { year: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '', month: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : d[2] || '', day: d[1] ? d[1] + ' ' + d[2] : '' }; }
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
