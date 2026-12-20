@@ -64,7 +64,7 @@ function run(read, tracked, plant) {
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
     if (plant && plant.p === 'restated') SJ.labels.made_by = 'Made by';
     Object.keys(SJ.labels || {}).filter(f => f !== '_about').forEach(f => { if (SJ.labels[f] === rule(f)) out.push('schema.json labels.' + f + ' restates what the name gives (' + rule(f) + ')'); });
-    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...details].map(f => (SJ.labels || {})[f] || rule(f)));
+    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
