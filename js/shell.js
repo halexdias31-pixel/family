@@ -873,7 +873,11 @@ const DO_ = {
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
-document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE ENTRY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
+document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE ENTRY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; tapSeen_(el, () => asked_(() => DO_[el.dataset.do](el))); } });
+/* EVERY TAP IS SEEN AT ONCE (owner, 20 Dec: taps felt dead): the tag tapped shows chosen and the one pending row (view.js pending_) stands under its
+   row, the browser paints, and only then does the work start. One rule for every tap. because: should.now+persons */
+const tapSeen_ = (el, go) => { try { el.setAttribute('aria-pressed', 'true'); const row = el.closest('.row') || el.parentNode; if (row && row.parentNode && typeof pending_ === 'function' && !(row.nextElementSibling && row.nextElementSibling.querySelector && row.nextElementSibling.querySelector('.pending'))) row.insertAdjacentHTML('afterend', pending_()); } catch (_) { /* the work still runs */ }
+  const later = () => setTimeout(go, 0); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(later); else later(); };
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per task): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
