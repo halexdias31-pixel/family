@@ -788,7 +788,7 @@
    "info": true,
    "info_note": "INFO CARDS (owner, 13 Dec: Textbooks fold into info cards): each textbook chapter is an info card, an ordinary task with text that is read, never edited (its lib_has words, js/shell.js cardWords_, the one way read-only text is shown), found under its subject, level and topic like everything else; its book is a detail (`book`, schema.json task), never a Textbooks activity, kind or door (tools/checks/info-cards.js). Still `content` in the wire id (prefix ct) and the file, so every saved answer and link keeps its key",
    "library": true,
-   "store": "things",
+   "store": "tasks",
    "name": "textbooks",
    "order": 2,
    "file": "data/textbooks.json",
@@ -811,7 +811,7 @@
    "facetsRead": [
     "madeBy"
    ],
-   "store": "things",
+   "store": "tasks",
    "name": "practicals",
    "order": 3,
    "file": "data/practicals.json",
@@ -836,7 +836,7 @@
   },
   "insert": {
    "library": true,
-   "store": "things",
+   "store": "tasks",
    "name": "inserts",
    "order": 5,
    "file": "data/inserts.json",
