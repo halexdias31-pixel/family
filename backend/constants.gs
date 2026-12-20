@@ -242,7 +242,7 @@ const DOB_FIELD = /^dob_[dmy]$/;
 const DATE_COLS = KIND_PAGES.person.groups.dates;
 /* ---------- NINE TILL NINE, THE SAME SPAN AS THE BOOKING GRID (owner, 11 Nov; codes extended, never renumbered) § */
 /* the keeper's settled way (data/settings/settings.json choices): choices:day-parts. because: keeper */
-const AVAIL_HOURS = Array.from({ length: 24 }, (_, h) => h); // because: world (owner, 2 Dec: any hour of the day is bookable; each thing is in a place at a time)
+const AVAIL_HOURS = Array.from({ length: 24 }, (_, h) => h); // because: world (owner, 2 Dec: any hour of the day is bookable; each task is in a place at a time)
 /* ONE OF EACH SMALL JOB the backend wrote several ways (owner, 9 Dec: the same job written once): an availability cell's code (a day's
    letter and its hour, "m09"), the time now (or at) in the site's zone in a format, and a key nobody can guess (two UUIDs, hex alone). */
 function availCode_(p, h) { return p + String(h).padStart(2, '0'); }
