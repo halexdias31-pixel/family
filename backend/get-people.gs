@@ -177,10 +177,10 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
             avail: availGridOut(t.availability),
             /* WHAT IS ALREADY BOOKED IN IT (434), as `m16` codes, so the grid greys a taken room the way it greys a busy tutor. */
             busy: spaceBusy(S(r.name) + ' \u2014 ' + S(x.name)),
-            fields: ROOM_EDITABLE.reduce((a, f) => { a[f] = S(x[f]); return a; }, {})
+            details: ROOM_EDITABLE.reduce((a, f) => { a[f] = S(x[f]); return a; }, {})
           };
         }),
-      fields: VENUE_FIELDS.reduce((a, f) => { a[f] = S(r[f]); return a; }, {}),
+      details: VENUE_FIELDS.reduce((a, f) => { a[f] = S(r[f]); return a; }, {}),
       avail: availGridOut(r.availability)
     });
     /* THE BOROUGHS ARE THE OFFICIAL LIST (OPTION_SOURCES): a venue's own spelling never widens it. */

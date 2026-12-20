@@ -44,7 +44,7 @@ function kindParts() {
   const j = SD.json('data/settings/kinds.json'), kinds = {};
   const take = (k, v) => { if (v.sheet && v.sheet.tab) kinds[k] = Object.assign({ sheet: v.sheet, see: Object.assign({}, v.see || {}, require('./lib/site-data.js').schemaSee(k) || {}) /* a field the schema hides from all but the site's holder */, edit: v.edit || null }, v.clash ? { clash: v.clash } : {},
     /* THE ONE GENERIC SAVE (items.gs taskSave_): a kind's declared fields and how an item is found, made and taken off. */
-    ...['fields', 'match', 'toggle', 'idPrefix', 'append', 'world', 'thing'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
+    ...['details', 'match', 'toggle', 'idPrefix', 'append', 'world', 'thing'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
   Object.entries(j.kinds).forEach(([k, v]) => take(k, v));
   Object.entries(j.stored || {}).forEach(([k, v]) => take(k, v));
   /* EACH KIND'S END AND ITS FIELDS' ENDS (tools/kinds.js endsOf, fieldEndsOf): items.gs sends a viewer only the fields their part serves. */
@@ -86,7 +86,7 @@ function kindParts() {
        it now is), so no backend code names a kind. */
     + 'const TASK_KIND_DETAILS = ' + JSON.stringify(Object.assign({ eink: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])) /* THE E-INK SCREEN DRAWS FROM THE LIVE PLAN EVERY KIND THAT IS ONE'S OWN LIST (a `list.order`: one rule, owner 9 Dec: kind is just a detail; was kinds.json task eink) */ },
       { /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
-        fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.details)).map(([a, v]) => [a, v.details])),
+        details: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.details)).map(([a, v]) => [a, v.details])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */

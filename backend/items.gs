@@ -492,7 +492,7 @@ function taskCellSave_(kind, spec, body, v) {
   const st = spec.store, H = TASK_HOOKS_[st.hook || kind] || {};
   const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
   const fields = (spec.details || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
-  const made = taskFromRequest_(Object.assign({}, spec, { fields }), st.from === 'set' ? { data: src } : body, v);
+  const made = taskFromRequest_(Object.assign({}, spec, { details: fields }), st.from === 'set' ? { data: src } : body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
   let it = made.item;
   if (st.in === 'config') {
