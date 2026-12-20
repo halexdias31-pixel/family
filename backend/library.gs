@@ -1,7 +1,7 @@
 /* @family. — library.gs THE LIBRARY'S PRIVATE HALF: ledger tabs, the copy, the cache, the export and import */
 
 /* ======================== THE LIBRARY'S PRIVATE HALF, IN THE LEDGER (397) ========================
-   The repo keeps card metadata; words, answers and figures are rows of the Ledger's lib_ tabs, or of the things store (LIB_FILES `store`, library-things.gs), served a few at a time. */
+   The repo keeps card metadata; words, answers and figures are rows of the Ledger's lib_ tabs, or of the tasks store (LIB_FILES `store`, library-things.gs), served a few at a time. */
 
 /* EVERY TEXT CELL STARTS `~`, so the sheet never reads a JSON chunk, an id or a checksum as a number, date or formula. */
 /* A RIGHT ANSWER'S KEYS: letters A.. as 1.., numbers as they are; `|` between the ways that are all right. */
@@ -88,7 +88,7 @@ const LIB_BATCH = LIB_.batch;
 /* A COPY THAT FAILS ITS CHECK THREE TIMES STOPS AND SAYS SO, rather than copying for ever. */
 const LIB_TRIES = 3;
 
-/* THE FILES THE COPY FILLS: those still on a tab of their own (a file kept in things, library-things.gs, is filled by its move job and by import). */
+/* THE FILES THE COPY FILLS: those still on a tab of their own (a file kept in tasks, library-things.gs, is filled by its move job and by import). */
 const libCopyKeys_ = () => Object.keys(LIB_FILES).filter(k => !libInTasks_(LIB_FILES[k]));
 function libMigState_() {
   try { const st = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_MIG_KEY) || 'null'); if (st && st.files) return st; } catch (err) { /* a malformed stored value counts as absent */ }

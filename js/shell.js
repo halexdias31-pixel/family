@@ -106,7 +106,7 @@ const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '
 const REC_ = new WeakMap();
 const recE_ = x => { let e = REC_.get(x); if (!e) REC_.set(x, e = {}); return e; };
 const recSrc_ = x => { const e = x && typeof x === 'object' ? REC_.get(x) : null; return e ? e.src : undefined; };
-/* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
+/* A KIND'S FIXED TASKS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
 const KIND_WITH_ = new WeakMap();
 const kindTasksWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
 /* A KIND'S ROWS WITH THE PAYLOAD LISTS IT NAMES (kinds.json `with.lists`: a tutor is a person): each listed row joined onto the kept row of the
@@ -151,7 +151,7 @@ function stuffTasksBuild_() {
 }
 function stuffTasksFill_(out) {
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.items && Array.isArray(kept) ? kindTasksWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
+    const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.items && Array.isArray(kept) ? kindTasksWith_(K, kept) : K.items /* a kind's own fixed tasks (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (recSees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (a kind that signs in, from the schema: kindSignsIn_): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -410,7 +410,7 @@ function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = n
     hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other detail as `detailPart_` draws it. */
-/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
+/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme task draws it). because: should.grow */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat((TASK_KINDS.card || {}).hide || [], ((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only so much at once) */
 /* A DETAIL WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
@@ -624,7 +624,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
   const drawn = fields.map(draw).filter(Boolean);
   return { words: drawn.filter(h => !/^<figure/.test(h)), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
-    last: ans }; }; /* what marks it is never on the question (its mark scheme item is). because: site.form */
+    last: ans }; }; /* what marks it is never on the question (its mark scheme task is). because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this detail with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'type' || !detailMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
@@ -739,7 +739,7 @@ function paintPath_() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   /* NO SIGN-IN SCREEN AND NO GUEST BUTTON (owner, 9 Dec): anyone lands on the Finder's home as a guest; signing in is the People › Sign in
-     item (sign.js). because: site.form */
+     task (sign.js). because: site.form */
   const door = false, asking = false;
   if (!asking) learnSeed_(); /* the library is asked by the path that needs it (learn.js learnWant_), never here */
   /* THE FIRST STEP IS THE FIRST SPLIT OF THE STORED DATA (owner, 10 Dec; topSplit_): no shelf is typed. because: should.now (fewest parts) */
@@ -772,7 +772,7 @@ function paintPath_() {
   /* ONE LAYOUT (view.js screen_): the path, the one row, the task's parts. LOAD BEFORE SHOWING (form): while a task a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* THE PATH SHOWS ONLY STEPS (owner, 10 Dec, replacing the handle pill of 4 Dec): [@f.] and the Finder's steps, signed in or not; no name or
-     handle of the account. Signing in and out is the People › Sign in / Sign out item; one's own card is under People. tools/checks/path-steps.js. because: site.form */
+     handle of the account. Signing in and out is the People › Sign in / Sign out task; one's own card is under People. tools/checks/path-steps.js. because: site.form */
   const path = [MARK_()]
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     /* A DOES NOT MATTER THE PERSON CHOSE IS A TAG ON THE PATH (owner, 14 Dec, reversing 13 Dec's removal): "Any subject", from the

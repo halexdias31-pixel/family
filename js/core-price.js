@@ -388,12 +388,12 @@ function priceFrom(spec) {
   // --- The parts ------------------------------------------------------------------------------
   // Subjects and seats are FRACTIONS of the base rate, not flat amounts. A flat £5 for a second
   // seat means 36% more on a £14 tutor and 20% more on a £25 one — the same number meaning two
-  // different things, and needing re-tuning every time a rate moves. As a fraction it holds its
+  // different tasks, and needing re-tuning every time a rate moves. As a fraction it holds its
   // meaning: 0.4 is "an extra seat costs 40% of the first", whoever is teaching.
   //
   // Both sit INSIDE the discount brackets, so a long booking discounts the extra seats too.
   // The venue stays outside: room hire doesn't change with how many people are in the room.
-  // Everything in the hourly bracket is now a multiplier. One kind of thing instead of two: a
+  // Everything in the hourly bracket is now a multiplier. One kind of task instead of two: a
   // surcharge no longer has to be re-tuned when a tutor's rate moves, because 1.1 means "10% more"
   // whoever is teaching, where £1 meant 3.6% on one rate and 2.0% on another.
   const baseHourly = chargeRate * avgSubject * L * D * T;

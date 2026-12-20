@@ -156,7 +156,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       tags: [S(r.town), rate > 0 ? '+£' + rate + '/h' : ''].filter(Boolean),
       /* One is the floor everywhere. A blank minimum used to mean zero, so a venue nobody had
          filled in offered "0 students" and a tutor with no limits offered a session of no hours
-         — neither is a thing you can book. */
+         — neither is a task you can book. */
       maxCapacity: N(r[colName_('maxStudents')]), minCapacity: N(r[colName_('minStudents')]) || 1,
       takesAllSeats: TRUE_(r[colName_('takesAllSeats')]),
       minHours: N(r[colName_('minHours')]) || 1, maxHours: N(r[colName_('maxHours')]),

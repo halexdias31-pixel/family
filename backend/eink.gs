@@ -1,5 +1,5 @@
 /* @family. — backend/eink.gs THE E-INK SCREEN (owner, 8 Dec, queue 5: the Waveshare ESP32-S3-ePaper-1.54 on his desk, tools/eink/). One mode of the
-   one action `item` (items.gs taskAnswer_, mode `eink`):
+   one action `item` (tasks.gs taskAnswer_, mode `eink`):
      sync   the owner's alone: the one task he chose "Show on e-ink" on (under its Share, js/learn.js einkPills_; owner, 9 Dec: the screen is
             not an account) becomes the screen's source: its path and its title as the heading and the one line. The first sync makes the screen's secret key; the entry gives it, so the site shows the screen's address.
      renew  the owner's alone: a new key (the old address stops answering).

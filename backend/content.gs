@@ -144,7 +144,7 @@ function getPostFolder() {
   let id = S(cfg.posts_folder || cfg.POSTS_FOLDER || cfg.postsFolder) || POSTS_FOLDER;
 
   /* A pasted URL works as well as a bare id. Somebody copying a folder link and pasting the whole
-     thing is the obvious mistake, and refusing it would be pedantry — the id is right there. */
+     task is the obvious mistake, and refusing it would be pedantry — the id is right there. */
   const fromUrl = (id.match(/folders\/([\w-]{10,})/) || [])[1];
   if (fromUrl) id = fromUrl;
 
@@ -160,7 +160,7 @@ function getPostFolder() {
   }
 }
 
-/* ---------- ONE REPORT RULE (486): a row's kind, item, state and weight, old rows included ---------- */
+/* ---------- ONE REPORT RULE (486): a row's kind, task, state and weight, old rows included ---------- */
 /* WHAT IS MARKED (494): every task with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
 function reportedTasks_() {
   const out = [];

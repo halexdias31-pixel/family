@@ -1,5 +1,5 @@
 /* CHESS KEYED AS EVERY TASK, 13 DEC (chess-key-13dec; docs/schema-plan.md step 5): the chess task kept the key it had as a kind of its own
-   (`chess:chess`, kinds.json tasks `key`), a field the schema does not have. Every task's records are keyed by its kind and id
+   (`chess:chess`, kinds.json tasks `key`), a detail the schema does not have. Every task's records are keyed by its kind and id
    (js/learn.js learnKeyOf_: `task:chess`), so each tick or note under the old key is moved to that one, nothing else in the row changed and
    nothing lost; then the task's `key` goes. Backup first; a re-run is "nothing to do". Proven on a book() by tools/checks/chess-key.js.
    because: should.once+should.safe */

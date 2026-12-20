@@ -354,7 +354,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   if (lo !== '' && hi !== '' && N(lo) > N(hi)) {
     return 'The fewest students (' + lo + ') is more than the most (' + hi + ').';
   }
-  /* AN ADMIN FIXING A TUTOR'S RATE OR CAP IS THE REMEDY RATHER THAN THE THING BEING BRAKED — the
+  /* AN ADMIN FIXING A TUTOR'S RATE OR CAP IS THE REMEDY RATHER THAN THE TASK BEING BRAKED — the
      same exemption, for the same reason, the handle cooldown had while there was one. */
   if (isAdmin || !pricingChanged_(me, fields).length) return '';
   /* ONE DATE AND NO COUNTER: the rule is "has a month passed", and a row that has never changed has
@@ -449,7 +449,7 @@ function ensurePersonIds_() {
   const t = readKind_('person');
   const c = t.headers.indexOf(colName_('personId'));
   if (c < 0) return 0;
-  /* MOVED TO THE ITEMS TAB (kinds.json ledger.moved): the column below is not this tab's, so each row is asked through the store. */
+  /* MOVED TO THE TASKS TAB (kinds.json ledger.moved): the column below is not this tab's, so each row is asked through the store. */
   if (t.moved) {
     const at = Date.now();
     let made = 0;
@@ -941,7 +941,7 @@ function notifyOf_(r) {
 
 /* ---------- AN ALERT IS A SHARED TASK (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one task of the
    `alert` kind (kinds/alert.json), its set the person (the owner's own alerts, sent to no row, his), so it is in their list with all the
-   other tasks they see (items.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   other tasks they see (tasks.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */

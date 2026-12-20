@@ -1,9 +1,9 @@
-/* @family. — js/shared-things.js ONE KIND OF STORED ROW (owner, 4 Dec): how a row's details become its things cells (id, kind, words, goal, set,
+/* @family. — js/shared-things.js ONE KIND OF STORED ROW (owner, 4 Dec): how a row's details become its tasks cells (id, kind, words, goal, set,
    time, details) and back, each value held once; code both sides run (backend/files.json takes js/shared*.js). each fact in one place. because: site.holds+should.once */
 const taskJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
-/* A KIND'S THING SHAPE (tools/lib/thing.js) as the store splits a row by it. */
+/* A KIND'S TASK SHAPE (tools/lib/thing.js) as the store splits a row by it. */
 const taskShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
-/* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS THINGS CELLS. */
+/* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS TASKS CELLS. */
 function taskCells_(T, d) {
   const rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };
   const enc = v => (v === undefined ? '' : JSON.stringify(v));
@@ -13,7 +13,7 @@ function taskCells_(T, d) {
   const set = has ? JSON.stringify(T.set.map(f => (Object.prototype.hasOwnProperty.call(rest, f) ? cut(f) : null))) : '';
   return { words: words, goal: T.goal, set: set, time: time, fields: JSON.stringify(rest) };
 }
-/* A THINGS ROW BACK AS ITS DETAILS: the inverse of taskCells_. */
+/* A TASKS ROW BACK AS ITS DETAILS: the inverse of taskCells_. */
 function taskDetails_(T, r) {
   const d = taskJson_(r.fields) || {};
   const w = taskJson_(r.words), t = taskJson_(r.time), s = taskJson_(r.set);

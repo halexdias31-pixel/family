@@ -1,6 +1,6 @@
 /* @family. — backend/print-post.gs PRINT AND POST (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: data/settings/owner.json wins — no payments by
    users, no Stripe; the owner approves each order on his Docket and pays through his own Lulu account; children never see prices).
-   One mode of the one action `item` (items.gs taskAnswer_, mode `print`):
+   One mode of the one action `item` (tasks.gs taskAnswer_, mode `print`):
      ask      anyone signed in: a Finder selection's papers (js/shared-print.js printPapersOf_), drawn as the site's own cards (js/learn.js
               printHtml_), become ONE PDF (printPdf_; owner, 13 Dec), kept in the script owner's Drive, priced by Lulu's
               /print-job-cost-calculations/, and two tasks: the owner's "Approve print: N papers, P pages, ~£X" (his Docket alone) and the
@@ -201,7 +201,7 @@ function printTicked_(pid, tasks) {
   return o ? printApprove_(o) : null;
 }
 
-/* THE MODE (items.gs taskAnswer_): signed in; approve and decline the owner's alone; status the requester's or the owner's. */
+/* THE MODE (tasks.gs taskAnswer_): signed in; approve and decline the owner's alone; status the requester's or the owner's. */
 function printAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   try {

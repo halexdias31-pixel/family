@@ -13,7 +13,7 @@
      said(list)     the job's own words for what it did */
 function migrateKey_(row) {
   const k = Object.keys(row || {}).find(f => /_id$/.test(f) && S(row[f]));
-  /* A MOVED ROW WITH NO ID OF ITS OWN (a config row is a things `setting` row) is known by its things row's id, never its number, which a drop
+  /* A MOVED ROW WITH NO ID OF ITS OWN (a config row is a tasks `setting` row) is known by its tasks row's id, never its number, which a drop
      in the same job moves (7 Dec: price-formula-5dec and config-names-7dec read back the wrong row). */
   const it = row && row._item, own = it && S(it.id) ? S(it.kind) + ':' + S(it.id) : '';
   return S(row && (row.id || (k && row[k]))) || own || S(row && row._row);
@@ -65,7 +65,7 @@ function migrate_(job) {
     const drops = list.filter(x => x.drop);
     drops.forEach(x => recordWrite_({ tab: x.p.tab, headers: x.t.headers }, x.row, 'delete', []));
     /* EACH ROW CUT FROM ITS OWN TAB'S SHEET, bottom first (Mark 2, 37: a job dropping rows of two tabs once cut them all from the first one's
-       sheet). A MOVED TAB'S ROW lives in things at its task's own row, never at its old-tab number. because: should.safe */
+       sheet). A MOVED TAB'S ROW lives in tasks at its task's own row, never at its old-tab number. because: should.safe */
     const rowOf = x => (x.t.moved ? x.row._item._row : x.row._row);
     /* one cut per tab, by its name (Sheets hands a new object for the same tab each time it is asked). */
     const tabOf = x => x.t.sheet.getName(), tabs = drops.map(tabOf).filter((n, i, l) => l.indexOf(n) === i);

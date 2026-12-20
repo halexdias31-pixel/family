@@ -7,7 +7,7 @@ const SIGN = { step: '', who: '', pin: [], busy: false, at: '' };
 /* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
 /* SIGNING IN IS A TASK (owner, 9 Dec): no sign-in screen and no Guest button; the site opens on the Finder for everyone, and People holds a
-   "Sign in" item whose one pill (the same as every task's) takes "handle PIN". Signed in, the same task says "Sign out" and takes "sign out".
+   "Sign in" task whose one pill (the same as every task's) takes "handle PIN". Signed in, the same task says "Sign out" and takes "sign out".
    The task is made here, never stored; shell.js stuffTasksBuild_ puts it among the people. because: site.form (one pill, one way) */
 const SIGN_ITEM_ID = '_sign';
 /* ONE OBJECT WHILE THE VIEWER IS THE SAME (signed in or not), so what is kept of a path's records (view.js keptKept_) stays kept across paints. */

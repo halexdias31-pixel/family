@@ -1,4 +1,4 @@
-/* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3: one kind of thing, one path for data). Each person's Docket task is a task row in things
+/* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3: one kind of task, one path for data). Each person's Docket task is a task row in tasks
    (kind `task`, id `docket-…`, `list` "Docket", their `person_id`, its place in an explicit `order`); the rest of the cell (`v`, `plans`,
    `slots`, the lists' own details) is one header row of kind `docket` per person (id: their person_id). Once the job docket-rows-5dec has
    copied every cell and proven the rows rebuild it (MIGRATED_docket-rows-5dec), the cell is read from the rows (core.gs read) and a `todo`
@@ -104,7 +104,7 @@ const docketImg_ = () => storeImg_(TAB.things, ['task', DOCKET_KIND]);
 function docketRead_(t) {
   if (!t || t.docketed || !t.rows || !t.rows.length || !tabSheet_(TAB.things)) return t;
   Object.defineProperty(t, 'docketed', { value: true, enumerable: false });
-  /* ONLY ON DEMAND (5 Dec): the things rows are read, once per request, the first time any person's `todo` is asked for, and each */
+  /* ONLY ON DEMAND (5 Dec): the tasks rows are read, once per request, the first time any person's `todo` is asked for, and each */
   /* person's cell rebuilt once, when theirs is; a page load that never looks at a Docket never reads them. Set, it holds what was set. */
   let by = null;
   const all = () => by || (by = docketAll_(docketImg_()));
@@ -120,12 +120,12 @@ function docketRead_(t) {
   return t;
 }
 /* THE ONE WRITE: a person's `todo` as their rows. An unchanged task keeps its row (its order set if it moved); a changed one is set in
-   place; the rest added or removed. Two items with the same title are two rows, never merged. Returns the cell as now read. */
+   place; the rest added or removed. Two tasks with the same title are two rows, never merged. Returns the cell as now read. */
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
   const T = storeTaskShape_('task'), want = w.items.map((it, i) => docketDetailsOf_(pid, it, i));
-  /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
+  /* IN PLACE, IN ORDER (refactor 3f): task i is the person's i-th row as it stands in the tab; more tasks are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
   const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, taskCells_(Tk, d));
   const same = (r, c) => ITEMS_COLS.filter(h => h !== 'id' && h !== 'kind').every(h => S(r[h]) === S(c[h]));
@@ -224,7 +224,7 @@ function proofDocketCellsGone_() {
   const by = docketAll_(docketImg_()); Object.keys(by).forEach(pid => { if (by[pid].rows.length && !by[pid].head) left.push(pid + ' has rows but no header'); });
   return left.join('; ');
 }
-/* the things rows a people table holds, so a cut keeps their row numbers true. */
+/* the tasks rows a people table holds, so a cut keeps their row numbers true. */
 const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) || [];
 
 /* ---------- PRAYERS INTO THE WORK (one MIGRATIONS job, backup first): each Docket row whose title is a prayer of data/texts/prayers, matched

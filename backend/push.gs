@@ -138,7 +138,7 @@ function pushForget_(pid) {
   P.deleteProperty(PUSH_SUB_ + pid); P.deleteProperty(PUSH_SENT_ + pid); P.deleteProperty(PUSH_LAST_ + pid);
 }
 
-/* ---------- THE 5-MINUTE STEP (keepWarm): every subscribed person's due-now items, each sent once. */
+/* ---------- THE 5-MINUTE STEP (keepWarm): every subscribed person's due-now tasks, each sent once. */
 function pushStep_() {
   const P = pushProps_(), keys = { priv: S(P.getProperty(PUSH_PRIV_)), pub: S(P.getProperty(PUSH_PUB_)) };
   if (!keys.priv || !keys.pub) return { skipped: 'no keys' };
@@ -169,7 +169,7 @@ function pushAddress_(p) {
   return ContentService.createTextOutput(JSON.stringify(pushAnswerOf_(p.push))).setMimeType(ContentService.MimeType.JSON);
 }
 
-/* ---------- THE ACTION: item, mode push. `key` the public key; `on` keeps this phone's subscription for the signed-in person; `off` drops it. */
+/* ---------- THE ACTION: task, mode push. `key` the public key; `on` keeps this phone's subscription for the signed-in person; `off` drops it. */
 function pushAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const P = pushProps_(), pid = pidOf_(v.row), op = S(body.op), pub = S(P.getProperty(PUSH_PUB_));

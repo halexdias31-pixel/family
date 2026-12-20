@@ -721,7 +721,7 @@ function autoMigrate_() {
     return Date.now() - at > SETUP_RETRY_MS;
   })();
   /* A JOB THAT KEEPS FAILING MUST NOT KEEP TRYING ON EVERY PAGE LOAD. § */
-  /* A JOB IS DONE ONLY WHEN ITS OWN PROOF HOLDS (owner, 30 Nov: two jobs "ran" and did the wrong thing). One marked done whose proof was
+  /* A JOB IS DONE ONLY WHEN ITS OWN PROOF HOLDS (owner, 30 Nov: two jobs "ran" and did the wrong task). One marked done whose proof was
      never seen to hold is checked here once; if it fails it is pending again. */
   MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
     let why = '';

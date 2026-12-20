@@ -3,10 +3,10 @@
    missing): learner, tutor (blank: the owner), subject, level, place (a name among the places of the tutor, else of the owner: a place is the site's, not per tutor; an online one keeps its meet link), start (local yyyy-mm-dd hh:mm, Europe/London),
    minutes, repeat (an RRULE); subject and level may be empty: then the learner's own facts give them, end (yyyy-mm-dd), delete (yes: the row is dropped unbooked), result (written by the backend). On every admin page load
    (setupOnAdminLoad_, everyLoad), like the docket inbox: BOOKING IS ADDING A TASK (owner, 9 Dec): each row becomes one task by the one save
-   (items.gs taskWrite_, as the owner): its day, time, minutes, repeat, end, place and price (by the rules, serverPrice_), shared with the learner
+   (tasks.gs taskWrite_, as the owner): its day, time, minutes, repeat, end, place and price (by the rules, serverPrice_), shared with the learner
    and the tutor (its `person_id` set); the price stays the owner's and the payer's, never a child's (the one net). Nothing is sent. A person is
    found by exact name or handle among everyone (the owner sees all); none or two is refused. A refused row stays with its reason in `result`; done
-   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each thing is written in one place) */
+   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each task is written in one place) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
 /* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: site.holds */
@@ -27,9 +27,9 @@ function bookingInboxRun_() {
   const t = readKind_('person'), ss = t.sheet && t.sheet.getParent();
   if (!ss) return 'no ledger'; // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
   let ib = ss.getSheetByName(BOOKING_INBOX_TAB);
-  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxTasks_), each by the one run. */
+  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox tasks (store-things.gs inboxTasks_), each by the one run. */
   const out = [];
-  if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are things (access-job-inboxTabs5Dec.gs) */
+  if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are tasks (access-job-inboxTabs5Dec.gs) */
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
     if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
     const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
@@ -95,7 +95,7 @@ function bookingInboxFacts_(p) {
   const subjects = [].concat(...of('subjects').map(v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean))).filter((x, i, a) => a.findIndex(y => key(y) === key(x)) === i);
   return { subjects, level: of('course').slice(-1)[0] || '' };
 }
-/* A BOOKING ROW AS ONE TASK (owner, 9 Dec), pure: { item } or { why }. A weekly or daily RRULE is the task's repeat; any other is refused with its reason. */
+/* A BOOKING ROW AS ONE TASK (owner, 9 Dec), pure: { task } or { why }. A weekly or daily RRULE is the task's repeat; any other is refused with its reason. */
 const BOOKING_REPEAT_ = { WEEKLY: 'weekly', DAILY: 'daily', MONTHLY: 'monthly', YEARLY: 'yearly' };
 function bookingInboxTaskPure_(b) {
   const rr = S(b.repeat).replace(/^RRULE:/i, '').trim(), parts = {}, u = rr && /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(rr);

@@ -1,10 +1,10 @@
 /* @family. — store-places.gs PLACES ARE PERSON ROWS (owner, 10 Dec: a place is an account no one signs into; owner, 13 Dec: a lesson is just
-   a task, so no lesson rows are left: lesson-tasks-13dec wrote each as a task). One row of the things tab each: words its name; set whose
+   a task, so no lesson rows are left: lesson-tasks-13dec wrote each as a task). One row of the tasks tab each: words its name; set whose
    place it is; online when it has a Meet link (placeOnlinePure_). Every place reader and writer goes through this file: allPlaces_,
    placesOf_, placeSet_, placesTab_, routesOf_, routesPut_; and the person rows a viewer is given (personRowsFor_). because: site.holds+should.once */
 const jsonOr_ = (v, d) => { const x = taskJson_(v); return x === undefined ? d : x; };
 
-/* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its things row of kind
+/* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its tasks row of kind
    person, its goal `place` (what makes it one, as `teaches` makes a tutor), its set [its own id, the owner] as a person's [person_id,
    shared_with]; and back (placeJoinPure_). place-person-10dec moved the old place rows. because: should.once */
 const PLACE_GOAL_ = 'place';
@@ -26,7 +26,7 @@ const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify
 
 /* THE KINDS THIS STORE HOLDS: a place is a person row. */
 const PLACE_KINDS = ['person'];
-/* ---------- WHERE THEY ARE READ: things only. */
+/* ---------- WHERE THEY ARE READ: tasks only. */
 function placeImg_() { const img = storeImg_(TAB.things, PLACE_KINDS); img.tab = TAB.things; return img; }
 const storeRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every

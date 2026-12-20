@@ -20,7 +20,7 @@ function signInRow_(t0, r, body, by) {
   const pinOk = timed_('pin', () => authCheckPin_(t0, r, body.pin));
   if (!pinOk) {
     authWrong_(t0, r);
-    /* ---------- A WRONG ADDRESS AND A WRONG PIN SAY DIFFERENT THINGS NOW § */
+    /* ---------- A WRONG ADDRESS AND A WRONG PIN SAY DIFFERENT TASKS NOW § */
     return jsonOut({ success: false, why: 'wrong-pin',
       /* `by` IS WHICH DOOR WAS USED, not whether the row has an address: § */
       error: (by ? by === 'handle' : !norm(r.email)) ? text_('msg-wrong-pin-handle') : text_('msg-wrong-pin-email') });

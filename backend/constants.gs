@@ -25,11 +25,11 @@ function ledgerId_() {
 const FILES = { get ledger() { return ledgerId_(); } };
 
 /* ---------- WHICH FILE EACH TAB IS IN § */
-/* MOVED TABS ARE NOT HERE (17 Nov): a kind in kinds.json ledger.moved is read and written in the items or events tab only (core.gs `read`). */
+/* MOVED TABS ARE NOT HERE (17 Nov): a kind in kinds.json ledger.moved is read and written in the tasks or events tab only (core.gs `read`). */
 const WHERE = {
-  /* THE STORE: one tab of items and one of events (kinds.json `ledger`); every moved kind lives here (core.gs `read`). */
+  /* THE STORE: one tab of tasks and one of events (kinds.json `ledger`); every moved kind lives here (core.gs `read`). */
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
-  /* ONE ROW PER THING (owner, 4 Dec): a kind is read here once its move is proven (things.gs). */
+  /* ONE ROW PER TASK (owner, 4 Dec): a kind is read here once its move is proven (tasks.gs). */
   things:         { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
@@ -63,7 +63,7 @@ const TAB = {
   records: 'records',
   herd: 'herd',
   facts: 'facts',
-  /* The one items tab and the one events tab (kinds.json `ledger`). */
+  /* The one tasks tab and the one events tab (kinds.json `ledger`). */
   items: 'items', events_log: 'events_log', things: 'things',
   /* Every receipt ever issued, kept as it was issued. See the schema below. */
   receipts: 'receipts',
@@ -109,7 +109,7 @@ const LIB_SOURCE_RAW = 'https://raw.githubusercontent.com/halexdias31-pixel/fami
 /* A CELL HOLDS 50,000 CHARACTERS; an item's JSON is cut at 40,000 into up to six cells (the largest is 87,440). */
 const LIB_PARTS = 6;
 const LIB_CELL = SHARED_SETTINGS.storeLimits.libCell;
-/* AT MOST THIS MANY ITEMS IN ONE `libItems` CALL — one question with its stems and parts, and the next few. */
+/* AT MOST THIS MANY TASKS IN ONE `libItems` CALL — one question with its stems and parts, and the next few. */
 const LIB_PER_CALL = SHARED_SETTINGS.storeLimits.libPerCall;
 
 /* ---------- SCHEMA, AND KEEPING IT IN STEP § */
@@ -117,7 +117,7 @@ const LIB_PER_CALL = SHARED_SETTINGS.storeLimits.libPerCall;
 
 /* Every tunable, with a plain-English note and a starting value. § */
 /* FAVOURITE LINKS (509): how many one person keeps, and how long a title and an address may be. */
-/* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few things at once) */
+/* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few tasks at once) */
 const TAG_MAX = SHARED_SETTINGS.limits.tagMax, NAME_MAX = SHARED_SETTINGS.limits.nameMax, LINE_MAX = SHARED_SETTINGS.limits.lineMax, NOTE_MAX = SHARED_SETTINGS.limits.cellMax, PUSH_MAX = SHARED_SETTINGS.limits.pushMax; // a note is one cell; a push one payload. because: world:standards
 /* THE CONFIG TAB'S STARTING ROWS ARE DATA: data/settings/settings.json `configSeeds` ([key, value, note]). */
 const CONFIG_DEFAULTS = SHARED_SETTINGS.configSeeds;
@@ -223,7 +223,7 @@ const FOLDERS_ = { video: 'Tutor videos', taskFiles: 'Task files' };
 const VIDEO_FOLDER_NAME = FOLDERS_.video;
 /* a file on a task (post-account.gs postTaskFile_): one request's base64, about 20 MB of file; Apps Script holds no more in one call */
 const TASK_FILE_MAX_B64 = SHARED_SETTINGS.storeLimits.taskFileMaxB64;
-/* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
+/* `_received`, `_teach` AND `_spec` ARE THE THREE THE TASK GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 
 
@@ -274,7 +274,7 @@ const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view
 /* A SUBMISSION'S KEY IS THE QUESTION'S (`q:<id>`), never the phone's box key: `ans:u:<person>:` stripped, as `subKeyOf_` (submit.js) does — the old photo path sent the box key, and those rows never came back to the box. */
 const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
 /* `back`: the person takes back what they said they did (a Docket item's I did it, owner 3 Dec). `forgot`: the person forgot the question
-   they answered (fact `persons`: a person can forget a thing they know): the rows before it are kept, the question asked as new. because: persons */
+   they answered (fact `persons`: a person can forget a task they know): the rows before it are kept, the question asked as new. because: persons */
 /* ONLY CODE MARKS (owner, 4 Dec): no tutor's or AI's verdict is a word of it. because: keeper */
 /* `said`: what is typed into a task's pill that is not its done (owner, 9 Dec: the one pill): a private note, not marked, not wrong, no done. */
 const SUBMISSION_VERDICT = /^(said|right|wrong|sent|back|forgot|rule:\d{1,3}\/[1-9]\d{0,2})$/;

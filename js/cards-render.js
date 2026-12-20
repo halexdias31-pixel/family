@@ -202,7 +202,7 @@ const CARD_BLOCKS = {
   figure: b => { const p = cardPic_(b); return p ? `<figure class="kc-fig">${p}${b.caption ? `<figcaption>${cardRuns_(b.caption)}</figcaption>` : ''}</figure>` : ''; },
   table: b => `<table class="kc-table">${(b.head || []).length ? `<thead><tr>${b.head.map(h => `<th>${cardRuns_(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${
     (b.rows || []).map(r => `<tr>${r.map(c => `<td>${cardRuns_(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
-  /* A LIST: plain items, or label–value facts (the one `row` look). */
+  /* A LIST: plain tasks, or label–value facts (the one `row` look). */
   list: b => { const tasks = b.items || [];
     if (tasks.some(x => x && typeof x === 'object' && 'label' in x)) return tasks.map(x =>
       `<div class="row"><span class="k">${esc(x.label)}</span><span class="v${x.tone ? ' ' + esc(x.tone) : ''}">${cardRuns_(x.value)}</span></div>`).join('');

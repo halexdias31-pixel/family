@@ -112,7 +112,7 @@ function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab) {
        so a tutor opening a session knows who to expect. */
     forChildren: iAmIn && namesOk
       ? bookingPeople_(j) : [],
-    /* The TUTOR is not private — who teaches a session is the thing somebody deciding whether
+    /* The TUTOR is not private — who teaches a session is the task somebody deciding whether
        to join most wants to know, and every tutor is already listed publicly. */
     /* ---------- WHOSE BOOKING IT IS, SAID PLAINLY § */
     client: iAmIn && namesOk ? ((cs[0] && cs[0].name) || '') : '',
