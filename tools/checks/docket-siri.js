@@ -59,9 +59,9 @@ function whole(plant) {
     .concat([{ id: 'wisdom', title: 'Wisdom', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', notes: 'Book one\nBook two' }]);
   B.$(`(() => {
     const cell = ${JSON.stringify(JSON.stringify(cell))}, std = JSON.parse(cell); std.lists[0].items = std.lists[0].items.map(x => taskStd_(x, { home: 'P001' }).task);
-    globalThis.__rows = [{ person_id: 'P001', todo: taskTidy_(JSON.stringify(std)), owner: true }, { person_id: 'P077', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ id: 'kite', title: 'Fly the kite' }] }] }) }];
+    globalThis.__rows = [{ person_id: 'P001', todo: taskTidy_(JSON.stringify(std)), owner: true }, { person_id: 'P077', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'kite', title: 'Fly the kite' }] }] }) }];
     globalThis.__props = { DOCKET_TOKEN: 'old-owner-token', 'DOCKET_TOKEN:P077': 'p77-token', 'DOCKET_TOKEN:P088': 'p88-token' };
-    __rows.push({ person_id: 'P088', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: ${JSON.stringify(SIRI)} }] }) });
+    __rows.push({ person_id: 'P088', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: ${JSON.stringify(SIRI)} }] }) });
     globalThis.__via = 0; const sa = postSubmitAnswer_; postSubmitAnswer_ = (...a) => { __via++; return sa(...a); }; globalThis.__ticks = [];
     holdsSite_ = r => !!(r && r.owner); readKind_ = () => ({ rows: __rows }); findPerson = (h, id) => __rows.find(r => r.person_id === id) || null;
     PropertiesService = { getScriptProperties: () => ({ getProperties: () => Object.assign({}, __props), getProperty: k => __props[k] || null,

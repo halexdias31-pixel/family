@@ -14,7 +14,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
-  const other = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
+  const other = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', tasks: [{ title: 'Walk' }] }] };
   const items = [{ title: 'Book dentist' }, { title: 'Walk', every: 1, minutes: 20 }];
   mk('tasks', [V().HEAD.tasks, person('A', 'POWN', { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04', cuts: 1 }], tracks: [{ id: 't1' }], lists: [{ name: 'Docket', items }] }), person('B', 'POTHER', other)]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);

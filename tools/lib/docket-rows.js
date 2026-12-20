@@ -24,8 +24,8 @@ function book(todo) {
 }
 let TRIP = null;
 function trip(item) {
-  if (!TRIP) { TRIP = book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Start' }] }] }); const f = on(TRIP.$); if (f) throw new Error(f); }
-  const cell = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Before' }, item, { title: 'After' }] }] });
+  if (!TRIP) { TRIP = book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Start' }] }] }); const f = on(TRIP.$); if (f) throw new Error(f); }
+  const cell = JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Before' }, item, { title: 'After' }] }] });
   const got = TRIP.$('const t = read(TAB.people), r = t.rows.find(x => x.person_id === "POWN"); setCell(t, r, "todo", ' + JSON.stringify(cell) + '); clearCache();'
     + ' return read(TAB.people).rows.find(x => x.person_id === "POWN").todo;');
   const g = JSON.parse(got).lists[0].items;

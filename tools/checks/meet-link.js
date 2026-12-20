@@ -18,7 +18,7 @@ function faults(plant) {
   files.forEach(f => { const t = (plant.file && plant.file[0] === f ? plant.file[1] : rd(f)); const c = require('./kept-forever.js').code(t); if (/\.meet\b|\bmeet:/.test(c)) out.push(f + ' still reads or writes `meet`'); });
   /* THE TAG THAT OPENS IT, on every card */
   if (rd('js/shell.js').indexOf('tickJoinPill_(x)') < 0) out.push('the card does not show the link as a tag (js/shell.js tags)');
-  const x = L().book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Start' }] }] }), $ = x.$;
+  const x = L().book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Start' }] }] }), $ = x.$;
   const save = $('return JSON.stringify(listTidy_("task", [{ task_id: "t", title: "Read", link: "https://example.org/a" }], "as-is")[0]);');
   if (JSON.parse(save).link !== 'https://example.org/a') out.push('the one save drops a link: ' + save);
   if (!/const tickLinkOf_ = [\s\S]{0,600}\[x && x\.link/.test(rd('js/learn.js'))) out.push('the tag does not open the task\'s own link first (js/learn.js tickLinkOf_)');

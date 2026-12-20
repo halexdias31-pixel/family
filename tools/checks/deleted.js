@@ -15,7 +15,7 @@ function faults(plant) {
   /* the store in memory: one tab `x` of three rows, one person with a Docket cell, the backup sheet; every cut and write recorded */
   const setup = 'globalThis.__log = []; globalThis.__bk = [];'
     + 'const rows = [{ _row: 2, task_id: "A", person_id: "P1", title: "a", deleted: ' + JSON.stringify(iso(31)) + ' }, { _row: 3, task_id: "B", person_id: "P1", title: "b", deleted: ' + JSON.stringify(iso(29)) + ' }, { _row: 4, task_id: "C", person_id: "P1", title: "c", deleted: "" }];'
-    + 'const todo = JSON.stringify({ lists: [{ name: "Docket", items: [{ id: "d1", title: "old", deleted: ' + JSON.stringify(iso(40)) + ' }, { id: "d2", title: "new", deleted: ' + JSON.stringify(iso(1)) + ' }, { id: "d3", title: "kept" }] }] });'
+    + 'const todo = JSON.stringify({ lists: [{ name: "Docket", tasks: [{ id: "d1", title: "old", deleted: ' + JSON.stringify(iso(40)) + ' }, { id: "d2", title: "new", deleted: ' + JSON.stringify(iso(1)) + ' }, { id: "d3", title: "kept" }] }] });'
     + 'globalThis.__t = { sheet: {}, headers: ["task_id", "person_id", "title", "deleted"], rows }; globalThis.__p = { sheet: {}, headers: ["person_id", "todo"], rows: [{ _row: 2, person_id: "P1", todo }] };'
     + 'Object.keys(TASK_STORE_KINDS.kinds).forEach(k => { delete TASK_STORE_KINDS.kinds[k]; }); TASK_STORE_KINDS.kinds.zz = { sheet: { tab: "x", id: "task_id", owner: ["person_id"] } };'
     + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; taskMayWrite_ = () => true; taskHidden_ = () => () => false;'

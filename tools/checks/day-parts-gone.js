@@ -15,7 +15,7 @@ function faults(plant) {
   SRC.forEach(f => { let t = plant.file && plant.file[0] === f ? plant.file[1] : fs.readFileSync(path.join(ROOT, f), 'utf8'); if (f === 'data/settings/settings.json') t = shipped(t);
     [/TICK_CYCLE/, /tickCycleSet_/, /ownerDay/, /shared-when/, /whenOf_|ownerWhen_/, /"cycle"/, /"8h"/, /firstPart/, /\.cycles\b/].forEach(re => { if (re.test(t)) out.push(f + ' holds a part of the day: ' + re); }); });
   if (fs.existsSync(path.join(ROOT, 'js/shared-when.js'))) out.push('js/shared-when.js (the day-part reader) is back');
-  const $ = L().book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Start' }] }] }).$;
+  const $ = L().book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Start' }] }] }).$;
   /* THE MEAL IS WHICH OF THE DAY'S OCCURRENCES */
   const nth = JSON.parse($('const m = { every: 8, unit: "hour" }; return JSON.stringify(["00:30", "08:30", "16:30", "23:59"].map(t => tickNth_(m, "2026-12-09 " + t).n));'));
   if (JSON.stringify(nth) !== '[1,2,3,3]') out.push('the day\'s occurrences of an 8-hourly meal are ' + JSON.stringify(nth) + ', not 1, 2, 3, 3');

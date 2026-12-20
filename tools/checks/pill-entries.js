@@ -29,7 +29,7 @@ function book(plant, read) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify(Object.assign({ id, first_name: 'Made', person_id: pid }, todo ? { todo: JSON.stringify(todo) } : {}))];
-  const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'essay', title: 'Essay' }, { id: 'walk', title: 'Walk' }] }] };
+  const own = { v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'essay', title: 'Essay' }, { id: 'walk', title: 'Walk' }] }] };
   const H = V().HEAD;
   mk('tasks', [H.tasks, person('A', 'PA', own), person('B', 'PB', null), person('C', 'PC', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('entries', [H.submissions]);
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */

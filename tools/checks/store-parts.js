@@ -5,7 +5,7 @@
    only its own part. Planted: the index blind to parts (a task read loads library rows). because: should.private+should.fast */
 'use strict';
 function faults(plant) {
-  const out = [], L = require('../lib/docket-rows.js'), x = L.book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }, { title: 'Read' }] }] }), $ = x.$;
+  const out = [], L = require('../lib/docket-rows.js'), x = L.book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Walk' }, { title: 'Read' }] }] }), $ = x.$;
   { const f = L.on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
   const sh = x.bk.tabs.tasks, H = sh.v[0], words = 'Made-up insert words. '.repeat(50);

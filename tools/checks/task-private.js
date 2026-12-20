@@ -33,7 +33,7 @@ function faults(read, plant) {
   /* AND THROUGH THEIR TASKS (owner, 10 Dec: his Tasks were empty): the one read a signed-in page asks, docket:fetch (postDocketImport_), gives
      each account its own Docket rows (the owner or not) and every task the one rule lets it see, made_by, shared_with or person; another's
      Docket, never. */
-  $('["PA", "PB"].forEach(p => docketWrite_(p, JSON.stringify({ v: 1, lists: [{ name: "Docket", items: [{ id: "kit-" + p, title: "Kit " + p }] }] }))); clearCache(); return "";');
+  $('["PA", "PB"].forEach(p => docketWrite_(p, JSON.stringify({ v: 1, lists: [{ name: "Docket", tasks: [{ id: "kit-" + p, title: "Kit " + p }] }] }))); clearCache(); return "";');
   const tasks = who => $('clearCache(); const j0 = jsonOut; jsonOut = o => ({ getContent: () => JSON.stringify(o) }); let d = {};'
     + ' try { d = JSON.parse(String(postDocketImport_({ personId: "' + who + '", read: true }, "item", 0).getContent())); } finally { jsonOut = j0; }'
     + ' if (!d.success) return "refused"; let t = {}; try { t = JSON.parse(d.todo || "{}"); } catch (e) {}'

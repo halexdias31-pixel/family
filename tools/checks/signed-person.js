@@ -12,7 +12,7 @@ const PIN = '1357', GRACE_MS = 10000, HANG_MS = 30000;
 /* A LESSON AT A PLACE (owner, 11 Dec: his lessons carry a place, a person row; reading it asked the list being built, which counted the
    lesson again, for ever: "Maximum call stack size exceeded"). Its break takes away the build's guard (shell.js STUFF_BUILDING_). */
 const LESSON = () => { const at = '2027-06-01T18:00';
-  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [] }] }, shared: [{ id: 'L-1', sharedId: 'L-1', when: [at], length: 60, end: at.slice(0, 10), people: ['P002', 'P-E1'], place: 'V001', subject: 'Maths', title: 'Maths', made_by: 'P001' }] }; }; /* a lesson is a shared task at a place (owner, 13 Dec) */
+  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', tasks: [] }] }, shared: [{ id: 'L-1', sharedId: 'L-1', when: [at], length: 60, end: at.slice(0, 10), people: ['P002', 'P-E1'], place: 'V001', subject: 'Maths', title: 'Maths', made_by: 'P001' }] }; }; /* a lesson is a shared task at a place (owner, 13 Dec) */
 async function scene(plant) {
   const SB = require('../lib/site-browser.js'), pay = JSON.parse(SB.PAYLOAD());
   const mine = {}; for (let i = 0; i < 4000; i++) mine['q' + i] = ['right', 1793527200000, 'a'];

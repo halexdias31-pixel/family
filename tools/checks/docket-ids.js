@@ -15,9 +15,9 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
-  const own = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }, { title: 'Walk', every: 3 },
+  const own = { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Walk', every: 1 }, { title: 'Walk', every: 3 },
     { title: 'Morning prayers', every: 3, steps: ['First prayer', 'Second prayer'] }, { id: 'x1', title: 'Book dentist' }, { title: 'Car: MOT\nbook it' }] }] };
-  const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }] }] };
+  const other = { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Walk', every: 1 }] }] };
   mk('tasks', [require('../lib/backend-vm.js').HEAD.tasks, person('A', 'POWN', own), person('B', 'POTHER', other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   mk('entries', [require('../lib/backend-vm.js').HEAD.submissions]);
@@ -42,7 +42,7 @@ function faults(plant) {
   if (!bk.tabs.backup_docket_ids_7dec || bk.tabs.backup_docket_ids_7dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofDocketIds_();') !== '') out.push('the proof does not hold: ' + $('return proofDocketIds_();'));
-  const tidy = JSON.parse($('DOCKET_IDS_ON_ = true; return taskTidy_(' + JSON.stringify(JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ id: 'walk', title: 'Walk' }, { title: 'Walk' }, { title: 'New thing' }] }] })) + ');'));
+  const tidy = JSON.parse($('DOCKET_IDS_ON_ = true; return taskTidy_(' + JSON.stringify(JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'walk', title: 'Walk' }, { title: 'Walk' }, { title: 'New thing' }] }] })) + ');'));
   if (JSON.stringify(tidy.lists[0].items.map(x => x.id)) !== '["walk","walk-2","new-thing"]') out.push('a save does not give a new item its id: ' + JSON.stringify(tidy.lists[0].items));
   return out;
 }

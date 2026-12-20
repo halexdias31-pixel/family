@@ -5,7 +5,7 @@
    makes n more of every field the schema (kinds.json docket.list) holds, from a seeded generator, for the property test. */
 'use strict';
 const CELL = () => ({ v: 1, plans: [{ id: 'plan-a', name: 'Plan A', parts: [['bible/web/01-genesis', 1, 50]], read: 2 }],
-  lists: [{ name: 'Docket', items: [
+  lists: [{ name: 'Docket', tasks: [
     { title: 'Food', rotate: 'food', of: '*', every: 8, unit: 'hour', start: '2026-12-01T00:00' },
     { title: 'Exercise', rotate: 'exercise', of: '*', every: 1, unit: 'day', start: '2026-12-01T00:00', minutes: 20 },
     { id: 'reading', title: 'Read 5 minutes', every: 1, unit: 'day', tracks: ['1@00:00=plan-a'], minutes: 5, place: 'home' },
