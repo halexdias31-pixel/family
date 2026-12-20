@@ -50,7 +50,7 @@ function inboxTasks_(to) {
 function taskHeld_(img, c) { return img.rows.find(r => S(r.kind) === S(c.kind) && S(r.id) === S(c.id)); }
 function storeTaskWrite_(img, c) {
   const have = taskHeld_(img, c);
-  const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields };
+  const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, extras: c.extras };
   if (have) { setCells(img, have, cells); return; }
   const H = img.headers;
   tabAppend_(img.sheet, [H.map(h => (h === 'id' ? c.id : h === 'kind' ? c.kind : cells[h] === undefined ? '' : cells[h]))], true);

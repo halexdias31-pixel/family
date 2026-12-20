@@ -13,7 +13,7 @@ async function ask(plant) {
   return JSON.parse(g.call('GET', { shapes: 'old' }, 0));
 }
 /* AN OLD ROW WRITTEN STRAIGHT INTO THE MADE-UP THINGS TAB, as a sheet edited by hand would hold it. */
-const PLANT_ROW = (kind, data, id) => "{ const s = findSheet_(sheetFor_(TAB.tasks)), h = tabHead_(s); s.appendRow(h.map(c => c === 'kind' ? '" + kind + "' : c === 'id' ? '" + (id || kind + '-planted') + "' : c === 'fields' ? '" + data + "' : '')); }";
+const PLANT_ROW = (kind, data, id) => "{ const s = findSheet_(sheetFor_(TAB.tasks)), h = tabHead_(s); s.appendRow(h.map(c => c === 'kind' ? '" + kind + "' : c === 'id' ? '" + (id || kind + '-planted') + "' : c === 'extras' ? '" + data + "' : '')); }";
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--ask'], { encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SHAPES_PLANT: (plant && plant.code) || '' }) });
   let a = null; try { a = JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return ['?shapes=old did not answer: ' + String(r.stderr || '').slice(-300)]; }

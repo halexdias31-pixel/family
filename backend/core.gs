@@ -87,7 +87,7 @@ function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.delete
 /* THE HEADER ROW, each trimmed. */
 /* A COLUMN'S NEW NAME READ AS ITS OLD ONE (owner, 20 Dec; none of the new names is a header anywhere: schema.json): a header renamed by its job
    (col-names-20dec) is read and written under the name the code says, so both names work during the switch. */
-const colOldName_ = h => (h === 'target_task' ? 'item' : h === 'extras' ? 'fields' : h);
+const colOldName_ = h => (h === 'target_task' ? 'item' : h);
 function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => colOldName_(String(h).trim())) : []; }
 /* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
 function tabWiden_(sh, have, missing) {
@@ -296,7 +296,7 @@ function storeAdd_(t, obj) {
   /* AN ID ALREADY IN TASKS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
   const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
-                          : addRow(t.moved.items, { id: id, kind: kind, fields: '{}' });
+                          : addRow(t.moved.items, { id: id, kind: kind, extras: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
   if (task && t.moved.items.kindOf) { t.moved.items.kindOf[task._row - 2] = S(task.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[task._row - 2] = t.moved.th ? storeKeyOf_(task) : S(task.kind); t.moved.items.loaded[task._row] = task; }
   /* A NEW ROW HAS EVERY COLUMN, blank where not given, as an appended sheet row has. */

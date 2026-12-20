@@ -2279,7 +2279,7 @@
    "trips.trip_id": "---------- WHAT A TRIP COSTS TO TAKE, FOR THE BOOKING FORM (docs/history/353)",
    "promo_codes": "---------- AN ADMIN'S DISCOUNT CODES (docs/history/353)"
   },
-  "store": {"say": "THE STORE'S OWN TABS' COLUMNS: `tasks`, the things tab, one row per task (its words, the goal it is for, its set and a time; any other detail in `fields`), and the old `items` tab (a row's JSON in data_1). backend/store-tasks.gs ITEMS_COLS and TAB_HEADS.", "tasks": ["id", "kind", "words", "goal", "set", "time", "fields"], "items": ["id", "kind", "data_1"]},
+  "store": {"say": "THE STORE'S OWN TABS' COLUMNS: `tasks`, the things tab, one row per task (its words, the goal it is for, its set and a time; any other detail in `fields`), and the old `items` tab (a row's JSON in data_1). backend/store-tasks.gs ITEMS_COLS and TAB_HEADS.", "tasks": ["id", "kind", "words", "goal", "set", "time", "extras"], "items": ["id", "kind", "data_1"]},
   "events": {
    "tab": "events_log",
    "columns": [

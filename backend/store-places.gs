@@ -10,9 +10,9 @@ const jsonOr_ = (v, d) => { const x = taskJson_(v); return x === undefined ? d :
 const PLACE_GOAL_ = 'place';
 function placeTaskPure_(p, owner) {
   const o = Object.assign({}, p), name = o.name; delete o.name; delete o.lead;
-  return { id: S(p.id), kind: 'person', words: name === undefined ? '' : JSON.stringify(name), goal: PLACE_GOAL_, set: JSON.stringify([S(p.id), owner ? S(owner) : null]), time: '', fields: JSON.stringify(o) };
+  return { id: S(p.id), kind: 'person', words: name === undefined ? '' : JSON.stringify(name), goal: PLACE_GOAL_, set: JSON.stringify([S(p.id), owner ? S(owner) : null]), time: '', extras: JSON.stringify(o) };
 }
-function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = taskJson_(r.words); if (w !== undefined) o.name = w; return o; }
+function placeJoinPure_(r) { const o = jsonOr_(r.extras, {}), w = taskJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
    link as `link` (online when it is a Meet link; owner, 9 Dec: one link detail, no `meet`), every other cell under its own name, blanks left out. Pure. */
 const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)

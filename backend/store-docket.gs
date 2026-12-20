@@ -135,10 +135,10 @@ function docketWrite_(pid, value, also) {
   want.forEach((d, i) => {
     if (!at[i]) { adds.push(cellsOf(DOCKET_ROW_ + pid + '-' + newId_(), 'task', T, d)); return; }
     const c = cellsOf(S(at[i].x.r.id), 'task', T, d);
-    if (!same(at[i].x.r, c)) setCells(img, at[i].x.r, { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields });
+    if (!same(at[i].x.r, c)) setCells(img, at[i].x.r, { words: c.words, goal: c.goal, set: c.set, time: c.time, extras: c.extras });
   });
   const hc = cellsOf(pid, DOCKET_KIND, storeTaskShape_(DOCKET_KIND), w.head);
-  if (b.head) { if (!same(b.head.r, hc)) setCells(img, b.head.r, { words: hc.words, goal: hc.goal, set: hc.set, time: hc.time, fields: hc.fields }); }
+  if (b.head) { if (!same(b.head.r, hc)) setCells(img, b.head.r, { words: hc.words, goal: hc.goal, set: hc.set, time: hc.time, extras: hc.extras }); }
   else adds.unshift(hc);
   if (adds.length) { const H = tabHead_(img.sheet); tabAppend_(img.sheet, adds.map(c => H.map(h => (c[h] === undefined ? '' : c[h]))), true); }
   const gone = old.filter(o => !o.used).map(o => o.x.r);
@@ -245,7 +245,7 @@ function docketTextsJob_() {
       const d = taskDetails_(T(), r), id = docketTextOf_(d.title), was = docketTaskOf_(d);
       const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = taskCells_(T(), n);
       if (!sameDeepPure_(docketTaskOf_(taskDetails_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
-      return { words: c.words, fields: c.fields };
+      return { words: c.words, extras: c.extras };
     },
     said: l => l.length + ' prayer(s) in the Docket now point at the work Prayers' };
 }
