@@ -39,7 +39,7 @@ function run() {
   if (rows.length !== q.rows.length || had) IM.writeCards('questions', rows, q.style);
   /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
      set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
-  if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))), sf = path.join(__dirname, '..', 'data', 'question-status.json');
+  if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('../data/settings/schema.json').activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
     const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
   console.log('machine-cards: ' + had + ' card(s) lib_has brought up to the Ledger');

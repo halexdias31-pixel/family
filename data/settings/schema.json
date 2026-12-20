@@ -610,6 +610,13 @@
    "answer": {
     "because": "should+persons",
     "key": "answer",
+    "lostGlyphs": [
+     "html",
+     "text",
+     "words",
+     "answer"
+    ],
+    "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields carry a private-use glyph is not shown (js/learn.js lostGlyphs_).",
     "accept": "accept",
     "or": "|",
     "unseen": [
