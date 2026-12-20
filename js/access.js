@@ -62,7 +62,10 @@ const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_i
    my account, a row that names me as its owner); else nothing, and the task takes no part in the step. */
 /* WHO MADE IT, BY NAME (owner decision: names by the display rule; 11 Dec: "P001" stood as a tag on his own lessons): a person's id is
    never said; the account's display name (fmtName_) from the people the viewer holds, else nothing. tools/checks/one-look.js. */
-function madeByName_(x, u = USER) { const raw = String((x && (x.made_by || x.madeBy)) || ''), id = raw === '$site' ? siteAccount_() : raw; if (!id) return {};
+/* ONE MAKER (owner, 20 Dec): every row says who made it here alone; a row with no account behind it (an imported paper, a worksheet) says its
+   company, else its board, by its published name (tools/source-names.js), never a URL. */
+const sourceSay_ = x => { const k = String((x && (x.exam_board || x.company)) || '').trim(); return k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : ''; };
+function madeByName_(x, u = USER) { const raw = String((x && (x.made_by || x.madeBy)) || ''), id = raw === '$site' ? siteAccount_() : raw; if (!id) { const s = sourceSay_(x); return s ? { say: s } : {}; }
   /* ONE'S OWN IS SAID "me" (owner, 20 Dec: his own tasks read "@family", the site account's name): the viewer's own id is never said by name. */
   if (u && [u.personId, u.person_id, u.id].filter(Boolean).map(String).indexOf(id) !== -1) return { say: text_('me') };
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
