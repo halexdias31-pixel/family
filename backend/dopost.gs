@@ -106,7 +106,9 @@ function signInWithPayload_(body, action, out) {
 function postRun_(body, action, began) {
   /* AN OLD NAME (kinds.json posts.items `was`: a page or a waiting outbox save from before 9 Dec) is read as its kind:verb, through the one door and its gate. */
   /* THE ACTION'S GLOSSARY NAME (owner, 20 Dec): `task` (with `task` for its kind) read as the one door before the gate. */
-  if (action === 'task') { body = Object.assign({}, body, { action: 'item', item: body.what || body.item || body.task }); action = 'item'; } /* `what` the door's kind (owner, 20 Dec); `item` from saves queued before */
+  /* THE GLOSSARY NAMES (owner, 20 Dec): a door call says its kind as `what`, a mode call its task as `task`; saves queued before say `item`.
+     An event's own `what` is never taken for its task (only a door call's is). */
+  if (action === 'task') { const k = body.door ? (body.what || body.item) : (body.item !== undefined ? body.item : body.task); body = Object.assign({}, body, { action: 'item', item: k }); action = 'item'; }
   const folded = Object.prototype.hasOwnProperty.call(doorFolded_(), action) ? doorFolded_()[action] : '';
   if (folded) { body = Object.assign({}, body, { action: 'item', item: folded.split(':')[0], door: folded.split(':')[1] }); action = 'item'; }
   /* ONE GATE, before anything runs. § */

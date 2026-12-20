@@ -771,7 +771,7 @@ const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people |
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
-  saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
+  saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, task: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function taskPills_(x) {
   const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
@@ -884,7 +884,7 @@ function taskSetPerson_(el) {
   if (!x) return;
   const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
   const was = TASK_SET[k], had = k in TASK_SET; TASK_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  saved_(outbox_({ action: 'task', mode: 'set', kind: x.kind, id: x.id, item: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
+  saved_(outbox_({ action: 'task', mode: 'set', kind: x.kind, id: x.id, task: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
     { undo: () => { if (had) TASK_SET[k] = was; else delete TASK_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
