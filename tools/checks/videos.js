@@ -82,7 +82,7 @@ function nested(rule, src, V) {
 }
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = PLANTS[plant] ? PLANTS[plant] : undefined;
-  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Videos&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
+  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Videos&videoType=Reel', js, answer: q => ((q.action === 'task' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
     ready: () => !!document.querySelector('#s-stuff') && typeof ASKS_ === 'object' && !!ASKS_.rows.video, timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {

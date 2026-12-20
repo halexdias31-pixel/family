@@ -36,7 +36,7 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
     const ix = LEARN.index || {}, gens = {}; all.forEach(x => { const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; if (g) (gens[g] = gens[g] || []).push(x); });
     out.genFiles = Object.keys(gens).length; for (const g of Object.keys(gens)) { const w = await learnGet_(g); gens[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.same_as || x.row_id] || {}; }); }
     const isGen = new Set([].concat(...Object.values(gens)).map(learnWire_));
-    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'item', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && d.items || {})[t] || {}; }); }
+    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && d.items || {})[t] || {}; }); }
   }
   const rows = learnRows_().filter(x => picked.has(learnWire_(x))); out.rows = rows.length; out.types = Object.keys(per).length;
   for (const r of rows) { const x = recOf_(r, r.kind); if (!x || !learnAsk_(x)) continue;
@@ -123,7 +123,7 @@ const PLANT_CLASS = { wrong: 'wrong scores', card: 'pill and card disagree', unm
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), share = /^share(\d)/.test(plant) ? +plant.slice(5) : -1, plants = plant === 'plants-cards' ? CARD_PLANTS : plant === 'plants' ? Object.keys(PLANTS).filter(k => CARD_PLANTS.indexOf(k) === -1) : [];
   const SEEN = t => t.replace('const done_ = (key, label, answer, result, o) => {', 'const done_ = (key, label, answer, result, o) => { (window.SAVES_ = window.SAVES_ || []).push({ key, answer, verdict: result });'); /* what the save sends, read */
-  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'item' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
+  const pg = await SB.open({ as: 'child', js: t => SEEN(plants.reduce((u, k) => PLANTS[k](u), t)), answer: q => (q.action === 'task' && q.item === 'attempt' && q.door === 'save' ? { success: true } : null),
     ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, settle: 2000 });
   try {
     if (plant === 'plants') return await (await pg.evaluate(inPage, { tenth: true, stride: 5, part: 0, parts: 1 }));

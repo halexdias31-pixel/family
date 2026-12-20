@@ -33,7 +33,7 @@ const may_ = (what, u = USER) => (what === 'site' ? !!(u && u.site) : !!u);
 /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 function guestUnkept_(b) {
   if (USER || !b || !DATA.permissions) return false;
-  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
+  const it = (b.action === 'item' || b.action === 'task') && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   return !!r && !can_('anyone', r[0], r[1]) && can_('member', r[0], r[1]);
 }

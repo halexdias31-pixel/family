@@ -17,7 +17,7 @@ const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_
 async function page(plant, file) {
   const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8')), calls = [];
   const pg = await SB.open({ as: 'admin', payload: JSON.stringify(Object.assign(JSON.parse(SB.PAYLOAD()), own)), js: PLANTS[plant] || COUNT,
-    answer: q => { calls.push(q.action + ':' + (q.item || '') + ':' + (q.door || '')); return (own.asks && q.action === 'item' && own.asks[q.item + ':' + q.door]) || null; },
+    answer: q => { calls.push(q.action + ':' + (q.item || '') + ':' + (q.door || '')); return (own.asks && q.action === 'task' && own.asks[q.item + ':' + q.door]) || null; },
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 1500 });
   const c0 = calls.length, taps = [];
   for (let round = 0; round < 2 && !(plant && taps.some(x => x[2] > KEYS_MAX || x[3] > FACET_MAX)); round++) {
