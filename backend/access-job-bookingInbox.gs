@@ -104,14 +104,14 @@ function bookingInboxTaskPure_(b) {
   /* the start's own weekday (BYDAY) is the same repeat; anything else a task's repeat cannot say is refused with its reason */
   if (rr && (!f || Object.keys(parts).some(k => k !== 'FREQ' && k !== 'UNTIL' && !(k === 'BYDAY' && parts.BYDAY === wd)))) return { why: 'repeat "' + rr + '" is not daily, weekly, monthly or yearly from its start (an UNTIL at most)' };
   const end = S(b.end).slice(0, 10) || (u ? u[1] + '-' + u[2] + '-' + u[3] : '');
-  const item = { task_id: newId_('T-'), title: [b.learner, b.subject, b.level].map(S).filter(Boolean).join(' \u2014 '), when: S(b.start).slice(0, 16),
+  const made = { task_id: newId_('T-'), title: [b.learner, b.subject, b.level].map(S).filter(Boolean).join(' \u2014 '), when: S(b.start).slice(0, 16),
     person_id: (b.people || []).map(S).filter((x, i, a) => x && a.indexOf(x) === i) };
-  if (rr) item.repeat = f;
-  if (end) item.end = end;
-  if (S(b.minutes)) item.length = S(b.minutes); /* the inbox's column, written under the task's one name (core-length-14dec) */
-  if (S(b.place)) item.place = S(b.place);
-  if (S(b.price)) item.price = S(b.price);
-  return { item };
+  if (rr) made.repeat = f;
+  if (end) made.end = end;
+  if (S(b.minutes)) made.length = S(b.minutes); /* the inbox's column, written under the task's one name (core-length-14dec) */
+  if (S(b.place)) made.place = S(b.place);
+  if (S(b.price)) made.price = S(b.price);
+  return { item: made };
 }
 /* ITS PRICE BY THE RULES (serverPrice_ through lessonPrice_), pence a lesson; '' when it cannot be priced. */
 function bookingInboxPrice_(tutor, subject, level, start, minutes, place) {

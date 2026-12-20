@@ -101,11 +101,11 @@ function libPackCheck_(pack) {
       if (!id || id.length > NOTE_MAX) return { error: key + ' item ' + (i + 1) + ' has no id' }; // because: should.now (an id longer than a note is no id; a person needs no more)
       if (seen[id]) return { error: key + ' has ' + id + ' twice' };
       seen[id] = 1;
-      const fields = Object.keys(one).filter(f => f !== 'id');
-      const odd = fields.filter(f => def.private.indexOf(f) === -1 || (one[f] !== null && typeof one[f] === 'object') || typeof one[f] === 'boolean');
+      const given = Object.keys(one).filter(f => f !== 'id');
+      const odd = given.filter(f => def.private.indexOf(f) === -1 || (one[f] !== null && typeof one[f] === 'object') || typeof one[f] === 'boolean');
       if (odd.length) return { error: id + ' carries ' + odd.join(', ') + ' — not a private field of ' + def.file + ', or not text' };
       const set = {};
-      fields.forEach(f => { set[f] = one[f]; });
+      given.forEach(f => { set[f] = one[f]; });
       plan[key].push({ id: id, set: set });
       n++;
     }
