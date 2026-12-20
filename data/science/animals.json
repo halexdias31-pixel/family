@@ -1,6 +1,6 @@
 {
  "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
- "fetched": "2026-12-13",
+ "fetched": "2026-12-20",
  "source": "SELECT ?a ?n WHERE { ?a wdt:P171+ wd:<class> . hint:Prior hint:gearing \"reverse\" .\n  ?a wikibase:sitelinks ?n FILTER(?n >= 40) ?a wdt:P105 wd:Q7432 } ORDER BY DESC(?n) LIMIT 60",
  "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
  "rows": [
@@ -38,13 +38,13 @@
    "id": "Q33609",
    "name": "Ursus maritimus",
    "class": "mammal",
-   "sitelinks": 159
+   "sitelinks": 160
   },
   {
    "id": "Q8332",
    "name": "red fox",
    "class": "mammal",
-   "sitelinks": 159
+   "sitelinks": 160
   },
   {
    "id": "Q23907",
@@ -65,16 +65,16 @@
    "sitelinks": 147
   },
   {
-   "id": "Q15083",
-   "name": "northern giraffe",
-   "class": "mammal",
-   "sitelinks": 139
-  },
-  {
    "id": "Q36341",
    "name": "brown bear",
    "class": "mammal",
    "sitelinks": 138
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "class": "mammal",
+   "sitelinks": 132
   },
   {
    "id": "Q30197",
@@ -87,12 +87,6 @@
    "name": "water buffalo",
    "class": "mammal",
    "sitelinks": 132
-  },
-  {
-   "id": "Q35694",
-   "name": "jaguar",
-   "class": "mammal",
-   "sitelinks": 131
   },
   {
    "id": "Q35517",
@@ -116,7 +110,7 @@
    "id": "Q27066",
    "name": "Eurasian badger",
    "class": "mammal",
-   "sitelinks": 123
+   "sitelinks": 124
   },
   {
    "id": "Q25311",
@@ -169,6 +163,12 @@
   {
    "id": "Q43375",
    "name": "Eurasian lynx",
+   "class": "mammal",
+   "sitelinks": 115
+  },
+  {
+   "id": "Q15083",
+   "name": "northern giraffe",
    "class": "mammal",
    "sitelinks": 115
   },
@@ -233,6 +233,12 @@
    "sitelinks": 109
   },
   {
+   "id": "Q46212",
+   "name": "aardvark",
+   "class": "mammal",
+   "sitelinks": 108
+  },
+  {
    "id": "Q79803",
    "name": "guinea pig",
    "class": "mammal",
@@ -247,12 +253,6 @@
   {
    "id": "Q160042",
    "name": "African buffalo",
-   "class": "mammal",
-   "sitelinks": 107
-  },
-  {
-   "id": "Q46212",
-   "name": "aardvark",
    "class": "mammal",
    "sitelinks": 107
   },
@@ -293,6 +293,12 @@
    "sitelinks": 105
   },
   {
+   "id": "Q4504",
+   "name": "Komodo dragon",
+   "class": "reptile",
+   "sitelinks": 103
+  },
+  {
    "id": "Q71516",
    "name": "Camelus dromedarius",
    "class": "mammal",
@@ -302,12 +308,6 @@
    "id": "Q81110",
    "name": "Cyprinus carpio",
    "class": "fish",
-   "sitelinks": 102
-  },
-  {
-   "id": "Q4504",
-   "name": "Komodo dragon",
-   "class": "reptile",
    "sitelinks": 102
   },
   {
@@ -353,16 +353,16 @@
    "sitelinks": 99
   },
   {
-   "id": "Q4126704",
-   "name": "chimpanzee",
+   "id": "Q82037",
+   "name": "Okapia johnstoni",
    "class": "mammal",
    "sitelinks": 99
   },
   {
-   "id": "Q82037",
-   "name": "Okapia johnstoni",
+   "id": "Q4126704",
+   "name": "chimpanzee",
    "class": "mammal",
-   "sitelinks": 98
+   "sitelinks": 99
   },
   {
    "id": "Q82728",
@@ -371,15 +371,21 @@
    "sitelinks": 97
   },
   {
-   "id": "Q81214",
-   "name": "sperm whale",
+   "id": "Q133006",
+   "name": "Asian elephant",
    "class": "mammal",
    "sitelinks": 97
   },
   {
-   "id": "Q123102",
-   "name": "Thylacine",
+   "id": "Q26046",
+   "name": "European pine marten",
    "class": "mammal",
+   "sitelinks": 97
+  },
+  {
+   "id": "Q165278",
+   "name": "pike",
+   "class": "fish",
    "sitelinks": 96
   },
   {
@@ -389,16 +395,16 @@
    "sitelinks": 95
   },
   {
-   "id": "Q165278",
-   "name": "pike",
-   "class": "fish",
-   "sitelinks": 95
-  },
-  {
    "id": "Q80378",
    "name": "whale shark",
    "class": "fish",
    "sitelinks": 95
+  },
+  {
+   "id": "Q159323",
+   "name": "wels catfish",
+   "class": "fish",
+   "sitelinks": 84
   },
   {
    "id": "Q164327",
@@ -407,21 +413,15 @@
    "sitelinks": 83
   },
   {
-   "id": "Q159323",
-   "name": "wels catfish",
-   "class": "fish",
-   "sitelinks": 83
+   "id": "Q22718",
+   "name": "axolotl",
+   "class": "amphibian",
+   "sitelinks": 82
   },
   {
    "id": "Q26387",
    "name": "European eel",
    "class": "fish",
-   "sitelinks": 81
-  },
-  {
-   "id": "Q22718",
-   "name": "axolotl",
-   "class": "amphibian",
    "sitelinks": 81
   },
   {
@@ -665,6 +665,12 @@
    "sitelinks": 57
   },
   {
+   "id": "Q370444",
+   "name": "Greenland shark",
+   "class": "fish",
+   "sitelinks": 57
+  },
+  {
    "id": "Q200473",
    "name": "bleak",
    "class": "fish",
@@ -701,12 +707,6 @@
    "sitelinks": 56
   },
   {
-   "id": "Q370444",
-   "name": "Greenland shark",
-   "class": "fish",
-   "sitelinks": 56
-  },
-  {
    "id": "Q319393",
    "name": "marsh frog",
    "class": "amphibian",
@@ -729,6 +729,12 @@
    "name": "ide",
    "class": "fish",
    "sitelinks": 55
+  },
+  {
+   "id": "Q465261",
+   "name": "Chanos chanos",
+   "class": "fish",
+   "sitelinks": 54
   },
   {
    "id": "Q212552",
@@ -770,12 +776,6 @@
    "id": "Q321087",
    "name": "Cane toad",
    "class": "amphibian",
-   "sitelinks": 53
-  },
-  {
-   "id": "Q465261",
-   "name": "Chanos chanos",
-   "class": "fish",
    "sitelinks": 53
   },
   {
@@ -953,6 +953,12 @@
    "sitelinks": 44
   },
   {
+   "id": "Q112045",
+   "name": "Japanese giant salamander",
+   "class": "amphibian",
+   "sitelinks": 44
+  },
+  {
    "id": "Q232169",
    "name": "Paedophryne amauensis",
    "class": "amphibian",
@@ -969,12 +975,6 @@
    "name": "smooth hammerhead",
    "class": "fish",
    "sitelinks": 44
-  },
-  {
-   "id": "Q112045",
-   "name": "Japanese giant salamander",
-   "class": "amphibian",
-   "sitelinks": 43
   },
   {
    "id": "Q61312",
