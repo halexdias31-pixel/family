@@ -176,7 +176,7 @@ async function ownTask(w) {
   if (!found) out.push('the task just made is not drawn under Task › Whose › Made by me (path ' + off + ')');
   /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
   const f0 = w.fetch, gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
-    if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
+    if (q.mode === 'write' && q.kind === 'task' && (q.task || q.item) && (q.task || q.item).deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
   /* ITS DELETE: nothing is deleted on the site (owner, 13 Dec, no Delete tag); the one write marks it deleted (js/view.js taskDelete_), as Siri's would */
   w.eval('(t => { const x = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) taskDelete_(x); })(' + JSON.stringify(title) + ')');
   for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
