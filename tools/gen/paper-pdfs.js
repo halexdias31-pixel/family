@@ -24,7 +24,11 @@ const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
 const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
   try { return /math/i.test(fs.readFileSync(path.join(path.dirname(file), pid + '.facts.json'), 'utf8')); } catch (e) { return false; } };
-const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
+/* ANY OTHER PAPER'S PRIVATE-USE GLYPHS ARE READ BY THEIR FONT (owner, 20 Dec: ~3,400 rows withheld for a Wingdings tick or arrow, a Symbol
+   times): its kept text opens with WORDS_MARK once so read; a text kept before, holding such a glyph, is read again from the PDF. */
+const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.startsWith(WORDS_MARK) ? k.slice(WORDS_MARK.length) : k;
+const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
+  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(WORDS_MARK) || !/[\uf020-\uf0ff]/.test(k); }
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
@@ -227,9 +231,11 @@ const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
    text layer holds nothing but furniture -- page numbers, barcodes, marks, and lines every other page repeats. Cached beside the PDF. */
 /* its text is kept beside it as <file>.txt, so the papers cache holds text only (the workflow drops the PDFs before saving) */
-const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out.startsWith(MATHS_MARK) ? out.slice(MATHS_MARK.length) : out; };
+const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return unmarked(out); };
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
-const withMaths = (file, t, src) => { if (!isMaths(file)) return t; src = src || file;
+const withMaths = (file, t, src) => { src = src || file;
+  if (!isMaths(file)) { if (!/[\uf020-\uf0ff]/.test(t)) return t;
+    try { return WORDS_MARK + MATHS.fontGlyphs(t, MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 }))); } catch (e) { return t; } }
   let geo = null; try { geo = { words: MATHS.bboxPages(PDFT.pdftotext(src, ['-bbox'], { maxBuffer: 1 << 28 })),
     segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
   /* each piece of text with its font's family (pdftohtml -xml), so a font whose codes are not its letters is read by its own map */
@@ -241,7 +247,7 @@ const withMaths = (file, t, src) => { if (!isMaths(file)) return t; src = src ||
 const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));
   if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed); return f; } catch (e) { return file; } };
 const pdfText = file => {
-  if (keptFresh(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k; }
+  if (keptFresh(file)) return unmarked(fs.readFileSync(file + '.txt', 'utf8'));
   const src = mended(file);
   try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };

@@ -356,6 +356,19 @@ function applyInline(rows, found, rowAt) {
   return rows;
 }
 
+/* A PRIVATE-USE GLYPH OUTSIDE A MATHS PAPER, read by the one font that prints it there (pdftohtml -xml's pieces): Symbol's code by SYMBOL,
+   Wingdings' and Wingdings 2's ticks, crosses, boxes and arrows by the tables below (read off the fonts' own glyphs). A glyph two fonts print
+   in one paper, or one no table names, is left as it is, so its row stays withheld: never a guess. */
+const DINGS = [
+  { family: /Wingdings[-\s]?2/i, map: { 0x20: ' ', 0x4f: '\u2717', 0x50: '\u2713', 0x51: '\u2612', 0x52: '\u2611' } },
+  { family: /Wingdings(?![-\s]?[23])/i, map: { 0x20: ' ', 0xfb: '\u2717', 0xfc: '\u2713', 0xfd: '\u2612', 0xfe: '\u2611', 0x6c: '\u25cf', 0x6e: '\u25a0', 0x6f: '\u25a1', 0xa8: '\u25fb', 0xa7: '\u25aa',
+    0xdf: '\u2190', 0xe0: '\u2192', 0xe1: '\u2191', 0xe2: '\u2193', 0xe7: '\u2190', 0xe8: '\u2192', 0xe9: '\u2191', 0xea: '\u2193' } },
+  { family: /Symbol/i, map: SYMBOL }];
+function fontGlyphs(text, pieces) {
+  const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') { const d = DINGS.find(D => D.family.test(x.family.replace(/^[A-Z]{6}\+/, '')));
+    (by[ch] = by[ch] || new Set()).add(d ? d.map[ch.charCodeAt(0) - 0xf000] || '' : ''); } });
+  return String(text).replace(/[\uf020-\uf0ff]/g, ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; const u = [...s][0]; return u || ch; });
+}
 /* ---------- FONTS WHOSE CODES ARE NOT THEIR LETTERS ---------- */
 /* Some maths fonts carry no true map from their codes to letters: MT Extra prints its ellipsis at Symbol's private code U+F026, and the
    Advent 3B2 maths font (AdvP4C4E74) names its glyphs wrongly in both its ToUnicode and its /Differences ("onequarter" where it draws
@@ -511,4 +524,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { inlinePowers, applyInline, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { fontGlyphs, inlinePowers, applyInline, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
