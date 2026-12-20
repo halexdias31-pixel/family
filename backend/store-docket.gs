@@ -178,7 +178,7 @@ function docketRowsJob_() {
 }
 /* the same Docket: deep-equal as JSON, else the same text. */
 function docketSameCell_(a, b) {
-  let x, y; try { x = JSON.parse(S(a)); y = JSON.parse(S(b)); } catch (e) { return S(a) === S(b); }
+  const x = cellOf_(S(a)), y = cellOf_(S(b)); if (x === null || y === null) return S(a) === S(b);
   return sameDeepPure_(x, y);
 }
 /* '' when every person's rows rebuild their stored cell and their Docket's tasks read the same from both; else what differs. */

@@ -54,7 +54,7 @@ function faults(plant) {
   [['price', 302.4], ['hours', 2], ['place', 'Made Up Library'], ['dates', '10/11/26, 14/11/26, 17/11/26'], ['time', '17:00:00'],
     ['day', 'Tuesday, Saturday'], ['max', 4], ['open', true], ['tutor_pay', 600]].forEach(([k, v]) => { if (rd[k] !== v) out.push('the machine reads ' + k + ' as ' + JSON.stringify(rd[k]) + ', not ' + JSON.stringify(v)); });
   /* THE OWNER'S DOCKET, BEFORE AND AFTER: every repeat, count, occurrence and pick the same. */
-  const items = require('../fixtures/owner-docket.js').CELL().lists[0].items;
+  const items = require('../fixtures/owner-docket.js').CELL().lists[0].tasks;
   const look = it => $('const it = ' + JSON.stringify(it) + '; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now.replace(" ", "T"));'
     + ' return it.map(x => [x.title, every_(x), rruleOf_(x), tickCount_(x, now), tickNth_(x, now.replace(" ", "T")), tickOccur_(x, t, t + 40 * TICK_DAY_MIN).slice(0, 5)]); }));');
   const std = JSON.parse($('return JSON.stringify(' + JSON.stringify(items) + '.map(x => taskStd_(x, { home: "POWN" }).task));'));

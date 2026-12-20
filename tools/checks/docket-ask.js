@@ -46,7 +46,7 @@ function faults(plant) {
     taskSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
     taskWrite_ = (b, v) => { __writes.push(v.id + ' ' + b.kind + ' ' + b.item.task_id + ' ' + (b.item.deleted ? 'deleted' : '')); return { ok: true }; };
   })()`);
-  const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].items;
+  const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].tasks;
   const st = () => B.$('JSON.stringify([__rows[0].todo, __ticks, __shares, __writes])');
   const call = (p, post) => { try { return post ? B.$('doPost(' + JSON.stringify({ parameter: p, postData: { contents: '' } }) + ').text') : B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
   const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);

@@ -443,13 +443,13 @@ function taskOneList_(t) {
 }
 function taskOneCell_(raw) {
   let t = null;
-  try { t = JSON.parse(raw); } catch (e) { return raw; }
+  t = cellOf_(raw); if (t === null) return raw;
   const o = taskOneList_(t);
   return o === t ? raw : JSON.stringify(o);
 }
 /* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no task failing the one validator (js/shared-time.js taskFaults_),
    else what is wrong with the first, so nothing is saved. An old task already stored as it is never blocks a save (it is flagged, not lost). */
-const taskCellBad_ = raw => { let t = null; try { t = JSON.parse(raw); } catch (e) { return []; }
+const taskCellBad_ = raw => { const t = cellOf_(raw);
   return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.tasks) ? L.tasks : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
 function taskCellFaults_(raw, was) {
   const had = taskCellBad_(was || '').map(x => JSON.stringify(x[0])), bad = taskCellBad_(raw).find(x => had.indexOf(JSON.stringify(x[0])) < 0);
@@ -457,7 +457,7 @@ function taskCellFaults_(raw, was) {
 }
 function taskTidy_(raw) {
   let t = null;
-  try { t = JSON.parse(raw); } catch (e) { return raw; }
+  t = cellOf_(raw); if (t === null) return raw;
   if (!t || !Array.isArray(t.lists)) return raw;
   t = taskOneList_(t);
   t.lists.forEach(function (L) { L.tasks = listTidy_(TASK_KIND_DETAILS.was[DOCKET_KIND], L.tasks || []); });

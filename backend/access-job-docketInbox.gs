@@ -53,7 +53,7 @@ function docketInboxFrom_(src) {
   if (!got || typeof got !== 'object') throw new Error('the owner\'s docket cell is not JSON - nothing changed');
   got.lists = Array.isArray(got.lists) ? got.lists.filter(Boolean) : [];
   let L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
-  if (!L) { L = { name: TICK_ONE_LIST, items: [] }; got.lists.push(L); }
+  if (!L) { L = { name: TICK_ONE_LIST, tasks: [] }; got.lists.push(L); }
   L.tasks = (L.tasks || []).filter(Boolean);
   const added = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
   const lc = v => S(v).trim().toLowerCase();

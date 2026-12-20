@@ -40,7 +40,7 @@ function faults(plant) {
   const said = $('return JSON.stringify(deletedPurge_(true));');
   const log = JSON.parse($('return JSON.stringify(__log);') || '[]'), bk = JSON.parse($('return JSON.stringify(__bk);') || '[]');
   if (/threw/.test(said)) return out.concat('the purge threw: ' + said);
-  const left = JSON.parse($('return JSON.stringify(__t.rows.map(r => r.task_id));')), items = JSON.parse($('return __p.rows[0].todo;')).lists[0].items.map(i => i.id);
+  const left = JSON.parse($('return JSON.stringify(__t.rows.map(r => r.task_id));')), items = JSON.parse($('return __p.rows[0].todo;')).lists[0].tasks.map(i => i.id);
   if (left.indexOf('B') < 0 || items.indexOf('d2') < 0) out.push('the purge cut something deleted under 30 days ago: rows ' + left + ', docket ' + items);
   if (left.indexOf('A') >= 0 || items.indexOf('d1') >= 0) out.push('the purge left something deleted over 30 days ago: rows ' + left + ', docket ' + items);
   if (left.indexOf('C') < 0 || items.indexOf('d3') < 0) out.push('the purge cut something not deleted');

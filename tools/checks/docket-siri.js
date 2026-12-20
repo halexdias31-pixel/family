@@ -55,10 +55,10 @@ function whole(plant) {
   if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { entrysAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
   if (plant === 'get') re('docketAddress_', '&& !post) return', '&& false) return');
   if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => holdsSite_(r)) : null; return pid ?') + ')')");
-  const cell = F.CELL(); cell.lists[0].items = cell.lists[0].items.filter(x => !x.tracks)
+  const cell = F.CELL(); cell.lists[0].tasks = cell.lists[0].tasks.filter(x => !x.tracks)
     .concat([{ id: 'wisdom', title: 'Wisdom', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', notes: 'Book one\nBook two' }]);
   B.$(`(() => {
-    const cell = ${JSON.stringify(JSON.stringify(cell))}, std = JSON.parse(cell); std.lists[0].items = std.lists[0].items.map(x => taskStd_(x, { home: 'P001' }).task);
+    const cell = ${JSON.stringify(JSON.stringify(cell))}, std = JSON.parse(cell); std.lists[0].tasks = std.lists[0].tasks.map(x => taskStd_(x, { home: 'P001' }).task);
     globalThis.__rows = [{ person_id: 'P001', todo: taskTidy_(JSON.stringify(std)), owner: true }, { person_id: 'P077', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'kite', title: 'Fly the kite' }] }] }) }];
     globalThis.__props = { DOCKET_TOKEN: 'old-owner-token', 'DOCKET_TOKEN:P077': 'p77-token', 'DOCKET_TOKEN:P088': 'p88-token' };
     __rows.push({ person_id: 'P088', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: ${JSON.stringify(SIRI)} }] }) });
@@ -78,7 +78,7 @@ function whole(plant) {
   const get = p => { try { return B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
   /* a POST as doPost hands it over (backend/dopost.gs: a form body with `docket`) */
   const post = p => { try { return B.$('doPost(' + JSON.stringify({ parameter: p, postData: { contents: '' } }) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
-  const cellOf = id => JSON.parse(B.$('__rows.find(r => r.person_id === ' + JSON.stringify(id) + ').todo')).lists[0].items;
+  const cellOf = id => JSON.parse(B.$('__rows.find(r => r.person_id === ' + JSON.stringify(id) + ').todo')).lists[0].tasks;
   const REFUSED = /not your docket/i;
   if (!REFUSED.test(get({ docket: 'nope' })) || !REFUSED.test(get({ docket: '' }))) out.push('a wrong or empty token was not refused');
   let t = get({ docket: 'old-owner-token' });

@@ -7,7 +7,7 @@ const taskShapeOf_ = th => { const T = th || {}; return { words: T.words || '', 
    tasks under `tasks`, a cell kept from before that said `items` read the same; null when it is not JSON. because: should.once */
 function cellOf_(v) {
   let o = null; try { o = typeof v === 'string' ? JSON.parse(v || 'null') : (v == null ? null : JSON.parse(JSON.stringify(v))); } catch (err) { o = null; }
-  if (o && typeof o === 'object' && Array.isArray(o.lists)) o.lists.forEach(L => { if (L && typeof L === 'object' && L.tasks !== undefined) { if (L.tasks === undefined) L.tasks = L.tasks; delete L.tasks; } });
+  if (o && typeof o === 'object' && Array.isArray(o.lists)) o.lists.forEach(x => { if (x && typeof x === 'object' && x.items !== undefined) { if (x.tasks === undefined) x.tasks = x.items; delete x.items; } });
   return o;
 }
 /* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS TASKS CELLS. */
