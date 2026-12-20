@@ -15,7 +15,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => !e.dataset.any); if (!b) return { none: true };
-    const v = b.textContent.trim(); b.click(); const s = document.getElementById('s-stuff'), path = s.querySelector('p.chips');
+    const v = b.textContent.trim(); b.click(); tapsNow_(); const s = document.getElementById('s-stuff'), path = s.querySelector('p.chips');
     const coming = !!(typeof LEARN === 'object' && Object.values(LEARN.slices || {}).some(x => x && x.coming)) || s.hasAttribute('aria-busy');
     const below = [...s.children].slice(1).filter(e => e.textContent.trim() || e.querySelector('.pill, button, img, input')).length;
     return { v, onPath: !!path && path.textContent.indexOf(v) !== -1, below, coming, pending: s.querySelectorAll('.pill.pending').length }; });

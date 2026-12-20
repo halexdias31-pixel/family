@@ -104,7 +104,7 @@ function page(dom, net) {
     try { if (w.getComputedStyle(e).display === 'none') return false; } catch (x) {} } return true; };
   const ev = (el, T, type, o) => el.dispatchEvent(new w[T](type, Object.assign({ bubbles: true, cancelable: true, composed: true }, o || {})));
   const tapEl = el => { ev(el, 'PointerEvent' in w ? 'PointerEvent' : 'MouseEvent', 'pointerdown'); ev(el, 'MouseEvent', 'mousedown');
-    if (typeof el.focus === 'function') el.focus(); ev(el, 'PointerEvent' in w ? 'PointerEvent' : 'MouseEvent', 'pointerup'); ev(el, 'MouseEvent', 'mouseup'); el.click(); };
+    if (typeof el.focus === 'function') el.focus(); ev(el, 'PointerEvent' in w ? 'PointerEvent' : 'MouseEvent', 'pointerup'); ev(el, 'MouseEvent', 'mouseup'); el.click(); w.eval('typeof tapsNow_ === "function" && tapsNow_()'); /* the frame a tap waits for, passed (js/shell.js tapSeen_) */ };
   const handle = find => ({ first: () => handle(() => find().slice(0, 1)), count: async () => find().length,
     tap: async o => { const el = await poll(() => find()[0], (o && o.timeout) || 8000); tapEl(el); },
     click: async o => { const el = await poll(() => find().filter(shown)[0], (o && o.timeout) || 8000); tapEl(el); },
