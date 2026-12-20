@@ -99,6 +99,9 @@ async function poll(fn, timeout, every) {
 /* THE PAGE: a Playwright-shaped handle on one jsdom window. */
 function page(dom, net) {
   const w = dom.window, d = w.document;
+  /* A TAP'S FRAME, PASSED (js/shell.js tapSeen_): every click on the page, by a check or the walk, runs the work its frame would, so a test reads
+     what the person sees once the browser has painted. The one helper. */
+  { const C = w.HTMLElement.prototype.click; w.HTMLElement.prototype.click = function () { C.call(this); try { w.eval('typeof tapsNow_ === "function" && tapsNow_()'); } catch (_) {} }; }
   const call = (fn, arg) => w.eval('(' + fn.toString() + ')(' + (arg === undefined ? '' : JSON.stringify(arg)) + ')');
   const shown = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { if (e.hidden || e.classList.contains('hidden')) return false;
     try { if (w.getComputedStyle(e).display === 'none') return false; } catch (x) {} } return true; };
