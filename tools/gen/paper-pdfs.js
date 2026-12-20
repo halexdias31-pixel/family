@@ -28,7 +28,7 @@ const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) ret
    times): its kept text opens with WORDS_MARK once so read; a text kept before, holding such a glyph, is read again from the PDF. */
 const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.startsWith(WORDS_MARK) ? k.slice(WORDS_MARK.length) : k;
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
-  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(WORDS_MARK) || !/[\uf020-\uf0ff]/.test(k); }
+  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
@@ -234,7 +234,7 @@ const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').
 const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return unmarked(out); };
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
 const withMaths = (file, t, src) => { src = src || file;
-  if (!isMaths(file)) { if (!/[\uf020-\uf0ff]/.test(t)) return t;
+  if (!isMaths(file)) { if (!MATHS.DING_RE.test(t)) return t;
     try { return WORDS_MARK + MATHS.fontGlyphs(t, MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 }))); } catch (e) { return t; } }
   let geo = null; try { geo = { words: MATHS.bboxPages(PDFT.pdftotext(src, ['-bbox'], { maxBuffer: 1 << 28 })),
     segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
