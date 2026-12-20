@@ -333,7 +333,7 @@ function entrysWire_(sub) {
 function entriesOne_(me, keys) {
   if (!me || !pidOf_(me)) return errOf_('err-sign-in-first', 'not-signed-in');
   const s = entrysFor_(me), out = {};
-  (Array.isArray(keys) ? keys : []).slice(0, 60).forEach(k0 => { const k = submissionKey_(S(k0)); if (!k) return;
+  (Array.isArray(keys) ? keys : []).slice(0, 60).forEach(k0 => { const k = answerEntryKey_(S(k0)); if (!k) return;
     const m = s.mine[k] || {}; out[S(k0)] = { answer: S(m.answer), feedback: S(m.feedback), entries: (s.entries || {})[k] || [] }; });
   return { success: true, items: out };
 }
@@ -379,7 +379,7 @@ const ENTRY_GONE_ = ['back', 'forgot'];
 function entrysBuild_(pid) {
   const mine = {}, entries = {};
   attemptsAll_(pid).forEach(x => {
-    const who = x.who, k = submissionKey_(x.key);
+    const who = x.who, k = answerEntryKey_(x.key);
     if (!who || !k || key(who) !== key(pid)) return;
     const b = entryKey_(k, x.got); if (b && x.typed && ENTRY_GONE_.indexOf(x.got) < 0) (entries[b] = entries[b] || []).push(entryOf_(x));
     if (x.got === 'said') return;

@@ -28,7 +28,7 @@ function requestFresh_() {
 
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
 /* A TAB'S GLOSSARY NAME (docs/glossary.md), read first once job entries-tab-20dec has made it; the old name still read until then. */
-const TAB_NEW_NAME_ = { submissions: 'entries' };
+const TAB_NEW_NAME_ = { [TAB.submissions]: 'entries' };
 const tabNames_ = name => (TAB_NEW_NAME_[name] ? [TAB_NEW_NAME_[name], name] : [name]);
 function sheetFor_(name) {
   const w = WHERE[name];

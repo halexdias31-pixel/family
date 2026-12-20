@@ -1,8 +1,8 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
-  /* THE ENTRIES TAB UNDER ITS GLOSSARY NAME (owner, 20 Dec): the submissions tab copied whole as entries (the old tab kept, every row backed up first); readers take entries once it exists (core.gs TAB_NEW_NAME_). */
+  /* THE ENTRIES TAB UNDER ITS GLOSSARY NAME (owner, 20 Dec): the old answers tab copied whole as entries (the old tab kept, every row backed up first); readers take entries once it exists (core.gs TAB_NEW_NAME_). */
   { id: 'entries-tab-20dec', proof: () => proofEntriesTab_(), backups: ['backup_entries_tab_20dec'], retry: true,
-    what: 'the submissions tab copied whole under its glossary name, entries; the old tab kept as it was (every row in the backup first)',
+    what: 'the old answers tab copied whole under its glossary name, entries; the old tab kept as it was (every row in the backup first)',
     change: () => entriesTabJob_() },
   /* NOTES IN THE STORE (owner, 15 Dec: "yeah, sure to number 3"): every claude_notes row copied into the store as a claude_note (the tab kept). */
   { id: 'claude-notes-15dec', proof: () => proofClaudeNotes_(), backups: ['backup_claude_notes_15dec'], retry: true,
