@@ -5,9 +5,9 @@
    with nothing emptied. Planted: the per-person proof skipped (a changed row emptied anyway), and the backup left out. because: should.safe */
 'use strict';
 const L = () => require('../lib/docket-rows.js');
-const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', items: [
+const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', tasks: [
   { id: 'dk1', title: 'Laundry', every: 1, start: '2026-12-01T00:00' }, { title: 'Read\nsecond line', minutes: 5, when: '2026-12-09' }, { title: 'Same' }, { title: 'Same', link: require('../lib/made-up.js').DEAD_LINK }] }] };
-const TWO = { v: 1, lists: [{ name: 'Every 8 hours', items: [{ title: 'Walk' }] }, { name: 'Other', items: [{ title: 'Walk' }, { title: 'Run' }] }] };
+const TWO = { v: 1, lists: [{ name: 'Every 8 hours', tasks: [{ title: 'Walk' }] }, { name: 'Other', tasks: [{ title: 'Walk' }, { title: 'Run' }] }] };
 const JOB = 'migrate_(Object.assign({ id: DOCKET_GONE_JOB, backup: "backup_docket_cells_gone_9dec" }, docketCellsGoneJob_()))';
 function faults(plant) {
   const out = [], x = L().book(OWN), $ = x.$;

@@ -12,7 +12,7 @@ function lines(plant) {
   /* THE DOCKET AS FOOD-NOTES-10DEC LEFT IT (tools/fixtures/rotation-cell.json: the anonymised fixture, food and exercise as notes, frozen once that job was proven live). */
   const cell = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'rotation-cell.json'), 'utf8'));
   if (plant && plant.code) $(plant.code);
-  return JSON.parse($('const cell = ' + JSON.stringify(cell) + ', out = [], E = taskRead_(cell.lists[0].items);'
+  return JSON.parse($('const cell = ' + JSON.stringify(cell) + ', out = [], E = taskRead_(cellOf_(cell).lists[0].tasks);'
     + ' for (let d = 1; d <= 9; d++) for (let h = 0; h < 24; h++) { const now = "2026-12-0" + d + " " + String(h).padStart(2, "0") + ":30";'
     + ' E.forEach((x, i) => { out.push([now, x.id || x.title, x.title, tickCount_(x, now)].join(" | ")); }); }'
     + ' return JSON.stringify(out);'));

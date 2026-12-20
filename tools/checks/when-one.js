@@ -5,7 +5,7 @@
 const L = () => require('../lib/docket-rows.js');
 /* EACH FORM ROUND-TRIPS: whenWrite_ writes the shortest form, whenRead_ reads it back the same. */
 function forms(plant) {
-  const $ = L().book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Start' }] }] }).$;
+  const $ = L().book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Start' }] }] }).$;
   if (plant && plant.code) $(plant.code);
   const r = $('return JSON.stringify(' + JSON.stringify([
     [{}, { start: '2026-12-10T09:00' }, '"2026-12-10T09:00"'], [{}, { day: '2026-12-10' }, '"2026-12-10"'], [{}, { start: '2026-12-10' }, '{"start":"2026-12-10"}'],

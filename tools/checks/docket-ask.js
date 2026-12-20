@@ -28,7 +28,7 @@ function faults(plant) {
   if (plant === 'day') re('docketAsk_', "lines[((day % lines.length) + lines.length) % lines.length]", 'lines[0]');
   if (plant === 'table') B.$('DOCKET_ASK_RULES_.length = 0');
   B.$(`(() => {
-    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: ${JSON.stringify(TASKS)} }] }) },
+    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: ${JSON.stringify(TASKS)} }] }) },
       { person_id: 'P077', handle: 'kit', todo: '' }, { person_id: 'P066', handle: 'dot', todo: '' }, { person_id: 'P067', handle: 'dot', todo: '' }];
     globalThis.__props = { 'DOCKET_TOKEN:P088': 'p88-token', 'PROVEN_docket-ids-7dec': '1' };
     globalThis.__ticks = []; globalThis.__shares = []; globalThis.__writes = []; globalThis.__via = 0;
@@ -46,7 +46,7 @@ function faults(plant) {
     taskSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
     taskWrite_ = (b, v) => { __writes.push(v.id + ' ' + b.kind + ' ' + b.item.task_id + ' ' + (b.item.deleted ? 'deleted' : '')); return { ok: true }; };
   })()`);
-  const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].items;
+  const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].tasks;
   const st = () => B.$('JSON.stringify([__rows[0].todo, __ticks, __shares, __writes])');
   const call = (p, post) => { try { return post ? B.$('doPost(' + JSON.stringify({ parameter: p, postData: { contents: '' } }) + ').text') : B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
   const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);
@@ -112,7 +112,7 @@ function reading(plant) {
   if (plant === 'untick') re('docketAsk_', 'done: { key: keyOf(o.x), label: nm(o.x) } });', 'done: null });');
   if (plant === 'nolink') re('docketAsk_', "(p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\\n' : '') + ", '');
   B.$(`(() => {
-    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [
+    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [
       { id: 'r1', title: 'Bible reading', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00' },
       { id: 'r2', title: 'Writings', notes: 'Ignatius to the Romans\\nA lost work', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00' }] }] }) }];
     globalThis.__props = { 'DOCKET_TOKEN:P088': 'p88-token', 'PROVEN_docket-ids-7dec': '1' }; globalThis.__att = []; let clock = 0;

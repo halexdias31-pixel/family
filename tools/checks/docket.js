@@ -44,9 +44,9 @@ const PLANTS = {
   tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
-  const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
+  const c0 = F.CELL(); c0.lists[0].tasks = c0.lists[0].tasks.concat(F.random(seed, 20));
   const cell = F.NOW_CELL(c0); /* the Docket as served now: no reading plans */
-  const answer = q => ((q.action === 'task' && q.what + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', items: [] }] }), shared: lessons === 'one' ? F.LESSONS().filter(l => l.id === 'L11') /* one shared card beside one's own (the row's breaks), not every lesson shape */ : lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
+  const answer = q => ((q.action === 'task' && q.what + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', tasks: [] }] }), shared: lessons === 'one' ? F.LESSONS().filter(l => l.id === 'L11') /* one shared card beside one's own (the row's breaks), not every lesson shape */ : lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const js = t => (plant ? PLANTS[plant](t) : t);
   const pg = await SB.open({ as: 'child', at: docket && !lessons ? '#type=Task&whose=Made%20by%20me' : '#type=Task&whose=Shared%20with%20me' /* the lessons are tasks shared with the child */, answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });

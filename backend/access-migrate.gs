@@ -21,7 +21,7 @@ function migrateKey_(row) {
 /* A CELL READS BACK THE SAME: the same text, or, for a JSON object (a Docket cell rebuilt from rows: refactor 3f), the same value, key order aside. */
 function migrateSame_(a, b) {
   if (S(a) === S(b)) return true;
-  try { const x = JSON.parse(S(a)); return !!x && typeof x === 'object' && sameDeepPure_(x, JSON.parse(S(b))); } catch (e) { return false; }
+  const x = cellOf_(S(a)), y = cellOf_(S(b)); return !!x && typeof x === 'object' && sameDeepPure_(x, y);
 }
 function migrateCells_(t, row) { return JSON.stringify((t.headers || Object.keys(row).filter(h => h[0] !== '_')).map(h => (row[h] instanceof Date ? row[h].getTime() : S(row[h])))); }
 /* EACH CELL'S SIZE CAP, said once (the docket cell). */

@@ -31,7 +31,7 @@ const counted = o => new Proxy(o, { get: (t, k) => { const v = t[k]; return type
 ['PropertiesService', 'CacheService', 'LockService', 'ScriptApp'].forEach(k => { if (G[k] && typeof G[k] === 'object') G[k] = counted(G[k]); });
 const quiet = { log() {}, error() {}, warn() {} }, B = () => { const b = BV.load({ at: true, random: 0.5, google: G, console: quiet }); if (plant) b.$(plant); return b; };
 /* the owner's Docket: the fixture's shapes, as served now, and 84 more */
-const cell = OD.NOW_CELL(OD.CELL()); cell.lists[0].items.push(...OD.random(7, 84));
+const cell = OD.NOW_CELL(OD.CELL()); cell.lists[0].tasks.push(...OD.random(7, 84));
 B().$('(c => { docketWrite_(' + JSON.stringify(F.USERS.admin.personId) + ', JSON.stringify(c)); })(' + JSON.stringify(cell) + ')');
 const post = o => { C.calls = 0; C.cells = 0; C.svc = 0; const t = Date.now(), out = B().doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); return { ms: Date.now() - t, calls: C.calls, cells: C.cells, svc: C.svc, kb: Math.round(out.length / 1024), d: JSON.parse(out) }; };
 const signIn = () => post({ action: 'verifyLogin', email: F.USERS.admin.handle, name: F.USERS.admin.handle, pin: F.PIN, payload: 1 });

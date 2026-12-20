@@ -29,7 +29,7 @@ function docketIdsPure_(got) {
 function docketIdsTickKey_(k) { return 'habit:docket:' + k + '@'; }
 function docketIdsJob_() {
   const people = readKind_('person').rows.filter(r => S(r.person_id) && S(r.todo) !== ''), plan = {};
-  people.forEach(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
+  people.forEach(r => { let g = null; g = cellOf_(S(r.todo)); const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
   return { parts: [
     { tab: TAB.people, from: t => t.rows.filter(r => plan[S(r.person_id)]), to: r => ({ todo: JSON.stringify(plan[S(r.person_id)].got) }) },
     /* each tick row known by its own press id, as owner-reading-id-7dec did. */
@@ -39,7 +39,7 @@ function docketIdsJob_() {
     said: l => l.length + ' change(s): every Docket item given its own id, its ticks moved to the new key' };
 }
 function proofDocketIds_() {
-  const n = readKind_('person').rows.filter(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } return docketTasksAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
+  const n = readKind_('person').rows.filter(r => { let g = null; g = cellOf_(S(r.todo)); return docketTasksAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
   return n ? n + ' person(s) still hold a Docket item with no id' : '';
 }
 let DOCKET_IDS_ON_ = null;

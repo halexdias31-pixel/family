@@ -5,7 +5,7 @@
    makes n more of every field the schema (kinds.json docket.list) holds, from a seeded generator, for the property test. */
 'use strict';
 const CELL = () => ({ v: 1, plans: [{ id: 'plan-a', name: 'Plan A', parts: [['bible/web/01-genesis', 1, 50]], read: 2 }],
-  lists: [{ name: 'Docket', items: [
+  lists: [{ name: 'Docket', tasks: [
     { title: 'Food', rotate: 'food', of: '*', every: 8, unit: 'hour', start: '2026-12-01T00:00' },
     { title: 'Exercise', rotate: 'exercise', of: '*', every: 1, unit: 'day', start: '2026-12-01T00:00', minutes: 20 },
     { id: 'reading', title: 'Read 5 minutes', every: 1, unit: 'day', tracks: ['1@00:00=plan-a'], minutes: 5, place: 'home' },
@@ -59,7 +59,7 @@ const SUN = Date.UTC(2026, 11, 6, 12, 0), MON = Date.UTC(2026, 11, 7, 8, 0);
 const oneWhen = x => { if (!x || typeof x !== 'object' || x.when != null) return x; const y = Object.assign({}, x), w = {};
   if (y.start != null && y.start !== '') w.start = y.start; if (Array.isArray(y.dates) && y.dates.length) w.dates = y.dates; if (y.date != null && y.date !== '') w.day = y.date;
   delete y.start; delete y.dates; delete y.date; if (Object.keys(w).length) y.when = w; return y; };
-const CELL_ = () => { const c = CELL(); c.lists.forEach(L => { L.items = L.items.map(oneWhen); }); return c; };
+const CELL_ = () => { const c = CELL(); c.lists.forEach(L => { L.tasks = L.tasks.map(oneWhen); }); return c; };
 /* THE DOCKET AS IT IS SERVED NOW (reading stops cycling, owner 11 Dec): no `plans`, no `tracks` (a one-plan task kept its id and title). */
-const NOW_CELL = cell => { const c = JSON.parse(JSON.stringify(cell)); delete c.plans; c.lists.forEach(L => { L.items.forEach(x => { delete x.tracks; }); }); return c; };
+const NOW_CELL = cell => { const c = JSON.parse(JSON.stringify(cell)); delete c.plans; c.lists.forEach(L => { L.tasks.forEach(x => { delete x.tracks; }); }); return c; };
 module.exports = { CELL: CELL_, NOW_CELL, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };

@@ -33,7 +33,7 @@ function book(plant, read) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify(Object.assign({ id, first_name: 'Made', person_id: pid }, todo ? { todo: JSON.stringify(todo) } : {}))];
-  const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'return-part', title: 'Return a part', done: true, doneOn: '2026-11-20' }, { id: 'socials', title: 'Business socials', done: true, doneOn: '2026-11-25' },
+  const own = { v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'return-part', title: 'Return a part', done: true, doneOn: '2026-11-20' }, { id: 'socials', title: 'Business socials', done: true, doneOn: '2026-11-25' },
     { id: 'walk', title: 'Walk', every: 1, done: true, doneOn: '2026-11-28' }, { id: 'later', title: 'Later thing', done: false }, { id: 'open', title: 'Open thing' }] }] };
   const H = V().HEAD;
   mk('tasks', [H.tasks, person('A', 'PA', own), person('B', 'PB', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('entries', [H.submissions]);

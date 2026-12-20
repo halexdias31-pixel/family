@@ -10,7 +10,7 @@ const L = () => require('../lib/docket-rows.js');
 const W = () => require('../docket-texts.js').texts();
 const row = (id, pid, title, n) => [id, 'task', JSON.stringify(title), 'again', JSON.stringify([pid]), '',
   JSON.stringify({ length: 5, every: 1, list: 'Docket' })]; /* today's shape: no `order` or `keys` (none left live, ?shapes=old 13 Dec); its place is its place in the tab */
-const head = (pid, n) => [pid, 'docket', '', '', '', '', JSON.stringify({ person_id: pid, cell: { v: 1, lists: [{ name: 'Docket', items: { '~n': n } }] } })];
+const head = (pid, n) => [pid, 'docket', '', '', '', '', JSON.stringify({ person_id: pid, cell: { v: 1, lists: [{ name: 'Docket', tasks: { '~n': n } }] } })];
 function faults(plant, odd) {
   const out = [], T = W(), ids = Object.keys(T);
   if (ids.length < 2) return ['the work Prayers has fewer than two chapters'];
@@ -22,7 +22,7 @@ function faults(plant, odd) {
   if (plant && plant.code) $(plant.code);
   $('DOCKET_ON_ = true; clearCache(); return "";');
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
-  const before = cell('POWN'), want = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: full(ids[0]), length: 5, every: 1 }, { title: 'Laundry', length: 5, every: 1 }, { title: full(ids[1]), length: 5, every: 1 }] }] });
+  const before = cell('POWN'), want = JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: full(ids[0]), length: 5, every: 1 }, { title: 'Laundry', length: 5, every: 1 }, { title: full(ids[1]), length: 5, every: 1 }] }] });
   /* key order aside (the store hands a row's fields back in its own order; taskBase_ is order-blind) */
   const sorted = t => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
   if (sorted(before) !== sorted(want)) return ['the made-up Docket did not read as written: ' + before];
@@ -47,7 +47,7 @@ function faults(plant, odd) {
   const write = o => $('const t = read(TAB.people), r = t.rows.find(x => x.person_id === "POWN"); setCell(t, r, "todo", ' + JSON.stringify(o) + '); clearCache(); return read(TAB.people).rows.find(x => x.person_id === "POWN").todo;');
   if (require('../lib/canon.js').canon(write(want)) !== require('../lib/canon.js').canon(want)) out.push('the same Docket written read back differently');
   if (words('docket-POWN-a') !== JSON.stringify(T[ids[0]].say)) out.push('a write of the same Docket put the text back in the row');
-  const o = JSON.parse(want); o.lists[0].items[0].title += ' Amen.';
+  const o = JSON.parse(want); o.lists[0].tasks[0].title += ' Amen.';
   if (require('../lib/canon.js').canon(write(JSON.stringify(o))) !== require('../lib/canon.js').canon(o)) out.push('a prayer with changed words did not read back');
   return out;
 }

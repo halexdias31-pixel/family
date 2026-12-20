@@ -117,8 +117,8 @@ function pushFreshPure_(due, sent, now) {
 }
 /* ONE PERSON'S DOCKET, PLANNED AS THE SITE PLANS IT: their own cell and the lessons in their set. */
 function pushDueOf_(me, now) {
-  let got = null; try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  let got = null; got = cellOf_(S(me.todo));
+  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.tasks) ? L.tasks : [])));
   let shared = []; try { shared = docketSharedOf_(me); } catch (e) { shared = []; }
   return pushDuePure_(tasks.concat(shared), now, tickLeaves_(tasks, now));
 }

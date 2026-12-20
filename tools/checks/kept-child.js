@@ -14,7 +14,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), user = SB.USERS.child;
   /* the child's payload as live sends it (its asks with it, doget.gs getAsks_) */
   const body = JSON.parse(SB.shaped(SB.PAYLOAD(), user));
-  body.asks = { 'docket:fetch': { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: TASK }] }] } },
+  body.asks = { 'docket:fetch': { success: true, todo: { v: 1, lists: [{ name: 'Docket', tasks: [{ title: TASK }] }] } },
     'video:fetch': { success: true, videos: [] } };
   const answer = q => (!q.action ? body : null), delay = () => SLOW_MS;
   const shown = async pg => { const T = performance.now() + 30000;

@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const NOW = Date.UTC(2026, 11, 8, 12, 0);
 const day = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10);
 const PAY = 'Pay the window cleaner', BDAY = 'Birthday of Pat Made-up', BOIL = 'Book the boiler check';
-const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
+const TODO = () => ({ v: 1, lists: [{ name: 'Docket', tasks: [
   { id: 'a1', title: 'Water the plants', every: 1, when: day(-3) + 'T00:00' },
   { id: 'a2', title: PAY, when: day(0), time: '23:50' },
   { id: 'a3', title: 'Post the parcel', when: day(2), time: '10:00' },

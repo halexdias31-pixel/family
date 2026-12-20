@@ -41,8 +41,8 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
 /* MAKE IT A LESSON (makeLesson) WAS HERE: gone (owner, 9 Dec: booking is adding a task, the one form and the one save). */
 /* A PERSON'S DOCKET TASKS (their todo cell's one list), read; never throws. */
 function docketTasksOf_(p) {
-  let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
-  return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
+  let got = null; got = cellOf_(S(p && p.todo));
+  return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.tasks) ? L.tasks : []))) : [];
 }
 
 /* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, Online's Meet link; the minutes to get there

@@ -5,11 +5,11 @@
    Planted: the order lost, and two items of one title merged. because: should.safe+site.holds */
 'use strict';
 const L = () => require('../lib/docket-rows.js');
-const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], slots: [{ name: 'Morning', options: ['a'] }], lists: [{ name: 'Docket', items: [
+const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], slots: [{ name: 'Morning', options: ['a'] }], lists: [{ name: 'Docket', tasks: [
   { id: 'dk1', title: 'Laundry', every: 1, start: '2026-12-01T00:00' }, { title: 'Read\nsecond line', length: 5, due: '2026-12-09', notes: 'x' },
   { title: 'Same' }, { title: 'Same', link: require('../lib/made-up.js').DEAD_LINK }, { title: 'Odd fields', list: 'mine', order: 7, person_id: 'nope', keys: [1], '~t': true },
   { z: 1, title: 'Keys out of order', a: [1, { b: null }] }] }] };
-const TWO = { v: 1, lists: [{ name: 'Every 8 hours', items: [{ title: 'Walk' }] }, { name: 'Other', note: 'kept', items: [{ title: 'Walk' }, { title: 'Run' }] }] };
+const TWO = { v: 1, lists: [{ name: 'Every 8 hours', tasks: [{ title: 'Walk' }] }, { name: 'Other', note: 'kept', tasks: [{ title: 'Walk' }, { title: 'Run' }] }] };
 function faults(plant) {
   const out = [], x = L().book(OWN), $ = x.$, s = $;
   x.bk.tabs.tasks.v.push(x.person('B', 'PTWO', TWO).slice(), x.person('C', 'PRAW', 'not json').slice(), x.person('D', 'PNONE').slice(),
@@ -36,14 +36,14 @@ function faults(plant) {
   const write = (pid, o) => s('const t = read(TAB.people), r = t.rows.find(x => x.person_id === "' + pid + '"); setCell(t, r, "todo", ' + JSON.stringify(typeof o === 'string' ? o : JSON.stringify(o)) + '); clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
   const rows = pid => x.bk.tabs.tasks.v.filter(r => r[1] === 'task' && String(r[0]).indexOf('docket-' + pid + '-') === 0).length;
   const steps = [];
-  const o1 = JSON.parse(JSON.stringify(OWN)); o1.lists[0].items.reverse(); steps.push(['reversed', o1]);
-  const o2 = JSON.parse(JSON.stringify(o1)); o2.lists[0].items[1].title = 'Changed'; o2.lists[0].items.splice(3, 1); o2.lists[0].items.push({ title: 'Same' }, { title: 'New', every: 2 }); steps.push(['changed, removed, added', o2]);
-  const o3 = JSON.parse(JSON.stringify(o2)); o3.plans[0].from = '2026-12-05'; o3.lists[0].items.unshift(o3.lists[0].items.pop()); steps.push(['a plan and a move', o3]);
+  const o1 = JSON.parse(JSON.stringify(OWN)); o1.lists[0].tasks.reverse(); steps.push(['reversed', o1]);
+  const o2 = JSON.parse(JSON.stringify(o1)); o2.lists[0].tasks[1].title = 'Changed'; o2.lists[0].tasks.splice(3, 1); o2.lists[0].tasks.push({ title: 'Same' }, { title: 'New', every: 2 }); steps.push(['changed, removed, added', o2]);
+  const o3 = JSON.parse(JSON.stringify(o2)); o3.plans[0].from = '2026-12-05'; o3.lists[0].tasks.unshift(o3.lists[0].tasks.pop()); steps.push(['a plan and a move', o3]);
   steps.forEach(([what, o]) => { const got = write('POWN', o); if (canon(got) !== canon(JSON.stringify(o))) out.push(what + ': read back ' + got);
-    if (rows('POWN') !== o.lists[0].items.length) out.push(what + ': ' + rows('POWN') + ' rows for ' + o.lists[0].items.length + ' items'); });
+    if (rows('POWN') !== o.lists[0].tasks.length) out.push(what + ': ' + rows('POWN') + ' rows for ' + o.lists[0].tasks.length + ' items'); });
   const items = s('return JSON.stringify(docketTasksOf_(read(TAB.people).rows.find(x => x.person_id === "POWN")));');
   if (canon(items) !== canon(s('return JSON.stringify(docketTasksOf_({ todo: ' + JSON.stringify(JSON.stringify(o3)) + ' }));'))) out.push('docketTasksOf_ reads the rows differently');
-  if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', items: [{ title: 'First' }] }] })) !== '{"lists":[{"items":[{"title":"First"}],"name":"Docket"}],"v":1}') out.push('a first Docket did not become rows');
+  if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'First' }] }] })) !== '{"lists":[{"name":"Docket","tasks":[{"title":"First"}]}],"v":1}') out.push('a first Docket did not become rows');
   if (write('POWN', '') !== '' || rows('POWN')) out.push('a cleared Docket kept its rows');
   if (tasks() !== tasksBefore) out.push('Find › Tasks changed after the writes');
   if (cellA() !== JSON.stringify(OWN)) out.push("a write after the move changed the cell");
@@ -58,7 +58,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the order lost', code: 'docketOrdered_ = rows => rows.reverse();' },
-    { what: 'two items of one title merged', code: 'const _w = docketWrite_; docketWrite_ = (p, v, a) => { let o = null; try { o = JSON.parse(v); } catch (e) { return _w(p, v, a); } if (o && o.lists) o.lists.forEach(L => { const seen = {}; L.items = (L.items || []).filter(i => { const k = i && i.title; if (seen[k]) return false; seen[k] = 1; return true; }); }); return _w(p, JSON.stringify(o), a); };' }],
+    { what: 'two items of one title merged', code: 'const _w = docketWrite_; docketWrite_ = (p, v, a) => { let o = null; try { o = JSON.parse(v); } catch (e) { return _w(p, v, a); } if (o && o.lists) o.lists.forEach(L => { const seen = {}; L.tasks = (L.tasks || []).filter(i => { const k = i && i.title; if (seen[k]) return false; seen[k] = 1; return true; }); }); return _w(p, JSON.stringify(o), a); };' }],
   fail: 'the Docket as rows does not hold', pass: 'the Docket as rows rebuilds every cell, writes back exactly, and leaves Find › Tasks as it was'
 };
 if (require.main === module) {
