@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE TASKS TAB UNDER ITS GLOSSARY NAME (owner, 20 Dec): the store's tab copied whole as tasks under the write lock (the old tab kept, every row backed up first); readers take tasks once it exists (core.gs TAB_NEW_NAME_). */
+  { id: 'tasks-tab-20dec', proof: () => proofTasksTab_(), backups: ['backup_tasks_tab_20dec'], retry: true,
+    what: 'the store\'s tab copied whole under its glossary name, tasks, under the write lock; the old tab kept as it was (every row in the backup first)',
+    change: () => tasksTabJob_() },
   /* THE ENTRIES TAB UNDER ITS GLOSSARY NAME (owner, 20 Dec): the old answers tab copied whole as entries (the old tab kept, every row backed up first); readers take entries once it exists (core.gs TAB_NEW_NAME_). */
   { id: 'entries-tab-20dec', proof: () => proofEntriesTab_(), backups: ['backup_entries_tab_20dec'], retry: true,
     what: 'the old answers tab copied whole under its glossary name, entries; the old tab kept as it was (every row in the backup first)',
