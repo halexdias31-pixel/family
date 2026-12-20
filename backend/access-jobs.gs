@@ -58,8 +58,6 @@ const MIGRATIONS = [
     change: () => corePlaceJob_() },
   /* A JOB GOES ONCE PROVEN LIVE (owner, 13 Dec: fewest parts): its entry and its own file are deleted; the runner keeps no list of them. Its
      MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec and lesson-tasks-13dec. */
-  /* THE OWNER'S TASKS TIDIED (owner, 20 Dec): four tasks gone, the hand-typed category off all but film and tool (backup first). */
-  { id: 'docket-tidy-20dec', proof: () => proofDocketTidy_(), backups: ['backup_docket_tidy_20dec'], retry: true,
-    what: "four of the owner's own tasks deleted for good and the hand-typed category taken off every one of his tasks but film and tool (his Docket backed up whole first)",
-    change: docketTidyJob_ },
+  /* `docket-tidy-20dec` ran (20 Dec: four of the owner's tasks gone, hand-typed categories off; backup_docket_tidy_20dec); its id spent: a
+     Docket write keeps row ids in place, so the deleted tasks' ids now hold other tasks and a re-run would cut those. */
 ];
