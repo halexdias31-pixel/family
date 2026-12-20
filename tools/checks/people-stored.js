@@ -16,7 +16,7 @@ function run(read, tracked, plant) {
   if (at < 0 || end < 0) return ['backend/store-places.gs has no personRowsFor_'];
   const ctx = { S: v => (v == null ? '' : String(v).trim()), PLACE_GOAL_: 'place', jsonOr_: (v, d) => { try { return JSON.parse(v); } catch (e) { return d; } },
     taskJson_: v => { try { return JSON.parse(v); } catch (e) { return v; } } };
-  ctx.placeJoinPure_ = r => { const o = ctx.jsonOr_(r.fields, {}) || {}, w = ctx.taskJson_(r.words); if (w !== undefined && w !== '') o.name = w; return o; };
+  ctx.placeJoinPure_ = r => { const o = ctx.jsonOr_(r.extras, {}) || {}, w = ctx.taskJson_(r.words); if (w !== undefined && w !== '') o.name = w; return o; };
   ctx.storeRowsOf_ = (img, kind) => img.rows.filter(r => ctx.S(r.kind) === kind && ctx.S(r.id) && ctx.S(r.id)[0] !== '~'); ctx.personRows_ = img => ctx.storeRowsOf_(img, 'person');
   vm.runInNewContext(gp.slice(at, end) + '\nthis.f = personRowsFor_;', ctx);
   const rows = [{ kind: 'person', id: 'PX1', words: '"Zed"', fields: '{"handle":"zed1"}', set: '["PX1","PA"]' },
