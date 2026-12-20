@@ -36,7 +36,7 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
     const ix = LEARN.index || {}, gens = {}; all.forEach(x => { const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; if (g) (gens[g] = gens[g] || []).push(x); });
     out.genFiles = Object.keys(gens).length; for (const g of Object.keys(gens)) { const w = await learnGet_(g); gens[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.same_as || x.row_id] || {}; }); }
     const isGen = new Set([].concat(...Object.values(gens)).map(learnWire_));
-    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && d.items || {})[t] || {}; }); }
+    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && (d.tasks || d.items) || {})[t] || {}; }); }
   }
   const rows = learnRows_().filter(x => picked.has(learnWire_(x))); out.rows = rows.length; out.types = Object.keys(per).length;
   for (const r of rows) { const x = recOf_(r, r.kind); if (!x || !learnAsk_(x)) continue;

@@ -41,7 +41,7 @@ function faults(read, plant) {
     newId_ = p => p + Object.keys(__tasks).length;
     taskWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };
     taskDeleteOf_ = (k, b) => { __gone.push(b.task_id); delete __tasks[b.task_id]; return { ok: true }; };
-    libContent_ = ids => ({ items: Object.fromEntries(ids.map(t => [t, { html: '<p>Work out 3 &times; 4 &le; &pi;r<sup>2</sup></p>', answer: '12', mark_words: 'B1 cao' }])), missing: [] });`);
+    libContent_ = ids => ({ tasks: Object.fromEntries(ids.map(t => [t, { html: '<p>Work out 3 &times; 4 &le; &pi;r<sup>2</sup></p>', answer: '12', mark_words: 'B1 cao' }])), missing: [] });`);
   if (plant && plant.code) $(plant.code);
   const kid = 'findPerson("", "PKID")', own = 'findPerson("", "POWN")';
   const html = '<!doctype html><html><head><style>@page { size: A4; }</style></head><body><section class="print-paper"><article class="card"><p>Work out 4 cm<sup>2</sup></p><img src="https://drive.google.com/thumbnail?id=FIGX&sz=w400"><script>bad()</script></article></section></body></html>';

@@ -38,7 +38,7 @@ function run(read, tracked, p) {
   const lf = fn(ln, 'learnFill_'), asks = [], now = v => ({ then: (ok) => ok(v) });
   const L = vm.createContext({ DATA: { entries: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
     asking_: () => false, askOnce_: () => {}, askDone_: () => {}, askBatch_: (m, k, f) => f([k]), asked_: f => f(),
-    api: q => { asks.push(q); return now(q.mode === 'entries' ? { items: { 'Q-1': { answer: 'forty-two', entries: [{ at: 1, words: 'ran late' }] } } } : {}); } });
+    api: q => { asks.push(q); return now(q.mode === 'entries' ? { tasks: { 'Q-1': { answer: 'forty-two', entries: [{ at: 1, words: 'ran late' }] } } } : {}); } });
   try { vm.runInContext(lf + 'learnFill_("Q-1");', L);
     if (asks.length !== 1 || asks[0].mode !== 'entries' || String(asks[0].keys) !== 'Q-1') out.push('learnFill_ does not ask once, in mode entries, for its own key: ' + JSON.stringify(asks));
     if (!(L.ENTRY_FILL['Q-1'] || []).length || L.LEARN.tried['Q-1'].typed !== 'forty-two' || L.LEARN.tried['Q-1'].lazy) out.push('learnFill_ does not keep the card\'s entries and fill its typed answer');

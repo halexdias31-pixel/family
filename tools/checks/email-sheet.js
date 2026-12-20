@@ -28,7 +28,7 @@ function faults(read, plant) {
     const C = { 'q:Q-1': { html: '<p>Work out 3&frasl;4 + 1&frasl;8 and 2^3</p>', answer: '9', accept: 'nine', mark_words: 'B1 SECRET-MW' },
       'q:Q-2': { lead: '<p>The table</p>', html: '<table><tr><td>x</td><td>1</td></tr></table>', answer: 'SECRET-KEY-77', accept: 'SECRET-ACC' },
       'q:Q-3': { html: '<p>Explain why.</p>' }, 'q:Q-4': { html: '<p>Draw it.</p>', answer: '5', answer_type: 'drawing' }, 'q:Q-5': { html: '<p>Half of 10?</p>', answer: '5' } };
-    libContent_ = ids => ({ items: Object.fromEntries(ids.filter(t => C[t]).map(t => [t, C[t]])), missing: [] });
+    libContent_ = ids => ({ tasks: Object.fromEntries(ids.filter(t => C[t]).map(t => [t, C[t]])), missing: [] });
     globalThis.__mail = { messages: [] };
     inboxGet_ = path => { if (/^messages\\?/.test(path)) return { messages: __mail.messages.map(m => ({ id: m.id })) };
       const m = __mail.messages.find(x => path.indexOf('messages/' + x.id) === 0); return { internalDate: '1765180800000', payload: { mimeType: 'multipart/alternative', parts: [{ mimeType: 'text/plain', body: { data: m.data } }] } }; };`);

@@ -115,7 +115,7 @@ function libStepBook_() {
 /* THE SOURCE: the file as it was at LIB_SOURCE_COMMIT — every row with a private detail, as {id, json, sum}. */
 function libSource_(def, fetchText) {
   /* A FILE WITH NO PRIVATE ROW AT THE PINNED COMMIT (`newer`) is copied as nothing; its tab is filled by import. */
-  if (def.newer) return { items: [] };
+  if (def.newer) return { tasks: [] };
   let text = '';
   try {
     if (fetchText) text = fetchText(def.file);
@@ -139,7 +139,7 @@ function libSource_(def, fetchText) {
     const json = JSON.stringify(content);
     tasks.push({ id: id, json: json, sum: libSum_(json) });
   }
-  return { items: tasks };
+  return { tasks: tasks };
 }
 
 /* ONE STEP. Writes from where the last step stopped (row 2 + n is task n, always, so writing a row twice writes it the
@@ -168,11 +168,11 @@ function libCopy_(o) {
       const src = libSource_(def, o.fetchText);
       if (src.error) { st.error = src.error; break; }
       /* THE SOURCE CHANGED SHAPE SINCE THE LAST STEP (it cannot at a pinned commit, but a count is cheap to ask). */
-      if (f.total && f.total !== src.items.length) { f.next = 0; f.checked = 0; }
-      f.total = src.items.length;
+      if (f.total && f.total !== src.tasks.length) { f.next = 0; f.checked = 0; }
+      f.total = src.tasks.length;
       const sh = libSheet_(def, f.total);
       while (f.next < f.total && !late()) {
-        const batch = src.items.slice(f.next, f.next + (o.batch || LIB_BATCH));
+        const batch = src.tasks.slice(f.next, f.next + (o.batch || LIB_BATCH));
         sh.getRange(2 + f.next, 1, batch.length, 3 + LIB_PARTS).setValues(batch.map(libRowOut_));
         f.next += batch.length;
         st.beat = Date.now();
@@ -189,7 +189,7 @@ function libCopy_(o) {
         const n = Math.min(LIB_.checkPass, f.total - f.checked);
         const got = sh.getRange(2 + f.checked, 1, n, 3 + LIB_PARTS).getValues();
         for (let i = 0; i < n && !bad; i++) {
-          const want = src.items[f.checked + i], have = libRowIn_(got[i]);
+          const want = src.tasks[f.checked + i], have = libRowIn_(got[i]);
           if (have.id !== want.id) bad = 'row ' + (2 + f.checked + i) + ' is ' + have.id + ', not ' + want.id;
           else if (have.sum !== want.sum) bad = want.id + ' has the wrong checksum';
           else if (libSum_(have.json) !== want.sum) bad = want.id + ' does not read back as it was written';
@@ -267,7 +267,7 @@ function libIndex_(def, sh, gen, cache, fresh) {
   if (cache) libCachePut_(cache, key, JSON.stringify(at));
   return at;
 }
-/* `ids` ARE TYPED (`q:Q-1a`). Returns { items: {typed: content}, missing: [typed] } — missing is an id the tab has no row for. */
+/* `ids` ARE TYPED (`q:Q-1a`). Returns { tasks: {typed: content}, missing: [typed] } — missing is an id the tab has no row for. */
 function libContent_(ids, fresh) {
   const gen = libGen_();
   const cache = CacheService.getScriptCache();
@@ -322,7 +322,7 @@ function libContent_(ids, fresh) {
       i = j + 1;
     }
   });
-  return { items: tasks, missing: missing };
+  return { tasks: tasks, missing: missing };
 }
 
 /* ---------- THE TOOLS' COPY: out a page at a time, and back in (an admin's, from tools/content.js library) ---------- */
