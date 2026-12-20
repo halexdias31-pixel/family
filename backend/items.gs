@@ -585,7 +585,7 @@ function taskSet_(body, v) {
   /* NOBODY TAKES THEMSELVES OFF A SHARED TASK (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
-     `item_id` is the task, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
+     `target_id` is the task, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
   if (!own) { const askedId = S(body.item), mine = taskRows_('task').find(it => rowTaskIdOf_(it.data) === askedId && pidsOf_(it.data).indexOf(v.id) !== -1);
     if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
@@ -613,7 +613,7 @@ function taskTimeline_(body, v) {
 }
 
 /* ---------- ONE DO-LATER LIST (owner, 4 Dec): any task (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
-   it: a task whose `item_id` is that task, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
+   it: a task whose `target_id` is that task, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
    is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does something in one way for all its parts) */
 function taskDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');

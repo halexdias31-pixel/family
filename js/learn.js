@@ -698,7 +698,7 @@ const TASK_SET = {};
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
 const taskSetOf_ = x => { const k = pickKey_(x); if (k in TASK_SET) return TASK_SET[k]; const me = USER && USER.personId, list = listOf_;
   if (taskOwned_(x)) return list(x.person_id);
-  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.target_id || r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
+  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.target_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
@@ -782,11 +782,11 @@ function taskPills_(x) {
 /* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
    `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
-   task (item_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
+   task (target_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
 const printSel_ = () => printPapersOf_(TOOL_FROM_.sel);
-const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.target_id || t.item_id || '') === 'print:' + key) || null; };
+const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.target_id || '') === 'print:' + key) || null; };
 /* WHAT A TOOL ACTS ON (owner, 13 Dec: print and post and the e-ink are tools, tasks under Task › Tool): the last selection in view that was not
    the tools' own (shell.js keeps it as each path is drawn), so a selection is chosen in the Finder and then sent from its tool. */
 const TOOL_FROM_ = { sel: [] };
@@ -794,7 +794,7 @@ const toolFrom_ = shown => { if (shown.length && !shown.some(x => x && x.categor
 /* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
 function printOwnPills_(x) {
   if (!USER || !x) return [];
-  const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.target_id || x.item_id || ''));
+  const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.target_id || ''));
   if (own) return may_('site') ? [pill_('go', { attrs: { href: driveOpen_(own[2]), target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
     pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
