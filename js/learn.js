@@ -128,6 +128,9 @@ const learnNeeded_ = tasks => !!(STUFF.filters.length || (tasks || []).some(x =>
 const learnStubs_ = () => { const J = libOf_('question').joined || {};
   return [J.kind].filter(Boolean).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
+/* A CARD'S OWN ID (owner, 20 Dec: ink drawn on one question showed on the next): its prefix and its own key, never the row it is the same as nor its
+   paper's name, so whatever is kept per card (the Drawable pad's ink, a tool turned on) belongs to that one card. */
+const learnOwnId_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return ''; const k = [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#'); return k.replace(/#/g, '') ? L.prefix + ':' + k : ''; };
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
 /* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined detail the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
@@ -461,7 +464,7 @@ function learnAnswerPart_(x) {
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(typeof cardScore_ === 'function' && cardScore_(x).got ? [] /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */

@@ -102,10 +102,29 @@ const taskCardOf_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.sl
   /* A FACE (o.look, o.photo: a kind whose card names a photo, shell.js card_): its photo first, then the one card as every card. */
   return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look ? { class: ['card', o.look] } : {}), role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
     html: [pill_('body', { join: '', html: [].concat(o.lead || [] /* ITS PICTURES FIRST (owner, 13 Dec card v4: picture, name, … one order) */, [pic || name || head ? pill_('title', { html: [pic, name, head].filter(Boolean).join(' ') }) : '']) /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
+/* A FIGURE WHOLE, AND ITS OWN (owner, 20 Dec: a reflection's squared grid not drawn, so it could not be answered): a figure read from a paper
+   often draws its grid by a class its own <style> says (stroke, fill), or by a pattern or clip it names by id. The <style> is taken out as unsafe,
+   so each of its plain rules is first written onto the parts it names (selectors of tag, .class, #id), as their own style; and every id is made
+   the figure's own (a suffix from its content, the references to it too), so two figures on one screen never draw each other's grid, clip or pattern. */
+function svgOwn_(svg) {
+  const got = new Map(); /* each part's rules in the sheet's order, then its own style last: the later wins, as CSS has it */
+  svg.querySelectorAll('style').forEach(st => String(st.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}@]+)\{([^{}]*)\}/g, (m, sel, body) => {
+    const decl = body.trim().replace(/;?\s*$/, ''); if (!decl || /url\(\s*['"]?(?!#)|expression|javascript:/i.test(decl)) return m;
+    sel.split(',').map(x => x.trim()).filter(x => /^[\w.#\s>-]+$/.test(x)).forEach(x => { try { svg.querySelectorAll(x).forEach(n => got.set(n, (got.get(n) || '') + decl + ';')); } catch (e) { /* a selector this browser does not read is left */ } });
+    return m; }));
+  got.forEach((d, n) => n.setAttribute('style', d + (n.getAttribute('style') || '')));
+  const ids = [...svg.querySelectorAll('[id]')].map(n => n.id); if (!ids.length) return;
+  const sfx = '-f' + [...svg.outerHTML].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) /* by its own content: the same figure the same ids each paint, another figure others */, own = new Set(ids), re = /url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g;
+  svg.querySelectorAll('[id]').forEach(n => { n.id = n.id + sfx; });
+  svg.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
+    if ((a.name === 'href' || a.name === 'xlink:href') && /^#/.test(a.value) && own.has(a.value.slice(1))) n.setAttribute(a.name, a.value + sfx);
+    else if (/url\(/.test(a.value)) n.setAttribute(a.name, a.value.replace(re, (m, q, id) => (own.has(id) ? 'url(#' + id + sfx + ')' : m))); }));
+}
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
   t.innerHTML = String(h || '');
+  t.content.querySelectorAll('svg').forEach(svgOwn_);
   t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(n => n.remove());
   t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
   return t.innerHTML;

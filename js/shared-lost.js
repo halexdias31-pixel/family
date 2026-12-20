@@ -5,13 +5,28 @@ const learnFigNeed_ = t => { t = String(t || '').replace(/\b(?:a|any|or) diagram
 const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/; /* a PDF font's private glyph (a bracket or fraction piece no font draws): the maths it held is lost (js/learn.js lostGlyphs_) */
 const LEARN_LOST_MARK_ = /\[[^\]]*\b(NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b[^\]]*\]/i; /* a placeholder the reader of a paper left in its words */
+/* A TRANSFORMATION ASKED ON NO GRID (owner, 20 Dec: "Reflect shape A in the mirror line" drawn with no squares cannot be answered): words asking to
+   reflect, rotate, translate or enlarge, whose drawn figures (<svg>) hold no grid: no pattern, nothing named grid, fewer than ten lines (a <line>
+   or a path's move). A picture (<img>) is not read, so it is never called gridless. */
+const LEARN_XFORM_ = /\b(?:reflect|rotate|translate|enlarge)\w*\b[^.<]{0,80}\b(?:shape|triangle|quadrilateral|trapezium|parallelogram|rectangle|flag|object|[A-Z])\b|\bmirror line\b|\bcentre of (?:rotation|enlargement)\b/i;
+const svgGridded_ = v => /<pattern\b|grid/i.test(v) || ((v.match(/<line\b/gi) || []).length + (v.match(/\bd\s*=\s*["'][^"']*/gi) || []).reduce((n, d) => n + (d.match(/[Mm]/g) || []).length, 0) + (v.match(/<polyline\b/gi) || []).length) >= 10;
+const figNoGrid_ = (words, figs) => { const svgs = String(figs || '').match(/<svg\b[\s\S]*?<\/svg>/gi) || [];
+  return LEARN_XFORM_.test(String(words || '').replace(/<[^>]*>/g, ' ')) && svgs.length > 0 && !svgs.some(svgGridded_); };
+/* MORE THAN ONE NUMBERED QUESTION IN ONE CARD'S WORDS (owner, 20 Dec: a whole paper read as one card): two or more "Total for Question N" of
+   different numbers; or three or more numbered parts that run on (1, 2, 3 …) each opening a paragraph, in words that speak of marks. */
+const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, ' ');
+  if (new Set([...t.matchAll(/\bTotal for Question (\d+)/gi)].map(m => m[1])).size >= 2) return true;
+  const at = [...s.matchAll(/(?:^|<p\b[^>]*>|<br\s*\/?>|<li\b[^>]*>)\s*(?:<[^>]+>\s*)*(\d{1,2})[.)]?\s+(?=[A-Z])/g)].map(m => +m[1]);
+  let run = 1; for (let i = 1; i < at.length; i++) { run = at[i] === at[i - 1] + 1 ? run + 1 : 1; if (run >= 3 && /\bmarks?\b/i.test(t)) return true; } return false; };
 const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || ''))
+  || manyAsked_(x.html) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
   || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
 /* WHAT THE BACKEND SAYS OF A ROW'S WORDS, beside the names of the details it holds (library-machine.gs libMachineHas_, `?cards=has`), no word
-   itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture. */
+   itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture, `~many` more than one numbered question, `~xform` a transformation asked, `~svg` a figure drawn, `~grid` one holds a grid. */
 const lostTokens_ = w => { const h = String((w && w.html) || ''), own = LEARN_PIC_.test(h) || /<svg|<img/i.test(String((w && w.diagram) || ''));
-  return [LEARN_LOST_MARK_.test(h) ? '~ph' : '', Object.keys(w || {}).some(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])) ? '~glyph' : '', ...Object.keys(w || {}).filter(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])).map(f => '~glyph:' + f), learnFigNeed_(h) && !own ? '~fig' : '', LEARN_PIC_.test(h) ? '~pic' : ''].filter(Boolean); };
+  return [LEARN_LOST_MARK_.test(h) ? '~ph' : '', Object.keys(w || {}).some(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])) ? '~glyph' : '', ...Object.keys(w || {}).filter(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])).map(f => '~glyph:' + f), learnFigNeed_(h) && !own ? '~fig' : '', LEARN_PIC_.test(h) ? '~pic' : '', manyAsked_(h) ? '~many' : '',
+    LEARN_XFORM_.test(h.replace(/<[^>]*>/g, ' ')) ? '~xform' : '', /<svg\b/i.test(h + String((w && w.diagram) || '')) ? '~svg' : '', ((h + String((w && w.diagram) || '')).match(/<svg\b[\s\S]*?<\/svg>/gi) || []).some(svgGridded_) ? '~grid' : ''].filter(Boolean); };
 /* THE ROWS THAT CANNOT BE SHOWN WHOLE, from the public rows and those words (tools/machine-cards.js, at the deploy): a placeholder; or a figure
    referred to that no row of its question (its stem, a part: js/learn.js learnStems_) holds as a figure or a picture in its words. */
 /* `details` (the schema's question answer.lostGlyphs, the site's own rule: js/learn.js lostGlyphs_): a glyph withholds a row only where it sits in
@@ -19,6 +34,8 @@ const lostTokens_ = w => { const h = String((w && w.html) || ''), own = LEARN_PI
 const glyphLost_ = (t, details) => { if (t.indexOf('~glyph') === -1) return false; const at = t.filter(x => x.indexOf('~glyph:') === 0);
   return !details || !at.length || at.some(x => details.indexOf(x.slice(7)) !== -1); };
 const lostIds_ = (rows, has, details) => { const k = r => r.paper_id + '|' + r.question, toks = id => String((has && has[id]) || '').split(/\s+/), fig = new Set();
-  rows.forEach(r => { const t = toks(r.row_id); if (r.paper_id && (t.indexOf('diagram') !== -1 || t.indexOf('~pic') !== -1)) fig.add(k(r)); });
-  return rows.filter(r => { const t = toks(r.row_id); return t.indexOf('~ph') !== -1 || glyphLost_(t, details) || (t.indexOf('~fig') !== -1 && !fig.has(k(r))); }).map(r => r.row_id); };
-if (typeof module !== 'undefined') module.exports = { learnFigNeed_, learnWordsLost_, LEARN_PIC_, LEARN_LOST_MARK_, LOST_GLYPH_, lostTokens_, lostIds_ };
+  const svg = new Set(), grid = new Set(); /* a question whose rows draw a figure (~svg), and one whose figures hold a grid (~grid) */
+  rows.forEach(r => { const t = toks(r.row_id); if (r.paper_id && (t.indexOf('diagram') !== -1 || t.indexOf('~pic') !== -1)) fig.add(k(r)); if (t.indexOf('~svg') !== -1) svg.add(k(r)); if (t.indexOf('~grid') !== -1) grid.add(k(r)); });
+  return rows.filter(r => { const t = toks(r.row_id); return t.indexOf('~ph') !== -1 || t.indexOf('~many') !== -1 /* a card holding more than one question */ || glyphLost_(t, details) || (t.indexOf('~fig') !== -1 && !fig.has(k(r)))
+    || (t.indexOf('~xform') !== -1 && svg.has(k(r)) && !grid.has(k(r))) /* a transformation asked on figures with no grid */; }).map(r => r.row_id); };
+if (typeof module !== 'undefined') module.exports = { learnFigNeed_, learnWordsLost_, figNoGrid_, manyAsked_, svgGridded_, LEARN_PIC_, LEARN_LOST_MARK_, LOST_GLYPH_, lostTokens_, lostIds_ };
