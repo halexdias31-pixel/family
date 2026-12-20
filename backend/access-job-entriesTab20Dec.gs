@@ -13,6 +13,7 @@ function entriesTabMake_() {
 }
 /* THE COUNT PROOF: every old row is on the new tab (the new one may have more, written since). */
 function proofEntriesTab_() {
+  if (!entriesTabMade_() && !tabFind_(entriesBook_(), [ENTRIES_OLD_TAB_()])) return ''; /* no old tab: nothing to copy (20 Dec, live) */
   if (!entriesTabMade_()) return 'no ' + ENTRIES_NEW_TAB_ + ' tab yet';
   const a = entriesTabOld_().rows.length, b = inboxTabsRead_(ENTRIES_NEW_TAB_).rows.length;
   return b >= a ? '' : ENTRIES_NEW_TAB_ + ' has ' + b + ' row(s), the old tab had ' + a;

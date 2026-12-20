@@ -29,13 +29,13 @@ function requestFresh_() {
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
 /* A TAB'S GLOSSARY NAME (docs/glossary.md), read first once its job (entries-tab-20dec, tasks-tab-20dec) has made it; the old name still read until then. */
 const TAB_NEW_NAME_ = { [TAB.submissions]: 'entries', [TAB.things]: 'tasks' };
-const tabNames_ = name => (TAB_NEW_NAME_[name] ? [TAB_NEW_NAME_[name], name] : [name]);
+const tabNames_ = name => [TAB_NEW_NAME_[name] || name]; /* the new name alone: tasks-tab-20dec and col-names-20dec ran and were proven (20 Dec, ?jobs=done) */
 function sheetFor_(name) {
   const w = WHERE[name];
-  if (!w) return { id: '', names: tabNames_(name), make: name, away: '(not in WHERE)' };
+  if (!w) return { id: '', names: tabNames_(name), make: tabNames_(name)[0], away: '(not in WHERE)' };
   return { id: FILES[w.file] || '',
            names: tabNames_(name),
-           make: name, away: w.file };
+           make: tabNames_(name)[0], away: w.file };
 }
 
 /* ---------- `documents_()` WAS HERE, AND THERE IS NOTHING LEFT FOR IT TO READ § */
