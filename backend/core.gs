@@ -82,7 +82,10 @@ function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRo
 /* A TAB GONE (an expired backup). */
 function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.deleteSheet(sh); return !!sh; }
 /* THE HEADER ROW, each trimmed. */
-function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => String(h).trim()) : []; }
+/* A COLUMN'S NEW NAME READ AS ITS OLD ONE (owner, 20 Dec; none of the new names is a header anywhere: schema.json): a header renamed by its job
+   (col-names-20dec) is read and written under the name the code says, so both names work during the switch. */
+const colOldName_ = h => (h === 'target_id' ? 'item_id' : h === 'target_task' ? 'item' : h === 'extras' ? 'fields' : h);
+function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => colOldName_(String(h).trim())) : []; }
 /* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
 function tabWiden_(sh, have, missing) {
   const need = have.length + missing.length;
