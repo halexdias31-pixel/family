@@ -198,34 +198,34 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
   const t = readKind_('person'), iAmAdmin = !!v.site, adminEditing = pidOf_(r) !== v.id;
-  const fields = body.fields || {};
+  const given = body.fields || {};
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
-  const sent = re => Object.keys(fields).some(f => re.test(f));
+  const sent = re => Object.keys(given).some(f => re.test(f));
   const HOUR = AVAIL_SLOT_RE;
-  const S_ = profileSent_(fields, allowed, sent, HOUR);
+  const S_ = profileSent_(given, allowed, sent, HOUR);
   const placeTab = S_.placesSent ? placesTab_() : null;
   const columnsNo = profileColumnsNo_(has, placeTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
   if (columnsNo) return columnsNo;
-  const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
+  const valueNo = profileValueRefusal_(given, allowed, S_.dobSent, S_.photosSent);
   if (valueNo) return valueNo;
   /* A TEXT DETAIL'S LONGEST (`chars`, kinds.json `fields`, the same number the box stops at): refused, not cut. */
-  const tooLong = Object.keys(fields).find(f => askProps_(f).chars && S(fields[f]).length > askProps_(f).chars);
+  const tooLong = Object.keys(given).find(f => askProps_(f).chars && S(given[f]).length > askProps_(f).chars);
   if (tooLong) return nothingSaved_('That is too long: at most ' + askProps_(tooLong).chars + ' characters (' + tooLong.replace(/_/g, ' ') + ').');
-  const wanted = Object.keys(fields)
+  const wanted = Object.keys(given)
     .filter(f => !HOUR.test(f) && !LIBRARY_FIELD.test(f) && !QUAL_FIELD.test(f)
               && !PHONE_FIELD.test(f) && !DOB_FIELD.test(f) && !PHOTO_FIELD.test(f) && !JOB_FIELD.test(f)
               && f !== 'venues_ok' && allowed.indexOf(f) !== -1);
   const noColumn = wanted.filter(f => !has(f));
   if (noColumn.length) return { error: text_('err-no-column-admin', { cols: noColumn.join(', ') }), why: 'no-column' };
-  const asked = profileRefused_(r, wanted, fields, iAmAdmin);
+  const asked = profileRefused_(r, wanted, given, iAmAdmin);
   const elseSent = S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!placeTab;
   if (asked.refused.length && !wanted.length && !elseSent) return nothingSaved_(asked.refused.map(p => p[1]).join(' '));
-  const rowNo = profileRowNo_(r, has, wanted, fields, asked.priceAsked);
+  const rowNo = profileRowNo_(r, has, wanted, given, asked.priceAsked);
   if (rowNo) return rowNo;
-  const mail = profileMailPlan_(r, wanted, fields);
+  const mail = profileMailPlan_(r, wanted, given);
   if (mail.fail) return mail.fail;
-  Object.assign(P, { t, fields, wanted, asked, mail, placeTab, S_, adminEditing });
+  Object.assign(P, { t, fields: given, wanted, asked, mail, placeTab, S_, adminEditing });
   return '';
 }
 /* 2. EVERY CELL THE ROW TAKES, one object (profilePut_). */

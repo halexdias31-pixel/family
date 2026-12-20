@@ -16,12 +16,12 @@ function docketIdsCards_(items) {
   try { return taskRead_(items); } finally { if (!had) delete globalThis.KINDS_; }
 }
 function docketIdsPure_(got) {
-  const items = docketTasksAll_(got), need = items.filter(x => x.id == null || S(x.id) === '');
+  const tasks = docketTasksAll_(got), need = tasks.filter(x => x.id == null || S(x.id) === '');
   if (!need.length) return null;
-  const before = docketIdsCards_(items).map(x => (x && (x.id != null && S(x.id) !== '' ? S(x.id) : S(x.title))) || '');
-  const used = {}; items.forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
+  const before = docketIdsCards_(tasks).map(x => (x && (x.id != null && S(x.id) !== '' ? S(x.id) : S(x.title))) || '');
+  const used = {}; tasks.forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
   need.forEach(x => { x.id = docketIdFor_(x, used); });
-  const after = docketIdsCards_(items).map(x => S(x && x.id));
+  const after = docketIdsCards_(tasks).map(x => S(x && x.id));
   const moves = [], seen = {};
   before.forEach((o, i) => { const n = after[i]; if (o && n && o !== n && !seen[o]) { seen[o] = 1; moves.push([o, n]); } });
   return { got: got, moves: moves };
