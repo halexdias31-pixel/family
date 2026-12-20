@@ -82,7 +82,10 @@ function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRo
 /* A TAB GONE (an expired backup). */
 function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.deleteSheet(sh); return !!sh; }
 /* THE HEADER ROW, each trimmed. */
-function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => String(h).trim()) : []; }
+/* A COLUMN'S GLOSSARY NAME READ AS ITS OLD ONE (docs/glossary.md, owner 20 Dec): a header renamed in the sheet by its job is read and written
+   under the name the code says until the code moves too, so both names work during the switch. */
+const COL_NEW_NAME_ = { task_id: 'item_id', task: 'item', details: 'fields' };
+function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => String(h).trim()).map(h => COL_NEW_NAME_[h] || h) : []; }
 /* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
 function tabWiden_(sh, have, missing) {
   const need = have.length + missing.length;
@@ -387,7 +390,7 @@ function storeEventsOf_(kinds, who) {
   return out;
 }
 const storeTasksTab_ = () => TAB.things;
-const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
+const storeSheetIn_ = (ss, tab) => tabFind_(ss, tabNames_(tab));
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();

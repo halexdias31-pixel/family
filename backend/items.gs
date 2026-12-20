@@ -586,11 +586,11 @@ function taskSet_(body, v) {
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the task, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = taskRows_('task').find(it => rowTaskIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
+  if (!own) { const askedId = S(body.item), mine = taskRows_('task').find(it => rowTaskIdOf_(it.data) === askedId && pidsOf_(it.data).indexOf(v.id) !== -1);
     if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
-    return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
+    return taskWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || askedId, item_id: askedId, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
   const have = taskRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = listOf_(have.data[own]), out = body.out === true;

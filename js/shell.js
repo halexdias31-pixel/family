@@ -618,11 +618,11 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   /* A QUESTION'S CHOICES ARE ITS CONTENT (owner, 14 Dec: "Circle all the cube numbers" drawn with no numbers): its `choices` drawn after its words, as a list. */
   const opts = learnAsk_(x) && typeof x.choices === 'string' && x.choices.trim() && cardHides_(x).indexOf('choices') === -1 && sees_(x, 'choices') ? ['choices'] : [];
-  const fields = (x.html ? ['html'] : []).concat(opts, cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const shownDetails = (x.html ? ['html'] : []).concat(opts, cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'choices' && opts.length ? pill_('line', { text: [...new Set(x.choices.split(/\s*\|\s*/).filter(Boolean))].join(', ') }) /* a list, comma-separated (numList_) */ : f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list detail a line per task (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
-  const drawn = fields.map(draw).filter(Boolean);
+  const drawn = shownDetails.map(draw).filter(Boolean);
   return { words: drawn.filter(h => !/^<figure/.test(h)), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
     last: ans }; }; /* what marks it is never on the question (its mark scheme task is). because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this detail with this value, the one name they
