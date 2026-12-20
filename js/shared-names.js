@@ -18,7 +18,7 @@ const lessonHeading_ = (learner, subject) => [learner, subject].map(s => String(
 const colName_ = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
 const detailName_ = c => String(c).replace(/_([a-z0-9])/g, (m, x) => x.toUpperCase());
 /* A LIBRARY TASK'S TITLE (schema step 3: title is never optional, and never typed twice): derived from its content, its own title or
-   name, else its text's first line, cut to 80 characters; else its activity and id. Said here once for the backend's write (library-things.gs)
+   name, else its text's first line, cut to 80 characters; else its activity and id. Said here once for the backend's write (library-tasks.gs)
    and the schema's reading of the Ledger (tools/lib/schema.js). */
 function libTitle_(content, fallback) {
   const c = content && typeof content === 'object' ? content : {}, pick = [c.title, c.name, c.heading, c.text, c.body].find(v => typeof v === 'string' && v.trim());

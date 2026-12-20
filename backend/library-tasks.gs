@@ -1,4 +1,4 @@
-/* @family. — backend/library-things.gs THE LIBRARY'S PRIVATE HALF IN THE ONE TASKS STORE (owner, 9 Dec; step 3a: the lib_* tabs move into
+/* @family. — backend/library-tasks.gs THE LIBRARY'S PRIVATE HALF IN THE ONE TASKS STORE (owner, 9 Dec; step 3a: the lib_* tabs move into
    the one tasks store, one learning activity a PR). A library file whose activity says `store: things` (kinds.json `library.activities`,
    LIB_FILES `store`) keeps each task's private details as one tasks row of kind `task`: its id the task's id on the wire (`in:<insert_id>`),
    its details `{ activity, sum, content }` (the content as JSON, its SHA-256 beside it, asked again of what is read). These rows are the

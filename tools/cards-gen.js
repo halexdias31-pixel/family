@@ -68,7 +68,7 @@ function kindParts() {
     + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';\n'
     /* WHAT A SHARED TASK SENDS (schema.json kinds.task.fields `shared: true`): the details everyone on a task receives, read by items.gs sharedRowPure_. */
     + 'const TASK_SHARED = ' + JSON.stringify(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.fields).filter(([, v]) => v && v.shared).map(([k]) => k)) + ';\n'
-    /* THE EVENTS TAB (schema.json `ledger.events`): its name and columns, read by store-things.gs TAB_HEADS. */
+    /* THE EVENTS TAB (schema.json `ledger.events`): its name and columns, read by store-tasks.gs TAB_HEADS. */
     + 'const LEDGER_EVENTS = ' + JSON.stringify(L.events || {}) + ';\n'
     /* THE STORE'S OWN TABS (schema.json `ledger.store`): the things tab's and the old items tab's columns. */
     + 'const LEDGER_STORE = ' + JSON.stringify((({ say, ...o }) => o)(L.store || {})) + ';\n'

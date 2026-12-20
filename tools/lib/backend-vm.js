@@ -76,9 +76,9 @@ function book() {
   return { tabs, ss, sheet };
 }
 
-/* THE LEDGER TABS' HEADERS, read from the backend itself (one fact, one place): backend/store-things.gs TAB_HEADS; and the retired tabs'
+/* THE LEDGER TABS' HEADERS, read from the backend itself (one fact, one place): backend/store-tasks.gs TAB_HEADS; and the retired tabs'
    (submissions, rooms) as they last stood, for the checks that prove their moves. */
-const HEAD = Object.assign(vm.runInNewContext((src => (L => 'const LEDGER_EVENTS = ' + JSON.stringify(L.events) + ';\nconst LEDGER_STORE = ' + JSON.stringify(L.store) + ';\n')(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).ledger) + /const ITEMS_COLS = [^\n]*\n/.exec(src)[0] + /const TAB_HEADS = [^\n]*\n/.exec(src)[0] + 'TAB_HEADS')(fs.readFileSync(path.join(ROOT, 'backend', 'store-things.gs'), 'utf8'))), {
+const HEAD = Object.assign(vm.runInNewContext((src => (L => 'const LEDGER_EVENTS = ' + JSON.stringify(L.events) + ';\nconst LEDGER_STORE = ' + JSON.stringify(L.store) + ';\n')(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).ledger) + /const ITEMS_COLS = [^\n]*\n/.exec(src)[0] + /const TAB_HEADS = [^\n]*\n/.exec(src)[0] + 'TAB_HEADS')(fs.readFileSync(path.join(ROOT, 'backend', 'store-tasks.gs'), 'utf8'))), {
   submissions: ['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback'],
   rooms: ['room_id', 'venue', 'name', 'rate_per_hour', 'concession_rate', 'min_capacity', 'max_capacity', 'availability', 'notes', 'active'] });
 

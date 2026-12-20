@@ -9,7 +9,7 @@ The questions, content cards, practicals and projects are each two halves:
   (which private fields the Ledger holds for the row) and, on a question, `function_verified`.
 - **The content** — the private fields (`LIB_FILES` in `backend/constants.gs` names them), in the Ledger's
   `lib_questions` and `lib_projects` tabs, one row per item, as JSON, and the textbooks', practicals' and inserts' in the
-  things store (tasks with that activity, `backend/library-things.gs`). On a working
+  things store (tasks with that activity, `backend/library-tasks.gs`). On a working
   machine, a copy in `data-private/<file>.json`, which git ignores. **Never commit it, never paste it into an issue.**
 
 The site reads the cards from the repository and asks `libItems` for an item's content when the card is opened

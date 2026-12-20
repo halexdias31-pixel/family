@@ -154,7 +154,7 @@ function storeCellOut_(v) {
   const base = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
   return { $d: Math.round((mid - base) / DAY_MS_) + (v - mid) / DAY_MS_ };
 }
-/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, task, data}), the old row whole in `data`; an task kind's in the tasks tab (store-things.gs). */
+/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, task, data}), the old row whole in `data`; an task kind's in the tasks tab (store-tasks.gs). */
 const STORE_MARK = '~moved';
 function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].sheet; return s.to === 'events' ? s : null; }
 /* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the tasks and events tabs are read as their `kind` column first, */
@@ -250,7 +250,7 @@ function storeRead_(name, kinds) {
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
   /* IN TASKS, ONE ROW PER ID (tasksOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET TASK IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
-  /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
+  /* A LIBRARY ROW IS A TASK ROW TOO (library-tasks.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
     const once = tasksOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));

@@ -27,7 +27,7 @@ function bookingInboxRun_() {
   const t = readKind_('person'), ss = t.sheet && t.sheet.getParent();
   if (!ss) return 'no ledger'; // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
   let ib = ss.getSheetByName(BOOKING_INBOX_TAB);
-  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox tasks (store-things.gs inboxTasks_), each by the one run. */
+  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox tasks (store-tasks.gs inboxTasks_), each by the one run. */
   const out = [];
   if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are tasks (access-job-inboxTabs5Dec.gs) */
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
