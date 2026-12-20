@@ -17,7 +17,7 @@ async function page(plant) {
   const r = await pg.evaluate(() => {
     const xs = stuffTasksBuild_().filter(x => x.activity === 'chess'), x = xs[0];
     const html = x ? card_(x, null, false, xs, xs) : '';
-    const tap = i => { const b = document.querySelector('#s-stuff [data-do="chess-sq"][data-sq="' + i + '"]'); if (b) { b.click(); tapsNow_(); } return !!b; };
+    const tap = i => { const b = document.querySelector('#s-stuff [data-do="chess-sq"][data-sq="' + i + '"]'); if (b) b.click(); return !!b; };
     const say = () => (document.querySelector('#s-stuff .chess-say') || {}).textContent || '';
     const squares = document.querySelectorAll('#s-stuff [data-do="chess-sq"]').length;
     const moves = [[52, 36], [12, 28], [61, 34], [1, 18], [59, 31], [6, 21], [31, 13]];
