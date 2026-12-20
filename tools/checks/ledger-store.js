@@ -30,7 +30,7 @@ function run(vmOpts) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const F = s => JSON.stringify(s), P = (k, v) => F({ id: v.id || k, first_name: v.first_name || '', last_name: '', person_id: v.person_id || '' });
-  mk('things', [require('../lib/backend-vm.js').HEAD.things,
+  mk('tasks', [require('../lib/backend-vm.js').HEAD.tasks,
     ['A', 'person', '', '', '', '', P('A', { person_id: 'PA', first_name: 'Ann' })],
     ['B', 'person', '', '', '', '', P('B', { person_id: '', first_name: 'Bo' })],
     ['C', 'person', '', '', '', '', P('C', { person_id: 'PC', first_name: 'Cy' })]]);
@@ -74,10 +74,10 @@ module.exports = {
     const out = scan(text, tracked);
     const s = run(), last = s.filter(x => / => /.test(x));
     /* WHAT THE STORE MUST HAVE DONE: each step's answer, the job deleting only the rows it named, on each tab. */
-    const want = { 'job two tabs': /"plain",\[\["id","note","by","at"\],\["n4","FOUR"/, 'moved delRow': /"things"/ };
+    const want = { 'job two tabs': /"plain",\[\["id","note","by","at"\],\["n4","FOUR"/, 'moved delRow': /"tasks"/ };
     const snapOf = w => s.find(x => x.startsWith(w + ' [')) || '';
     if (!want['job two tabs'].test(snapOf('job two tabs'))) out.push('ledger store: a job dropping rows on two tabs deleted from the wrong tab');
-    if (/Cyd/.test(snapOf('job two tabs').split('"things"')[1] || 'Cyd')) out.push('ledger store: a job dropping a moved row left it in things');
+    if (/Cyd/.test(snapOf('job two tabs').split('"tasks"')[1] || 'Cyd')) out.push('ledger store: a job dropping a moved row left it in things');
     const notes = ['notes move => 2', 'notes again => 0', 'notes proof => ["","N1:one:2026-11-01T00:00:00.000Z,N2:two:"]'];
     notes.forEach(w => { if (s.indexOf(w) < 0) out.push('ledger store: the notes move did not give ' + w + ' (' + (s.find(x => x.startsWith(w.split(' =>')[0] + ' =>')) || '').slice(0, 160) + ')'); });
     last.filter(x => /threw: /.test(x) && !/^schema/.test(x)).forEach(x => out.push('ledger store: ' + x.slice(0, 200)));

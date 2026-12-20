@@ -5,7 +5,7 @@
 /* because: site.holds (each task has words, the goal it is for, its set and a time) */
 const ITEMS_COLS = LEDGER_STORE.tasks; /* schema.json ledger.store */
 /* THE LEDGER TABS' HEADERS, said once: the tasks tab (above), the old tasks tab (a row's JSON in data_1) and the one log (core.gs recordEvent_). */
-const TAB_HEADS = { things: ITEMS_COLS, items: LEDGER_STORE.items, events_log: LEDGER_EVENTS.columns, backup: ['tab', 'id', 'field', 'was'] };
+const TAB_HEADS = { tasks: ITEMS_COLS, items: LEDGER_STORE.items, events_log: LEDGER_EVENTS.columns, backup: ['tab', 'id', 'field', 'was'] };
 const storeTaskShape_ = k => taskShapeOf_((TASK_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a tasks row: its id, and its details split into the cells. */
 function storeTaskPut_(img, task, kind, d) { setCells(img, task, taskCells_(storeTaskShape_(kind), d)); }

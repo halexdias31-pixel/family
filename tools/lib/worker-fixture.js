@@ -10,7 +10,7 @@ function tabs() {
     person_id: u.personId, first_name: u.name.split(' ')[0], last_name: u.name.split(' ')[1], handle: u.handle,
     email: u.handle + '@x.invalid', pin: PIN, joined_on: '2026-01-05' }, as === 'tutor' ? { listed: 'TRUE' } : {})));
   return {
-    things: [require('./backend-vm.js').HEAD.things].concat(people,
+    tasks: [require('./backend-vm.js').HEAD.tasks].concat(people,
       [['V1', 'person', JSON.stringify('Made-up Library'), 'place', JSON.stringify(['V1', null]), '', JSON.stringify({ venue: true, id: 'V1', borough: 'Nowhere', postcode: 'ZZ1 1ZZ' })]]),
     items: [['id', 'kind', 'data_1', 'data_2', 'data_3', 'data_4', 'data_5', 'data_6']],
     events_log: [require('./backend-vm.js').HEAD.events_log],

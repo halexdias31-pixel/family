@@ -27,9 +27,7 @@ function requestFresh_() {
 }
 
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
-/* A TAB'S GLOSSARY NAME (docs/glossary.md), read first once its job (entries-tab-20dec, tasks-tab-20dec) has made it; the old name still read until then. */
-const TAB_NEW_NAME_ = { [TAB.submissions]: 'entries', [TAB.things]: 'tasks' };
-const tabNames_ = name => (TAB_NEW_NAME_[name] ? [TAB_NEW_NAME_[name], name] : [name]);
+const tabNames_ = name => [name]; /* every tab under its glossary name since 20 Dec (constants.gs TAB) */
 function sheetFor_(name) {
   const w = WHERE[name];
   if (!w) return { id: '', names: tabNames_(name), make: name, away: '(not in WHERE)' };

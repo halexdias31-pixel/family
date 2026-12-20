@@ -16,7 +16,7 @@ function faults(read, plant) {
     if (ALLOWED.indexOf(f) < 0 && /readKind_\(\s*['"]booking['"]\s*\)|taskKind_\(\s*['"]booking['"]\s*\)/.test(s)) out.push(f + ' reads bookings past the one reader (booking.gs bookingTabs_)');
   });
   const L = require('../lib/docket-rows.js'), x = L.book(), $ = x.$, J = JSON.stringify, H = require('../lib/backend-vm.js').HEAD;
-  x.mk('things', [H.things,
+  x.mk('tasks', [H.tasks,
     ['PO', 'person', J('Olly'), 'own', J(['PO', '']), '', J({ role: 'admin', last_name: 'Made', handle: 'olly_calm2' })],
     ['PK', 'person', J('Kit'), 'own', J(['PK', 'PO']), '', J({ last_name: 'Made', handle: 'kit_kind3' })],
     ['PS', 'person', J('Sam'), 'own', J(['PS', 'PO']), '', J({ last_name: 'Made', handle: 'sam_calm4' })],

@@ -2,7 +2,7 @@
    on a book(), the sign-in reply (backend/dopost.gs loginEntryFor_) reads no tab the payload brings straight after (submissions, favourites,
    answers) and at most MAX tabs in all. because: should.now */
 'use strict';
-const MAX = 6, NEVER = ['submissions', 'favourites', 'answers', 'events', 'jobs'];
+const MAX = 6, NEVER = ['entries', 'favourites', 'answers', 'events', 'jobs'];
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book();
   const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },

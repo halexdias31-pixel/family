@@ -31,7 +31,7 @@ function book(plant, read) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify(Object.assign({ id, first_name: 'Made', person_id: pid }, todo ? { todo: JSON.stringify(todo) } : {}))];
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'essay', title: 'Essay' }, { id: 'walk', title: 'Walk' }] }] };
   const H = V().HEAD;
-  mk('things', [H.things, person('A', 'PA', own), person('B', 'PB', null), person('C', 'PC', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('submissions', [H.submissions]);
+  mk('tasks', [H.tasks, person('A', 'PA', own), person('B', 'PB', null), person('C', 'PC', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('entries', [H.submissions]);
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   $('const t = readKind_("task"); addRow(t, ' + JSON.stringify({ task_id: 'T1', title: 'Club', person_id: 'PA,PB' }) + '); clearCache(); return "";');
   /* WHO SEES WHAT: A's note on the shared task and A's answer to a question reach nobody but A; a note is no done. */

@@ -77,7 +77,7 @@ async function main() {
     const exp = { tabs, props: F.PROPS };
     await C.execAll(db, fs.readFileSync(path.join(ROOT, 'worker/migrations/0001_ledger.sql'), 'utf8'));
     let copy = await C.sql(exp);
-    if (PLANT === 'copy') copy = copy.replace(/\nINSERT INTO "t_things"[^\n]*\n(?=INSERT OR REPLACE INTO _tabs)/, '\n');
+    if (PLANT === 'copy') copy = copy.replace(/\nINSERT INTO "t_tasks"[^\n]*\n(?=INSERT OR REPLACE INTO _tabs)/, '\n');
     await C.execAll(db, copy);
     C.verify(exp, await C.dump(db)).forEach(d => out.push('the copy into D1 is not the same: ' + d));
     const gas = await gasSide(google, tabs);

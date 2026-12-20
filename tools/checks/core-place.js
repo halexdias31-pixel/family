@@ -17,13 +17,13 @@ function faults(plant) {
   const task = ['T-1', 'task', '"Made-up task"', 'again', JSON.stringify([['PA']]), '', JSON.stringify({ place_id: 'PL1', notes: 'n' })];
   const both = ['T-2', 'task', '"Both"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ place_id: 'PL2', place: 'PL2' })];
   const kept = ['T-3', 'task', '"Already"', 'again', JSON.stringify([['PB']]), '', JSON.stringify({ place_id: 'PL3', place: 'home' })];
-  mk('things', [V().HEAD.things, person, task, both, kept]);
+  mk('tasks', [V().HEAD.tasks, person, task, both, kept]);
   mk('events_log', [V().HEAD.events_log]); mk('items', [V().HEAD.items]);
   if (plant && plant.pure) $('corePlacePure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "core-place-14dec", backup: "backup_core_place_14dec" }, corePlaceJob_()));');
   const said = run();
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
-  const row = id => bk.tabs.things.v.slice(1).find(r => String(r[0]) === id) || [];
+  const row = id => bk.tabs.tasks.v.slice(1).find(r => String(r[0]) === id) || [];
   const J = v => { try { return JSON.parse(v); } catch (e) { return null; } };
   if (JSON.stringify(row('PA')) !== JSON.stringify(person)) out.push('a person row changed: ' + JSON.stringify(row('PA')));
   const d = id => $('clearCache(); const T = storeTaskShape_("task"); const r = migrateTasksImg_().rows.find(x => x.id === ' + JSON.stringify(id) + '); return r ? JSON.stringify(taskDetails_(T, r)) : "";');

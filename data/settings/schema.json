@@ -1644,7 +1644,7 @@
   },
   "submission": {
    "sheet": {
-    "tab": "submissions",
+    "tab": "entries",
     "to": "events",
     "at": "submitted_at",
     "who": "person_id",
@@ -1979,7 +1979,7 @@
     "edited_at",
     "saved_at"
    ],
-   "submissions": [
+   "entries": [
     "person_id",
     "key",
     "label",

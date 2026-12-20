@@ -30,7 +30,7 @@ const WHERE = {
   /* THE STORE: one tab of tasks and one of events (kinds.json `ledger`); every moved kind lives here (core.gs `read`). */
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
   /* ONE ROW PER TASK (owner, 4 Dec): a kind is read here once its move is proven (tasks.gs). */
-  things:         { file: 'ledger' },
+  tasks:          { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
   lib_projects:   { file: 'ledger' },
@@ -64,7 +64,7 @@ const TAB = {
   herd: 'herd',
   facts: 'facts',
   /* The one tasks tab and the one events tab (kinds.json `ledger`). */
-  items: 'items', events_log: 'events_log', things: 'things',
+  items: 'items', events_log: 'events_log', things: 'tasks',
   /* Every receipt ever issued, kept as it was issued. See the schema below. */
   receipts: 'receipts',
   /* The calendar of festivals, as rules rather than dates — see the schema. */
@@ -72,7 +72,7 @@ const TAB = {
   /* What each learner drew on a question — see SCHEMA.answers. */
   answers: 'answers',
   /* Every answer each learner sent, and its verdict — see SCHEMA.submissions. */
-  submissions: 'submissions',
+  submissions: 'entries',
   /* What the weekly parent email sent, or would have — see SCHEMA.digest_log. */
   digest_log: 'digest_log',
   /* A question somebody reported — see SCHEMA.reports. */

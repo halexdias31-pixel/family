@@ -36,7 +36,7 @@ function book(plant, read) {
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'return-part', title: 'Return a part', done: true, doneOn: '2026-11-20' }, { id: 'socials', title: 'Business socials', done: true, doneOn: '2026-11-25' },
     { id: 'walk', title: 'Walk', every: 1, done: true, doneOn: '2026-11-28' }, { id: 'later', title: 'Later thing', done: false }, { id: 'open', title: 'Open thing' }] }] };
   const H = V().HEAD;
-  mk('things', [H.things, person('A', 'PA', own), person('B', 'PB', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('submissions', [H.submissions]);
+  mk('tasks', [H.tasks, person('A', 'PA', own), person('B', 'PB', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('entries', [H.submissions]);
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   const mkTask = (id, done) => $('const t = readKind_("task"); addRow(t, ' + JSON.stringify({ task_id: id, title: 'Club ' + id, person_id: ['PA', 'PB'], done }) + '); clearCache(); return "";');
   mkTask('T1', '2026-12-08T17:00'); mkTask('T2', '');

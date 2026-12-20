@@ -46,7 +46,7 @@ async function replay(plant) {
     W.CALLS.forEach(([m, o], i) => { const a = g.call(m, W.fill(o, v), i); rep.push(a); ['token', 'base'].forEach(k => { v[k] = W.said(a, k) || v[k]; }); });
     /* THE LEDGER CHANGED BETWEEN TWO REQUESTS (the owner edits a person's row in the sheet): the next request must read it, never what an
        earlier request read; a warm instance holding its read cache answers with the old name. */
-    g.edit(bk => { const t = bk.tabs.things, r = t && t.v.find(x => x[1] === 'person' && String(x[0]) === W.U.tutor.personId);
+    g.edit(bk => { const t = bk.tabs.tasks, r = t && t.v.find(x => x[1] === 'person' && String(x[0]) === W.U.tutor.personId);
       if (r) { const d = JSON.parse(r[6]); d.first_name = 'Edited'; r[6] = JSON.stringify(d); r[2] = 'Edited'; } });
     rep.push(g.call('GET', W.fill({ person: W.U.tutor.personId, token: '$token', asks: '1', _: '3' }, v), W.CALLS.length));
     return { rep, st: g.state() }; };

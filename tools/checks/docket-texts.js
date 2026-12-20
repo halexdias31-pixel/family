@@ -16,9 +16,9 @@ function faults(plant, odd) {
   if (ids.length < 2) return ['the work Prayers has fewer than two chapters'];
   const full = id => T[id].say + '\n' + T[id].text;
   const x = L().book(), $ = x.$;
-  x.bk.tabs.things.v.push(x.person('B', 'PTWO').slice(), head('POWN', 3), row('docket-POWN-a', 'POWN', full(ids[0]), 0),
+  x.bk.tabs.tasks.v.push(x.person('B', 'PTWO').slice(), head('POWN', 3), row('docket-POWN-a', 'POWN', full(ids[0]), 0),
     row('docket-POWN-b', 'POWN', 'Laundry', 1), row('docket-POWN-c', 'POWN', full(ids[1]), 2));
-  if (odd) x.bk.tabs.things.v.push(head('PTWO', 1), row('docket-PTWO-a', 'PTWO', T[ids[0]].say + '\nMy own words', 0));
+  if (odd) x.bk.tabs.tasks.v.push(head('PTWO', 1), row('docket-PTWO-a', 'PTWO', T[ids[0]].say + '\nMy own words', 0));
   if (plant && plant.code) $(plant.code);
   $('DOCKET_ON_ = true; clearCache(); return "";');
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
@@ -36,7 +36,7 @@ function faults(plant, odd) {
   if (!/^2 prayer\(s\)/.test(said)) out.push('the job said: ' + said);
   const bk = x.bk.tabs.backup_docket_texts_5dec;
   if (!bk || !bk.v.some(r => r[1] === 'docket-POWN-a' && r[2] === 'words' && r[3] === JSON.stringify(full(ids[0])))) out.push('no backup of each prayer title');
-  const words = id => (x.bk.tabs.things.v.find(r => r[0] === id) || [])[2];
+  const words = id => (x.bk.tabs.tasks.v.find(r => r[0] === id) || [])[2];
   if (words('docket-POWN-a') !== JSON.stringify(T[ids[0]].say) || words('docket-POWN-c') !== JSON.stringify(T[ids[1]].say)) out.push('a prayer row still holds its text: ' + words('docket-POWN-a'));
   if (words('docket-POWN-b') !== '"Laundry"') out.push('a plain task changed');
   if (cell('POWN') !== before) out.push('the Docket reads differently after the job: ' + cell('POWN'));
