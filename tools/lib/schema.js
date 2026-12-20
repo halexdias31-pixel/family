@@ -39,7 +39,7 @@ const num = v => typeof v === 'number' && isFinite(v);
 
 /* ONE VALUE against one field spec; pushes faults with the given field path. */
 function checkValue(M, spec, v, field, out) {
-  const t = typeof spec === 'string' ? spec : spec.type, bad = (rule) => out.push({ field, rule, value: v });
+  const t = typeof spec === 'string' ? spec : spec.type, bad = (rule) => out.push({ detail: field, rule, value: v });
   if (v === '' || v == null) return bad('empty');
   switch (t) {
     case 'id': if (typeof v !== 'string') return bad('type'); if (!M.idRe.test(v)) bad('pattern'); return;
