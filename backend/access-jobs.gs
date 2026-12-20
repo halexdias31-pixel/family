@@ -28,10 +28,10 @@ const MIGRATIONS = [
   { id: 'claude-notes-15dec', proof: () => proofClaudeNotes_(), backups: ['backup_claude_notes_15dec'], retry: true,
     what: 'every note for Claude copied from its old tab into the store, nothing changed in the tab (its rows kept in the backup first)',
     change: () => claudeNotesJob_() },
-  /* ONE WORD PER CATEGORY (owner, 20 Dec): a task's synonym category (video, media) renamed to its one word (film), nothing else changed (backup first). */
-  { id: 'category-one-20dec', proof: () => proofCategoryOne_(), backups: ['backup_category_one_20dec'], retry: true,
-    what: 'each task whose category is a synonym (video, media) given its one word (film), nothing else changed (each old word kept in the backup first)',
-    change: () => categoryOneJob_() },
+  /* NO FREE-TYPED LABEL (owner, 21 Dec): each Docket task's old film or tool category taken off through the one Docket write, by position; every task kept (backup first). */
+  { id: 'category-gone-21dec', proof: () => proofCategoryGone_(), backups: ['backup_category_gone_21dec'], retry: true,
+    what: 'each Docket task still holding the old film or tool category word loses it, through the one Docket write; every task kept in its place (each whole Docket in the backup first)',
+    change: () => categoryGoneJob_() },
   /* CHESS KEYED AS EVERY TASK (docs/schema-plan.md step 5): the chess task's records moved from its old kind key to task:chess, so its `key` can go (backup first). */
   { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
     what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',
@@ -44,10 +44,6 @@ const MIGRATIONS = [
   { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
     what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
     change: () => cellKeysGoneJob_() },
-  /* THE SITE'S SETTINGS TASK UNDER SETTINGS (owner, 13 Dec): its row given category Settings, so it shows only when Settings is chosen (backup first). */
-  { id: 'site-settings-category-13dec', proof: () => proofSiteSettings_(), backups: ['backup_site_settings_13dec'], retry: true,
-    what: 'the site\'s settings task given category Settings, nothing else changed (its old cell kept in the backup first)',
-    change: () => siteSettingsJob_() },
   /* A TASK'S LENGTH UNDER ITS ONE NAME (owner, 11 Dec: length is a core detail): a task's old `minutes` written as `length` (backup first). */
   { id: 'core-length-14dec', proof: () => proofCoreLength_(), backups: ['backup_core_length_14dec'], retry: true,
     what: 'every task\'s old minutes written as its length, the one name, nothing else changed (each old cell kept in the backup first)',

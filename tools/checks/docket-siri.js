@@ -5,9 +5,9 @@
    reading passage: reading stops cycling, owner 11 Dec); with nothing named, what
    is due now. END TO END (owner, 12 Dec: Siri, docs/siri.md), doGet's docketAddress_ itself over the anonymised Docket in today's shape
    (tools/fixtures/owner-docket.js brought to the one task standard, a reading task with its notes, owner 11 Dec): each person's own token opens
-   their own Docket only (a wrong one, or none, is refused); add saves the task standard (made_by, category from the prefix, an id) through the
+   their own Docket only (a wrong one, or none, is refused); add saves the task standard (made_by, the title as said with no label taken from it, an id) through the
    one tidy; done writes the site's tick; read says a task's notes; the address a signed-in person is shown (postDocketAddressOf_) is their own.
-   Planted: a lesson keyed by its rule, not today's occurrence; two of one name, the first taken; an add saved as raw words; one token opening
+   Planted: a lesson keyed by its rule, not today's occurrence; two of one name, the first taken; one token opening
    the owner's Docket for anyone. SIRI'S THREE (owner, 13 Dec): read is the next three in the site's order (tickSiteOrder_, which
    js/learn.js listRows_ draws by) and how long what is due now takes; a POST `do=tick` ticks the top one by postSubmitAnswer_ (the site's
    done path) and it is then no longer next; `do=add&words=` saves a one-off made by and shared with its person; an open (GET) that asks to
@@ -49,7 +49,6 @@ function faults(plant) {
 /* THE ADDRESS AS doGet RUNS IT: Google's services and the Ledger stood in for, the backend's own code between. */
 function whole(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
-  if (plant === 'raw') B.$("taskStd_ = it => ({ task: it })");
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
   if (plant === 'order') re('docketNext_', 'tickSiteOrder_(', '((a) => a.map((_, i) => i))(');
   if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { entrysAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
@@ -87,7 +86,7 @@ function whole(plant) {
   if (!/kite/i.test(t) || /Book one/.test(t)) out.push("a person's own token did not open their own Docket alone: " + t);
   t = post({ docket: 'old-owner-token', do: 'add', what: 'Car: wash it' });
   const added = cellOf('P001').find(x => /wash it/.test(x.title));
-  if (!added || added.title !== 'wash it' || added.category !== 'car' || added.made_by !== 'P001' || !added.id) out.push('add did not save the task standard: ' + JSON.stringify(added) + ' ' + t);
+  if (!added || added.title !== 'Car: wash it' || added.category !== undefined || added.made_by !== 'P001' || !added.id) out.push('add did not save the task standard: ' + JSON.stringify(added) + ' ' + t);
   if (cellOf('P077').some(x => /wash/.test(x.title))) out.push("an add reached another person's Docket");
   t = get({ docket: 'old-owner-token', do: 'read', what: 'wisdom' });
   if (!/Book one/.test(t) || !/Book two/.test(t)) out.push("read did not say a reading task's notes: " + t);
@@ -126,7 +125,7 @@ function whole(plant) {
 module.exports = {
   fail: 'the address\'s done or read does not do the site\'s own thing', pass: 'done records the site\'s tick by a spoken name (a lesson today\'s occurrence), refuses a shared name; read gives the words',
   run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a lesson keyed by its rule', p: 'rule' }, { what: 'two of one name, the first taken', p: 'first' },
-    { what: 'an add saved as raw words', p: 'raw' }, { what: "one token opening the owner's Docket for anyone", p: 'anyone' },
+    { what: "one token opening the owner's Docket for anyone", p: 'anyone' },
     { what: 'read in stored order, not the site\'s', p: 'order' }, { what: 'tick written beside the site\'s done path', p: 'path' },
     { what: 'a GET that writes', p: 'get' }, { what: 'the site sorting its own way', p: 'learn' }],
 };

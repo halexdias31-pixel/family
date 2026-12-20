@@ -723,7 +723,7 @@ function docketAnswer_(tasks, now, q, leaves, ctx) {
   let said = '', changed = false, done = null;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
-    /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, "Car: book it" in the category car. */
+    /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, the title as said (no free-typed label, owner 21 Dec). */
     else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me), people: [S(C.me)] } : {}), { home: C.me || '' }).task;
       tasks.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }

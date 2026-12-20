@@ -131,11 +131,8 @@ const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ?
 /* ONE TIME OF DAY (refactor 3d, 7 Dec): `at` (HH:MM), once `time` (still read; the owner's moved by at-7dec). An event's moment is `start`,
    a one-off's due day `date`. */
 const atOf_ = it => String((it && (it.at != null && it.at !== '' ? it.at : it.time)) || '');
-/* AN AREA FROM A TITLE'S PREFIX (refactor 3e, 7 Dec): "Car: book the service" is in the area Car. One capitalised word and a colon before the
-   words; read at read time (the Docket's detail region), never stored, the title as written. '' when none. */
-const taskArea_ = it => { if (it && it.category) return String(it.category); const m = /^\s*([A-Z][A-Za-z]{1,15}):\s+\S/.exec(String((it && it.title) || '')); return m ? m[1] : ''; };
 /* ONE TASK STANDARD (owner, 11 Dec: core details when, length, price, place and people, each with its own handling; place is a person card;
-   a title carries no prefix; one repeat rule). kinds.json details.task.std is the table; taskStd_ the one converter of a task to it, pure,
+   one repeat rule; no free-typed label, owner 21 Dec). kinds.json details.task.std is the table; taskStd_ the one converter of a task to it, pure,
    run on every save (backend post-account.gs listTidy_) and once over the Ledger. `ctx`: { home } the card `home` means (else the task's
    maker), `nameToId` a person's id from a name (else none), `people` the ids it is for when it names none. Returns { task, changed, left }.
    tools/checks/task-standard.js. because: should.once */
@@ -150,9 +147,8 @@ function taskMoney_(it) {
   return { gross, tutor_payout: payout, net_profit: Math.round(net * 100) / 100 };
 }
 const taskHas_ = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
-/* a text as a regex that matches it literally; a title's prefix (its words, then a colon or a middle dot, then more words). */
+/* a text as a regex that matches it literally. */
 const reEsc_ = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const taskPrefixRe_ = p => new RegExp('^\\s*' + reEsc_(p) + '\\s*[:\u00b7]\\s*(?=\\S)');
 /* a dd/mm/yy or dd/mm/yyyy day as YYYY-MM-DD; '' when not one. */
 const taskDayOf_ = v => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(v).trim()); return m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
 /* a time of day (HH:MM[:SS], or a sheet's day fraction { $d }) as HH:MM; '' when none. */
@@ -203,23 +199,13 @@ function taskStd_(it, ctx) {
   if (Array.isArray(c.people) && c.people.length && !taskHas_(x.people)) { x.people = c.people.slice(); changed.push('people'); }
   /* WHAT DID NOT CONVERT is kept in its notes, in its own words, never lost. */
   if (left.length) { x.notes = [String(x.notes || '').trim()].concat(left).filter(Boolean).join('\n'); changed.push('notes'); }
-  /* CATEGORY from the title's prefix (or an old capitalised category); the title loses it. */
-  if (taskHas_(x.category) && (T.categories || {})[x.category]) { x.category = T.categories[x.category]; changed.push('category'); }
-  else if (typeof x.category === 'string' && /[A-Z]/.test(x.category)) { x.category = x.category.toLowerCase(); changed.push('category'); }
-  const t = String(x.title || ''), P = Object.keys(T.prefixes || {}).sort((a, b) => b.length - a.length).find(p => taskPrefixRe_(p).test(t));
-  if (P) { x.title = t.replace(taskPrefixRe_(P), ''); changed.push('title');
-    if (!taskHas_(x.category)) { x.category = T.prefixes[P]; changed.push('category'); } }
-  /* A FILM'S YEAR AND MAKER: notes "YEAR, Director. ..." become `year` and `by`, the rest kept. */
-  if (x.category === T.film && typeof x.notes === 'string' && !taskHas_(x.year)) { const m = /^\s*(\d{4}),\s*([^.]+?)\.\s*([\s\S]*)$/.exec(x.notes);
-    if (m) { x.year = +m[1]; x.by = m[2].trim(); x.notes = m[3].trim(); changed.push('year', 'by', 'notes'); } }
   return { task: x, changed: [...new Set(changed)], left };
 }
-/* WHAT IS NOT STANDARD in a task about to be saved: an old key holding a value, a title still prefixed, a repeat not { every, unit, on }. */
+/* WHAT IS NOT STANDARD in a task about to be saved: an old key holding a value, a repeat not { every, unit, on }. */
 function taskStdFaults_(it) {
   const T = TASK_STD_(), out = [];
   if (!it || typeof it !== 'object') return out;
   (T.old || []).forEach(k => { if (taskHas_(it[k])) out.push(k + ' is not a standard key'); });
-  const t = String(it.title || ''); Object.keys(T.prefixes || {}).forEach(p => { if (taskPrefixRe_(p).test(t)) out.push('the title starts with ' + p); });
   if (taskHas_(it.repeat) && !repeatObj_(it.repeat)) out.push('repeat is not { every, unit, on }');
   if (typeof it.place === 'string' && [T.home, T.out].indexOf(it.place.trim().toLowerCase()) !== -1) out.push('place is a word, not a person card');
   return out;

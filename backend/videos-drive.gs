@@ -1,6 +1,6 @@
 /* @family. — backend/videos-drive.gs VIDEO TASKS FROM ONE DRIVE FOLDER (owner, 7 Dec), the same pattern as the papers' folder (papers-drive.gs).
    Each video file under ONE folder (the Ledger's config tab row key `videos_folder`, CONFIG_PRIVATE: never sent to a phone, never in the
-   repository) is a task of kind `video` (kinds.json), every detail derived from the file: its title and year from its name, its category (the subfolder it is in: owner, 7 Dec),
+   repository) is a task of kind `video` (kinds.json), every detail derived from the file: its title and year from its name, its type (the subfolder it is in: owner, 7 Dec),
    its length, and its type (settings.json `videos`). WHO SEES IT is the row's own `see`, read by the one set rule (tasks.gs taskMaySee_):
    a file under a folder named in `videos.shared` is the owner's own or freely licensed, so `signedIn`; every other file `owner` (a commercial
    film he downloaded may not be shared). A guest is never sent one: the action needs a signed-in viewer. Drive's own sharing follows the same
@@ -35,7 +35,7 @@ function videoRowOf_(f, path, V) {
      Film, leaving only the shorter ones under Video; every episode of a show stays together, as `other`, under its show. */
   const type = named || (w && h > w ? 'Reel' : ep ? V.other : min >= V.movieMinutes ? 'Movie' : V.other);
   const shared = low.some(p => (V.shared || []).indexOf(p) !== -1);
-  return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, category: (V.category || {})[type] || String(type).toLowerCase(), videoType: type, videoYear: yr, videoCategory: shows.length ? String(shows[shows.length - 1]) : '',
+  return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, videoType: type, videoYear: yr, videoCategory: shows.length ? String(shows[shows.length - 1]) : '',
     length: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id,
     season: ep ? ep.season : '', episode: ep ? ep.episode : '', show: ep && shows.length ? String(shows[shows.length - 1]) : '' };
 }

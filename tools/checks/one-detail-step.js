@@ -12,7 +12,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#type=Task', js, now: SB.NOW, ready: () => !!document.querySelector('#s-stuff [data-do]'), timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ detail: 'type', value: 'Task' }];
-    try { const t = [1, 2, 3, 4, 5, 6].map(i => ({ kind: 'task', id: 'OD' + i, title: 'T' + i, activity: 'icon', category: i % 2 ? 'Pa' : 'Qb', subject: i < 4 ? 'Ra' : 'Sb' }));
+    try { const t = [1, 2, 3, 4, 5, 6].map(i => ({ kind: 'task', id: 'OD' + i, title: 'T' + i, activity: i % 2 ? 'icon' : 'chess', subject: i < 4 ? 'Ra' : 'Sb' }));
       return { got: nextStepsNow_(t).map(g => g.map(c => c.step.detail)) }; } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

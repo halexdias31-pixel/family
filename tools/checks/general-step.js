@@ -11,7 +11,8 @@ async function page(plant) {
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const was = STUFF.filters; STUFF.filters = [{ detail: 'type', value: 'Task' }];
     try { const o = stepOrder_().map(f => f.detail), [early, late] = ['category', 'subject'].sort((a, b) => o.indexOf(a) - o.indexOf(b));
-      const t = [1, 2, 3, 4, 5, 6].map(i => Object.assign({ kind: 'task', id: 'GS' + i, title: 'T' + i, activity: 'icon', [late]: i % 2 ? 'Pa' : 'Qb' }, i < 3 ? { [early]: i === 1 ? 'Ra' : 'Sb' } : {}));
+      const on = (d, v) => (d === 'category' ? { activity: { Pa: 'icon', Qb: 'chess', Ra: 'icon', Sb: 'chess' }[v] } : { [d]: v }); /* what a task is, said by its activity alone (owner, 21 Dec) */
+      const t = [1, 2, 3, 4, 5, 6].map(i => Object.assign({ kind: 'task', id: 'GS' + i, title: 'T' + i }, on(late, i % 2 ? 'Pa' : 'Qb'), i < 3 ? on(early, i === 1 ? 'Ra' : 'Sb') : {}));
       const s = nextStepsNow_(t); return { early, late, got: s[0] && s[0][0] ? s[0][0].step.detail : null };
     } catch (e) { return { error: e.message }; } finally { STUFF.filters = was; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

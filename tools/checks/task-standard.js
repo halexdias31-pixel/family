@@ -1,7 +1,7 @@
 /* @family. — tools/checks/task-standard.js ONE TASK STANDARD (owner, 11 Dec: core fields when, length, price, place and people; place is a
-   venue's person card; a title carries no prefix; one repeat rule), run as the backend runs (tools/lib/backend-vm.js):
+   venue's person card; no free-typed label, owner 21 Dec; one repeat rule), run as the backend runs (tools/lib/backend-vm.js):
    - js/shared-time.js taskStd_ brings every old shape to the standard (made-up rows: an every-8-hours line at home, an errand out, a dated
-     one-off with its time, a weekly rule on a weekday, a prefixed title, a film whose notes open with its year and maker, a booking with its
+     one-off with its time, a weekly rule on a weekday, a title with a lead word kept as written, a booking with its
      hours, listed dates, venue, children and costs), and taskStdFaults_ finds nothing left in any of them;
    - the anonymised owner Docket (tools/fixtures/owner-docket.js) repeats, counts, occurs and picks (tickNth_) the same before and after;
    - a booking's money worked out (taskMoney_) is what was stored, and the machine reads a standard booking by its standard names as it read the old (booking.gs
@@ -17,7 +17,7 @@ const OLD = [
   { id: 'c', title: 'Assignment', when: '2027-01-07', at: '23:59' },
   { id: 'd', title: 'Class', when: '2026-12-08T19:30', every: 1, unit: 'week', on: ['TU'] },
   { id: 'e', title: 'Car: book the service', place: 'out' },
-  { id: 'f', title: 'Watch: A Film', notes: '2014, Some Maker. Not watched yet.', category: 'Movie' },
+  { id: 'f', title: 'Watch: A Film', notes: '2014, Some Maker. Not watched yet.' },
   { id: 'g', title: 'Food · Protein', minutes: 30, every: 8, unit: 'hour', notes: '- Eggs' },
   { id: 'h', title: 'Maths', activity: 'booking', hours_per_session: 2, venue: 'Made Up Library', room: 'na', price_total: 302.4, tutor_pay: 600, travel_paid: 0,
     admin_profit: 72, gross: 302.4, tutor_payout: 600, venue_cost: 0, card_fees: 0, discount_type: '%', discount_value: 55, net_profit: -297.6,
@@ -28,9 +28,9 @@ const WANT = {
   b: { id: 'b', title: 'Shopping', length: 20, repeat: { every: 8, unit: 'hour' } },
   c: { id: 'c', title: 'Assignment', when: '2027-01-07T23:59' },
   d: { id: 'd', title: 'Class', when: '2026-12-08T19:30', repeat: { every: 1, unit: 'week', on: ['TU'] } },
-  e: { id: 'e', title: 'book the service', category: 'car' },
-  f: { id: 'f', title: 'A Film', notes: 'Not watched yet.', category: 'film', year: 2014, by: 'Some Maker' },
-  g: { id: 'g', title: 'Protein', length: 30, repeat: { every: 8, unit: 'hour' }, notes: '- Eggs', category: 'food' } };
+  e: { id: 'e', title: OLD[4].title }, /* the title as written: no label taken from it */
+  f: { id: 'f', title: 'Watch: A Film', notes: '2014, Some Maker. Not watched yet.' },
+  g: { id: 'g', title: 'Food · Protein', length: 30, repeat: { every: 8, unit: 'hour' }, notes: '- Eggs' } };
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), out = [];
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
@@ -45,7 +45,7 @@ function faults(plant) {
   const left = JSON.parse($('return JSON.stringify(' + JSON.stringify(got) + '.map(taskStdFaults_).filter(f => f.length));'));
   if (left.length) out.push('still not standard: ' + JSON.stringify(left));
   const old = JSON.parse($('return JSON.stringify(taskStdFaults_(' + JSON.stringify(OLD[0]) + ').concat(taskStdFaults_(' + JSON.stringify(OLD[4]) + ')));'));
-  if (!old.some(f => /minutes/.test(f)) || !old.some(f => /title starts/.test(f)) || !old.some(f => /place/.test(f))) out.push('taskStdFaults_ misses the old: ' + JSON.stringify(old));
+  if (!old.some(f => /minutes/.test(f)) || !old.some(f => /place/.test(f))) out.push('taskStdFaults_ misses the old: ' + JSON.stringify(old));
   /* THE MONEY, worked out, the same as was stored; the machine reads the standard booking as the old. */
   const m = JSON.parse($('return JSON.stringify(taskMoney_(' + JSON.stringify(bk) + '));'));
   if (m.gross !== 302.4 || m.tutor_payout !== 600 || m.net_profit !== -297.6) out.push('taskMoney_ gives ' + JSON.stringify(m));

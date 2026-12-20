@@ -34,7 +34,7 @@ function backend(read, plant) {
   const c = box.row({ id: 'CCCCCCCCCC3', name: 'clip.mov', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 3e5 } }, ['shared', 'Reels'], V);
   const want = (r, f, v) => { if (r[f] !== v) out.push('a video\'s ' + f + ' is "' + r[f] + '", not "' + v + '" (' + JSON.stringify(r).slice(0, 160) + ')'); };
   want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'task'); want(a, 'activity', 'video');
-  want(b, 'videoType', 'Movie'); want(b, 'category', 'film'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
+  want(b, 'videoType', 'Movie'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
   /* AN EPISODE (owner, 13 Dec): "3.1" in a show's folder is Season 3, Episode 1, said in words; a film's year is never an episode. */
   const e = box.row({ id: 'EEEEEEEEEE4', name: '3.1.mkv', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 2.8e6 } }, ['Shows', 'A Show'], V);
   const s2 = box.row({ id: 'FFFFFFFFFF5', name: '2.1.mkv', videoMediaMetadata: {} }, ['Shows', 'B Show', 's2'], V), s3 = box.row({ id: 'GGGGGGGGGG6', name: 'E04.mp4', videoMediaMetadata: {} }, ['B Show', 'Season 3'], V);
@@ -74,7 +74,7 @@ function nested(rule, src, V) {
   if (deep.videoType !== 'Movie' || deep.see !== 'owner' || deep.videoCategory !== 'Old') out.push('the deep film is not an owner-only Movie in its own folder: ' + JSON.stringify(deep));
   /* HIS REELS (owner, 13 Dec): a video under the reels folder is a Reel task, even one wider than tall, seen by the owner alone. */
   const reel = rows.find(r => r.id === 'video-WIDECLIP01');
-  if (!reel) out.push('a video in the reels folder is not listed'); else if (reel.videoType !== 'Reel' || reel.category !== 'reel' || reel.see !== 'owner') out.push('a video in the reels folder is not an owner-only Reel: ' + JSON.stringify(reel));
+  if (!reel) out.push('a video in the reels folder is not listed'); else if (reel.videoType !== 'Reel' || reel.see !== 'owner') out.push('a video in the reels folder is not an owner-only Reel: ' + JSON.stringify(reel));
   if (!Object.keys(kept).length) out.push('a list of ' + rows.length + ' videos is not kept between opens, so every open walks Drive again');
   if (!box.for_(people[0]).some(r => r.id === 'video-DEEPFILM01')) out.push('the owner is not sent his deep film');
   if (box.for_(people[1]).some(r => r.id === 'video-DEEPFILM01')) out.push('another account is sent the owner\'s film');
