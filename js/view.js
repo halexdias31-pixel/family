@@ -405,7 +405,7 @@ const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof TASK_K
 const CARD_TOOL_ = {};
 let CARD_ADDRESS_ = '';
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
-const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
+const madeMine_ = x => !!(USER && x && x.sharedId && myIds_(USER).indexOf(makerId_(x)) !== -1);
 /* ONE'S OWN TASK: a Docket task held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
 const ownTask_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
 /* DELETE: the task taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with

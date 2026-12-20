@@ -53,10 +53,13 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
    `madeBy` (kinds.json tasks: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
 const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.site === true);
   return String((u && u.site === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
+/* ONE'S OWN IDS and A ROW'S MAKER: said once, read everywhere. */
+const myIds_ = u => [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
+const makerId_ = x => { const raw = String((x && (x.made_by || x.madeBy)) || ''); return raw === '$site' ? siteAccount_() : raw; };
 const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy));
 /* MADE BY YOU, OR SHARED WITH YOU (owner, 9 Dec: who sees a task is decided only by the task): a task that says who made it is seen by that
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */
-const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String), by = madeByOf_(x);
+const madeSeen_ = (x, u) => { const me = myIds_(u), by = madeByOf_(x);
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
 /* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, a task made by
    my account, a row that names me as its owner); else nothing, and the task takes no part in the step. */
@@ -65,21 +68,21 @@ const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_i
 /* ONE MAKER (owner, 20 Dec): every row says who made it here alone; a row with no account behind it (an imported paper, a worksheet) says its
    company, else its board, by its published name (tools/source-names.js), never a URL. */
 const sourceSay_ = x => { const k = String((x && (x.exam_board || x.company)) || '').trim(); return k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : ''; };
-function madeByName_(x, u = USER) { const raw = String((x && (x.made_by || x.madeBy)) || ''), id = raw === '$site' ? siteAccount_() : raw; if (!id) { const s = sourceSay_(x); return s ? { say: s } : {}; }
+function madeByName_(x, u = USER) { const id = makerId_(x); if (!id) { const s = sourceSay_(x); return s ? { say: s } : {}; }
   /* ONE'S OWN IS SAID "me" (owner, 20 Dec: his own tasks read "@family", the site account's name): the viewer's own id is never said by name. */
-  if (u && [u.personId, u.person_id, u.id].filter(Boolean).map(String).indexOf(id) !== -1) return { say: text_('me') };
+  if (myIds_(u).indexOf(id) !== -1) return { say: text_('me') };
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
     .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
   return { say: p ? fmtName_(p) : '' }; }
-function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
-  const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1) || (!!x.made_by && me.indexOf(String(x.made_by)) !== -1)
+function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u);
+  const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (!!makerId_(x) && me.indexOf(makerId_(x)) !== -1)
     || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
 /* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
    one of those details of a task that names its maker is hidden from every other viewer. because: should.private */
-const makerOnly_ = (x, f, u) => { const F = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).maker || [], by = String(x.made_by || x.madeBy || '');
-  if (F.indexOf(f) === -1 || !by) return false; const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
-  return me.indexOf(by === '$site' ? siteAccount_() : by) === -1; };
+const makerOnly_ = (x, f, u) => { const F = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).maker || [], by = makerId_(x);
+  if (F.indexOf(f) === -1 || !by) return false;
+  return myIds_(u).indexOf(by) === -1; };
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
