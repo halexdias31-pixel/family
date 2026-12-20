@@ -366,8 +366,8 @@ function attemptOf_(r) {
   return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r[colName_('pressedAt')]) || came, came: came, feedback: S(r.feedback) };
 }
 /* `pid` given: only that person's rows are read (core.gs storeEventsOf_), not everyone's. */
-const attemptsAll_ = pid => ((pid && typeof storeEventsOf_ === 'function' && storeIsEvents_(['submission']) && storeEventsOf_(['submission'], pid))
-  || readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows).map(attemptOf_);
+const attemptsAll_ = pid => ((pid && typeof storeEventsOf_ === 'function' && storeIsEvents_(['entry']) && storeEventsOf_(['entry'], pid))
+  || readKindCols_('entry', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows).map(attemptOf_);
 /* ONE READ OF THE TAB: this person's latest per key, and nobody else's (owner, 9 Dec: no summary of others' attempts, no progress anywhere). */
 /* THE ONE PILL'S ENTRIES (owner, 9 Dec: a private log, no messaging between people): whatever a person types into a task's pill is an
    attempt; on a task (a `habit:` key) each is an entry under that occurrence (its whole key), newest last, sent to that person alone;
