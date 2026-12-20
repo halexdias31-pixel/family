@@ -45,4 +45,4 @@ function shapesOld_() {
 const migrateTasksImg_ = () => { const i = storeImg_(TAB.tasks, []); return storeImg_(TAB.tasks, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)); };
 const migrateTaskDetails_ = r => taskDetails_(storeTaskShape_(S(r.kind)), r);
 const migrateTaskPart_ = (pure, from) => ({ tab: TAB.tasks, read: migrateTasksImg_, from,
-  to: r => { const c = taskCells_(storeTaskShape_(S(r.kind)), pure(migrateTaskDetails_(r))); return { set: c.set, fields: c.fields }; } });
+  to: r => { const c = taskCells_(storeTaskShape_(S(r.kind)), pure(migrateTaskDetails_(r))); return { set: c.set, extras: c.extras }; } });

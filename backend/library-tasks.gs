@@ -16,13 +16,13 @@ const libTaskImg_ = def => storeTasks_([storePart_(LIB_TASK_KIND_, def.prefix)])
 function libTaskCellsPure_(def, task) {
   const cell = JSON.stringify({ activity: def.kind, sum: task.sum, content: JSON.parse(task.json) });
   if (cell.length > LIB_TASK_MAX_) throw new Error(def.prefix + ':' + task.id + ' is ' + cell.length + ' characters, more than one cell holds');
-  return { id: def.prefix + ':' + task.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(task.json), def.kind + ' ' + task.id), fields: cell };
+  return { id: def.prefix + ':' + task.id, kind: LIB_TASK_KIND_, words: libTitle_(JSON.parse(task.json), def.kind + ' ' + task.id), extras: cell };
 }
 /* PURE: a tasks row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
 function libTaskRowPure_(def, r) {
   if (S(r && r.kind) !== LIB_TASK_KIND_ || S(r.id).indexOf(def.prefix + ':') !== 0) return null;
   let f = null;
-  try { f = JSON.parse(S(r.fields)); } catch (err) { return null; }
+  try { f = JSON.parse(S(r.extras)); } catch (err) { return null; }
   if (!f || f.activity !== def.kind || !f.content || typeof f.content !== 'object') return null;
   return { id: S(r.id).slice(def.prefix.length + 1), json: JSON.stringify(f.content), sum: S(f.sum) };
 }
@@ -36,11 +36,11 @@ function libTasks_(def) {
 function libTasksPut_(def, tasks) {
   if (!tasks.length) return '';
   const img = libTaskImg_(def), H = img.headers;
-  if (H.indexOf('id') < 0 || H.indexOf('kind') < 0 || H.indexOf('fields') < 0) return 'the things tab has no id, kind or fields column';
+  if (H.indexOf('id') < 0 || H.indexOf('kind') < 0 || H.indexOf('extras') < 0) return 'the tasks tab has no id, kind or extras column';
   const have = libTasks_(def), add = [];
   tasks.forEach(it => {
     const c = libTaskCellsPure_(def, it), h = have[it.id];
-    if (h) setCells(img, h.row, { words: c.words, fields: c.fields });
+    if (h) setCells(img, h.row, { words: c.words, extras: c.extras });
     else add.push(H.map(k => (c[k] === undefined ? '' : c[k])));
   });
   if (add.length) tabAppend_(img.sheet, add, true);

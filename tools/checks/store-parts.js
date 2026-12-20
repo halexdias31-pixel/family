@@ -10,7 +10,7 @@ function faults(plant) {
   if (plant && plant.code) $(plant.code);
   const sh = x.bk.tabs.tasks, H = sh.v[0], words = 'Made-up insert words. '.repeat(50);
   const lib = n => { const content = { source_text: words + n }, fields = JSON.stringify({ activity: 'insert', sum: 's' + n, content });
-    return H.map(h => (h === 'id' ? 'in:INS-' + n : h === 'kind' ? 'task' : h === 'fields' ? fields : '')); };
+    return H.map(h => (h === 'id' ? 'in:INS-' + n : h === 'kind' ? 'task' : h === 'extras' ? fields : '')); };
   /* library rows above, between and below the Docket's own rows */
   const mine = sh.v.slice(1);
   sh.v.length = 1;

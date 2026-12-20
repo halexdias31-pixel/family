@@ -11,11 +11,11 @@ function taskCells_(T, d) {
   const time = T.time && Object.prototype.hasOwnProperty.call(d, T.time) ? enc(cut(T.time)) : '';
   const has = T.set.some(f => Object.prototype.hasOwnProperty.call(d, f));
   const set = has ? JSON.stringify(T.set.map(f => (Object.prototype.hasOwnProperty.call(rest, f) ? cut(f) : null))) : '';
-  return { words: words, goal: T.goal, set: set, time: time, fields: JSON.stringify(rest) };
+  return { words: words, goal: T.goal, set: set, time: time, extras: JSON.stringify(rest) };
 }
 /* A TASKS ROW BACK AS ITS DETAILS: the inverse of taskCells_. */
 function taskDetails_(T, r) {
-  const d = taskJson_(r.fields) || {};
+  const d = taskJson_(r.extras) || {};
   const w = taskJson_(r.words), t = taskJson_(r.time), s = taskJson_(r.set);
   if (T.words && w !== undefined) d[T.words] = w;
   if (T.time && t !== undefined) d[T.time] = t;
