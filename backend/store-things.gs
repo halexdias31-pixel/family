@@ -6,7 +6,7 @@
 const ITEMS_COLS = LEDGER_STORE.tasks; /* schema.json ledger.store */
 /* THE LEDGER TABS' HEADERS, said once: the things tab (above), the old items tab (a row's JSON in data_1) and the one log (core.gs recordEvent_). */
 const TAB_HEADS = { things: ITEMS_COLS, items: LEDGER_STORE.items, events_log: LEDGER_EVENTS.columns, backup: ['tab', 'id', 'field', 'was'] };
-const storeTaskShape_ = k => itemShapeOf_((TASK_STORE_KINDS.kinds[k] || {}).thing);
+const storeTaskShape_ = k => taskShapeOf_((TASK_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its details split into the cells. */
 function storeTaskPut_(img, task, kind, d) { setCells(img, task, taskCells_(storeTaskShape_(kind), d)); }
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a task of kind `inbox`, its details the inbox's columns, `to` (docket or booking)
@@ -29,7 +29,7 @@ const bookingCost_ = (j, k) => ((j && j.costs && typeof j.costs === 'object') ? 
 const bookingSeats_ = j => N(j && j.people_max), bookingOpen_ = j => TRUE_(j && j.open), bookingPrice_ = j => N(j && j.price);
 const bookingMoney_ = j => ({ tutorPay: bookingCost_(j, 'tutor_pay'), adminProfit: bookingCost_(j, 'admin_profit'), venueCost: bookingCost_(j, 'venue_cost'), cardFees: bookingCost_(j, 'card_fees') });
 const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
-function inboxItems_(to) {
+function inboxTasks_(to) {
   const sh = tabSheet_(TAB.things);
   if (!sh) return { H: [], rows: [] };
   const img = storeImg_(TAB.things, [INBOX_KIND]), its = [], H = ['result'];

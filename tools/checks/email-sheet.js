@@ -23,8 +23,8 @@ function faults(read, plant) {
     globalThis.__subs = [];
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
-    withWriteLock_ = fn => { fn(); }; clearCache = () => {}; submissionsTouched_ = () => {};
-    submissionsAppend_ = (pid, rows) => { rows.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: rows.length, saved: {} }; };
+    withWriteLock_ = fn => { fn(); }; clearCache = () => {}; entrysTouched_ = () => {};
+    entrysAppend_ = (pid, rows) => { rows.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: rows.length, saved: {} }; };
     const C = { 'q:Q-1': { html: '<p>Work out 3&frasl;4 + 1&frasl;8 and 2^3</p>', answer: '9', accept: 'nine', mark_words: 'B1 SECRET-MW' },
       'q:Q-2': { lead: '<p>The table</p>', html: '<table><tr><td>x</td><td>1</td></tr></table>', answer: 'SECRET-KEY-77', accept: 'SECRET-ACC' },
       'q:Q-3': { html: '<p>Explain why.</p>' }, 'q:Q-4': { html: '<p>Draw it.</p>', answer: '5', answer_type: 'drawing' }, 'q:Q-5': { html: '<p>Half of 10?</p>', answer: '5' } };
@@ -67,7 +67,7 @@ function faults(read, plant) {
   call('POWN', { op: 'replies', id: r.id });
   if (JSON.parse($('return JSON.stringify(__subs);') || '[]').length !== 5) out.push('a reply already read was kept again');
   /* the parse alone: an unnumbered reply is one answer per line */
-  const un = JSON.parse($('return JSON.stringify(sheetReplyPure_("9\\n12\\n"));') || '{}');
+  const un = JSON.parse($('return JSON.stringify(sheetEntryPure_("9\\n12\\n"));') || '{}');
   if (un[1] !== '9' || un[2] !== '12') out.push('an unnumbered reply is not one answer per line: ' + JSON.stringify(un));
   return out;
 }
@@ -78,7 +78,7 @@ module.exports = {
   breaks: [
     { what: 'the key shown', code: 'SHEET_SHOWS.push("answer", "mark_words");' },
     { what: 'fractions left to a stylesheet', code: 'sheetInline_ = function (h) { return typeset_(String(h)); };' },
-    { what: 'the quoted email read as answers', code: 'const __r = sheetReplyPure_; sheetReplyPure_ = function (t) { return __r(String(t).replace(/\\nOn [^\\n]*wrote:/, "")); };' },
+    { what: 'the quoted email read as answers', code: 'const __r = sheetEntryPure_; sheetEntryPure_ = function (t) { return __r(String(t).replace(/\\nOn [^\\n]*wrote:/, "")); };' },
     { what: 'every answer marked right', code: 'const __m = sheetMarkPure_; sheetMarkPure_ = function (a, b, c, d) { return __m(a, b, c, d).map(q => Object.assign(q, { verdict: "right" })); };' },
     { what: 'anyone may send', code: 'const __s = sheetAnswer_; sheetAnswer_ = function (b, v) { return __s(b, Object.assign({}, v, { site: true })); };' },
     { what: 'a child\'s own email only', code: 'sheetEmailOf_ = function (r) { return String(r.email || ""); };' }

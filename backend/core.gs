@@ -237,12 +237,12 @@ function storeRead_(name, kinds) {
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
-  /* IN THINGS, ONE ROW PER ID (itemsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
+  /* IN THINGS, ONE ROW PER ID (tasksOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET TASK IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
   /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
-    const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));
+    const once = tasksOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
     mine = once.rows;
   }
@@ -806,7 +806,7 @@ function ledgerStamp_() {
   return at;
 }
 const LEDGER_OWN_MS = CORE_.ownMs;
-/* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (submissionsTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
+/* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (entrysTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
 function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { c.put('LEDGER_OWN', String(Date.now()), CORE_.ownS); } catch (err) { /* then it counts as a change, as before */ } }
 
 /* THE CACHE IS FILLED BEFORE ANYBODY ASKS, NOT BY THE FIRST PERSON TO ASK. § */

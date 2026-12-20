@@ -182,7 +182,7 @@ function canInto(j, S) {
 
 /* A FIELD'S OWN FORM IS THE SCHEMA'S (kind is just a detail, 13 Dec): a kind's own schema field that carries a form part (label, def, chars,
    max, step, or a word's `values`) is laid on as the kind's declared field ({ label, options, def, chars, min, max, step, say }), the shape
-   the generic save (items.gs taskSave_), askProps_, travelModeField_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
+   the generic save (items.gs taskSave_), askProps_, travelModeDetail_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
 const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
 function fieldsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};

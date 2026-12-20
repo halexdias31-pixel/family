@@ -27,7 +27,7 @@ function docketInboxCell_(F, raw) {
   if (F.type === 'number') return { v: s };
   return { v: s };
 }
-/* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxItems_), each by the one run. */
+/* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxTasks_), each by the one run. */
 function docketInboxRun_() {
   const t = readKind_('person'), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
   const out = [];
@@ -37,7 +37,7 @@ function docketInboxRun_() {
     const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
     out.push(docketInboxFrom_({ H: H, rows: rows, mark: (i, r, v) => ib.getRange(2 + i, H.indexOf('result') + 1).setValue(v) })); // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
   }
-  const th = inboxItems_('docket');
+  const th = inboxTasks_('docket');
   if (th.rows.length) out.push(docketInboxFrom_(th));
   return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
 }
@@ -109,7 +109,7 @@ function docketInboxFrom_(src) {
     const back = ownerMe_();
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
-  if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: newId_('s'), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
+  if (doneTaps.length) { const w = entrysAppend_(S(me.person_id), doneTaps.map(x => ({ id: newId_('s'), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
     if (w && w.error) throw new Error(w.error + ' - the inbox rows were kept'); } /* because: persons (the owner reads what the inbox did) */
   done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */

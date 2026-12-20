@@ -30,7 +30,7 @@ function shaped(body, user) {
 /* EACH VIEWER'S OWN DOCKET AND THE LESSON TASK THEY SHARE (docket:fetch `shared`): one lesson, tomorrow 18:00, the child P-E1 learning,
    P002 teaching, P-E2 paying, made by the owner; none of them is sent its price. Two own tasks each (the lesson is under Shared with me, not Made by me, so a list of one card is not what is drawn). The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
-/* A LIBRARY RECORD'S WORDS, AS THE BACKEND SENDS THEM (backend items.gs postReadItems_; seed 337453, 11 Dec: the stand-in answered `item get`
+/* A LIBRARY RECORD'S WORDS, AS THE BACKEND SENDS THEM (backend items.gs postReadTasks_; seed 337453, 11 Dec: the stand-in answered `item get`
    with the whole payload, so every practical a walk drew came back with no words, was hidden for the visit, and a fresh load offered it
    again): the words this machine has (data-private, joined: no lib_has left), else made-up words for each field its lib_has names (CI has none). */
 let WORDS_ = null;

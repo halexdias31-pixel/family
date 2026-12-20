@@ -301,10 +301,10 @@ const detailMachine_ = (p, v, r) => { const s = String(v).trim();
   return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || BOOL_WORD_RE.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
     || /^[a-z0-9]+(-[a-z0-9]+)+([,\s]+[a-z0-9]+(-[a-z0-9]+)+)*$/.test(s) || /^[a-z0-9-]+:[^\s:]+([,\s]+[a-z0-9-]+:[^\s:]+)*$/i.test(s)
-    || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => fieldNames_().has(w) || (!!r && w in r && w !== p))); };
+    || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => detailNames_().has(w) || (!!r && w in r && w !== p))); };
 /* Every detail name any kind's schema declares: a value that is only these names ("html lead answer") lists details, a machine's note. */
 let detailNames__ = null;
-const fieldNames_ = () => detailNames__ || (detailNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
+const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
 /* A NUMBER WITH A UNIT IS ONE DETAIL (settings.json `units`): a name ending in a unit's word (sizeGb) is that unit, its name said without it and
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
@@ -407,14 +407,14 @@ let CARD_ADDRESS_ = '';
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
 const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
 /* ONE'S OWN TASK: a Docket task held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
-const ownItem_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
+const ownTask_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
 /* DELETE: the task taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the task is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
-const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
-const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
+const taskCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
+const taskCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
 /* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
-const itemCellChange_ = (x, tasks, rows, again) => {
+const taskCellChange_ = (x, tasks, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = tasks(l.items || []); }); return c; };
   const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[askKeep_(x.kind)];
@@ -424,9 +424,9 @@ const itemCellChange_ = (x, tasks, rows, again) => {
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
     writeTask_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
-  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
+  const same = taskCellSame_(taskCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
-  itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
+  taskCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
@@ -436,12 +436,12 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
+  const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
-  : on === 'upload' ? uploadPart_(x) : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+  : on === 'upload' ? uploadPart_(x) : on === 'share' ? taskPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
 /* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
 const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
 /* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
@@ -450,7 +450,7 @@ const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && S
 const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
   const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
-  rd.onload = () => reply_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
+  rd.onload = () => entry_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
   rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
@@ -522,7 +522,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */
 /* choices:entry */
-function reply_(send, then) {
+function entry_(send, then) {
   STORE.said = null;
   return asked_(send).then(d => { const ok = !!(d && (d.ok || d.success)); STORE.said = ok ? (d.warn ? String(d.warn) : { w: 'saved' }) : d && d.error ? String(d.error) : { w: 'not-saved' }; if (ok && then) then(d); paint(); })
     .catch(() => { STORE.said = { w: 'not-saved' }; paint(); });
@@ -537,7 +537,7 @@ document.addEventListener('submit', e => {
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
-  reply_(() => api(body), () => { Object.keys(ACT_CHOSEN_).forEach(c => { if (c.indexOf(form.dataset.act + ':') === 0) delete ACT_CHOSEN_[c]; }); kindAsks_(); });
+  entry_(() => api(body), () => { Object.keys(ACT_CHOSEN_).forEach(c => { if (c.indexOf(form.dataset.act + ':') === 0) delete ACT_CHOSEN_[c]; }); kindAsks_(); });
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` detail becomes this kind's row, its details
    copied by `map` (this detail: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
@@ -568,8 +568,8 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
-/* THE ONE WRITE, its answer said by the one entry (reply_). because: persons (knows the one thing they want by choosing) */
-const writeTask_ = (k, task) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
+/* THE ONE WRITE, its answer said by the one entry (entry_). because: persons (knows the one thing they want by choosing) */
+const writeTask_ = (k, task) => entry_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
 /* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
@@ -666,9 +666,9 @@ function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':'
   return { subject: subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
 const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
-function itemYear_(x) { return { say: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '' }; }
-function itemMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : taskNameDate_(x)[2] || '' }; }
-function itemDate_(x) { const d = taskNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
+function taskYear_(x) { return { say: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '' }; }
+function taskMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : taskNameDate_(x)[2] || '' }; }
+function taskDate_(x) { const d = taskNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !taskNameDate_(x)[1] ? n : '' }; }
@@ -693,7 +693,7 @@ const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) sa
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE TASK PILL (one core, step c): every task's own pill, a Question's and a Docket task's alike, one mould carrying the task's action
    (taskAct_); a change here shows on every screen. because: should.once+site.form */
-const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: taskAct_(x) }, o.data) }));
+const taskPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: taskAct_(x) }, o.data) }));
 /* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
    kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per task, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};

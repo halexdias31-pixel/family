@@ -142,7 +142,7 @@ Every row runs the same handler on both platforms. "Worker" says what it needs t
 | POST `register` | post-signin.gs | works on the store. Its email goes to `_outbox` |
 | POST `changePin` | post-signin.gs | works (tested) |
 | POST `clientError` | post-signin.gs | works (tested) |
-| POST `item` (door get/list/save/delete; mode set/write/print) | items.gs `postItem_` | works (tested: todo save with stale base and retry, library rows by id through the sparse tab). `mode: print` (Lulu) needs a fetch: phase 2 |
+| POST `item` (door get/list/save/delete; mode set/write/print) | items.gs `postTask_` | works (tested: todo save with stale base and retry, library rows by id through the sparse tab). `mode: print` (Lulu) needs a fetch: phase 2 |
 | POST `submitAnswer` | post-learning.gs | works (tested) |
 | POST `docketImport`, `docketAgain` | post-account.gs | works on the store |
 | POST `makeLesson`, `lessons`, `lessonPaid`, `childAllows` | post-booking.gs, post-family.gs | works on the store. Mail goes to `_outbox` |

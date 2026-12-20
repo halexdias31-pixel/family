@@ -60,13 +60,13 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A detail's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
 /* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price details of every kind alike (the backend's
    TASK_STORE_KINDS.prices, the phone's TASK_KINDS.prices). */
-const priceFields_ = () => (typeof TASK_STORE_KINDS === 'object' && TASK_STORE_KINDS.prices) || (typeof TASK_KINDS === 'object' && TASK_KINDS.prices) || [];
+const priceDetails_ = () => (typeof TASK_STORE_KINDS === 'object' && TASK_STORE_KINDS.prices) || (typeof TASK_KINDS === 'object' && TASK_KINDS.prices) || [];
 /* WHO MAY SEE THIS DETAIL (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide.admin` from all but
    the owner. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else). because: should.private+owner */
 const seeHides_ = (hide, admin) => (!admin && (hide || {}).admin) || [];
 /* A DETAIL'S END: its own (tools/kinds.js fieldEndsOf), else a price detail's the kind's money end (an exchange or an offer), else the kind's. */
 const detailEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
-  : (spec || {}).moneyEnd && priceFields_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
+  : (spec || {}).moneyEnd && priceDetails_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
 const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.serves || {})[part || 'guest'];
   return !end || !sv || sv.indexOf(end) !== -1; };
 const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boolean); return !!mine.length && Object.keys(data || {}).some(f =>

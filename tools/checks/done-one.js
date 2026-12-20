@@ -1,5 +1,5 @@
 /* @family. — tools/checks/done-one.js ONE WAY TO STORE DONE (owner, 9 Dec): every done is an attempt row keyed by its item and occurrence,
-   written by the one writer (js/view.js done_; backend dopost.gs submissionsAppend_) and read by the one reader (js/learn.js doneOf_).
+   written by the one writer (js/view.js done_; backend dopost.gs entrysAppend_) and read by the one reader (js/learn.js doneOf_).
    Read: no other done store is read (an item's done/doneOn, a shared task's done, submissions.mine outside doneOf_). On a book():
    a shared tick by one member is in the other's row and stands on their card. because: should.once+should.safe */
 'use strict';
@@ -42,7 +42,7 @@ function book(plant, read) {
   mkTask('T1', '2026-12-08T17:00'); mkTask('T2', '');
   if ($('clearCache(); return String(readKind_("task").rows.filter(r => S(r.done)).length);') !== '1') return ['the book\'s shared task does not read (setup): ' + $('return JSON.stringify(readKind_("task").rows);')];
   /* EVERYONE TICKS THEIR OWN (owner, 9 Dec): member B's done on T2 is NOT done on member A's card; A still reads A's own done, 1 of 1. */
-  $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "done", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
+  $('entrysAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "done", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   const rowsA = JSON.parse($('clearCache(); return JSON.stringify(sharedTasksOf_({ row: {}, id: "PA" }));') || '[]');
   const ln0 = read('js/learn.js'), ln = plant && plant.p === 'pertick' ? ln0.replace("  return { m };",
     "  [].concat(D.dockets || []).forEach(x => Object.assign(m, x.ticks || {})); return { m };") : ln0;

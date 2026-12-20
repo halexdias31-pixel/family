@@ -1,5 +1,5 @@
 /* @family. — tools/checks/one-door.js ONE BACKEND DOOR (owner, 9 Dec): every write and read of an item goes through the `item` action (door
-   <verb>, item <kind>), gated in one place (itemsWrite_: the kind:verb's tiers, a child never spends money; kinds.json `posts` `items`). A post
+   <verb>, item <kind>), gated in one place (tasksWrite_: the kind:verb's tiers, a child never spends money; kinds.json `posts` `items`). A post
    action of its own is an old name kept as a thin alias (`item`: kind:verb, the same handler and tiers) or one of the few that stand before
    signing in, named here; this list may only shrink. A new feature is a kinds.json `items` row, never a new action. */
 'use strict';

@@ -1,5 +1,5 @@
 /* @family. — tools/checks/share-one.js SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, data/settings/owner.json decisions: Unification).
-   (1) The card's Share tool (js/learn.js itemPills_) holds every way to send: the card as a PNG image (its prices taken out), the link, email a worksheet, print and post, the e-ink, by its one
+   (1) The card's Share tool (js/learn.js taskPills_) holds every way to send: the card as a PNG image (its prices taken out), the link, email a worksheet, print and post, the e-ink, by its one
    list SHARE_PARTS_. (2) No send button anywhere else: a `do: 'item-(image|link|print|sheet|eink)'` only in js/learn.js, and no kinds.json action
    or client action named for printing, emailing, sending or posting. (3) No per-kind special case in the Share parts (no `x.kind ===`).
    (4) Print and post with no Lulu keys says "not set up yet" (words.json print-off, backend/print-post.gs). (5) Children never see prices:
@@ -17,15 +17,15 @@ function run(text, tracked, plant) {
   /* PRINT AND POST AND THE E-INK ARE TOOLS (owner, 13 Dec): never in Share; each its task's activity draw under Task › Tool (kinds.json). */
   ['printPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f + '(') !== -1) bad.push('Share (SHARE_PARTS_) still holds ' + f + ' (a tool now)'); });
   ['printPostPad_', 'einkPad_'].forEach(f => { if (src['data/settings/kinds.json'].indexOf('"draw": "' + f + '"') === -1) bad.push(f + ' is not a tool task\'s draw (kinds.json)'); });
-  if (!/pr = \[\]\.concat\(\.\.\.SHARE_PARTS_\.map/.test(L)) bad.push('itemPills_ no longer draws Share from SHARE_PARTS_');
-  if (!/on === 'share' \? itemPills_\(x\)/.test(src['js/view.js'])) bad.push('the card\'s Share tool no longer opens itemPills_');
+  if (!/pr = \[\]\.concat\(\.\.\.SHARE_PARTS_\.map/.test(L)) bad.push('taskPills_ no longer draws Share from SHARE_PARTS_');
+  if (!/on === 'share' \? taskPills_\(x\)/.test(src['js/view.js'])) bad.push('the card\'s Share tool no longer opens taskPills_');
   Object.keys(src).filter(f => /^js\//.test(f) && f !== 'js/learn.js').forEach(f => {
     if (/do: '(item-(link|print|sheet|eink)|[\w-]*(print|email|post)[\w-]*)'/.test(src[f])) bad.push(f + ' draws a send button outside Share'); });
   let K = {}; try { K = JSON.parse(src['data/settings/kinds.json']); } catch (e) { return bad.concat('kinds.json does not parse'); }
   const named = [].concat(((K.posts || {}).actions || []).filter(a => a && a.client).map(a => a.name),
     ...Object.values(K.kinds || {}).map(k => ((k && k.actions) || []).map(a => a && (a.tap || a.word || ''))), ((K.actions || {}).value || []).map(a => a && (a.tap || '')));
   named.filter(n => /(^|-)(print|email|post|mail)(-|$)/.test(String(n || ''))).forEach(n => bad.push('a send action outside Share: ' + n));
-  const body = ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_', 'itemPills_'].map(f => { const i = L.indexOf(f + ' = ') !== -1 ? L.indexOf(f + ' = ') : L.indexOf('function ' + f + '('); return i === -1 ? '' : L.slice(i, L.indexOf(L.startsWith('function', i) ? '\n}' : '\n', i) + 2); /* a const is its one line */ }).join('\n');
+  const body = ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_', 'taskPills_'].map(f => { const i = L.indexOf(f + ' = ') !== -1 ? L.indexOf(f + ' = ') : L.indexOf('function ' + f + '('); return i === -1 ? '' : L.slice(i, L.indexOf(L.startsWith('function', i) ? '\n}' : '\n', i) + 2); /* a const is its one line */ }).join('\n');
   /* the image leaves out every price before it is drawn */
   const im = L.slice(L.indexOf('const imageOf_ = '), L.indexOf('\nfunction imageTap_'));
   if (!/\[data-f\*="price" i\]/.test(im) || !/\.remove\(\)/.test(im)) bad.push('the card image does not take out prices first (children never see prices)');

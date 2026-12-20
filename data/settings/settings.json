@@ -28541,10 +28541,10 @@
   "because": "owner"
  },
  "tz": {"value":"Europe/London","unit":"IANA time zone","limits":"one zone of the IANA tz database","because":"owner","uses":"SHARED_SETTINGS.tz"},
- "outcomes": {"_about":"AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec; owner.json): no attendance feature. A whole entry (trimmed, any case) that is one of these words is that outcome, stored as the verdict it makes on the one attempt row (`right`: done, 1 of 1; `said`: kept under it, not done); anything else typed is a private note (`said`). Each entry is its typer's alone (backend/doget.gs submissionsBuild_). Read by js/shared-marking.js outcomeOf_; held by tools/checks/outcomes.js.","value":{"done":"right","cancelled late":"right","absent":"right","cancelled":"said"},"unit":"outcome word -> stored verdict","limits":"each verdict right or said","because":"owner","uses":"SHARED_SETTINGS.outcomes (js/shared-marking.js outcomeOf_)"},
+ "outcomes": {"_about":"AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec; owner.json): no attendance feature. A whole entry (trimmed, any case) that is one of these words is that outcome, stored as the verdict it makes on the one attempt row (`right`: done, 1 of 1; `said`: kept under it, not done); anything else typed is a private note (`said`). Each entry is its typer's alone (backend/doget.gs entrysBuild_). Read by js/shared-marking.js outcomeOf_; held by tools/checks/outcomes.js.","value":{"done":"right","cancelled late":"right","absent":"right","cancelled":"said"},"unit":"outcome word -> stored verdict","limits":"each verdict right or said","because":"owner","uses":"SHARED_SETTINGS.outcomes (js/shared-marking.js outcomeOf_)"},
  "siteTask": {"value":"site-settings","unit":"task id","limits":"one task id in the things store","because":"owner","uses":"SHARED_SETTINGS.siteTask (backend/constants.gs SITE_TASK: the site's settings task; whoever it is shared with holds the site's settings, owner 11 Dec: no account is special)"},
  "listedPending": {"value":"PENDING","unit":"word","limits":"one word, any case, in a person row's listed field","because":"owner","uses":"SHARED_SETTINGS.listedPending (backend/constants.gs LISTED_PENDING: a ticked tutor the business has not said yes to yet)"},
- "dbsYears": {"value":3,"unit":"year","limits":"a whole number of years","because":"owner","uses":"SHARED_SETTINGS.dbsYears (backend/post-account.gs datedItemsPure_: a tutor's DBS renewal on the Docket)"},
+ "dbsYears": {"value":3,"unit":"year","limits":"a whole number of years","because":"owner","uses":"SHARED_SETTINGS.dbsYears (backend/post-account.gs datedTasksPure_: a tutor's DBS renewal on the Docket)"},
  "smsNever": {"_about":"WHO NEVER GETS A REMINDER TEXT (owner, 13 Dec): SMS is for booking/appointment reminders only, off for everyone for now (backend/sms.gs SMS_REMINDERS_ON_ false). A person on any lesson task whose `subject` is one of these, or whose own `subjects` fact names one, is never texted, whatever else they book: the Young Giants families are marked by their sessions' subject in the data, never by a list of people (tools/checks/sms-off.js).","value":["Young Giants"],"unit":"lesson subject","limits":"subjects as written on lesson tasks, any case","because":"owner","uses":"SHARED_SETTINGS.smsNever (backend/sms.gs smsNeverTexted_)"},
  "currency": {"value":"GBP","unit":"ISO 4217 currency code","limits":"one code of ISO 4217","because":"owner","uses":"SHARED_SETTINGS.currency"},
  "units": {"value":{"Gb":"gigabyte","Mb":"megabyte","Kb":"kilobyte","Minutes":"minute","Km":"kilometer"},"unit":"a field name's last word: its CLDR simple unit","limits":"units ECMA-402 Intl.NumberFormat formats","because":"world:standards","uses":"SHARED_SETTINGS.units"},
@@ -28745,7 +28745,7 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "owner",
-     "uses": "submissionsFor_(",
+     "uses": "entrysFor_(",
      "way": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
      "at": "backend/doget.gs"
    },
@@ -28759,12 +28759,12 @@
      "at": "backend/core.gs"
    },
    "reply": {
-     "value": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, reply_, in the pill, in words from the word list.",
+     "value": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, entry_, in the pill, in words from the word list.",
      "unit": "way (words)",
      "limits": "one way",
      "because": "should",
-     "uses": "function reply_(",
-     "way": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, reply_, in the pill, in words from the word list.",
+     "uses": "function entry_(",
+     "way": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, entry_, in the pill, in words from the word list.",
      "at": "js/view.js"
    },
    "build-list": {

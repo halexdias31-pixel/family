@@ -1,21 +1,21 @@
 /* @family. — tools/checks/entries-lazy.js ONLY THE MARK AT SIGN-IN, WHAT WAS TYPED PER ITEM (owner, 12 Dec): the sign-in wire
-   (backend/doget.gs submissionsWire_) carries each key's [verdict, at] and no typed word; a task's own answer and entries come by
-   entriesOne_ (items.gs mode `entries`), only the asker's (it reads submissionsFor_, the one per-person build, tools/checks/answers-own.js),
+   (backend/doget.gs entrysWire_) carries each key's [verdict, at] and no typed word; a task's own answer and entries come by
+   entriesOne_ (items.gs mode `entries`), only the asker's (it reads entrysFor_, the one per-person build, tools/checks/answers-own.js),
    fetched by the shown card (js/learn.js learnFill_). Run, not read. because: should.now+should.private */
 const vm = require('vm');
 const fn = (src, name) => (new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n}\\n').exec(src) || [''])[0];
 function run(read, tracked, p) {
   const out = []; let dg = read('backend/doget.gs');
   if (p === 'long') dg = dg.replace("return { for: S(sub && sub.for), by, wire: 3 };", "return { for: S(sub && sub.for), by, said: Object.keys(m).map(k => m[k].answer), wire: 3 };");
-  if (p === 'others') dg = dg.replace('const s = submissionsFor_(me), out = {};', 'const s = ALL_, out = {};');
-  const w = fn(dg, 'submissionsWire_'), e = fn(dg, 'entriesOne_');
-  if (!w || !e) return ['backend/doget.gs has no submissionsWire_ or entriesOne_'];
+  if (p === 'others') dg = dg.replace('const s = entrysFor_(me), out = {};', 'const s = ALL_, out = {};');
+  const w = fn(dg, 'entrysWire_'), e = fn(dg, 'entriesOne_');
+  if (!w || !e) return ['backend/doget.gs has no entrysWire_ or entriesOne_'];
   const mine = { PA: { mine: { 'Q-1': { verdict: 'right', at: 5, answer: 'forty-two', feedback: 'fine' } }, entries: { 'habit:t@once': [{ at: 1, words: 'ran late' }] } },
     PB: { mine: { 'Q-1': { verdict: 'wrong', at: 6, answer: 'other-b' } }, entries: { 'habit:t@once': [{ at: 2, words: 'b-note' }] } } };
   const c = vm.createContext({ S: v => (v == null ? '' : String(v)), pidOf_: r => r && r.id, submissionKey_: k => k, errOf_: () => ({ error: 'x' }),
-    submissionsFor_: me => Object.assign({ for: me.id }, mine[me.id]), ALL_: mine.PB,
+    entrysFor_: me => Object.assign({ for: me.id }, mine[me.id]), ALL_: mine.PB,
     TEXT_: vm.runInNewContext('(' + /^const TEXT_ = (\{[^\n]*\});$/m.exec(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-text.js'), 'utf8'))[1] + ')') /* js/shared-text.js, as the backend has it */ });
-  try { vm.runInContext(w + e + 'this.w = submissionsWire_; this.e = entriesOne_;', c);
+  try { vm.runInContext(w + e + 'this.w = entrysWire_; this.e = entriesOne_;', c);
     const wire = JSON.stringify(c.w(Object.assign({ for: 'PA' }, mine.PA)));
     if (/forty-two|fine|ran late/.test(wire)) out.push('the sign-in wire carries typed words: ' + wire);
     if (!/"right":\{"Q-1":"5"\}/.test(wire)) out.push('the sign-in wire lost the mark: ' + wire);
@@ -23,12 +23,12 @@ function run(read, tracked, p) {
     if (!/forty-two/.test(a) || !/ran late/.test(a)) out.push('entriesOne_ does not give a person their own answer and entries: ' + a);
     if (/other-b|b-note/.test(a)) out.push('entriesOne_ gives another person\'s entries: ' + a);
     if (!c.e(null, ['Q-1']).error) out.push('entriesOne_ answers someone not signed in');
-  } catch (err) { out.push('submissionsWire_/entriesOne_ do not run: ' + err.message); }
+  } catch (err) { out.push('entrysWire_/entriesOne_ do not run: ' + err.message); }
   /* THE ENTRIES MODE (backend/items.gs taskAnswer_), run: the token's own person and the keys asked go to entriesOne_, never the request's say */
   let it = read('backend/items.gs'); if (p === 'mode') it = it.replace('return entriesOne_(row, body.keys);', 'return entriesOne_({ id: body.person }, body.keys);');
   const noop = () => ({}), T = vm.createContext({ S: v => (v == null ? '' : String(v)), authWhoIs_: t => (t === 'tok-a' ? { id: 'PA' } : null), errOf_: (m, w) => ({ error: m, why: w }),
     taskViewer_: r => r, text_: k => k, entriesOne_: (who, keys) => ({ who: who && who.id, keys }) });
-  ['taskReadOf_', 'taskWrite_', 'itemEvent_', 'taskSet_', 'itemTimeline_', 'itemDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_'].forEach(n => { T[n] = noop; });
+  ['taskReadOf_', 'taskWrite_', 'taskEvent_', 'taskSet_', 'taskTimeline_', 'taskDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_'].forEach(n => { T[n] = noop; });
   try { vm.runInContext(fn(it, 'taskAnswer_') + 'this.ta = taskAnswer_;', T);
     const g = T.ta({ token: 'tok-a', mode: 'entries', keys: ['Q-1'], person: 'PB' });
     if (!g || g.who !== 'PA' || String(g.keys) !== 'Q-1') out.push('backend/items.gs mode entries does not answer the token\'s own person for the keys asked: ' + JSON.stringify(g));

@@ -27,7 +27,7 @@ function faults(read, plant) {
   if (plant && plant.code) $(plant.code);
   const rows = $('clearCache(); return bookingRows_().map(r => jobIdOf_(r)).sort().join(" ");');
   if (rows !== 'J-1') out.push('bookingRows_ does not hand back exactly the booking tasks: ' + rows);
-  const lim = $('return bookingFields_().map(F => F.f + ":" + F.max).sort().join(" ");');
+  const lim = $('return bookingDetails_().map(F => F.f + ":" + F.max).sort().join(" ");');
   if (lim !== 'level:80 room:80 venue:80') out.push('a booking\'s declared fields are not read from activities.booking: ' + lim);
   const sees = who => $('clearCache(); const v = ' + (who ? 'taskViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'taskViewer_(null)')
     + '; const r = taskReadOf_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : JSON.stringify(r);');

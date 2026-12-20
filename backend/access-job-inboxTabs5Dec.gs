@@ -13,7 +13,7 @@ function inboxTabsCell_(v) {
   return v.getFullYear() < 1900 ? t : lsDay_(v) + (t && t !== '00:00' ? 'T' + t : '');
 }
 /* a waiting row's fields (empty cells left out), or null for an empty or done row. */
-function inboxTabsFields_(row, H) {
+function inboxTabsDetails_(row, H) {
   const d = {};
   let done = false;
   H.forEach(h => { const k = S(h).trim().toLowerCase(), v = inboxTabsCell_(row[h]); if (k === 'result') done = v === INBOX_DONE; else if (k && v) d[k] = v; });
@@ -31,10 +31,10 @@ function inboxTabsRead_(tab) {
 /* the rows of one old tab not yet held as an inbox thing. */
 function inboxTabsLeft_(T, t) {
   const held = inboxTabsHeld_();
-  return (t.rows || []).filter(r => { const d = inboxTabsFields_(r, t.headers || []); return d && !held.has(inboxTabsId_(T.to, d)); });
+  return (t.rows || []).filter(r => { const d = inboxTabsDetails_(r, t.headers || []); return d && !held.has(inboxTabsId_(T.to, d)); });
 }
 function inboxTabsMake_(T, t, r) {
-  const d = inboxTabsFields_(r, t.headers || []);
+  const d = inboxTabsDetails_(r, t.headers || []);
   if (!d) return '';
   const img = storeImg_(TAB.things, [INBOX_KIND]);
   const cells = taskCells_(storeTaskShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));

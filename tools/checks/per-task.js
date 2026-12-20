@@ -6,21 +6,21 @@
 /* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
 const listOf_ = read => { const c = require('vm').createContext({}); require('vm').runInContext(read('js/shared-cells.js') + ';this.listOf_ = listOf_;', c); return c.listOf_; };
 /* THE ONE SEE RULE'S PIECES in backend/items.gs (videos.js reads them from here). */
-const SEE_CONSTS = ['TASKS_', 'itemSetWords_', 'sharedOn_'], SEE_FNS = ['taskMaySee_', 'itemPeople_', 'taskOwners_', 'itemSharedWith_'];
+const SEE_CONSTS = ['TASKS_', 'taskSetWords_', 'sharedOn_'], SEE_FNS = ['taskMaySee_', 'taskPeople_', 'taskOwners_', 'taskSharedWith_'];
 const vm = require('vm');
 const fn = (src, name) => { const m = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n}(\\n|$)').exec(src) || new RegExp('function ' + name + '\\([^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
 function faults(read, plant) {
   const out = [];
   let it = read('backend/items.gs');
-  if (plant === 'relation') it = it.replace('function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (',
-    'function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || itemPeople_(spec, data).some(id => ((itemReach_(v) || {})[id] || []).some(h => [].concat(via || []).indexOf(h) !== -1)) || (');
+  if (plant === 'relation') it = it.replace('function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (',
+    'function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || taskPeople_(spec, data).some(id => ((itemReach_(v) || {})[id] || []).some(h => [].concat(via || []).indexOf(h) !== -1)) || (');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => !!S(me);');
   if (plant === 'member') it = it.replace('return sharedOn_(taskOwners_(spec, data), v.id) || (', 'return false && (');
   /* THE DOOR, RUN: a child P2 looked after by P1 and taught by P3; a task shared with P4 and P5, made by P4. */
   const code = SEE_CONSTS.map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
     SEE_FNS.map(n => fn(it, n)).join('');
-  if (code.split('\n').filter(Boolean).length < 8) out.push('backend/items.gs has lost a piece of the one see rule (taskMaySee_, itemPeople_, itemSharedWith_, sharedOn_)');
+  if (code.split('\n').filter(Boolean).length < 8) out.push('backend/items.gs has lost a piece of the one see rule (taskMaySee_, taskPeople_, taskSharedWith_, sharedOn_)');
   else {
     const reach = { P1: { P1: ['self'], P2: ['family'] }, P3: { P3: ['self'], P2: ['staff'] } };
     const c = vm.createContext({ listOf_: listOf_(read), S: v => (v == null ? '' : String(v).trim()), norm: v => String(v == null ? '' : v).trim().toLowerCase(),

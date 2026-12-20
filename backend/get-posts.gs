@@ -5,7 +5,7 @@
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION (theirs alone) § */
   try {
-    payload.submissions = submissionsFor_(meAsked);
+    payload.submissions = entrysFor_(meAsked);
   } catch (err) { payload.submissions = { for: '', mine: {} }; }
 
 
@@ -13,7 +13,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
      status was rebuilt (every script property, every trigger) on each admin open, 27 KB. `?setup` and the notes' own reads still answer. */
 
   /* ---------- WHAT AN ADMIN REPORTED AND NOBODY HAS FIXED (486): `kind|id` only, so a card can say "flagged to fix" ---------- */
-  try { payload.reportedItems = reportedItems_(); } catch (err) { payload.reportedItems = []; }
+  try { payload.reportedItems = reportedTasks_(); } catch (err) { payload.reportedItems = []; }
   /* AND THE VIEWER'S OWN FLAGS (owner, 16 Nov), so each flag tile is drawn on or off. */
   try { payload.myFlags = meAsked ? myFlags_(meAsked[colName_('personId')]) : []; } catch (err) { payload.myFlags = []; }
 
