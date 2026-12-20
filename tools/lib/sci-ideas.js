@@ -134,7 +134,7 @@ function report(m) {
     about: 'ONE IDEA PER CARD, science (UNIFY THE LIBRARY AND PRACTICE, item 8, 24 Nov): written by `node tools/content.js sciideas` (tools/lib/sci-ideas.js), '
       + 'checked by tools/one-idea.js. An idea is one AQA spec point (8461, 8462, 8463; 8464 Combined shares them), taught by one card. A group is the cards '
       + 'that teach one idea: the same title once the spec code is off, or a broad chapter with no point of its own. merged: what went, and where.',
-    fields: { part_of: 'a data/topics.json science node id', specs: '<data/spec id>:<point>, space-separated', idea_id: 'sc.<bio|chem|phys>.<title>, one per idea' },
+    details: { part_of: 'a data/topics.json science node id', specs: '<data/spec id>:<point>, space-separated', idea_id: 'sc.<bio|chem|phys>.<title>, one per idea' },
     books, outside: OUTSIDE,
     counts: { cards: m.cards.length, ideas: m.groups.length, groups: dup.length, cards_in_groups: [].concat(...dup.map(g => g.cards)).length },
     groups: dup.map(g => ({ idea_id: g.idea_id, part_of: g.part_of, cards: g.cards, titles: g.titles, levels: g.levels, specs: g.specs, by: g.by })),

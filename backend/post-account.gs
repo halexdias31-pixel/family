@@ -40,7 +40,7 @@ function postLensOpen_(body, action, began) {
 /* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the detail names, never the values. Not written for your own row. */
 function lensLog_(me, r, action, fields) {
   if (!me || !r || pidOf_(me) === pidOf_(r)) return;
-  recordEvent_(pidOf_(me), 'lens', action, 'people:' + pidOf_(r), { fields: fields || [] });
+  recordEvent_(pidOf_(me), 'lens', action, 'people:' + pidOf_(r), { details: fields || [] });
 }
 /* ONE PERSON'S SETTINGS AS THE SETTINGS CARDS READ THEM: yours by `myProfile`, somebody else's by `lensOpen`. */
 function settingsOf_(me) {
@@ -198,7 +198,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
   const t = readKind_('person'), iAmAdmin = !!v.site, adminEditing = pidOf_(r) !== v.id;
-  const given = body.fields || {};
+  const given = body.details || body.fields || {}; /* a save queued before 20 Dec says fields */
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
   const sent = re => Object.keys(given).some(f => re.test(f));
@@ -225,25 +225,25 @@ function profilePre_(P, body, r, v) {
   if (rowNo) return rowNo;
   const mail = profileMailPlan_(r, wanted, given);
   if (mail.fail) return mail.fail;
-  Object.assign(P, { t, fields: given, wanted, asked, mail, placeTab, S_, adminEditing });
+  Object.assign(P, { t, details: given, wanted, asked, mail, placeTab, S_, adminEditing });
   return '';
 }
 /* 2. EVERY CELL THE ROW TAKES, one object (profilePut_). */
 function profileCells_(P, r) {
-  const c = profilePut_(r, P.t, P.fields, P.wanted, P.asked.priceAsked, P.mail.plan, P.mail.key, P.S_.photosSent, P.S_.jobsSent, P.S_.phoneSent, P.S_.dobSent);
+  const c = profilePut_(r, P.t, P.details, P.wanted, P.asked.priceAsked, P.mail.plan, P.mail.key, P.S_.photosSent, P.S_.jobsSent, P.S_.phoneSent, P.S_.dobSent);
   P.renamed = c.renamed; P.full = c.full;
   return c.put;
 }
 /* 3. WHAT WAITS BESIDE THE ROW, and the answer: the form's own values, what happened to the address, what was left out. */
 function profileAfter_(P, r, wrote) {
   profileMailAfter_(r, P.mail);
-  const rowsMoved = profileBeside_(r, P.fields, wrote, P.placeTab, P.S_.qualsSent, P.S_.libSent);
+  const rowsMoved = profileBeside_(r, P.details, wrote, P.placeTab, P.S_.qualsSent, P.S_.libSent);
   const out = { success: true, changed: wrote.length + rowsMoved, profile: P.adminEditing ? null : profileOf_(r) };
   profileMailSaid_(out, P.mail, r, P.adminEditing);
   if (P.renamed) out.name = P.adminEditing ? '' : (nameFor_(r) || P.full);
   const refused = P.asked.refused;
   if (refused.length) {
-    out.refused = refused.map(p => ({ fields: p[0], said: p[1] }));
+    out.refused = refused.map(p => ({ details: p[0], said: p[1] }));
     out.said = (out.said || text_('saved')) + ' — the rest. Not saved: ' + refused.map(p => p[1]).join(' ');
   }
   return out;
@@ -371,7 +371,7 @@ function listTaskTidy_(L, it, whole, n) {
   if (!whole && (!it || typeof it !== 'object')) return it;
   it = it && typeof it === 'object' ? it : {};
   const out = whole ? {} : Object.assign({}, it), cut = (F, v) => (F.max ? S(v).slice(0, F.max) : S(v));
-  L.fields.forEach(F => {
+  L.details.forEach(F => {
     const v = it[F.f];
     if (!whole && v === undefined) return;
     let k = '';
@@ -405,7 +405,7 @@ function listTaskTidy_(L, it, whole, n) {
   });
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
      from time (js/shared.js tickCount_); a whole save carries the task's values through as they came, no code sets them. */
-  if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
+  if (whole) ((L.kept && L.kept.details) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's tasks through the one tidy, as the docket saves (`as-is`). */

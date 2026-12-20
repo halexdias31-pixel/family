@@ -20,7 +20,7 @@ function rows(L, html) {
   const out = [], seen = new Set();
   for (const m of html.matchAll(new RegExp(L.row, 'g'))) {
     /* by `fields` (a pattern each on the row; a `page` is the sheet's own page, its PDFs read there by follow) */
-    if (L.fields) { const F = k => L.fields[k] ? ((new RegExp(L.fields[k]).exec(m[1]) || [])[1] || '') : '', title = text(F('title')).replace(/[\s:–-]+$/, '');
+    if (L.details) { const F = k => L.details[k] ? ((new RegExp(L.details[k]).exec(m[1]) || [])[1] || '') : '', title = text(F('title')).replace(/[\s:–-]+$/, '');
       const r = { title, sheet: F('sheet'), solutions: F('solutions'), page: F('page') };
       if (/\.pdf$/i.test(r.page)) { r.sheet = r.sheet || r.page.replace(/^http:/, 'https:'); r.page = ''; } /* a row whose page is its PDF itself */
       if (!title || !(r.sheet || r.page) || seen.has(title)) continue; seen.add(title); out.push(r); continue; }

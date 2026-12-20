@@ -135,7 +135,7 @@ function report(m) {
   return {
     about: 'ONE CARD PER IDEA, maths pilot (queue step 10, 22 Nov): written by `node tools/content.js ideas` (tools/lib/ideas.js), checked by tools/one-idea.js. '
       + 'A group is the cards that teach one idea — same title once the spec code is off, the same topics.json node (part_of), or the one same GCSE spec point. Nothing is merged yet.',
-    fields: { part_of: 'a data/topics.json node id', specs: '<data/spec id>:<point>, space-separated', idea_id: 'ma.<strand>.<node>, one per group' },
+    details: { part_of: 'a data/topics.json node id', specs: '<data/spec id>:<point>, space-separated', idea_id: 'ma.<strand>.<node>, one per group' },
     books, outside: OUTSIDE,
     counts: { cards: m.cards.length, ideas: m.groups.length, groups: dup.length, cards_in_groups: [].concat(...dup.map(g => g.cards)).length },
     groups: dup.map(g => ({ idea_id: g.idea_id, part_of: g.part_of, cards: g.cards, titles: g.titles, levels: g.levels, specs: g.specs, by: g.by })),

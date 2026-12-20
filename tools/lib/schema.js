@@ -30,7 +30,7 @@ function load(over) {
   });
   const kinds = {};
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], base = K.is ? S.kinds[K.is] : null;
-    kinds[k] = Object.assign({}, base ? base.fields : {}, K.fields); });
+    kinds[k] = Object.assign({}, base ? base.details : {}, K.details); });
   return { S, lists, kinds, idRe: new RegExp(S.types.id.pattern), urlRe: new RegExp(S.types.url.pattern) };
 }
 
@@ -65,13 +65,13 @@ function checkValue(M, spec, v, field, out) {
       v.forEach(x => checkValue(M, Object.assign({}, spec, { type: spec.of }), x, field + '[]', out)); return;
     case 'object':
       if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
-      if (spec.fields) Object.keys(v).forEach(k => spec.fields[k] ? checkValue(M, spec.fields[k], v[k], field + '.' + k, out) : out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] }));
+      if (spec.details) Object.keys(v).forEach(k => spec.details[k] ? checkValue(M, spec.details[k], v[k], field + '.' + k, out) : out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] }));
       else Object.keys(v).forEach(k => { if (spec.keys && spec.keys.indexOf(k) === -1) out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] });
         else if (spec.of) checkValue(M, spec.of, v[k], field + '.' + k, out); });
       return;
     case 'repeat': case 'entry': {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
-      const F = M.S.types[t].fields;
+      const F = M.S.types[t].details;
       Object.keys(v).forEach(k => F[k] ? checkValue(M, F[k], v[k], field + '.' + k, out) : out.push({ detail: field + '.' + k, rule: 'unknown', value: v[k] }));
       if (t === 'repeat' && (v.every == null || v.unit == null)) bad('required');
       return; }
@@ -122,15 +122,15 @@ function listFields(M, kinds) {
 }
 
 /* A FIELD'S FORM TYPE, DERIVED (step 3b, 13 Dec): the site's form words (js/view.js detailsOf_: text, number, when, titles, repeat, object,
-   flag, date) from the schema's one type, so kinds.json `list.fields` never restates a declared field's type: a list is titles (tags), money a
+   flag, date) from the schema's one type, so kinds.json `list.details` never restates a declared field's type: a list is titles (tags), money a
    number in GBP, minutes a number, a datetime a when; the rest text. formOf(spec) -> { type, unit? }. */
 const FORM_ = { list: 'titles', money: 'number', minutes: 'number', number: 'number', datetime: 'when', date: 'date', repeat: 'repeat', object: 'object', bool: 'flag' };
 function formOf(spec) { const t = typeof spec === 'string' ? spec : spec.type, o = { type: FORM_[t] || 'text' }; if (t === 'money') o.unit = 'GBP'; return o; }
-/* EACH KIND'S `list.fields` WITH ITS TYPES FROM THE SCHEMA: an entry naming a field the schema declares (by its column name) takes the derived
+/* EACH KIND'S `list.details` WITH ITS TYPES FROM THE SCHEMA: an entry naming a field the schema declares (by its column name) takes the derived
    type (and unit) unless it says its own (an override, counted by tools/checks/schema.js). Returns how many entries took a type. */
 function formFields(kinds, M) {
   const F = (M || load()).kinds.task; let n = 0;
-  Object.values(kinds || {}).forEach(K => ((K && K.list && Array.isArray(K.list.fields)) ? K.list.fields : []).forEach(d => {
+  Object.values(kinds || {}).forEach(K => ((K && K.list && Array.isArray(K.list.details)) ? K.list.details : []).forEach(d => {
     const sp = d && F[snake(d.f)]; if (!sp || d.type !== undefined) return; Object.assign(d, formOf(sp)); n++; }));
   return n;
 }
@@ -150,7 +150,7 @@ function seeWhoOf(aud, at) {
    task: every record may carry it), another kind's among that kind's, so every reader (the Finder, the field rules, the audiences) sees one list. */
 function findInto(j, S) {
   const K = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
-  Object.keys(K).forEach(k => Object.entries(K[k].fields || {}).filter(([, d]) => d && d.find).forEach(([fd, d]) => {
+  Object.keys(K).forEach(k => Object.entries(K[k].details || {}).filter(([, d]) => d && d.find).forEach(([fd, d]) => {
     const f = Object.assign({ detail: fd }, typeof d.find === 'object' ? d.find : {});
     if (k === 'task') { j.site = j.site || {}; (j.site.facets = j.site.facets || []).push(f); return; }
     const T = (j.kinds || {})[k]; if (!T) throw new Error('schema.json ' + k + ' declares a step, no such kind'); (T.facets = T.facets || []).push(f); }));
@@ -186,17 +186,17 @@ function canInto(j, S) {
 const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
 function fieldsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
-  Object.keys(SK).forEach(k => { const own = SK[k].fields || {}, K = (j.kinds || {})[k]; if (!K) return;
+  Object.keys(SK).forEach(k => { const own = SK[k].details || {}, K = (j.kinds || {})[k]; if (!K) return;
     Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(v.values)))) return;
       const o = {}; Object.keys(v).filter(p => p !== 'type' && p !== 'show').forEach(p => { o[p === 'values' ? 'options' : p] = v[p]; });
-      K.fields = Object.assign(K.fields || {}, { [f]: o }); }); });
+      K.details = Object.assign(K.details || {}, { [f]: o }); }); });
   return j;
 }
 /* WHICH OF A KIND'S FIELDS A VIEWER MAY BE SENT IS THE SCHEMA'S (13 Dec): a kind's own schema fields marked `show`, in the schema's order, laid on
    as its sheet's `show` (backend items.gs reads it by indexOf); kinds.json no longer lists them. */
 function showInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
-  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}, show = Object.keys(F).filter(f => F[f] && F[f].show === true);
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}, show = Object.keys(F).filter(f => F[f] && F[f].show === true);
     if (K && K.sheet && show.length) K.sheet.show = show; });
   return j;
 }
@@ -211,7 +211,7 @@ function idInto(j, S) {
    sheet.columns): laid on as its sheet's `columns`, the headers a new tab starts from (backend core.gs storeBase_). tools/checks/kind-derived.js */
 function columnsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
-  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number').sort((a, b) => F[a].column - F[b].column);
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number').sort((a, b) => F[a].column - F[b].column);
     if (K && K.sheet && !K.sheet.columns && cols.length) { const { tab, id, owner, ...rest } = K.sheet; K.sheet = Object.assign({}, tab !== undefined ? { tab } : {}, id !== undefined ? { id } : {}, owner !== undefined ? { owner } : {}, { columns: cols }, rest); } });
   return j;
 }
@@ -219,11 +219,11 @@ function columnsInto(j, S) {
    is kept in its sheet's tab (list.store.tab), and needs the schema's `required` fields (list.need). tools/checks/kind-derived.js */
 function listInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
-  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}; if (!K || !K.list) return;
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}; if (!K || !K.list) return;
     if (!K.list.store && K.sheet && K.sheet.tab) K.list.store = { tab: K.sheet.tab };
-    /* A LIST'S FIELDS ARE THE SCHEMA'S (owner, 14 Dec: one schema; was kinds.json task list.fields): each schema field with a `form` (its place `at`,
+    /* A LIST'S FIELDS ARE THE SCHEMA'S (owner, 14 Dec: one schema; was kinds.json task list.details): each schema field with a `form` (its place `at`,
        its list name `f` when it differs from the column name, and what the form asks), in that order. */
-    if (!K.list.fields) { const fs2 = Object.keys(F).filter(f => F[f] && F[f].form).sort((a, b) => F[a].form.at - F[b].form.at); if (fs2.length) K.list.fields = fs2.map(f => { const { at, f: name, ...rest } = F[f].form; return Object.assign({ f: name || f }, rest); }); }
+    if (!K.list.details) { const fs2 = Object.keys(F).filter(f => F[f] && F[f].form).sort((a, b) => F[a].form.at - F[b].form.at); if (fs2.length) K.list.details = fs2.map(f => { const { at, f: name, ...rest } = F[f].form; return Object.assign({ f: name || f }, rest); }); }
     if (!K.list.need) { const need = Object.keys(F).filter(f => F[f] && F[f].required === true); if (need.length) K.list.need = need; } });
   return j;
 }

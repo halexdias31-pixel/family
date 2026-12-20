@@ -44,7 +44,7 @@ function kindParts() {
   const j = SD.json('data/settings/kinds.json'), kinds = {};
   const take = (k, v) => { if (v.sheet && v.sheet.tab) kinds[k] = Object.assign({ sheet: v.sheet, see: Object.assign({}, v.see || {}, require('./lib/site-data.js').schemaSee(k) || {}) /* a field the schema hides from all but the site's holder */, edit: v.edit || null }, v.clash ? { clash: v.clash } : {},
     /* THE ONE GENERIC SAVE (items.gs taskSave_): a kind's declared fields and how an item is found, made and taken off. */
-    ...['fields', 'match', 'toggle', 'idPrefix', 'append', 'world', 'thing'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
+    ...['details', 'match', 'toggle', 'idPrefix', 'append', 'world', 'thing'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
   Object.entries(j.kinds).forEach(([k, v]) => take(k, v));
   Object.entries(j.stored || {}).forEach(([k, v]) => take(k, v));
   /* EACH KIND'S END AND ITS FIELDS' ENDS (tools/kinds.js endsOf, fieldEndsOf): items.gs sends a viewer only the fields their part serves. */
@@ -56,18 +56,18 @@ function kindParts() {
   (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.private || {}).stored.forEach(k => { if (!kinds[k]) throw new Error('schema.json sees.private names ' + k + ', no stored kind'); kinds[k].private = true; });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst TASK_STORE_KINDS = '
-    + JSON.stringify({ guest: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.guest /* a row shared with it is shared with everyone (schema.json sees.guest) */, maker: (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.maker || {}).fields || [] /* seen by the maker alone (schema.json sees.maker) */, moved: L.moved || [], never: L.never, items: L.tasks, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
+    + JSON.stringify({ guest: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.guest /* a row shared with it is shared with everyone (schema.json sees.guest) */, maker: (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.maker || {}).details || [] /* seen by the maker alone (schema.json sees.maker) */, moved: L.moved || [], never: L.never, items: L.tasks, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs taskCellSave_. */
     + 'const TASK_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
-    /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
-    + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';\n'
+    /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.details. */
+    + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { details: [] }).details.map(F => F.f)) + ';\n'
     /* EVERY TAB'S COLUMNS (owner queue 29 Nov, 8: sheet columns from the schema): kinds.json `ledger.columns`, made and widened by setup.gs ensureSchema_. */
     + 'const SCHEMA = ' + JSON.stringify(L.columns || {}) + ';\n'
     /* ONE FACT, ONE CELL (owner, 30 Nov): kinds.json `ledger.refs` (fields holding an id) and `ledger.typed` (free text), read by core.gs writeGuard_. */
     + 'const LEDGER_REFS = ' + JSON.stringify(L.refs || {}) + ';\n'
     + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';\n'
-    /* WHAT A SHARED TASK SENDS (schema.json kinds.task.fields `shared: true`): the details everyone on a task receives, read by items.gs sharedRowPure_. */
-    + 'const TASK_SHARED = ' + JSON.stringify(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.fields).filter(([, v]) => v && v.shared).map(([k]) => k)) + ';\n'
+    /* WHAT A SHARED TASK SENDS (schema.json kinds.task.details `shared: true`): the details everyone on a task receives, read by items.gs sharedRowPure_. */
+    + 'const TASK_SHARED = ' + JSON.stringify(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.details).filter(([, v]) => v && v.shared).map(([k]) => k)) + ';\n'
     /* THE EVENTS TAB (schema.json `ledger.events`): its name and columns, read by store-tasks.gs TAB_HEADS. */
     + 'const LEDGER_EVENTS = ' + JSON.stringify(L.events || {}) + ';\n'
     /* THE STORE'S OWN TABS (schema.json `ledger.store`): the things tab's and the old items tab's columns. */
@@ -76,17 +76,17 @@ function kindParts() {
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
     /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
     + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).lists).filter(([, v]) => Array.isArray(v)))) + ';\n'
-    /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.fields `edit`: tutor, client, student, venue, admin), each audience's
+    /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.details `edit`: tutor, client, student, venue, admin), each audience's
        fields in the schema's order: the backend's PROFILE_EDITABLE, PROFILE_READONLY and venue fields (constants.gs), one rule, no page layout. */
-    + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields)) + ';\n'
+    + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.details)) + ';\n'
     /* THE BOXES ONE VALUE IS TYPED IN (schema.json field `parts`, a nested field's too: phone, date_of_birth, jobs, account.handle), by field name. */
-    + 'const PERSON_PARTS = ' + JSON.stringify((function walk(F, o) { Object.entries(F || {}).forEach(([f, v]) => { if (v && v.parts) o[f] = v.parts; if (v && v.fields) walk(v.fields, o); }); return o; })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields, {})) + ';\n'
+    + 'const PERSON_PARTS = ' + JSON.stringify((function walk(F, o) { Object.entries(F || {}).forEach(([f, v]) => { if (v && v.parts) o[f] = v.parts; if (v && v.details) walk(v.details, o); }); return o; })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.details, {})) + ';\n'
     /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (`eink`: `plan` for every kind that is one's own ordered list, drawn from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
     + 'const TASK_KIND_DETAILS = ' + JSON.stringify(Object.assign({ eink: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])) /* THE E-INK SCREEN DRAWS FROM THE LIVE PLAN EVERY KIND THAT IS ONE'S OWN LIST (a `list.order`: one rule, owner 9 Dec: kind is just a detail; was kinds.json task eink) */ },
       { /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
-        fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.fields)).map(([a, v]) => [a, v.fields])),
+        details: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.details)).map(([a, v]) => [a, v.details])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
@@ -115,16 +115,16 @@ function pageParts() {
   /* and the stored and cell kinds' (kinds.json stored, cells), the same way. */
   const j = require('./lib/kinds-src.js').kindsJson(), all = Object.assign({}, j.stored || {}, j.cells || {}, k);
   Object.keys(all).forEach(n => { if (all[n] && (all[n].pages || all[n].groups)) out[n] = { pages: noSay(all[n].pages), groups: noSay(all[n].groups) }; });
-  /* AND A FIELD'S GROUP IS THE SCHEMA'S (13 Dec): schema.json kinds.<kind>.fields `group` (quote, ages, session, dates), each group's fields in
+  /* AND A FIELD'S GROUP IS THE SCHEMA'S (13 Dec): schema.json kinds.<kind>.details `group` (quote, ages, session, dates), each group's fields in
      the schema's order, laid on the kind's groups (PRICING_FIELDS, AGE_FIELDS, LESSON_FIELDS, DATE_COLS read them as before). */
   { const SK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds;
-    Object.keys(SK).forEach(n => Object.entries(SK[n].fields || {}).forEach(([f, v]) => { if (!v || !v.group) return;
+    Object.keys(SK).forEach(n => Object.entries(SK[n].details || {}).forEach(([f, v]) => { if (!v || !v.group) return;
       const o = out[n] = out[n] || { pages: {}, groups: {} }; (o.groups[v.group] = o.groups[v.group] || []).push(f); })); }
   return '/* from data/settings/kinds.json kinds, stored, cells: pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
 }
 function seatFieldParts() {
   const k = SD.kinds();
-  const out = Object.assign({}, ...Object.keys(k).map(n => k[n].fields || {}));
+  const out = Object.assign({}, ...Object.keys(k).map(n => k[n].details || {}));
   return '/* from data/settings/kinds.json fields */\nconst FIELD_PROPS = ' + JSON.stringify(out) + ';\nconst askProps_ = f => FIELD_PROPS[f] || {};';
 }
 /* THE LISTS A FORM OFFERS, FROM THEIR SOURCES (owner, 30 Nov: no hand-typed option rows): subjects from the specifications the boards publish

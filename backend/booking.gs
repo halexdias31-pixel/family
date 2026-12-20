@@ -15,7 +15,7 @@ function bookingTabs_() {
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
 /* A BOOKING'S DECLARED DETAILS (its venue, room and level, each held to its max). */
-const bookingDetails_ = () => (TASK_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] || [];
+const bookingDetails_ = () => (TASK_KIND_DETAILS.details || {})[BOOKING_ACTIVITY] || [];
 
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when

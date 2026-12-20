@@ -1,5 +1,5 @@
 /* @family. — tools/checks/meet-link.js ANY TASK CAN CARRY A LINK (owner, 9 Dec, data/settings/owner.json decisions): `link` is an ordinary
-   detail of the one add-task form and the one save (kinds.json task list.fields and sheet.columns; backend listTidy_ keeps it), shown on the
+   detail of the one add-task form and the one save (kinds.json task list.details and sheet.columns; backend listTidy_ keeps it), shown on the
    card as a tag that opens it (js/learn.js tickJoinPill_, in js/shell.js's tags); no `meet` field is read or written anywhere (a lesson's and a
    place's Meet link is its `link`). Made-up rows only.
    Planted: no link on the form; a `meet` reader back. because: should.once+should.safe */
@@ -10,7 +10,7 @@ function faults(plant) {
   plant = plant || {};
   const out = [], K = plant.kinds || require('../lib/kinds-src.js').kindsJson(), T = K.kinds.task;
   /* THE ONE FORM AND THE ONE STORE */
-  if (!((T.list || {}).fields || []).some(x => x.f === 'link')) out.push('the one add-task form does not ask link (kinds.json task list.fields)');
+  if (!((T.list || {}).details || []).some(x => x.f === 'link')) out.push('the one add-task form does not ask link (kinds.json task list.details)');
   if ((T.sheet.columns || []).indexOf('link') < 0) out.push('a task row has no link column (kinds.json task sheet.columns)');
   /* NO `meet` ANYWHERE (a field of no kind; no code reads it) */
   if (/"f":\s*"meet"/.test(JSON.stringify(K))) out.push('kinds.json still declares a `meet` field');
@@ -29,7 +29,7 @@ module.exports = { fail: 'a task cannot carry a link by the one form and save, o
   pass: 'any task carries a link (one form, one save, one tag); every Meet link is its link',
   run: (t, tr, p) => faults(p),
   breaks: [
-    { what: 'no link on the form', kinds: (() => { const k = kinds(); k.kinds.task.list.fields = k.kinds.task.list.fields.filter(f => f.f !== 'link'); return k; })() },
+    { what: 'no link on the form', kinds: (() => { const k = kinds(); k.kinds.task.list.details = k.kinds.task.list.details.filter(f => f.f !== 'link'); return k; })() },
     { what: 'a meet reader back', file: ['js/learn.js', 'const back = x => x.meet;'] }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('meet-link: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) console.error('meet-link: break not caught: ' + b.what); });

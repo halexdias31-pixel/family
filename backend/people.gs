@@ -909,7 +909,7 @@ function wants_(r, kind) {
   if (!K || K.always || !K.col) return true;
   return notifyCellOn_(r, K);
 }
-/* A BLANK CELL IS ITS DETAIL'S DEFAULT (schema.json person.fields `def`): the person's own setting, never their role (owner, 9 Dec: no roles). */
+/* A BLANK CELL IS ITS DETAIL'S DEFAULT (schema.json person.details `def`): the person's own setting, never their role (owner, 9 Dec: no roles). */
 function notifyCellOn_(r, K) {
   const v = S(r && r[K.col]);
   if (v !== '') return TRUE_(v);
@@ -958,7 +958,7 @@ function alert_(person, kind, msg) {
   if (p && pidOf_(p) && NOTIFY_KINDS[S(kind)]) {
     try {
       /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
-      const cap = f => ((((taskKind_('task') || {}).list || {}).fields || (taskKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
+      const cap = f => ((((taskKind_('task') || {}).list || {}).details || (taskKind_('task') || {}).details || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
       taskPut_('task', null, whenSet_({ task_id: newId_('T'), person_id: [pidOf_(p)], list: NOTICE_LIST_,
         title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')) }, { day: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') }));
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }

@@ -2,7 +2,7 @@
    reader reads (js/shared-time.js repeatRead_: every N hours, days, weeks; weekdays; a day of the month; yearly; the one add-task form's
    daily, weekly, monthly, yearly) is read as a repeat, keeps its `end` (the until date) through repeatWrite_, has an occurrence before it and
    none after it (tickOccur_), and is past its end after it (tickEnded_); the one add-task form offers the repeat and the end (kinds.json task
-   list.fields); an ended repeat stays on the Docket (tickSort_: past items stay). Made-up tasks only.
+   list.details); an ended repeat stays on the Docket (tickSort_: past items stay). Made-up tasks only.
    Planted: the end ignored; monthly unread. because: word:time+should.once */
 'use strict';
 let B;
@@ -13,7 +13,7 @@ function faults(plant) {
   B = B || require('../lib/backend-vm.js').load();
   const $ = c => B.$('(() => {' + c + '})()'), out = [];
   if (plant.code) $(plant.code);
-  const K = require('../lib/kinds-src.js').kindsJson(), F = ((K.kinds.task.list || {}).fields || []).map(x => x.f);
+  const K = require('../lib/kinds-src.js').kindsJson(), F = ((K.kinds.task.list || {}).details || []).map(x => x.f);
   ['repeat', 'end'].forEach(f => { if (F.indexOf(f) < 0) out.push('the one add-task form does not offer ' + f); });
   const got = JSON.parse($('return JSON.stringify(' + JSON.stringify(FORMS) + '.map(f => { const x = Object.assign({ title: "Made up", when: "2026-01-05T09:00", end: "2027-01-10" }, f);'
     + ' const r = repeatRead_(x), y = repeatWrite_(Object.assign({}, x), r), o = tickOccur_(x, tickMin_("2026-01-01"), tickMin_("2029-01-01")), e = tickEnd_(x);'

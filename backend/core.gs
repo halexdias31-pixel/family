@@ -465,7 +465,7 @@ function recordWrite_(t, row, what, fields) {
   if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
   const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
   recordEvent_((NET_VIEWER_ && NET_VIEWER_.id) || 'site', 'write', what, t.tab + ':' + id,
-    kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] });
+    kept ? { details: fields || [], row: recordCells_(r) } : { details: fields || [] });
 }
 /* A JOB'S RESULT IS A RECORD TOO (owner, 4 Dec): a one-off job proven (or failed) appends one events_log row: when, who `job`, kind `migrate`,
    what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */

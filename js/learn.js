@@ -133,7 +133,7 @@ const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return ''
 /* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined detail the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
   const J = libOf_('question').joined || {}, o = Object.assign({}, r);
-  if (card) (J.fields || []).forEach(f => { if (o[f] === undefined && card[f] != null) o[f] = card[f]; });
+  if (card) (J.details || []).forEach(f => { if (o[f] === undefined && card[f] != null) o[f] = card[f]; });
   Object.keys(o).forEach(f => { if (o[f] === null) delete o[f]; });
   return o;
 }
@@ -596,7 +596,7 @@ function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0
     who: who.join(' \u00b7 ') /* PEOPLE ONE TAG EACH (owner, 13 Dec card v4), first names (the schema's name rule) */ }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's task, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
-const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
+const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).details) || []).find(f => f.f === 'place') || {};
   /* A PLACE IS A PERSON CARD (owner, 11 Dec): one's own card is home; another's, its name where the site knows it. */
   if (s && typeof USER === 'object' && USER && USER.personId === s) return 'home'; /* A VALUE TAG IS THE VALUE ONLY (owner, 13 Dec: no "Place: home") */
   const p = s && typeof sharePeople_ === 'function' && sharePeople_().find(q => q.personId === s); if (p) return String(p.title || p.name || s);

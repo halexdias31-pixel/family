@@ -9,7 +9,7 @@
 const V = require('../lib/schema.js');
 const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience became shared_with the guest, its key went after chess-key-13dec (2 -> 0) */
 };
-/* kinds.json list.fields entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
+/* kinds.json list.details entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
    `deleted` (text; the schema: a datetime). */
 const OVERRIDES = 2;
 /* step 4 (labels, 13 Dec): words.json 537 -> 532 keys (people, repeat, notes, deleted, title-2 said the field's label); one left, answer-place
@@ -49,22 +49,22 @@ function run(read, tracked, plant) {
     /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (TASK_KINDS.schema), never a hand copy. */
     const want = JSON.stringify(require('../kinds.js').schemaOf_()), got = JSON.stringify(JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).schema || null);
     if (want !== got) out.push('js/kinds.js TASK_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
-    /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.fields entry naming a declared field says no type (it is
-       derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.fields names no money field. */
+    /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.details entry naming a declared field says no type (it is
+       derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.details names no money field. */
     const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), N = require('../lib/names.js');
-    if (plant && plant.p === 'restate') KJ.kinds.task.list.fields.find(d => d.f === 'title').type = 'text';
+    if (plant && plant.p === 'restate') KJ.kinds.task.list.details.find(d => d.f === 'title').type = 'text';
     let over = 0;
-    Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).fields || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;
-      const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.fields ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
-    if (over > OVERRIDES) out.push('kinds.json list.fields overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
-    const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).fields || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.fields restates ' + f + ', a money field of data/settings/schema.json'); });
+    Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).details || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;
+      const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.details ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
+    if (over > OVERRIDES) out.push('kinds.json list.details overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
+    const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).details || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.details restates ' + f + ', a money field of data/settings/schema.json'); });
     /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), schema.json `labels` the only exceptions; no exception
        restates the rule, and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
     const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
     if (plant && plant.p === 'restated') SJ.labels.made_by = 'Made by';
     Object.keys(SJ.labels || {}).filter(f => f !== '_about').forEach(f => { if (SJ.labels[f] === rule(f)) out.push('schema.json labels.' + f + ' restates what the name gives (' + rule(f) + ')'); });
-    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.fields || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
+    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;

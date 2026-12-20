@@ -19,13 +19,13 @@ function schemaOf_() {
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), N = require('./lib/names.js'), L = S.labels || {};
   const field = (f, d) => { const v = typeof d === 'string' ? { type: d } : d, o = { type: v.type };
     ['of', 'from', 'to', 'also', 'keys', 'min', 'system', 'secret', 'required', 'unique'].forEach(k => { if (v[k] !== undefined) o[k] = v[k]; });
-    if (v.fields) o.fields = Object.fromEntries(Object.keys(v.fields).map(k => [N.detailName(k), field(k, v.fields[k])]));
+    if (v.details) o.details = Object.fromEntries(Object.keys(v.details).map(k => [N.detailName(k), field(k, v.details[k])]));
     return o; };
   const kinds = {};
-  Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
-    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { detail: K.name.detail, show: K.name.show } } : {}); });
+  Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].details : {}, K.details);
+    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.details || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { details: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { detail: K.name.detail, show: K.name.show } } : {}); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
-  return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).fields || []).map(N.detailName) };
+  return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).details || []).map(N.detailName) };
 }
 /* EACH KIND'S END, DERIVED (`persons`: a person does things for an end; what serves the same end belongs together; root plan, 1 Dec). No
    kind types its end: it follows from the kind's own fields and links, by the first rule that holds; a kind no rule reaches fails the build.
@@ -46,7 +46,7 @@ const endRank_ = (say, ruleAt) => e => (Object.keys(say).indexOf(e) !== -1 ? Obj
      people tab's public face, the tutor card: name, handle, photo);
    - offer: a money field of a kind whose rows name no party (no `sheet.owner` column, not kept in a person's own cell, `store`): a price
      offered, which anyone who could agree to it may see (`persons`: agree in return);
-   - exchange: a money field of a kind whose rows name their parties (a price field, kinds.json `details.price.fields`): an agreement, its parties' and the
+   - exchange: a money field of a kind whose rows name their parties (a price field, kinds.json `details.price.details`): an agreement, its parties' and the
      owner's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should.private */
@@ -55,19 +55,19 @@ const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 /* WHO MAY TAKE EACH ACTION A KIND OFFERS: its route's roles in posts.actions, the one place the backend gates (owner, 6 Dec: no second list). */
 const routesOf_ = j => { const used = new Set(); Object.values(j.kinds || {}).concat([{ actions: ((j.actions || {}).value) || [] }]).forEach(k => [].concat((k && k.actions) || []).forEach(a => a && a.route && used.add(a.route)));
   const out = {}; ((j.posts || {}).actions || []).forEach(a => { if (a && used.has(a.name)) out[a.name] = a.roles == null ? 'admin' : a.roles; }); return out; };
-/* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price.fields`, the fields that make a price, every kind alike; hidden from nobody. */
+/* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price.details`, the fields that make a price, every kind alike; hidden from nobody. */
 /* step 3b (13 Dec): the money fields data/settings/schema.json declares (a `money` field, the keys of an object `of` money: price and a
-   booking's costs) come from it, never restated; `details.price.fields` holds only the older names the schema does not declare. */
+   booking's costs) come from it, never restated; `details.price.details` holds only the older names the schema does not declare. */
 const pricesOf = j => { const F = require('./lib/schema.js').load().kinds.task, m = [];
   Object.keys(F).forEach(f => { const s = F[f]; if (s.type === 'money') m.push(f); if (s.type === 'object' && s.of === 'money') m.push(...(s.keys || [])); });
-  return [...new Set(m.concat((((j || {}).details || {}).price || {}).fields || []))]; };
+  return [...new Set(m.concat((((j || {}).details || {}).price || {}).details || []))]; };
 /* EACH KIND'S MONEY END: a price field it holds is an exchange when its rows name their parties, else an offer (js/shared-country.js
    detailEnd_ gives it to any price field the kind does not end by name). */
 const moneyEndsOf = K => { const out = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {};
   out[k] = [].concat(sh.owner || []).length > 0 || !!(v.store || (v.list || {}).store) ? 'exchange' : 'offer'; }); return out; };
 function fieldEndsOf(K, end, cols, prices) {
   const detailsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], (cols || {})[sh.tab] || [], sh.show || [], sh.id || [], sh.owner || [],
-    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).admin || []))]; };
+    Array.isArray(v.details) ? v.details.map(f => f.f) : Object.keys(v.details || {}), ((v.see || {}).hide || {}).admin || []))]; };
   const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
     ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
   const out = {};
@@ -87,7 +87,7 @@ function fieldEndsOf(K, end, cols, prices) {
 const endSay = () => (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/settings.json'), 'utf8')).endSay || {}).value || {};
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
-    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.card || {}).tags || [], (v.facets || []).map(f => f.detail))); }; /* a kind's fields: every one it declares (its sheet, list, fields, card tags and facets), never a separate Finder list */
+    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).details || []).map(f => f.f), Object.keys(v.details || {}), (v.card || {}).tags || [], (v.facets || []).map(f => f.detail))); }; /* a kind's fields: every one it declares (its sheet, list, fields, card tags and facets), never a separate Finder list */
   const has = (k, ws) => ws.some(w => F(k).has(w)), aud = k => [].concat((K[k] || {}).audience || []);
   const end = {}, why = {}, ruleAt = {}, rank = endRank_(endSay(), ruleAt);
   const set = (k, e, r, i) => { if (!end[k]) { end[k] = e; why[k] = r; } if (ruleAt[e] == null || i < ruleAt[e]) ruleAt[e] = i; };
@@ -166,11 +166,11 @@ function run() {
     Object.keys(PART).forEach(p => { const h = cols.filter(c => PART[p].indexOf(c) >= 0); if (h.length > 1) bad.push(k + ': ' + h.join(' and ') + ' both keep its ' + p + ', one shared part (holds)'); }); });
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
-  /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
+  /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.details`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
     + 'const TASK_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, steps: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, card: ((j.details || {}).card) || {} /* one card rule for every kind (owner, 13 Dec card v4) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_(),
       /* A TASK'S TIME (schema.json task fields `timing`, and details.task.std.timingOld): js/learn.js tickWhenSig_. What makes a row a question (schema.json qengine.answers): js/shared-marking.js markLeadIn_. */
-      timing: (F => Object.keys(F).filter(f => F[f] && F[f].timing))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.fields).concat((((j.details || {}).task || {}).std || {}).timingOld || []), answers: ((j.qengine || {}).answers || {}).details || [] }) + ';\n'
+      timing: (F => Object.keys(F).filter(f => F[f] && F[f].timing))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.details).concat((((j.details || {}).task || {}).std || {}).timingOld || []), answers: ((j.qengine || {}).answers || {}).details || [] }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions

@@ -6819,7 +6819,7 @@
    ]
   },
   {
-   "id": "dfe.sc.p.magnet.fields",
+   "id": "dfe.sc.p.magnet.details",
    "name": "Permanent and induced magnetism, magnetic forces and fields",
    "parent": "dfe.sc.p.magnet",
    "src": [
@@ -6834,9 +6834,9 @@
    ]
   },
   {
-   "id": "dfe.sc.p.magnet.fields.s1",
+   "id": "dfe.sc.p.magnet.details.s1",
    "name": "describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets",
-   "parent": "dfe.sc.p.magnet.fields",
+   "parent": "dfe.sc.p.magnet.details",
    "levels": [
     "GCSE Combined",
     "GCSE Separate"
@@ -6853,9 +6853,9 @@
    ]
   },
   {
-   "id": "dfe.sc.p.magnet.fields.s2",
+   "id": "dfe.sc.p.magnet.details.s2",
    "name": "describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another",
-   "parent": "dfe.sc.p.magnet.fields",
+   "parent": "dfe.sc.p.magnet.details",
    "levels": [
     "GCSE Combined",
     "GCSE Separate"
@@ -6872,9 +6872,9 @@
    ]
   },
   {
-   "id": "dfe.sc.p.magnet.fields.s3",
+   "id": "dfe.sc.p.magnet.details.s3",
    "name": "explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic.",
-   "parent": "dfe.sc.p.magnet.fields",
+   "parent": "dfe.sc.p.magnet.details",
    "levels": [
     "GCSE Separate"
    ],
@@ -8414,9 +8414,9 @@
    ]
   },
   {
-   "id": "dfe.sc.p.magnet.fields.s4",
+   "id": "dfe.sc.p.magnet.details.s4",
    "name": "explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic",
-   "parent": "dfe.sc.p.magnet.fields",
+   "parent": "dfe.sc.p.magnet.details",
    "levels": [
     "GCSE Combined"
    ],
@@ -12814,8 +12814,8 @@
   "sc.phys.visible-light": "dfe.sc.p.waves.lenses",
   "sc.phys.emission-and-absorption-of-infrared-radiation": "dfe.sc.p.waves.lenses",
   "sc.phys.perfect-black-bodies-and-radiation": "dfe.sc.p.waves.lenses",
-  "sc.phys.poles-of-a-magnet": "dfe.sc.p.magnet.fields",
-  "sc.phys.magnetic-fields": "dfe.sc.p.magnet.fields",
+  "sc.phys.poles-of-a-magnet": "dfe.sc.p.magnet.details",
+  "sc.phys.magnetic-fields": "dfe.sc.p.magnet.details",
   "sc.phys.electromagnetism": "dfe.sc.p.magnet.motor",
   "sc.phys.flemings-left-hand-rule": "dfe.sc.p.magnet.motor",
   "sc.phys.electric-motors": "dfe.sc.p.magnet.motor",
@@ -12927,7 +12927,7 @@
   "aqa-8463:4.2.3": "dfe.sc.p.elec.mains",
   "aqa-8463:4.2.4": "dfe.sc.p.elec.mains",
   "aqa-8463:4.2.5": "dfe.sc.p.elec.static",
-  "aqa-8463:4.7.1": "dfe.sc.p.magnet.fields",
+  "aqa-8463:4.7.1": "dfe.sc.p.magnet.details",
   "aqa-8463:4.7.2": "dfe.sc.p.magnet.motor",
   "aqa-8463:4.7.3": "dfe.sc.p.magnet.induction",
   "aqa-8463:4.3.1": "dfe.sc.p.matter.states",
@@ -13150,8 +13150,8 @@
   "aqa-8464:6.6.2.2": "dfe.sc.p.waves.em",
   "aqa-8464:6.6.2.3": "dfe.sc.p.waves.em",
   "aqa-8464:6.6.2.4": "dfe.sc.p.waves.em",
-  "aqa-8464:6.7.1": "dfe.sc.p.magnet.fields",
-  "aqa-8464:6.7.1.1": "dfe.sc.p.magnet.fields",
+  "aqa-8464:6.7.1": "dfe.sc.p.magnet.details",
+  "aqa-8464:6.7.1.1": "dfe.sc.p.magnet.details",
   "aqa-8464:6.7.2": "dfe.sc.p.magnet.motor",
   "aqa-8464:6.7.2.1": "dfe.sc.p.magnet.motor",
   "aqa-8464:6.7.2.2": "dfe.sc.p.magnet.motor",
@@ -13488,10 +13488,10 @@
   "dfe.sc.p.forces.pressure.s3": "sc.phys.atmospheric-pressure",
   "dfe.sc.p.forces.work.s1": "sc.phys.forces-and-elasticity",
   "dfe.sc.p.forces.work.s2": "sc.phys.forces-and-elasticity",
-  "dfe.sc.p.magnet.fields.s1": "sc.phys.magnetic-fields",
-  "dfe.sc.p.magnet.fields.s2": "sc.phys.magnetic-fields",
-  "dfe.sc.p.magnet.fields.s3": "sc.phys.magnetic-fields",
-  "dfe.sc.p.magnet.fields.s4": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.details.s1": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.details.s2": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.details.s3": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.details.s4": "sc.phys.magnetic-fields",
   "dfe.sc.p.magnet.induction.s1": "sc.phys.induced-potential",
   "dfe.sc.p.magnet.induction.s2": "sc.phys.induced-potential",
   "dfe.sc.p.magnet.motor.s1": "sc.phys.electric-motors",
@@ -15157,16 +15157,16 @@
    "fx-unit-metre",
    "sc-task"
   ],
-  "dfe.sc.p.magnet.fields.s1": [
+  "dfe.sc.p.magnet.details.s1": [
    "sc-task"
   ],
-  "dfe.sc.p.magnet.fields.s2": [
+  "dfe.sc.p.magnet.details.s2": [
    "sc-task"
   ],
-  "dfe.sc.p.magnet.fields.s3": [
+  "dfe.sc.p.magnet.details.s3": [
    "sc-task"
   ],
-  "dfe.sc.p.magnet.fields.s4": [
+  "dfe.sc.p.magnet.details.s4": [
    "sc-task"
   ],
   "dfe.sc.p.magnet.induction.s1": [

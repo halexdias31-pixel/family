@@ -4,16 +4,16 @@
 'use strict';
 function run(read, tracked, plant) {
   const KJ = require('../lib/kinds-src.js').layOn(JSON.parse(require('../lib/kinds-text.js').text(read)), JSON.parse(read('data/settings/schema.json'))), K = KJ.kinds || {}, LC = (KJ.ledger || {}).columns || {};
-  if (plant && plant.back) K.person.fields = { travel_mode: { def: 'driving' } };
-  if (plant && plant.forms) K.task.forms = { x: { fields: [] } };
+  if (plant && plant.back) K.person.details = { travel_mode: { def: 'driving' } };
+  if (plant && plant.forms) K.task.forms = { x: { details: [] } };
   if (plant && plant.pages) K.person.pages = { tutor: { About: ['first_name'] } };
   if (plant && plant.order) K.task.list.order = { sections: ['open'] };
   if (plant && plant.columns) K.person.sheet.columns = ['personId'];
   if (plant && plant.shape) K.task.shape = 'Card';
   if (plant && plant.because) K.person.facts.because = 'should';
   if (plant && plant.facts) K.person.facts.row = { who: 'person id' };
-  return Object.keys(K).filter(k => K[k] && K[k].fields && typeof K[k].fields === 'object' && !Array.isArray(K[k].fields))
-    .map(k => 'kinds.json ' + k + '.fields says a field\'s form kind by kind: put it in schema.json kinds.' + k + '.fields')
+  return Object.keys(K).filter(k => K[k] && K[k].details && typeof K[k].details === 'object' && !Array.isArray(K[k].details))
+    .map(k => 'kinds.json ' + k + '.details says a field\'s form kind by kind: put it in schema.json kinds.' + k + '.details')
     /* NO HAND-LAID FORMS (owner: one card for everything, edited by "Add a detail"; 13 Dec: none was read): a kind's `forms` stay gone. */
     /* A FACT'S ROW IS THE FACTS TAB'S COLUMNS (ledger.columns.facts), never said again on the kind; where it is kept, the ledger's. */
     .concat(Object.keys(K).filter(k => K[k] && K[k].facts && (K[k].facts.row || K[k].facts.store)).map(k => 'kinds.json ' + k + '.facts says its row or store again: ledger.columns.facts and ledger.moved say it'))

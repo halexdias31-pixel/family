@@ -11,7 +11,7 @@ function faults(read, plant) {
   const c = { KINDS_: () => K.kinds, sayRaw_: o => W.words[o.w] };
   vm.runInNewContext(src + '\nthis.f = tickPlaceSay_;', c);
   const out = [];
-  ((((K.kinds.task || {}).list || {}).fields || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s !== o) out.push('the place "' + o + '" is not said as its value alone: ' + s); });
+  ((((K.kinds.task || {}).list || {}).details || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s !== o) out.push('the place "' + o + '" is not said as its value alone: ' + s); });
   if (c.f('Colliers Wood Library') !== 'Colliers Wood Library') out.push('a named place is not said as its own name');
   return out;
 }

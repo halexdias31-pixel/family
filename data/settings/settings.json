@@ -17958,7 +17958,7 @@
    },
    "ideas": {
     "about": "ONE CARD PER IDEA, maths pilot (queue step 10, 22 Nov): written by `node tools/content.js ideas` (tools/lib/ideas.js), checked by tools/one-idea.js. A group is the cards that teach one idea — same title once the spec code is off, the same topics.json node (part_of), or the one same GCSE spec point. Nothing is merged yet.",
-    "fields": {
+    "details": {
      "part_of": "a data/topics.json node id",
      "specs": "<data/spec id>:<point>, space-separated",
      "idea_id": "ma.<strand>.<node>, one per group"
@@ -20451,7 +20451,7 @@
    },
    "ideas": {
     "about": "ONE IDEA PER CARD, science (UNIFY THE LIBRARY AND PRACTICE, item 8, 24 Nov): written by `node tools/content.js sciideas` (tools/lib/sci-ideas.js), checked by tools/one-idea.js. An idea is one AQA spec point (8461, 8462, 8463; 8464 Combined shares them), taught by one card. A group is the cards that teach one idea: the same title once the spec code is off, or a broad chapter with no point of its own. merged: what went, and where.",
-    "fields": {
+    "details": {
      "part_of": "a data/topics.json science node id",
      "specs": "<data/spec id>:<point>, space-separated",
      "idea_id": "sc.<bio|chem|phys>.<title>, one per idea"
@@ -22362,21 +22362,21 @@
      "Magnetism and electromagnetism",
      "dfe.sc.p"
     ],
-    "dfe.sc.p.magnet.fields": [
+    "dfe.sc.p.magnet.details": [
      "Permanent and induced magnetism, magnetic forces and fields",
      "dfe.sc.p.magnet"
     ],
-    "dfe.sc.p.magnet.fields.s1": [
+    "dfe.sc.p.magnet.details.s1": [
      "describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets",
-     "dfe.sc.p.magnet.fields"
+     "dfe.sc.p.magnet.details"
     ],
-    "dfe.sc.p.magnet.fields.s2": [
+    "dfe.sc.p.magnet.details.s2": [
      "describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another",
-     "dfe.sc.p.magnet.fields"
+     "dfe.sc.p.magnet.details"
     ],
-    "dfe.sc.p.magnet.fields.s3": [
+    "dfe.sc.p.magnet.details.s3": [
      "explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic.",
-     "dfe.sc.p.magnet.fields"
+     "dfe.sc.p.magnet.details"
     ],
     "dfe.sc.p.magnet.motor": [
      "Magnetic effects of currents and the motor effect",
@@ -22798,9 +22798,9 @@
      "recall that, in the national grid, electrical power is transferred at high voltages from power stations, and then transferred at lower voltages in each locality for domestic use, and explain how this system is an efficient way to transfer energy",
      "dfe.sc.x.physics.electricity.energy-transfers"
     ],
-    "dfe.sc.p.magnet.fields.s4": [
+    "dfe.sc.p.magnet.details.s4": [
      "explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic",
-     "dfe.sc.p.magnet.fields"
+     "dfe.sc.p.magnet.details"
     ],
     "dfe.sc.p.magnet.motor.s6": [
      "explain how this force is used to cause rotation in electric motors",
@@ -24358,7 +24358,7 @@
     "company": "Corbett Maths",
     "index": "https://corbettmaths.com/contents/",
     "row": "<p>((?:(?!</p>)[\\s\\S])*?>Practice Questions</a>(?:(?!</p>)[\\s\\S])*)</p>",
-    "fields": {
+    "details": {
      "title": "^((?:(?!<a\\b)[\\s\\S])*?)(?:\\s|&nbsp;|<[^a][^>]*>)*(?:Video\\s*\\d+\\w*)?(?:\\s|&nbsp;|<[^a][^>]*>)*<a\\b",
      "page": "<a [^>]*href=\"([^\"]+)\"[^>]*>Practice Questions</a>"
     },
@@ -28872,7 +28872,7 @@
          "where": "DfE / Ofqual / exam board documents",
          "because": "world:dfe",
          "licence": "each file names its edition and licence",
-         "fields": [
+         "details": [
            "id",
            "board",
            "code",
@@ -29314,7 +29314,7 @@
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": [
+         "details": [
            "texts"
          ]
        },
@@ -29323,21 +29323,21 @@
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": []
+         "details": []
        },
        "data/works/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": []
+         "details": []
        },
        "data/texts/fathers/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": [
+         "details": [
            "id",
            "title",
            "author",
@@ -29350,21 +29350,21 @@
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": []
+         "details": []
        },
        "data/library/history/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": []
+         "details": []
        },
        "data/texts/*/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": [
+         "details": [
            "text",
            "work",
            "chapters"
@@ -29375,7 +29375,7 @@
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
          "licence": "each file names its edition and licence",
-         "fields": [
+         "details": [
            "hymns"
          ]
        }
@@ -29410,7 +29410,7 @@
          "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
          "because": "world:ebible",
          "licence": "Public Domain (as eBible.org marks each edition)",
-         "fields": [
+         "details": [
            "book",
            "chapters"
          ]
@@ -29436,7 +29436,7 @@
          "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
          "because": "world:hadith",
          "licence": "The Unlicense (texts public domain by age)",
-         "fields": [
+         "details": [
            "c",
            "b",
            "h"
@@ -29462,7 +29462,7 @@
          "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
          "because": "world:tanzil",
          "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
-         "fields": []
+         "details": []
        }
      }
    },
@@ -29485,7 +29485,7 @@
          "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
          "because": "world:sefaria",
          "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
-         "fields": [
+         "details": [
            "tractate",
            "amudim"
          ]
