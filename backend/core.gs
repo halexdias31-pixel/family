@@ -87,7 +87,7 @@ function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.delete
 /* THE HEADER ROW, each trimmed. */
 /* A COLUMN'S NEW NAME READ AS ITS OLD ONE (owner, 20 Dec; none of the new names is a header anywhere: schema.json): a header renamed by its job
    (col-names-20dec) is read and written under the name the code says, so both names work during the switch. */
-const colOldName_ = h => (h === 'target_id' ? 'item_id' : h === 'target_task' ? 'item' : h === 'extras' ? 'fields' : h);
+const colOldName_ = h => (h === 'target_task' ? 'item' : h === 'extras' ? 'fields' : h);
 function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => colOldName_(String(h).trim())) : []; }
 /* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
 function tabWiden_(sh, have, missing) {
@@ -367,7 +367,7 @@ const pidOf_ = r => S(r && r.person_id);
 const pidsOf_ = r => listOf_(r && r.person_id);
 const firstNameOf_ = r => S(r && r.first_name), lastNameOf_ = r => S(r && r.last_name);
 const parentIdOf_ = r => S(r && r.parent_id), childIdOf_ = r => S(r && r.child_id); /* a family link's two people */
-const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowTaskIdOf_ = r => S(r && (r.target_id || r.item_id)), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, task, job and question */
+const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowTaskIdOf_ = r => S(r && r.target_id), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, task, job and question */
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the tasks and events images (the
    tasks tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
