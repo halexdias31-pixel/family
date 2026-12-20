@@ -5,8 +5,8 @@
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION (theirs alone) § */
   try {
-    payload.submissions = entrysFor_(meAsked);
-  } catch (err) { payload.submissions = { for: '', mine: {} }; }
+    payload.entries = entrysFor_(meAsked);
+  } catch (err) { payload.entries = { for: '', mine: {} }; }
 
 
   /* THE SETUP CARD AND CLAUDE'S OPEN NOTES ARE NOT ON THE PAYLOAD (owner, 10 Dec: signed in was slow): no screen reads them, and the setup

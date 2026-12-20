@@ -100,7 +100,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
       const b = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); b.value = drawn ? '' : typed; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return card(); };
     const full = c => !!c.of && c.got === c.of.replace(/\D+/g, ''), none = c => !c.got || c.got === '0';
     const sent = () => (window.SAVES_.filter(s => s.key === k).pop() || {});
-    const reload = (verdict, answer) => { delete LEARN.tried[k]; LEARN.seeded.delete(k); LEARN.strokes[k] = []; DATA.submissions = { mine: { [k]: { verdict, at: 1, answer } } }; learnSeed_(); paint(); return card(); };
+    const reload = (verdict, answer) => { delete LEARN.tried[k]; LEARN.seeded.delete(k); LEARN.strokes[k] = []; DATA.entries = { mine: { [k]: { verdict, at: 1, answer } } }; learnSeed_(); paint(); return card(); };
     const right = enter(key), s1 = sent();
     if (!markable) { if (!none(right)) bad('unmarkable shows a mark', id, JSON.stringify(right)); }
     else { if (!full(right)) bad('key on the card not full', id, JSON.stringify([key.slice(0, 40), right]));
@@ -112,7 +112,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
     if (s2.verdict === 'right') bad('saved verdict of a wrong answer right', id, JSON.stringify(s2).slice(0, 120));
     if (markable && !none(reload('right', s2.answer))) bad('stored right no longer right shown right', id, s2.answer);
     if (markable && !drawn && !full(reload('wrong', key))) bad('stored wrong that is right not shown right', id, key.slice(0, 40));
-    LEARN.seeded.delete(k); delete LEARN.tried[k]; delete DATA.submissions; }
+    LEARN.seeded.delete(k); delete LEARN.tried[k]; delete DATA.entries; }
   return out;
 }
 

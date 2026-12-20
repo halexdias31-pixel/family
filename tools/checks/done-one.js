@@ -18,7 +18,7 @@ function reads(read, tracked, plant) {
     /* A ROW SAID DONE (owner, 13 Dec: a row's own `done: true` or ended status reads as done, js/learn.js rowDone_) is the one other reader the owner asked for */
     const one = f === 'js/learn.js' ? (ONE_RE.exec(s) || [''])[0] : '', row = f === 'js/learn.js' ? ((/^const rowDone_ = [^\n]*/m.exec(s) || [''])[0]) : '', c = nc(s.replace(one, '').replace(row, ''));
     if (/\.doneOn\b(?![^\n]*\bdelete\b)|['"]doneOn['"]/.test(c.replace(/delete \w+\.doneOn;?/g, ''))) out.push(f + ' reads an item\'s doneOn: done is read only through js/learn.js doneOf_');
-    if (/^js\//.test(f) && (/\b(?:x|it|item|row)\.done\b/.test(c) || /submissions[^;\n]{0,12}\.mine\b/.test(c) || /(?<!ctx)\.ticks\b/.test(c))) out.push(f + ' reads a done outside the one reader (js/learn.js doneOf_)');
+    if (/^js\//.test(f) && (/\b(?:x|it|item|row)\.done\b/.test(c) || /(?:entries|submissions)[^;\n]{0,12}\.mine\b/.test(c) || /(?<!ctx)\.ticks\b/.test(c))) out.push(f + ' reads a done outside the one reader (js/learn.js doneOf_)');
     if (/^backend\//.test(f) && /\b(?:data|it\.data|have\.data)\.done\b|\bdata\[['"]done['"]\]/.test(c)) out.push(f + ' keeps or reads a done on a task row');
   });
   return out;
@@ -52,7 +52,7 @@ function book(plant, read) {
   const one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
   if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
   else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
-    const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: { 'habit:docket:shared-T1@once': { answer: '1', verdict: 'right', at: 1 } } }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
+    const C = vm.createContext({ LEARN: { tried: {} }, DATA: { entries: { mine: { 'habit:docket:shared-T1@once': { answer: '1', verdict: 'right', at: 1 } } }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
     vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
     if (C.LEARN.tried['habit:docket:shared-T2@once']) out.push('one member\'s done on a shared task is done on another\'s card: everyone ticks their own (js/learn.js doneOf_)');
     const own = C.LEARN.tried['habit:docket:shared-T1@once'];

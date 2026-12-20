@@ -332,12 +332,12 @@ const numRun_ = h => h.replace(NUM_RUN_, (all, run) => { const ns = run.replace(
 const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
    is an attempt row keyed by its task and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
-   only the person's own (the payload's `submissions.mine`): one person's done is no one else's, on a shared task too. Each is a score out
+   only the person's own (the payload's `entries.mine`): one person's done is no one else's, on a shared task too. Each is a score out
    of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No task detail says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   /* THE WIRE'S SHORT FORM (backend doget.gs entrysWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
-  const sub = D.submissions || {}, w = sub.mine || {}, m = {};
+  const sub = D.entries || D.submissions || {}, w = sub.mine || {}, m = {};
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   /* wire 3: { verdict: { key: at in base 36 } }, a time that was no number as [at] */
   Object.keys(sub.by || {}).forEach(v => { const g = sub.by[v] || {}; Object.keys(g).forEach(k => { const t = g[k];
@@ -345,7 +345,7 @@ function doneOf_() {
   return { m };
 }
 /* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
-   messaging between people): the person's own entries of the card's key (the payload's `submissions.entries`, backend doget.gs, only their
+   messaging between people): the person's own entries of the card's key (the payload's `entries.entries`, backend doget.gs, only their
    own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
@@ -354,7 +354,7 @@ const ENTRY_HOLD = {};
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
 const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
 function learnFill_(t) {
-  if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && DATA.submissions) || {}).for) return;
+  if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && (DATA.entries || DATA.submissions)) || {}).for) return;
   askOnce_('entry:' + t);
   askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
