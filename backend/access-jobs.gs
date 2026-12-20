@@ -28,6 +28,10 @@ const MIGRATIONS = [
   { id: 'claude-notes-15dec', proof: () => proofClaudeNotes_(), backups: ['backup_claude_notes_15dec'], retry: true,
     what: 'every note for Claude copied from its old tab into the store, nothing changed in the tab (its rows kept in the backup first)',
     change: () => claudeNotesJob_() },
+  /* ONE WORD PER CATEGORY (owner, 20 Dec): a task's synonym category (video, media) renamed to its one word (film), nothing else changed (backup first). */
+  { id: 'category-one-20dec', proof: () => proofCategoryOne_(), backups: ['backup_category_one_20dec'], retry: true,
+    what: 'each task whose category is a synonym (video, media) given its one word (film), nothing else changed (each old word kept in the backup first)',
+    change: () => categoryOneJob_() },
   /* CHESS KEYED AS EVERY TASK (docs/schema-plan.md step 5): the chess task's records moved from its old kind key to task:chess, so its `key` can go (backup first). */
   { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
     what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',
