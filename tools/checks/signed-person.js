@@ -26,7 +26,7 @@ async function scene(plant) {
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) { window.__thrown = 1; throw new Error("planted"); }' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
   const pg = await SB.open({ as: 'none', js, timeout: 60000, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'),
-    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'task' && q.item + ':' + q.door === 'docket:fetch') ? LESSON() : q.action ? { success: true } : null) });
+    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'task' && q.what + ':' + q.door === 'docket:fetch') ? LESSON() : q.action ? { success: true } : null) });
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
   /* WAITED FOR, BUT NOT LONG PAST A THROW (15 Dec: a planted unguarded draw kept the screen busy for the whole 60 s, every run): once a page error
      or the planted throw has happened, the screen has GRACE_MS more to come back live, then it is looked at as it stands; with neither, the live

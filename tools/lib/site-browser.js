@@ -55,7 +55,7 @@ const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
 function fixtureAnswer(q, user) {
   if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
-  if (!(q.action === 'task' && q.item + ':' + q.door === 'docket:fetch')) return null;
+  if (!(q.action === 'task' && q.what + ':' + q.door === 'docket:fetch')) return null;
   /* THE LESSON THEY SHARE IS A TASK (owner, 13 Dec): tomorrow 18:00, made by the site's holder, the tutor, the child and the payer on it; its
      price to its maker alone (backend sharedRowPure_), so none of these viewers is sent it. */
   const d = FIXTURE_DAY_(1), at = d + 'T18:00';
