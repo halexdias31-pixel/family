@@ -295,7 +295,7 @@ function storeAdd_(t, obj) {
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
   /* AN ID ALREADY IN TASKS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
-  const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
+  const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', target_task: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, extras: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
   if (task && t.moved.items.kindOf) { t.moved.items.kindOf[task._row - 2] = S(task.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[task._row - 2] = t.moved.th ? storeKeyOf_(task) : S(task.kind); t.moved.items.loaded[task._row] = task; }
