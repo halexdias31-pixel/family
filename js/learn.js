@@ -340,7 +340,7 @@ const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   /* THE WIRE'S SHORT FORM (backend doget.gs entrysWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
-  const sub = D.entries || D.submissions || {}, w = sub.mine || {}, m = {};
+  const sub = D.entries || {}, w = sub.mine || {}, m = {};
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   /* wire 3: { verdict: { key: at in base 36 } }, a time that was no number as [at] */
   Object.keys(sub.by || {}).forEach(v => { const g = sub.by[v] || {}; Object.keys(g).forEach(k => { const t = g[k];
@@ -357,7 +357,7 @@ const ENTRY_HOLD = {};
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
 const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
 function learnFill_(t) {
-  if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && (DATA.entries || DATA.submissions)) || {}).for) return;
+  if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && DATA.entries) || {}).for) return;
   askOnce_('entry:' + t);
   askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && (r.tasks || r.items)) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
