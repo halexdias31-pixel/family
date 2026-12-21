@@ -115,9 +115,12 @@ function parts(text, paperId, loose, dotted) {
            top row), past the label's column, belong to this part, not to the part before. Read by position, whatever the board. */
         let above = '';
         if (cur) { const L = cur.text.split('\n'); let k = L.length;
-          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) k--;
+          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && ((L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
           if (k < L.length && k > 0 && L.length - k <= 2) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         cur = { q: String(q), part: num.replace(/^\d+/, '') + sub, id: base + num.replace(/\./g, '') + sub, text: line.slice(m[0].length) };
+        /* a small fraction set over the label's line, its line ending on a number: that number's power (the layout's own rule, ⟦q:⟧) */
+        const fr = /^\s*\u27e6[fq]:([\d\u2212]{1,3})\u241f(\d{1,3})\u27e7\s*\n$/.exec(above);
+        if (fr && /\d(?=\s*(?:\[\d{1,2} marks?\]|\(\d{1,2}\))?\s*$)/.test(cur.text)) { cur.text = cur.text.replace(/(\d)(?=\s*(?:\[\d{1,2} marks?\]|\(\d{1,2}\))?\s*$)/, '$1\u27e6q:' + fr[1] + '\u241f' + fr[2] + '\u27e7'); above = ''; }
         if (above) cur.text = above.replace(/^/gm, '') + cur.text;
         out.push(cur); return;
       }
