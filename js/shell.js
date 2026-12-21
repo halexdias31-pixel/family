@@ -312,7 +312,14 @@ const DETAIL_ANS_ = new WeakMap();
    are the same (detailVer_); a school's or a price's are asked again each paint, as their own answers are (detailOwn_). */
 let DETAIL_ANS_LAST_ = [], ANS_ASKED_ = 0;
 const sameList_ = (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]));
+/* THE SIGN IN AND NEW TASK CARDS ASIDE (owner, 20 Dec): made in the page and never split on (paintPath_ `real`), so a list with them and the
+   same list without them share one set of answers; theirs are asked alone. */
+const SIGN_CORE_ = new WeakMap();
 function detailAnswers_(tasks, f) {
+  if (!tasks.some(signTaskOf_)) return detailAnswersOf_(tasks, f);
+  const core = SIGN_CORE_.get(tasks) || (SIGN_CORE_.set(tasks, tasks.filter(x => !signTaskOf_(x))), SIGN_CORE_.get(tasks)), A = detailAnswersOf_(core, f); let j = 0;
+  return tasks.map(x => (signTaskOf_(x) ? detailOwn_(f, x) : A[j++])); }
+function detailAnswersOf_(tasks, f) {
   let c = DETAIL_ANS_.get(tasks);
   if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;
     c = { at: DETAIL_PAINT_, ver, list: tasks, m: new Map(keep ? [...keep.m].filter(([g]) => !g.school && !g.money) : []), slots: keep ? keep.slots : null };
