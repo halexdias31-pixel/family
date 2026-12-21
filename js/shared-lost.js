@@ -10,9 +10,13 @@ const LEARN_LOST_MARK_ = /\[[^\]]*\b(NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b[^
    or a path's move). A picture (<img>) is not read, so it is never called gridless. */
 const SVG_ALL_ = /<svg\b[\s\S]*?<\/svg>/gi; /* every drawn figure in some markup (js/learn.js partMarks_ reads it too) */
 const LEARN_XFORM_ = /\b(?:reflect|rotate|translate|enlarge)\w*\b[^.<]{0,80}\b(?:shape|triangle|quadrilateral|trapezium|parallelogram|rectangle|flag|object|[A-Z])\b|\bmirror line\b|\bcentre of (?:rotation|enlargement)\b/i;
+/* a shape's transformation for certain (a mirror line, a centre, "reflect shape A"): asked with no figure at all, it cannot be answered (21 Dec) */
+const LEARN_XSHAPE_ = /\bmirror line\b|\bcentre of (?:rotation|enlargement)\b|\b(?:reflect|rotate|enlarge|translate)\w*\s+(?:the\s+)?(?:shape|triangle|quadrilateral|trapezium|parallelogram|rectangle|flag)\b/i;
 const svgGridded_ = v => /<pattern\b|grid/i.test(v) || ((v.match(/<line\b/gi) || []).length + (v.match(/\bd\s*=\s*["'][^"']*/gi) || []).reduce((n, d) => n + (d.match(/[Mm]/g) || []).length, 0) + (v.match(/<polyline\b/gi) || []).length) >= 10;
 const figNoGrid_ = (words, figs) => { const svgs = String(figs || '').match(SVG_ALL_) || [];
-  return LEARN_XFORM_.test(String(words || '').replace(/<[^>]*>/g, ' ')) && svgs.length > 0 && !svgs.some(svgGridded_); };
+  /* (21 Dec) and a shape's with no figure at all; a picture (<img>) is not read, so never called gridless */
+  const w = String(words || '').replace(/<[^>]*>/g, ' ');
+  return LEARN_XFORM_.test(w) && !svgs.some(svgGridded_) && (svgs.length > 0 || (LEARN_XSHAPE_.test(w) && !/<img\b/i.test(String(figs || '')))); };
 /* MORE THAN ONE NUMBERED QUESTION IN ONE CARD'S WORDS (owner, 20 Dec: a whole paper read as one card): two or more "Total for Question N" of
    different numbers; or three or more numbered parts that run on (1, 2, 3 …) each opening a paragraph, in words that speak of marks. */
 const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, ' ');
@@ -36,7 +40,7 @@ const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.tes
    itself: `~ph` a placeholder left in, `~glyph` a private glyph anywhere in its words, `~glyph:<detail>` each detail that holds one (its maths lost), `~fig` its words refer to a figure it does not hold itself, `~pic` its words hold a picture, `~many` more than one numbered question, `~flat` maths notation flattened (a subscript or power read on the line), `~xform` a transformation asked, `~svg` a figure drawn, `~grid` one holds a grid. */
 const lostTokens_ = w => { const h = String((w && w.html) || ''), own = LEARN_PIC_.test(h) || /<svg|<img/i.test(String((w && w.diagram) || ''));
   return [LEARN_LOST_MARK_.test(h) ? '~ph' : '', Object.keys(w || {}).some(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])) ? '~glyph' : '', ...Object.keys(w || {}).filter(f => typeof w[f] === 'string' && LOST_GLYPH_.test(w[f])).map(f => '~glyph:' + f), learnFigNeed_(h) && !own ? '~fig' : '', LEARN_PIC_.test(h) ? '~pic' : '', manyAsked_(h) ? '~many' : '', flatMaths_(h) ? '~flat' : '',
-    LEARN_XFORM_.test(h.replace(/<[^>]*>/g, ' ')) ? '~xform' : '', /<svg\b/i.test(h + String((w && w.diagram) || '')) ? '~svg' : '', ((h + String((w && w.diagram) || '')).match(SVG_ALL_) || []).some(svgGridded_) ? '~grid' : ''].filter(Boolean); };
+    LEARN_XFORM_.test(h.replace(/<[^>]*>/g, ' ')) ? '~xform' : '', LEARN_XSHAPE_.test(h.replace(/<[^>]*>/g, ' ')) ? '~xshape' : '', /<svg\b/i.test(h + String((w && w.diagram) || '')) ? '~svg' : '', ((h + String((w && w.diagram) || '')).match(SVG_ALL_) || []).some(svgGridded_) ? '~grid' : ''].filter(Boolean); };
 /* THE ROWS THAT CANNOT BE SHOWN WHOLE, from the public rows and those words (tools/machine-cards.js, at the deploy): a placeholder; or a figure
    referred to that no row of its question (its stem, a part: js/learn.js learnStems_) holds as a figure or a picture in its words. */
 /* `details` (the schema's question answer.lostGlyphs, the site's own rule: js/learn.js lostGlyphs_): a glyph withholds a row only where it sits in
@@ -44,8 +48,8 @@ const lostTokens_ = w => { const h = String((w && w.html) || ''), own = LEARN_PI
 const glyphLost_ = (t, details) => { if (t.indexOf('~glyph') === -1) return false; const at = t.filter(x => x.indexOf('~glyph:') === 0);
   return !details || !at.length || at.some(x => details.indexOf(x.slice(7)) !== -1); };
 const lostIds_ = (rows, has, details) => { const k = r => r.paper_id + '|' + r.question, toks = id => String((has && has[id]) || '').split(/\s+/), fig = new Set();
-  const svg = new Set(), grid = new Set(); /* a question whose rows draw a figure (~svg), and one whose figures hold a grid (~grid) */
-  rows.forEach(r => { const t = toks(r.row_id); if (r.paper_id && (t.indexOf('diagram') !== -1 || t.indexOf('~pic') !== -1)) fig.add(k(r)); if (t.indexOf('~svg') !== -1) svg.add(k(r)); if (t.indexOf('~grid') !== -1) grid.add(k(r)); });
+  const svg = new Set(), grid = new Set(), pic = new Set(); /* a question whose rows draw a figure (~svg), and one whose figures hold a grid (~grid) */
+  rows.forEach(r => { const t = toks(r.row_id); if (r.paper_id && (t.indexOf('diagram') !== -1 || t.indexOf('~pic') !== -1)) fig.add(k(r)); if (t.indexOf('~svg') !== -1) svg.add(k(r)); if (t.indexOf('~grid') !== -1) grid.add(k(r)); if (t.indexOf('~pic') !== -1 && t.indexOf('~svg') === -1) pic.add(k(r)); });
   return rows.filter(r => { const t = toks(r.row_id); return t.indexOf('~ph') !== -1 || t.indexOf('~flat') !== -1 /* maths notation flattened */ || t.indexOf('~many') !== -1 /* a card holding more than one question */ || glyphLost_(t, details) || (t.indexOf('~fig') !== -1 && !fig.has(k(r)))
-    || (t.indexOf('~xform') !== -1 && svg.has(k(r)) && !grid.has(k(r))) /* a transformation asked on figures with no grid */; }).map(r => r.row_id); };
+    || (t.indexOf('~xform') !== -1 && !grid.has(k(r)) && (svg.has(k(r)) || (t.indexOf('~xshape') !== -1 && !pic.has(k(r))))) /* a transformation asked on figures with no grid, or a shape's on none */; }).map(r => r.row_id); };
 if (typeof module !== 'undefined') module.exports = { SVG_ALL_, FLAT_MATHS_, flatMaths_, learnFigNeed_, learnWordsLost_, figNoGrid_, manyAsked_, svgGridded_, LEARN_PIC_, LEARN_LOST_MARK_, LOST_GLYPH_, lostTokens_, lostIds_ };
