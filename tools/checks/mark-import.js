@@ -1,7 +1,7 @@
 /* @family. — tools/checks/mark-import.js A PAPER WITH NO SCHEME IS MARKABLE FROM IMPORT (owner, 7 Dec; tools/lib/mark-import.js): made-up rows
    through the importer's marking step: an AQA 8700 Paper 1 Q4 with no scheme gets `rule: levels p1q4`, a linear equation with no key gets its
    computed root, a row whose scheme gave a key or a rule keeps it untouched, and tools/content.js `keys` runs the step; the papers workflow's one row-making step
-   (tools/gen/paper-pdfs.js newRows) gives a past paper's question its rule exactly as a worksheet's, no per-kind branch (owner, 8 Dec). Planted:
+   (tools/gen/paper-pdfs.js keyer, for a new paper and a held one alike) gives a past paper's question its rule exactly as a worksheet's, no per-kind branch (owner, 8 Dec). Planted:
    the step overwriting a scheme's own rule; content.js no longer running it; newRows giving rules to worksheets only. because: owner */
 'use strict';
 const path = require('path');
@@ -21,8 +21,8 @@ function faults(read, plant) {
     [{ row_id: 'Q-X-2606-1-1' }, { row_id: 'Q-X-2606-1-2' }]);
   if (made[0].accept !== 'rule: count 1, each eq 5') out.push('a past paper\'s question with no key is not given its computed key at import: ' + JSON.stringify(made[0].accept));
   if (/eq 5/.test(made[1].accept || '')) out.push('a past paper\'s scheme key replaced by a computed one: ' + JSON.stringify(made[1].accept));
-  const pp = plant === 'worksheets' ? read('tools/gen/paper-pdfs.js').replace('if (g) { let rule', 'if (g && /^W-/.test(pid)) { let rule') : read('tools/gen/paper-pdfs.js');
-  if (/\/\^W-\/\.test\(pid\)\)\s*\{\s*(?:const|let) rule/.test(pp) || !/sheetRule\(/.test(pp)) out.push('tools/gen/paper-pdfs.js newRows gives rules to worksheets only: every question goes through the one step');
+  const pp = plant === 'worksheets' ? read('tools/gen/paper-pdfs.js').replace('if (!g || !w.html) return w;', 'if (!g || !w.html || !/^W-/.test(pid)) return w;') : read('tools/gen/paper-pdfs.js');
+  if (/\/\^W-\/\.test\(pid\)\)\s*(?:\{\s*(?:const|let) rule|return w;)/.test(pp) || !/sheetRule\(/.test(pp)) out.push('tools/gen/paper-pdfs.js newRows gives rules to worksheets only: every question goes through the one step');
   return out;
 }
 module.exports = { fail: 'an imported question is not given its rule', pass: 'each imported question given its type\'s rule or its computed key, a scheme\'s own rule kept',
