@@ -54,7 +54,7 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1   0" (AQA two-digit numbers set apart), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "0 1 . 1 0" (a tenth part, AQA 8035), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\d(?=\s{2,}[A-Z‘'“(]))?(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?|\s{1,6}[a-h](?=\s{2,})|\s{1,12}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(‘“]|\s*$)/;
+const LABEL = /^(?:\s{0,3}|\s{4,6}(?=\d{1,2}\s?\(\s?[a-h]\)\s))((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\d(?=\s{2,}[A-Z‘'“(]))?(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?|\s{1,6}[a-h](?=\s{2,})|\s{1,12}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(‘“]|\s*$)/;
 /* A MARK SCHEME MAY END ITS NUMBER WITH A FULL STOP ("3. Evaluate ...", OCR's essay schemes): read so only for a paper of whole questions
    (no parts), since a scheme for parts numbers its marking points "1." "2." (AQA 7402) */
 const LABEL_LC = new RegExp(LABEL.source.replace('|\\s+[A-Z(‘“]|', '|\\s[a-z]|'));
@@ -94,6 +94,10 @@ function parts(text, paperId, loose, dotted) {
     /* a question paper's next number before a small letter, one space apart ("13 y is directly proportional to x", Pearson) */
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
+    /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
+    if (!m && !loose && !dotted) { const g = /^\s{0,12}(\d{1,2})(?=\s{3,}[A-Z])/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
+    if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
     /* read with "3." numbers, only those are labels: a bare "4" there is a level of response ("4   A good demonstration"), where the
        answer above ends */
@@ -211,10 +215,10 @@ function placeOfId(suffix) {
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
-const FURNITURE = /^(?:©.*|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
+const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?|@[a-z0-9_]{3,}|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 /* AN ANSWER LINE'S LABEL ("u₂ =", "x =", "a = ……" with nothing after it; owner, 21 Dec: Iteration showed "u2 =" as question words): where the
    answer is written, which the card's own answer box is, never words of the question */
-const ANSWER_LINE = /^(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*$/;
+const ANSWER_LINE = /^(?:Answer(?:\s+(?:[£$€]|[a-z%°]{1,12}))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
 function words(text) {
   return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !ANSWER_LINE.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
