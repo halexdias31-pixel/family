@@ -173,11 +173,14 @@ function main(argv) {
     /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
     /* (a sheet with handwritten answers is fetched again, though its text is kept, until today's reader has read its answers: the reader needs its pages) */
     const MI = require('./lib/mark-import.js');
+    /* (the sheets are named to the reader first, so a fetch cut short by its time still leaves every sheet listed; each later run fetches on) */
+    fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ papers }, null, 1));
     papers.filter(x => x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf');
+      if (Date.now() > FETCH_END) return;
       if (fs.existsSync(f) || (fs.existsSync(f + '.txt') && !(x.sheet && x.sheet.hand && !MI.handFresh(path.join(CACHE, x.paper_id + '.hw.pdf'))))) return; try { get(x.url, f); } catch (e) { console.log('  not fetched: ' + x.url); } });
     /* handwritten answers (solutions.read "handwritten") are no mark scheme: fetched beside the sheet as <id>.hw.pdf, read by tools/hand-read.py at import */
     papers.filter(x => x.role === 'qp' && x.sheet && x.sheet.hand && x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + '.hw.pdf');
-      if (!fs.existsSync(f) && !MI.handFresh(f)) try { get(x.sheet.answers, f); } catch (e) { console.log('  not fetched: ' + x.sheet.answers); } });
+      if (Date.now() < FETCH_END && !fs.existsSync(f) && !MI.handFresh(f)) try { get(x.sheet.answers, f); } catch (e) { console.log('  not fetched: ' + x.sheet.answers); } });
   });
   if (daysOnly) return;
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ papers }, null, 1));
@@ -191,5 +194,7 @@ function main(argv) {
     fs.writeFileSync(path.join(packDir, '..', 'minted-days.txt'), String(todo.length) + '\n');
     console.log(todo.length + ' dated sets packed for the Ledger (' + (cards.length - todo.length) + ' sent before)'); }
 }
+/* (a whole source asked again is fetched over several runs: fetching stops at 30 minutes, what came kept in the cache) */
+const FETCH_END = Date.now() + 30 * 60e3;
 if (require.main === module) main(process.argv.slice(2));
 module.exports = { rows, slug, idOf, clashOf, hostOf, pages, once, pageLinks, readListing, daysOf, dayCards, heldDays };
