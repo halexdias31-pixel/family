@@ -828,9 +828,31 @@ function paintPath_() {
   if ((busy || coming || filesComing) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_());
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a entry) does not move. because: persons */
-  if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
+  /* A NEW ADDRESS IS DRAWN WHOLE (its short fade); A REPAINT AT THE SAME ADDRESS CHANGES ONLY WHAT CHANGED (owner, 21 Dec: "intuitive, not
+     clanky"; a whole redraw on every answer and tick lost the focus in Write…, jumped the scroll and redrew every card under the finger):
+     screenMorph_ keeps each node whose place and tag are the same, so the box being typed in, the scroll and a drawing stay. tools/checks/feel.js */
+  if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) { s.setAttribute('data-enter', ''); s.dataset.addr = location.hash || '#'; s.innerHTML = html; }
+    else { s.removeAttribute('data-enter'); screenMorph_(s, html); } } /* only when the screen differs. (pills) because: site.form */
   if (busy) s.setAttribute('aria-busy', 'true'); else s.removeAttribute('aria-busy'); /* the path alone, its body on its way. because: persons */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
+}
+/* ONE SCREEN CHANGED IN PLACE: `el`'s children made like `html`'s, node by node in order: the same tag in the same place is kept (its
+   attributes made the new ones, its children in turn), a text its new words, anything else put in new. A typed box keeps what is being typed
+   unless the new screen writes another value into it. because: persons (what is under the finger stays) */
+function screenMorph_(el, html) { const t = document.createElement(el.tagName); t.innerHTML = html; screenMorphKids_(el, t); }
+function screenMorphKids_(a, b) {
+  const A = [...a.childNodes], B = [...b.childNodes];
+  B.forEach((n, i) => { const o = A[i];
+    if (!o) { a.appendChild(n); return; }
+    if (o.nodeType !== n.nodeType || (o.nodeType === 1 && o.tagName !== n.tagName)) { a.replaceChild(n, o); return; }
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    const was = o.getAttribute('value'), wasText = o.tagName === 'TEXTAREA' ? o.defaultValue : null;
+    [...o.attributes].forEach(x => { if (!n.hasAttribute(x.name)) o.removeAttribute(x.name); });
+    [...n.attributes].forEach(x => { if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value); });
+    if (o.tagName === 'TEXTAREA') { if (n.defaultValue !== wasText) { o.defaultValue = n.defaultValue; o.value = n.defaultValue; } return; }
+    if (o.tagName === 'INPUT') { if (n.getAttribute('value') !== was) o.value = n.getAttribute('value') || ''; return; }
+    screenMorphKids_(o, n); });
+  A.slice(B.length).forEach(o => o.remove());
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
 /* WHILE IT LOADS, THE PATH AND THE ONE PENDING OUTLINE (owner, 13 Dec, replacing the path alone of 6 Dec): no loading card, no date heading. because: persons */
