@@ -7,6 +7,8 @@
    because: owner (every question shown, markable and good) */
 'use strict';
 const { spawnSync } = require('child_process');
+/* THE DETAILS A SET'S ADDRESS IS MADE OF, in the Finder's order (tools/checks/feel.js takes them from here) */
+const ADDR_FIELDS = ['exam', 'keyStage', 'tier', 'examBoard', 'examYear', 'month', 'paperId'];
 const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+|\^|\$/;
 const PLANTS = { box: t => t.replace("box: ['input', { class: 'ans-box', type: 'text' }]", "box: ['input', { class: 'ans-gone', type: 'text' }]").replace("'long-box': ['textarea', { class: 'ans-box', rows: '1' }]", "'long-box': ['textarea', { class: 'ans-gone', rows: '1' }]"),
   send: t => t.replace('const learnSend_ = t => {', 'const learnSend_ = t => { return;') };
@@ -22,13 +24,13 @@ async function page(plant) {
   const ready = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 };
   /* FIRST, EACH PICKED TEMPLATE'S FIRST QUESTION AND THE ADDRESS OF ITS SET (every slice in hand, once) */
   const pg = await SB.open(ready);
-  const ONE = await pg.evaluate(async W => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
+  const ONE = await pg.evaluate(async ([W, F]) => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
     const one = {}; learnRows_().forEach(x => { const m = /^Q-GEN-(?:[A-Z]{2}-)?(.+?)-[0-9a-f]{8}-/.exec(x.row_id || ''); if (m && W.indexOf(m[1]) !== -1 && !one[m[1]]) one[m[1]] = x; });
     const out = {}; Object.keys(one).forEach(k => { const T = one[k], q = ['type=Task', 'category=Questions'];
-      ['exam', 'keyStage', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+      F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
       q.push('paperSide=Question'); out[k] = { row_id: T.row_id, question: String(T.question), marks: Number(T.marks) || 1, at: q.join('&') }; });
-    return out; }, [...want]);
+    return out; }, [[...want], ADDR_FIELDS]);
   await pg.close();
   const faults = [...want].filter(k => !ONE[k]).map(k => k + ': no question of it in the library');
   /* THEN A FRESH PAGE, AS A STUDENT: each set's address, its question's number tapped, the card read, its key typed and Enter */
@@ -79,6 +81,7 @@ module.exports = {
   pass: 'each generated template with a figure or drawing, and one per subject, whole on its card and its key scoring full marks',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the answer box not drawn', p: 'box' }, { what: 'Enter sends nothing', p: 'send' }],
+  ADDR_FIELDS,
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
