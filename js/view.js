@@ -489,7 +489,7 @@ function calcPad_(x) { /* a function, not a const: card_ finds an activity's `dr
      fingertip tall; a key types into the one box, so typing and tapping are one sum. The look is the one pill's, in one css block. */
   const keys = [['C', 'C'], ['(', '('], [')', ')'], ['\u00f7', '/'], ['7'], ['8'], ['9'], ['\u00d7', '*'], ['4'], ['5'], ['6'], ['\u2212', '-'], ['1'], ['2'], ['3'], ['+'], ['0'], ['.'], ['\u232b', 'back'], ['=']];
   return pill_('form', { attrs: { class: ['act', 'calc'] }, html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': String((x && x.title) || '') /* the task's own name: no word of its own (owner, 13 Dec: the calculator is a task, not a card tool) */ } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' }),
-    pill_('body', { attrs: { class: 'calc-keys' }, join: '', html: keys.map(k => pill_('choice', { html: esc(k[0]), data: { calc: k[1] || k[0] }, attrs: { class: k[0] === '=' ? 'calc-eq' : null } })) })] });
+    pill_('body', { attrs: { class: 'calc-keys' }, join: '', html: keys.map(k => pill_('choice', { html: esc(k[0]), data: { calc: k[1] || k[0] }, on: k[0] === '=' ? true : null })) })] });
 }
 const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
   const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
