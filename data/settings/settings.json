@@ -7521,6 +7521,14 @@
   "_about": "THE @FAMILY ENGLISH WEB (owner 21 Dec; docs/concept-web.md, docs/premises-draft.md): its nodes, levels, views and question templates, hand-written. Read as a curriculum file (country web, subject english) by tools/lib/curriculum.js entries and its templates (`questions`) by tools/lib/qgen-store.js (part web); checked by tools/checks/english-web.js.",
   "value": {
    "about": "THE @FAMILY ENGLISH WEB (owner 21 Dec: English from one premise, the same way as maths; docs/premises-draft.md, English). Hand-written, in no government document: each heading stands on one of the six English premises (`premise`: en.sounds, en.letters, en.sound-letter, en.word-meaning, en.sentence, en.purpose) and `needs` the headings before it; inside a heading each topic needs the one before (the first, its heading's needs), so the web runs smallest first: sounds, letters, phonics, simple spellings, spelling rules and tricky words, word meanings, sentences, short passages, longer texts and purpose. `templates` names each topic's templates and `questions` holds them, in the one template format (data/settings/qgen.json): `cols` and `items` a list drawn one row by its index (laid out as `vars` and `let` by tools/lib/qgen-store.js), `say` what Read aloud speaks instead of the card's words (a word to spell is heard, never shown); words, sentences and passages written for @family; made by the one generator (tools/lib/qgen.js) and marked by the one marker; `views` are the UK statements (\"uk:<node id>\") each topic teaches, so a curriculum is a view of the web. Checked by tools/checks/english-web.js.",
+   "premises": {
+    "en.sounds": "Speech is made of a small set of distinct sounds.",
+    "en.letters": "Writing is made of a small set of letters, in an order on the line.",
+    "en.sound-letter": "A letter or group of letters stands for a sound.",
+    "en.word-meaning": "A word carries a meaning, and the same word means the same thing each time.",
+    "en.sentence": "Words in an order say who did what (a statement can be true or false).",
+    "en.purpose": "A text is made by someone, for someone, to do something (tell, persuade, move)."
+   },
    "levels": [
     "KS1",
     "KS2"

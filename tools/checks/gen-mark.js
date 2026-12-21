@@ -16,7 +16,7 @@ const PLANTS = {
   sup: s => s.replace(".replace(/<sup>\\s*([^<]*?)\\s*<\\/sup>(?!\\s*(?:&frasl;|\\/|\\u2044))/gi, '^$1')", ''),
   comma: s => s.replace(".replace(/\\s*,\\s*/g, ', ')", ''),
   glue: s => s.replace('if (glue(a) === glue(given)) return true;', ''),
-  letter: s => s.replace("if (L && !/[a-z]/.test(markNorm_(given))", 'if (false'),
+  letter: s => s.replace("if (L && !/[a-z]/.test(markNorm_(given))", 'if (false').replace('return tight(given) === tight(a); }', '}'), /* both letter rules: on its own, and a variable is no unit */
 };
 const A = { key: 'answer', accept: 'accept', or: '|' };
 /* A RAW MARK LEFT SHOWING after typesetting, in the words a student reads */

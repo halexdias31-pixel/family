@@ -198,7 +198,11 @@ function markAccepts_(given, key, accept, or, q) {
       const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
     /* A LETTER WRITTEN ON A NUMBER (7m, 2p) IS ALGEBRA WHERE THE QUESTION WRITES THAT LETTER ON ITS OWN (Write 7 × m), or no question is
        given: then it must be typed (7 is not 7m; never a wrong score). Where the question writes it only on numbers (50p, 20p), it is a unit. */
-    { const L = /\d([a-z])(?![a-z0-9])/.exec(markNorm_(a)); if (L && !/[a-z]/.test(markNorm_(given)) && (q == null || new RegExp('(^|[^a-z0-9])' + L[1] + '(?![a-z])').test(markNorm_(q)))) return false; }
+    const L = /\d([a-z])(?![a-z0-9])/.exec(markNorm_(a)); { if (L && !/[a-z]/.test(markNorm_(given)) && (q == null || new RegExp('(^|[^a-z0-9])' + L[1] + '(?![a-z])').test(markNorm_(q)))) return false; }
+    /* A LETTER THE QUESTION USES AS A VARIABLE IS NO UNIT (owner, 21 Dec: "m8m" and "8mm" scored for 8m): where the question writes the
+       key's letter apart from any number (8 × m), the answer is that term exactly as written, spaces aside, never stripped to its number. */
+    { const tight = t => markNorm_(t).replace(/[\s×*]+/g, '');
+      if (L && q != null && new RegExp('(^|[^a-z0-9])' + L[1] + '(?![a-z])').test(markNorm_(q)) && !new RegExp('\\d\\s*' + L[1] + '(?![a-z])').test(markNorm_(q))) return tight(given) === tight(a); }
     const w = markBare_(a); if (w === g) return true;
     /* A UNIT WRITTEN ON ITS NUMBER IS THE SAME ANSWER (51V is 51 V, 2.78mol/dm³ is 2.78 mol/dm³; gen-mark) */
     const glue = t => markNorm_(t).replace(/(\d)\s+(?=[a-zμω°%])/g, '$1'); if (glue(a) === glue(given)) return true;
