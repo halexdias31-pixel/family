@@ -485,7 +485,11 @@ const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, 
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */
 function calcPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  return pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': String((x && x.title) || '') /* the task's own name: no word of its own (owner, 13 Dec: the calculator is a task, not a card tool) */ } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] });
+  /* ITS KEYS (owner, 21 Dec: "the calculator looks awful"): the typed sum and its answer as a display, then a grid of key tags (css .calc), each a
+     fingertip tall; a key types into the one box, so typing and tapping are one sum. The look is the one pill's, in one css block. */
+  const keys = [['C', 'C'], ['(', '('], [')', ')'], ['\u00f7', '/'], ['7'], ['8'], ['9'], ['\u00d7', '*'], ['4'], ['5'], ['6'], ['\u2212', '-'], ['1'], ['2'], ['3'], ['+'], ['0'], ['.'], ['\u232b', 'back'], ['=']];
+  return pill_('form', { attrs: { class: ['act', 'calc'] }, html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': String((x && x.title) || '') /* the task's own name: no word of its own (owner, 13 Dec: the calculator is a task, not a card tool) */ } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' }),
+    pill_('body', { attrs: { class: 'calc-keys' }, join: '', html: keys.map(k => pill_('choice', { html: esc(k[0]), data: { calc: k[1] || k[0] }, attrs: { class: k[0] === '=' ? 'calc-eq' : null } })) })] });
 }
 const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
   const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
@@ -494,6 +498,8 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
   const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
   const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
+document.addEventListener('click', e => { const k = e.target && e.target.closest && e.target.closest('[data-calc]'); if (!k) return; const b = k.closest('form').querySelector('.calc-box'); if (!b) return; const c = k.dataset.calc;
+  b.value = c === 'C' ? '' : c === 'back' ? b.value.slice(0, -1) : c === '=' ? String(calcOf_(b.value)) : b.value + c; b.dispatchEvent(new Event('input', { bubbles: true })); });
 /* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json tasks): any text typed or pasted into its one typed pill is shown
    one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
 const SPEED_MS_ = MEASURE_.speedMs;
