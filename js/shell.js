@@ -904,7 +904,8 @@ function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = fals
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
-window.addEventListener('popstate', () => { PATH_MOVED_ = true; addrRead_(); paint(); });
+window.addEventListener('popstate', () => { addrRead_(); paint(); });
+window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): an address with no path opens at the last path this device showed this person (or the guest); a #path is always honoured. because: should.now */
 /* Also run once the person is known (sign.js, after sign-in), if the address is still bare and they have not moved: a home screen app saves no #path. */
 function pathRestore_() { if (location.hash || PATH_MOVED_) return false; const k = keepGet_(pathKey_()), last = String((k && k.a) || '');
