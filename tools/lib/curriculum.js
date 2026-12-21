@@ -223,4 +223,12 @@ function assign(rows, E) {
 /* A SUBJECT'S TREES AS FIND READS THEM (taxonomy.json <Subject>.dfe): id -> [name, parent], every country's, countries in order. */
 function forFind(k, E) { const o = {}; ofSubject(E, k || 'maths').forEach(e => e.T.nodes.forEach(n => { o[n.id] = [n.name, n.parent]; })); return o; }
 
-module.exports = { topicNode, topicsFromPapers, idsIn, DIR, HEADINGS, headings, FIELD, SUBJECTS, entries, ofSubject, table, index, path: path_, levelsOf, levelsList, LEVELS, nodesOf, specNode, assign, forFind, aLevel, docs, stmt, codeRe };
+/* A STATEMENT AS THE GOVERNMENT PDF LEFT IT, CLEANED ONCE (owner, 21 Dec: an info card showed bullet boxes and "x + bx + c"): a private-use
+   bullet glyph (js/shared-lost.js LOST_GLYPH_) between items is a list break ("; "); a statement whose maths the reading lost (a glyph left
+   inside it, a power or root dropped: "x + bx + c", "ax bx c++", "= 2 3)") is not sure, and is never shown as if it were. { text, sure } */
+const LOST_MATHS = [/[\ue000-\uf8ff]/, /\b([a-z]) \+ [a-z]\1 \+ [a-z]\b/, /[a-z]\+\+/, /\b[a-z]{2} [a-z]{2} [a-z]\b(?=[^a-z]|$)/, /= \d+ \d+\)/, /\b\d+ = \d+×\d+ = \d+ × \d+ = \d+ \d+\b/, /\b[a-z] \+ [a-z] = [a-z]\b/, /\b(?:opposite|adjacent) (?:hypotenuse|adjacent)\b/, /\b([a-z]) in place of \1 × \1\b/];
+function cleanStatement(t) {
+  const text = String(t == null ? '' : t).replace(/\s*[\ue000-\uf8ff](?=\s*[a-z])\s*/gi, (m, i) => i === 0 ? '' : '; ').replace(/;\s*;/g, ';').replace(/:\s*;\s*/g, ': ').replace(/\s+/g, ' ').trim();
+  return { text, sure: !LOST_MATHS.some(re => re.test(text)) };
+}
+module.exports = { cleanStatement, topicNode, topicsFromPapers, idsIn, DIR, HEADINGS, headings, FIELD, SUBJECTS, entries, ofSubject, table, index, path: path_, levelsOf, levelsList, LEVELS, nodesOf, specNode, assign, forFind, aLevel, docs, stmt, codeRe };

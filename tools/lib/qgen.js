@@ -331,4 +331,4 @@ function ideaOfNode(D) {
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
 module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
-  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html };
+  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };

@@ -17,6 +17,18 @@ const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }];
 const PREFIX = 'WEB-';
 function concepts() { try { return require('../../data/settings/concepts.json').concepts || []; } catch (e) { return []; } }
+/* THE TEMPLATE THAT BEST MATCHES ITS TOPIC (owner, 21 Dec: "Expanding Brackets" showed an HCF question): a node the web maps its templates to
+   by hand (the English web's `templates`) is matched by that; else the bound template whose own id and words share the most words with the
+   topic's name (its set's name; then its curriculum statement's words), the web's order between equals; none sharing a word: no example (never the simplest by default). */
+const stems = s => new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length >= 4).map(w => w.slice(0, 5)));
+function best(t) {
+  if (t.e.country === 'web') return t.list[0].b;
+  const want = stems((QG.setName(t.node, t.n, t.e) || {}).name), says = stems(t.n.name);
+  let top = null, score = 0;
+  t.list.forEach(x => { const have = stems(String(x.b.id).replace(/[-_]/g, ' ') + ' ' + x.b.text); let k = 0;
+    want.forEach(w => { if (have.has(w)) k += 10; }); says.forEach(w => { if (have.has(w)) k++; }); if (k > score) { score = k; top = x.b; } });
+  return top;
+}
 /* EVERY WEB TOPIC: [{ e, node, n, b (its first bound template in the web's order), pid (its set's id) }] */
 function topics(T) {
   T = T || QG.table();
@@ -28,36 +40,40 @@ function topics(T) {
     if (!at.has(k)) { const t = { e: x.e, node: x.node, n: (x.e.T.nodes || []).find(y => y.id === x.node) || { id: x.node, name: x.node }, list: [], pid: QG.setOf(x.node, x.e) }; at.set(k, t); out.push(t); }
     at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM), i });
   });
-  out.forEach(t => { t.b = t.list.sort((a, c) => a.d - c.d || a.i - c.i)[0].b; delete t.list; });
+  out.forEach(t => { t.list.sort((a, c) => a.d - c.d || a.i - c.i); t.b = best(t); delete t.list; });
   return out;
 }
 /* ONE TOPIC'S CARD: { row (the content row, less what its set's card gives), example ({ text, key, typed, marks }) } */
 function card(t, C, UK) {
-  const { e, node, n, b } = t, maths = e.subject === 'maths';
+  const { e, node, n, b } = t, maths = e.subject === 'maths', CL = CU().cleanStatement;
   const name = id => { const c = C.byId.get(id); return c ? String(c.label || c.name) : id; };
   const nodeName = id => { const x = (e.T.nodes || []).find(y => y.id === id); return x ? x.name : id; };
-  let rests = [], statement = String(n.name || node), views = [];
+  /* WHAT IT RESTS ON: each need by name, a premise with its own statement (maths: concepts.json; English: englishWeb `premises`) */
+  let rests = [], statement = '', views = [];
   if (maths) {
-    const cs = (C.bySt.get('uk:' + node) || []).slice().sort((a, c) => a.statements.length - c.statements.length);
-    const c = cs[0];
-    if (c) { rests = (c.needs || []).map(x => name(x.concept)); if (c.statement) statement = c.statement; views = (c.statements || []).map(s => s.replace(/^uk:/, '')).map(id => (UK.maths.get(id) || id)); }
-    if (!views.length) views = [statement];
+    const c = (C.bySt.get('uk:' + node) || []).slice().sort((a, x) => a.statements.length - x.statements.length)[0];
+    if (c) { rests = (c.needs || []).map(x => { const k = C.byId.get(x.concept); return name(x.concept) + (k && k.from === 'premise' && k.statement ? ' (' + k.statement.replace(/\.$/, '') + ')' : ''); });
+      views = (c.statements || []).map(s => s.replace(/^uk:/, '')).map(id => UK.maths.get(id) || ''); }
+    statement = c && c.from === 'premise' && c.statement ? c.statement : String(n.name || '');
   } else {
-    const head = n.parent ? (e.T.nodes || []).find(y => y.id === n.parent) : null;
+    const head = n.parent ? (e.T.nodes || []).find(y => y.id === n.parent) : null, P = e.T.premises || {};
     rests = (n.needs || []).map(nodeName);
-    if (head) rests.unshift(head.name + ' (' + (head.premise || 'a premise') + ')');
-    views = (n.views || []).map(v => v.replace(/^uk:/, '')).map(id => UK.english.get(id) || id);
+    if (head && head.premise) rests.unshift(head.name + (P[head.premise] ? ' (' + P[head.premise].replace(/\.$/, '') + ')' : ''));
+    views = (n.views || []).map(v => v.replace(/^uk:/, '')).map(id => UK.english.get(id) || '');
+    statement = views.shift() || ''; /* its rule: the first UK statement it stands for, never its own name again */
   }
-  const q = QG.generate(b, 0, e.T);
-  const key = String(q.key).split('|')[0].trim();
+  /* CLEANED ONCE, SHOWN ONCE: a statement the PDF reading left unsure is left off; no text twice on a card */
+  const seen = new Set(), once = s => { const c = CL(s); const k = c.text.toLowerCase(); if (!c.text || !c.sure || seen.has(k)) return ''; seen.add(k); return c.text; };
+  statement = once(statement); views = views.map(once).filter(Boolean);
+  const q = b ? QG.generate(b, 0, e.T) : null, key = q ? String(q.key).split('|')[0].trim() : '';
   const parts = [
     '<p><b>Rests on:</b> ' + (rests.length ? rests.map(esc).join('; ') : 'nothing before it: it is where the web starts') + '</p>',
-    '<p><b>' + (maths ? 'Statement' : 'Rule') + ':</b> ' + esc(statement) + '</p>',
-    '<p><b>Worked example:</b></p>' + (q.diagram ? q.diagram.svg || '' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>',
-    '<p><b>Answer:</b> ' + html(key) + '</p>',
+    statement ? '<p><b>' + (maths ? 'Statement' : 'Rule') + ':</b> ' + esc(statement) + '</p>' : '',
+    q ? '<p><b>Worked example:</b></p>' + (q.diagram ? q.diagram.svg || '' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>' : '',
+    q ? '<p><b>Answer:</b> ' + html(key) + '</p>' : '',
     views.length ? '<p><b>In the curriculum:</b></p><ul>' + views.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : ''];
   return { row: { book_id: PREFIX + t.pid, chapter: '1', web: e.subject + ':' + node, set: t.pid, active: 'True', lib_has: 'html', html: parts.join('') },
-    example: { text: q.text, key: q.key, typed: q.typed, marks: q.marks, answer_type: q.answer_type } };
+    example: q ? { text: q.text, key: q.key, typed: q.typed, wrong: q.wrong, marks: q.marks, answer_type: q.answer_type } : null };
 }
 /* EVERY WEB CARD, IN THE WEB'S ORDER. */
 function cards(T) {
