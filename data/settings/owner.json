@@ -24,7 +24,8 @@
    "Room to act (owner, 13 Dec): go ahead without asking when a change raises no ratchet (duplicate facts, hand-written steps, kind or owner special cases, settings files, and the rest), adds no special case for one kind, person or screen, deletes something or turns two ways into one, or fixes something clearly broken. A change to how the site looks: before and after screenshots to the owner once live, always reversible. Still ask: money, privacy and who sees what, new or removed features, the model itself (what a task, person or place is; how the Finder splits), and changes to his own data.",
    "Before asking the owner anything, check owner.json; never re-ask a settled decision.",
    "Fix the system, never the instance (owner, 20 Dec): one size fits all, so the same extractor, importer, card, marker and answer display (how answers and worked solutions are shown) serve everything. Every problem found is fixed where it comes from, so it is fixed everywhere at once, and the deploy-time broken-question rule learns to catch that kind of problem. Never fix the same problem twice.",
-   "Look before saying done (owner, 21 Dec): nothing that changes what is seen is done until it has been looked at as rendered, and every fault found becomes a permanent automatic check (a render check in CI, an import gate, or the deploy-time broken rule), so the owner is never the one who finds it. Anticipate: when one fault is found, look for the class it belongs to and fix the class."
+   "Look before saying done (owner, 21 Dec): nothing that changes what is seen is done until it has been looked at as rendered, and every fault found becomes a permanent automatic check (a render check in CI, an import gate, or the deploy-time broken rule), so the owner is never the one who finds it. Anticipate: when one fault is found, look for the class it belongs to and fix the class.",
+   "Write it down at once (owner, 21 Dec): every decision, approval or wish the owner says goes into this file in the same turn, so nothing is asked twice or forgotten."
   ],
   "Capture, don't start": [
    "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
@@ -237,9 +238,9 @@
   {
    "id": "premises",
    "area": "Learn and content",
-   "status": "waiting",
+   "status": "progress",
    "name": "Premise layers for every subject",
-   "say": "Reviewed by the owner before wiring in.",
+   "say": "Approved by the owner (21 Dec): wire them in. English first: from single sounds and letters up through phonics, spelling, word meaning, sentences and reading passages, each step generating its own practice through the one card and the one marker.",
    "where": "docs/premises-draft.md"
   },
   {
