@@ -72,6 +72,21 @@ function findColumns(cards) {
     col.v[i] = col.at.get(key); }));
   return { n: cards.length, cols: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, [c.vals, c.v]])) };
 }
+/* THE WEB'S CARDS AS CONTENT ROWS: each takes its set's facets (subject, level, keystage, tier) and its questions' topics. */
+const WEB_HAS = { subject: 'subject', level: 'level', keystage: 'key_stage', tier: 'tier' };
+function webCards(byId, topics) {
+  return require('./lib/web-cards.js').cards().map(({ topic, row }) => { const c = byId.get(topic.pid) || {};
+    return Object.assign({ title: String(c.name || topic.n.name || topic.node) }, row, Object.fromEntries(Object.entries(WEB_HAS).map(([k, f]) => [k, String(c[f] || '')])),
+      { topics: (c.tops || []).map(i => topics[i]).join(', ') }); });
+}
+/* A TEXTBOOK CHAPTER A WEB CARD COVERS (the same subject, level and topic) is hidden, never deleted: the derived card is preferred. */
+const facetKey = r => [r.subject, r.level, String(r.topics || '').split(',')[0].trim()].map(x => String(x || '').toLowerCase()).join('|');
+function supersede(slim, web) {
+  const by = new Map(); web.forEach(w => { if (String(w.topics || '').trim() && !by.has(facetKey(w))) by.set(facetKey(w), w.book_id); });
+  slim.forEach((r, i) => { if (!r || +r.chapter === 0 || String(r.active) !== 'True') return; const w = by.get(facetKey(r));
+    if (w) slim[i] = Object.assign({}, r, { active: 'False', superseded: w }); });
+  return web;
+}
 function run() {
   const rows = clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions');
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
@@ -105,6 +120,11 @@ function run() {
     (svg[f] = svg[f] || {})[String(r.anim).trim()] = r.html;
     return Object.assign({}, r, { html: '', svg_in: f, svg_is: /^\s*<svg class="sa[ "]/.test(r.html) });
   });
+  /* THE WEB'S INFO CARDS (owner, 21 Dec: nothing hand-written that can be derived): one per learning-web topic (tools/lib/web-cards.js), with
+     its set's subject, level, tier and topics read off the set's own card, so the Finder reaches it beside its questions; a textbook chapter
+     on the same subject, level and topic is superseded (kept, hidden: `superseded`, the web card's id). tools/checks/web-cards.js */
+  const byId = new Map(cards.map(c => [c.paper_id, c])), web = webCards(byId, topics);
+  supersede(slim, web).forEach(r => slim.push(r));
   fs.mkdirSync(path.join(OUT, 'tb'), { recursive: true });
   Object.entries(svg).forEach(([f, m]) => fs.writeFileSync(path.join(ROOT, f), JSON.stringify(m)));
   fs.writeFileSync(path.join(OUT, 'textbooks.json'), JSON.stringify(slim));
@@ -146,6 +166,6 @@ function run() {
   console.log('split-library: ' + HELD.length + ' row(s) held back (data/q/held.json)' + HELD.slice(0, 5).map(h => '; ' + h.id + ': ' + h.why).join(''));
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
-module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
+module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
