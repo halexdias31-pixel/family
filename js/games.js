@@ -142,14 +142,14 @@ const impNew_ = (n, cats) => { const c = impPick_(cats); return { n, imp: Math.f
 const impTag_ = (text, d) => pill_('choice', { do: d, text });
 function imposterBoard_(x) {
   const G = IMP_, row = h => pill_('row', { html: [].concat(h) });
-  const players = row([pill_('typed', { attrs: { class: 'imp-n', inputmode: 'numeric', value: G ? String(G.n) : '' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { text: 'players' }), impTag_('Start', 'imp-start')]);
+  const players = row([pill_('typed', { attrs: { class: 'imp-n', inputmode: 'numeric', value: G ? String(G.n) : '' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { text: { w: 'imp-players' } }), impTag_({ w: 'imp-start' }, 'imp-start')]);
   if (!G) return players;
   const say = t => row(pill_('said', { attrs: { class: ['pill', 'imp-say'] }, text: t }));
   let body;
-  if (G.reveal) body = [say('The imposter was Player ' + (G.imp + 1)), say(G.cat + ': ' + G.word), row(impTag_('New round', 'imp-start'))];
-  else if (G.done) body = [say('Everyone has seen. Go round saying a related word, then vote.'), row(impTag_('Reveal', 'imp-reveal'))];
-  else if (G.shown) body = [say('Player ' + (G.at + 1)), say('Category: ' + G.cat), say(G.at === G.imp ? 'You are the imposter' : 'Word: ' + G.word), row(impTag_('Hide and pass on', 'imp-hide'))];
-  else body = [say('Pass to Player ' + (G.at + 1)), row(impTag_('Player ' + (G.at + 1) + ', tap to see', 'imp-see'))];
+  if (G.reveal) body = [say({ w: 'imp-was', vars: { n: G.imp + 1 } }), say({ w: 'imp-word', vars: { cat: G.cat, word: G.word } }), row(impTag_({ w: 'imp-again' }, 'imp-start'))];
+  else if (G.done) body = [say({ w: 'imp-talk' }), row(impTag_({ w: 'imp-reveal' }, 'imp-reveal'))];
+  else if (G.shown) body = [say({ w: 'imp-player', vars: { n: G.at + 1 } }), say({ w: 'imp-cat', vars: { cat: G.cat } }), say(G.at === G.imp ? { w: 'imp-you' } : { w: 'imp-secret', vars: { word: G.word } }), row(impTag_({ w: 'imp-hide' }, 'imp-hide'))];
+  else body = [say({ w: 'imp-pass', vars: { n: G.at + 1 } }), row(impTag_({ w: 'imp-see', vars: { n: G.at + 1 } }, 'imp-see'))];
   return [players].concat(body).join('');
 }
 Object.assign(DO_, {
