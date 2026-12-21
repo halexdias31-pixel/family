@@ -72,7 +72,19 @@ function pageLeft(text) {
     const e = k[k.length - 1]; if (e && /^\s+\d{1,2}\s*$/.test(e[0])) L[e[1]] = '';
     return ind > 3 ? L.map(l => (l.slice(0, ind).trim() ? l : l.slice(ind))).join('\n') : L.join('\n'); }).join('\f');
 }
+/* A NUMBER THE PUBLISHER MISPRINTED (1st Class Maths' "Equation of a line (AQA)" prints its 18 as "11", between 17 and 19): a question's
+   number at the margin, with its words, that breaks the run where the numbers on either side leave exactly one gap for it, is that number.
+   Only a whole question number at a line's start; a part's own label is read as printed. Pure. */
+function misprints(text) {
+  const L = String(text).split('\n'), at = [];
+  L.forEach((l, i) => { const m = /^(\f?[ \t]{0,3})(\d{1,2})(?=(?:[ \t]{1,3}\([a-h]\))?[ \t]{2,}[A-Za-z(])/.exec(l); if (m) at.push({ i, pre: m[1], n: +m[2] }); });
+  const firsts = at.filter((x, k) => !k || x.n !== at[k - 1].n);
+  firsts.forEach((x, k) => { const a = firsts[k - 1], b = firsts[k + 1];
+    if (a && b && b.n === a.n + 2 && x.n !== a.n + 1 && x.n < a.n) at.filter(y => y.n === x.n && y.i >= x.i && y.i < b.i).forEach(y => { L[y.i] = y.pre + String(a.n + 1) + L[y.i].slice(y.pre.length + String(y.n).length); }); });
+  return L.join('\n');
+}
 function parts(text, paperId, loose, dotted) {
+  if (!loose && !dotted) text = misprints(text);
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
@@ -783,4 +795,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
