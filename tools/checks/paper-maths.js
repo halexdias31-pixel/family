@@ -119,6 +119,12 @@ function faults(plant) {
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
   if (M.fontFix('as n ! 1\npart 1', adv, ENC) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv, ENC)));
   if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
+  /* A SUBSCRIPT SET ON ITS BASE'S ROW (owner, 21 Dec: Iteration's "un + 1"): u with n + 1 lowered, then u with 1 lowered; two statements a wide gap apart are two lines */
+  const sw = [{ t: 'u', x0: 132, x1: 138, y0: 189, y1: 200 }, { t: 'n', x0: 138, x1: 142, y0: plant && plant.flatsub ? 189 : 194.8, y1: plant && plant.flatsub ? 200 : 202 }, { t: '+', x0: 144, x1: 148.6, y0: 194.4, y1: 201.3 }, { t: '1', x0: 150.5, x1: 154.7, y0: 194.4, y1: 201.3 },
+    { t: '=', x0: 159, x1: 166, y0: 189.8, y1: 199.8 }, { t: '3', x0: 170, x1: 176, y0: 189, y1: 200 }, { t: 'u', x0: 276, x1: 282, y0: 189, y1: 200 }, { t: '1', x0: 282.3, x1: 286.5, y0: 194.4, y1: 201.3 }, { t: '=', x0: 288, x1: 295, y0: 189.8, y1: 199.8 }, { t: '4', x0: 297, x1: 303, y0: 189, y1: 200 }];
+  const sp2 = M.page('   un + 1 = 3                      u1 = 4', sw, []).split('\n').map(r => r.trim());
+  if (sp2[0] !== 'u\u27e6d:n+1\u27e7 = 3' || sp2[1] !== 'u\u27e6d:1\u27e7 = 4') out.push('a subscript on its base\'s row was not read: ' + JSON.stringify(sp2));
+  if (!require(path.join(ROOT, 'js/shared-lost.js')).flatMaths_(plant && plant.flatsub ? '<p>u<sub>n+1</sub> = 3</p>' : '<p>un + 1 = 3</p>')) out.push('flattened notation ("un + 1 =") is not withheld (js/shared-lost.js flatMaths_)');
   /* a held figure the paper's own "[1 mark]" contradicts is corrected, not left (tools/gen/paper-pdfs.js judge) */
   const J = require(path.join(ROOT, 'tools/gen/paper-pdfs.js'));
   const jr = J.judge([{ row_id: 'Q-X-1-1', marks: '4' }], [{ place: '1', id: 'Q-X-1-1', marks: 1, sure: !(plant && plant.unsure), words: 'w', answer: 'a' }], true);
@@ -129,7 +135,7 @@ module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
   breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a box not between two columns', dot: true }, { what: 'a question number out of order', pearson: true }, { what: 'marks of 2 where 1 is printed', arg: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
-    { what: 'printed marks not sure', unsure: true }, { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
+    { what: 'printed marks not sure', unsure: true }, { what: 'a subscript set on the line', flatsub: true }, { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('paper-maths: ' + x));

@@ -113,6 +113,11 @@ function svgOwn_(svg) {
     sel.split(',').map(x => x.trim()).filter(x => /^[\w.#\s>-]+$/.test(x)).forEach(x => { try { svg.querySelectorAll(x).forEach(n => got.set(n, (got.get(n) || '') + decl + ';')); } catch (e) { /* a selector this browser does not read is left */ } });
     return m; }));
   got.forEach((d, n) => n.setAttribute('style', d + (n.getAttribute('style') || '')));
+  /* A LINE WITH NO STROKE OF ITS OWN IS DRAWN (owner, 21 Dec: a reflection's grid drawn as <line class="grid"> with no stroke showed nothing):
+     an SVG line or polyline strokes nothing by default, so one whose own attributes and style name no stroke takes the text's colour; a
+     grid's lines lighter, as a paper prints its squares */
+  svg.querySelectorAll('line, polyline').forEach(n => { if (n.closest('[stroke]') || /(^|;)\s*stroke\s*:/.test(n.getAttribute('style') || '')) return;
+    n.setAttribute('stroke', 'currentColor'); if (n.classList.contains('grid')) n.setAttribute('stroke-opacity', '.35'); });
   const ids = [...svg.querySelectorAll('[id]')].map(n => n.id); if (!ids.length) return;
   const sfx = '-f' + svg.outerHTML.length + '-' + svg.querySelectorAll('*').length /* by its own content: the same figure the same ids each paint, another figure others */, own = new Set(ids), re = /url\(\s*(['"]?)#([^'")\s]+)\1\s*\)/g;
   svg.querySelectorAll('[id]').forEach(n => { n.id = n.id + sfx; });

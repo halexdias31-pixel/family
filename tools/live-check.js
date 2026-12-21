@@ -290,7 +290,7 @@ async function speed() {
   for (const t of TAPS) if (slow[t] === 3) out.push('speed: the tap ' + t + ' took over 1 s in all three runs');
   return out;
 }
-module.exports = { ownTask };
+module.exports = { ownTask, apiUrl };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);

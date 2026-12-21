@@ -31,6 +31,10 @@ function postLibImportMachine_(body) {
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
     const insIn = ins.filter(r => known[String(r.id)]);
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
+    /* NEVER A WORSE RE-READ (owner, 21 Dec): a row whose new words would be withheld (js/shared-lost.js lostTokens_: a placeholder, a lost glyph,
+       flattened maths, several questions in one) where the held words are not keeps the held words; it is named in `kept`, never written */
+    const worse = libMachineWorse_(rows); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
+    if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
     const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };
     if (saved.error) return { error: saved.error };
@@ -41,8 +45,17 @@ function postLibImportMachine_(body) {
     const out = libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
     if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
     if (out && typeof out === 'object' && !out.error && dropped.kept) out.dropped = dropped.kept;
+    if (out && typeof out === 'object' && !out.error && worse.length) out.kept = worse;
     return out;
   });
+}
+
+/* the ids of a pack's rows whose new words are withheld where the held words were not (the same tokens the deploy reads, `?cards=has`) */
+function libMachineWorse_(rows) {
+  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
+  return rows.filter(r => { const row = r && typeof r.html === 'string' && at[String(r.id)]; if (!row) return false;
+    let held = {}; try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { return false; }
+    return typeof held.html === 'string' && bad({ html: r.html }) > bad({ html: held.html }); }).map(r => String(r.id));
 }
 
 /* A HELD ANSWER DROPPED ONLY WHERE IT IS NO KEY (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys): a row sent with `answer: null`
