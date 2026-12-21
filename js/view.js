@@ -313,8 +313,8 @@ const nextStep = tasks => ((nextSteps(tasks)[0] || [])[0] || {}).step || null;
 
 /* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
-   A DETAIL'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or detail label; docs/schema-plan.md step 4: schema.json
-   `labels` the only exceptions, no words.json key saying a label the rule gives, tools/checks/schema.js): its words split at each capital, a
+   A DETAIL'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or detail label; docs/schema-plan.md step 4; owner 21 Dec: no
+   exceptions, no words.json key saying a label the rule gives, tools/checks/schema.js): its words split at each capital, a
    trailing Id or unit dropped; a name that reads badly is renamed, never labelled (tools/checks/step-names.js); a sum in pence (its schema `unit`, else a name ending Pence) is
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
 const listDetailOf_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).details) || []).find(d => d.f === p) || {};
@@ -333,7 +333,7 @@ const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.valu
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
-const label_ = (k, p) => { const o = ((TASK_KINDS.schema || {}).labels || {})[colName_(p)]; if (o) return o; /* schema.json `labels`: the few that need a real sentence */
+const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the detail's own name in words; a name that reads badly is renamed */
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return capFirst_(s); };
 const detailWords_ = (k, p, v) => {

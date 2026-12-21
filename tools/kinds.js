@@ -12,11 +12,10 @@ const deriveOf_ = j => (((j.derive || {}).value) || []).map(r => { let rows = []
 const ROOT = path.resolve(__dirname, '..');
 /* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into TASK_KINDS.schema at
    build, never typed in js/: each kind's fields by the site's own name (js/shared-names.js detailName_: made_by -> madeBy) with its type, its
-   list's type (`of`), its master list (`from`), system and secret marks; schema.json `labels` (the few labels the name rule cannot give,
-   js/view.js label_), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
+   list's type (`of`), its master list (`from`), system and secret marks; every label derived in the browser (js/view.js label_), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
    built library carries no field it does not declare (a ratchet). because: should.once (every fact once, the rest derived) */
 function schemaOf_() {
-  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), N = require('./lib/names.js'), L = S.labels || {};
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), N = require('./lib/names.js');
   const field = (f, d) => { const v = typeof d === 'string' ? { type: d } : d, o = { type: v.type };
     ['of', 'from', 'to', 'also', 'keys', 'min', 'system', 'secret', 'required', 'unique'].forEach(k => { if (v[k] !== undefined) o[k] = v[k]; });
     if (v.details) o.details = Object.fromEntries(Object.keys(v.details).map(k => [N.detailName(k), field(k, v.details[k])]));
@@ -25,7 +24,7 @@ function schemaOf_() {
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].details : {}, K.details);
     kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.details || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { details: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { detail: K.name.detail, show: K.name.show } } : {}); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
-  return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).details || []).map(N.detailName) };
+  return { version: S.version, kinds, can, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).details || []).map(N.detailName) };
 }
 /* EACH KIND'S END, DERIVED (`persons`: a person does things for an end; what serves the same end belongs together; root plan, 1 Dec). No
    kind types its end: it follows from the kind's own fields and links, by the first rule that holds; a kind no rule reaches fails the build.
