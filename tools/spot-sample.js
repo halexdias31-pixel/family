@@ -33,7 +33,9 @@ function cardsAll() {
   return JSON.parse(execFileSync('curl', ['-sSfL', API + '?cards=machine'], { encoding: 'utf8', maxBuffer: 1 << 30 }));
 }
 function pick(cards) {
-  const docs = new Map(cards.filter(c => c.kind === 'document').map(d => [d.paper_id, d]));
+  /* a board's paper has no address on its card: its question paper's address is the chain's (data/settings/curriculum, as the reader reads it) */
+  let qp = new Map(); try { qp = new Map(require('./gen/paper-pdfs.js').chainOf('england').papers.filter(x => x.role === 'qp').map(x => [x.paper_id, x.url])); } catch (e) { /* worksheets only */ }
+  const docs = new Map(cards.filter(c => c.kind === 'document').map(d => [d.paper_id, Object.assign({}, d, { source_url: d.source_url || qp.get(d.paper_id) || '' })]));
   let want = arg('papers', '').split(/\s+/).filter(Boolean);
   const packs = arg('packs', ''); if (!want.length && packs && fs.existsSync(packs)) fs.readdirSync(packs).filter(f => f.endsWith('.sent')).forEach(f => { try { want.push(...Object.keys(JSON.parse(fs.readFileSync(path.join(packs, f), 'utf8')))); } catch (e) { /* none */ } });
   const src = arg('source', ''), only = new Set(arg('only', '').split(/\s+/).filter(Boolean)), W = new Set(want);
