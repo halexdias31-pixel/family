@@ -6,7 +6,7 @@
    sits under a moved id whose new id is free. because: should.once+should.safe */
 function setMovesRead_() {
   const sh = storeSheet_(LIB_FILES.questions.tab), last = sh ? sh.getLastRow() : 0, rows = [];
-  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach((cells, i) => { const r = libRowIn_(cells); if (r.id) rows.push({ _row: i + 2, id: r.id, json: r.json }); });
+  tabRows_(sh, 2, last - 1, 3 + LIB_PARTS).forEach((cells, i) => { const r = libRowIn_(cells); if (r.id) rows.push({ _row: i + 2, id: r.id, json: r.json }); });
   return { sheet: sh, headers: ['id', 'json'], rows };
 }
 function setMovesLeft_(t) {
@@ -20,8 +20,8 @@ function setMovesTo_(r) {
   return { id: to, json: JSON.stringify(w) };
 }
 function setMovesWrite_(t, r, set) {
-  t.sheet.getRange(r._row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_({ id: set.id, json: set.json, sum: libSum_(set.json) })]);
-  const back = libRowIn_(t.sheet.getRange(r._row, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+  tabPut_(t.sheet, r._row, 1, [libRowOut_({ id: set.id, json: set.json, sum: libSum_(set.json) })]);
+  const back = libRowIn_(tabRows_(t.sheet, r._row, 1, 3 + LIB_PARTS)[0]);
   return back.id === set.id && back.json === set.json ? '' : r.id + ' did not read back under ' + set.id;
 }
 function setMovesJob_() {

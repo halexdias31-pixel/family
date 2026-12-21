@@ -55,10 +55,11 @@ function splitGate(name, rows, map, before) {
 /* IDS FOR LIFE (answer-ids): a part id the committed file had and this one drops strands every saved answer on it, so the
    split refuses unless data/settings/question-aliases.json says where its answers land. */
 function idsForLife(before, rows) {
-  let A = {}, M = {};
-  try { const Q = require('../lib/one-settings.js').values().questionAliases || {}; A = Q.aliases || {}; M = Q.papers || {}; } catch (e) { A = {}; }
-  /* (a row of a set moved whole: its id under the set's new id, js/qaliases.js qMovedId_) */
-  const moved = id => { const m = /^(D-W-|S-Q-|Q-)(.+)$/.exec(id); if (!m) return false; if (m[1] === 'D-W-') return !!M[m[2]]; const i = m[2].lastIndexOf('-'); return i > 0 && !!M[m[2].slice(0, i)]; };
+  let A = {};
+  try { A = (require('../lib/one-settings.js').values().questionAliases || {}).aliases || {}; } catch (e) { A = {}; }
+  /* (a row of a set moved whole: its id under the set's new id, by the site's own js/qaliases.js qMovedId_) */
+  const Q = {}; require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '../../js/qaliases.js'), 'utf8') + '; this.f = qMovedId_;', Q);
+  const moved = id => Q.f(id) !== id;
   const now = new Set((rows || []).map(r => r && String(r.row_id || '')));
   const lost = (before || []).map(r => r && String(r.row_id || '')).filter(id => id && !now.has(id) && !A[id] && !moved(id));
   if (lost.length) throw new Error('tools/content.js library split questions: ' + lost.length + ' part id(s) dropped with no alias (' + lost.slice(0, 8).join(', ')
