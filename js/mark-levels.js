@@ -95,12 +95,20 @@ const markSame_ = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
 const markGcd_ = (a, b) => b ? markGcd_(b, a % b) : a;
 const markPrime_ = n => Number.isInteger(n) && n > 1 && [...Array(Math.max(0, Math.floor(Math.sqrt(n)) - 1))].every((_, i) => n % (i + 2));
 const markPow_ = (n, k) => { const r = Math.round(Math.pow(Math.abs(n), 1 / k)); return Number.isInteger(n) && Math.pow(r, k) === Math.abs(n); };
-/* ONE NUMBER'S TESTS (`over 2 under 3 eq 5/2 ne 7 prime square cube`); unknown words are not tests. */
+/* NEAR A LONG DECIMAL (`near 0.7577088`, a key the writer cut short, as a handwritten iteration's): the answer is the same number to the places
+   it gives itself, at least three significant figures (0.758, 0.7577, 0.75770880), or more places than the key that come back to it, rounded or
+   cut; never fewer than three figures (0.76 is not taken: too rough to say it is right). */
+const markNear_ = (n, a) => { const s = String(Math.abs(n)); if (/e/i.test(s) || !isFinite(a)) return false;
+  const d = (s.split('.')[1] || '').length, k = (String(Math.abs(a)).split('.')[1] || '').length, sig = s.replace('.', '').replace(/^0+/, '').length;
+  if (sig < 3) return false;
+  if (d <= k) return markSame_(n, +a.toFixed(d));
+  return markSame_(+n.toFixed(k), a) || markSame_(Math.trunc(n * Math.pow(10, k)) / Math.pow(10, k), a); };
+/* ONE NUMBER'S TESTS (`over 2 under 3 eq 5/2 near 0.7577088 ne 7 prime square cube`); unknown words are not tests. */
 function markTests_(n, words) {
   const w = words.trim().split(/\s+/); let ok = true;
   for (let i = 0; i < w.length; i++) { const k = w[i], a = w[i + 1] != null ? markNumVal_(w[i + 1]) : NaN;
     if (k === 'over') { ok = ok && n >= a - 1e-12; i++; } else if (k === 'under') { ok = ok && n <= a + 1e-12; i++; }
-    else if (k === 'eq') { ok = ok && markSame_(n, a); i++; } else if (k === 'ne') { ok = ok && !markSame_(n, a); i++; }
+    else if (k === 'eq') { ok = ok && markSame_(n, a); i++; } else if (k === 'near') { ok = ok && markNear_(n, a); i++; } else if (k === 'ne') { ok = ok && !markSame_(n, a); i++; }
     else if (k === 'prime') ok = ok && markPrime_(n); else if (k === 'square') ok = ok && markPow_(n, 2); else if (k === 'cube') ok = ok && markPow_(n, 3);
     else if (k === 'integer') ok = ok && Number.isInteger(n);
     else if (k === 'factor') { ok = ok && Number.isInteger(n) && n > 0 && a % n === 0; i++; } else if (k === 'multiple' || k === 'mult') { ok = ok && Number.isInteger(n / a); i++; } }

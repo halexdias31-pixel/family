@@ -1,0 +1,499 @@
+{
+"about": "THE GOLD SET OF THE HANDWRITING ENGINES (tools/hand-read.py, tools/lib/mark-import.js enginesAgree; owner: a stronger open-source reader, trusted only if never wrong on a gold set). Each line: the public sheet and its answers, the answer line (q, k), what is written there as a person reads it (null: no single number), and the three reads (tesseract twice, TrOCR) made 21 Dec. tools/checks/hand-gold.js holds enginesAgree to never giving a number other than the one written.",
+"lines": [
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 1,
+"k": 0,
+"written": "12.7",
+"reads": [
+"2-4",
+"a+ .",
+"12.7 -"
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 1,
+"k": 1,
+"written": "15.6",
+"reads": [
+"IS-6",
+"IS-6 .",
+"15.6."
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 2,
+"k": 0,
+"written": "26",
+"reads": [
+"ao.",
+"26 =C\u00abi\u00ab;w",
+"26 -"
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 2,
+"k": 1,
+"written": "27.5",
+"reads": [
+"24S,",
+"4S",
+"27.5."
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 2,
+"k": 2,
+"written": null,
+"reads": [
+"we a.",
+"a: ie",
+"37.5761 1901"
+],
+"specks": 9
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 3,
+"k": 0,
+"written": "41.6",
+"reads": [
+"GIG",
+"GIG.",
+"41.6."
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 5,
+"k": 0,
+"written": "27.0",
+"reads": [
+"14-0. ..",
+"13-0.",
+"27.0."
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 6,
+"k": 0,
+"written": "12",
+"reads": [
+"(2,",
+"(2",
+"1 2 -"
+],
+"specks": 1
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 6,
+"k": 1,
+"written": "7.2",
+"reads": [
+"42",
+"i iy",
+"7.2."
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 7,
+"k": 0,
+"written": "76.4",
+"reads": [
+"+64",
+"ae4 |.",
+"76.4."
+],
+"specks": 4
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 8,
+"k": 0,
+"written": "23520",
+"reads": [
+"23520 ...",
+"935720 ...",
+"23520."
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 9,
+"k": 0,
+"written": "29.5",
+"reads": [
+"VAS.",
+"24-S |",
+"29. 5."
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 10,
+"k": 0,
+"written": "8.1",
+"reads": [
+"e\\",
+"Blo.",
+"8.1 -"
+],
+"specks": 3
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 10,
+"k": 1,
+"written": "25.6",
+"reads": [
+"158-6",
+"1S-6G",
+"25. 6"
+],
+"specks": 1
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_0f6717b710a64778a19ce00badd36d9b.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_63aeb3b1588848aa8f3f85a0e7f6f80e.pdf",
+"q": 11,
+"k": 0,
+"written": "18.8",
+"reads": [
+"8-8",
+"18-8",
+"1 8.8"
+],
+"specks": 1
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_cbbd180967df4f5f969ccb64847d6935.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_9e1f46a777234c04b518006b4cedf4d0.pdf",
+"q": 4,
+"k": 0,
+"written": "65",
+"reads": [
+"65",
+"6S",
+"6 5"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_cbbd180967df4f5f969ccb64847d6935.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_9e1f46a777234c04b518006b4cedf4d0.pdf",
+"q": 7,
+"k": 1,
+"written": "11",
+"reads": [
+"\\\\",
+"\\\\",
+"1 1"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 1,
+"k": 1,
+"written": "2",
+"reads": [
+"|",
+"ve",
+"2 ."
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 2,
+"k": 1,
+"written": "-5",
+"reads": [
+"-$",
+"-S",
+"0 5"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 4,
+"k": 0,
+"written": null,
+"reads": [
+"0 23.",
+".0 3,",
+"0 0 3 ,"
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 4,
+"k": 1,
+"written": "0.5",
+"reads": [
+"0-5",
+"o-S",
+"0. 5"
+],
+"specks": 1
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 5,
+"k": 1,
+"written": "-2",
+"reads": [
+"-2)",
+"-2",
+"- 2"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 9,
+"k": 1,
+"written": "2.5",
+"reads": [
+"LS",
+"2-S",
+"2. 5"
+],
+"specks": 1
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 9,
+"k": 4,
+"written": "16",
+"reads": [
+"zlo",
+"<lb",
+"-16 -"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 10,
+"k": 0,
+"written": null,
+"reads": [
+"oO 10,",
+"oO 10,",
+"0 10 ,"
+],
+"specks": 2
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 10,
+"k": 1,
+"written": "3",
+"reads": [
+"3",
+"ca",
+"3"
+],
+"specks": 0
+},
+{
+"sheet": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_6df06064ba154f4c92e876b9c8b4506e.pdf",
+"answers": "https://www.1stclassmaths.com/_files/ugd/9f3fb0_d014ee4902c14de2b9cd9304398f9303.pdf",
+"q": 13,
+"k": 0,
+"written": "4",
+"reads": [
+"Uy",
+"q",
+"4"
+],
+"specks": 0
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/11/area-of-a-hexagon.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/11/area-hexagon-answers.pdf",
+"q": 5,
+"k": 0,
+"written": "374.12",
+"reads": [
+"SFY IB ome",
+"SPY TE cans",
+"3 741.14."
+],
+"specks": 8
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2024/07/Pictograms.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2024/07/Pictorgrams-Answers.pdf",
+"q": 12,
+"k": 0,
+"written": "36",
+"reads": [
+"on",
+"BL",
+"3 6"
+],
+"specks": 3
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 2,
+"k": 0,
+"written": null,
+"reads": [
+"",
+"senee",
+"0."
+],
+"specks": 40
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 2,
+"k": 1,
+"written": "54000",
+"reads": [
+"Sy 9OG",
+"S400G",
+"54000"
+],
+"specks": 9
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 5,
+"k": 0,
+"written": "24.50",
+"reads": [
+". 24-56",
+"9 1456",
+"8 24.50"
+],
+"specks": 4
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 8,
+"k": 0,
+"written": "30",
+"reads": [
+"50",
+"30",
+"3 0"
+],
+"specks": 2
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 16,
+"k": 0,
+"written": null,
+"reads": [
+"ZU000",
+"$4000",
+"3400 0"
+],
+"specks": 8
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 19,
+"k": 0,
+"written": "245000",
+"reads": [
+"A4eT gue",
+"245006",
+"245000"
+],
+"specks": 11
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 20,
+"k": 3,
+"written": "0",
+"reads": [
+"U",
+"go",
+"0 0"
+],
+"specks": 0
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 21,
+"k": 1,
+"written": "1038.20",
+"reads": [
+"L103 9-26",
+"L103 8-26",
+"2103 4.20"
+],
+"specks": 22
+},
+{
+"sheet": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages.pdf",
+"answers": "https://corbettmaths.com/wp-content/uploads/2023/09/Reverse-Percentages-Answers.pdf",
+"q": 23,
+"k": 0,
+"written": "1400",
+"reads": [
+"[hoc",
+"[how",
+"1 400"
+],
+"specks": 4
+}
+]
+}

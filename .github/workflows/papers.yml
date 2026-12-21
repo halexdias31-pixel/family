@@ -32,6 +32,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: sudo apt-get install -y poppler-utils tesseract-ocr python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
+      # THE HANDWRITING ENGINE (tools/hand-read.py: TrOCR, open source, beside tesseract; a read is a key only where the two engines agree),
+      # CPU only; its model and wheels kept between runs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: hand-engine-trocr-base-handwritten-1
+      - run: python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu && python3 -m pip install --quiet transformers pillow numpy
       # Restore and save apart: the save runs even when the job fails or stops, so PDFs, OCR and the packs already sent are kept for the next run
       # (a cache saved only on success was never saved, so every run downloaded and read everything again, past its time limit).
       - uses: actions/cache/restore@v4
