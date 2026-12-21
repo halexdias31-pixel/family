@@ -230,10 +230,10 @@
   {
    "id": "info-cards",
    "area": "Learn and content",
-   "status": "idea",
+   "status": "built",
    "name": "Information card per topic part",
    "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions, generated automatically from the web; never edited.",
-   "where": ""
+   "where": "tools/lib/web-cards.js"
   },
   {
    "id": "learning-web",

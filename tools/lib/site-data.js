@@ -81,7 +81,14 @@ function audienced(o) {
 const kinds = () => json('data/settings/kinds.json').kinds;
 /* THE LIBRARY, KEYED BY ACTIVITY (step 3a): kinds.json `library`. */
 /* THE ONE ACTIVITY TABLE (owner, 10 Dec): kinds.json `activities`, every activity an item may carry; library() its learning ones (`library: true`). */
-const activities = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').activities || {}).filter(([k]) => k !== 'say'));
+/* AN INFO CARD IS DERIVED (owner, 21 Dec; schema.json details.read): a row whose `lib_has` names a word detail and no answer detail is read,
+   not answered; an activity with no noun of its own whose file's rows are all read is said by the read noun ("info card"). */
+const isRead = (r, R) => { const has = String((r && r.lib_has) || '').split(/\s+/).filter(Boolean); return has.some(h => R.words.includes(h)) && !has.some(h => R.answers.includes(h)); };
+const readNoun = (a, R) => { if (!R || a.noun || !a.file) return a; let rows; try { rows = raw(a.file); } catch (e) { return a; }
+  const held = Array.isArray(rows) ? rows.filter(r => r && String(r.lib_has || '').trim()) : [];
+  return held.length && held.every(r => isRead(r, R)) ? Object.assign({}, a, { noun: R.noun }) : a; };
+const activities = () => { const K = json('data/settings/kinds.json'), R = (K.details || {}).read;
+  return Object.fromEntries(Object.entries(K.activities || {}).filter(([k]) => k !== 'say').map(([k, a]) => [k, readNoun(a, R)])); };
 const library = () => ({ activities: Object.fromEntries(Object.entries(activities()).filter(([, v]) => v.library)) });
 /* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js stepOrder_ orders them by rule); facets(true) as written. */
 /* A FIELD'S DERIVED PARTS ARE FACETS (owner, 13 Dec: field types declare their derived parts once): each schema.json field's `parts`, read
@@ -158,4 +165,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { isRead, schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };

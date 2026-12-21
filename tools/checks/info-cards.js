@@ -1,8 +1,10 @@
 /* @family. — tools/checks/info-cards.js TEXTBOOKS ARE INFO CARDS, NO DOOR OF THEIR OWN (owner, 13 Dec; owner.json decisions): each chapter of
    data/textbooks.json is an ordinary task with text that is read, found under its subject, level and topic like everything else; its book is
    a detail (`book`, schema.json task), never an activity, kind or door. Read from source:
-   - kinds.json: the chapters' library (`content`, file data/textbooks.json) is `info` and says it holds info cards (`noun`), so the Task
-     step offers Info cards, never Textbooks; no kind, activity, noun or door (posts.items) is named for textbooks;
+   - AN INFO CARD IS DERIVED (owner, 21 Dec): schema.json details.read says what one is (a task whose details are read, not answered: its
+     `lib_has` names a word detail and no answer detail) and its noun; the chapters' library (`content`, file data/textbooks.json) sets no
+     noun or info flag of its own, every chapter that names its details is read, so tools/lib/site-data.js activities derives the noun and
+     the Task step offers Info cards, never Textbooks; no kind, activity, noun or door (posts.items) is named for textbooks;
    - js/view.js activityWord_ names an activity by its `noun` (the one rule that says the step's choice);
    - schema.json task declares `book`; tools/split-library.js gives each chapter its book and the book's empty details.
    Planted: each put back. because: should.once+site.form */
@@ -11,8 +13,11 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js').replace(plant && plant.p === 'noun' ? '.noun || a' : '\u0000', '.word || a'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
-  if (p === 'activity') kinds = kinds.replace('"noun": "info card",\n   "info": true,', '"noun": "info card",');
-  if (p === 'noun') kinds = kinds.replace('"noun": "info card",', '"noun": "textbook",');
+  if (p === 'activity') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "info": true,\n');
+  if (p === 'noun') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "noun": "textbook",\n');
+  if (p === 'hand') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "noun": "info card",\n');
+  let tbRows = null; try { tbRows = JSON.parse(read('data/textbooks.json')); } catch (e) { tbRows = null; }
+  if (p === 'answered' && tbRows) tbRows = tbRows.map((r, i) => i === tbRows.findIndex(x => String(x.lib_has || '').trim()) ? Object.assign({}, r, { lib_has: r.lib_has + ' answer' }) : r);
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
   if (p === 'door') kinds = kinds.replace('"profile:save": {', '"textbook:get": {}, "profile:save": {');
   if (p === 'say') view = view.replace("|| {}).noun || a)));", "|| {}).name || a)));");
@@ -21,7 +26,11 @@ function run(read, tracked, plant) {
   let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse: ' + e.message]; }
   const A = K.activities || {}, tb = Object.keys(A).filter(k => A[k] && A[k].file === 'data/textbooks.json');
   if (!tb.length) out.push('kinds.json: no library holds the textbook chapters');
-  tb.filter(k => !A[k].info || A[k].noun !== 'info card').forEach(k => out.push('kinds.json activities.' + k + ': the textbook chapters are not info cards (`info`, noun "info card")'));
+  const R = (K.details || {}).read, SD = require('../lib/site-data.js');
+  if (!R || R.noun !== 'info card' || !(R.words || []).length || !(R.answers || []).length) out.push('schema.json details.read: no derived rule for an info card (noun, words, answers)');
+  tb.filter(k => 'noun' in A[k] || 'info' in A[k] || 'info_note' in A[k]).forEach(k => out.push('kinds.json activities.' + k + ': a hand-set noun or info flag (an info card is derived: details.read)'));
+  if (R && tbRows) { const held = tbRows.filter(r => r && String(r.lib_has || '').trim()), not = held.filter(r => !SD.isRead(r, R));
+    if (!held.length || not.length) out.push('data/textbooks.json: ' + not.length + ' chapter(s) not read by the derived rule (e.g. ' + ((not[0] || {}).book_id || 'none held') + '), so they are no info cards'); }
   Object.keys(A).filter(k => /textbook/i.test(String((A[k] || {}).noun || ''))).forEach(k => out.push('kinds.json activities.' + k + ': a Textbooks choice (noun ' + A[k].noun + ')'));
   const named = o => Object.keys(o || {}).filter(k => /textbook/i.test(k));
   named(K.kinds).forEach(k => out.push('kinds.json: a kind `' + k + '` for textbooks'));
@@ -34,8 +43,8 @@ function run(read, tracked, plant) {
   if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');
   return out;
 }
-module.exports = { run, fail: 'textbooks are a separate activity, kind or door again', pass: 'every textbook chapter is an info card: an ordinary task, its book a detail',
-  breaks: [{ what: 'the textbooks an activity again', p: 'activity' }, { what: 'an activity not said by its noun', p: 'noun' }, { what: 'a textbook kind', p: 'kind' }, { what: 'a textbook door', p: 'door' },
+module.exports = { run, fail: 'textbooks are a separate activity, kind or door again', pass: 'an info card is derived (read, not answered): every textbook chapter is one, an ordinary task, its book a detail',
+  breaks: [{ what: 'an info flag set by hand', p: 'activity' }, { what: 'the info-card noun set by hand', p: 'hand' }, { what: 'a chapter answered, not read', p: 'answered' }, { what: 'an activity not said by its noun', p: 'noun' }, { what: 'a textbook kind', p: 'kind' }, { what: 'a textbook door', p: 'door' },
     { what: 'Textbooks the noun again', p: 'noun' }, { what: 'the choice not said by its noun', p: 'say' }, { what: 'a chapter without its book', p: 'book' }, { what: 'no book field', p: 'schema' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('info-cards: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
