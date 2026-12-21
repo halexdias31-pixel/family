@@ -782,7 +782,10 @@ function rowDate_(x) { const m = +x.month, d = taskNameDate_(x);
   return { year: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '', month: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : d[2] || '', day: d[1] ? d[1] + ' ' + d[2] : '' }; }
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
-  return { say: x.paper_id != null && !taskNameDate_(x)[1] ? n : '' }; }
+  /* A PUBLISHER'S SHEET SET FOR A BOARD IS ITS OWN PAPER (owner: two Iteration sheets, one for AQA, shared one value once "(AQA)" left the name):
+     a sheet whose maker is not its board says the board from its exam_board detail, so the two versions are told apart; a board's own paper never. because: word:derive */
+  const b = boardOf_(x).say, mk = String(x.company || '').trim(), own = typeof b === 'string' && b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && mk.indexOf(String(x.exam_board).trim()) < 0;
+  return { say: x.paper_id != null && !taskNameDate_(x)[1] ? (own && n.indexOf('(' + b + ')') < 0 ? n + ' (' + b + ')' : n) : '' }; }
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
    textbooks): the activity the task holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
    name, else its own key; a task with no activity takes no part in the step. because: word:derive */
