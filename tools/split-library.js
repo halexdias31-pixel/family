@@ -77,10 +77,10 @@ const WEB_HAS = { subject: 'subject', level: 'level', keystage: 'key_stage', tie
 function webCards(byId, topics) {
   return require('./lib/web-cards.js').cards().map(({ topic, row }) => { const c = byId.get(topic.pid) || {};
     return Object.assign({ title: String(c.name || topic.n.name || topic.node) }, row, Object.fromEntries(Object.entries(WEB_HAS).map(([k, f]) => [k, String(c[f] || '')])),
-      { topics: (c.tops || []).map(i => topics[i]).join(', ') }); });
+      { topics: (c.tops || []).map(i => topics[i]) }); });
 }
 /* A TEXTBOOK CHAPTER A WEB CARD COVERS (the same subject, level and topic) is hidden, never deleted: the derived card is preferred. */
-const facetKey = r => [r.subject, r.level, String(r.topics || '').split(',')[0].trim()].map(x => String(x || '').toLowerCase()).join('|');
+const facetKey = r => [r.subject, r.level, [].concat(r.topics || [])[0]].map(x => String(x || '').toLowerCase()).join('|');
 function supersede(slim, web) {
   const by = new Map(); web.forEach(w => { if (String(w.topics || '').trim() && !by.has(facetKey(w))) by.set(facetKey(w), w.book_id); });
   slim.forEach((r, i) => { if (!r || +r.chapter === 0 || String(r.active) !== 'True') return; const w = by.get(facetKey(r));
