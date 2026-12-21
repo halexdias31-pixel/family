@@ -122,6 +122,7 @@ function alarm_(what) {
 }
 function alarmFlush() {
   requestFresh_();
+  try { eventQueueFlush_(); } catch (err) { /* the sign-in rows wait for the next run */ }
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
      backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.once */

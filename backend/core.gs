@@ -472,7 +472,16 @@ function recordWrite_(t, row, what, fields) {
 function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
    who, kind, what, task and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
-function recordEvent_(who, kind, what, task, data) {
+/* A SIGN-IN'S ROW WRITTEN AFTER THE REPLY (live, 21 Dec: the events_log append took 2.1 s of a 13.6 s sign-in, the Ledger grown): `later`
+   queues the row in a script property (~50 ms) and the next keep-warm run (warmPayload, every 5 min) or the hourly batch writes the queue
+   in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
+function recordEvent_(who, kind, what, task, data, later) {
+  if (later) {
+    const lock = LockService.getScriptLock();
+    if (lock.tryLock(1500)) try { const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+      q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
+      props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ } finally { lock.releaseLock(); }
+  }
   try {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
     const ev = _cache['~img:' + TAB.events_log] || _cache['~evhead'] || (_cache['~evhead'] = (sh => ({ sheet: sh, headers: sh ? tabHead_(sh) : [] }))(findSheet_(sheetFor_(TAB.events_log))));
@@ -480,6 +489,18 @@ function recordEvent_(who, kind, what, task, data) {
     const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) };
     tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
   } catch (err) { /* the record is extra; what it records has happened */ }
+}
+/* THE QUEUED ROWS WRITTEN (recordEvent_ `later`), in one append; called by the keep-warm trigger and the hourly batch. */
+function eventQueueFlush_() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return 0;
+  try {
+    const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    if (!q.length) return 0;
+    const sh = findSheet_(sheetFor_(TAB.events_log)), heads = sh ? tabHead_(sh) : [];
+    if (heads.indexOf('data') < 0) return 0;
+    tabPut_(sh, sh.getLastRow() + 1, 1, q.map(c => heads.map(h => h === 'at' ? new Date(c.at) : (c[h] === undefined ? '' : c[h]))));
+    props.deleteProperty('EVENT_QUEUE'); ledgerOwnWrite_(); return q.length;
+  } catch (err) { return 0; } finally { lock.releaseLock(); }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the owner, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the owner as the viewer; the viewer before it is put back. because: should.private+site.holds */
@@ -844,6 +865,7 @@ function webAppUrl_() {
 
 /** Rebuild and store the payload for the anonymous visitor and for each admin. Called by a trigger. */
 function warmPayload() {
+  try { eventQueueFlush_(); } catch (err) { /* the queue waits for the next run */ }
   const url = webAppUrl_();
   if (!url) return 'no web app url — deploy first, or set WEB_APP_URL in Script properties';
   /* THE ANONYMOUS KEY AND NO OTHER. § */
