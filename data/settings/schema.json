@@ -158,11 +158,11 @@
         "only": {"id": "lego-verifier"},
         "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec): a stub, the owner's own until it does something (perhaps a variant of the LEGO verifier later). Its name is its idea's (owner.json).",
+        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec): the owner's own; one room in plain numbers (data/room.json, a placeholder until the photos) arranged by weighted rules and drawn shelf by shelf (js/view.js roomPad_). Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "room-organiser"},
-        "as": {"id": "room-organiser", "title": "{name}", "activity": "tool", "madeBy": "$site"}
+        "as": {"id": "room-organiser", "title": "{name}", "activity": "roomOrganiser", "madeBy": "$site"}
        }, {
         "say": "GMAIL SYNC IS A TOOL, BUILT SWITCHED OFF (owner, 13 Dec): listed only while settings.json gmailSync.on is true (off); it reads no mail yet. Proven by tools/checks/tool-tasks.js.",
         "from": "data/settings/settings.json",
@@ -1047,6 +1047,12 @@
    "group": "tool",
    "noun": "parts check",
    "draw": "legoPad_",
+   "source": "js/view.js"
+  },
+  "roomOrganiser": {
+   "group": "tool",
+   "noun": "room",
+   "draw": "roomPad_",
    "source": "js/view.js"
   },
   "icon": {

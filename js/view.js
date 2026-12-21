@@ -559,6 +559,52 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
   const set = b.dataset.set, k = b.dataset.k, F = legoFound_(set), n = parseInt(b.value, 10); if (isFinite(n) && n >= 0) F[k] = n; else delete F[k];
   const f = b.closest('form'); legoInv_(set).then(I => { if (I && f) legoSums_(f, set, I); });
   if (!USER) return; clearTimeout(LEGO_SAVE_T_); LEGO_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.lego = Object.assign({}, c.lego || {}, { [set]: Object.assign({}, F) }); return c; }), MEASURE_.legoSaveMs); });
+/* THE ROOM ORGANISER IS A TOOL (owner, 21 Dec; Task › Tool, no AI when it runs): one room in plain numbers (data/room.json: stacks of
+   shelves, surfaces, objects), every arrangement scored by ROOM_RULES_ (each one small pure function of a laid-out room, a penalty, times its
+   weight in the json), the best found by greedy placing then moves and swaps, and drawn as each stack's shelves top down with what is on them
+   and the suggested height of each adjustable shelf. A new principle is one more line in ROOM_RULES_. tools/checks/tool-tasks.js */
+const roomPlaces_ = R => [].concat(...(R.units || []).map((u, ui) => (u.shelves || []).map((s, si) => Object.assign({ ui, si, stack: u.name }, s))),
+  (R.surfaces || []).map(s => Object.assign({ stack: s.name, fixedTop: true }, s)));
+/* a room laid out: each place's objects, its gap (an adjustable shelf: its tallest object plus the headroom) and the height of its floor */
+function roomLay_(R, P, at) {
+  const kg = it => (R.kg || {})[it.weight] || 0, L = P.map(p => ({ p, objs: [], gap: p.gap, top: p.top || 0 }));
+  (R.objects || []).forEach((it, i) => { if (at[i] != null) L[at[i]].objs.push(it); });
+  L.forEach(l => { l.tall = Math.max(0, ...l.objs.map(it => it.h)); l.kg = l.objs.reduce((n, it) => n + kg(it), 0); l.wide = l.objs.reduce((n, it) => n + it.w, 0);
+    if (l.p.adjustable) l.gap = Math.max(R.minGap || 0, l.tall + (R.headroom || 0)); });
+  (R.units || []).forEach((u, ui) => { let y = u.base || 0; L.filter(l => l.p.ui === ui).forEach(l => { l.top = y; y += l.gap; }); u.over = Math.max(0, y - (u.height || y)); });
+  return { R, L, kg };
+}
+const ROOM_RULES_ = [
+  { id: 'fits', f: ({ R, L }) => L.reduce((n, l) => n + Math.max(0, l.wide - l.p.w) + Math.max(0, l.tall - l.gap) + Math.max(0, l.kg - (l.p.maxKg || Infinity)) + l.objs.filter(it => it.d > l.p.d).length * 10, 0) + (R.units || []).reduce((n, u) => n + (u.over || 0), 0) },
+  { id: 'heavyLow', f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) },
+  { id: 'together', f: ({ L }) => { const g = {}; L.forEach(l => l.objs.forEach(it => { const x = g[it.group] || (g[it.group] = { at: new Set(), stack: new Set() }); x.at.add(l); x.stack.add(l.p.stack); }));
+    return Object.values(g).reduce((n, x) => n + (x.at.size - 1) + 3 * (x.stack.size - 1), 0); } },
+  { id: 'reach', f: ({ R, L }) => L.reduce((n, l) => n + l.objs.reduce((m, it) => { const y = l.top + it.h / 2, r = R.reach || {};
+    return m + ((R.uses || {})[it.use] || 0) * Math.max(0, (r.low || 0) - y, y - (r.high || Infinity)) / 10; }, 0), 0) },
+  { id: 'headroom', f: ({ R, L }) => L.reduce((n, l) => n + (l.objs.length && !l.p.adjustable ? Math.max(0, (R.headroom || 0) - (l.gap - l.tall)) : 0), 0) },
+];
+const roomScore_ = (R, P, at) => { const lay = roomLay_(R, P, at); return ROOM_RULES_.reduce((n, r) => n + ((R.weights || {})[r.id] || 0) * r.f(lay), 0); };
+/* the best arrangement found: the heaviest first, each where it costs least, then every move and swap that lowers the score, till none */
+function roomBest_(R) {
+  const P = roomPlaces_(R), its = R.objects || [], at = its.map(() => null), kg = it => (R.kg || {})[it.weight] || 0;
+  its.map((it, i) => i).sort((a, b) => kg(its[b]) - kg(its[a]) || its[b].w * its[b].h - its[a].w * its[a].h).forEach(i => {
+    let best = Infinity, bp = 0; P.forEach((p, k) => { at[i] = k; const s = roomScore_(R, P, at); if (s < best) { best = s; bp = k; } }); at[i] = bp; });
+  let now = roomScore_(R, P, at), better = true;
+  for (let pass = 0; better && pass < (R.passes || 0); pass++) { better = false;
+    its.forEach((it, i) => { P.forEach((p, k) => { const was = at[i]; if (was === k) return; at[i] = k; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else at[i] = was; });
+      its.forEach((jt, j) => { if (j <= i || at[i] === at[j]) return; [at[i], at[j]] = [at[j], at[i]]; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else [at[i], at[j]] = [at[j], at[i]]; }); }); }
+  return { at, score: now, lay: roomLay_(R, P, at) };
+}
+const roomHtml_ = R => { const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))];
+  return [R.placeholder ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-placeholder'] }, text: R.placeholderSay || '' }) }) : ''].concat(...stacks.map(u =>
+    [pill_('head', { text: u })].concat(L.filter(l => l.p.stack === u).reverse().map(l => pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'room-shelf'] },
+      text: Math.round(l.top) + (l.p.adjustable || !l.p.fixedTop ? '–' + Math.round(l.top + l.gap) : '') + ' cm' })].concat(l.objs.map(it => pill_('said', { text: it.name }))) }))))).join(''); };
+let ROOM_ = null;
+const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
+function roomPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  roomRoom_().then(R => { if (R) document.querySelectorAll('.room-out').forEach(o => { if (!o.firstChild) o.innerHTML = roomHtml_(R); }); });
+  return pill_('body', { attrs: { class: 'room-out', 'aria-label': String((x && x.title) || '') } });
+}
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
