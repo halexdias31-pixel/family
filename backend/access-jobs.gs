@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* SPIRIT, ONE TASK (owner, 21 Dec): the prayers and the two readings one task, Spirit; Clean up added; after docket-restore-21dec (backup first). */
+  { id: 'spirit-21dec', proof: () => proofSpirit_(), backups: ['backup_spirit_21dec'], retry: true,
+    what: "the owner's eleven prayers, Bible reading and Church Fathers reading made one repeating task, Spirit, each part's words kept in its notes; Clean up added (his whole Docket in the backup first)",
+    change: () => spiritJob_() },
   /* THE OWNER'S LOST TASKS BACK (owner, 21 Dec): each task docket-tidy-20dec cut by a reused row id, staged in the Ledger, put back through the one Docket write (backup first). */
   { id: 'docket-restore-21dec', proof: () => proofDocketRestore_(), backups: ['backup_docket_restore_21dec'], retry: true,
     what: "each of the owner's tasks lost on 20 Dec put back exactly as it was, after the task it followed; every other task kept in its place (his whole Docket in the backup first)",
