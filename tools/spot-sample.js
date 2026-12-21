@@ -65,15 +65,19 @@ function paperRegion(d, q, file, png) {
 async function cardShot(br, s, png) {
   const pg = await br.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });
   try {
-    const p = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || ''), paperSide: 'Question' });
+    const p = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || '') });
     await pg.goto(SITE + '#' + p.toString(), { waitUntil: 'load' }); await pg.waitForTimeout(15000);
-    const want = [s.d.name, s.d.worksheet, String(s.q.question), s.q.part ? String(s.q.part) : '', s.q.marks ? 'of ' + s.q.marks : '', s.d.exam_board, s.d.year, s.d.level, s.d.paper_code].concat(String(s.d.key_stage || '').split(/,\s*/).reverse()).filter(Boolean).map(String);
-    for (let k = 0; k < 10 && !(await pg.locator('article.card').count()); k++) {
+    const want = [s.d.name, s.d.worksheet, String(s.q.question), s.q.part ? String(s.q.part) : '', s.q.marks ? 'of ' + s.q.marks : '', s.d.exam_board, s.d.year, s.d.level, s.d.paper_code, 'Question'].concat(String(s.d.key_stage || '').split(/,\s*/).reverse()).filter(Boolean).map(String);
+    /* a choice tapped once is not tapped again (one that changes nothing is passed over for the next) */
+    const dead = new Set();
+    for (let k = 0; k < 16 && !(await pg.locator('article.card').count()); k++) {
       const bs = pg.locator('#s-stuff > p.chips:not(:first-child) button'), texts = (await bs.allTextContents()).map(t => t.trim());
+      if (process.env.SPOT_DEBUG) console.log('  choices: ' + texts.slice(0, 12).join(' / '));
       if (!texts.length) break;
       const bare = t => String(t).split(' (')[0].trim().toLowerCase(); /* "Iteration (AQA)" is the facet's "Iteration" */
-      let i = -1; for (const w of want) { i = texts.indexOf(w); if (i < 0) i = texts.findIndex(t => bare(t) === bare(w)); if (i >= 0) break; } if (i < 0) i = texts.findIndex(t => t !== ANY); if (i < 0) break;
-      await bs.nth(i).click(); await pg.waitForTimeout(2500);
+      const ok = t => t !== ANY && !dead.has(t);
+      let i = -1; for (const w of want) { i = texts.findIndex(t => ok(t) && (t === w || bare(t) === bare(w))); if (i >= 0) break; } if (i < 0) i = texts.findIndex(ok); if (i < 0) break;
+      await bs.nth(i).click(); await pg.waitForTimeout(2500); dead.add(texts[i]); /* each choice tapped once */
     }
     for (let k = 0; k < 20 && !(await pg.locator('article.card').count()); k++) await pg.waitForTimeout(1000);
     await pg.waitForTimeout(5000); await pg.screenshot({ path: png, fullPage: true });
@@ -88,7 +92,9 @@ async function main() {
     const n = String(i + 1).padStart(3, '0'), item = { id: s.q.row_id, paper: s.q.paper_id, why: s.why, card: n + '-card.png', paper_png: n + '-paper.png' };
     try { const f = path.join(pdfs, s.q.paper_id + '.pdf'); if (!fs.existsSync(f)) execFileSync('curl', ['-sSfL', '--max-time', '120', '-o', f, s.d.source_url]);
       Object.assign(item, paperRegion(s.d, s.q, f, path.join(OUT, item.paper_png))); } catch (e) { item.paper_error = String(e.message).slice(0, 200); }
-    try { item.at = await cardShot(br, s, path.join(OUT, item.card)); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
+    try { item.at = await cardShot(br, s, path.join(OUT, item.card));
+      /* whether the screen reached this question's own paper and number (a facet the walk could not choose leaves another card shown) */
+      const a = new URLSearchParams(String(item.at).slice(1)); item.reached = String(a.get('paperId') || '').toLowerCase() === String(s.d.name || '').split(' (')[0].toLowerCase() && a.get('question') === String(s.q.question); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
     index.push(item); console.log(n + ' ' + item.id + ' (' + item.why.join(', ') + ')' + (item.paper_error || item.card_error ? ' — ' + (item.paper_error || item.card_error) : ''));
   }
   await br.close();
