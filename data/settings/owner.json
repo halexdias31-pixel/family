@@ -550,8 +550,8 @@
    "area": "Business ideas",
    "status": "built",
    "name": "LEGO verifier",
-   "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked.",
-   "where": ""
+   "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked. First version (21 Dec): set 42212's Rebrickable inventory as a checklist (found typed, missing listed, weight cross-check once part weights exist), kept per person.",
+   "where": "js/view.js legoPad_; data/lego/"
   },
   {
    "id": "cloudflare",

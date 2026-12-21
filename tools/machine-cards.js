@@ -24,7 +24,23 @@ function withHas(rows, has) {
     if (typeof h !== 'string' || !/(^| )html( |$)/.test(h) || h === String(r.lib_has || '').trim()) return; r.lib_has = h; n++; });
   return n;
 }
+/* A WHOLE PAPER READ AS ONE CARD (owner's recording, 20 Dec: "Equation of a line (AQA)" one card "1(a)", 0 of 73, every question run together):
+   a paper whose only question row carries all its marks, where that row is a part ("1(a)": a part has fellows), a worksheet's (every sheet
+   prints many questions) or more marks than one question holds (over 40). Its rows are set broken for the deploy until the reader makes the
+   paper again whole (tools/gen/paper-pdfs.js); an essay paper of one question within 40 marks is left as it is. */
+function wholeAsOne(rows) {
+  const by = new Map(), total = new Map();
+  rows.forEach(r => { if (!r) return; if (r.kind === 'document') total.set(r.paper_id, +r.total_marks || 0);
+    else if (r.kind === 'question' && r.active !== 'False') by.set(r.paper_id, (by.get(r.paper_id) || []).concat([r])); });
+  const out = [];
+  by.forEach((a, p) => { if (a.length !== 1) return; const r = a[0], m = +r.marks || 0;
+    if (m > 1 && (r.part || /^W-/.test(p) || m > 40) && (!total.get(p) || m >= total.get(p))) out.push(r.row_id); });
+  return out;
+}
 function prove() {
+  const w = wholeAsOne([{ kind: 'document', paper_id: 'W-X', total_marks: '73' }, { kind: 'question', paper_id: 'W-X', row_id: 'Q-X-1a', part: 'a', marks: '73' },
+    { kind: 'question', paper_id: 'P-E', row_id: 'Q-E-1', marks: '30' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-1', marks: '2' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-2', marks: '9' }]);
+  if (w.join() !== 'Q-X-1a') throw new Error('machine-cards --prove: a whole paper read as one card was not found, or a sound paper was');
   const rs = [{ row_id: 'Q-A-1', lib_has: 'html' }, { row_id: 'Q-A-2', lib_has: 'html answer' }, { row_id: 'Q-A-3' }, { row_id: 'Q-A-4', lib_has: 'html answer' }];
   if (withHas(rs, { 'Q-A-1': 'html answer', 'Q-A-2': 'html answer', 'Q-A-3': 'html answer', 'Q-A-4': '' }) !== 1 || rs[0].lib_has !== 'html answer' || rs[2].lib_has !== undefined || rs[3].lib_has !== 'html answer')
     throw new Error('machine-cards --prove: a card\'s lib_has did not follow the Ledger, or changed where it should not');
@@ -42,10 +58,13 @@ function run() {
   if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('../data/settings/schema.json').activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
     const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
+  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
+    one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
   console.log('machine-cards: ' + had + ' card(s) lib_has brought up to the Ledger');
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }
 if (require.main === module) run();
-module.exports = { run, merged, withHas };
+module.exports = { run, merged, withHas, wholeAsOne };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js'], writes: ['data/questions.json#machine', 'data/questions.json#lib_has', 'data/question-status.json#lost'] };
+module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js'], writes: ['data/questions.json#machine', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };
