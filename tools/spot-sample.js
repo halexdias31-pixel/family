@@ -57,7 +57,14 @@ function paperRegion(d, q, file, png) {
   const xh = PDFT.pdftotext(file, ['-bbox'], { maxBuffer: 1 << 28 }), sizes = [...String(xh).matchAll(/<page width="([\d.]+)" height="([\d.]+)"/g)];
   const pages = M.bboxPages(xh).map((words, i) => ({ w: +((sizes[i] || [])[1] || 595), h: +((sizes[i] || [])[2] || 842), words }));
   const num = (w, n) => w.x0 < 70 && (w.t === n || w.t === n + '.' || w.t === n + ')' || w.t === '0' + n || w.t === 'Q' + n);
-  let at = null; for (let i = 0; i < pages.length && !at; i++) { const w = pages[i].words.find(x => num(x, qn)); if (w) at = { page: i, y: w.y0 }; }
+  /* IN ORDER THROUGH THE PAPER, PAST ITS COVER (a board's cover holds a mark grid and instructions whose numbers stood for question 1): each number
+     from 1 is found after the one before, starting on the first page that is not a cover */
+  const cover = pg => pages.length > 2 && /candidate|instructions|information for candidates|do not open/i.test(pg.words.map(x => x.t).join(' '));
+  let at = { page: cover(pages[0]) ? 1 : 0, y: 0 }, ok = true;
+  for (let k = /^\d+$/.test(qn) ? 1 : +qn; ok && k <= +qn; k++) { let f = null;
+    for (let i = at.page; i < pages.length && !f; i++) { const w = pages[i].words.find(x => num(x, String(k)) && (i > at.page || x.y0 > at.y)); if (w) f = { page: i, y: w.y0 }; }
+    if (f) at = f; else ok = false; }
+  if (!ok) { at = null; for (let i = 0; i < pages.length && !at; i++) { const w = pages[i].words.find(x => num(x, qn)); if (w) at = { page: i, y: w.y0 }; } }
   if (!at) at = { page: 0, y: 0 };
   const P = pages[at.page], nx = P.words.find(x => num(x, next) && x.y0 > at.y), y0 = Math.max(0, at.y - 12), y1 = nx ? nx.y0 - 4 : P.h, r = 120 / 72;
   execFileSync('pdftoppm', ['-png', '-singlefile', '-r', '120', '-f', String(at.page + 1), '-l', String(at.page + 1), '-x', '0', '-y', String(Math.round(y0 * r)), '-W', String(Math.round(P.w * r)), '-H', String(Math.round((y1 - y0) * r)), file, png.replace(/\.png$/, '')]);
@@ -67,6 +74,16 @@ function paperRegion(d, q, file, png) {
 async function cardShot(br, s, png) {
   const pg = await br.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });
   try {
+    /* THE CARD'S OWN ADDRESS FIRST (a walk through the choices could not reach Corbett or a board's paper): its paper as the site names it
+       (js/view.js paperName_, the board said for a publisher's sheet), its number and part; the walk below only where that shows no card */
+    const nm = String(s.d.name || '').replace(/ \u2014 .*$/, ''), b = String(s.d.exam_board || '').trim(), mk = String(s.d.company || '').trim();
+    const direct = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', paperId: b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && nm.indexOf('(' + b + ')') < 0 ? nm + ' (' + b + ')' : nm, question: String(s.q.question) });
+    if (s.q.part) direct.set('part', String(s.q.part));
+    await pg.goto(SITE + '#' + direct.toString(), { waitUntil: 'load' });
+    for (let k = 0; k < 25 && !(await pg.locator('article.card').count()); k++) await pg.waitForTimeout(1000);
+    if (await pg.locator('article.card').count()) { await pg.waitForTimeout(4000); await pg.screenshot({ path: png, fullPage: true }); return await pg.evaluate(() => location.hash); }
+    /* AN ADDRESS THE SITE DROPS (its paper is not among the shown: withheld, tools/lib/library-schema.js) is said as withheld, never walked to another card */
+    if (!new URLSearchParams(String(await pg.evaluate(() => location.hash)).slice(1)).get('paperId')) { await pg.screenshot({ path: png, fullPage: true }); return 'withheld'; }
     const p = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || '') });
     await pg.goto(SITE + '#' + p.toString(), { waitUntil: 'load' }); await pg.waitForTimeout(15000);
     const want = [s.d.name, s.d.worksheet, String(s.q.question), s.q.part ? String(s.q.part) : '', s.q.marks ? 'of ' + s.q.marks : '', s.d.exam_board, s.d.year, s.d.level, s.d.paper_code, 'Question'].concat(String(s.d.key_stage || '').split(/,\s*/).reverse()).filter(Boolean).map(String);
@@ -94,9 +111,9 @@ async function main() {
     const n = String(i + 1).padStart(3, '0'), item = { id: s.q.row_id, paper: s.q.paper_id, why: s.why, card: n + '-card.png', paper_png: n + '-paper.png' };
     try { const f = path.join(pdfs, s.q.paper_id + '.pdf'); if (!fs.existsSync(f)) execFileSync('curl', ['-sSfL', '--max-time', '120', '-o', f, s.d.source_url]);
       Object.assign(item, paperRegion(s.d, s.q, f, path.join(OUT, item.paper_png))); } catch (e) { item.paper_error = String(e.message).slice(0, 200); }
-    try { item.at = await cardShot(br, s, path.join(OUT, item.card));
+    try { item.at = await cardShot(br, s, path.join(OUT, item.card)); item.withheld = item.at === 'withheld';
       /* whether the screen reached this question's own paper and number (a facet the walk could not choose leaves another card shown) */
-      const a = new URLSearchParams(String(item.at).slice(1)); item.reached = String(a.get('paperId') || '').toLowerCase() === String(s.d.name || '').split(' (')[0].toLowerCase() && a.get('question') === String(s.q.question); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
+      const a = new URLSearchParams(String(item.at).slice(1)); item.reached = String(a.get('paperId') || '').split(' (')[0].toLowerCase() === String(s.d.name || '').replace(/ \u2014 .*$/, '').split(' (')[0].toLowerCase() && a.get('question') === String(s.q.question); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
     index.push(item); console.log(n + ' ' + item.id + ' (' + item.why.join(', ') + ')' + (item.paper_error || item.card_error ? ' — ' + (item.paper_error || item.card_error) : ''));
   }
   await br.close();
