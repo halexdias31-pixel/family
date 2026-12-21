@@ -32,20 +32,8 @@ const MIGRATIONS = [
   { id: 'category-gone-21dec', proof: () => proofCategoryGone_(), backups: ['backup_category_gone_21dec'], retry: true,
     what: 'each Docket task still holding the old film or tool category word loses it, through the one Docket write; every task kept in its place (each whole Docket in the backup first)',
     change: () => categoryGoneJob_() },
-  /* CHESS KEYED AS EVERY TASK (docs/schema-plan.md step 5): the chess task's records moved from its old kind key to task:chess, so its `key` can go (backup first). */
-  { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
-    what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',
-    change: () => chessKeyJob_() },
-  /* THE READING PLANS' LAST KEYS GONE (owner, 11 Dec: reading stops cycling): the owner's todo cell, and so his docket header row, without its old top-level keys (backup first). */
-  { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
-    what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
-    change: () => cellKeysGoneJob_() },
-  /* A TASK'S PLACE UNDER ITS ONE NAME (owner, 11 Dec: place is a core detail): a task's place_id written as its place (backup first). */
-  { id: 'core-place-14dec', proof: () => proofCorePlace_(), backups: ['backup_core_place_14dec'], retry: true,
-    what: 'every task\'s place_id written as its place, the one name, where its place said nothing else; nothing else changed (each old cell kept in the backup first)',
-    change: () => corePlaceJob_() },
   /* A JOB GOES ONCE PROVEN LIVE (owner, 13 Dec: fewest parts): its entry and its own file are deleted; the runner keeps no list of them. Its
-     MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec and lesson-tasks-13dec. */
+     MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec, lesson-tasks-13dec, chess-key-13dec, cell-keys-gone-13dec and core-place-14dec. */
   /* `docket-tidy-20dec` ran (20 Dec: four of the owner's tasks gone, hand-typed categories off; backup_docket_tidy_20dec); its id spent: a
      Docket write keeps row ids in place, so the deleted tasks' ids now hold other tasks and a re-run would cut those. */
 ];
