@@ -45,7 +45,9 @@ const HELP = {
      first letter shown as _ (a word with none, its y) */
   pick: (i, list) => String(list).split('|')[i],
   alts: s => String(s).split('/').join(' | '),            /* a term's forms (compound/compounding) as a key's accepted answers */
-  gap: w => { const g = w[0] + w.slice(1).replace(/[aeiou]/g, '_'); return g !== w ? g : w[0] + w.slice(1).replace(/y/g, '_'); },
+  /* a word with no vowel or y after its first letter (off, buzz) has its last letter shown as _, so the gap is never the word itself */
+  gap: w => { const g = w[0] + w.slice(1).replace(/[aeiou]/g, '_'); if (g !== w) return g; const y = w[0] + w.slice(1).replace(/y/g, '_'); return y !== w ? y : w.slice(0, -1) + '_'; },
+  unquote: s => String(s).replace(/['\u2019]/g, ''),     /* a word with its apostrophe left out (don't as dont) */
   /* right-angled trigonometry in degrees, as a GCSE question gives them; rd(n, d) is n to d decimal places as written (2 to 1 d.p. is 2.0) */
   sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180),
   asin: r => Math.asin(r) * 180 / Math.PI, acos: r => Math.acos(r) * 180 / Math.PI, atan: r => Math.atan(r) * 180 / Math.PI,
@@ -78,13 +80,14 @@ function evaluate(src, env) {
 /* THE ONE FORMATTER every generated word goes through (owner, 30 Nov: what the student sees, right at the source): each slot's value as
    written, a term's coefficient of 1 left unwritten (1x is x, - 1y is - y), and a slot that cannot be filled refuses the template here, never
    reaching a student as {x}, undefined or NaN. */
-const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])/g;
+/* a unit letter (1p coin, 1m long, 1g of salt) keeps its 1: before a word it is a measure, not a term (gen-mark: "a p coin") */
+const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])(?<![pmgslh])|(^|[\s(=+\-−])1([pmgslh])(?![a-z\d(])(?!\s+[a-z])/g;
 const fill = (pat, env) => {
   const out = String(pat).replace(/\{([^{}]+)\}/g, (m, e) => { const v = evaluate(e, env);
     if (v === undefined || v === null || (typeof v === 'number' && !isFinite(v))) throw new Error('qgen: the slot {' + e + '} has no value (' + v + ')');
     return String(v); });
   if (/\{[^{}]*\}|\bundefined\b|\bNaN\b|\[object /.test(out.replace(/\{x\s*:|= \{/g, ''))) throw new Error('qgen: a slot stayed unfilled in "' + out.slice(0, 80) + '"');
-  return out.replace(TERM_ONE, '$1$2');
+  return out.replace(TERM_ONE, (m, a, b, c, d) => (a != null ? a + b : c + d));
 };
 
 /* THE SEEDED DRAW: the same template and seed always give the same numbers. */
@@ -328,4 +331,4 @@ function ideaOfNode(D) {
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
 module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
-  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem };
+  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html };

@@ -65,6 +65,9 @@ const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
+    /* A RAISED POWER WRITTEN AS MARKUP IS THE POWER THE KEYPAD TYPES (10<sup>-1</sup> is 10^-1; gen-mark: its value was read as 10, so
+       1.3 × 10^0 scored against 1.3 × 10<sup>-1</sup>); a fraction's raised top (<sup>3</sup>&frasl;<sub>4</sub>) stays a fraction */
+    .replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\/|\u2044))/gi, '^$1')
     /* ONLY A REAL TAG IS A TAG. § */
     .replace(/<\/?[a-z][a-z0-9]*(?=[\s\/>])[^>]*>/gi, ' ')
     /* AND THE ENTITIES A CELL IS WRITTEN IN ARE THE CHARACTERS A CHILD TYPES. § */
@@ -109,6 +112,8 @@ function markNorm_(s) {
     .replace(/\*/g, '×').replace(/([\d²³¹⁰⁴-⁹])\s*x\s*(?=\d)/g, '$1×')
     .replace(/\s*([-+×÷=<>!])\s*/g, '$1')
     .replace(/\band\b|&/g, ',')
+    /* ONE SPACE AFTER A LIST'S COMMA, NONE BEFORE: (3,7) is (3, 7) as the key writes it (gen-mark) */
+    .replace(/\s*,\s*/g, ', ')
     .replace(/[.\s]+$/, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -127,11 +132,12 @@ const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
    own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
    number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or
    wrong only: no method marks. because: owner */
-const MARK_UNIT = /(\d)\s*(?:mm|cm|dm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p)(?:\^[23])?(?![a-z0-9])/g;
+/* A UNIT AFTER A NUMBER OR A MULTIPLE OF π (7π cm², 52 km/h, 9.8 m/s^2, 3 kg/m^3): one unit, or one per another (generated keys, gen-mark). */
+const MARK_UNIT = /([\dπ])\s*(?:mm|cm|dm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p|mph)(?:\^[23])?(?:\/(?:mm|cm|m|km|kg|g|l|ml|s|min|h|hr)(?:\^[23])?)?(?![a-z0-9])/g;
 const markBare_ = s => markNorm_(s).replace(MARK_UNIT, '$1').replace(/\s+/g, ' ').trim();
 /* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */
 const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
-  while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.]/.test(b) && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
+  while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.a-z]/.test(b) /* m7 is a term, not 7 */ && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
 const markHas_ = (g, f) => { let i = g.indexOf(f); while (i !== -1) { const b = g[i - 1] || '', a = g[i + f.length] || '';
     if (!/[\w.√^\/]/.test(b) && !/[\w.^\/]/.test(a)) return true; i = g.indexOf(f, i + 1); } return false; };
 /* ---------- AN EXPRESSION THE SCHEME ACCEPTS IN ANY EQUIVALENT FORM (`rule: expr E` or `rule: eqn E`, the scheme's "oe"; owner, 7 Dec: the
@@ -183,14 +189,19 @@ const markNumOnly_ = (g, p) => { const n = markOneNum_(g); return n !== null && 
 const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); if (!g) return false;
   return [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => markBare_(String(a == null ? '' : a))).some(w => w && w.split(/[()]|\bor\b/).map(p => p.trim())
     .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
-function markAccepts_(given, key, accept, or) {
+function markAccepts_(given, key, accept, or, q) {
   const g = markBare_(given); if (!g) return false;
   if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
       const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
+    /* A LETTER WRITTEN ON A NUMBER (7m, 2p) IS ALGEBRA WHERE THE QUESTION WRITES THAT LETTER ON ITS OWN (Write 7 × m), or no question is
+       given: then it must be typed (7 is not 7m; never a wrong score). Where the question writes it only on numbers (50p, 20p), it is a unit. */
+    { const L = /\d([a-z])(?![a-z0-9])/.exec(markNorm_(a)); if (L && !/[a-z]/.test(markNorm_(given)) && (q == null || new RegExp('(^|[^a-z0-9])' + L[1] + '(?![a-z])').test(markNorm_(q)))) return false; }
     const w = markBare_(a); if (w === g) return true;
+    /* A UNIT WRITTEN ON ITS NUMBER IS THE SAME ANSWER (51V is 51 V, 2.78mol/dm³ is 2.78 mol/dm³; gen-mark) */
+    const glue = t => markNorm_(t).replace(/(\d)\s+(?=[a-zμω°%])/g, '$1'); if (glue(a) === glue(given)) return true;
     /* the key's parts: "6.93 cm (√48)" is 6.93 and √48, each a right answer. */
     return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNumOnly_(g, +p)
       : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) && !/[\d+×÷*\/^√π()=-]/.test(g.split(p).join(' ')) : false); }); /* the form alone (its unit beside it): √48 + 1 holds √48 but is not it */
@@ -208,12 +219,12 @@ const markKeyForms_ = k => { const c = MARK_CELL_.exec(String(k == null ? '' : k
 const markKeyFirm_ = (key, accept, or) => { const h = markKeyHead_(key), t = markPlain_(h);
   if (t && t.length <= 60 && (h.match(/<(?:p|li|br|tr|td|div)\b/gi) || []).length <= 1 && !/\S\s{3,}\S/.test(h.replace(/<[^>]*>/g, ''))) return true;
   return String(accept == null ? '' : accept).split(or || '|').some(a => a.trim() && !/^\s*rule:\s*(?!expr\s|eqn\s)/i.test(a)); };
-function markTyped_(given, key, accept, or) {
+function markTyped_(given, key, accept, or, q) {
   const forms = markKeyForms_(key).concat(String(accept == null ? '' : accept).split(or || '|')), keys = forms.map(markPlain_).filter(Boolean);
   /* A KEY THAT IS ONLY PUNCTUATION ("." for a full stop, "?"): plain words drop it, so it is matched as typed (owner: never a wrong score) */
   const bare = v => String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim();
   if (bare(given) && !markPlain_(given) && forms.some(f => bare(f) && bare(f) === bare(given))) return true;
-  return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or);
+  return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or, q);
 }
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
    no cells and no drawn key whose id is a lead-in by its own name (a 5-a-day's `-pre`, a `-stem`), or whose question number has parts held

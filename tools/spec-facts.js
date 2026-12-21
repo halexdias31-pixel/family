@@ -61,7 +61,7 @@ function build() {
   F.push(form('fx-el-neutrons', AM, 'An atom of {w0} has atomic number {w1} and mass number {w2}. How many neutrons does it have?', e => [e.name, String(e.number), String(Math.round(+e.mass))],
     e => String(Math.round(+e.mass) - e.number), e => String(Math.round(+e.mass)), ['neutrons?', 'mass number', 'isotopes?', 'sub-?atomic particles']));
   const SF = S.filter(s => /\d|[A-Z][a-z]?[A-Z]/.test(s.formula) && !/[()\s]/.test(s.formula) && ['Acid', 'Alkali', 'Base', 'Oxide', 'Salt', 'Covalent compound'].includes(s.type));
-  F.push(form('fx-sub-formula', SF, 'What is the chemical formula of {w0}?', s => [s.name.toLowerCase()], s => s.formula, s => s.formula.replace(/\d/g, ''),
+  F.push(form('fx-sub-formula', SF, 'What is the chemical formula of {w0}?', s => [s.name.toLowerCase()], s => s.formula, s => (/\d/.test(s.formula) ? s.formula.replace(/\d/g, '') : s.formula + '2'), /* a near miss, never the key itself (LiCl has no digit) */
     ['chemical formulae?', 'formulae of', 'formula of', '\\bcompounds?\\b.*formula', 'formula.*\\bcompounds?\\b']));
   const ACB = S.filter(s => ['Acid', 'Alkali'].includes(s.type));
   F.push(form('fx-sub-acid', ACB, 'Is {w0} an acid or an alkali?', s => [s.name.toLowerCase()], s => s.type.toLowerCase(), s => (s.type === 'Acid' ? 'alkali' : 'acid'), ['\\bacids?\\b', 'alkalis?\\b', '\\bph\\b', 'neutralis']));

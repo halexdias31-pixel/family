@@ -458,7 +458,7 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    learnMarkOf_) and an emailed sheet's entry (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
-function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or); }
+function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or, x.html); } /* the question's words: is a letter on a number algebra or a unit */
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA: undefined for a key marked by matching; null where nothing sure marks it; else the marks and the points met. */
 function markCriteria_(x, given, A, D) {
   const key = x[A.key];
