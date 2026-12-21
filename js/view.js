@@ -434,11 +434,15 @@ const taskCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
 /* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
 const taskCellChange_ = (x, tasks, rows, again) => {
-  const cut = raw => { const c = cellOf_(raw || {}) || {}; (c.lists || []).forEach(l => { l.tasks = tasks(l.tasks || []); }); return c; };
-  const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'task', door: 'save', what: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[askKeep_(x.kind)];
-  D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
-  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
+  docketCellSave_(c => { (c.lists || []).forEach(l => { l.tasks = tasks(l.tasks || []); }); return c; }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint(); }, () => { if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again); };
+/* ONE DOCKET CELL SAVE: `change` makes the cell from the stored one; shown at once (`show`), sent, a stale base answered with the stored cell
+   and changed again; a failed save puts the cell back (`back`). The Delete above and the LEGO verifier's counts both come through here. */
+const docketCellSave_ = (change, show, back, again) => {
+  const cut = raw => change(cellOf_(raw || {}) || {});
+  const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'task', door: 'save', what: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
+  D.todo = JSON.stringify(cut(was)); if (show) show();
+  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (back) back(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (tasks.gs taskWrite_) */
@@ -475,7 +479,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -511,7 +515,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
    tools/checks/tool-tasks.js */
 function legoPad_(x) {
   return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') } }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') } }),
-    pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' })] });
+    pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' }), pill_('body', { attrs: { class: 'lego-list' } })] });
 }
 /* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
 const legoCount_ = s => String(s || '').split(/\n|;|,/).map(l => l.trim()).filter(Boolean).reduce((n, l) => { const m = /[x×*]\s*(\d+)\s*$/i.exec(l) || /^(\d+)\s*[x×*]\s/i.exec(l); return n + (m ? Number(m[1]) : 1); }, 0);
@@ -520,7 +524,35 @@ const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
   const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
   legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
-    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; }); });
+    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; if (b.classList.contains('lego-set')) legoList_(f, String(set).trim()); }); });
+/* THE SET'S CHECKLIST (owner, 21 Dec): a set with an inventory (data/lego/<set>.json, Rebrickable's parts list fetched once, spares left out)
+   is shown part by part in tags: the part and colour, how many it needs, how many found (typed, Write…), then what is missing (Done when
+   none is) and, where the parts have weights, the expected weight beside the weighed one. What was found is kept per person in their own Docket cell (`lego`), by the
+   one Docket save; a guest's stays on this page. No AI: counting only. */
+const LEGO_INV_ = {};
+const legoInv_ = set => LEGO_INV_[set] || (LEGO_INV_[set] = get_('data/lego/' + set + '.json').then(I => { if (!I) delete LEGO_INV_[set]; return I; }));
+const LEGO_FOUND_ = {};
+const legoKey_ = p => p.part + '/' + p.colour;
+const legoFound_ = set => { if (!LEGO_FOUND_[set]) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; LEGO_FOUND_[set] = Object.assign({}, (c.lego || {})[set] || {}); } return LEGO_FOUND_[set]; };
+const legoHas_ = (F, p) => Number(F[legoKey_(p)]) || 0;
+const legoSums_ = (f, set, I) => { const F = legoFound_(set), left = I.parts.filter(p => legoHas_(F, p) < p.qty), m = f.querySelector('.lego-missing'), w = f.querySelector('.lego-expect');
+  if (m) m.textContent = left.length ? left.map(p => (p.qty - legoHas_(F, p)) + ' \u00d7 ' + p.name + ' (' + p.colour + ')').join('; ') : sayRaw_({ w: 'done' });
+  const g = I.parts.every(p => Number(p.weight_g) > 0) ? I.parts.reduce((s, p) => s + p.qty * Number(p.weight_g), 0) : 0;
+  if (w) w.textContent = g ? '\u2248 ' + sayRaw_({ num: Math.round(g), unit: 'gram' }) : '\u00a0'; };
+function legoList_(f, set) { const at = f.querySelector('.lego-list'); if (!at) return;
+  legoInv_(set).then(I => { if (!at.isConnected || ((f.querySelector('.lego-set') || {}).value || '').trim() !== set) return;
+    if (!I || !Array.isArray(I.parts)) { at.innerHTML = ''; return; }
+    const F = legoFound_(set);
+    at.innerHTML = I.parts.map(p => pill_('row', { html: [pill_('said', { text: p.name + ' \u00b7 ' + p.colour }), pill_('said', { text: '#' + p.part }), pill_('said', { text: { w: 'of-n', vars: { n: p.qty } } }),
+      pill_('typed', { attrs: { class: 'lego-found', inputmode: 'numeric', value: F[legoKey_(p)] != null ? String(F[legoKey_(p)]) : '' }, data: { set, k: legoKey_(p) }, label: { w: 'write' }, hint: { w: 'write' } })] })).join('')
+      + pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: ' ' })] })
+      + pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: ' ' })] });
+    legoSums_(f, set, I); }); }
+let LEGO_SAVE_T_ = 0;
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-found')) return;
+  const set = b.dataset.set, k = b.dataset.k, F = legoFound_(set), n = parseInt(b.value, 10); if (isFinite(n) && n >= 0) F[k] = n; else delete F[k];
+  const f = b.closest('form'); legoInv_(set).then(I => { if (I && f) legoSums_(f, set, I); });
+  if (!USER) return; clearTimeout(LEGO_SAVE_T_); LEGO_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.lego = Object.assign({}, c.lego || {}, { [set]: Object.assign({}, F) }); return c; }), MEASURE_.legoSaveMs); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
