@@ -14,7 +14,8 @@ const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('out', path.join(require('os').tmpdir(), 'spot-sample'))), N = +arg('n', 40), RND = +arg('random', 2);
 const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/');
-const API = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+const API = require('./live-check.js').apiUrl(), M = require('./lib/paper-maths.js'), PDFT = require('./lib/pdf-text.js');
+const ANY = (s => { const f = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'doesnt-matter' && typeof o[k] === 'string') return o[k]; const r = f(o[k]); if (r) return r; } return ''; }; return f(s); })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))); /* the site's own words for no choice */
 
 /* WHAT MAKES A QUESTION ODD, read from its public card alone (weights: the likelier a fault, the higher) */
 const ODD = [
@@ -51,9 +52,8 @@ function pick(cards) {
 /* THE PAPER'S REGION: the page where the question's number stands at the left margin (in order through the paper), down to the next number */
 function paperRegion(d, q, file, png) {
   const qn = String(q.question), next = String(+qn + 1);
-  const pages = execFileSync('pdftotext', ['-bbox', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split(/<page\b/).slice(1).map(p => {
-    const h = +(/height="([\d.]+)"/.exec(p) || [0, 842])[1], w = +(/width="([\d.]+)"/.exec(p) || [0, 595])[1];
-    return { h, w, words: [...p.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)].map(m => ({ x0: +m[1], y0: +m[2], t: m[5] })) }; });
+  const xh = PDFT.pdftotext(file, ['-bbox'], { maxBuffer: 1 << 28 }), sizes = [...String(xh).matchAll(/<page width="([\d.]+)" height="([\d.]+)"/g)];
+  const pages = M.bboxPages(xh).map((words, i) => ({ w: +((sizes[i] || [])[1] || 595), h: +((sizes[i] || [])[2] || 842), words }));
   const num = (w, n) => w.x0 < 70 && (w.t === n || w.t === n + '.' || w.t === n + ')' || w.t === '0' + n || w.t === 'Q' + n);
   let at = null; for (let i = 0; i < pages.length && !at; i++) { const w = pages[i].words.find(x => num(x, qn)); if (w) at = { page: i, y: w.y0 }; }
   if (!at) at = { page: 0, y: 0 };
@@ -71,8 +71,8 @@ async function cardShot(br, s, png) {
     for (let k = 0; k < 10 && !(await pg.locator('article.card').count()); k++) {
       const bs = pg.locator('#s-stuff > p.chips:not(:first-child) button'), texts = (await bs.allTextContents()).map(t => t.trim());
       if (!texts.length) break;
-      const bare = t => String(t).replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
-      let i = -1; for (const w of want) { i = texts.indexOf(w); if (i < 0) i = texts.findIndex(t => bare(t) === bare(w)); if (i >= 0) break; } if (i < 0) i = texts.findIndex(t => t !== 'Does not matter'); if (i < 0) break;
+      const bare = t => String(t).split(' (')[0].trim().toLowerCase(); /* "Iteration (AQA)" is the facet's "Iteration" */
+      let i = -1; for (const w of want) { i = texts.indexOf(w); if (i < 0) i = texts.findIndex(t => bare(t) === bare(w)); if (i >= 0) break; } if (i < 0) i = texts.findIndex(t => t !== ANY); if (i < 0) break;
       await bs.nth(i).click(); await pg.waitForTimeout(2500);
     }
     for (let k = 0; k < 20 && !(await pg.locator('article.card').count()); k++) await pg.waitForTimeout(1000);

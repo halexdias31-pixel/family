@@ -360,12 +360,13 @@ function applyInline(rows, found, rowAt) {
 /* a small word lowered against the letter just before it (touching it, smaller, its top below the base's by a quarter of the base's height and its
    foot below the base's foot) is that letter's subscript; small words on the subscript's own baseline straight after it ("n", "+", "1") are the
    same subscript. A text layer that already holds Unicode subscripts (x₀) is left: nothing lowered is found there. */
+const SUB_TOKEN = /^[0-9a-z+\-\u2212]{1,3}$/i; /* a word a subscript may be */
 function inlineSubs(words, skip) {
   const out = [], used = new Set(), small = (w, b) => (w.y1 - w.y0) < (b.y1 - b.y0) * 0.85 && w.y0 - b.y0 > (b.y1 - b.y0) * 0.25 && w.y1 - b.y1 > 0.5 && w.y0 < b.y1;
-  words.forEach(p => { if (used.has(p) || (skip && skip.has(p)) || !/^[0-9a-z+\-\u2212]{1,3}$/i.test(p.t)) return;
+  words.forEach(p => { if (used.has(p) || (skip && skip.has(p)) || !SUB_TOKEN.test(p.t)) return;
     const b = words.filter(w => w !== p && !used.has(w) && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < 1.5 && /[A-Za-z\u03b1-\u03c9]$/.test(w.t) && small(p, w)).sort((a, c) => c.x1 - a.x1)[0];
     if (!b) return;
-    const run = [p]; for (let last = p; ;) { const q = words.filter(w => !run.includes(w) && w.x0 >= last.x1 - 0.5 && w.x0 - last.x1 < 3.5 && Math.abs(w.y1 - p.y1) < 0.9 && small(w, b) && /^[0-9a-z+\-\u2212]{1,3}$/i.test(w.t)).sort((a, c) => a.x0 - c.x0)[0]; if (!q) break; run.push(q); last = q; }
+    const run = [p]; for (let last = p; ;) { const q = words.filter(w => !run.includes(w) && w.x0 >= last.x1 - 0.5 && w.x0 - last.x1 < 3.5 && Math.abs(w.y1 - p.y1) < 0.9 && small(w, b) && SUB_TOKEN.test(w.t)).sort((a, c) => a.x0 - c.x0)[0]; if (!q) break; run.push(q); last = q; }
     /* a lowered run must end on a figure or a letter ("n +" alone is not a subscript) */
     if (!/[0-9A-Za-z]$/.test(run[run.length - 1].t)) return;
     run.forEach(w => used.add(w));

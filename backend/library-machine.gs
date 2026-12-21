@@ -51,9 +51,8 @@ function postLibImportMachine_(body) {
 }
 
 /* the ids of a pack's rows whose new words are withheld where the held words were not (the same tokens the deploy reads, `?cards=has`) */
-const LIB_MACHINE_BAD_ = ['~ph', '~many', '~flat', '~glyph'];
 function libMachineWorse_(rows) {
-  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, bad = w => lostTokens_(w).filter(t => LIB_MACHINE_BAD_.indexOf(t) !== -1).length;
+  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
   return rows.filter(r => { const row = r && typeof r.html === 'string' && at[String(r.id)]; if (!row) return false;
     let held = {}; try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { return false; }
     return typeof held.html === 'string' && bad({ html: r.html }) > bad({ html: held.html }); }).map(r => String(r.id));

@@ -27,7 +27,7 @@ const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, '
    letter and a figure or n just before an equals sign ("u1 =", "xn =") -- outside <sub>/<sup>: a subscript or power the import read on the
    line, so the question no longer says what the paper prints. The importer writes them as <sub>/<sup> (tools/lib/paper-maths.js inlineSubs). */
 const FLAT_MATHS_ = /(?<![\w&;>#\/.])[a-z](?:n ?[+\u2212-] ?1|n|\d)(?=\s*=(?!=))|(?<![\w&;>#\/.])[a-z]n ?[+\u2212-] ?1\b/;
-const flatMaths_ = h => FLAT_MATHS_.test(String(h || '').replace(/<(sub|sup)>[\s\S]*?<\/\1>/gi, '\u2022').replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]*>/g, ' '));
+const flatMaths_ = h => FLAT_MATHS_.test(String(h || '').replace(/<(sub|sup)>[\s\S]*?<\/\1>/gi, '\u2022').replace(SVG_ALL_, ' ').replace(/<[^>]*>/g, ' '));
 const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || '')) || flatMaths_(x.html)
   || manyAsked_(x.html) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
   || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
