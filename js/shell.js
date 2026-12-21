@@ -678,7 +678,7 @@ function paintFailed_(e) {
   if (!paintFailed_.sent) { paintFailed_.sent = true;
     try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, SHELL_.stackSent), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
   if (!s) return;
-  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [pill_('row', { html: [USER ? failTag_('reload', say_({ w: 'load-failed', vars: { why } })).replace(/^<p class="chips">|<\/p>$/g, '') : pill_('said', { text: say_({ w: 'load-failed', vars: { why } }) }), STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
+  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [taskCardOf_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'reload', text: { w: 'try-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
   catch (x) { s.textContent = why; }
   s.removeAttribute('data-was'); s.removeAttribute('aria-busy');
 }

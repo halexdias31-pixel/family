@@ -10,7 +10,7 @@ function run(read, tracked, b) { const plant = b && b.p, out = [];
   let css = fs.readdirSync(path.join(__dirname, '../../css')).filter(f => /\.css$/.test(f) && !/\.min\./.test(f)).map(f => read('css/' + f)).join('\n');
   if (plant === 'card') sh = sh.replace("parts.unshift(failTag_('reload', say_({", "parts.unshift(taskCardOf_({ title: say_({");
   if (plant === 'banner') css += '\n.offline-banner { background: red; }';
-  css = css.replace(/\/\*[\s\S]*?\*\//g, ' ');
+  css = css.replace(require('../lib/gen.js').COMMENT_RE, ' ');
   if (/taskCardOf_\(\{\s*title:\s*say_\(\{\s*w:\s*'load-failed'/.test(sh)) out.push('the load failure is not the one failure tag (shell.js failTag_)');
   if (/\.(offline|error|err|banner|toast|alert)[\w-]*\s*[{,]/i.test(css)) out.push('a failure has a look of its own in css (offline, error, banner, toast or alert)');
   const fn = (/^const failTag_ = .*$/m.exec(st) || [''])[0]; if (!fn) return out.concat(['failTag_ not found']);
