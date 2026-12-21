@@ -896,16 +896,21 @@ const tapsNow_ = () => { while (TAPS_.length) TAPS_.shift()(); };
    because: site.form */
 let ADDR_TAP_ = false;
 function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, f.value)); const q = p.toString(); return q ? '#' + q : ''; }
-function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (USER) keepSet_('familyPath', { p: USER.personId || '', a }); if (a === (location.hash || '')) return;
+/* ONE KEPT PATH PER PERSON (owner, 21 Dec): each person (or the guest) has their own last path on this device; one never opens another's. */
+function pathKey_() { return 'familyPath:' + (USER ? (USER.personId || '_me') : '_guest'); }
+let PATH_MOVED_ = false;
+function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (tap) PATH_MOVED_ = true; keepSet_(pathKey_(), { a }); if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
-/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
-document.addEventListener('DOMContentLoaded', () => { let last = ''; { const k = keepGet_('familyPath'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); }
-  if (!location.hash && /^#./.test(last)) try { history.replaceState(null, '', last); } catch (e) { /* a page with no history starts at the root */ }
-  addrRead_(); paint(); load(); });
+window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
+/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): an address with no path opens at the last path this device showed this person (or the guest); a #path is always honoured. because: should.now */
+/* Also run once the person is known (sign.js, after sign-in), if the address is still bare and they have not moved: a home screen app saves no #path. */
+function pathRestore_() { if (location.hash || PATH_MOVED_) return false; const k = keepGet_(pathKey_()), last = String((k && k.a) || '');
+  if (!/^#./.test(last)) return false; try { history.replaceState(null, '', last); } catch (e) { return false; } addrRead_(); return true; }
+document.addEventListener('DOMContentLoaded', () => { pathRestore_(); addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
