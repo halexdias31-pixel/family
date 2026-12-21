@@ -8,6 +8,10 @@ const MIGRATIONS = [
   { id: 'docket-restore-21dec', proof: () => proofDocketRestore_(), backups: ['backup_docket_restore_21dec'], retry: true,
     what: "each of the owner's tasks lost on 20 Dec put back exactly as it was, after the task it followed; every other task kept in its place (his whole Docket in the backup first)",
     change: () => docketRestoreJob_() },
+  /* THE OLD STORE TAB GONE (owner, 21 Dec: clutter): every row of the tab tasks was copied from backed up, then the tab deleted (nothing reads it). */
+  { id: 'old-store-gone-21dec', proof: () => proofOldStoreGone_(), backups: ['backup_old_store_gone_21dec'], retry: true,
+    what: 'the old store tab, copied whole as tasks on 20 Dec and read by nothing since, deleted once tasks holds at least its rows (every row in the backup first)',
+    change: () => oldStoreGoneJob_() },
   /* A SET MOVED WHOLE TO ITS RIGHT ID (owner, 21 Dec: 1st Class Maths holds only 1st Class Maths): each lib_questions row of a Corbett Maths set filed under W-1CM-* takes its W-CBM-* id, card with it (backup first). */
   { id: 'set-moves-21dec', proof: () => proofSetMoves_(), backups: ['backup_set_moves_21dec'], retry: true,
     what: 'each library row of a set moved to its right id (Corbett Maths sheets filed under 1st Class Maths) takes the new id, its card with it, its words untouched (each old id and text in the backup first)',
