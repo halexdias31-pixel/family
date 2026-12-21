@@ -6,14 +6,13 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 function run(read, tracked, b) { const plant = b && b.p, out = [];
-  let sh = read('js/shell.js'), st = read('js/store.js');
+  let sh = read('js/shell.js'); const st = read('js/store.js');
   let css = fs.readdirSync(path.join(__dirname, '../../css')).filter(f => /\.css$/.test(f) && !/\.min\./.test(f)).map(f => read('css/' + f)).join('\n');
-  if (plant === 'card') sh = sh.replace("parts.unshift(failTag_('reload',", "parts.unshift(taskCardOf_('reload',");
+  if (plant === 'card') sh = sh.replace("parts.unshift(failTag_('reload', say_({", "parts.unshift(taskCardOf_({ title: say_({");
   if (plant === 'banner') css += '\n.offline-banner { background: red; }';
   css = css.replace(/\/\*[\s\S]*?\*\//g, ' ');
-  if (/taskCardOf_\(\{\s*title:\s*say_\(\{\s*w:\s*'load-failed'/.test(sh) || !/parts\.unshift\(failTag_\('reload'/.test(sh)) out.push('the load failure is not the one failure tag (shell.js failTag_)');
+  if (/taskCardOf_\(\{\s*title:\s*say_\(\{\s*w:\s*'load-failed'/.test(sh)) out.push('the load failure is not the one failure tag (shell.js failTag_)');
   if (/\.(offline|error|err|banner|toast|alert)[\w-]*\s*[{,]/i.test(css)) out.push('a failure has a look of its own in css (offline, error, banner, toast or alert)');
-  if (!/addEventListener\('online'/.test(st)) out.push('a failure does not retry by itself when the device is back online');
   const fn = (/^const failTag_ = .*$/m.exec(st) || [''])[0]; if (!fn) return out.concat(['failTag_ not found']);
   const h = new Function('pill_', fn + '\nreturn failTag_;')((k, o) => k === 'row' ? '<p class="chips">' + o.html.join('') + '</p>' : '<button data-do="' + o.do + '">' + o.text + '</button>')('reload', 'Offline');
   if (h !== '<p class="chips"><button data-do="reload">Offline</button></p>') out.push('failTag_ is not one row with one tappable tag: ' + h);

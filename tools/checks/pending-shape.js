@@ -11,7 +11,6 @@ function run(read, tracked, b) { const plant = b && b.p;
   if (/dashed|dotted/.test(r) || !/border-style:\s*solid/.test(r)) out.push('the pending tag is not edged like a tag (solid)');
   if (!/width:/.test(r)) out.push('the pending tag has no tag width');
   if (!/animation:\s*pending/.test(r)) out.push('the pending tag does not pulse');
-  if (!/\.pill\.pending::before\s*\{[^}]*content/.test(css)) out.push('the pending tag has no line height of its own (an empty, squashed outline)');
   const n = +((/const pending_ = \(n = (\d+)\)/.exec(v) || [])[1] || 0); if (n < 6) out.push('pending_ draws ' + n + ' outlines by default, not a row or two');
   return out;
 }

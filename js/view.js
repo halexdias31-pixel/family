@@ -50,7 +50,7 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
-const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, () => pill_('pending', { text: '' })) });
+const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});

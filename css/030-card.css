@@ -55,11 +55,8 @@ button:active, a[href]:active { transform: scale(var(--press)); }
 /* ONE PENDING TAG (owner, 13 Dec: every tap answers in the same frame; whatever is not ready yet is a blank outline of a tag, gently
    pulsing, until its value comes): the one placeholder for any value of any kind, drawn only by js/view.js pending_. No other spinner or
    loading look exists (tools/checks/pending-one.js). because: should.now+site.form */
-.pill.pending { color: transparent; border-style: solid; border-color: color-mix(in srgb, var(--ink) 22%, transparent); pointer-events: none; width: calc(var(--target) * 2.2); animation: pending calc(var(--quick) * 10) ease-in-out infinite; }
-.pill.pending::before { content: '\00a0'; } /* a tag's own line height, never a squashed outline */
-.pill.pending:nth-child(3n+2) { width: calc(var(--target) * 3.2); }
-.pill.pending:nth-child(4n+3) { width: calc(var(--target) * 1.6); }
-@keyframes pending { 50% { opacity: .45; } }
+.pill.pending { color: transparent; border-style: solid; border-color: var(--ink-2); pointer-events: none; min-width: calc(var(--target) * 2); animation: pending calc(var(--quick) * 10) ease-in-out infinite; }
+@keyframes pending { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .pill.pending { animation: none; } }
 /* THE CALCULATOR (owner, 21 Dec: "it just needs to look better"): its one small block. The card's whole width; the sum and its answer read
    right-aligned, as a display; the keys a four-wide grid of the one pill, "=" filled (pressed). js/view.js calcPad_ */
