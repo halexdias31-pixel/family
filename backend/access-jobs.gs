@@ -20,10 +20,6 @@ const MIGRATIONS = [
   { id: 'tasks-tab-20dec', proof: () => proofTasksTab_(), backups: ['backup_tasks_tab_20dec'], retry: true,
     what: 'the store\'s tab copied whole under its glossary name, tasks, under the write lock; the old tab kept as it was (every row in the backup first)',
     change: () => tasksTabJob_() },
-  /* THE ENTRIES TAB UNDER ITS GLOSSARY NAME (owner, 20 Dec): the old answers tab copied whole as entries (the old tab kept, every row backed up first); readers take entries once it exists (constants.gs TAB). */
-  { id: 'entries-tab-20dec', proof: () => proofEntriesTab_(), backups: ['backup_entries_tab_20dec'], retry: true,
-    what: 'the old answers tab copied whole under its glossary name, entries; the old tab kept as it was (every row in the backup first)',
-    change: () => entriesTabJob_() },
   /* NOTES IN THE STORE (owner, 15 Dec: "yeah, sure to number 3"): every claude_notes row copied into the store as a claude_note (the tab kept). */
   { id: 'claude-notes-15dec', proof: () => proofClaudeNotes_(), backups: ['backup_claude_notes_15dec'], retry: true,
     what: 'every note for Claude copied from its old tab into the store, nothing changed in the tab (its rows kept in the backup first)',
@@ -36,18 +32,10 @@ const MIGRATIONS = [
   { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
     what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',
     change: () => chessKeyJob_() },
-  /* A TASK'S PEOPLE A REAL LIST (13 Dec, after lists-real-13dec): a task's person_id held as a comma string written as the array of its ids (backup first). */
-  { id: 'person-list-13dec', proof: () => proofPersonList_(), backups: ['backup_person_list_13dec'], retry: true,
-    what: 'every task\'s people (person_id) still held as a comma-joined string written as a real list of its ids, in the same cell, nothing else changed (each old cell kept in the backup first)',
-    change: () => personListJob_() },
   /* THE READING PLANS' LAST KEYS GONE (owner, 11 Dec: reading stops cycling): the owner's todo cell, and so his docket header row, without its old top-level keys (backup first). */
   { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
     what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
     change: () => cellKeysGoneJob_() },
-  /* A TASK'S LENGTH UNDER ITS ONE NAME (owner, 11 Dec: length is a core detail): a task's old `minutes` written as `length` (backup first). */
-  { id: 'core-length-14dec', proof: () => proofCoreLength_(), backups: ['backup_core_length_14dec'], retry: true,
-    what: 'every task\'s old minutes written as its length, the one name, nothing else changed (each old cell kept in the backup first)',
-    change: () => coreLengthJob_() },
   /* A TASK'S PLACE UNDER ITS ONE NAME (owner, 11 Dec: place is a core detail): a task's place_id written as its place (backup first). */
   { id: 'core-place-14dec', proof: () => proofCorePlace_(), backups: ['backup_core_place_14dec'], retry: true,
     what: 'every task\'s place_id written as its place, the one name, where its place said nothing else; nothing else changed (each old cell kept in the backup first)',
