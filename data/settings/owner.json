@@ -231,7 +231,7 @@
    "area": "Learn and content",
    "status": "progress",
    "name": "Learning web from one premise",
-   "say": "Sequences of numbers first; curricula are views; questions generated from nodes. English is wired in (21 Dec): 47 nodes from its six premises, sounds to purpose, 38 question sets in the one generator, card and marker (data/settings/curriculum/web/english.json).",
+   "say": "Sequences of numbers first; curricula are views; questions generated from nodes. English is wired in (21 Dec): 47 nodes from its six premises, sounds to purpose, 38 question sets in the one generator, card and marker (settings.json englishWeb).",
    "where": "docs/concept-web.md"
   },
   {

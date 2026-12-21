@@ -1,5 +1,5 @@
 /* @family. — tools/checks/english-web.js THE ENGLISH WEB, WHOLE (owner, 21 Dec: English from its six premises, the same way as maths; one node
-   format, one generator, one card, one marker). Over data/settings/curriculum/web/english.json and its templates (data/settings/english-web.json):
+   format, one generator, one card, one marker). Over settings.json englishWeb (its nodes and its templates, `questions`):
    every heading stands on one of the six premises and needs only headings before it, every topic needs only nodes before it (the web runs
    smallest first), every topic has a template and every template a topic, every view names a UK statement that exists; and every question
    the one generator makes (tools/lib/qgen.js emit, as data/questions.json gets it) is drawn whole (no slot left, its words as the card shows
@@ -9,7 +9,7 @@
    word to spell shown in the card's words. because: owner */
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
-const FILE = 'data/settings/curriculum/web/english.json';
+const FILE = 'data/settings/settings.json#englishWeb';
 const PREMISES = ['en.sounds', 'en.letters', 'en.sound-letter', 'en.word-meaning', 'en.sentence', 'en.purpose'];
 function faults(read, plant) {
   const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'qgen.js'));
@@ -29,7 +29,7 @@ function faults(read, plant) {
   if (PREMISES.some(p => !T.nodes.some(n => n.premise === p))) out.push('a premise with no heading: ' + PREMISES.filter(p => !T.nodes.some(n => n.premise === p)).join(', '));
   const uk = (CU.entries().find(x => x.country === 'uk' && x.subject === 'english') || { T: { nodes: [] } }).T, ukIds = new Set(uk.nodes.map(n => n.id).concat(Object.keys(uk.alias || {})));
   T.nodes.forEach(n => (n.views || []).forEach(v => { const m = /^uk:(.+)$/.exec(v); if (!m || !ukIds.has(m[1])) out.push(n.id + ': view ' + v + ' is no UK English statement'); }));
-  const TB = QG.table(), own = JSON.parse(read('data/settings/english-web.json')).templates.map(t => t.id), bound = new Set([].concat(...Object.values(T.templates)));
+  const TB = QG.table(), own = (JSON.parse(read('data/settings/settings.json')).englishWeb.value.questions || []).map(t => t.id), bound = new Set([].concat(...Object.values(T.templates)));
   own.forEach(id => { if (!bound.has(id)) out.push(id + ': a template on no topic'); });
   bound.forEach(id => { if (!TB.templates.some(t => t.id === id)) out.push(id + ': a topic names no template'); });
   if (out.length) return out;
