@@ -130,3 +130,32 @@ const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowR
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
   get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };
     const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); });
+
+/* ---------- IMPOSTER (owner, 21 Dec): the party game passed round one phone. A number of players (3 or more, Write…); one is the imposter,
+   chosen at random. Each player in turn taps to see: everyone sees the category, everyone but the imposter the secret word; tap to hide, pass
+   on. Then the group talks, votes, and Reveal shows who it was and the word; New round picks a new word and imposter. The words are a data
+   file (data/imposter.json); nothing is sent or kept. */
+let IMP_ = null, IMP_WORDS_ = null;
+const impWords_ = () => IMP_WORDS_ || (IMP_WORDS_ = get_('data/imposter.json').then(L => { if (!L) IMP_WORDS_ = null; return L || []; }));
+const impPick_ = a => a[Math.floor(Math.random() * a.length)];
+const impNew_ = (n, cats) => { const c = impPick_(cats); return { n, imp: Math.floor(Math.random() * n), cat: c.category, word: impPick_(c.words), at: 0, shown: false, done: false, reveal: false }; };
+const impTag_ = (text, d) => pill_('choice', { do: d, text });
+function imposterBoard_(x) {
+  const G = IMP_, row = h => pill_('row', { html: [].concat(h) });
+  const players = row([pill_('typed', { attrs: { class: 'imp-n', inputmode: 'numeric', value: G ? String(G.n) : '' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { text: 'players' }), impTag_('Start', 'imp-start')]);
+  if (!G) return players;
+  const say = t => row(pill_('said', { attrs: { class: ['pill', 'imp-say'] }, text: t }));
+  let body;
+  if (G.reveal) body = [say('The imposter was Player ' + (G.imp + 1)), say(G.cat + ': ' + G.word), row(impTag_('New round', 'imp-start'))];
+  else if (G.done) body = [say('Everyone has seen. Go round saying a related word, then vote.'), row(impTag_('Reveal', 'imp-reveal'))];
+  else if (G.shown) body = [say('Player ' + (G.at + 1)), say('Category: ' + G.cat), say(G.at === G.imp ? 'You are the imposter' : 'Word: ' + G.word), row(impTag_('Hide and pass on', 'imp-hide'))];
+  else body = [say('Pass to Player ' + (G.at + 1)), row(impTag_('Player ' + (G.at + 1) + ', tap to see', 'imp-see'))];
+  return [players].concat(body).join('');
+}
+Object.assign(DO_, {
+  'imp-start': el => { const b = document.querySelector('.imp-n'), n = Math.floor(Number(b && b.value) || (IMP_ && IMP_.n) || 4);
+    if (n < 3) return; impWords_().then(L => { if (!L.length) return; IMP_ = impNew_(n, L); paint(); }); },
+  'imp-see': () => { if (IMP_) { IMP_.shown = true; paint(); } },
+  'imp-hide': () => { if (IMP_) { IMP_.shown = false; IMP_.at++; IMP_.done = IMP_.at >= IMP_.n; paint(); } },
+  'imp-reveal': () => { if (IMP_) { IMP_.reveal = true; paint(); } },
+});

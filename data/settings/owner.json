@@ -490,6 +490,14 @@
    "where": ""
   },
   {
+   "id": "imposter",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Imposter",
+   "say": "The party game on one phone (owner, 21 Dec): pick the number of players; one is secretly the imposter and sees only the category, everyone else also sees the word; pass the phone, talk, vote, Reveal, New round. Words are a built-in list.",
+   "where": "js/games.js"
+  },
+  {
    "id": "email-work",
    "area": "Sending and printing",
    "status": "progress",

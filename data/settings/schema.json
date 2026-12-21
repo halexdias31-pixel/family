@@ -146,6 +146,12 @@
         "activity": "racer",
         "sharedWith": ["$guest"]
        }, {
+        "say": "IMPOSTER IS A GAME (owner, 21 Dec): the party game passed round one phone; one player secretly the imposter sees only the category, the rest also the word; Reveal, New round (js/games.js imposterBoard_, words in data/imposter.json).",
+        "id": "imposter",
+        "title": "Imposter",
+        "activity": "imposter",
+        "sharedWith": ["$guest"]
+       }, {
         "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
@@ -1029,6 +1035,12 @@
    "group": "game",
    "noun": "board",
    "draw": "chess4Board_",
+   "source": "js/games.js"
+  },
+  "imposter": {
+   "group": "game",
+   "noun": "party game",
+   "draw": "imposterBoard_",
    "source": "js/games.js"
   },
   "racer": {
