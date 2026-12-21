@@ -2,8 +2,8 @@
    shape; nothing else. tools/css-rules.js `more tokens` fails if their count rises above main's. because: site.form */
 :root {
   /* generated:scale (node tools/bundle.js writes this block from --fill-hue; do not edit) */
-  --fill-dark: #6cb6ff;
-  --fill-light: #487aab;
+  --fill-dark: #ffffff;
+  --fill-light: #757575;
   /* end generated:scale */
 
   /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
@@ -39,11 +39,11 @@
   --one: 1; /* one whole: a chess piece's line, a placeholder fully seen */
   --board-max: 70vh; /* a chess board at most the screen's height */
   --board-fs: 10cqw; /* a chess piece, an eighth of its board */
-  /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the owner's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
+  /* BLACK AND WHITE ONLY (owner, 21 Dec): a black page, white ink, the fill white (its hue the owner's taste: white; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
   --dark: #000000; /* ROOT: the darkest ink */ /* choices:colours */
   --light: #ffffff; /* ROOT: the lightest ink */
   --bg: var(--dark); /* (person) because: persons (no light outside a pill) */
-  --hue-1: #6cb6ff; /* because: owner (the fill's hue) */
+  --hue-1: #ffffff; /* because: owner (21 Dec: black and white only; the fill is white, so every colour mixes from black and white) */
   --fill-hue: 1;
   --act: var(--fill-dark);
   /* THE ONE CARD'S LOOKS (owner approved the Docket and Learn mock-ups, 5 Dec: item 20): a filled dark card, its hairline, its slot's ink,
@@ -68,6 +68,5 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-left: env(safe-area-inset-left, 0px); /* because: persons (clear of the phone's own bars) */
 }
-/* A LIGHT SCREEN (owner, 6 Dec) by one rule: the page and the bright ink swap, and each hue darkens by the same mix toward the dark ink so it
-   stands on the light page; every other colour follows from these, as on the dark screen. because: persons (the reader's own setting) */
-@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: var(--light); --ink-bright: var(--dark); --act: var(--fill-light); } }
+/* NO LIGHT SCREEN (owner, 21 Dec: black background, white text, everywhere): the page is black whatever the device's setting. */
+:root { color-scheme: dark; }

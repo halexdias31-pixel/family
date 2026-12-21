@@ -16,7 +16,7 @@ const OVERRIDES = 2;
    ("Answer", the answer box's word, aliased by act-answer and your-answer). Lower these when a count drops. */
 /* ONE WORDS TOTAL (owner, 14 Dec): words.json keys plus the sentences still typed in code (tools/arbitrary-audit.js `words`), so moving a
    sentence from code into words.json is neutral and reusing an existing key lowers it. Lower WORDS when the total drops. */
-const WORDS = 576, LABEL_WORDS = 1; /* 562 -> 576 (owner, 21 Dec): the Imposter party game's fourteen words. 559 -> 562 (owner, 20 Dec): the New task card's name, how to use it, and an unread date.  563 -> 559 (14 Dec): four identifiers named in their module tables. 562 -> 563 (owner, 14 Dec): the chosen Does not matter's path tag, "Any {detail}", is a new word */
+const WORDS = 509, LABEL_WORDS = 5; /* 576 -> 509 (owner, 21 Dec: the wording to the minimum): 67 words nothing says any more (the old booking form's messages and mails, the repeat and length words, unused field names) gone. LABEL_WORDS 1 -> 5 (21 Dec): with schema.json's labels gone, group, unit, until, Open and Answer are said by the name rule too. 562 -> 576 (owner, 21 Dec): the Imposter party game's fourteen words. 559 -> 562 (owner, 20 Dec): the New task card's name, how to use it, and an unread date.  563 -> 559 (14 Dec): four identifiers named in their module tables. 562 -> 563 (owner, 14 Dec): the chosen Does not matter's path tag, "Any {detail}", is a new word */
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
@@ -58,22 +58,21 @@ function run(read, tracked, plant) {
       const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.details ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
     if (over > OVERRIDES) out.push('kinds.json list.details overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
     const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).details || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.details restates ' + f + ', a money field of data/settings/schema.json'); });
-    /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), schema.json `labels` the only exceptions; no exception
-       restates the rule, and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
+    /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), no exceptions (owner, 21 Dec), and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
     const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
-    if (plant && plant.p === 'restated') SJ.labels.made_by = 'Made by';
-    Object.keys(SJ.labels || {}).filter(f => f !== '_about').forEach(f => { if (SJ.labels[f] === rule(f)) out.push('schema.json labels.' + f + ' restates what the name gives (' + rule(f) + ')'); });
-    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
+    if (plant && plant.p === 'restated') SJ.labels = { made_by: 'Who made it' };
+    if (SJ.labels !== undefined) out.push('schema.json has hand-written labels: every label is the field name in words (owner, 21 Dec); rename a field that reads badly');
+    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(rule));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
       if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
     /* label_ runs (js/view.js): a schema.json label first, else the name in words */
-    { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('if (o) return o;', '');
+    { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('return capFirst_(s);', 'return ((TASK_KINDS.schema || {}).labels || {})[p] || capFirst_(s);');
       const i = vw.indexOf('const label_ = '), src = i < 0 ? '' : vw.slice(i, vw.indexOf('};\n', i) + 3), C = { TASK_KINDS: { schema: { labels: { made_by: 'Who made it' } } }, colName_: f => f, detailUnit_: () => '', detailSuffix_: () => '', capFirst_: t => t ? t[0].toUpperCase() + t.slice(1) : t };
       try { require('vm').runInNewContext(src + 'this.r = [label_("task", "made_by"), label_("task", "examBoard")].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
-      if (C.r !== 'Who made it|Exam board') out.push('js/view.js label_ does not say a schema.json label first, else the name in words: ' + C.r); }
+      if (C.r !== 'Made by|Exam board') out.push('js/view.js label_ does not say the name in words, and only that: ' + C.r); }
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
@@ -90,5 +89,5 @@ function run(read, tracked, plant) {
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'label_ skipping the schema labels', p: 'labels' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
+module.exports = { run, breaks: [{ what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
   fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
