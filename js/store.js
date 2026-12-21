@@ -45,7 +45,12 @@ const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.aske
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
 /* ONE PENDING LOOK (owner, 13 Dec, replacing "no loading indicator" of 7 Dec): what is coming is the one pending outline (view.js pending_); the entry in words is a retry or what went wrong. tools/checks/no-loading.js, tools/checks/pending-one.js */
+/* ONE FAILURE LOOK (owner, 21 Dec: "No connection, tap to retry" looked off-theme): offline, load failed and save failed are each one plain
+   tag in the normal tag style where the step's content goes, no banner, box, colour or font of their own; it retries by itself (the outbox,
+   and every failure again once the device is back online) and the tag itself, tapped, retries now. tools/checks/fail-look.js. because: site.form */
+const failTag_ = (go, text) => pill_('row', { html: [pill_('choice', { do: go, text })] });
 const waitPill_ = () => SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('said', { text: STORE.said }) : '';
+if (typeof window === 'object' && window.addEventListener) window.addEventListener('online', () => { try { if (SAVE.again) SAVE.again(); else if (STORE.said) { STORE.said = null; waitPaint_(); } if (window.LOAD_FAILED) location.reload(); } catch (e) { /* the tag still retries on a tap */ } });
 /* UNDO AT THE BOTTOM (point 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
 const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { html: [pill_('choice', { do: 'undo', text: { w: 'done-undo' } })] }) : '');
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen

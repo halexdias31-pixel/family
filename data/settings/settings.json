@@ -26107,7 +26107,7 @@
     "or": "or",
     "no-connection": "No connection",
     "load-failed": "Your screen could not load: {why}",
-    "no-connection-retry": "No connection · tap to retry",
+    "no-connection-retry": "Offline · retrying",
     "done-undo": "Done · Undo",
     "drawing-space": "Drawing space",
     "err-needs-words": "Give it its words first: a name or a title.",

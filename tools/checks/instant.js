@@ -2,7 +2,7 @@
    on made-up pages (tools/lib/site-browser.js, jsdom), three things a person meets:
    1. a guest's return visit is drawn from the kept payload (familyGuest) with the backend not answering at all: cached before network;
    2. a tick sent with no signal is kept in the outbox (familyOutbox), and the next open sends it, then empties it: it survives a reload;
-   3. a save that never gets through, after its retries, is taken back and said: "No connection · tap to retry".
+   3. a save that never gets through, after its retries, is taken back and said: "Offline · retrying" (the tag tapped retries now).
    Planted: no guest copy kept; the outbox not written; a save that never gives up (never said). because: should.now */
 'use strict';
 const { spawnSync } = require('child_process');
@@ -51,7 +51,7 @@ async function page(plant) {
   const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; });
   const stillDone = await c.evaluate(() => !window.__undone); await c.close(); /* A SAVE THAT FINALLY FAILS IS UNDONE ON SCREEN (owner, 13 Dec) */
   if (stillDone) out.push('failed save: the tick is still shown as done after the save failed (not undone)');
-  if (said.indexOf('No connection') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
+  if (said.indexOf('Offline') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
   SB.closeAll && SB.closeAll(); return out;
 }
 function faults(plant) {

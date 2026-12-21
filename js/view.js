@@ -44,13 +44,13 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box', rows: '1' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
-  row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
+  row: ['p', { class: 'chips' }], pair: ['span', { class: 'pair' }], /* tags that read as one (a mark and its "of N"): never apart, css .pair */ card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
-const pending_ = (n = 3) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, () => pill_('pending', { text: '' })) });
+const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});

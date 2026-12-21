@@ -55,7 +55,7 @@ button:active, a[href]:active { transform: scale(var(--press)); }
 /* ONE PENDING TAG (owner, 13 Dec: every tap answers in the same frame; whatever is not ready yet is a blank outline of a tag, gently
    pulsing, until its value comes): the one placeholder for any value of any kind, drawn only by js/view.js pending_. No other spinner or
    loading look exists (tools/checks/pending-one.js). because: should.now+site.form */
-.pill.pending { color: transparent; border-style: dashed; border-color: var(--ink-2); pointer-events: none; min-width: calc(var(--target) * 2); animation: pending calc(var(--quick) * 10) ease-in-out infinite; }
+.pill.pending { color: transparent; border-style: solid; border-color: var(--ink-2); pointer-events: none; min-width: calc(var(--target) * 2); animation: pending calc(var(--quick) * 10) ease-in-out infinite; }
 @keyframes pending { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .pill.pending { animation: none; } }
 /* THE CALCULATOR (owner, 21 Dec: "it just needs to look better"): its one small block. The card's whole width; the sum and its answer read

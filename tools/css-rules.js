@@ -313,6 +313,7 @@ const CALC_ = { rules: { from: 65, to: 69 } };
 const PRINT_CARDS_ = { rules: { from: 57, to: 58 } };
 /* THE ONE PENDING LOOK (owner, 13 Dec: every tap answers in the same frame; what is not ready is a blank tag outline, gently pulsing): three
    rules (the pending tag, its pulse, its stillness under reduced motion), in css/030-card.css; every value derived. */
+const PAIR_ = { rules: { from: 69, to: 70 } }; /* the mark pair's one rule (owner, 21 Dec: "0" and "of 1" on two rows): css .pair, once */
 const PENDING_ = { rules: { from: 58, to: 61 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
@@ -336,7 +337,7 @@ function main() {
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
     const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules === CALC_.rules.from ? CALC_.rules.to : was.rules;
     const tcap = was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.tokens.to : was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
-    const capP = was.rules === ONE_LOOK_.rules.from && was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.rules.to : was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
+    const capP = was.rules === ONE_LOOK_.rules.from && was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.rules.to : was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === PAIR_.rules.from ? PAIR_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
     if (now.tokens > tcap || now.rules > capP) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
