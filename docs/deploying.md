@@ -116,3 +116,5 @@ live site**, which is why it is the third choice and not the first.
 `sync.js` in the repo root watches the folder and pushes on save. It now stages `backend/` too.
 
 
+
+- **Review pack after every import**: the papers workflow ends with `node tools/spot-sample.js`, the oddest questions of the papers it sent, each as the live card (390 px) beside its source PDF region; download the `review-pack` artifact (kept 7 days). Run it by hand with `--papers "<ids>"` or `--source "<company>"`.

@@ -16,7 +16,7 @@
 const PATH_PT_SRC = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/; /* one M or L point of an SVG path */
 const NOT_LINE_PATH = /[^MLZ\s\d.eE+-]/; /* anything but straight lines in a path */
 const MARK_ANY_RE = /\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g;
-const MARK_KIND_RE = /⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g;
+const MARK_KIND_RE = /⟦([fvmbpqrsd]):([^⟦⟧]*)⟧/g;
 const NON_ALNUM = /[^0-9A-Za-z]/;
 const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/ssot-audit.js) */
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
@@ -356,6 +356,35 @@ function applyInline(rows, found, rowAt) {
   return rows;
 }
 
+/* ---------- SUBSCRIPTS SET ON THEIR BASE'S ROW ("un + 1" printed u with n + 1 lowered; owner, 21 Dec: 1st Class Maths' Iteration lost them) ---------- */
+/* a small word lowered against the letter just before it (touching it, smaller, its top below the base's by a quarter of the base's height and its
+   foot below the base's foot) is that letter's subscript; small words on the subscript's own baseline straight after it ("n", "+", "1") are the
+   same subscript. A text layer that already holds Unicode subscripts (x₀) is left: nothing lowered is found there. */
+function inlineSubs(words, skip) {
+  const out = [], used = new Set(), small = (w, b) => (w.y1 - w.y0) < (b.y1 - b.y0) * 0.85 && w.y0 - b.y0 > (b.y1 - b.y0) * 0.25 && w.y1 - b.y1 > 0.5 && w.y0 < b.y1;
+  words.forEach(p => { if (used.has(p) || (skip && skip.has(p)) || !/^[0-9a-z+\-\u2212]{1,3}$/i.test(p.t)) return;
+    const b = words.filter(w => w !== p && !used.has(w) && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < 1.5 && /[A-Za-z\u03b1-\u03c9]$/.test(w.t) && small(p, w)).sort((a, c) => c.x1 - a.x1)[0];
+    if (!b) return;
+    const run = [p]; for (let last = p; ;) { const q = words.filter(w => !run.includes(w) && w.x0 >= last.x1 - 0.5 && w.x0 - last.x1 < 3.5 && Math.abs(w.y1 - p.y1) < 0.9 && small(w, b) && /^[0-9a-z+\-\u2212]{1,3}$/i.test(w.t)).sort((a, c) => a.x0 - c.x0)[0]; if (!q) break; run.push(q); last = q; }
+    /* a lowered run must end on a figure or a letter ("n +" alone is not a subscript) */
+    if (!/[0-9A-Za-z]$/.test(run[run.length - 1].t)) return;
+    run.forEach(w => used.add(w));
+    const l = run[run.length - 1], line = words.filter(w => w !== b && !run.includes(w) && Math.abs(w.y1 - b.y1) < (b.y1 - b.y0) * 0.4).sort((a, c) => a.x0 - c.x0), next = line.find(w => w.x0 >= l.x1 - 0.5);
+    out.push({ base: b.t, sub: run.map(w => w.t), next: next ? next.t : '', y: b.y1 }); });
+  return out;
+}
+function applySubs(rows, found, rowAt) {
+  found.forEach(f => {
+    const re = new RegExp('((?<![A-Za-z])' + reEsc(f.base) + ')\\s?' + f.sub.map(reEsc).join('\\s*') + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : '(?![0-9A-Za-z])'));
+    const want = rowAt ? rowAt(f.y) : null;
+    const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
+    rows[k] = rows[k].replace(re, (m, base) => base + mark('d', [f.sub.join('')]));
+  });
+  return rows;
+}
+/* TWO STATEMENTS SIDE BY SIDE ("u_{n+1} = … + 2        u_1 = 42.5"): a row holding two equations a wide gap apart is two lines, as the page sets them apart */
+const sideBySide = r => r.replace(/^(\s*\S.*?=.*?\S)\s{8,}(?=[^\s=][^=]{0,24}=\s*\S)/, '$1\n');
+
 /* A PRIVATE-USE GLYPH OUTSIDE A MATHS PAPER, read by the one font that prints it there (pdftohtml -xml's pieces): Symbol's code by SYMBOL,
    Wingdings' and Wingdings 2's ticks, crosses, boxes and arrows by the tables below (read off the fonts' own glyphs). A glyph two fonts print
    in one paper, or one no table names, is left as it is, so its row stays withheld: never a guess. */
@@ -492,6 +521,8 @@ function page(text, words, segs) {
   if (d) rows = applyRoots(rows, d, true);
   /* last, the powers the layout kept on their base's row (none a bar's) */
   if (words && words.length) rows = applyInline(rows, inlinePowers(words, barWords), d && d.rowAt);
+  if (words && words.length) rows = applySubs(rows, inlineSubs(words, barWords), d && d.rowAt);
+  rows = rows.map(sideBySide).join('\n').split('\n');
   /* a barcode's font read as text (a run of backspaces and replacement marks) is page furniture; a control code no font's map read is dropped */
   /* a mean's bar a mark scheme sets before its letter (read ahead of x) goes after it: a combining mark follows its base. (A vector's
      arrow is drawn over a pair of letters on a row of its own, so where it belongs is not read from the text; it is left.) */
@@ -515,6 +546,7 @@ function toHtml1(s) {
   return String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
     if (k === 'f') return '<span class="m-frac" style="' + STACK + '"><span style="border-bottom:1px solid currentColor;padding:0 .2em">' + p[0] + '</span><span style="padding:0 .2em">' + p[1] + '</span></span>';
     if (k === 'p') return '<sup>' + p[0] + '</sup>';
+    if (k === 'd') return '<sub>' + p[0] + '</sub>';
     if (k === 'q') return '<sup><span class="m-frac" style="' + STACK + ';font-size:.85em"><span style="border-bottom:1px solid currentColor;padding:0 .1em">' + p[0] + '</span><span style="padding:0 .1em">' + p[1] + '</span></span></sup>';
     if (k === 's') return '\u221a<span style="border-top:1px solid currentColor">' + p[0] + '</span>';
     if (k === 'r') return '<sup>' + p[0] + '</sup>√<span style="border-top:1px solid currentColor">' + p[1] + '</span>';
@@ -523,6 +555,6 @@ function toHtml1(s) {
 }
 /* the same markers as plain words (an answer compared as text): a fraction "3/64", a vector "(−2, 3)", a power "^2", a root "3√64" */
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
-  return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
+  return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { fontGlyphs, DING_RE, inlinePowers, applyInline, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
