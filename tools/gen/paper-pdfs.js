@@ -95,7 +95,7 @@ function parts(text, paperId, loose, dotted) {
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
-    if (!m && !loose && !dotted) { const g = /^\s{0,12}(\d{1,2})(?=\s{3,}[A-Z])/.exec(line); if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    if (!m && !loose && !dotted) { const g = /^\s{0,12}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
     /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
     if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
@@ -218,7 +218,7 @@ function placeOfId(suffix) {
 const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?|@[a-z0-9_]{3,}|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 /* AN ANSWER LINE'S LABEL ("u₂ =", "x =", "a = ……" with nothing after it; owner, 21 Dec: Iteration showed "u2 =" as question words): where the
    answer is written, which the card's own answer box is, never words of the question */
-const ANSWER_LINE = /^(?:Answer(?:\s+(?:[£$€]|[a-z%°]{1,12}))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
+const ANSWER_LINE = /^(?:Answer(?:\s+(?:[£$€]|[a-z%°]{1,12}))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
 function words(text) {
   return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !ANSWER_LINE.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))

@@ -336,7 +336,7 @@ function applyRaised(rows, d) {
    word's power; where the layout kept it on the base's row, the two are found there by their letters and the words beside them */
 function inlinePowers(words, skip) {
   const out = [];
-  words.forEach(p => { const h = p.y1 - p.y0; if ((skip && skip.has(p)) || !/^[−\-]?(?:\d{1,3}|[a-z])$/.test(p.t)) return;
+  words.forEach(p => { const h = p.y1 - p.y0; if ((skip && skip.has(p)) || !/^[−\-\u2013]?(?:\d{1,3}|[a-z])$/.test(p.t)) return; /* (a power's minus may be an en dash: 10–5) */
     const b = words.filter(w => w !== p && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < 2 && (w.y1 - w.y0) > h * 1.15 && w.y1 - p.y1 > (w.y1 - w.y0) * 0.25 && p.y1 > w.y0).sort((a, c) => c.x1 - a.x1)[0];
     if (!b || !/[0-9A-Za-z)]$/.test(b.t)) return;
     const line = words.filter(w => w !== b && w !== p && Math.abs(w.y1 - b.y1) < (b.y1 - b.y0) * 0.4).sort((a, c) => a.x0 - c.x0);
@@ -351,7 +351,7 @@ function applyInline(rows, found, rowAt) {
     /* (a next word in a font read by its own map may read otherwise in the text: only letters and figures are matched on) */
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
-    rows[k] = rows[k].replace(re, (m, base) => base + mark('p', [f.pow]));
+    rows[k] = rows[k].replace(re, (m, base) => base + mark('p', [f.pow.replace(/^[\u2013-]/, '\u2212')]));
   });
   return rows;
 }
