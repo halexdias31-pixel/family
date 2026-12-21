@@ -318,7 +318,7 @@ const SIGN_CORE_ = new WeakMap();
 function detailAnswers_(tasks, f) {
   if (!tasks.some(signTaskOf_)) return detailAnswersOf_(tasks, f);
   const core = SIGN_CORE_.get(tasks) || (SIGN_CORE_.set(tasks, tasks.filter(x => !signTaskOf_(x))), SIGN_CORE_.get(tasks)), A = detailAnswersOf_(core, f); let j = 0;
-  return tasks.map(x => (signTaskOf_(x) ? detailOwn_(f, x) : A[j++])); }
+  return tasks.map(x => (signTaskOf_(x) ? detailPlainOwn_(f, x) : A[j++])); }
 function detailAnswersOf_(tasks, f) {
   let c = DETAIL_ANS_.get(tasks);
   if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;

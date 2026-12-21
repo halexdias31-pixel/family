@@ -563,9 +563,7 @@ function postDocketImport_(body, action, began) {
      (none or more than one is said, never guessed), joined by the one sharing set (`people`) the task already holds its maker in. */
   if (S(body.words).trim()) {
     const extra = {}, day = v => (TASK_FORM_.moment.test(S(v)) ? S(v) : '');
-    if (day(body.when)) extra.when = day(body.when);
-    if (day(body.deadline)) extra.deadline = day(body.deadline);
-    if (/^https?:\/\/\S+$/i.test(S(body.link))) extra.link = S(body.link);
+    SHARED_SETTINGS.newTask.value.details.forEach(f => { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
     let names = []; try { names = [].concat(JSON.parse(S(body.people) || '[]')).map(S).filter(Boolean); } catch (e) { names = []; }
     const all = names.length ? readKind_('person').rows : [], pids = [];
     for (const n of names) { const k = key(n), same = all.filter(p => key(firstNameOf_(p)) === k || key(S(p.handle).replace(/^@+/, '')) === key(n.replace(/^@+/, '')));
@@ -741,7 +739,7 @@ function docketAnswer_(tasks, now, q, leaves, ctx) {
     if (!what) said = text_('dk-say-what');
     /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, the title as said (no free-typed label, owner 21 Dec). */
     /* the New task card's details (postDocketImport_, resolved there; never from the address's own query) */
-    else { const E = C.extra || {}, its = {}; ['when', 'deadline', 'link'].forEach(f => { if (E[f]) its[f] = E[f]; });
+    else { const E = C.extra || {}, its = {}; Object.keys(E).forEach(f => { if (f !== 'people') its[f] = E[f]; });
       const it = taskStd_(Object.assign({ title: what }, its, C.me ? { made_by: S(C.me), people: [S(C.me)].concat((E.people || []).filter(p => S(p) !== S(C.me))) } : {}), { home: C.me || '' }).task;
       tasks.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
