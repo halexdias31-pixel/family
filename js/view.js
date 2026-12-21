@@ -333,7 +333,7 @@ const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.valu
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
-const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the field's name in words; a name that reads badly is renamed */
+const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the detail's own name in words; a name that reads badly is renamed */
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return capFirst_(s); };
 const detailWords_ = (k, p, v) => {

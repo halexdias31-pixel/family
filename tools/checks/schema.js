@@ -62,7 +62,7 @@ function run(read, tracked, plant) {
     const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
     if (plant && plant.p === 'restated') SJ.labels = { made_by: 'Who made it' };
-    if (SJ.labels !== undefined) out.push('schema.json has hand-written labels: every label is the field name in words (owner, 21 Dec); rename a field that reads badly');
+    if (SJ.labels !== undefined) out.push('schema.json has hand-written labels: every label is the detail's name in words (owner, 21 Dec); rename a detail that reads badly');
     const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(rule));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
