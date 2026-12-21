@@ -4,9 +4,11 @@ A worksheet's answers that are the sheet itself with the answers written in by h
 its answer lines found (a row of dots on the right of the page) and checked against the sheet's own (the same pages, the lines
 where the sheet has them), each question's number taken from the sheet's text at its left margin, and the ink just above
 each answer line read by tesseract twice, each time from a different preprocessing (A: the crop at a plain threshold, one line; B: the crop
-enlarged, smoothed and thresholded again, one word). No AI: what is read is only a candidate key, and tools/lib/mark-import.js handKey
-takes it only where it agrees with the question's own computed key, or where both reads agree exactly and are a number.
-  python3 tools/hand-read.py <answers.pdf> <sheet.pdf>   ->  {"lines": [{"q": 3, "k": 0, "page": 2, "reads": ["-3", "-3"], "specks": 0}, ...]}
+enlarged, smoothed and thresholded again, one word), and, where it is installed, once more by a second, independent open-source reader
+made for handwriting (TrOCR, microsoft/trocr-base-handwritten; owner: "a stronger open-source handwriting reader is approved, trusted only
+if it is never wrong on a gold set"). What is read is only a candidate key: tools/lib/mark-import.js handKey takes it only where it agrees
+with the question's own computed key, or (trust "engines") where the two different engines read the same number.
+  python3 tools/hand-read.py <answers.pdf> <sheet.pdf>   ->  {"v": 2, "lines": [{"q": 3, "k": 0, "page": 2, "reads": ["-3", "-3", "-3"], "specks": 0}, ...]}
 `specks` counts the small marks standing apart in the ink (a decimal point written as a dot): handKey takes no twice-alike read beside one.
 k is the answer line's place within its question (part a, b, ...). Needs pdftoppm and tesseract."""
 import json, os, re, subprocess, sys, tempfile
@@ -98,10 +100,31 @@ def reads(ink, d):
     return [tess(a, 7, d), tess(b, 8, d)]
 
 
+TROCR = 'microsoft/trocr-base-handwritten'
+
+
+def trocr(inks):
+    """each crop read by the handwriting engine, in batches; [] where it is not installed (the reads are then tesseract's two only)"""
+    try:
+        import warnings; warnings.filterwarnings('ignore')
+        from transformers import TrOCRProcessor, VisionEncoderDecoderModel
+        from transformers.utils import logging as tl; tl.set_verbosity_error()
+        import torch; torch.set_num_threads(max(1, os.cpu_count() or 1))
+    except Exception:
+        return []
+    p = TrOCRProcessor.from_pretrained(TROCR); m = VisionEncoderDecoderModel.from_pretrained(TROCR); m.eval(); out = []
+    ims = [ImageOps.expand(Image.fromarray(np.where(i < DARK, 0, 255).astype('uint8')).convert('RGB'), 12, (255, 255, 255)) for i in inks]
+    with torch.no_grad():
+        for b in range(0, len(ims), 16):
+            ids = m.generate(p(images=ims[b:b + 16], return_tensors='pt').pixel_values, max_new_tokens=24, num_beams=1)
+            out += [re.sub(r'\s+', ' ', t).strip() for t in p.batch_decode(ids, skip_special_tokens=True)]
+    return out
+
+
 def main(pdf, sheet):
     """the answers are read only where their pages are the sheet's own (as many pages, each answer line where the sheet has it): the
     question numbers come from the sheet's text, so a scan of another printing of the sheet gives no reads where it differs"""
-    lines = []
+    lines, inks = [], []
     with tempfile.TemporaryDirectory() as d:
         mine = [dot_lines(g) + [g.shape[0]] for g in page_images(sheet, d, 'qp')]
         nums = numbers(sheet, next((i for i, m in enumerate(mine) if len(m) > 1), len(mine)))  # (from the first page with answer lines)
@@ -123,10 +146,17 @@ def main(pdf, sheet):
                 ink = ink_above(g, at[0], prev) if len(at) == 1 else None
                 if len(at) == 1: prev = at[0][1]
                 lines.append({'q': q, 'k': k, 'page': i + 1, 'reads': reads(ink, d) if ink is not None else ['', ''], 'specks': specks(ink) if ink is not None else 0}); k += 1
-    print(json.dumps({'lines': lines}))
+                inks.append((len(lines) - 1, ink))
+        got = trocr([i for _, i in inks if i is not None]) if any(i is not None for _, i in inks) else []
+        it = iter(got)
+        for n, i in inks:
+            if got: lines[n]['reads'].append(next(it) if i is not None else '')
+            if CROPS and i is not None: Image.fromarray(i).save(os.path.join(CROPS, '%d-%d.png' % (lines[n]['q'], lines[n]['k'])))
+    print(json.dumps({'v': 2, 'lines': lines}))
 
 
 SHEET_BBOX = ''
+CROPS = os.environ.get('HAND_CROPS')  # (a gold set's crops, kept apart, only where asked: tools/checks never need them)
 if __name__ == '__main__':
     SHEET_BBOX = sys.stdin.read()  # pdftotext -bbox of the sheet (tools/lib/mark-import.js handLines)
     main(sys.argv[1], sys.argv[2])

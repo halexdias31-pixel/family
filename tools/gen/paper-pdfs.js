@@ -622,19 +622,26 @@ const insertIdOf = pid => {
    keeping the one it held): the Ledger drops a held answer that is not firm (js/shared-marking.js markKeyFirm_), its old value kept in the
    backup first (backend/library-machine.gs), and keeps a firm one */
 const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
+/* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were
+   never read, so 1st Class Maths and Corbettmaths stayed unmarkable): a sheet whose answers are handwritten (data/settings/sources.json
+   `solutions.read: "handwritten"`; tools/worksheets.js fetched them to <id>.hw.pdf) gives each question its reads of its answer line
+   (tools/hand-read.py), none where the reader can not run here. keyer(pid, got, sheet) -> (w, g) => w given its rule and key. */
+function keyer(pid, got, sheet) {
+  const MI = require('../lib/mark-import.js'), hwPdf = path.join(CACHE, pid + '.hw.pdf');
+  const hand = /^W-/.test(pid) && sheet && sheet.hand && fs.existsSync(hwPdf) ? MI.handFor(got, MI.handLines(hwPdf, path.join(CACHE, pid + '.pdf'))) : null;
+  /* EVERY QUESTION GETS ITS RULE AT IMPORT, a past paper's as a worksheet's (tools/lib/mark-import.js; owner, 8 Dec: one marker, one path):
+     its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
+     ("can not be marked yet", never a wrong score). A handwritten answer confirms a computed key or, where its source trusts two engines
+     agreeing, stands where none was computed (handKey); a read that disagrees with a computed key leaves it unmarked */
+  return (w, g) => { if (!g || !w.html) return w;
+    let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
+    if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
+    if (rule && !w.accept) w.accept = rule;
+    return w; };
+}
 function newRows(pid, got, cards, sheet) {
-  const word = new Map(got.map(g => [g.id, g])), MI = require('../lib/mark-import.js');
-  /* a sheet whose answers are handwritten (data/settings/sources.json `solutions.read: "handwritten"`; tools/worksheets.js fetched them to
-     <id>.hw.pdf): each question's reads of its answer line (tools/hand-read.py), none where the reader can not run here */
-  const hwPdf = path.join(CACHE, pid + '.hw.pdf'), hand = /^W-/.test(pid) && sheet && sheet.hand && fs.existsSync(hwPdf) ? MI.handFor(got, MI.handLines(hwPdf, path.join(CACHE, pid + '.pdf'))) : null;
-  return cards.map(r => { const g = word.get(r.row_id), w = g ? rowOf(r.row_id, g) : { id: r.row_id };
-    /* EVERY QUESTION GETS ITS RULE AT IMPORT, a past paper's as a worksheet's (tools/lib/mark-import.js; owner, 8 Dec: one marker, one path):
-       its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
-       ("can not be marked yet", never a wrong score). A handwritten answer only confirms a computed key or, where its source trusts reads
-       twice alike, stands where none was computed (handKey); a read twice alike that disagrees leaves it unmarked */
-    if (g) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
-      if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
-      if (rule && !w.accept) w.accept = rule; }
+  const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
+  return cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
     return Object.assign(w, { card: JSON.stringify(r) }); });
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
@@ -726,8 +733,8 @@ async function words_main(argv) {
       paperOf.set(r.row_id, pid); made_rows.push(row(r.row_id, g)); });
     /* MARKS CORRECTED BY THE PAPER: a minted row's card goes again with the printed marks (the Ledger replaces it by id); a row of
        data/questions.json is rewritten there by --revive */
-    const fixed = new Map(fix);
-    map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = row(id, g);
+    const fixed = new Map(fix), key = keyer(pid, got, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet);
+    map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
       made_rows.push(r); });
@@ -771,7 +778,7 @@ async function words_main(argv) {
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
-  if (newRows.hand) { const t = {}; newRows.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
+  if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }

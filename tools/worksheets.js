@@ -159,7 +159,8 @@ function main(argv) {
     const index = () => once(pages(L).reduce((R, P) => R.concat(rows(P, get(P.url))), []));
     if (!only && !(auto && L.auto)) { const R = index(), isHeld = held(L);
       return console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held; not held by name: ' + R.filter(r => !isHeld(r)).map(r => r.title).join('; ')); }
-    const R = index(), isHeld = held(L), take = R.filter(r => only ? only.includes(r.title.toLowerCase()) : !isHeld(r));
+    /* (`--only "*1CM"`: every sheet of that source, held or not, read again: the whole source re-read by today's reader, never minted twice) */
+    const R = index(), isHeld = held(L), whole = only && only.includes('*' + L.id.toLowerCase()), take = R.filter(r => whole || (only ? only.includes(r.title.toLowerCase()) : !isHeld(r)));
     /* (a title named in --only is read even when held, owner 13 Dec: a held sheet read again by today's layout; the reader judges it against the rows held, never mints it twice) */
     /* a sheet's own page read once: what it links is kept in the cache (.cache/papers/<id>-pages.json), so a later run asks it nothing */
     const pf = path.join(CACHE, L.id + '-pages.json'), seenPages = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
@@ -170,11 +171,13 @@ function main(argv) {
     ready.forEach(r => { const pid = idOf(L, r, lib), sheet = Object.assign({ name: r.title, card: r.card || L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {}, r.solutions && (L.solutions || {}).read === 'handwritten' ? { hand: { trust: L.solutions.trust || ['computed'] } } : {});
       papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false && !sheet.hand) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
     /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
+    /* (a sheet with handwritten answers is fetched again, though its text is kept, until today's reader has read its answers: the reader needs its pages) */
+    const MI = require('./lib/mark-import.js');
     papers.filter(x => x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf');
-      if (fs.existsSync(f) || fs.existsSync(f + '.txt')) return; try { get(x.url, f); } catch (e) { console.log('  not fetched: ' + x.url); } });
+      if (fs.existsSync(f) || (fs.existsSync(f + '.txt') && !(x.sheet && x.sheet.hand && !MI.handFresh(path.join(CACHE, x.paper_id + '.hw.pdf'))))) return; try { get(x.url, f); } catch (e) { console.log('  not fetched: ' + x.url); } });
     /* handwritten answers (solutions.read "handwritten") are no mark scheme: fetched beside the sheet as <id>.hw.pdf, read by tools/hand-read.py at import */
     papers.filter(x => x.role === 'qp' && x.sheet && x.sheet.hand && x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + '.hw.pdf');
-      if (!fs.existsSync(f)) try { get(x.sheet.answers, f); } catch (e) { console.log('  not fetched: ' + x.sheet.answers); } });
+      if (!fs.existsSync(f) && !MI.handFresh(f)) try { get(x.sheet.answers, f); } catch (e) { console.log('  not fetched: ' + x.sheet.answers); } });
   });
   if (daysOnly) return;
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ papers }, null, 1));
