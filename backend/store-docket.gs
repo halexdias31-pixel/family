@@ -121,9 +121,28 @@ function docketRead_(t) {
 }
 /* THE ONE WRITE: a person's `todo` as their rows. An unchanged task keeps its row (its order set if it moved); a changed one is set in
    place; the rest added or removed. Two tasks with the same title are two rows, never merged. Returns the cell as now read. */
+/* NO TASK LOST UNASKED (owner, 21 Dec: a tidy job keyed on row ids, which this write reuses by position, cut a dozen of his repeating tasks).
+   A write may hold fewer tasks than the rows it read only where each task gone is one the person deleted (its `deleted` detail), or one
+   its caller named by title in DOCKET_DROPS_ (this request's explicit deletions; '*' for a whole Docket cleared). A task is matched by its
+   own `id` detail, else its title's first line; an edited one (one old unmatched, one new unmatched) is no loss. Anything else is refused
+   and logged, nothing written. A job names the tasks it deletes by title, never by a docket- row id. because: should.safe */
+let DOCKET_DROPS_ = null;
+const docketKeyOf_ = x => (x && typeof x === 'object' ? (S(x.id) ? 'id:' + S(x.id) : 't:' + titleKey_(x.title)) : 'v:' + JSON.stringify(x));
+function docketLossOf_(was, now, drops) {
+  if (drops === '*') return [];
+  const left = {}, named = (drops || []).map(titleKey_);
+  now.forEach(x => { const k = docketKeyOf_(x); left[k] = (left[k] || 0) + 1; });
+  const gone = was.filter(x => { const k = docketKeyOf_(x); if (left[k]) { left[k]--; return false; } return true; });
+  const fresh = Object.keys(left).reduce((n, k) => n + left[k], 0);
+  const lost = gone.filter(x => !(x && typeof x === 'object' && (S(x[DELETED_F]) || named.indexOf(titleKey_(x.title)) >= 0)));
+  return lost.length > fresh ? lost.slice(0, lost.length - fresh).map(x => titleHead_(x && x.title) || '(untitled)') : [];
+}
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
+  const lost = docketLossOf_(b.rows.map(x => docketTaskOf_(x.d)), w.items, DOCKET_DROPS_);
+  if (lost.length) { const why = 'docket write refused for ' + pid + ': ' + lost.length + ' task(s) would go that nobody deleted (' + lost.slice(0, 5).join(' | ') + ')';
+    try { console.error(why); } catch (e) { /* no console */ } throw new Error(why); }
   const T = storeTaskShape_('task'), want = w.items.map((it, i) => docketDetailsOf_(pid, it, i));
   /* IN PLACE, IN ORDER (refactor 3f): task i is the person's i-th row as it stands in the tab; more tasks are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));

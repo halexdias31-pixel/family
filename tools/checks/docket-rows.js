@@ -2,7 +2,7 @@
    The move job docket-rows-5dec runs through migrate_ (backup first; each cell kept), its proof holds, and a re-run is "nothing to do"; with
    the rows on, every person's todo reads back the same (as JSON, and as the same text a write stores), Find › Tasks reads the same task rows
    as before, and writes (reorder, change, add, remove, two items of one title, clear) read back exactly, each item one row, in order (its place in the tab: no `order`, no `keys`, key order aside).
-   Planted: the order lost, and two items of one title merged. because: should.safe+site.holds */
+   Planted: a task nobody deleted dropped, the order lost, and two items of one title merged. because: should.safe+site.holds */
 'use strict';
 const L = () => require('../lib/docket-rows.js');
 const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], slots: [{ name: 'Morning', options: ['a'] }], lists: [{ name: 'Docket', tasks: [
@@ -38,13 +38,20 @@ function faults(plant) {
   const steps = [];
   const o1 = JSON.parse(JSON.stringify(OWN)); o1.lists[0].tasks.reverse(); steps.push(['reversed', o1]);
   const o2 = JSON.parse(JSON.stringify(o1)); o2.lists[0].tasks[1].title = 'Changed'; o2.lists[0].tasks.splice(3, 1); o2.lists[0].tasks.push({ title: 'Same' }, { title: 'New', every: 2 }); steps.push(['changed, removed, added', o2]);
-  const o3 = JSON.parse(JSON.stringify(o2)); o3.plans[0].from = '2026-12-05'; o3.lists[0].tasks.unshift(o3.lists[0].tasks.pop()); steps.push(['a plan and a move', o3]);
+  var o3 = JSON.parse(JSON.stringify(o2)); o3.plans[0].from = '2026-12-05'; o3.lists[0].tasks.unshift(o3.lists[0].tasks.pop()); steps.push(['a plan and a move', o3]);
   steps.forEach(([what, o]) => { const got = write('POWN', o); if (canon(got) !== canon(JSON.stringify(o))) out.push(what + ': read back ' + got);
     if (rows('POWN') !== o.lists[0].tasks.length) out.push(what + ': ' + rows('POWN') + ' rows for ' + o.lists[0].tasks.length + ' items'); });
   const items = s('return JSON.stringify(docketTasksOf_(read(TAB.people).rows.find(x => x.person_id === "POWN")));');
   if (canon(items) !== canon(s('return JSON.stringify(docketTasksOf_({ todo: ' + JSON.stringify(JSON.stringify(o3)) + ' }));'))) out.push('docketTasksOf_ reads the rows differently');
   if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'First' }] }] })) !== '{"lists":[{"name":"Docket","tasks":[{"title":"First"}]}],"v":1}') out.push('a first Docket did not become rows');
-  if (write('POWN', '') !== '' || rows('POWN')) out.push('a cleared Docket kept its rows');
+  /* NO TASK LOST UNASKED (21 Dec): a write that drops a task nobody deleted or named is refused, the rows kept; named, or deleted, it goes. */
+  const n3 = rows('POWN'), o4 = JSON.parse(JSON.stringify(o3)); o4.lists[0].tasks = o4.lists[0].tasks.filter(t => t.title !== 'Laundry');
+  let back = null; try { back = write('POWN', o4); } catch (e) { back = null; }
+  if ((back !== null && canon(back) === canon(JSON.stringify(o4))) || rows('POWN') !== n3) out.push('a write that dropped a task nobody deleted was not refused (' + rows('POWN') + ' rows for ' + n3 + ')');
+  s('DOCKET_DROPS_ = ["Laundry"]; return "";'); const got4 = write('POWN', o4); s('DOCKET_DROPS_ = null; return "";');
+  if (canon(got4) !== canon(JSON.stringify(o4))) out.push('a task named for deletion did not go: ' + got4);
+  s('DOCKET_DROPS_ = "*"; return "";'); const cleared = write('POWN', ''); s('DOCKET_DROPS_ = null; return "";');
+  if (cleared !== '' || rows('POWN')) out.push('a cleared Docket kept its rows');
   if (tasks() !== tasksBefore) out.push('Find › Tasks changed after the writes');
   if (cellA() !== JSON.stringify(OWN)) out.push("a write after the move changed the cell");
   /* THE HEADER ROW AS kinds.json DECLARES IT (docket.header): its fields, and no thing shape. */
@@ -57,7 +64,7 @@ function faults(plant) {
 }
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the order lost', code: 'docketOrdered_ = rows => rows.reverse();' },
+  breaks: [{ what: 'a task nobody deleted dropped by a write', code: 'docketLossOf_ = () => [];' }, { what: 'the order lost', code: 'docketOrdered_ = rows => rows.reverse();' },
     { what: 'two items of one title merged', code: 'const _w = docketWrite_; docketWrite_ = (p, v, a) => { let o = null; try { o = JSON.parse(v); } catch (e) { return _w(p, v, a); } if (o && o.lists) o.lists.forEach(L => { const seen = {}; L.tasks = (L.tasks || []).filter(i => { const k = i && i.title; if (seen[k]) return false; seen[k] = 1; return true; }); }); return _w(p, JSON.stringify(o), a); };' }],
   fail: 'the Docket as rows does not hold', pass: 'the Docket as rows rebuilds every cell, writes back exactly, and leaves Find › Tasks as it was'
 };

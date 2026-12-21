@@ -104,7 +104,8 @@ function docketInboxFrom_(src) {
     if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
     const out = JSON.stringify(got);
     if (out.length > DOCKET_CELL_MAX) throw new Error('the docket would be ' + out.length + ' characters, over ' + DOCKET_CELL_MAX + ' - nothing was saved');
-    if (!setCell(t, me, 'todo', out)) throw new Error('the people tab has no todo column - nothing was saved');
+    DOCKET_DROPS_ = removed.slice(); /* the inbox's own named deletions (store-docket.gs: no task lost unasked) */
+    try { if (!setCell(t, me, 'todo', out)) throw new Error('the people tab has no todo column - nothing was saved'); } finally { DOCKET_DROPS_ = null; }
     clearCache();
     const back = ownerMe_();
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
