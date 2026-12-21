@@ -33,7 +33,7 @@ function signInRow_(t0, r, body, by) {
         error: text_('msg-your-details-are-right-but-this') });
     }
   }
-  timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}));
+  timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}, true));
   /* NOT A NEW LEDGER (sign-in profile, 10 Dec): this row changed the file's time, and every viewer's kept payload is keyed on that time
      (core.gs ledgerStamp_), so each sign-in threw every kept payload away and the next open, this one's included, built it again. No payload
      reads a sign-in row, so it is the backend's own write, as a tick is. because: should.now */

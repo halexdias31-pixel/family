@@ -48,7 +48,7 @@ module.exports = {
   pass: 'signing in is one request that carries the payload and its asks, within ' + SHEET_CALLS + ' sheet calls on an owner-shaped Ledger',
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' },
-    { what: 'each sign-in throwing every kept payload away', p: 'stamp' }, { what: 'the token looked up again by every ask', p: 'whoAgain' },
+    /* 'stamp' retired 21 Dec: a sign-in writes no Ledger row now (its event row is queued, core.gs recordEvent_ `later`) */ { what: 'the token looked up again by every ask', p: 'whoAgain' },
     { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
