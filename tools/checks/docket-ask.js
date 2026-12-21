@@ -22,7 +22,7 @@ function faults(plant) {
   if (plant === 'first') re('docketAsk_', 'if (hit.length > 1) return which(hit);', '');
   if (plant === 'loose') re('docketAskMatch_', 'return [];\n}', 'return list.slice(0, 1);\n}');
   if (plant === 'get') B.$("DOCKET_WRITES_.splice(DOCKET_WRITES_.indexOf('ask'), 1)");
-  if (plant === 'anyone') re('docketAddress_', 'if (!same.length)', 'if (false)');
+  if (plant === 'anyone') re('docketDo_', 'if (!same.length)', 'if (false)');
   if (plant === 'show') re('docketAsk_', 'docketCardLink_(nm(next[0])) + ', '');
   if (plant === 'left') re('docketAsk_', 'return R && (!h || R.hours === +h[1]);', 'return true;');
   if (plant === 'day') re('docketAsk_', "lines[((day % lines.length) + lines.length) % lines.length]", 'lines[0]');

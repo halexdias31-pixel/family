@@ -51,7 +51,7 @@ function whole(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
   if (plant === 'order') re('docketNext_', 'tickSiteOrder_(', '((a) => a.map((_, i) => i))(');
-  if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { entrysAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
+  if (plant === 'path') re('docketDo_', 'postSubmitAnswer_(', "(b => { entrysAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
   if (plant === 'get') re('docketAddress_', '&& !post) return', '&& false) return');
   if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => holdsSite_(r)) : null; return pid ?') + ')')");
   const cell = F.CELL(); cell.lists[0].tasks = cell.lists[0].tasks.filter(x => !x.tracks)

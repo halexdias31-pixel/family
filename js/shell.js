@@ -157,6 +157,9 @@ function stuffTasksFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
+    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), first under the kind whose rows a
+       person owns and that is not the people (schema sheet.owner, kindSignsIn_: derived, no per-kind rule). */
+    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
     if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
@@ -309,7 +312,14 @@ const DETAIL_ANS_ = new WeakMap();
    are the same (detailVer_); a school's or a price's are asked again each paint, as their own answers are (detailOwn_). */
 let DETAIL_ANS_LAST_ = [], ANS_ASKED_ = 0;
 const sameList_ = (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]));
+/* THE SIGN IN AND NEW TASK CARDS ASIDE (owner, 20 Dec): made in the page and never split on (paintPath_ `real`), so a list with them and the
+   same list without them share one set of answers; theirs are asked alone. */
+const SIGN_CORE_ = new WeakMap();
 function detailAnswers_(tasks, f) {
+  if (!tasks.some(signTaskOf_)) return detailAnswersOf_(tasks, f);
+  const core = SIGN_CORE_.get(tasks) || (SIGN_CORE_.set(tasks, tasks.filter(x => !signTaskOf_(x))), SIGN_CORE_.get(tasks)), A = detailAnswersOf_(core, f); let j = 0;
+  return tasks.map(x => (signTaskOf_(x) ? detailPlainOwn_(f, x) : A[j++])); }
+function detailAnswersOf_(tasks, f) {
   let c = DETAIL_ANS_.get(tasks);
   if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;
     c = { at: DETAIL_PAINT_, ver, list: tasks, m: new Map(keep ? [...keep.m].filter(([g]) => !g.school && !g.money) : []), slots: keep ? keep.slots : null };

@@ -558,6 +558,20 @@ function postDocketImport_(body, action, began) {
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
+  /* THE NEW TASK CARD (owner, 20 Dec): `words` adds an undated one-off to their own tasks, made by them, through the Siri address's one add (docketDo_). */
+  /* ITS DETAILS (owner, 20 Dec): When and Deadline a day or moment, Link a web address, People each one account by first name or handle
+     (none or more than one is said, never guessed), joined by the one sharing set (`people`) the task already holds its maker in. */
+  if (S(body.words).trim()) {
+    const extra = {}, day = v => (TASK_FORM_.moment.test(S(v)) ? S(v) : '');
+    SHARED_SETTINGS.newTask.value.details.forEach(f => { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
+    let names = []; try { names = [].concat(JSON.parse(S(body.people) || '[]')).map(S).filter(Boolean); } catch (e) { names = []; }
+    const all = names.length ? readKind_('person').rows : [], pids = [];
+    for (const n of names) { const k = key(n), same = all.filter(p => key(firstNameOf_(p)) === k || key(S(p.handle).replace(/^@+/, '')) === key(n.replace(/^@+/, '')));
+      if (!same.length) return jsonOut({ error: text_('dk-say-no-account', { who: n }) });
+      if (same.length > 1) return jsonOut({ error: text_('dk-say-which', { list: same.slice(0, 3).map(p => S(p.handle) || firstNameOf_(p)).join(', ') }) });
+      pids.push(pidOf_(same[0])); }
+    if (pids.length) extra.people = pids;
+    const r = docketDo_(me, { do: 'add', words: S(body.words) }, extra); return jsonOut(r.ok ? { success: true, said: r.say } : { error: r.say }); }
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), localIso_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
@@ -724,7 +738,9 @@ function docketAnswer_(tasks, now, q, leaves, ctx) {
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
     /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, the title as said (no free-typed label, owner 21 Dec). */
-    else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me), people: [S(C.me)] } : {}), { home: C.me || '' }).task;
+    /* the New task card's details (postDocketImport_, resolved there; never from the address's own query) */
+    else { const E = C.extra || {}, its = {}; Object.keys(E).forEach(f => { if (f !== 'people') its[f] = E[f]; });
+      const it = taskStd_(Object.assign({ title: what }, its, C.me ? { made_by: S(C.me), people: [S(C.me)].concat((E.people || []).filter(p => S(p) !== S(C.me))) } : {}), { home: C.me || '' }).task;
       tasks.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the task named by its id, else by its spoken name (case and spaces aside), among those due
@@ -789,10 +805,16 @@ function docketAddress_(p, post) {
   if (!who) return say(text_('err-docket-token'));
   const act = S(p.do).toLowerCase();
   if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
+  return say(docketDo_(who, p).say);
+}
+/* WHAT THE ADDRESS DOES FOR `who` (their person row) with the query `p`: { say, ok }. One way for Siri and for the site's New task card
+   (owner, 20 Dec; postDocketImport_ with `words`, the one add). */
+function docketDo_(who, p, extra) {
+  const say = s => ({ say: s, ok: false }), fine = s => ({ say: s, ok: true });
   const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me),
+  const r = docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me), extra: extra || null,
     texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
@@ -819,7 +841,7 @@ function docketAddress_(p, post) {
     let out = {}; try { out = JSON.parse(S(postSubmitAnswer_({ personId: pidOf_(me), items: said.concat(r.done ? [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }] : []), sent: Date.now() }, 'submitAnswer', Date.now()).getContent())); } catch (e) { out = {}; }
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  return say(r.say);
+  return fine(r.say);
 }
 /* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (sharedTasksOf_), its price to its maker alone. */
 function docketSharedOf_(me) { return sharedTasksOf_(taskViewer_(me)); }
