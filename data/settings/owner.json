@@ -423,7 +423,7 @@
    "status": "live",
    "name": "Room organiser",
    "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
-   "where": ""
+   "where": "Task › Tool › Room organiser (data/room.json)"
   },
   {
    "id": "tutoring",

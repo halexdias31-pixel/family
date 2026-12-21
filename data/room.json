@@ -1,0 +1,49 @@
+{
+ "say": "THE ROOM ORGANISER'S ROOM (owner, 21 Dec): one room in plain numbers (cm, kg), read by js/view.js roomPad_. PLACEHOLDER until the owner's photos: fill in units (each shelf's gap, adjustable, removable, maxKg), surfaces and items from them, then set placeholder to false.",
+ "placeholder": true,
+ "placeholderSay": "Placeholder room: replaced once the photos are in",
+ "kg": {"light": 1, "medium": 5, "heavy": 15},
+ "uses": {"daily": 3, "weekly": 1, "rarely": 0},
+ "reach": {"low": 70, "high": 165},
+ "headroom": 5,
+ "minGap": 15,
+ "weights": {"fits": 100, "heavyLow": 3, "together": 8, "reach": 2, "headroom": 1},
+ "units": [
+  {"name": "Left shelves", "base": 10, "height": 180, "shelves": [
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25}]},
+  {"name": "Right shelves", "base": 10, "height": 180, "shelves": [
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25},
+   {"w": 80, "d": 35, "gap": 40, "adjustable": true, "removable": true, "maxKg": 25}]}
+ ],
+ "surfaces": [
+  {"name": "Desk", "top": 75, "w": 120, "d": 60, "gap": 60, "maxKg": 40},
+  {"name": "Floor by the desk", "top": 0, "w": 60, "d": 50, "gap": 100, "maxKg": 100}
+ ],
+ "items": [
+  {"name": "Laptop", "w": 35, "d": 25, "h": 3, "weight": "medium", "group": "electronics", "use": "daily"},
+  {"name": "Monitor", "w": 60, "d": 20, "h": 45, "weight": "medium", "group": "electronics", "use": "daily"},
+  {"name": "Chargers box", "w": 25, "d": 20, "h": 12, "weight": "light", "group": "electronics", "use": "daily"},
+  {"name": "Headphones", "w": 20, "d": 18, "h": 20, "weight": "light", "group": "electronics", "use": "daily"},
+  {"name": "Printer", "w": 45, "d": 35, "h": 25, "weight": "heavy", "group": "electronics", "use": "weekly"},
+  {"name": "Cables tub", "w": 30, "d": 25, "h": 20, "weight": "medium", "group": "electronics", "use": "rarely"},
+  {"name": "Textbooks", "w": 40, "d": 25, "h": 30, "weight": "heavy", "group": "books", "use": "weekly"},
+  {"name": "Novels", "w": 50, "d": 20, "h": 22, "weight": "medium", "group": "books", "use": "weekly"},
+  {"name": "Notebooks", "w": 25, "d": 22, "h": 15, "weight": "light", "group": "books", "use": "daily"},
+  {"name": "Files and papers", "w": 30, "d": 30, "h": 30, "weight": "medium", "group": "books", "use": "weekly"},
+  {"name": "Folded T-shirts", "w": 35, "d": 30, "h": 25, "weight": "light", "group": "clothes", "use": "daily"},
+  {"name": "Jumpers", "w": 40, "d": 32, "h": 30, "weight": "medium", "group": "clothes", "use": "weekly"},
+  {"name": "Gym kit", "w": 35, "d": 30, "h": 20, "weight": "light", "group": "clothes", "use": "weekly"},
+  {"name": "Shoes box", "w": 35, "d": 30, "h": 15, "weight": "medium", "group": "clothes", "use": "weekly"},
+  {"name": "Dumbbells", "w": 30, "d": 20, "h": 15, "weight": "heavy", "group": "sport", "use": "weekly"},
+  {"name": "Toolbox", "w": 40, "d": 22, "h": 20, "weight": "heavy", "group": "tools", "use": "rarely"},
+  {"name": "Stationery pot", "w": 10, "d": 10, "h": 15, "weight": "light", "group": "desk", "use": "daily"},
+  {"name": "Desk lamp", "w": 20, "d": 20, "h": 45, "weight": "light", "group": "desk", "use": "daily"},
+  {"name": "Board games", "w": 40, "d": 30, "h": 30, "weight": "medium", "group": "games", "use": "rarely"},
+  {"name": "Keepsakes box", "w": 30, "d": 25, "h": 20, "weight": "light", "group": "keepsakes", "use": "rarely"}
+ ]
+}
