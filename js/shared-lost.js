@@ -17,6 +17,10 @@ const figNoGrid_ = (words, figs) => { const svgs = String(figs || '').match(SVG_
    different numbers; or three or more numbered parts that run on (1, 2, 3 …) each opening a paragraph, in words that speak of marks. */
 const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, ' ');
   if (new Set([...t.matchAll(/\bTotal for Question (\d+)/gi)].map(m => m[1])).size >= 2) return true;
+  /* (owner, 21 Dec: a 1st Class Maths part held the rest of the sheet) a page's footer read into the words (a web address beside ©), or a
+     paragraph opening another numbered part ("2 (a) …") after the card's own */
+  if (/(?:^|<p\b[^>]*>|<br\s*\/?>)\s*(?:www\.[a-z0-9.-]+\.[a-z]{2,}\s+)?(?:©|&copy;)\s*(?:\d{4}\s*)?[a-z0-9]/i.test(s)) return true;
+  if (new Set([...s.matchAll(/(?:<p\b[^>]*>|<br\s*\/?>)\s*(\d{1,2})\s*\([a-h]\)\s/g)].map(m => m[1])).size >= 2) return true;
   const at = [...s.matchAll(/(?:^|<p\b[^>]*>|<br\s*\/?>|<li\b[^>]*>)\s*(?:<[^>]+>\s*)*(\d{1,2})[.)]?\s+(?=[A-Z])/g)].map(m => +m[1]);
   let run = 1; for (let i = 1; i < at.length; i++) { run = at[i] === at[i - 1] + 1 ? run + 1 : 1; if (run >= 3 && /\bmarks?\b/i.test(t)) return true; } return false; };
 /* MATHS NOTATION FLATTENED (owner, 21 Dec: Iteration read "un + 1 = un/10 + 2"): a lone small letter run straight into its index -- "un + 1", or a
