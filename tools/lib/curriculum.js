@@ -47,6 +47,8 @@ function entries(dir) {
     /* only a subject's tree (a file with `nodes`): a country's other files (england/chain.json) are not subjects */
     order.forEach(k => { const file = dir + '/' + c + '/' + k + '.json', T = SD.json(file); if (T && Array.isArray(T.nodes)) out.push(headingsOf({ country: c, subject: k, file, T })); });
   });
+  /* THE @FAMILY ENGLISH WEB (owner 21 Dec): a tree of its own premises, read as one more curriculum file (settings.json englishWeb, country web) */
+  if (dir === DIR) { const W = ((SD.json('data/settings/settings.json') || {}).englishWeb || {}).value; if (W && Array.isArray(W.nodes)) out.push(headingsOf({ country: 'web', subject: 'english', file: 'data/settings/settings.json#englishWeb', T: W })); }
   return out;
 }
 const ofSubject = (E, k) => (E || entries()).filter(e => e.subject === k);

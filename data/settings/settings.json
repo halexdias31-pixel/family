@@ -7516,6 +7516,4479 @@
    ]
   }
  },
+ "englishWeb": {
+  "site": false,
+  "_about": "THE @FAMILY ENGLISH WEB (owner 21 Dec; docs/concept-web.md, docs/premises-draft.md): its nodes, levels, views and question templates, hand-written. Read as a curriculum file (country web, subject english) by tools/lib/curriculum.js entries and its templates (`questions`) by tools/lib/qgen-store.js (part web); checked by tools/checks/english-web.js.",
+  "value": {
+   "about": "THE @FAMILY ENGLISH WEB (owner 21 Dec: English from one premise, the same way as maths; docs/premises-draft.md, English). Hand-written, in no government document: each heading stands on one of the six English premises (`premise`: en.sounds, en.letters, en.sound-letter, en.word-meaning, en.sentence, en.purpose) and `needs` the headings before it; inside a heading each topic needs the one before (the first, its heading's needs), so the web runs smallest first: sounds, letters, phonics, simple spellings, spelling rules and tricky words, word meanings, sentences, short passages, longer texts and purpose. `templates` names each topic's templates and `questions` holds them, in the one template format (data/settings/qgen.json): `cols` and `items` a list drawn one row by its index (laid out as `vars` and `let` by tools/lib/qgen-store.js), `say` what Read aloud speaks instead of the card's words (a word to spell is heard, never shown); words, sentences and passages written for @family; made by the one generator (tools/lib/qgen.js) and marked by the one marker; `views` are the UK statements (\"uk:<node id>\") each topic teaches, so a curriculum is a view of the web. Checked by tools/checks/english-web.js.",
+   "levels": [
+    "KS1",
+    "KS2"
+   ],
+   "docs": {},
+   "ideas": {},
+   "set": {},
+   "spec": {},
+   "gen": {
+    "set_prefix": "P-FAM-GEN-WEB-EN-",
+    "row_prefix": "Q-GEN-WEB-EN-",
+    "strip": "web.en.",
+    "key": "node",
+    "level": [
+     "KS1",
+     "KS2"
+    ],
+    "rows": {
+     "KS1": {
+      "key_stage": "KS1",
+      "band_type": "stage",
+      "band_value": "KS1",
+      "level": "KS1"
+     },
+     "KS2": {
+      "key_stage": "KS2",
+      "band_type": "stage",
+      "band_value": "KS2",
+      "level": "KS2"
+     }
+    }
+   },
+   "nodes": [
+    {
+     "id": "web.en.sounds",
+     "name": "Sounds",
+     "parent": "",
+     "premise": "en.sounds",
+     "needs": []
+    },
+    {
+     "id": "web.en.sounds.count",
+     "name": "Counting sounds in a word",
+     "parent": "web.en.sounds",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s3"
+     ]
+    },
+    {
+     "id": "web.en.sounds.rhyme",
+     "name": "Rhyming words",
+     "parent": "web.en.sounds",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sounds.count"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s6"
+     ]
+    },
+    {
+     "id": "web.en.sounds.syllables",
+     "name": "Syllables (beats)",
+     "parent": "web.en.sounds",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sounds.rhyme"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s6"
+     ]
+    },
+    {
+     "id": "web.en.letters",
+     "name": "Letters",
+     "parent": "",
+     "premise": "en.letters",
+     "needs": [
+      "web.en.sounds"
+     ]
+    },
+    {
+     "id": "web.en.letters.after",
+     "name": "The alphabet: the next letter",
+     "parent": "web.en.letters",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sounds"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s6"
+     ]
+    },
+    {
+     "id": "web.en.letters.before",
+     "name": "The alphabet: the letter before",
+     "parent": "web.en.letters",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.letters.after"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s6"
+     ]
+    },
+    {
+     "id": "web.en.letters.vowels",
+     "name": "Vowels and consonants",
+     "parent": "web.en.letters",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.letters.before"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s5"
+     ]
+    },
+    {
+     "id": "web.en.letters.abc-order",
+     "name": "Alphabetical order",
+     "parent": "web.en.letters",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.letters.vowels"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s6"
+     ]
+    },
+    {
+     "id": "web.en.phonics",
+     "name": "Phonics: letters for sounds",
+     "parent": "",
+     "premise": "en.sound-letter",
+     "needs": [
+      "web.en.sounds",
+      "web.en.letters"
+     ]
+    },
+    {
+     "id": "web.en.phonics.first",
+     "name": "Phonics: first sounds",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sounds",
+      "web.en.letters"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s2"
+     ]
+    },
+    {
+     "id": "web.en.phonics.last",
+     "name": "Phonics: last sounds",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics.first"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s2"
+     ]
+    },
+    {
+     "id": "web.en.phonics.middle",
+     "name": "Phonics: middle vowel sounds",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics.last"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s2"
+     ]
+    },
+    {
+     "id": "web.en.phonics.digraph",
+     "name": "Phonics: two letters, one sound",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics.middle"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s2"
+     ]
+    },
+    {
+     "id": "web.en.phonics.long",
+     "name": "Phonics: long vowel sounds",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics.digraph"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s2",
+      "uk:dfe.en.x.reading-word-reading.s11"
+     ]
+    },
+    {
+     "id": "web.en.phonics.alternative",
+     "name": "Phonics: other spellings of a sound",
+     "parent": "web.en.phonics",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics.long"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s11",
+      "uk:dfe.en.x.writing-transcription.s7"
+     ]
+    },
+    {
+     "id": "web.en.spell",
+     "name": "Spelling words",
+     "parent": "",
+     "premise": "en.sound-letter",
+     "needs": [
+      "web.en.phonics"
+     ]
+    },
+    {
+     "id": "web.en.spell.cvc",
+     "name": "Spelling three-letter words",
+     "parent": "web.en.spell",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.phonics"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s2"
+     ]
+    },
+    {
+     "id": "web.en.spell.blends",
+     "name": "Spelling words with blends",
+     "parent": "web.en.spell",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.spell.cvc"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s2"
+     ]
+    },
+    {
+     "id": "web.en.spell.digraphs",
+     "name": "Spelling sh, ch, th words",
+     "parent": "web.en.spell",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.spell.blends"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s2"
+     ]
+    },
+    {
+     "id": "web.en.spell.long-vowels",
+     "name": "Spelling long vowel words",
+     "parent": "web.en.spell",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.spell.digraphs"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s2"
+     ]
+    },
+    {
+     "id": "web.en.rules",
+     "name": "Spelling rules and tricky words",
+     "parent": "",
+     "premise": "en.sound-letter",
+     "needs": [
+      "web.en.spell"
+     ]
+    },
+    {
+     "id": "web.en.rules.ff-ll-ss",
+     "name": "Spelling: ff, ll, ss, zz, ck",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.spell"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s12"
+     ]
+    },
+    {
+     "id": "web.en.rules.plurals",
+     "name": "Spelling plurals: s or es",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.rules.ff-ll-ss"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s9"
+     ]
+    },
+    {
+     "id": "web.en.rules.endings",
+     "name": "Spelling: adding ing, ed, er, est",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.rules.plurals"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s11",
+      "uk:dfe.en.x.reading-word-reading.s13"
+     ]
+    },
+    {
+     "id": "web.en.rules.exceptions",
+     "name": "Common exception words",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.rules.endings"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s3",
+      "uk:dfe.en.x.reading-word-reading.s4"
+     ]
+    },
+    {
+     "id": "web.en.rules.days",
+     "name": "Days of the week",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.rules.exceptions"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s4"
+     ]
+    },
+    {
+     "id": "web.en.rules.homophones",
+     "name": "Homophones",
+     "parent": "web.en.rules",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.rules.days"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-transcription.s34",
+      "uk:dfe.en.x.writing-transcription.s43"
+     ]
+    },
+    {
+     "id": "web.en.meaning",
+     "name": "Word meanings",
+     "parent": "",
+     "premise": "en.word-meaning",
+     "needs": [
+      "web.en.spell"
+     ]
+    },
+    {
+     "id": "web.en.meaning.opposites",
+     "name": "Opposites",
+     "parent": "web.en.meaning",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.spell"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s7"
+     ]
+    },
+    {
+     "id": "web.en.meaning.odd-one-out",
+     "name": "Odd one out",
+     "parent": "web.en.meaning",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.meaning.opposites"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s7"
+     ]
+    },
+    {
+     "id": "web.en.meaning.synonyms",
+     "name": "Synonyms",
+     "parent": "web.en.meaning",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.meaning.odd-one-out"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s21"
+     ]
+    },
+    {
+     "id": "web.en.meaning.families",
+     "name": "Word families",
+     "parent": "web.en.meaning",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.meaning.synonyms"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-word-reading.s17"
+     ]
+    },
+    {
+     "id": "web.en.sentence",
+     "name": "Sentences",
+     "parent": "",
+     "premise": "en.sentence",
+     "needs": [
+      "web.en.meaning",
+      "web.en.rules"
+     ]
+    },
+    {
+     "id": "web.en.sentence.order",
+     "name": "Word order in a sentence",
+     "parent": "web.en.sentence",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.meaning",
+      "web.en.rules"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-composition.s3"
+     ]
+    },
+    {
+     "id": "web.en.sentence.capitals",
+     "name": "Capital letters for names",
+     "parent": "web.en.sentence",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sentence.order"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-vocabulary-grammar-and-p.s5"
+     ]
+    },
+    {
+     "id": "web.en.sentence.end-marks",
+     "name": "Ending a sentence: . ? !",
+     "parent": "web.en.sentence",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sentence.capitals"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-vocabulary-grammar-and-p.s4"
+     ]
+    },
+    {
+     "id": "web.en.sentence.who-did",
+     "name": "Who did what",
+     "parent": "web.en.sentence",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sentence.end-marks"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s8"
+     ]
+    },
+    {
+     "id": "web.en.sentence.verbs",
+     "name": "Verbs: doing words",
+     "parent": "web.en.sentence",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sentence.who-did"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-vocabulary-grammar-and-p.s6"
+     ]
+    },
+    {
+     "id": "web.en.reading",
+     "name": "Reading short passages",
+     "parent": "",
+     "premise": "en.sentence",
+     "needs": [
+      "web.en.sentence"
+     ]
+    },
+    {
+     "id": "web.en.reading.retrieval",
+     "name": "Reading: find the answer",
+     "parent": "web.en.reading",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.sentence"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s17",
+      "uk:dfe.en.x.reading-comprehension.s44"
+     ]
+    },
+    {
+     "id": "web.en.reading.vocabulary",
+     "name": "Reading: words in context",
+     "parent": "web.en.reading",
+     "levels": [
+      "KS1"
+     ],
+     "needs": [
+      "web.en.reading.retrieval"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s21",
+      "uk:dfe.en.x.reading-comprehension.s38"
+     ]
+    },
+    {
+     "id": "web.en.reading.inference",
+     "name": "Reading: inference",
+     "parent": "web.en.reading",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.reading.vocabulary"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s12",
+      "uk:dfe.en.x.reading-comprehension.s40"
+     ]
+    },
+    {
+     "id": "web.en.purpose",
+     "name": "Texts and their purpose",
+     "parent": "",
+     "premise": "en.purpose",
+     "needs": [
+      "web.en.reading"
+     ]
+    },
+    {
+     "id": "web.en.purpose.fact-opinion",
+     "name": "Fact or opinion",
+     "parent": "web.en.purpose",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.reading"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s60"
+     ]
+    },
+    {
+     "id": "web.en.purpose.why-written",
+     "name": "Why a text was written",
+     "parent": "web.en.purpose",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.purpose.fact-opinion"
+     ],
+     "views": [
+      "uk:dfe.en.x.writing-composition.s35",
+      "uk:dfe.en.x.reading-comprehension.s30"
+     ]
+    },
+    {
+     "id": "web.en.purpose.longer",
+     "name": "Reading longer texts",
+     "parent": "web.en.purpose",
+     "levels": [
+      "KS2"
+     ],
+     "needs": [
+      "web.en.purpose.why-written"
+     ],
+     "views": [
+      "uk:dfe.en.x.reading-comprehension.s42",
+      "uk:dfe.en.x.reading-comprehension.s61"
+     ]
+    }
+   ],
+   "templates": {
+    "web.en.sounds.count": [
+     "enw-sound-count"
+    ],
+    "web.en.sounds.rhyme": [
+     "enw-rhyme"
+    ],
+    "web.en.sounds.syllables": [
+     "enw-syllables"
+    ],
+    "web.en.letters.after": [
+     "enw-letter-after"
+    ],
+    "web.en.letters.before": [
+     "enw-letter-before"
+    ],
+    "web.en.letters.vowels": [
+     "enw-vowel"
+    ],
+    "web.en.letters.abc-order": [
+     "enw-abc-first"
+    ],
+    "web.en.phonics.first": [
+     "enw-first-letter"
+    ],
+    "web.en.phonics.last": [
+     "enw-last-letter"
+    ],
+    "web.en.phonics.middle": [
+     "enw-middle"
+    ],
+    "web.en.phonics.digraph": [
+     "enw-digraph"
+    ],
+    "web.en.phonics.long": [
+     "enw-long-vowel"
+    ],
+    "web.en.phonics.alternative": [
+     "enw-alt-spelling"
+    ],
+    "web.en.spell.cvc": [
+     "enw-spell-cvc"
+    ],
+    "web.en.spell.blends": [
+     "enw-spell-blend"
+    ],
+    "web.en.spell.digraphs": [
+     "enw-spell-digraph"
+    ],
+    "web.en.spell.long-vowels": [
+     "enw-spell-long"
+    ],
+    "web.en.rules.ff-ll-ss": [
+     "enw-spell-ffllss"
+    ],
+    "web.en.rules.plurals": [
+     "enw-plural"
+    ],
+    "web.en.rules.endings": [
+     "enw-ending"
+    ],
+    "web.en.rules.exceptions": [
+     "enw-spell-exception"
+    ],
+    "web.en.rules.days": [
+     "enw-days",
+     "enw-days-before"
+    ],
+    "web.en.rules.homophones": [
+     "enw-homophone"
+    ],
+    "web.en.meaning.opposites": [
+     "enw-opposite"
+    ],
+    "web.en.meaning.odd-one-out": [
+     "enw-odd-one"
+    ],
+    "web.en.meaning.synonyms": [
+     "enw-synonym"
+    ],
+    "web.en.meaning.families": [
+     "enw-family"
+    ],
+    "web.en.sentence.order": [
+     "enw-word-order"
+    ],
+    "web.en.sentence.capitals": [
+     "enw-capital"
+    ],
+    "web.en.sentence.end-marks": [
+     "enw-end-mark"
+    ],
+    "web.en.sentence.who-did": [
+     "enw-who-did"
+    ],
+    "web.en.sentence.verbs": [
+     "enw-verb"
+    ],
+    "web.en.reading.retrieval": [
+     "enw-retrieve"
+    ],
+    "web.en.reading.vocabulary": [
+     "enw-vocab"
+    ],
+    "web.en.reading.inference": [
+     "enw-infer"
+    ],
+    "web.en.purpose.fact-opinion": [
+     "enw-fact-opinion"
+    ],
+    "web.en.purpose.why-written": [
+     "enw-purpose"
+    ],
+    "web.en.purpose.longer": [
+     "enw-longer"
+    ]
+   },
+   "questions": [
+    {
+     "id": "enw-sound-count",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "n",
+      "nw"
+     ],
+     "items": [
+      [
+       "cat",
+       "3",
+       "three"
+      ],
+      [
+       "dog",
+       "3",
+       "three"
+      ],
+      [
+       "ship",
+       "3",
+       "three"
+      ],
+      [
+       "fish",
+       "3",
+       "three"
+      ],
+      [
+       "frog",
+       "4",
+       "four"
+      ],
+      [
+       "stop",
+       "4",
+       "four"
+      ],
+      [
+       "sun",
+       "3",
+       "three"
+      ],
+      [
+       "tree",
+       "3",
+       "three"
+      ],
+      [
+       "light",
+       "3",
+       "three"
+      ],
+      [
+       "rain",
+       "3",
+       "three"
+      ],
+      [
+       "moon",
+       "3",
+       "three"
+      ],
+      [
+       "thin",
+       "3",
+       "three"
+      ],
+      [
+       "clap",
+       "4",
+       "four"
+      ],
+      [
+       "jump",
+       "4",
+       "four"
+      ],
+      [
+       "boat",
+       "3",
+       "three"
+      ],
+      [
+       "bell",
+       "3",
+       "three"
+      ],
+      [
+       "up",
+       "2",
+       "two"
+      ],
+      [
+       "at",
+       "2",
+       "two"
+      ],
+      [
+       "splash",
+       "5",
+       "five"
+      ]
+     ],
+     "text": "Say the word “{w}” slowly. How many sounds can you hear in it?",
+     "key": "{n} | {nw}",
+     "typed": [
+      "{n}"
+     ],
+     "wrong": "{w}"
+    },
+    {
+     "id": "enw-rhyme",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "o"
+     ],
+     "items": [
+      [
+       "cat",
+       "hat",
+       "hat, dog or sun"
+      ],
+      [
+       "pig",
+       "wig",
+       "cup, wig or bed"
+      ],
+      [
+       "sun",
+       "run",
+       "hat, top or run"
+      ],
+      [
+       "bed",
+       "red",
+       "red, pin or cup"
+      ],
+      [
+       "log",
+       "frog",
+       "bun, frog or lip"
+      ],
+      [
+       "cake",
+       "lake",
+       "ring, moon or lake"
+      ],
+      [
+       "night",
+       "kite",
+       "kite, rain or boat"
+      ],
+      [
+       "bee",
+       "tree",
+       "ship, tree or hand"
+      ],
+      [
+       "star",
+       "car",
+       "fish, leg or car"
+      ],
+      [
+       "moon",
+       "spoon",
+       "spoon, chair or pen"
+      ],
+      [
+       "bell",
+       "shell",
+       "drum, shell or kite"
+      ],
+      [
+       "fox",
+       "box",
+       "cat, hen or box"
+      ],
+      [
+       "goat",
+       "coat",
+       "coat, bus or milk"
+      ],
+      [
+       "ring",
+       "king",
+       "sock, king or bag"
+      ]
+     ],
+     "text": "Which word rhymes with “{w}”: {o}?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{w}"
+    },
+    {
+     "id": "enw-syllables",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "n",
+      "nw"
+     ],
+     "items": [
+      [
+       "cat",
+       "1",
+       "one"
+      ],
+      [
+       "rabbit",
+       "2",
+       "two"
+      ],
+      [
+       "butterfly",
+       "3",
+       "three"
+      ],
+      [
+       "banana",
+       "3",
+       "three"
+      ],
+      [
+       "elephant",
+       "3",
+       "three"
+      ],
+      [
+       "sun",
+       "1",
+       "one"
+      ],
+      [
+       "tiger",
+       "2",
+       "two"
+      ],
+      [
+       "computer",
+       "3",
+       "three"
+      ],
+      [
+       "caterpillar",
+       "4",
+       "four"
+      ],
+      [
+       "window",
+       "2",
+       "two"
+      ],
+      [
+       "helicopter",
+       "4",
+       "four"
+      ],
+      [
+       "pencil",
+       "2",
+       "two"
+      ],
+      [
+       "umbrella",
+       "3",
+       "three"
+      ],
+      [
+       "watermelon",
+       "4",
+       "four"
+      ],
+      [
+       "school",
+       "1",
+       "one"
+      ],
+      [
+       "dinosaur",
+       "3",
+       "three"
+      ]
+     ],
+     "text": "Clap the beats as you say “{w}”. How many syllables (beats) does it have?",
+     "key": "{n} | {nw}",
+     "typed": [
+      "{n}"
+     ],
+     "wrong": "{w}"
+    },
+    {
+     "answer_type": "short",
+     "marks": 1,
+     "id": "enw-letter-after",
+     "vars": {
+      "i": [
+       0,
+       24
+      ]
+     },
+     "let": {
+      "l": "pick(i, 'a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z')",
+      "m": "pick(i + 1, 'a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z')"
+     },
+     "text": "Which letter comes straight after {l} in the alphabet?",
+     "key": "{m}",
+     "typed": [
+      "{m}"
+     ],
+     "wrong": "{l}"
+    },
+    {
+     "answer_type": "short",
+     "marks": 1,
+     "id": "enw-letter-before",
+     "vars": {
+      "i": [
+       1,
+       25
+      ]
+     },
+     "let": {
+      "l": "pick(i, 'a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z')",
+      "m": "pick(i - 1, 'a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z')"
+     },
+     "text": "Which letter comes just before {l} in the alphabet?",
+     "key": "{m}",
+     "typed": [
+      "{m}"
+     ],
+     "wrong": "{l}"
+    },
+    {
+     "answer_type": "short",
+     "marks": 1,
+     "id": "enw-vowel",
+     "vars": {
+      "i": [
+       0,
+       25
+      ]
+     },
+     "let": {
+      "l": "pick(i, 'a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z')",
+      "k": "i == 0 || i == 4 || i == 8 || i == 14 || i == 20 ? 'vowel' : 'consonant'",
+      "x": "k == 'vowel' ? 'consonant' : 'vowel'"
+     },
+     "text": "Is the letter {l} a vowel or a consonant?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-abc-first",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "k",
+      "o",
+      "x"
+     ],
+     "items": [
+      [
+       "ant",
+       "cup, ant or bus",
+       "cup"
+      ],
+      [
+       "bed",
+       "bed, hat or door",
+       "hat"
+      ],
+      [
+       "cake",
+       "sun, milk or cake",
+       "sun"
+      ],
+      [
+       "fox",
+       "zip, fox or goat",
+       "zip"
+      ],
+      [
+       "jam",
+       "jam, lamp or kite",
+       "lamp"
+      ],
+      [
+       "nest",
+       "pen, owl or nest",
+       "pen"
+      ],
+      [
+       "queen",
+       "tent, queen or rain",
+       "tent"
+      ],
+      [
+       "map",
+       "map, van or sock",
+       "van"
+      ],
+      [
+       "bird",
+       "web, hand or bird",
+       "web"
+      ],
+      [
+       "coat",
+       "yak, coat or jug",
+       "yak"
+      ],
+      [
+       "drum",
+       "drum, rope or leg",
+       "rope"
+      ],
+      [
+       "egg",
+       "toy, nut or egg",
+       "toy"
+      ],
+      [
+       "boat",
+       "bus, boat or book",
+       "bus"
+      ],
+      [
+       "sand",
+       "sand, sun or ship",
+       "sun"
+      ],
+      [
+       "car",
+       "cup, cow or car",
+       "cup"
+      ],
+      [
+       "tap",
+       "top, tap or ten",
+       "top"
+      ]
+     ],
+     "text": "Which of these words comes first in alphabetical order: {o}?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-first-letter",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "sun",
+       "s",
+       "c"
+      ],
+      [
+       "map",
+       "m",
+       "n"
+      ],
+      [
+       "dog",
+       "d",
+       "b"
+      ],
+      [
+       "bat",
+       "b",
+       "d"
+      ],
+      [
+       "pen",
+       "p",
+       "b"
+      ],
+      [
+       "top",
+       "t",
+       "d"
+      ],
+      [
+       "fan",
+       "f",
+       "v"
+      ],
+      [
+       "net",
+       "n",
+       "m"
+      ],
+      [
+       "leg",
+       "l",
+       "r"
+      ],
+      [
+       "rat",
+       "r",
+       "w"
+      ],
+      [
+       "hat",
+       "h",
+       "a"
+      ],
+      [
+       "gap",
+       "g",
+       "j"
+      ],
+      [
+       "jam",
+       "j",
+       "g"
+      ],
+      [
+       "van",
+       "v",
+       "f"
+      ],
+      [
+       "web",
+       "w",
+       "v"
+      ],
+      [
+       "zip",
+       "z",
+       "s"
+      ],
+      [
+       "kit",
+       "k",
+       "c"
+      ],
+      [
+       "yes",
+       "y",
+       "e"
+      ]
+     ],
+     "text": "Which letter makes the first sound in “{w}”?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-last-letter",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "cat",
+       "t",
+       "c"
+      ],
+      [
+       "dog",
+       "g",
+       "d"
+      ],
+      [
+       "sun",
+       "n",
+       "s"
+      ],
+      [
+       "bed",
+       "d",
+       "b"
+      ],
+      [
+       "cup",
+       "p",
+       "c"
+      ],
+      [
+       "bus",
+       "s",
+       "b"
+      ],
+      [
+       "hen",
+       "n",
+       "m"
+      ],
+      [
+       "map",
+       "p",
+       "m"
+      ],
+      [
+       "fox",
+       "x",
+       "f"
+      ],
+      [
+       "lid",
+       "d",
+       "l"
+      ],
+      [
+       "jam",
+       "m",
+       "n"
+      ],
+      [
+       "web",
+       "b",
+       "w"
+      ],
+      [
+       "kit",
+       "t",
+       "k"
+      ],
+      [
+       "hug",
+       "g",
+       "h"
+      ],
+      [
+       "pot",
+       "t",
+       "p"
+      ]
+     ],
+     "text": "Which letter makes the last sound in “{w}”?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-middle",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "cat",
+       "a",
+       "e"
+      ],
+      [
+       "pin",
+       "i",
+       "e"
+      ],
+      [
+       "dog",
+       "o",
+       "a"
+      ],
+      [
+       "bus",
+       "u",
+       "o"
+      ],
+      [
+       "bed",
+       "e",
+       "a"
+      ],
+      [
+       "map",
+       "a",
+       "u"
+      ],
+      [
+       "sit",
+       "i",
+       "e"
+      ],
+      [
+       "hot",
+       "o",
+       "u"
+      ],
+      [
+       "cup",
+       "u",
+       "o"
+      ],
+      [
+       "leg",
+       "e",
+       "i"
+      ],
+      [
+       "fan",
+       "a",
+       "e"
+      ],
+      [
+       "lid",
+       "i",
+       "e"
+      ],
+      [
+       "mud",
+       "u",
+       "a"
+      ],
+      [
+       "pen",
+       "e",
+       "i"
+      ],
+      [
+       "top",
+       "o",
+       "a"
+      ]
+     ],
+     "text": "Which vowel letter makes the middle sound in “{w}”?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-digraph",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "ship",
+       "sh",
+       "s"
+      ],
+      [
+       "chip",
+       "ch",
+       "c"
+      ],
+      [
+       "thin",
+       "th",
+       "t"
+      ],
+      [
+       "ring",
+       "ng",
+       "n"
+      ],
+      [
+       "duck",
+       "ck",
+       "k"
+      ],
+      [
+       "shop",
+       "sh",
+       "h"
+      ],
+      [
+       "chin",
+       "ch",
+       "h"
+      ],
+      [
+       "moth",
+       "th",
+       "t"
+      ],
+      [
+       "song",
+       "ng",
+       "g"
+      ],
+      [
+       "sock",
+       "ck",
+       "c"
+      ],
+      [
+       "fish",
+       "sh",
+       "s"
+      ],
+      [
+       "much",
+       "ch",
+       "c"
+      ],
+      [
+       "bath",
+       "th",
+       "h"
+      ],
+      [
+       "king",
+       "ng",
+       "n"
+      ],
+      [
+       "when",
+       "wh",
+       "w"
+      ]
+     ],
+     "text": "Two letters together make one sound in “{w}”. Which two letters are they?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-long-vowel",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "rain",
+       "ai",
+       "a"
+      ],
+      [
+       "tree",
+       "ee",
+       "e"
+      ],
+      [
+       "night",
+       "igh",
+       "i"
+      ],
+      [
+       "boat",
+       "oa",
+       "o"
+      ],
+      [
+       "moon",
+       "oo",
+       "o"
+      ],
+      [
+       "car",
+       "ar",
+       "a"
+      ],
+      [
+       "fork",
+       "or",
+       "o"
+      ],
+      [
+       "hurt",
+       "ur",
+       "u"
+      ],
+      [
+       "cow",
+       "ow",
+       "o"
+      ],
+      [
+       "coin",
+       "oi",
+       "o"
+      ],
+      [
+       "near",
+       "ear",
+       "e"
+      ],
+      [
+       "hair",
+       "air",
+       "a"
+      ],
+      [
+       "seed",
+       "ee",
+       "e"
+      ],
+      [
+       "light",
+       "igh",
+       "i"
+      ],
+      [
+       "coat",
+       "oa",
+       "o"
+      ],
+      [
+       "star",
+       "ar",
+       "r"
+      ],
+      [
+       "turn",
+       "ur",
+       "r"
+      ],
+      [
+       "boil",
+       "oi",
+       "i"
+      ],
+      [
+       "fair",
+       "air",
+       "ai"
+      ]
+     ],
+     "text": "Which letters spell the vowel sound in “{w}”? (Two or three letters together make it.)",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-alt-spelling",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "f",
+      "x"
+     ],
+     "items": [
+      [
+       "cake",
+       "a-e/a_e/a e",
+       "a-e",
+       "a"
+      ],
+      [
+       "bike",
+       "i-e/i_e/i e",
+       "i-e",
+       "i"
+      ],
+      [
+       "home",
+       "o-e/o_e/o e",
+       "o-e",
+       "o"
+      ],
+      [
+       "tune",
+       "u-e/u_e/u e",
+       "u-e",
+       "u"
+      ],
+      [
+       "play",
+       "ay",
+       "ay",
+       "a"
+      ],
+      [
+       "day",
+       "ay",
+       "ay",
+       "a"
+      ],
+      [
+       "boy",
+       "oy",
+       "oy",
+       "o"
+      ],
+      [
+       "toy",
+       "oy",
+       "oy",
+       "o"
+      ],
+      [
+       "blue",
+       "ue",
+       "ue",
+       "u"
+      ],
+      [
+       "clue",
+       "ue",
+       "ue",
+       "u"
+      ],
+      [
+       "new",
+       "ew",
+       "ew",
+       "e"
+      ],
+      [
+       "few",
+       "ew",
+       "ew",
+       "e"
+      ],
+      [
+       "saw",
+       "aw",
+       "aw",
+       "a"
+      ],
+      [
+       "claw",
+       "aw",
+       "aw",
+       "a"
+      ],
+      [
+       "shape",
+       "a-e/a_e/a e",
+       "a-e",
+       "a"
+      ],
+      [
+       "smile",
+       "i-e/i_e/i e",
+       "i-e",
+       "i"
+      ]
+     ],
+     "text": "Which letters spell the vowel sound in “{w}”? (If the letters are split by another letter, write them like a-e.)",
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-cvc",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "cat",
+       "The ___ sat on the mat.",
+       "The cat sat on the mat.",
+       "3",
+       "kat"
+      ],
+      [
+       "dog",
+       "The ___ ran to the park.",
+       "The dog ran to the park.",
+       "3",
+       "dogg"
+      ],
+      [
+       "sun",
+       "The ___ is hot today.",
+       "The sun is hot today.",
+       "3",
+       "son"
+      ],
+      [
+       "pig",
+       "The ___ is in the mud.",
+       "The pig is in the mud.",
+       "3",
+       "pigg"
+      ],
+      [
+       "hat",
+       "Put on your ___.",
+       "Put on your hat.",
+       "3",
+       "hatt"
+      ],
+      [
+       "bed",
+       "I go to ___ at night.",
+       "I go to bed at night.",
+       "3",
+       "bedd"
+      ],
+      [
+       "cup",
+       "Drink from the ___.",
+       "Drink from the cup.",
+       "3",
+       "cop"
+      ],
+      [
+       "red",
+       "The bus is ___.",
+       "The bus is red.",
+       "3",
+       "rad"
+      ],
+      [
+       "net",
+       "Catch the fish in the ___.",
+       "Catch the fish in the net.",
+       "3",
+       "nett"
+      ],
+      [
+       "jam",
+       "I like ___ on toast.",
+       "I like jam on toast.",
+       "3",
+       "jamm"
+      ],
+      [
+       "pen",
+       "Write with a ___.",
+       "Write with a pen.",
+       "3",
+       "pin"
+      ],
+      [
+       "box",
+       "The toys are in the ___.",
+       "The toys are in the box.",
+       "3",
+       "boks"
+      ],
+      [
+       "hen",
+       "The ___ laid an egg.",
+       "The hen laid an egg.",
+       "3",
+       "hin"
+      ],
+      [
+       "mud",
+       "The pig rolled in the ___.",
+       "The pig rolled in the mud.",
+       "3",
+       "mad"
+      ],
+      [
+       "six",
+       "I am ___ years old.",
+       "I am six years old.",
+       "3",
+       "siks"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-blend",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "frog",
+       "The ___ hopped into the pond.",
+       "The frog hopped into the pond.",
+       "4",
+       "forg"
+      ],
+      [
+       "stop",
+       "The bus will ___ here.",
+       "The bus will stop here.",
+       "4",
+       "sop"
+      ],
+      [
+       "clap",
+       "Let us ___ our hands.",
+       "Let us clap our hands.",
+       "4",
+       "cap"
+      ],
+      [
+       "drum",
+       "He hit the ___.",
+       "He hit the drum.",
+       "4",
+       "dum"
+      ],
+      [
+       "flag",
+       "The ___ is on the pole.",
+       "The flag is on the pole.",
+       "4",
+       "falg"
+      ],
+      [
+       "swim",
+       "Fish can ___.",
+       "Fish can swim.",
+       "4",
+       "sim"
+      ],
+      [
+       "jump",
+       "I can ___ high.",
+       "I can jump high.",
+       "4",
+       "jup"
+      ],
+      [
+       "hand",
+       "Hold my ___.",
+       "Hold my hand.",
+       "4",
+       "han"
+      ],
+      [
+       "milk",
+       "The cat drank the ___.",
+       "The cat drank the milk.",
+       "4",
+       "mik"
+      ],
+      [
+       "tent",
+       "We slept in a ___.",
+       "We slept in a tent.",
+       "4",
+       "tet"
+      ],
+      [
+       "nest",
+       "The bird sat on its ___.",
+       "The bird sat on its nest.",
+       "4",
+       "nets"
+      ],
+      [
+       "crab",
+       "A ___ walked on the sand.",
+       "A crab walked on the sand.",
+       "4",
+       "carb"
+      ],
+      [
+       "step",
+       "Mind the ___.",
+       "Mind the step.",
+       "4",
+       "sep"
+      ],
+      [
+       "plum",
+       "I ate a ___.",
+       "I ate a plum.",
+       "4",
+       "pum"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-digraph",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "ship",
+       "The ___ sailed on the sea.",
+       "The ship sailed on the sea.",
+       "4",
+       "sip"
+      ],
+      [
+       "chip",
+       "I ate a hot ___.",
+       "I ate a hot chip.",
+       "4",
+       "cip"
+      ],
+      [
+       "thin",
+       "The stick is very ___.",
+       "The stick is very thin.",
+       "4",
+       "tin"
+      ],
+      [
+       "duck",
+       "The ___ swam on the pond.",
+       "The duck swam on the pond.",
+       "4",
+       "duk"
+      ],
+      [
+       "ring",
+       "She has a gold ___.",
+       "She has a gold ring.",
+       "4",
+       "rin"
+      ],
+      [
+       "shop",
+       "We went to the ___.",
+       "We went to the shop.",
+       "4",
+       "sop"
+      ],
+      [
+       "chin",
+       "He has a cut on his ___.",
+       "He has a cut on his chin.",
+       "4",
+       "cin"
+      ],
+      [
+       "bath",
+       "I have a ___ at night.",
+       "I have a bath at night.",
+       "4",
+       "baf"
+      ],
+      [
+       "sock",
+       "I lost my ___.",
+       "I lost my sock.",
+       "4",
+       "sok"
+      ],
+      [
+       "king",
+       "The ___ wore a crown.",
+       "The king wore a crown.",
+       "4",
+       "kin"
+      ],
+      [
+       "fish",
+       "The ___ swam fast.",
+       "The fish swam fast.",
+       "4",
+       "fis"
+      ],
+      [
+       "much",
+       "Thank you very ___.",
+       "Thank you very much.",
+       "4",
+       "mutch"
+      ],
+      [
+       "song",
+       "We sang a ___.",
+       "We sang a song.",
+       "4",
+       "sog"
+      ],
+      [
+       "lunch",
+       "We had ___ at noon.",
+       "We had lunch at noon.",
+       "5",
+       "lunsh"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-long",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "rain",
+       "The ___ made us wet.",
+       "The rain made us wet.",
+       "4",
+       "rane"
+      ],
+      [
+       "tree",
+       "The bird is in the ___.",
+       "The bird is in the tree.",
+       "4",
+       "tre"
+      ],
+      [
+       "night",
+       "The stars come out at ___.",
+       "The stars come out at night.",
+       "5",
+       "nite"
+      ],
+      [
+       "boat",
+       "We sailed in a ___.",
+       "We sailed in a boat.",
+       "4",
+       "bote"
+      ],
+      [
+       "moon",
+       "The ___ is bright tonight.",
+       "The moon is bright tonight.",
+       "4",
+       "mune"
+      ],
+      [
+       "car",
+       "Dad drove the ___.",
+       "Dad drove the car.",
+       "3",
+       "kar"
+      ],
+      [
+       "fork",
+       "Eat with a knife and ___.",
+       "Eat with a knife and fork.",
+       "4",
+       "fawk"
+      ],
+      [
+       "turn",
+       "It is your ___.",
+       "It is your turn.",
+       "4",
+       "tern"
+      ],
+      [
+       "cow",
+       "The ___ gave us milk.",
+       "The cow gave us milk.",
+       "3",
+       "cou"
+      ],
+      [
+       "coin",
+       "I found a ___.",
+       "I found a coin.",
+       "4",
+       "coyn"
+      ],
+      [
+       "hair",
+       "She brushed her ___.",
+       "She brushed her hair.",
+       "4",
+       "hare"
+      ],
+      [
+       "play",
+       "Can I ___ with you?",
+       "Can I play with you?",
+       "4",
+       "plai"
+      ],
+      [
+       "star",
+       "Look at that ___.",
+       "Look at that star.",
+       "4",
+       "starr"
+      ],
+      [
+       "seed",
+       "Plant the ___ in soil.",
+       "Plant the seed in soil.",
+       "4",
+       "sead"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-ffllss",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "off",
+       "Turn the light ___.",
+       "Turn the light off.",
+       "3",
+       "of"
+      ],
+      [
+       "hill",
+       "We ran up the ___.",
+       "We ran up the hill.",
+       "4",
+       "hil"
+      ],
+      [
+       "kiss",
+       "Give Gran a ___.",
+       "Give Gran a kiss.",
+       "4",
+       "kis"
+      ],
+      [
+       "buzz",
+       "Bees ___ in the garden.",
+       "Bees buzz in the garden.",
+       "4",
+       "buz"
+      ],
+      [
+       "back",
+       "Come ___ soon.",
+       "Come back soon.",
+       "4",
+       "bak"
+      ],
+      [
+       "cliff",
+       "The ___ is very high.",
+       "The cliff is very high.",
+       "5",
+       "clif"
+      ],
+      [
+       "bell",
+       "Ring the ___.",
+       "Ring the bell.",
+       "4",
+       "bel"
+      ],
+      [
+       "dress",
+       "She wore a red ___.",
+       "She wore a red dress.",
+       "5",
+       "dres"
+      ],
+      [
+       "fizz",
+       "The drink will ___.",
+       "The drink will fizz.",
+       "4",
+       "fiz"
+      ],
+      [
+       "neck",
+       "A giraffe has a long ___.",
+       "A giraffe has a long neck.",
+       "4",
+       "nek"
+      ],
+      [
+       "puff",
+       "The wolf will huff and ___.",
+       "The wolf will huff and puff.",
+       "4",
+       "puf"
+      ],
+      [
+       "doll",
+       "The ___ has blue eyes.",
+       "The doll has blue eyes.",
+       "4",
+       "dol"
+      ],
+      [
+       "grass",
+       "The ___ is green.",
+       "The grass is green.",
+       "5",
+       "gras"
+      ],
+      [
+       "lock",
+       "Please ___ the door.",
+       "Please lock the door.",
+       "4",
+       "lok"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-plural",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "r",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "cat",
+       "cats",
+       "cates"
+      ],
+      [
+       "fox",
+       "foxes",
+       "foxs"
+      ],
+      [
+       "bus",
+       "buses",
+       "buss"
+      ],
+      [
+       "dog",
+       "dogs",
+       "doges"
+      ],
+      [
+       "dish",
+       "dishes",
+       "dishs"
+      ],
+      [
+       "church",
+       "churches",
+       "churchs"
+      ],
+      [
+       "box",
+       "boxes",
+       "boxs"
+      ],
+      [
+       "hat",
+       "hats",
+       "hates"
+      ],
+      [
+       "wish",
+       "wishes",
+       "wishs"
+      ],
+      [
+       "bench",
+       "benches",
+       "benchs"
+      ],
+      [
+       "pen",
+       "pens",
+       "penes"
+      ],
+      [
+       "brush",
+       "brushes",
+       "brushs"
+      ],
+      [
+       "glass",
+       "glasses",
+       "glasss"
+      ],
+      [
+       "book",
+       "books",
+       "bookes"
+      ],
+      [
+       "match",
+       "matches",
+       "matchs"
+      ]
+     ],
+     "text": "Write the plural of “{r}” (the word for more than one).",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-ending",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "r",
+      "a",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "jump",
+       "–ing",
+       "jumping",
+       "jumpping"
+      ],
+      [
+       "help",
+       "–ed",
+       "helped",
+       "helpt"
+      ],
+      [
+       "hop",
+       "–ing",
+       "hopping",
+       "hoping"
+      ],
+      [
+       "run",
+       "–ing",
+       "running",
+       "runing"
+      ],
+      [
+       "skip",
+       "–ed",
+       "skipped",
+       "skiped"
+      ],
+      [
+       "bake",
+       "–ing",
+       "baking",
+       "bakeing"
+      ],
+      [
+       "smile",
+       "–ed",
+       "smiled",
+       "smileed"
+      ],
+      [
+       "hope",
+       "–ing",
+       "hoping",
+       "hopeing"
+      ],
+      [
+       "cry",
+       "–ed",
+       "cried",
+       "cryed"
+      ],
+      [
+       "try",
+       "–ed",
+       "tried",
+       "tryed"
+      ],
+      [
+       "happy",
+       "–er",
+       "happier",
+       "happyer"
+      ],
+      [
+       "big",
+       "–est",
+       "biggest",
+       "bigest"
+      ],
+      [
+       "sit",
+       "–ing",
+       "sitting",
+       "siting"
+      ],
+      [
+       "ride",
+       "–ing",
+       "riding",
+       "rideing"
+      ],
+      [
+       "carry",
+       "–ed",
+       "carried",
+       "carryed"
+      ],
+      [
+       "stop",
+       "–ed",
+       "stopped",
+       "stoped"
+      ],
+      [
+       "play",
+       "–ed",
+       "played",
+       "plaied"
+      ],
+      [
+       "fast",
+       "–est",
+       "fastest",
+       "fasttest"
+      ]
+     ],
+     "text": "Add {a} to “{r}”. Write the new word.",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-spell-exception",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "s",
+      "f",
+      "n",
+      "x"
+     ],
+     "items": [
+      [
+       "are",
+       "Where ___ my shoes?",
+       "Where are my shoes?",
+       "3",
+       "ar"
+      ],
+      [
+       "said",
+       "Mum ___ we can go out.",
+       "Mum said we can go out.",
+       "4",
+       "sed"
+      ],
+      [
+       "was",
+       "It ___ a sunny day.",
+       "It was a sunny day.",
+       "3",
+       "wos"
+      ],
+      [
+       "one",
+       "I have ___ sister.",
+       "I have one sister.",
+       "3",
+       "wun"
+      ],
+      [
+       "friend",
+       "Sam is my best ___.",
+       "Sam is my best friend.",
+       "6",
+       "frend"
+      ],
+      [
+       "because",
+       "I wore a coat ___ it was cold.",
+       "I wore a coat because it was cold.",
+       "7",
+       "becos"
+      ],
+      [
+       "people",
+       "Lots of ___ came to the party.",
+       "Lots of people came to the party.",
+       "6",
+       "peeple"
+      ],
+      [
+       "school",
+       "We walk to ___.",
+       "We walk to school.",
+       "6",
+       "skool"
+      ],
+      [
+       "they",
+       "Are ___ coming too?",
+       "Are they coming too?",
+       "4",
+       "thay"
+      ],
+      [
+       "could",
+       "I ___ hear the birds.",
+       "I could hear the birds.",
+       "5",
+       "cud"
+      ],
+      [
+       "would",
+       "I ___ like a drink.",
+       "I would like a drink.",
+       "5",
+       "wud"
+      ],
+      [
+       "some",
+       "Can I have ___ cake?",
+       "Can I have some cake?",
+       "4",
+       "sum"
+      ],
+      [
+       "come",
+       "Please ___ in.",
+       "Please come in.",
+       "4",
+       "cum"
+      ],
+      [
+       "water",
+       "Fish live in ___.",
+       "Fish live in water.",
+       "5",
+       "worter"
+      ],
+      [
+       "again",
+       "Can we play ___?",
+       "Can we play again?",
+       "5",
+       "agen"
+      ],
+      [
+       "many",
+       "How ___ eggs are there?",
+       "How many eggs are there?",
+       "4",
+       "meny"
+      ],
+      [
+       "laugh",
+       "The joke made me ___.",
+       "The joke made me laugh.",
+       "5",
+       "larf"
+      ],
+      [
+       "busy",
+       "The shop is very ___.",
+       "The shop is very busy.",
+       "4",
+       "bizzy"
+      ]
+     ],
+     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
+     "say": "{w}. {f} {w}.",
+     "key": "{w}",
+     "typed": [
+      "{w}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "answer_type": "short",
+     "marks": 1,
+     "id": "enw-days",
+     "vars": {
+      "i": [
+       0,
+       6
+      ]
+     },
+     "let": {
+      "d": "pick(i, 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday')",
+      "k": "pick((i + 1) % 7, 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday')",
+      "x": "pick((i + 1) % 7, 'Munday|Teusday|Wensday|Thirsday|Fryday|Saterday|Sundy')"
+     },
+     "text": "Which day of the week comes after {d}? Spell it correctly.",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "answer_type": "short",
+     "marks": 1,
+     "id": "enw-days-before",
+     "vars": {
+      "i": [
+       0,
+       6
+      ]
+     },
+     "let": {
+      "d": "pick(i, 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday')",
+      "k": "pick((i + 6) % 7, 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday')",
+      "x": "pick((i + 6) % 7, 'Munday|Teusday|Wensday|Thirsday|Fryday|Saterday|Sundy')"
+     },
+     "text": "Which day of the week comes before {d}? Spell it correctly.",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-homophone",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "o",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "I can ___ the sea from here.",
+       "sea or see",
+       "see",
+       "sea"
+      ],
+      [
+       "Come over ___ and sit down.",
+       "here or hear",
+       "here",
+       "hear"
+      ],
+      [
+       "I can ___ the bell ringing.",
+       "here or hear",
+       "hear",
+       "here"
+      ],
+      [
+       "They put on ___ coats.",
+       "their or there",
+       "their",
+       "there"
+      ],
+      [
+       "The book is over ___.",
+       "their or there",
+       "there",
+       "their"
+      ],
+      [
+       "I ate ___ apples.",
+       "two or too",
+       "two",
+       "too"
+      ],
+      [
+       "We went ___ the park.",
+       "two or to",
+       "to",
+       "two"
+      ],
+      [
+       "I ___ the race!",
+       "won or one",
+       "won",
+       "one"
+      ],
+      [
+       "Look at the ___ sky.",
+       "blew or blue",
+       "blue",
+       "blew"
+      ],
+      [
+       "The wind ___ hard.",
+       "blew or blue",
+       "blew",
+       "blue"
+      ],
+      [
+       "I will ___ a letter.",
+       "right or write",
+       "write",
+       "right"
+      ],
+      [
+       "Turn ___ at the shop.",
+       "right or write",
+       "right",
+       "write"
+      ],
+      [
+       "The ___ was full of stars.",
+       "knight or night",
+       "night",
+       "knight"
+      ],
+      [
+       "The ___ rode a horse.",
+       "knight or night",
+       "knight",
+       "night"
+      ],
+      [
+       "She has a ___ dress.",
+       "knew or new",
+       "new",
+       "knew"
+      ],
+      [
+       "I ___ the answer.",
+       "knew or new",
+       "knew",
+       "new"
+      ]
+     ],
+     "text": "Which word fits the gap: “{s}” — {o}?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-opposite",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "f"
+     ],
+     "items": [
+      [
+       "hot",
+       "cold",
+       "cold"
+      ],
+      [
+       "big",
+       "small/little/tiny",
+       "small"
+      ],
+      [
+       "up",
+       "down",
+       "down"
+      ],
+      [
+       "happy",
+       "sad/unhappy",
+       "sad"
+      ],
+      [
+       "fast",
+       "slow",
+       "slow"
+      ],
+      [
+       "open",
+       "closed/shut",
+       "closed"
+      ],
+      [
+       "wet",
+       "dry",
+       "dry"
+      ],
+      [
+       "full",
+       "empty",
+       "empty"
+      ],
+      [
+       "tall",
+       "short",
+       "short"
+      ],
+      [
+       "day",
+       "night",
+       "night"
+      ],
+      [
+       "early",
+       "late",
+       "late"
+      ],
+      [
+       "win",
+       "lose",
+       "lose"
+      ],
+      [
+       "push",
+       "pull",
+       "pull"
+      ],
+      [
+       "top",
+       "bottom",
+       "bottom"
+      ],
+      [
+       "in",
+       "out",
+       "out"
+      ],
+      [
+       "old",
+       "new/young",
+       "new"
+      ],
+      [
+       "hard",
+       "soft/easy",
+       "soft"
+      ],
+      [
+       "quiet",
+       "loud/noisy",
+       "loud"
+      ]
+     ],
+     "text": "What is the opposite of “{w}”?",
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{w}"
+    },
+    {
+     "id": "enw-synonym",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "big",
+       "large/huge/enormous/giant/great/massive/gigantic",
+       "small",
+       "large"
+      ],
+      [
+       "small",
+       "little/tiny/wee/mini/minute",
+       "big",
+       "little"
+      ],
+      [
+       "happy",
+       "glad/cheerful/joyful/pleased/jolly/merry",
+       "sad",
+       "glad"
+      ],
+      [
+       "sad",
+       "unhappy/upset/miserable/glum/gloomy",
+       "happy",
+       "unhappy"
+      ],
+      [
+       "fast",
+       "quick/speedy/rapid/swift",
+       "slow",
+       "quick"
+      ],
+      [
+       "begin",
+       "start/commence",
+       "end",
+       "start"
+      ],
+      [
+       "shut",
+       "close",
+       "open",
+       "close"
+      ],
+      [
+       "angry",
+       "cross/mad/furious/annoyed",
+       "calm",
+       "cross"
+      ],
+      [
+       "cold",
+       "chilly/freezing/icy/frosty",
+       "hot",
+       "chilly"
+      ],
+      [
+       "look",
+       "see/watch/stare/gaze/peer/glance",
+       "listen",
+       "see"
+      ],
+      [
+       "shout",
+       "yell/scream/call/bellow/cry",
+       "whisper",
+       "yell"
+      ],
+      [
+       "jump",
+       "leap/hop/bound/spring",
+       "sit",
+       "leap"
+      ],
+      [
+       "end",
+       "finish/stop/close",
+       "start",
+       "finish"
+      ],
+      [
+       "quiet",
+       "silent/hushed/calm/still",
+       "loud",
+       "silent"
+      ],
+      [
+       "kind",
+       "nice/caring/gentle/friendly",
+       "mean",
+       "nice"
+      ]
+     ],
+     "text": "Write a word that means the same, or nearly the same, as “{w}”.",
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-family",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "w",
+      "k",
+      "o",
+      "x"
+     ],
+     "items": [
+      [
+       "help",
+       "helpful",
+       "helpful, helmet or hello",
+       "helmet"
+      ],
+      [
+       "play",
+       "player",
+       "plate, player or plan",
+       "plate"
+      ],
+      [
+       "kind",
+       "kindness",
+       "king, kite or kindness",
+       "king"
+      ],
+      [
+       "teach",
+       "teacher",
+       "teacher, teapot or tent",
+       "teapot"
+      ],
+      [
+       "happy",
+       "happiness",
+       "hippo, happiness or happen",
+       "hippo"
+      ],
+      [
+       "care",
+       "careful",
+       "car, carpet or careful",
+       "car"
+      ],
+      [
+       "friend",
+       "friendly",
+       "friendly, fried or fringe",
+       "fried"
+      ],
+      [
+       "sad",
+       "sadness",
+       "saddle, sadness or sand",
+       "saddle"
+      ],
+      [
+       "dark",
+       "darkness",
+       "dart, darling or darkness",
+       "dart"
+      ],
+      [
+       "joy",
+       "enjoy",
+       "enjoy, jog or join",
+       "jog"
+      ],
+      [
+       "paint",
+       "painter",
+       "pain, painter or pant",
+       "pain"
+      ],
+      [
+       "farm",
+       "farmer",
+       "far, form or farmer",
+       "far"
+      ],
+      [
+       "use",
+       "useful",
+       "useful, us or usher",
+       "us"
+      ],
+      [
+       "sing",
+       "singer",
+       "sign, singer or sink",
+       "sign"
+      ]
+     ],
+     "text": "Which word is in the same word family as “{w}” (built from it): {o}?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-odd-one",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "k",
+      "o",
+      "x"
+     ],
+     "items": [
+      [
+       "chair",
+       "chair, apple, pear or plum",
+       "apple"
+      ],
+      [
+       "sofa",
+       "dog, sofa, cat or horse",
+       "dog"
+      ],
+      [
+       "bread",
+       "red, blue, bread or green",
+       "red"
+      ],
+      [
+       "spoon",
+       "car, bus, train or spoon",
+       "car"
+      ],
+      [
+       "April",
+       "April, Monday, Friday or Sunday",
+       "Monday"
+      ],
+      [
+       "pillow",
+       "run, pillow, jump or hop",
+       "run"
+      ],
+      [
+       "shoe",
+       "nose, ear, shoe or eye",
+       "nose"
+      ],
+      [
+       "hammer",
+       "rose, daisy, tulip or hammer",
+       "rose"
+      ],
+      [
+       "ruler",
+       "ruler, carrot, pea or bean",
+       "carrot"
+      ],
+      [
+       "table",
+       "lion, table, tiger or bear",
+       "lion"
+      ],
+      [
+       "sock",
+       "milk, juice, sock or water",
+       "milk"
+      ],
+      [
+       "kite",
+       "cup, plate, bowl or kite",
+       "cup"
+      ],
+      [
+       "cloud",
+       "cloud, hat, coat or scarf",
+       "hat"
+      ],
+      [
+       "green",
+       "one, green, five or nine",
+       "one"
+      ]
+     ],
+     "text": "Which word does not belong with the others: {o}?",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-word-order",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "o",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "ate, Sam, apple, an",
+       "Sam ate an apple.",
+       "ate Sam apple an",
+       "Sam ate an apple."
+      ],
+      [
+       "to, school, walk, I",
+       "I walk to school.",
+       "to school walk I",
+       "I walk to school."
+      ],
+      [
+       "milk, drinks, cat, The",
+       "The cat drinks milk.",
+       "milk drinks cat The",
+       "The cat drinks milk."
+      ],
+      [
+       "loud, The, is, drum",
+       "The drum is loud./Is the drum loud?",
+       "loud The is drum",
+       "The drum is loud."
+      ],
+      [
+       "red, a, has, Mia, kite",
+       "Mia has a red kite.",
+       "red a has Mia kite",
+       "Mia has a red kite."
+      ],
+      [
+       "swim, can, Fish",
+       "Fish can swim./Can fish swim?",
+       "swim can Fish",
+       "Fish can swim."
+      ],
+      [
+       "the, in, sky, Birds, fly",
+       "Birds fly in the sky./In the sky birds fly.",
+       "the in sky Birds fly",
+       "Birds fly in the sky."
+      ],
+      [
+       "bed, at, sleep, I, night, in",
+       "I sleep in bed at night./At night I sleep in bed.",
+       "bed at sleep I night in",
+       "I sleep in bed at night."
+      ],
+      [
+       "football, plays, Tom, park, the, in",
+       "Tom plays football in the park./In the park Tom plays football.",
+       "football plays Tom park the in",
+       "Tom plays football in the park."
+      ],
+      [
+       "eats, rabbit, The, carrots",
+       "The rabbit eats carrots.",
+       "eats rabbit The carrots",
+       "The rabbit eats carrots."
+      ],
+      [
+       "rain, the, We, played, in",
+       "We played in the rain./In the rain we played.",
+       "rain the We played in",
+       "We played in the rain."
+      ],
+      [
+       "book, reading, is, Dad, a",
+       "Dad is reading a book./Is Dad reading a book?",
+       "book reading is Dad a",
+       "Dad is reading a book."
+      ],
+      [
+       "bus, the, We, school, to, took",
+       "We took the bus to school.",
+       "bus the We school to took",
+       "We took the bus to school."
+      ],
+      [
+       "green, are, Frogs",
+       "Frogs are green./Are frogs green?",
+       "green are Frogs",
+       "Frogs are green."
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Put these words in order to make a sentence: {o}"
+    },
+    {
+     "id": "enw-capital",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "My friend sam has a dog.",
+       "Sam",
+       "friend"
+      ],
+      [
+       "We went to london by train.",
+       "London",
+       "train"
+      ],
+      [
+       "On friday we had a party.",
+       "Friday",
+       "party"
+      ],
+      [
+       "Today i am going swimming.",
+       "I",
+       "going"
+      ],
+      [
+       "Our holiday was in spain.",
+       "Spain",
+       "holiday"
+      ],
+      [
+       "My birthday is in june.",
+       "June",
+       "birthday"
+      ],
+      [
+       "We visited paris last year.",
+       "Paris",
+       "year"
+      ],
+      [
+       "Ben and lily played chess.",
+       "Lily",
+       "chess"
+      ],
+      [
+       "Grandma lives in wales.",
+       "Wales",
+       "lives"
+      ],
+      [
+       "Christmas is in december.",
+       "December",
+       "is"
+      ],
+      [
+       "Our dog is called rex.",
+       "Rex",
+       "dog"
+      ],
+      [
+       "The river thames runs through the city.",
+       "Thames",
+       "river"
+      ],
+      [
+       "We play football every saturday.",
+       "Saturday",
+       "football"
+      ]
+     ],
+     "text": "Which word in this sentence should start with a capital letter? “{s}”",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-end-mark",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "m",
+      "x"
+     ],
+     "items": [
+      [
+       "Where is my coat",
+       "?",
+       "."
+      ],
+      [
+       "What time is it",
+       "?",
+       "."
+      ],
+      [
+       "Can we go to the park",
+       "?",
+       "."
+      ],
+      [
+       "I like ice cream",
+       ".",
+       "?"
+      ],
+      [
+       "The sky is blue",
+       ".",
+       "?"
+      ],
+      [
+       "Help, the house is on fire",
+       "!",
+       "."
+      ],
+      [
+       "What a great goal",
+       "!",
+       "."
+      ],
+      [
+       "My cat is black",
+       ".",
+       "?"
+      ],
+      [
+       "How old are you",
+       "?",
+       "."
+      ],
+      [
+       "Watch out",
+       "!",
+       "."
+      ],
+      [
+       "We had pasta for tea",
+       ".",
+       "?"
+      ],
+      [
+       "Do you like apples",
+       "?",
+       "."
+      ],
+      [
+       "Wow, that is amazing",
+       "!",
+       "."
+      ],
+      [
+       "The shop opens at nine",
+       ".",
+       "?"
+      ]
+     ],
+     "let": {
+      "n": "m == '?' ? 'question' + ' mark' : m == '!' ? 'exclamation' + ' mark' : 'full stop'"
+     },
+     "text": "Which punctuation mark should end this sentence? “{s}”",
+     "key": "{m} | {n}",
+     "typed": [
+      "{n}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-who-did",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "q",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "The dog chased the cat.",
+       "Who did the chasing?",
+       "the dog/dog",
+       "the cat",
+       "the dog"
+      ],
+      [
+       "Mia threw the ball to Sam.",
+       "Who threw the ball?",
+       "Mia",
+       "Sam",
+       "Mia"
+      ],
+      [
+       "The bird ate the worm.",
+       "Who did the eating?",
+       "the bird/bird",
+       "the worm",
+       "the bird"
+      ],
+      [
+       "Grandad fixed the bike.",
+       "Who fixed something?",
+       "Grandad",
+       "the bike",
+       "Grandad"
+      ],
+      [
+       "The teacher read a story to the class.",
+       "Who read the story?",
+       "the teacher/teacher",
+       "the class",
+       "the teacher"
+      ],
+      [
+       "Ben helped his sister.",
+       "Who was helped?",
+       "his sister/sister/Ben’s sister",
+       "Ben",
+       "his sister"
+      ],
+      [
+       "The fox chased the rabbit.",
+       "Who was chased?",
+       "the rabbit/rabbit",
+       "the fox",
+       "the rabbit"
+      ],
+      [
+       "The baby dropped the cup.",
+       "What was dropped?",
+       "the cup/cup",
+       "the baby",
+       "the cup"
+      ],
+      [
+       "The farmer fed the pigs.",
+       "Who did the feeding?",
+       "the farmer/farmer",
+       "the pigs",
+       "the farmer"
+      ],
+      [
+       "Leo painted the fence.",
+       "What did Leo paint?",
+       "the fence/fence",
+       "Leo",
+       "the fence"
+      ],
+      [
+       "The girl kicked the ball.",
+       "Who kicked the ball?",
+       "the girl/girl",
+       "the ball",
+       "the girl"
+      ],
+      [
+       "The cat scratched the dog.",
+       "Who was scratched?",
+       "the dog/dog",
+       "the cat",
+       "the dog"
+      ],
+      [
+       "Dad cooked dinner for us.",
+       "Who cooked?",
+       "Dad",
+       "us",
+       "Dad"
+      ],
+      [
+       "The wind blew the leaves.",
+       "What did the wind blow?",
+       "the leaves/leaves",
+       "the wind",
+       "the leaves"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Read: “{s}” {q}"
+    },
+    {
+     "id": "enw-verb",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "Sam kicks the ball.",
+       "kicks",
+       "ball"
+      ],
+      [
+       "The bird sings.",
+       "sings",
+       "bird"
+      ],
+      [
+       "I jumped over the log.",
+       "jumped",
+       "log"
+      ],
+      [
+       "We ran home.",
+       "ran",
+       "home"
+      ],
+      [
+       "The baby cried.",
+       "cried",
+       "baby"
+      ],
+      [
+       "Mum drives the car.",
+       "drives",
+       "car"
+      ],
+      [
+       "The frog hops.",
+       "hops",
+       "frog"
+      ],
+      [
+       "They swim in the sea.",
+       "swim",
+       "sea"
+      ],
+      [
+       "The dog barked loudly.",
+       "barked",
+       "loudly"
+      ],
+      [
+       "Ella paints a picture.",
+       "paints",
+       "picture"
+      ],
+      [
+       "The sun shines.",
+       "shines",
+       "sun"
+      ],
+      [
+       "I write a letter.",
+       "write",
+       "letter"
+      ],
+      [
+       "The cat sleeps on the mat.",
+       "sleeps",
+       "mat"
+      ],
+      [
+       "Tom climbed the tree.",
+       "climbed",
+       "tree"
+      ]
+     ],
+     "text": "Which word is the verb (the doing word) in this sentence? “{s}”",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-retrieve",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "p",
+      "q",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "Kai had a red bike. Every morning he rode it to school. One day the chain fell off, so he had to walk.",
+       "What colour was Kai’s bike?",
+       "red",
+       "blue",
+       "red"
+      ],
+      [
+       "Kai had a red bike. Every morning he rode it to school. One day the chain fell off, so he had to walk.",
+       "Why did Kai have to walk?",
+       "the chain fell off/his chain fell off/chain fell off/the chain came off/his bike broke",
+       "it rained",
+       "the chain fell off"
+      ],
+      [
+       "Lola the cat lived on a farm. She liked to sleep in the warm barn. At night she chased mice.",
+       "Where did Lola like to sleep?",
+       "in the warm barn/the barn/barn/in the barn/the warm barn",
+       "in the house",
+       "in the warm barn"
+      ],
+      [
+       "Lola the cat lived on a farm. She liked to sleep in the warm barn. At night she chased mice.",
+       "What did Lola chase at night?",
+       "mice",
+       "birds",
+       "mice"
+      ],
+      [
+       "It was snowing. Ava put on her hat, her scarf and her blue gloves. Then she ran outside to build a snowman.",
+       "What colour were Ava’s gloves?",
+       "blue",
+       "red",
+       "blue"
+      ],
+      [
+       "It was snowing. Ava put on her hat, her scarf and her blue gloves. Then she ran outside to build a snowman.",
+       "What did Ava go outside to build?",
+       "a snowman/snowman",
+       "a sandcastle",
+       "a snowman"
+      ],
+      [
+       "The shop opens at nine o’clock. It sells bread, milk and fruit. On Sundays it closes at four.",
+       "What time does the shop open?",
+       "nine o’clock/nine/9/9 o’clock/9:00",
+       "four",
+       "nine o’clock"
+      ],
+      [
+       "The shop opens at nine o’clock. It sells bread, milk and fruit. On Sundays it closes at four.",
+       "On which day does the shop close at four?",
+       "Sunday/Sundays/on Sundays/on Sunday",
+       "Monday",
+       "Sunday"
+      ],
+      [
+       "Owls are birds that hunt at night. They have big eyes to help them see in the dark. Most owls eat mice and insects.",
+       "When do owls hunt?",
+       "at night/night",
+       "in the day",
+       "at night"
+      ],
+      [
+       "Owls are birds that hunt at night. They have big eyes to help them see in the dark. Most owls eat mice and insects.",
+       "What helps owls see in the dark?",
+       "big eyes/their big eyes/their eyes/eyes",
+       "their wings",
+       "big eyes"
+      ],
+      [
+       "First, Zac filled the watering can. Next, he watered the beans. Last of all, he picked three ripe tomatoes.",
+       "What did Zac do after he filled the watering can?",
+       "he watered the beans/watered the beans/water the beans",
+       "he picked tomatoes",
+       "he watered the beans"
+      ],
+      [
+       "First, Zac filled the watering can. Next, he watered the beans. Last of all, he picked three ripe tomatoes.",
+       "How many tomatoes did Zac pick?",
+       "3/three/three ripe tomatoes",
+       "two",
+       "3"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Read this: “{p}” {q}"
+    },
+    {
+     "id": "enw-vocab",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "w",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "The giant was enormous; he was taller than a house.",
+       "enormous",
+       "huge/very big/big/giant/massive/large/gigantic",
+       "small",
+       "huge"
+      ],
+      [
+       "The mouse was so timid that it hid from everyone.",
+       "timid",
+       "shy/scared/frightened/nervous/afraid/fearful",
+       "brave",
+       "shy"
+      ],
+      [
+       "After the long race, Jo was exhausted and fell asleep.",
+       "exhausted",
+       "tired/very tired/worn out/sleepy/weary",
+       "awake",
+       "tired"
+      ],
+      [
+       "The kitten was tiny; it fitted in my hand.",
+       "tiny",
+       "small/very small/little/minute/teeny",
+       "big",
+       "small"
+      ],
+      [
+       "The baby was furious and screamed and kicked.",
+       "furious",
+       "angry/very angry/cross/mad/raging",
+       "happy",
+       "angry"
+      ],
+      [
+       "The soup was scalding, so we waited for it to cool.",
+       "scalding",
+       "very hot/hot/boiling/burning",
+       "cold",
+       "very hot"
+      ],
+      [
+       "Mo was delighted with his present and smiled all day.",
+       "delighted",
+       "happy/very happy/pleased/glad/thrilled/overjoyed",
+       "sad",
+       "happy"
+      ],
+      [
+       "The path was narrow; only one person could walk on it.",
+       "narrow",
+       "thin/not wide/slim/tight",
+       "wide",
+       "thin"
+      ],
+      [
+       "The room was silent; nobody made a sound.",
+       "silent",
+       "quiet/very quiet/hushed/noiseless/still",
+       "noisy",
+       "quiet"
+      ],
+      [
+       "The ancient castle was built a thousand years ago.",
+       "ancient",
+       "old/very old/aged",
+       "new",
+       "old"
+      ],
+      [
+       "The cake was delicious, so I asked for more.",
+       "delicious",
+       "tasty/yummy/nice/lovely/scrumptious",
+       "horrible",
+       "tasty"
+      ],
+      [
+       "The dog was filthy after rolling in the mud.",
+       "filthy",
+       "dirty/very dirty/muddy/mucky/grubby",
+       "clean",
+       "dirty"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Read: “{s}” What does the word “{w}” mean?"
+    },
+    {
+     "id": "enw-infer",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "q",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "Zara stamped her feet and folded her arms. “It is not fair!” she shouted.",
+       "How does Zara feel?",
+       "angry/cross/mad/annoyed/furious/upset",
+       "happy",
+       "angry"
+      ],
+      [
+       "Leo’s hands shook as he walked on stage. He could hear his heart thumping.",
+       "How does Leo feel?",
+       "nervous/scared/frightened/worried/afraid/anxious",
+       "bored",
+       "nervous"
+      ],
+      [
+       "Gran opened the box and gasped. Then a huge smile spread across her face.",
+       "How does Gran feel about what is in the box?",
+       "happy/pleased/delighted/surprised/excited/glad",
+       "angry",
+       "happy"
+      ],
+      [
+       "Everyone was wearing coats and scarves, and their breath made little clouds.",
+       "What is the weather like?",
+       "cold/very cold/freezing/chilly/icy/wintry",
+       "hot",
+       "cold"
+      ],
+      [
+       "Sam looked at his empty plate and his tummy rumbled. It was hours since lunch.",
+       "How does Sam feel?",
+       "hungry/starving/very hungry",
+       "full",
+       "hungry"
+      ],
+      [
+       "The streets were wet, puddles were everywhere and people carried umbrellas.",
+       "What had the weather been doing?",
+       "raining/rain/it had been raining/rainy",
+       "snowing",
+       "raining"
+      ],
+      [
+       "Nina yawned, rubbed her eyes and could not stop her head from nodding.",
+       "How does Nina feel?",
+       "tired/sleepy/exhausted/drowsy/weary",
+       "excited",
+       "tired"
+      ],
+      [
+       "Max kept looking at the door and checking the clock. His friend was very late.",
+       "How does Max feel?",
+       "worried/anxious/impatient/nervous/annoyed/fed up",
+       "sleepy",
+       "worried"
+      ],
+      [
+       "The children cheered and jumped up and down when the bell rang for the holidays.",
+       "How do the children feel?",
+       "happy/excited/thrilled/glad/delighted/joyful",
+       "sad",
+       "happy"
+      ],
+      [
+       "Ella’s lip wobbled and a tear ran down her cheek when her balloon flew away.",
+       "How does Ella feel?",
+       "sad/upset/unhappy/miserable",
+       "angry",
+       "sad"
+      ],
+      [
+       "Tom pulled the blanket over his head when the thunder crashed.",
+       "How does Tom feel about the thunder?",
+       "scared/frightened/afraid/terrified/nervous/worried",
+       "happy",
+       "scared"
+      ],
+      [
+       "The plants in the garden were brown and dry, and the ground was cracked.",
+       "What has the weather been like?",
+       "dry/hot/sunny/no rain/hot and dry/not rained",
+       "wet",
+       "dry"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Read: “{s}” {q}"
+    },
+    {
+     "id": "enw-fact-opinion",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "k",
+      "x"
+     ],
+     "items": [
+      [
+       "Dogs are the best pets.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "A spider has eight legs.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "London is in England.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Maths is the most fun subject.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "Water freezes when it is very cold.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Pizza tastes better than pasta.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "There are seven days in a week.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Winter is the nicest season.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "The Sun is a star.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Football is boring.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "Cows eat grass.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Red is the prettiest colour.",
+       "opinion",
+       "fact"
+      ],
+      [
+       "A triangle has three sides.",
+       "fact",
+       "opinion"
+      ],
+      [
+       "Cats are cuter than rabbits.",
+       "opinion",
+       "fact"
+      ]
+     ],
+     "text": "Is this a fact or an opinion? “{s}”",
+     "key": "{k}",
+     "typed": [
+      "{k}"
+     ],
+     "wrong": "{x}"
+    },
+    {
+     "id": "enw-purpose",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "s",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "Come to Sunny Park Zoo! It is the best day out in town, and children go free!",
+       "persuade/to persuade/persuading",
+       "entertain",
+       "persuade"
+      ],
+      [
+       "Frogs lay eggs called spawn. The spawn hatches into tadpoles.",
+       "inform/to inform/tell/to tell/informing/explain",
+       "persuade",
+       "inform"
+      ],
+      [
+       "Once upon a time, a little dragon was scared of the dark…",
+       "entertain/to entertain/entertaining",
+       "inform",
+       "entertain"
+      ],
+      [
+       "You must try Crunchy Flakes. They are the tastiest cereal ever!",
+       "persuade/to persuade/persuading",
+       "inform",
+       "persuade"
+      ],
+      [
+       "To make toast, put bread in the toaster and press the lever down.",
+       "inform/to inform/tell/to tell/instruct/to instruct/explain",
+       "entertain",
+       "inform"
+      ],
+      [
+       "The library is open from nine until five, Monday to Friday.",
+       "inform/to inform/tell/to tell/informing",
+       "entertain",
+       "inform"
+      ],
+      [
+       "The giant sneezed so hard that all the clouds blew away! Everyone laughed.",
+       "entertain/to entertain/entertaining",
+       "persuade",
+       "entertain"
+      ],
+      [
+       "Vote for me as class captain! I will make playtime longer.",
+       "persuade/to persuade/persuading",
+       "entertain",
+       "persuade"
+      ],
+      [
+       "Bees make honey from the nectar of flowers.",
+       "inform/to inform/tell/to tell/informing",
+       "persuade",
+       "inform"
+      ],
+      [
+       "Please recycle your bottles. It helps to keep our planet clean.",
+       "persuade/to persuade/persuading",
+       "entertain",
+       "persuade"
+      ],
+      [
+       "Captain Crumb sailed the seven seas looking for the lost cake of gold.",
+       "entertain/to entertain/entertaining",
+       "inform",
+       "entertain"
+      ],
+      [
+       "The Moon goes round the Earth about once a month.",
+       "inform/to inform/tell/to tell/informing",
+       "entertain",
+       "inform"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Why was this text written: to inform (tell), to persuade, or to entertain? “{s}”"
+    },
+    {
+     "id": "enw-longer",
+     "answer_type": "short",
+     "marks": 1,
+     "cols": [
+      "p",
+      "q",
+      "k",
+      "x",
+      "f"
+     ],
+     "items": [
+      [
+       "The Lighthouse. Every evening, old Mr Finch climbed the hundred steps of the lighthouse. He polished the great lamp until it shone, then lit it as the sun went down. Ships far out at sea saw its beam and knew to keep away from the rocks. One stormy night the lamp would not light. Mr Finch’s hands were cold and the wind howled, but he did not give up. At last, with a match held inside his coat, he got the flame to catch. Far away, a fishing boat turned safely towards home.",
+       "Why did ships keep away from the rocks?",
+       "they saw the beam/they saw the light/because of the light/the lighthouse beam/they saw its beam/the light warned them",
+       "the sea was calm",
+       "they saw the beam"
+      ],
+      [
+       "The Lighthouse. Every evening, old Mr Finch climbed the hundred steps of the lighthouse. He polished the great lamp until it shone, then lit it as the sun went down. Ships far out at sea saw its beam and knew to keep away from the rocks. One stormy night the lamp would not light. Mr Finch’s hands were cold and the wind howled, but he did not give up. At last, with a match held inside his coat, he got the flame to catch. Far away, a fishing boat turned safely towards home.",
+       "Which word in the text tells you the weather was bad that night?",
+       "stormy/howled",
+       "evening",
+       "stormy"
+      ],
+      [
+       "The Lighthouse. Every evening, old Mr Finch climbed the hundred steps of the lighthouse. He polished the great lamp until it shone, then lit it as the sun went down. Ships far out at sea saw its beam and knew to keep away from the rocks. One stormy night the lamp would not light. Mr Finch’s hands were cold and the wind howled, but he did not give up. At last, with a match held inside his coat, he got the flame to catch. Far away, a fishing boat turned safely towards home.",
+       "Which words show that Mr Finch kept trying?",
+       "he did not give up/did not give up/not give up",
+       "old Mr Finch",
+       "he did not give up"
+      ],
+      [
+       "The Lighthouse. Every evening, old Mr Finch climbed the hundred steps of the lighthouse. He polished the great lamp until it shone, then lit it as the sun went down. Ships far out at sea saw its beam and knew to keep away from the rocks. One stormy night the lamp would not light. Mr Finch’s hands were cold and the wind howled, but he did not give up. At last, with a match held inside his coat, he got the flame to catch. Far away, a fishing boat turned safely towards home.",
+       "What did Mr Finch use to light the lamp in the end?",
+       "a match/match",
+       "a torch",
+       "a match"
+      ],
+      [
+       "The Lighthouse. Every evening, old Mr Finch climbed the hundred steps of the lighthouse. He polished the great lamp until it shone, then lit it as the sun went down. Ships far out at sea saw its beam and knew to keep away from the rocks. One stormy night the lamp would not light. Mr Finch’s hands were cold and the wind howled, but he did not give up. At last, with a match held inside his coat, he got the flame to catch. Far away, a fishing boat turned safely towards home.",
+       "Where was the fishing boat going at the end?",
+       "home/towards home",
+       "to the rocks",
+       "home"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "What does “nocturnal” mean?",
+       "sleeps in the day and comes out at night/awake at night/active at night/comes out at night/out at night",
+       "has spines",
+       "sleeps in the day and comes out at night"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "Name one thing hedgehogs eat.",
+       "beetles/worms/slugs",
+       "grass",
+       "beetles"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "What does a hedgehog do when it is frightened?",
+       "rolls into a tight ball/rolls into a ball/curls into a ball/rolls up",
+       "runs away",
+       "rolls into a tight ball"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "Why do hedgehogs hibernate in winter?",
+       "food is hard to find/there is not much food/no food/food is hard to find in winter",
+       "they are hot",
+       "food is hard to find"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "What is the main purpose of this text: to inform, to persuade or to entertain?",
+       "inform/to inform/to tell/tell",
+       "entertain",
+       "inform"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "How far may a hedgehog walk in one night?",
+       "two kilometres/2 kilometres/2 km/two km/2km",
+       "two metres",
+       "two kilometres"
+      ],
+      [
+       "Hedgehogs. Hedgehogs are small, spiny mammals. They are nocturnal, which means they sleep in the day and come out at night. A hedgehog may walk two kilometres in one night looking for beetles, worms and slugs to eat. When it is frightened, a hedgehog rolls into a tight ball so that only its spines show. In winter, when food is hard to find, hedgehogs hibernate in nests of leaves. You can help hedgehogs by leaving a small gap under your garden fence.",
+       "How can you help hedgehogs?",
+       "leave a small gap under your garden fence/leave a gap under your fence/a gap under the fence/leave a gap",
+       "feed them milk",
+       "leave a small gap under your garden fence"
+      ]
+     ],
+     "key": "{alts(k)}",
+     "typed": [
+      "{f}"
+     ],
+     "wrong": "{x}",
+     "text": "Read this text. {p} Question: {q}"
+    }
+   ]
+  }
+ },
  "qgenRanges": {"site":false,"_generated":true,"_about":"EACH TEMPLATE SLOT'S RANGE FROM THE REAL PAPERS: written by tools/qgen-ranges.js (it needs the private papers; elsewhere the committed values are kept as data).","value":{"about":"GENERATED by tools/qgen-ranges.js — never edit by hand. Each template slot's range read from the board questions of the topics it teaches (the same word before it or unit after it, at least 5 values, whole numbers); laid over data/settings/qgen.json by tools/lib/qgen.js.","ranges":{"similar":{"from":13,"nodes":["dfe.ma.g.mens.simareavol","dfe.ma.g.s13","dfe.ma.g.s14","dfe.ma.g.s9","dfe.ma.g.shape.reason","dfe.ma.g.trans.rotenlarge","dfe.ma.r.ratio.compare","dfe.ma.r.ratio.s3"],"b":[9,20]},"angle-point":{"from":6,"nodes":["dfe.ma.g.angle.polygon","dfe.ma.g.s10","dfe.ma.g.shape.2d.s19","dfe.ma.g.shape.2d.s20","dfe.ma.g.shape.2d.s21","dfe.ma.g.shape.2d.s29"],"a":[23,82],"b":[5,176],"c":[25,125]},"cuboid":{"from":13,"nodes":["dfe.ma.g.mens.perimarea.s40","dfe.ma.g.mens.perimarea.s47","dfe.ma.g.mens.perimarea.s49","dfe.ma.g.mens.volume","dfe.ma.g.s1"],"l":[4,9]},"sector":{"from":22,"nodes":["dfe.ma.g.mens.arcs"],"r":[4,14]}},"kept":{}}},
  "examCountries": {"site":false,"_about":"A COUNTRY IS ONE BASE FACT (owner, 30 Nov): its government's publishing site and its exam regulator's register; read by the build (tools/gen/regulator-chain.js, qualification-register.js).","value":{"about":"A COUNTRY IS ONE BASE FACT (L11, owner 30 Nov): its government's publishing site and its exam regulator's register. Everything else (subject documents, boards, their papers and mark schemes, questions) is derived by tools/country-papers.js. `types`: the regulator's qualification type → the government collection written for it. Its boards, and every other source of papers, are entries of data/settings/sources.json.","countries":{"england":{"government":{"site":"https://www.gov.uk","api":"https://www.gov.uk/api","organisation":"department-for-education","query":"subject content"},"regulator":{"api":"https://register-api.ofqual.gov.uk/api/Qualifications","offered":"offeredInEngland","types":{"GCSE (9 to 1)":"GCSE subject content","GCE A Level":"GCE AS and A level subject content","GCE AS Level":"GCE AS and A level subject content"}}}}}},
  "expectedPapers": {"site":false,"_about":"WHICH SITTINGS THE LIBRARY EXPECTS (series, years, skips, papers per sitting), which no regulator file says; read by tools/content.js.","value":[{"board":"Edexcel","level":"A-Level","subject":"Maths","spec":"9MA0","label":"Edexcel A-level Maths","papers":["1","2","31","32"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"],"papers_in":{"June 2018":["1","2","3"]}},{"board":"Edexcel","level":"GCSE","subject":"Maths","spec":"1MA1","label":"Edexcel GCSE Maths","papers":["1F","2F","3F","1H","2H","3H"],"series":["June","November"],"from":2017,"to":2025,"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Maths","spec":"8300","label":"AQA GCSE Maths","papers":["1F","2F","3F","1H","2H","3H"],"series":["June","November"],"from":2017,"to":2025,"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Maths","spec":"7357","label":"AQA A-level Maths","papers":["1","2","3"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Maths","spec":"H240","label":"OCR A-level Maths","papers":["1","2","3"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Statistics","spec":"8382","label":"AQA GCSE Statistics","papers":["1F","2F","1H","2H"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Biology","spec":"7402","label":"AQA A-level Biology","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Chemistry","spec":"7405","label":"AQA A-level Chemistry","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Physics","spec":"7408","label":"AQA A-level Physics","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Psychology","spec":"7182","label":"AQA A-level Psychology","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Sociology","spec":"7192","label":"AQA A-level Sociology","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Economics","spec":"7136","label":"AQA A-level Economics","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Business","spec":"7132","label":"AQA A-level Business","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"History","spec":"7042","label":"AQA A-level History","papers":["1","2"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Politics","spec":"7152","label":"AQA A-level Politics","papers":["1","2","3"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"Geography","spec":"7037","label":"AQA A-level Geography","papers":["1","2"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"religious-studies","spec":"7062","label":"AQA A-level Religious Studies","papers":["1","2"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"A-Level","subject":"religious-studies","spec":"7172","label":"AQA A-level Philosophy","papers":["1","2"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Biology","spec":"8461","label":"AQA GCSE Biology","papers":["1F","2F","1H","2H"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Chemistry","spec":"8462","label":"AQA GCSE Chemistry","papers":["1F","2F","1H","2H"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Physics","spec":"8463","label":"AQA GCSE Physics","papers":["1F","2F","1H","2H"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"english-language","spec":"8700","label":"AQA GCSE English Language","papers":["1","2"],"series":["June","November"],"from":2017,"to":2025,"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"English Literature","spec":"8702","label":"AQA GCSE English Literature","papers":["1","2"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Geography","spec":"8035","label":"AQA GCSE Geography","papers":["1","2","3"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"History","spec":"8145","label":"AQA GCSE History","papers":["1","2"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"religious-studies","spec":"8062","label":"AQA GCSE Religious Studies","papers":["1","2"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Physical Education","spec":"8582","label":"AQA GCSE PE","papers":["1","2"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Business","spec":"8132","label":"AQA GCSE Business","papers":["1","2"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Psychology","spec":"8182","label":"AQA GCSE Psychology","papers":["1","2"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"AQA","level":"GCSE","subject":"Sociology","spec":"8192","label":"AQA GCSE Sociology","papers":["1","2"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Biology","spec":"H420","label":"OCR A-level Biology A","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Chemistry","spec":"H432","label":"OCR A-level Chemistry A","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Physics","spec":"H556","label":"OCR A-level Physics A","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Psychology","spec":"H567","label":"OCR A-level Psychology","papers":["1","2","3"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"English Literature","spec":"H472","label":"OCR A-level English Literature","papers":["1","2"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"Geography","spec":"H481","label":"OCR A-level Geography","papers":["1","2","3"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"A-Level","subject":"religious-studies","spec":"H573","label":"OCR A-level Religious Studies","papers":["1","2","3","4","5","6","7"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"GCSE","subject":"Biology","spec":"J247","label":"OCR GCSE Biology A","papers":["1","2","3","4"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"GCSE","subject":"Chemistry","spec":"J248","label":"OCR GCSE Chemistry A","papers":["1","2","3","4"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"GCSE","subject":"Physics","spec":"J249","label":"OCR GCSE Physics A","papers":["1","2","3","4"],"series":["June"],"from":2018,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"GCSE","subject":"English Literature","spec":"J352","label":"OCR GCSE English Literature","papers":["1","2"],"series":["June"],"from":2017,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]},{"board":"OCR","level":"GCSE","subject":"Psychology","spec":"J203","label":"OCR GCSE Psychology","papers":["1","2"],"series":["June"],"from":2019,"to":2025,"also":["November 2020","November 2021"],"skip":["June 2020","June 2021"]}]},

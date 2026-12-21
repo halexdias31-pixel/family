@@ -5,15 +5,19 @@
    part a tool makes, in one order. */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
-const KEYS = { table: 'qgen', derived: 'qgenDerived', facts: 'qgenFacts', ranges: 'qgenRanges' }, BUILT = { english: 'data/settings/qgen-english.json' };
+const KEYS = { table: 'qgen', derived: 'qgenDerived', facts: 'qgenFacts', ranges: 'qgenRanges', web: 'englishWeb' }, BUILT = { english: 'data/settings/qgen-english.json' };
 const FILE = 'data/settings/settings.json', target = part => FILE + '#' + KEYS[part];
 let cache = null;
 const all = () => { const f = path.join(ROOT, FILE), m = fs.statSync(f).mtimeMs; if (!cache || cache.m !== m) cache = { m, o: JSON.parse(fs.readFileSync(f, 'utf8')) }; return cache.o; };
+/* A HAND LIST (the English web, settings.json englishWeb `questions`): `cols` and `items` laid out as the one format's `vars` (i, the row) and `let` (each column picked by i) */
+const listed = t => !t.items ? t : Object.assign({}, ...Object.keys(t).filter(k => k !== 'cols' && k !== 'items').map(k => ({ [k]: t[k] })), {
+  vars: { i: [0, t.items.length - 1] }, let: Object.assign(Object.fromEntries(t.cols.map((c, j) => [c, "pick(i, '" + t.items.map(r => String(r[j])).join('|') + "')"])), t.let || {}) });
 function read(part) {
   if (BUILT[part]) { try { return JSON.parse(fs.readFileSync(path.join(ROOT, BUILT[part]), 'utf8')); } catch (e) { return null; } }
   if (!KEYS[part]) throw new Error('qgen-store: no part ' + part);
-  return (all()[KEYS[part]] || {}).value || null;
+  const v = (all()[KEYS[part]] || {}).value || null;
+  return part === 'web' && v ? { templates: (v.questions || []).map(listed) } : v;
 }
 const write = (part, v) => { const w = require('../gen.js').writeTarget_(target(part), v, {}); cache = null; return w; };
-const made = () => ['derived', 'english', 'facts', 'ranges'].map(p => read(p) || {});
+const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {});
 module.exports = { read, write, made, target, KEYS, BUILT };

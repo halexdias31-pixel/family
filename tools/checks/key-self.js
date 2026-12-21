@@ -119,6 +119,7 @@ module.exports = {
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
+module.exports.marker = marker; /* the site's one marker, loaded alone (tools/checks/english-web.js) */
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(process.env.LIB_ROOT && /^data-private\//.test(f) ? process.env.LIB_ROOT : path.join(__dirname, '../..'), f), 'utf8');
   const lib = held(read), f = faults(read, null, lib); f.slice(0, 40).forEach(x => console.error('key-self: ' + x));
