@@ -699,7 +699,13 @@ async function words_main(argv) {
       const i = L.findIndex((l, k) => k > 40 && new RegExp('^\\s{0,12}0?\\s{0,4}' + qn.split('').join('\\s{0,4}') + '\\b').test(l));
       console.log('  ms of ' + pid + ' at ' + noAns + ': ' + L.slice(Math.max(0, i), i + 10).map(l => JSON.stringify(l.slice(0, 24))).join(' '));
     }
-    tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    /* THE LESSON OF 21 DEC (1st Class Maths Edexcel vs rows held under its id): parts that do not match a held set are first asked WHY: a
+       held set from another origin (another board, publisher, or a copy from elsewhere: tools/worksheets.js clashOf) is a clash of identity,
+       never a misread; the importer gives such a sheet its own id (idOf) and this line says so, so no one fixes a reader that read right */
+    const qpE = chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}, heldDoc = all.find(r => r.paper_id === pid && r.kind === 'document');
+    const WS = require('../worksheets.js'), clash = qpE.sheet && heldDoc ? WS.clashOf(heldDoc, { company: (qpE.sheet.card || {}).company }, { board: (qpE.sheet.card || {}).exam_board || '' }, WS.hostOf(qpE.sheet.url)) : '';
+    if (clash) { tally('held set is another ' + clash + ' (a clash of identity, not a misread)', pid); if (args.length) console.log(pid + ': held set is another ' + clash + ' (held from ' + (heldDoc.source_url || '?') + '): not compared; its sheet takes its own id'); continue; }
+    tally(miss.length === held.get(pid).length ? 'no part matched (a misread)' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
     /* A PRINTED QUESTION NO LIVE ROW HOLDS (every row of it inactive, e.g. a hand split "8"/"8ii" of a question printed whole): its row of
        the read id comes back, active, worth what the paper prints (part dropped when the paper prints none); written to data/questions.json by

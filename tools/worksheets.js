@@ -21,13 +21,13 @@ function rows(L, html) {
   for (const m of html.matchAll(new RegExp(L.row, 'g'))) {
     /* by `fields` (a pattern each on the row; a `page` is the sheet's own page, its PDFs read there by follow) */
     if (L.details) { const F = k => L.details[k] ? ((new RegExp(L.details[k]).exec(m[1]) || [])[1] || '') : '', title = text(F('title')).replace(/[\s:–-]+$/, '');
-      const r = { title, sheet: F('sheet'), solutions: F('solutions'), page: F('page') };
+      const r = { title, sheet: F('sheet'), solutions: F('solutions'), page: F('page'), board: L.board || '', card: L.card };
       if (/\.pdf$/i.test(r.page)) { r.sheet = r.sheet || r.page.replace(/^http:/, 'https:'); r.page = ''; } /* a row whose page is its PDF itself */
       if (!title || !(r.sheet || r.page) || seen.has(title)) continue; seen.add(title); out.push(r); continue; }
     const cells = [...m[1].matchAll(new RegExp(L.cell, 'g'))].map(c => c[1]);
     const title = text(cells[L.cells.title] || ''), link = i => ((new RegExp(L.link).exec(cells[i] || '') || [])[1] || '');
     if (!title || !link(L.cells.sheet) || seen.has(title)) continue; seen.add(title);
-    out.push({ own: title, title: L.tag ? title + ' (' + L.tag + ')' : title, sheet: link(L.cells.sheet), solutions: link(L.cells.solutions) });
+    out.push({ own: title, title: L.tag ? title + ' (' + L.tag + ')' : title, sheet: link(L.cells.sheet), solutions: link(L.cells.solutions), board: L.board || '', card: L.card });
   }
   /* its own grade: blocks in order, highest first, a block ending where A-to-Z starts again */
   if (L.grade && L.grade.blocks === 'alphabetical') { let g = L.grade.top; out.forEach((r, i) => { if (i && (r.own || r.title).toLowerCase() < (out[i - 1].own || out[i - 1].title).toLowerCase()) g--; r.grade = g; }); }
@@ -37,7 +37,34 @@ function rows(L, html) {
    own }, the source's patterns standing for what it leaves out. A tag marks the page's sheets (title "<title> (<tag>)", so its id and name
    are its own beside a same-named sheet of another page) */
 function pages(L) {
-  return [].concat(L.index).map(p => typeof p === 'string' ? { url: p } : p).map(p => Object.assign({}, L, p, { tag: p.tag || '' }));
+  return [].concat(L.index).map(p => typeof p === 'string' ? { url: p } : p).map(p => Object.assign({}, L, p, { tag: p.tag || '', board: p.board || L.board || '',
+    /* the page's exam board (its `board`) rides on each sheet's card in the one exam-board detail past papers use (exam_board), so Find offers the board as a step */
+    card: Object.assign({}, L.card, p.card, (p.board || L.board) ? { exam_board: p.board || L.board } : {}) }));
+}
+/* A SET'S IDENTITY IS PUBLISHER + TOPIC + EXAM BOARD (+ EDITION) (owner, 21 Dec: 1st Class Maths prints AQA and Edexcel sheets of one topic;
+   the Edexcel import was refused when its parts were compared with rows held under the same id that were another sheet: a hand import of
+   an older or other board's copy (a Drive file), or another publisher's sheet filed under the id). A sheet's id is W-<source>-<title>[-<tag>]
+   as always, so every set already live keeps its id; but where a set is held under that id from ANOTHER origin (its card's source_url not on
+   this publisher's site, or naming another board or company), the new sheet is never compared with it: it takes its board in its id
+   (W-1CM-rotations-edexcel), then an edition number (-2, -3) if that too is taken by another origin. `lib` is data/questions.json's rows. */
+function idOf(L, r, lib) {
+  const base = 'W-' + L.id + '-' + slug(r.title), site = hostOf(L.url || [].concat(L.index).map(p => p.url || p)[0]), docs = new Map();
+  (lib || []).forEach(x => { if (x.kind === 'document' && x.paper_id) docs.set(x.paper_id, x); });
+  const ours = id => { const d = docs.get(id); return !d || clashOf(d, L, r, site) === ''; };
+  if (ours(base)) return base;
+  const b = slug(r.board || ''), withBoard = b && !base.endsWith('-' + b) ? base + '-' + b : base;
+  if (withBoard !== base && ours(withBoard)) return withBoard;
+  for (let n = 2; ; n++) if (ours(withBoard + '-' + n)) return withBoard + '-' + n;
+}
+const hostOf = u => (/^https?:\/\/(?:www\.)?([^/]+)/i.exec(String(u || '')) || [])[1] || '';
+/* WHY A HELD SET IS NOT THIS SHEET: '' when it is (or may be) the same; else 'board' (it names another exam board), 'publisher' (another
+   company's sheet), or 'edition' (a copy from elsewhere: a hand import whose words may differ). Read by the reader's guard too. */
+function clashOf(d, L, r, site) {
+  if (d.company && L.company && d.company !== L.company) return 'publisher';
+  if (d.exam_board && r.board && d.exam_board !== r.board) return 'board';
+  const h = hostOf(d.source_url);
+  if (h && site && h !== site) return 'edition';
+  return '';
 }
 /* EACH SHEET ONCE: a row whose sheet PDF an earlier row (any page of the source) already gave is the same sheet, not imported again */
 function once(R) { const seen = new Set(); return R.filter(r => !r.sheet || (!seen.has(r.sheet) && seen.add(r.sheet))); }
@@ -109,7 +136,7 @@ function readDays(L, get) {
 function held(L) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), ids = new Set(), names = new Set();
   all.forEach(r => { if (String(r.paper_id || '').startsWith('W-' + L.id + '-')) { ids.add(r.paper_id); if (r.kind === 'document' && r.name) names.add(flat(r.name)); if (r.worksheet) names.add(flat(r.worksheet)); } });
-  return r => ids.has('W-' + L.id + '-' + slug(r.title)) || names.has(flat(r.title));
+  return r => { const id = idOf(L, r, all); return ids.has(id) || (id === 'W-' + L.id + '-' + slug(r.title) && names.has(flat(r.title))); };
 }
 function main(argv) {
   const S = { sources: require('./lib/sources.js').load().worksheets() };
@@ -140,7 +167,7 @@ function main(argv) {
       fs.writeFileSync(pf, JSON.stringify(seenPages)); } Object.assign(r, seenPages[r.page]); });
     const ready = take.filter(r => r.sheet);
     console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held, ' + ready.length + ' to read' + (only ? ': ' + ready.map(r => r.title + (r.grade != null ? ' (grade ' + r.grade + ')' : '')).join('; ') : ''));
-    ready.forEach(r => { const pid = 'W-' + L.id + '-' + slug(r.title), sheet = Object.assign({ name: r.title, card: L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {}, r.solutions && (L.solutions || {}).read === 'handwritten' ? { hand: { trust: L.solutions.trust || ['computed'] } } : {});
+    ready.forEach(r => { const pid = idOf(L, r, lib), sheet = Object.assign({ name: r.title, card: r.card || L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {}, r.solutions && (L.solutions || {}).read === 'handwritten' ? { hand: { trust: L.solutions.trust || ['computed'] } } : {});
       papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false && !sheet.hand) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
     /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
     papers.filter(x => x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf');
@@ -162,4 +189,4 @@ function main(argv) {
     console.log(todo.length + ' dated sets packed for the Ledger (' + (cards.length - todo.length) + ' sent before)'); }
 }
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { rows, slug, pages, once, pageLinks, readListing, daysOf, dayCards, heldDays };
+module.exports = { rows, slug, idOf, clashOf, hostOf, pages, once, pageLinks, readListing, daysOf, dayCards, heldDays };

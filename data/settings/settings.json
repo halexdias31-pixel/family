@@ -24300,10 +24300,10 @@
     },
     "company": "1st Class Maths",
     "index": [
-     "https://www.1stclassmaths.com/edexcelrevision",
+     { "url": "https://www.1stclassmaths.com/edexcelrevision", "board": "Edexcel" },
      {
       "url": "https://www.1stclassmaths.com/aqarevision",
-      "tag": "AQA"
+      "tag": "AQA", "board": "AQA"
      }
     ],
     "row": "<tr class=\"[^\"]*wixui-table__row\"[^>]*>([\\s\\S]*?)</tr>",
