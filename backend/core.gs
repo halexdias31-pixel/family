@@ -472,15 +472,14 @@ function recordWrite_(t, row, what, fields) {
 function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
    who, kind, what, task and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
-/* A SIGN-IN'S ROW WRITTEN AFTER THE REPLY (live, 21 Dec: the events_log append took 2.1 s of a 13.6 s sign-in, the Ledger grown): `later`
+/* A SIGN-IN'S ROW WRITTEN AFTER ITS ANSWER (live, 21 Dec: the events_log append took 2.1 s of a 13.6 s sign-in, the Ledger grown): `later`
    queues the row in a script property (~50 ms) and the next keep-warm run (warmPayload, every 5 min) or the hourly batch writes the queue
    in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
-    const lock = LockService.getScriptLock();
-    if (lock.tryLock(1500)) try { const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    try { const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
       q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
-      props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ } finally { lock.releaseLock(); }
+      props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
   try {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
@@ -492,7 +491,7 @@ function recordEvent_(who, kind, what, task, data, later) {
 }
 /* THE QUEUED ROWS WRITTEN (recordEvent_ `later`), in one append; called by the keep-warm trigger and the hourly batch. */
 function eventQueueFlush_() {
-  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return 0;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(CORE_.ownMs)) return 0;
   try {
     const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
     if (!q.length) return 0;
