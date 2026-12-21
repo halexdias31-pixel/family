@@ -264,7 +264,7 @@ function templates(o) {
   const u = o.underlined.map(x => x.split('|'));
   if (u.length) T.push({ id: 'en-underline', answer_type: 'short', marks: 1, vars: { i: [0, u.length - 1] },
     let: { t: "pick(i, '" + u.map(x => x[0]).join('|') + "')", s: "pick(i, '" + u.map(x => x[1]).join('|') + "')", w: "pick(i, '" + u.map(x => x[2]).join('|') + "')" },
-    text: 'In the sentence “{s}”, which grammatical term names the words “{w}” (English Appendix 2 and its glossary)?', key: '{alts(t)}', typed: ['{alts(t)}'], wrong: 'word' });
+    text: 'In the sentence “{s}”, which grammatical term names the words “{w}” (English Appendix 2 and its glossary)?', key: '{alts(t)}', typed: ['{alts(t)}'], wrong: "{t == 'word' ? 'verb' : 'word'}" }); /* a near miss, never the key (gen-mark) */
   const em = o.endmark.map(x => x.split('|'));
   if (em.length) T.push({ id: 'en-endmark', answer_type: 'short', marks: 1, vars: { i: [0, em.length - 1] },
     let: { s: "pick(i, '" + em.map(x => x[0]).join('|') + "')", m: "pick(i, '" + em.map(x => x[1]).join('|') + "')", n: "pick(i, '" + em.map(x => x[2]).join('|') + "')" },
@@ -272,7 +272,7 @@ function templates(o) {
   const ap = o.apostrophe.map(x => x.split('|'));
   if (ap.length) T.push({ id: 'en-apostrophe', answer_type: 'short', marks: 1, vars: { i: [0, ap.length - 1] },
     let: { s: "pick(i, '" + ap.map(x => x[0]).join('|') + "')", w: "pick(i, '" + ap.map(x => x[1]).join('|') + "')" },
-    text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
+    text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{unquote(w)}' }); /* the word as the sentence has it, its apostrophe missing */
   /* CODE-MARKED TASKS (owner, 4 Dec: only code marks, by the scheme points tools/lib/qgen.js writes): the statement's own words are the task (`stmt`), a passage of its stage the
      material, the scheme the statement and, at KS4/GCSE, the GCSE objectives of its kind (reading AO1–AO4, writing AO5–AO6, spoken AO7–AO9) */
   const P = o.passages, AO = o.objectives, KS = Object.keys(P), list = (k, f) => "'" + P[k].map(x => x.split('¦')[f]).join('|') + "'",
@@ -294,7 +294,7 @@ function templates(o) {
   if (g.length) T.push({ id: 'en-term', answer_type: 'short', marks: 1, vars: { i: [0, g.length - 1] },
     let: { t: "pick(i, '" + g.map(x => x[0].split('/')[0]).join('|') + "')", c: "pick(i, '" + g.map(x => x[1].replace(/\|/g, '/')).join('|') + "')",
       k: "pick(i, '" + g.map(x => x[0]).join('|') + "')" },
-    text: 'Which grammatical term (English Appendix 2 and its glossary) is this? {c}', key: '{alts(k)}', typed: ['{t}'], wrong: 'word' });
+    text: 'Which grammatical term (English Appendix 2 and its glossary) is this? {c}', key: '{alts(k)}', typed: ['{t}'], wrong: "{k == 'word' ? 'verb' : 'word'}" }); /* a near miss, never the key (gen-mark) */
   return T;
 }
 
