@@ -23,15 +23,29 @@ const NEW_TASK_ID = '_new', SIGN_ROWS_ = {};
 const newTask_ = (k, idf) => { const at = 'new|' + k + '|' + (idf || '');
   return SIGN_ROWS_[at] || (SIGN_ROWS_[at] = { kind: k, _sign: 'new', [idf || 'id']: NEW_TASK_ID, title: sayRaw_({ w: 'new-task' }) }); };
 const newTaskOf_ = x => !!(x && x._sign === 'new');
-const NEW_ = { said: '', busy: false };
-function newTaskAnswer_(typed, box) {
+/* ITS DETAILS (owner, 20 Dec): one typeable box each beside Write…, typed and Enter, then empty, the same as Write…: When (its due) and Deadline
+   (its last day, its own detail), read by the one shared date reader (dateOf_) only, a past or unread date said, never guessed; People, a
+   first name each (the task joins their tasks by the one sharing set, `people`); Link, a web address (no upload: adding files on the site is
+   off, settings.json taskCreate). Held on the card as its tags until Write… adds the task with them through the one add. */
+const NEW_DETAILS_ = ['when', 'deadline', 'people', 'link'];
+const NEW_ = { said: '', busy: false, has: {} };
+const newIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + (d.getHours() || d.getMinutes() ? 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
+function newTaskDetail_(f, v) {
+  if (f === 'when' || f === 'deadline') { const d = dateOf_(v, true), day = new Date(); day.setHours(0, 0, 0, 0);
+    if (!d || d < day) { NEW_.said = { w: 'new-task-date' }; return; } NEW_.has[f] = newIso_(d); }
+  else if (f === 'people') NEW_.has.people = (NEW_.has.people || []).concat(v);
+  else if (f === 'link') { if (!/^https?:\/\/\S+$/i.test(v)) { NEW_.said = { w: 'new-task-how' }; return; } NEW_.has.link = v; }
+  NEW_.said = '';
+}
+function newTaskAnswer_(typed, box, f) {
   const v = String(typed || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
   if (!USER || NEW_.busy) return;
   if (!v) { NEW_.said = { w: 'new-task-how' }; paint(); return; }
   if (box) box.value = '';
-  NEW_.busy = true; NEW_.said = ''; paint();
-  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }), { again: () => newTaskAnswer_(v, null), undo: () => { NEW_.busy = false; } })
-    .then(d => { NEW_.busy = false; if (!d) return; NEW_.said = d.error ? d.error : d.said || ''; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  if (f && NEW_DETAILS_.indexOf(f) !== -1) { newTaskDetail_(f, v); paint(); return; }
+  const has = NEW_.has; NEW_.busy = true; NEW_.said = ''; paint();
+  saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: () => { NEW_.busy = false; } })
+    .then(d => { NEW_.busy = false; if (!d) return; NEW_.said = d.error ? d.error : d.said || ''; if (!d.error) NEW_.has = {}; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
 }
 /* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
@@ -62,9 +76,10 @@ function signAnswer_(typed, box) {
 const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
-  pill_('line', { text: NEW_.said || { w: 'new-task-how' } }),
-  pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })] }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t); else signAnswer_(t.value, t); } });
+  pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_DETAILS_.map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
+  [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],
+  NEW_DETAILS_.map(f => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID + f, sign: 'new', f }, label: label_('task', f), hint: label_('task', f) + '\u2026' }) }) }))) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t, t.dataset.f); else signAnswer_(t.value, t); } });
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
 /* ONE SIGN FLOW (owner, point 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
