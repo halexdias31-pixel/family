@@ -13,7 +13,9 @@ const FILE = path.join(__dirname, '..', 'data', 'machine', 'cards.json'), HAS = 
 /* the file's rows, then each new card whose paper is new and whose id is unused */
 function merged(rows, made) {
   const papers = new Set(rows.map(r => r.paper_id)), ids = new Set(rows.map(r => r.row_id));
-  const fresh = made.filter(r => r && typeof r.row_id === 'string' && typeof r.paper_id === 'string' && /^[PW]-/.test(r.paper_id) && !papers.has(r.paper_id) && !ids.has(r.row_id) && ids.add(r.row_id));
+  /* a set moved whole to its right id (settings questionAliases.papers) is never added again under its old id from a card the Ledger has not moved yet */
+  const moved = (require('./lib/one-settings.js').values().questionAliases || {}).papers || {};
+  const fresh = made.filter(r => r && typeof r.row_id === 'string' && typeof r.paper_id === 'string' && /^[PW]-/.test(r.paper_id) && !moved[r.paper_id.slice(2)] && !papers.has(r.paper_id) && !ids.has(r.row_id) && ids.add(r.row_id));
   return rows.concat(fresh);
 }
 /* A HELD CARD'S `lib_has` FOLLOWS THE LEDGER (`?cards=has`, backend/library-machine.gs libMachineHas_): a row whose words are not here keeps a

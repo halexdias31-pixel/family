@@ -57,8 +57,11 @@ function splitGate(name, rows, map, before) {
 function idsForLife(before, rows) {
   let A = {};
   try { A = (require('../lib/one-settings.js').values().questionAliases || {}).aliases || {}; } catch (e) { A = {}; }
+  /* (a row of a set moved whole: its id under the set's new id, by the site's own js/qaliases.js qMovedId_) */
+  const Q = {}; require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '../../js/qaliases.js'), 'utf8') + '; this.f = qMovedId_;', Q);
+  const moved = id => Q.f(id) !== id;
   const now = new Set((rows || []).map(r => r && String(r.row_id || '')));
-  const lost = (before || []).map(r => r && String(r.row_id || '')).filter(id => id && !now.has(id) && !A[id]);
+  const lost = (before || []).map(r => r && String(r.row_id || '')).filter(id => id && !now.has(id) && !A[id] && !moved(id));
   if (lost.length) throw new Error('tools/content.js library split questions: ' + lost.length + ' part id(s) dropped with no alias (' + lost.slice(0, 8).join(', ')
     + '). One item per printed part, ids for life: keep the part, or add it to data/settings/question-aliases.json.');
 }

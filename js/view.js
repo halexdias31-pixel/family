@@ -761,7 +761,10 @@ const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHO MADE IT (the schema's `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
 /* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (js/access.js madeByName_). tools/checks/one-detail-step.js */
-function boardOf_(x) { const k = String(x.exam_board || '').trim(); return { say: k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : '' }; }
+/* A QUESTION SET BY MORE THAN ONE BOARD (owner, 21 Dec: one question printed alike by AQA and Edexcel is held once, carrying both) holds a
+   list, ["AQA","Edexcel"]: said as a list, each its own answer (shell.js detailRead_, the one way a detail holds several values), so it is
+   found under each board; one board is said as one value. */
+function boardOf_(x) { const n = k => (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k, l = [].concat(x.exam_board == null ? [] : x.exam_board).map(k => String(k).trim()).filter(Boolean); return { say: l.length > 1 ? l.map(n) : l.length ? n(l[0]) : '' }; }
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');

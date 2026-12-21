@@ -7,10 +7,11 @@ const JS = path.join(ROOT, 'js', 'qaliases.js');
 const B = '/* ---------- QALIAS (generated) ---------- */\n', E = '/* ---------- END QALIAS ---------- */\n';
 
 function mapSrc() {
-  const a = (require('./lib/one-settings.js').values().questionAliases || {}).aliases || {};
-  const slim = {};
+  const Q = require('./lib/one-settings.js').values().questionAliases || {}, a = Q.aliases || {};
+  const slim = {}, moved = {};
+  Object.keys(Q.papers || {}).sort().forEach(k => { moved[k] = Q.papers[k]; });
   Object.keys(a).sort().forEach(k => { slim[k] = a[k].slot === undefined ? { to: a[k].to } : { to: a[k].to, slot: a[k].slot, of: a[k].of }; });
-  return 'const QALIAS = ' + JSON.stringify(slim) + ';\n';
+  return 'const QALIAS = ' + JSON.stringify(slim) + ';\n' + 'const QMOVED = ' + JSON.stringify(moved) + ';\n';
 }
 function want() {
   const js = blockInto(fs.readFileSync(JS, 'utf8'), B, E, mapSrc());

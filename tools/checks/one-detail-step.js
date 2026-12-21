@@ -20,7 +20,7 @@ const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PL
 const ONE = "return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])] }]";
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')");
+  const view = read('js/view.js').replace(p === 'boardco' ? "[].concat(x.exam_board == null ? [] : x.exam_board)" : '\0', "[].concat(x.exam_board || x.company || [])");
   let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = kinds.replace('"from": "boardOf_"', '"from": "sourceOf_"');
   { const g = got(p === 'one' ? 'one' : ''); if (!g || g.error) out.push('the page did not open or nextStepsNow_ threw: ' + ((g && g.error) || ''));
     else if (g.got.length !== 1 || g.got[0].length !== 1) out.push('a step offers more than one detail (js/view.js nextStepsNow_): ' + JSON.stringify(g.got)); }
@@ -34,8 +34,8 @@ function run(read, tracked, plant) {
     if (twice) out.push(twice + ' path file(s) hold a detail twice, so a step would draw Does not matter twice (js/shell.js nextRows_)'); }
   if (!/"examBoard": \{ "part": "say", "from": "boardOf_"/.test(kinds)) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
   { const fn = (/^function boardOf_\([^)]*\) \{[^\n]*/m.exec(view) || [''])[0], B = {};
-    try { require('vm').runInNewContext(fn + '; this.r = [boardOf_({ exam_board: "AQA" }).say, boardOf_({ company: "Corbett Maths" }).say].join("|");', B); } catch (e) { B.r = 'throws ' + e.message; }
-    if (B.r !== 'AQA|') out.push('boardOf_ reads more than exam_board (a maker is no board): ' + B.r); }
+    try { require('vm').runInNewContext(fn + '; this.r = [boardOf_({ exam_board: "AQA" }).say, boardOf_({ company: "Corbett Maths" }).say, [].concat(boardOf_({ exam_board: ["AQA", "Edexcel"] }).say).join("+")].join("|");', B); } catch (e) { B.r = 'throws ' + e.message; }
+    if (B.r !== 'AQA||AQA+Edexcel') out.push('boardOf_ reads more than exam_board (a maker is no board): ' + B.r); }
   return out;
 }
 module.exports = { run, fail: 'a Finder step mixes details', pass: 'one detail per step, one Does not matter, boards are boards',
