@@ -654,10 +654,10 @@ const chipNames_ = (all, detail) => { const by = CHIP_NAMES_.get(all) || CHIP_NA
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
 /* ONE MEANING, ONE STEP ON THE PATH (owner, 21 Dec: "Task › Questions › … › Question › …"): a path tag whose words say again what an earlier
-   tag says (the same words, a plural alike: Questions and Question, Videos and Video) is not drawn; the step stays chosen and an earlier tag
-   still goes back. Derived from the words, never a hand list. tools/checks/path-once.js. because: word:word */
+   tag says (the same words, a plural alike: Questions and Question, Videos and Video) is drawn once, at its LAST place (the later, narrower
+   step speaks for both; taken off, the earlier comes back, so no chosen step is ever hidden for good). Derived from the words, never a hand list. tools/checks/path-once.js. because: word:word */
 const meaning_ = h => String(h).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(es|s)$/, '');
-const pathOnce_ = () => { const seen = new Set(); return h => { if (!h) return true; const m = meaning_(h); if (!m) return true; if (seen.has(m)) return false; seen.add(m); return true; }; };
+const pathOnce_ = () => (h, i, all) => { const m = h && meaning_(h); return !m || !all.slice(i + 1).some(g => g && meaning_(g) === m); };
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's tasks as its rows (learn.js listRows_). */
 /* THE SCREEN'S RECORDS, ONCE A BUILD AND MINUTE (15 Dec: a tap built the listed order of ~8,000 records several times, once for the path file's
    question alone): the same build at the same minute with the same answers is the same list (learn.js listRows_ reads the clock to the minute,

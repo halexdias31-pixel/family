@@ -11,7 +11,7 @@ function run(read, tracked, b) { const plant = b && b.p, out = [];
   if (plant === 'card') sh = sh.replace("parts.unshift(failTag_('reload', say_({", "parts.unshift(taskCardOf_({ title: say_({");
   if (plant === 'banner') css += '\n.offline-banner { background: red; }';
   css = css.replace(require('../lib/gen.js').COMMENT_RE, ' ');
-  if (/taskCardOf_\(\{\s*title:\s*say_\(\{\s*w:\s*'load-failed'/.test(sh)) out.push('the load failure is not the one failure tag (shell.js failTag_)');
+  if (/parts\.unshift\(taskCardOf_\(/.test(sh)) out.push('the load failure is not the one failure tag (shell.js failTag_)');
   if (/\.(offline|error|err|banner|toast|alert)[\w-]*\s*[{,]/i.test(css)) out.push('a failure has a look of its own in css (offline, error, banner, toast or alert)');
   const fn = (/^const failTag_ = .*$/m.exec(st) || [''])[0]; if (!fn) return out.concat(['failTag_ not found']);
   const h = new Function('pill_', fn + '\nreturn failTag_;')((k, o) => k === 'row' ? '<p class="chips">' + o.html.join('') + '</p>' : '<button data-do="' + o.do + '">' + o.text + '</button>')('reload', 'Offline');

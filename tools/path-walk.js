@@ -90,7 +90,7 @@ if (process.argv[2] === '--breaks') {
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
       const len = await pathLen(), last = n === 5 && len > 0 && !want; /* off=<pill>: that pill by its words (seed 202981 took off one before the last) */
       const t = await pg.evaluate(([k, last, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [];
-        const b = want ? c.find(e => e.textContent.trim() === want) : last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] && +b.dataset.i === STUFF.base.length - 1 /* the last step itself, not a tag before a step the path says once (path-once) */ ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last, want]);
+        const b = want ? c.find(e => e.textContent.trim() === want) : last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last, want]);
       await settle(pg);
       if (/^last:/.test(t) && before.length && before[before.length - 1].len === len - 1) { const was = before.pop(), now = await screen(pg);
         if (now !== was.screen) bad.push('taking off ' + JSON.stringify(t.slice(5)) + ' did not give back the screen before it was chosen after: ' + did.join(' › ') + '\n    before: ' + was.screen.slice(0, 300) + '\n    after:  ' + now.slice(0, 300)); }
