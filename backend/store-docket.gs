@@ -35,7 +35,7 @@ const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? 
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
 const docketIsRow_ = r => S(r && r.kind) === TASK_KIND_DETAILS.was[DOCKET_KIND] && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
 /* ONE STORE (owner, 9 Dec: the docket kind folds into ordinary tasks): the rows are the Docket, always; the old cell is read only by a move
-   job (DOCKET_RAW_), and docket-cells-gone-9dec empties it once every person's rows are proven to read the same. */
+   job (DOCKET_RAW_) (its old cells emptied by docket-cells-gone-9dec, done). */
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;
 function docketRowsOn_() { return !DOCKET_RAW_; }
 /* ONE TASK AS A TASK ROW'S DETAILS, and back. `keys` only when the store would hand the details back in another order. */
@@ -194,35 +194,6 @@ function proofDocketRows_() {
   });
   Object.keys(by).forEach(pid => { if (!people.some(p => p.pid === pid)) bad.push('rows for ' + pid + ', who is not a person'); });
   return bad.join('; ');
-}
-/* ---------- THE OLD CELLS GO (owner, 9 Dec: the docket folds into ordinary tasks, one store): once every person's rows read the same Docket
-   as their cell (as JSON and as tasks), each non-empty todo cell is emptied, the whole row backed up first. A person whose rows read
-   otherwise stops the job and nothing changes; a re-run with every cell empty is "nothing to do". because: should.once+should.safe */
-const DOCKET_GONE_JOB = 'docket-cells-gone-9dec';
-function docketSameAsCell_(b, todo) {
-  if (!b || !b.head) return false;
-  const back = docketCellOf_(b.head.d, b.rows.map(x => x.d));
-  return docketSameCell_(back, todo) && sameDeepPure_(docketTasksOf_({ todo: back }), docketTasksOf_({ todo: todo }));
-}
-function docketCellsGoneJob_() {
-  return { tab: TAB.people, read: () => { DOCKET_RAW_ = true; clearCache(); const t = read(TAB.people); DOCKET_RAW_ = false; return t; },
-    from: t => {
-      const rows = t.rows.filter(r => S(r.person_id) && S(r.todo) !== '');
-      if (!rows.length) return [];
-      const by = docketAll_(docketImg_());
-      rows.forEach(r => { if (!docketSameAsCell_(by[S(r.person_id)], r.todo)) throw new Error(S(r.person_id) + "'s rows do not read the same Docket as the cell: nothing emptied"); });
-      return rows;
-    },
-    make: row => { const was = DOCKET_RAW_; DOCKET_RAW_ = true; clearCache();
-      try { const t = read(TAB.people), r = t.rows.find(x => S(x.person_id) === S(row.person_id)); if (!r) return 'no row'; setCell(t, r, 'todo', ''); return ''; }
-      finally { DOCKET_RAW_ = was; clearCache(); } },
-    said: l => l.length + " person(s)' old Docket cell emptied (the rows are the Docket; each backed up)" };
-}
-/* '' when every todo cell is empty and every person with rows has their header; else what is left. */
-function proofDocketCellsGone_() {
-  const left = docketRawPeople_().filter(p => S(p.todo) !== '').map(p => p.pid + ' still has a cell');
-  const by = docketAll_(docketImg_()); Object.keys(by).forEach(pid => { if (by[pid].rows.length && !by[pid].head) left.push(pid + ' has rows but no header'); });
-  return left.join('; ');
 }
 /* the tasks rows a people table holds, so a cut keeps their row numbers true. */
 const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) || [];
