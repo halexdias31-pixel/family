@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A SET MOVED WHOLE TO ITS RIGHT ID (owner, 21 Dec: 1st Class Maths holds only 1st Class Maths): each lib_questions row of a Corbett Maths set filed under W-1CM-* takes its W-CBM-* id, card with it (backup first). */
+  { id: 'set-moves-21dec', proof: () => proofSetMoves_(), backups: ['backup_set_moves_21dec'], retry: true,
+    what: 'each library row of a set moved to its right id (Corbett Maths sheets filed under 1st Class Maths) takes the new id, its card with it, its words untouched (each old id and text in the backup first)',
+    change: () => setMovesJob_() },
   /* THE ENTRY KIND UNDER ITS GLOSSARY NAME (owner, 20 Dec): each events_log row of the old answer kind given kind entry, in place, nothing else changed (backup first). */
   { id: 'entry-kind-20dec', proof: () => proofEntryKind_(), backups: ['backup_entry_kind_20dec'], retry: true,
     what: 'each events_log row of the old answer kind given its glossary kind, entry, in place; every other cell untouched (each old kind cell in the backup first)',
