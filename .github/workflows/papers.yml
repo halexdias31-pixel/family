@@ -124,7 +124,7 @@ jobs:
         run: |
           set -o pipefail; node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
           # the asks are done only when the sheets came whole and nothing waits on the reader's budget; else the next run takes them up
-          if [ "${{ steps.sheets.outcome }}" != failure ] && ! grep -q "budget spent" "$RUNNER_TEMP/read.log"; then rm -f .cache/papers/asks.json; echo "asks done"; else echo "::notice::asks left for the next run"; fi
+          if [ "${{ steps.sheets.outcome }}" != failure ] && ! grep -q "budget spent" "$RUNNER_TEMP/read.log"; then rm -f .cache/papers/asks.json; echo "asks done"; else echo "::notice::asks left for the next run"; echo read > "$RUNNER_TEMP/more.txt"; fi
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
@@ -154,6 +154,8 @@ jobs:
                 if (d.error) bad++; else { took++; Object.assign(sent, JSON.parse(fs.readFileSync(path.join(dir,f.replace(/json$/,"sent")),"utf8"))); fs.writeFileSync(sentF+".part", JSON.stringify(sent)); fs.renameSync(sentF+".part", sentF); }
               }
               console.log(took+" packs sent; "+later+" left for the next run; "+Object.keys(sent).length+" papers sent in all");
+              /* (work left and work done: the run asks for the next one itself, below) */
+              if (took && later) fs.writeFileSync(path.join(dir,"..","more.txt"),"packs\n");
               process.exit(bad?1:0); })();' "$RUNNER_TEMP/packs"
       # only what a later run needs is kept: each paper's text (<pdf>.txt) and sent.json; PDFs, OCR intermediates and half files go
       - name: Keep text only
@@ -178,6 +180,14 @@ jobs:
           # the newest save holds everything: older papers-* caches are dropped, so the repository's 10 GB never evicts the one needed
           gh api --paginate "repos/${{ github.repository }}/actions/caches?key=papers-" --jq '.actions_caches[]|select(.key|startswith("papers-"))|select(.key!="papers-${{ github.run_id }}")|.id' \
             | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id" >/dev/null && echo "dropped cache $id"; done
+      # WORK LEFT GOES ON BY ITSELF (owner, 22 Dec: a long re-read finished without anyone dispatching it): a run that read to its budget, or
+      # sent packs and left others, asks for the next run (after this one, as the group queues it); a run that made no progress asks nothing
+      - name: The next run, when work is left
+        if: inputs.shape == '' && !cancelled()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f "$RUNNER_TEMP/more.txt" ] || exit 0
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/papers.yml/dispatches" -f ref=main && echo "the next run asked for ($(cat "$RUNNER_TEMP/more.txt"))"
       - name: Deploy, so the new papers' cards go live
         if: inputs.shape == ''
         env: { GH_TOKEN: '${{ github.token }}' }
