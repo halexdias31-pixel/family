@@ -119,6 +119,7 @@ function passages(O) {
 }
 
 /* ---------- PASSAGES THE WEB WRITES: from what is known at a level, every word order seen in the texts ----------
+   (the things in them are slots, filled with the things known at the level: see written)
    WHO DOES THINGS: the words the texts put after ", said" (", said he."), names aside, that the texts put before "has" (one other than the reader, so "Who ...?" agrees): he, she. The web's sentences are the texts' own
    short sentences (3 to 6 words) with such an S, from the plainest texts first, every word known at the level; a passage is two or three of them, each with its own S and its
    own rest (so "Who ...?" has one answer), at least one needing this level's link. */
@@ -128,7 +129,7 @@ function grams() {
   const start = {}, said = {}, has = {};
   texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
     const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
-    if (!/^[A-Za-z ]+\.$/.test(s) || all.length < 3 || all.length > 6) return;
+    if (!/^[A-Za-z ]+\.$/.test(s) || all.length < 3 || all.length > 8) return;
     const k = all.join(' '), x = start[k] || (start[k] = { n: 0, plain: 0 }); x.n++; x.plain = Math.max(x.plain, t.plain || 0); }));
   const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && (has[w] || 0) >= 5 && !names().has(w)));
   GR = { start, who }; return GR;
@@ -137,15 +138,28 @@ function grams() {
 function plainness(O) { SENTS = null; texts().forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w)).length / ws.length : 0; }); GR = null; }
 function written(O, L) {
   const G = grams(), at = w => O.lev.has(w) && O.lev.get(w) <= L;
-  /* every short sentence (3 to 6 words) of the texts with a who-word first that the level can read, from the plainest texts first, this level's own first */
+  /* THE PATTERNS: the texts' short sentences with a who-word first, plainest first; a thing's word in one (a concrete noun, named as the texts
+     name things) is a slot, every other word kept as the text has it */
   if (!G.sorted) G.sorted = Object.entries(G.start).sort((a, b) => b[1].plain - a[1].plain || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.split(' ')).filter(w => G.who.has(w[0]));
-  const all = G.sorted
-    .filter(w => w.every(at) && !w.slice(1).includes(w[0])).map(w => ({ S: w[0], rest: w.slice(1).join(' '), level: Math.max(...w.map(x => O.lev.get(x))) }));
-  const out = [], used = new Set();
-  all.filter(x => x.level === L).concat(all.filter(x => x.level < L)).forEach(x => { if (out.length < 3 && !used.has(x.S) && !out.some(y => y.rest === x.rest)) { used.add(x.S); out.push(x); } });
-  if (out.length < 2 || !out.some(x => x.level === L)) return null;
-  const cap = w => (w === 'i' ? 'I' : w[0].toUpperCase() + w.slice(1)), say = x => cap(x.S) + ' ' + x.rest + '.';
-  return { id: 'web-' + L, title: 'the web', text: out.map(say).join(' '), level: L, sentences: out };
+  /* a slot is a thing's word after the, a, his or her (the words the texts most put before things) */
+  const DET = Object.entries(theBefore()).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
+  const thing = w => pos(w)[0] === 'n' && (rec(w) || {}).concrete && (theCount()[w] || 0) >= NOUN && !/s$/.test(w);
+  /* THE THINGS KNOWN HERE, this level's first; a slot takes one of the same near kind as the text's own, or keeps the text's own */
+  const things = [...O.lev.keys()].filter(w => at(w) && thing(w)).sort((a, b) => O.lev.get(b) - O.lev.get(a) || (a < b ? -1 : 1));
+  const out = [], used = new Set(), put = new Set();
+  const slots = w => w.some((y, i) => i && thing(y) && DET.includes(w[i - 1]));
+  /* sentences with a slot first: they are the ones the level's own things make new */
+  G.sorted.filter(slots).concat(G.sorted.filter(w => !slots(w))).forEach(w => { if (out.length >= 3 || used.has(w[0]) || w.slice(1).includes(w[0])) return;
+    if (!w.every((y, i) => (i && thing(y) && DET.includes(w[i - 1])) || at(y))) return;
+    const made = w.map((y, i) => { if (!(i && thing(y) && DET.includes(w[i - 1]))) return y; const kin = t => ((rec(t) || {}).isa || []).some(c => ((rec(y) || {}).isa || []).includes(c));   /* only a thing of the same near kind (hand for finger, hill for coast) */
+      const n = things.find(t => !put.has(t) && t !== y && kin(t)) || (at(y) ? y : null); if (n) put.add(n); return n; });
+    if (made.some(y => !y)) return; const x = { S: made[0], rest: made.slice(1).join(' '), level: Math.max(...made.map(y => O.lev.get(y))) };
+    if (out.some(y => y.rest === x.rest)) return; used.add(x.S); out.push(x); });
+  if (out.length < 2) return null;
+  const cap = w => (w === 'i' ? 'I' : w[0].toUpperCase() + w.slice(1)), say = x => cap(x.S) + ' ' + x.rest + '.', text = out.map(say).join(' ');
+  /* a new passage only where the level gives it new words: never the one before again */
+  if (G.last === text) return null; G.last = text;
+  return { id: 'web-' + L, title: 'the web', text, level: L, sentences: out };
 }
 
 /* THE SHORT PLAIN SENTENCES (letters, spaces, commas; a full stop or question mark; at most 8 words), plainest texts first, read once */
@@ -158,6 +172,9 @@ const SPELLS = 'Which letters spell the vowel sound in “';
 /* A SPLIT VOWEL at a word's end (cake): the vowel, one consonant, e */
 const SPLIT = /([aeiou])[^aeiou]e$/;
 const NAME = { a: ['EY'], e: ['IY'], i: ['AY'], o: ['OW'], u: ['UW', 'Y'] };
+/* THE WORDS THE TEXTS PUT BEFORE A THING'S NAME (a concrete noun), counted */
+let BEFORE = null;
+function theBefore() { if (BEFORE) return BEFORE; BEFORE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 1; i < w.length; i++) if (pos(w[i])[0] === 'n' && (rec(w[i]) || {}).concrete) BEFORE[w[i - 1]] = (BEFORE[w[i - 1]] || 0) + 1; })); return BEFORE; }
 let THE = null;
 const NOUN = 10;
 function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) if (w[i] === 'the') THE[w[i + 1]] = (THE[w[i + 1]] || 0) + 1; })); return THE; }
