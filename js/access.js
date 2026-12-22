@@ -84,6 +84,8 @@ const makerOnly_ = (x, f, u) => { const F = ((typeof TASK_KINDS === 'object' && 
   return myIds_(u).indexOf(by) === -1; };
 function sees_(x, field, u = USER) {
   if (!x) return false;
+  /* AN AGE RATING (owner, 22 Dec; js/shared-age.js): hidden from a person under it, by their birthday (the sign-in's dob parts); the site's holder sees all. */
+  if (!(u && u.site) && ageRatedOut_(x, u ? ageFromParts_(u.dob_y, u.dob_m, u.dob_d) : null)) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
   if (field && makerOnly_(x, field, u)) return false;
   if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && detailServes_(x, field, u);
