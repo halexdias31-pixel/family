@@ -7,10 +7,10 @@
 const ITEM_CARD_SRC = /^const taskCardOf_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m;
 const vm = require('vm');
 const FACETS = [{ detail: 'type', sort_order: 1 }, { detail: 'subject', sort_order: 2 }, { detail: 'documentType', sort_order: 2.5 }, { detail: 'examBoard', sort_order: 3 }, { detail: 'madeBy', sort_order: 3.5 }, { detail: 'year', sort_order: 4 },
-  { detail: 'paperId', sort_order: 5 }, { detail: 'topic', sort_order: 6 }, { detail: 'question', sort_order: 7 }, { detail: 'marks', sort_order: 8 }, { detail: 'note', sort_order: 9 }, { detail: 'taskKind', sort_order: 9.5 }];
+  { detail: 'set', sort_order: 5 }, { detail: 'topic', sort_order: 6 }, { detail: 'question', sort_order: 7 }, { detail: 'marks', sort_order: 8 }, { detail: 'note', sort_order: 9 }, { detail: 'taskKind', sort_order: 9.5 }];
 const ROWS = [];
 ['AQA', 'Edexcel'].forEach(b => [2018, 2019].forEach(y => ['Paper 1', 'Paper 2'].forEach(p => [1, 2, 3].forEach(q => ROWS.push({
-  kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
+  kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), set: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathSteps_\([^)]*\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
@@ -28,7 +28,7 @@ function load(read, plant) {
     stepOrder_: () => FACETS, detailDef_: fd => FACETS.find(f => f.detail === fd) || { detail: fd }, detailOwn_: (f, x) => (x[f.detail] == null || x[f.detail] === '' ? [] : [String(x[f.detail])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffTasksBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
-    cardNumber_: x => x.question, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.paperId + ' Q' + x.question, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
+    cardNumber_: x => x.question, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.set + ' Q' + x.question, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
   vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_;', ctx);
   return ctx;
 }
@@ -38,14 +38,14 @@ function faults(read, plant) {
   for (let k = 0; k < 40; k++) {
     /* a random path: some facets fixed to a row's value, some Does not matter, the rest not chosen. */
     const pick = ROWS[rnd(ROWS.length)], filters = [{ detail: 'type', value: 'Task' }], lone = k % 4 === 0; /* every fourth path narrows to one card */
-    FACETS.slice(1).forEach(f => { const r = lone ? (/^(examBoard|year|paperId|question)$/.test(f.detail) ? 0 : 1) : rnd(3); if (r === 0) filters.push({ detail: f.detail, value: pick[f.detail] }); else if (r === 1) filters.push({ detail: f.detail, value: C.ANY_ }); });
+    FACETS.slice(1).forEach(f => { const r = lone ? (/^(examBoard|year|set|question)$/.test(f.detail) ? 0 : 1) : rnd(3); if (r === 0) filters.push({ detail: f.detail, value: pick[f.detail] }); else if (r === 1) filters.push({ detail: f.detail, value: C.ANY_ }); });
     C.STUFF.filters = filters;
     const fixed = filters.filter(f => f.value !== C.ANY_), view = ROWS.filter(x => fixed.every(f => x[f.detail] === f.value));
     view.slice(0, 4).forEach(x => { const sp = C.split(x, {}, ROWS, view.slice()), pills = sp.pills.map(h => JSON.parse(h)), fs = pills.map(p => p.data.f);
       if (sp.title) out.push('a name line on a thing with no name of its own: ' + sp.title);
       const ws = pills.flatMap(p => String(p.text).toLowerCase().split(C.gap).filter(t => t && !/^\d+$/.test(t))); if (new Set(ws).size !== ws.length) out.push('a word repeats across a card\'s pills: ' + JSON.stringify(pills.map(p => p.text)));
       pills.forEach(p => { if (/\u00b7/.test(p.text) || /^\d+[A-Z]$/.test(p.text)) out.push('a combined pill: ' + p.text); });
-      const pp = pills.find(p => p.data.f === 'paperId'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.paperId.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
+      const pp = pills.find(p => p.data.f === 'set'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.set.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
       /* one card in view: its siblings (its last choice left open) say what tells it apart. */
       const sib = view.length === 1 && fixed.length > 1 ? ROWS.filter(y => fixed.slice(0, -1).every(f => y[f.detail] === f.value)) : view;
       const said = f => (f.detail === 'question' ? 'Q' + x[f.detail] : f.detail === 'marks' ? '' : String(x[f.detail]).toLowerCase()); /* what the pill would say */

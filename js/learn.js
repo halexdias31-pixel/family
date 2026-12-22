@@ -32,7 +32,7 @@ const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
    from them until it is chosen. because: should.now */
 function learnPrefetch_(tasks, f) {
   const ix = LEARN.index;
-  if (!ix || !f || f.detail !== 'paperId' || LEARN.pre === tasks.length) return;
+  if (!ix || !f || f.detail !== 'set' || LEARN.pre === tasks.length) return;
   LEARN.pre = tasks.length;
   [...new Set(tasks.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
     const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];

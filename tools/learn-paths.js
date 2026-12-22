@@ -49,7 +49,7 @@ async function walk() {
   const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.detail] !== base0.per[f.detail])).map(f => f.detail);
   /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
   const tried = facets.filter(f => !f.money && ctx[0].per[f.detail] !== base0.per[f.detail] && ctx.slice(1).every(c => c.per[f.detail] === base0.per[f.detail])).map(f => f.detail);
-  /* a facet of a value per paper or so (paperId: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
+  /* a facet of a value per paper or so (set: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
   const live = facets.filter(f => (moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1) || (sets[f.detail] || []).length > 500).map(f => f.detail);
   const sliceLive = facets.filter(f => moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1).map(f => f.detail); /* each slice's own lists are short */
   live.forEach(k => { delete sets[k]; });

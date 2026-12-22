@@ -8,7 +8,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 /* THE DETAILS A SET'S ADDRESS IS MADE OF, in the Finder's order (tools/checks/feel.js takes them from here) */
-const ADDR_FIELDS = ['exam', 'keyStage', 'tier', 'examBoard', 'examYear', 'month', 'paperId'];
+const ADDR_FIELDS = ['exam', 'keyStage', 'tier', 'examBoard', 'examYear', 'month', 'set'];
 const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+|\^|\$/;
 const PLANTS = { box: t => t.replace("box: ['input', { class: 'ans-box', type: 'text' }]", "box: ['input', { class: 'ans-gone', type: 'text' }]").replace("'long-box': ['textarea', { class: 'ans-box', rows: '1' }]", "'long-box': ['textarea', { class: 'ans-gone', rows: '1' }]"),
   send: t => t.replace('const learnSend_ = t => {', 'const learnSend_ = t => { return;') };

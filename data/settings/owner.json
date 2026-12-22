@@ -68,6 +68,8 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "Topics nest as the learning web nests (owner, 22 Dec): topic › subtopic › sub-subtopic, derived; a set step is called set for every source.",
+  "@family levels are derived from the web (owner, 22 Dec): a topic's level is its depth above the premises; UK tiers and grades are only a curriculum view.",
   "Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (monospace: Menlo on Apple, Consolas on Windows), from the one font token.",
   "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place, lesson stop having their own settings and code; a task's own details decide what it shows.",
   "Info cards are derived from the learning web (owner, 21 Dec), never hand-written; hand textbook chapters are hidden as the web covers them.",

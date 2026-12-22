@@ -4,7 +4,7 @@
    with a question chosen and a card must be drawn, on the Question side and the Mark scheme side alike. Its break asks the words under the
    mark scheme's own id again. A rule of tools/ci.js. */
 'use strict';
-const BASE = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS1&paperId=A+two-digit+number+and+ones&question=1&paperSide=';
+const BASE = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS1&set=A+two-digit+number+and+ones&question=1&paperSide=';
 const SIDES = ['Question', 'Mark+scheme'];
 async function page(o) {
   const SB = require('../lib/site-browser.js');

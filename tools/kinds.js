@@ -93,7 +93,7 @@ function endsOf(K) {
   Object.keys(K).forEach(k => {
     if (has(k, ['tutor']) && has(k, ['client', 'learners'])) set(k, 'teaching', 'links a teacher and a learner', 0);
     else if (aud(k).indexOf('anyone') === -1 && has(k, ['repeat', 'due', 'rrule', 'minutes', 'meal'])) set(k, 'again', 'someone\'s own time items', 1);
-    else if (has(k, ['subject', 'topic', 'level', 'keystage', 'paperId', 'specTopic'])) set(k, 'knowing', 'links a subject, topic or level', 2);
+    else if (has(k, ['subject', 'topic', 'level', 'keystage', 'set', 'specTopic'])) set(k, 'knowing', 'links a subject, topic or level', 2);
   });
   const byEnd = () => Object.keys(K).filter(k => end[k]).sort((a, b) => rank(end[a]) - rank(end[b]) || (a < b ? -1 : 1));
   for (let pass = 0; pass < 3; pass++) {
