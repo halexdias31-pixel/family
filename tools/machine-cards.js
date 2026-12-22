@@ -30,6 +30,13 @@ function withHas(rows, has) {
    a paper whose only question row carries all its marks, where that row is a part ("1(a)": a part has fellows), a worksheet's (every sheet
    prints many questions) or more marks than one question holds (over 40). Its rows are set broken for the deploy until the reader makes the
    paper again whole (tools/gen/paper-pdfs.js); an essay paper of one question within 40 marks is left as it is. */
+/* A CARD WITH NO WORDS IS NEVER OFFERED (owner, 22 Dec: 396 GL Assessment 11+ cards shown blank): a paper's question whose card names no detail
+   holding words (its lib_has empty: the Ledger holds none) and that carries none of its own is lost, whatever else it has; a generated question
+   (Q-GEN-, its words made by the site) and a mark scheme's twin (same_as) are not paper words. Pure. */
+function noWords(rows) {
+  return rows.filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id && !/^Q-GEN-/.test(r.row_id || '') && !r.same_as
+    && !String(r.lib_has || '').trim() && !String(r.html || '').trim()).map(r => r.row_id);
+}
 function wholeAsOne(rows) {
   const by = new Map(), total = new Map();
   rows.forEach(r => { if (!r) return; if (r.kind === 'document') total.set(r.paper_id, +r.total_marks || 0);
@@ -43,7 +50,7 @@ function wholeAsOne(rows) {
    (its paper id's W-<source>- or P-<source>- prefix) is retired (data/settings/settings.json contentSources, `retired`) is made inactive for this build;
    the rows stay where they are held (the Ledger, data/questions.json), so taking the source's `retired` out brings them back. */
 function retiredIds(rows, ids) {
-  const pre = (ids || []).flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); /* (its sheets, W-, and its dated sets, P-: Corbett's 5-a-day) */ let n = 0;
+  const pre = (ids || []).flatMap(id => ['W-' + id + '-', 'P-' + id + '-', 'T-' + id + '-']); /* (its sheets, W-, its dated sets, P-: Corbett's 5-a-day, and its practice tests, T-: GL Assessment's 11+) */ let n = 0;
   rows.forEach(r => { if (r && typeof r.paper_id === 'string' && pre.some(p => r.paper_id.startsWith(p)) && r.active !== 'False') { r.active = 'False'; n++; } });
   return n;
 }
@@ -58,6 +65,9 @@ function prove() {
   if (out.map(r => r.row_id).join() !== 'D-P-A,Q-B-1') throw new Error('machine-cards --prove: a held paper was added to, or an id twice');
   const rr = [{ paper_id: 'W-CBM-x', active: 'True' }, { paper_id: 'P-AQA-1', active: 'True' }, { paper_id: 'W-XYZ-y' }];
   if (retiredIds(rr, ['CBM']) !== 1 || rr[0].active !== 'False' || rr[1].active !== 'True' || rr[2].active === 'False') throw new Error('machine-cards --prove: a retired source\'s set was offered, or another set retired');
+  /* (a retired publisher's practice tests too, T-: the GL Assessment 11+ sets, owner 22 Dec) */
+  const tt = [{ paper_id: 'T-GL-11P-maths-8', active: 'True' }, { paper_id: 'T-GLX-1', active: 'True' }];
+  if (retiredIds(tt, ['GL']) !== 1 || tt[0].active !== 'False' || tt[1].active !== 'True') throw new Error('machine-cards --prove: a retired publisher\'s practice test was offered, or another retired');
 }
 function run() {
   prove();
@@ -71,6 +81,9 @@ function run() {
   if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('../data/settings/schema.json').activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
     const st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0; lost.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + b + ' question(s) that can not be shown whole set broken'); }
+  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), none = noWords(rows); let b = 0;
+    none.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + none.length + ' question(s) with no words set broken (' + b + ' new)'); }
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
     one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
@@ -78,6 +91,6 @@ function run() {
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }
 if (require.main === module) run();
-module.exports = { run, merged, withHas, wholeAsOne, retiredIds };
+module.exports = { run, merged, withHas, wholeAsOne, noWords, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };

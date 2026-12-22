@@ -23,6 +23,8 @@ const CASES = {
   'tag-order': CLEAN + card([['set', 'Z'], ['subject', 'Maths']], 'x') + card([['subject', 'Art']], 'y'),
   'tag-same': CLEAN.replace('data-f="subject">Science', 'data-f="subject">Maths'),
 };
+/* the address beside the screen: a path that shows fewer choices than the address holds; an address holding one choice twice */
+const HASHED = [['path-lost', '#type=Task&category=Practicals&subject=Biology'], ['choice-again', '#type=Task&keyStage=KS1&keyStage=KS1']];
 function run(read, tracked, plant) {
   const { JSDOM } = require('jsdom');
   let src = read('tools/sweep.js');
@@ -30,15 +32,17 @@ function run(read, tracked, plant) {
   const box = { module: { exports: {} }, require: n => (n === 'fs' || n === 'path' ? require(n) : {}), process: { argv: [], env: {} }, __dirname: '', console };
   box.exports = box.module.exports; vm.runInNewContext(src.replace(/^#!.*/, '').replace("if (require.main === module)", 'if (false)'), box);
   const { look, US_RE } = box.module.exports; if (typeof look !== 'function') return ['tools/sweep.js exports no look'];
-  const say = html => { const w = new JSDOM('<!doctype html><body><section id="s-stuff">' + html + '</section></body>', { runScripts: 'outside-only' }).window;
+  const say = (html, hash) => { const w = new JSDOM('<!doctype html><body><section id="s-stuff">' + html + '</section></body>', { runScripts: 'outside-only', url: 'http://localhost/' + (hash || '#type=Task') }).window;
     Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
     w.TASK_KINDS = { steps: [{ detail: 'type' }, { detail: 'subject' }, { detail: 'set' }, { detail: 'tier' }, { detail: 'topic' }] };
     return w.eval('(' + look.toString() + ')(' + JSON.stringify({ us: US_RE.source, order: { type: 0, subject: 1, set: 2, tier: 3, topic: 4 } }) + ')').filter(f => !/^(overflow|overlap|small-tap)$/.test(f.cls)); };
   const out = [], clean = say(CLEAN);
   if (clean.length) out.push('a clean screen is said to have faults: ' + clean.map(f => f.cls + ' ' + f.what).join('; '));
+  HASHED.forEach(([c, h]) => { const got = say(CLEAN, h); if (!got.some(f => f.cls === c)) out.push('the sweep does not see ' + c + ' (said: ' + (got.map(f => f.cls).join(', ') || 'nothing') + ')'); });
   Object.keys(CASES).forEach(c => { const got = say(CASES[c]); if (!got.some(f => f.cls === c)) out.push('the sweep does not see ' + c + ' (said: ' + (got.map(f => f.cls).join(', ') || 'nothing') + ')'); });
   return out;
 }
 module.exports = { run, fail: 'the sweep (tools/sweep.js look) no longer sees a fault class it names', pass: 'the sweep sees every fault class it names, and none on a clean screen',
   breaks: [{ what: 'markers unseen', from: "test('marker', /⟦[^⟧]*⟧?|⟧/);", to: '' }, { what: 'NaN unseen', from: "test('bad-value', ", to: "0 && test('bad-value', " },
-    { what: 'one-choice unseen', from: "if (real.length === 1) say(", to: 'if (0) say(' }, { what: 'tag-same unseen', from: "first.filter(k => all.every(s => s.has(k)))", to: 'first.filter(k => false)' }] };
+    { what: 'one-choice unseen', from: "if (real.length === 1) say(", to: 'if (0) say(' }, { what: 'tag-same unseen', from: "first.filter(k => all.every(s => s.has(k)))", to: 'first.filter(k => false)' },
+    { what: 'a lost path unseen', from: "if (pills < held.length) say(", to: 'if (0) say(' }] };
