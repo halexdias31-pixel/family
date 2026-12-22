@@ -7,12 +7,11 @@ const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 let langAt_ = null, langPick_ = '';
 /* ASKED ONCE A PAINT (learn-paths: lang_ was asked per record per word said, ~1 s of a build): within one paint of the site, for the same
    person, chosen language and pick, the answer is the last one; elsewhere (the backend, no paints) asked afresh as ever. */
-let LANG_ONCE_ = null;
 function lang_() {
   let u = null; try { u = typeof USER === 'object' ? USER : null; } catch (e) { /* USER not yet declared */ }
-  const paintN = typeof DETAIL_PAINT_ === 'number' ? DETAIL_PAINT_ : null, L = LANG_ONCE_;
+  const paintN = typeof DETAIL_PAINT_ === 'number' ? DETAIL_PAINT_ : null, L = lang_.once; /* kept on the function: no state at the top level (a warm backend instance asks afresh: no paints) */
   if (paintN != null && L && L.p === paintN && L.u === u && L.ul === (u && u.language) && L.pick === langPick_) return L.got;
-  const got = langNow_(u); if (paintN != null) LANG_ONCE_ = { p: paintN, u, ul: u && u.language, pick: langPick_, got }; return got;
+  const got = langNow_(u); if (paintN != null) lang_.once = { p: paintN, u, ul: u && u.language, pick: langPick_, got }; return got;
 }
 function langNow_(u) {
   const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
