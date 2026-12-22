@@ -287,12 +287,23 @@ function ladders(T, E) {
   const groups = [], at = new Map();
   bindings(T || table(), E || CU().entries()).filter(x => x.b).forEach(x => { const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); } at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) }); });
-  return groups.map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) }));
+  return homed(groups).map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) })); /* its own kinds only (homed) */
 }
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
 /* A QUESTION'S WORDS, NUMBERS ASIDE: two questions of one template that differ only in their numbers say the same. */
 const sansNumbers = s => String(s).replace(/-?\d+(\.\d+)?/g, '#');
+function homed(groups) {
+  /* A SET HOLDS ONLY ITS OWN NODE'S TEMPLATES (owner, 22 Dec: "Similar shapes" held Pythagoras from question 21): a template bound to several
+     nodes, making the same questions there, has one home in each key stage, the most particular of them (the node binding the fewest templates, then the first); a node left
+     with none makes no set. tools/checks/gen-sets-own.js */
+  const R0 = g => rowOf(nodeOf({ _node: g.node }, g.e.T), cfg(g.e)).key_stage, homeOf = new Map(), said0 = new Map();
+  /* the same questions are the same template's, whatever node binds it: its first question's words, numbers aside (a fact template says its own node's words) */
+  const same = (g, x) => { if (!said0.has(x.b)) said0.set(x.b, sansNumbers(String((fixed(x.b, g.e.T)[0] || {}).text || ''))); return g.e.file + '|' + R0(g) + '|' + x.b.id + '|' + said0.get(x.b); };
+  groups.forEach((g, i) => g.list.forEach(x => { const k = same(g, x), h = homeOf.get(k);
+    if (!h || g.list.length < h.n) homeOf.set(k, { i, n: g.list.length }); }));
+  return groups.map((g, i) => ({ e: g.e, node: g.node, list: g.list.filter(x => homeOf.get(same(g, x)).i === i) })).filter(g => g.list.length);
+}
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
   const rows = [], words = {}, groups = [], at = new Map();
@@ -306,15 +317,7 @@ function emit(T, E, rows0) {
      twice): sets that share a name are one list on the site, so their questions are numbered on through the list, and a question whose words
      a set of that name has already shown is not made again. tools/checks/list-unique.js */
   const count = new Map(), shown = new Map();
-  /* A SET HOLDS ONLY ITS OWN NODE'S TEMPLATES (owner, 22 Dec: "Similar shapes" held Pythagoras from question 21): a template bound to several
-     nodes, making the same questions there, has one home in each key stage, the most particular of them (the node binding the fewest templates, then the first); a node left
-     with none makes no set. tools/checks/gen-sets-own.js */
-  const R0 = g => rowOf(nodeOf({ _node: g.node }, g.e.T), cfg(g.e)).key_stage, homeOf = new Map(), said0 = new Map();
-  /* the same questions are the same template's, whatever node binds it: its first question's words, numbers aside (a fact template says its own node's words) */
-  const same = (g, x) => { if (!said0.has(x.b)) said0.set(x.b, sansNumbers(String((fixed(x.b, g.e.T)[0] || {}).text || ''))); return g.e.file + '|' + R0(g) + '|' + x.b.id + '|' + said0.get(x.b); };
-  groups.forEach((g, i) => g.list.forEach(x => { const k = same(g, x), h = homeOf.get(k);
-    if (!h || g.list.length < h.n) homeOf.set(k, { i, n: g.list.length }); }));
-  const parts = groups.map((g, i) => ({ e: g.e, node: g.node, list: g.list.filter(x => homeOf.get(same(g, x)).i === i) })).filter(g => g.list.length);
+  const parts = homed(groups);
   parts.forEach(({ e, node, list: L }) => {
     const list = ladder(L);
     const c = cfg(e), D = e.T, pid = setOf(node, e), n = nodeOf({ _node: node }, D);
