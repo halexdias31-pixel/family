@@ -48,8 +48,8 @@ async function page(plant) {
       }
       r = await p2.evaluate(async ([k, RAWS]) => { const RAW = new RegExp(RAWS); const T = window.__one[k], id = 'q:' + T.row_id, el = document.querySelector('#s-stuff [data-k="' + id + '"]:is(.ans-box, .ans-gone, .ans-pad)');
         if (!el) return { reached: false };
-        const card = el.closest('.card'), out = { reached: true, bad: [] }, words = card.querySelector('.words');
-        if (!words || !words.textContent.trim()) out.bad.push('its card shows no words');
+        const card = el.closest('.card'), out = { reached: true, bad: [] }, words = { textContent: [...card.querySelectorAll('.words')].map(w => w.textContent).join(' ') };
+        if (![...card.querySelectorAll('.words')].some(w => w.textContent.trim())) out.bad.push('its card shows no words'); /* a figure has a words box of its own, before the words */
         else if (RAW.test(words.textContent)) out.bad.push('its card shows raw notation: ' + words.textContent.slice(0, 90));
         const x = learnRows_().find(r => r.row_id === T.row_id), w = LEARN.words[id] || {};
         if (w.diagram && !card.querySelector('svg')) out.bad.push('its figure is not drawn');
