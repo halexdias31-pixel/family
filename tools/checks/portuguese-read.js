@@ -1,7 +1,7 @@
 /* @family. — tools/checks/portuguese-read.js THE PORTUGUESE READING WEB IS DERIVED, NOTHING TYPED (owner, 22 Dec: each language is its own
    web of sounds and words, on the one engine). Over tools/lib/portuguese-derive.js, as the build reads it:
    - settings.json portuguesePhonics holds only the code (`links`) and the few rule-breaking words (`tricky`);
-   - every passage word has a level no deeper than the passage's; every text keeps its source's address, sha256 and date;
+   - every passage word has a level no deeper than the passage's; every text and record keeps its source's address, sha256 and date;
    - every question: its key worked out again (the link, the word's sounds, the blend, the alphabet, the gap's word), its words from the one
      word table's pt-BR, and through the site's one marker its key scores and its wrong answer does not.
    Planted: a question typed into portuguesePhonics; a passage placed below a word it uses; the marker taking any answer. because: owner */
@@ -16,6 +16,7 @@ function faults(read, plant) {
   if (out.length) return out;
   fs.readdirSync(path.join(ROOT, 'data/pdtexts-pt')).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read('data/pdtexts-pt/' + f)).sources || [])[0] || {};
     if (!/^https:\/\//.test(s.url || '') || String(s.sha256 || '').length !== 64 || !s.fetched) out.push(f + ': no address, sha256 or date'); });
+  const RC = JSON.parse(read('data/portuguese-records.json')); Object.keys(RC.sources).forEach(k => { const x = RC.sources[k]; if (!/^https:\/\//.test(x.url || '') || String(x.sha256 || '').length !== 64 || !x.fetched) out.push('portuguese-records: ' + k + ' has no address, sha256 or date'); });
   const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
   const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, lev = W.wordLevels;
   const tricky = new Set(S.portuguesePhonics.value.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
@@ -36,9 +37,16 @@ function faults(read, plant) {
     if (q.kind === 'before') want = A[A.indexOf(d.letter) - 1];
     if (q.kind === 'day-after' || q.kind === 'day-before') { const i = D.DAYS().indexOf(d.day); want = D.DAYS()[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
     if (q.kind === 'passage') { const p = PS.get(d.passage); if (p && p.level === L && D.wordsOf(p.text).includes(d.gap)) want = d.gap; }
-    if (['vowel', 'abc', 'capital', 'mark', 'order'].includes(q.kind)) want = q.key;   /* checked by the English web's own rules, the same engine */
+    if (['vowel', 'abc', 'capital', 'mark', 'order'].includes(q.kind)) want = q.key;
+    const R0 = w => D.rec(w) || {}, ks = String(q.key).split(' | '), can = w => (w in lev) && lev[w] <= L;
+    if (q.kind === 'aloud' && g && q.answer_type === 'spoken') want = d.word;
+    if ((q.kind === 'spell' || q.kind === 'spell-tricky') && !new RegExp('(^|[^a-zà-ú])' + d.word + '($|[^a-zà-ú])', 'i').test(String(q.text).split(': ').slice(1).join(': '))) want = d.word;
+    if (q.kind === 'plural' && D.counted().includes(q.key) && (R0(d.word).pos || []).includes('n')) want = q.key;
+    if ((q.kind === 'opposite' || q.kind === 'synonym') && ks.every(k => (R0(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []).includes(k) && can(k))) want = q.key;
+    if (q.kind === 'verb') { const v = D.wordsOf(d.sentence).filter(w => (R0(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; }
+    if (q.kind === 'homophone' && (R0(d.word).sounds || [])[0] && (R0(d.word).sounds || [])[0] === (R0(d.other).sounds || [])[0]) want = d.word;   /* checked by the English web's own rules, the same engine */
     if (want == null) { out.push(id + ': its answer is not worked out again (' + q.kind + ')'); return; }
-    if (q.key.split(' | ')[0] !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
+    if (q.key !== want && q.key.split(' | ')[0] !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
     const X = { marks: +q.marks, answer: '<b>' + q.key + '</b>', accept: q.key };
     if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
     if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');

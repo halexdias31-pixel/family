@@ -17,6 +17,19 @@ const SOURCES = {
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 function fetchTo(url, file) { execFileSync('curl', ['-sSfL', '-o', file, url], { stdio: 'inherit' }); return fs.readFileSync(file); }
 
+/* EVERY SYNSET OF A WORDNET (WNDB data files): { pos+offset: { words, ptrs } }; shared by tools/portuguese-records.js (WordNet 3.0) */
+const POS = { noun: 'n', verb: 'v', adj: 'a', adv: 'r' };
+function synsets(dir) {
+  const syn = {};
+  Object.keys(POS).forEach(p => fs.readFileSync(path.join(dir, 'data.' + p), 'utf8').split('\n').forEach(line => { if (!line || line[0] === ' ') return;
+    const f = line.split(' | ')[0].split(' '), off = f[0], n = parseInt(f[3], 16), words = [];
+    for (let i = 0; i < n; i++) words.push(f[4 + 2 * i].replace(/\(.*\)$/, '').toLowerCase());
+    let k = 4 + 2 * n; const pc = +f[k++], ptrs = [];
+    for (let i = 0; i < pc; i++, k += 4) ptrs.push({ sym: f[k], off: f[k + 1], pos: f[k + 2] === 's' ? 'a' : f[k + 2], st: f[k + 3] });
+    syn[POS[p] + off] = { words, ptrs }; }));
+  return syn;
+}
+
 function run() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'en-rec-')), D = require('./lib/english-derive.js');
   const keep = new Set(D.words());
@@ -32,13 +45,7 @@ function run() {
   out.sources.wordnet = Object.assign({}, SOURCES.wordnet, { sha256: sha(wb), fetched: new Date().toISOString().slice(0, 10) });
   execFileSync('tar', ['-xzf', path.join(tmp, 'wn.tgz'), '-C', tmp]);
   const dir = fs.readdirSync(tmp).map(d => path.join(tmp, d)).find(d => fs.existsSync(path.join(d, 'data.noun'))) || path.join(tmp, 'dict');
-  const POS = { noun: 'n', verb: 'v', adj: 'a', adv: 'r' }, syn = {};
-  Object.keys(POS).forEach(p => fs.readFileSync(path.join(dir, 'data.' + p), 'utf8').split('\n').forEach(line => { if (!line || line[0] === ' ') return;
-    const f = line.split(' | ')[0].split(' '), off = f[0], n = parseInt(f[3], 16), words = [];
-    for (let i = 0; i < n; i++) words.push(f[4 + 2 * i].replace(/\(.*\)$/, '').toLowerCase());
-    let k = 4 + 2 * n; const pc = +f[k++], ptrs = [];
-    for (let i = 0; i < pc; i++, k += 4) ptrs.push({ sym: f[k], off: f[k + 1], pos: f[k + 2] === 's' ? 'a' : f[k + 2], st: f[k + 3] });
-    syn[POS[p] + off] = { words, ptrs }; }));
+  const syn = synsets(dir);
   const S = (p, off) => syn[(p === 's' ? 'a' : p) + off];
   /* HOW OFTEN EACH SENSE IS USED (index.sense tag counts, from the tagged texts WordNet was built on): a word's synonyms are kept only where its
      first sense carries at least half its tagged uses, so a rare first sense never gives the answer */
@@ -76,4 +83,4 @@ function run() {
   console.log('english-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
 }
 if (require.main === module) run();
-module.exports = { SOURCES };
+module.exports = { SOURCES, synsets, POS, fetchTo, sha };
