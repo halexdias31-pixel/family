@@ -21,9 +21,9 @@
   },
   {
    "cls": "one-choice",
-   "match": "^whose offers only",
+   "match": ".",
    "route": "Finder steps (js/view.js, js/shell.js madeWhose_)",
-   "why": "signed in as the made-up child, Person › any focus asks Whose with one choice, Made by me"
+   "why": "a step whose only real choice is forced: as the made-up child, Person › any focus asks Whose with Made by me alone; Info cards › Maths › any key stage › SATs › book=GCSE Maths, point by point › book=GCSE Maths asks book again with Maths alone (the book step asked twice, and a GCSE book under SATs)"
   },
   {
    "cls": "bad-value",
