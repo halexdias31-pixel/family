@@ -164,6 +164,9 @@ const rootTo = (s, acc) => { const isq = v => { let n = 0; while ((n + 1) * (n +
 /* ANY NUMBER TO A PLACE: the nearer unit of 10^-p (for figures, p from the digits before the point), in whole-number arithmetic */
 const roundTo = (q, acc) => { const p = acc.places != null ? acc.places : acc.sf - String(Math.floor(Math.abs(q[0]) / q[1]) || '').replace(/^$/, '').length - (Math.floor(Math.abs(q[0]) / q[1]) ? 0 : 0);
   const u = 10 ** p, n = q[0] * u, d = q[1]; return Q(Math.floor((2 * n + d) / (2 * d)), u); };
+/* the ideas asked once, in symbols, their numbers drawn by search: the highest common factor and what stands on it, and the power laws */
+const NUMBER_THEORY = new Set(['hcf', 'factorise', 'ratio', 'law']);
+const hcfOf = (a, b) => { for (let g = Math.min(a, b); g > 1; g--) if (a % g === 0 && b % g === 0) return g; return 1; };
 const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
 function approx(sl, pr, pw, plus, acc) {
   const sq = t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])]); };
@@ -196,6 +199,7 @@ function slant(pr, pw, rt, plus) {
     fast: t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return rt.fast([Q(2), plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])])]); } };
 }
 /* THE NTH TERM: n times the step, and what is left to reach the first term (4n - 1 for 3, 7, 11, ...) */
+const nthSq = a => { const k = a - 1; return 'n^2 + ' + 2 * k + 'n + ' + k * k; };
 const nthOf = (a, d) => { const c = a - d; return d + 'n' + (c ? (c > 0 ? ' + ' + c : ' - ' + -c) : ''); };
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
    right (3482: the 4 is worth 4 × 10^2 = 400). The question gives a number of DIGITS-ish size (four places, its digits all different, so a
@@ -272,7 +276,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -357,7 +361,24 @@ function ideas(S) {
   const ar = all.find(x => x.rule === 'shape' && x.measure === 'area');
   if (ar && div && ar.gen + 2 <= G) { add({ id: ar.id + '.parallelogram', rule: 'shape', measure: 'parallelogram', from: ar.id, arity: 3, run: ([b, h, s]) => (s && [b, h, s].every(natural) && b[0] > 1 && h[0] > 1 && s[0] > 0 ? Q(b[0] * h[0]) : null), fast: ([b, h]) => Q(b[0] * h[0]) }, ar.gen + 1);
     add({ id: ar.id + '.trapezium', rule: 'shape', measure: 'trapezium', from: ar.id, arity: 3, run: ([a, b, h]) => (h && [a, b, h].every(natural) && b[0] > a[0] && a[0] > 0 && h[0] > 1 && ((a[0] + b[0]) * h[0]) % 2 === 0 ? Q((a[0] + b[0]) * h[0] / 2) : null), fast: ([a, b, h]) => Q((a[0] + b[0]) * h[0], 2) }, ar.gen + 2); }
+  /* THE HIGHEST COMMON FACTOR: the largest number dividing both with nothing left (dividing, searched downwards); from it, FACTORISING (expanding
+     undone: 6x + 9 = 3(2x + 3)) and A RATIO IN ITS SIMPLEST FORM (both parts divided by it) */
+  if (div && div.gen + 1 <= G) { const hcf = { id: div.id + '.hcf', rule: 'hcf', from: div.id, arity: 2, run: ([a, b]) => (b && natural(a) && natural(b) && a[0] > 1 && b[0] > 1 ? Q(hcfOf(a[0], b[0])) : null), fast: ([a, b]) => Q(hcfOf(a[0], b[0])) };
+    add(hcf, div.gen + 1);
+    const e1 = all.find(x => x.rule === 'expand' && !x.double);
+    if (e1) add({ id: e1.id + '.factorise', rule: 'factorise', from: e1.id, arity: 3, run: ([g, a, b]) => (b && [g, a, b].every(natural) && g[0] > 1 && a[0] > 1 && hcfOf(a[0], b[0]) === 1 ? g : null), fast: ([g]) => g }, Math.max(e1.gen, div.gen) + 1);
+    add({ id: hcf.id + '.ratio', rule: 'ratio', from: hcf.id, arity: 3, run: ([a, b, g]) => (g && [a, b, g].every(natural) && a[0] !== b[0] && hcfOf(a[0], b[0]) === 1 && g[0] > 1 ? a : null), fast: ([a]) => a }, div.gen + 2 <= G ? div.gen + 2 : div.gen + 1); }
+  /* AN EQUATION WITH A BRACKET (3(x + 2) = 21): expand, then undo as before; and THE POWER LAWS: a power is repeated multiplying, so
+     x^a × x^b counts a + b multiplications (x^(a+b)), x^a ÷ x^b takes b away, (x^a)^b is a taken b times (x^(ab)) */
+  const sv1 = all.find(x => x.rule === 'solve' && !x.solveKind), e2 = all.find(x => x.rule === 'expand' && !x.double);
+  if (sv1 && e2 && Math.max(sv1.gen, e2.gen) + 1 <= G) add({ id: sv1.id + '-bracket', rule: 'solve', solveKind: 'bracket', from: sv1.id, arity: 3, run: ([a, b, c]) => { if (!c || !(a[0] >= 2)) return null; const x = div.fast([a, minus.fast([minus.fast([Q(0), Q(0)]), c])]); const v = Q(c[0] - a[0] * b[0], a[0]); return v && natural(v) && v[0] > 0 && v[1] === 1 ? v : null; },
+    fast: ([a, b, c]) => Q(c[0] - a[0] * b[0], a[0]) }, Math.max(sv1.gen, e2.gen) + 1);
+  if (pw && pw.gen + 1 <= G) ['times', 'divide', 'power'].forEach(law => add({ id: pw.id + '.law-' + law, rule: 'law', law, from: pw.id, arity: 2,
+    run: ([a, b]) => (b && natural(a) && natural(b) && a[0] > 1 && b[0] > 1 && (law !== 'divide' || a[0] > b[0] + 1) && (law !== 'times' || a[0] * b[0] !== a[0] + b[0]) ? Q(law === 'times' ? a[0] + b[0] : law === 'divide' ? a[0] - b[0] : a[0] * b[0]) : null),
+    fast: ([a, b]) => Q(law === 'times' ? a[0] + b[0] : law === 'divide' ? a[0] - b[0] : a[0] * b[0]) }, pw.gen + 1));
   /* SEQUENCES THAT DO NOT ADD THE SAME NUMBER: the squares (n to the power 2) and multiplying by the same number (geometric) */
+  /* the square sequence's nth term: its place number moved on to its first term's root, squared, expanded ((n + k)^2 = n^2 + 2kn + k^2) */
+  if (pw && pw.gen + 2 <= G) add({ id: pw.id + '.sequence.nth', rule: 'nth', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) && a[0] >= 2 ? Q(2 * (a[0] - 1)) : null), fast: ([a]) => Q(2 * (a[0] - 1)) }, pw.gen + 2);
   if (pw && pw.gen + 1 <= G) add({ id: pw.id + '.sequence', rule: 'sequence', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) ? Q((a[0] + 4) ** 2) : null), fast: ([a]) => Q((a[0] + 4) ** 2) }, pw.gen + 1);
   if (mul && mul.gen + 2 <= G) add({ id: mul.id + '.sequence', rule: 'sequence', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(a[0] * d[0] ** 4) : null), fast: ([a, d]) => Q(a[0] * d[0] ** 4) }, mul.gen + 2);
   /* ROUNDING ANY WORKED-OUT NUMBER: a share that place value cannot write exactly (7 ÷ 3), to 1 place after the point, the nearer tenth */
@@ -377,13 +398,19 @@ function nameOf(x, byId, W) {
   if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + ['', ', the second first', ' in brackets', ' in brackets, after'][x.side];
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
+  if (x.rule === 'solve' && x.solveKind === 'bracket') return 'Equations with brackets';
   if (x.rule === 'solve') return { below: 'Equations with negative answers', share: 'Equations with fraction answers', both: 'Equations with the letter on both sides' }[x.solveKind] || 'Equations';
+  if (x.rule === 'hcf') return 'The highest common factor';
+  if (x.rule === 'factorise') return 'Factorising';
+  if (x.rule === 'ratio') return 'Ratios in their simplest form';
+  if (x.rule === 'law') return { times: 'Multiplying powers', divide: 'Dividing powers', power: 'A power of a power' }[x.law];
   if (x.rule === 'expand') return x.double ? 'Expanding double brackets' : 'Expanding brackets';
+  if (NUMBER_THEORY.has(x.rule)) return [{ unknown: x.arity, shown: 'symbols' }];
   if (x.rule === 'collect') return x.two ? 'Collecting like terms' : 'Writing with letters';
   if (x.rule === 'round') return 'Rounding to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures');
   if (x.rule === 'sequence' && x.seq) return x.seq === 'square' ? 'Square number sequences' : 'Multiplying sequences';
   if (x.rule === 'sequence') return 'Sequences';
-  if (x.rule === 'nth') return 'The nth term of a sequence';
+  if (x.rule === 'nth') return x.seq === 'square' ? 'The nth term of a square sequence' : 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
   if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures') : 'Distance in a straight line';
   if (x.rule === 'shape' && x.measure === 'triangle-perimeter' && x.approx) return 'Perimeter of a right triangle, to 1 decimal place';
@@ -405,6 +432,11 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
   if (x.rule === 'solve' && x.solveKind === 'both') return 'With the letter on both sides, take the smaller letter side from both; then undo as before.';
+  if (x.rule === 'hcf') return 'The highest common factor of two numbers is the largest number that divides both with nothing left over.';
+  if (x.rule === 'factorise') return 'Factorising undoes expanding: take the highest common factor of the terms outside a bracket.';
+  if (x.rule === 'ratio') return 'A ratio is numbers in order; in its simplest form each is divided by their highest common factor.';
+  if (x.rule === 'law') return 'A power is repeated multiplying: x^a × x^b is a + b multiplications, x^a ÷ x^b takes b away, (x^a)^b is a taken b times.';
+  if (x.rule === 'solve' && x.solveKind === 'bracket') return 'An equation with a bracket: expand it, then undo as before.';
   if (x.rule === 'expand' && x.double) return 'Two brackets multiplied: each part of one times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab.';
   if (x.rule === 'collect') return x.two ? 'Like letters add their numbers (3x + 4x = 7x); unlike letters stay apart.' : 'x added to itself n times is n times x, written nx: multiplying is repeated adding.';
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'A parallelogram is a rectangle with one end\'s triangle moved to the other: its base times its height.';
@@ -415,6 +447,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'sequence' && x.seq === 'times') return 'A sequence that multiplies by the same number each time; the next term is the last one times that number.';
   if (x.rule === 'solve') return 'An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.';
   if (x.rule === 'sequence') return 'A sequence adds the same number again and again from a first term; the next term is the last one with the step added.';
+  if (x.rule === 'nth' && x.seq === 'square') return 'A square sequence starting at a squared has nth term (n + a − 1) squared: n^2 + 2(a − 1)n + (a − 1)^2.';
   if (x.rule === 'nth') return 'The nth term of such a sequence is n times the step, and what is left to reach the first term.';
   if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
   if (x.rule === 'slant' && x.approx) return 'Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.';
@@ -471,6 +504,10 @@ const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
+  if (NUMBER_THEORY.has(x.rule) || (x.rule === 'solve' && x.solveKind === 'bracket')) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), t = Array.from({ length: x.rule === 'hcf' ? 3 : x.arity }, (_, i) => 2 + ((h >>> (4 * i)) % 11));
+    if (x.rule === 'hcf') { t[0] = t[0] * t[2]; t[1] = t[1] * t[2]; t.length = 2; }
+    if (x.solveKind === 'bracket') t[2] = t[0] * (t[1] + t[2]);   /* the right side made from the answer, so x is whole */
+    const T = t.map(v => Q(v)), r = x.run(T); if (r && !(x.rule === 'hcf' && (r[0] < 2 || r[0] >= Math.min(T[0][0], T[1][0])))) return { args: T, result: r }; } return null; }
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
@@ -568,10 +605,25 @@ function questionOf(x, k, byId, W) {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'solve' && x.solveKind === 'bracket') {
+    const [a, b, c] = vals.map(v => v[0]); text = a + '(x + ' + b + ') = ' + c + '. What is x?'; nm.slip = Q(c / a | 0) ;   /* the slip: only the bracket's multiplying undone */
+    if (same(nm.slip, ans)) nm.slip = Q(ans[0] + 1);
   } else if (x.rule === 'solve' && x.solveKind === 'both') {
     const [a, c, b, d] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + b + 'x + ' + d + '. What is x?'; nm.slip = Q(d - c);   /* the slip: the letters left on both sides */
   } else if (x.rule === 'solve' && x.solveKind) {
     const [a, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c, 1);
+  } else if (x.rule === 'hcf') {
+    const [a, b] = vals.map(v => v[0]); text = 'Find the highest common factor (HCF) of ' + a + ' and ' + b + '.'; nm.slip = Q(Math.min(a, b));
+  } else if (x.rule === 'factorise') {
+    const [g, a, b] = vals.map(v => v[0]), e = g + '(' + a + 'x + ' + b + ')'; text = 'Factorise fully ' + g * a + 'x + ' + g * b;
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (g * a) + '(x + ' + b + ')', nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'ratio') {
+    const [a, b, g] = vals.map(v => v[0]), e = a + ' : ' + b; text = 'Write the ratio ' + a * g + ' : ' + b * g + ' in its simplest form.';
+    return { text, key: e + ' | rule: ordered', typed: [e], wrong: b + ' : ' + a, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'law') {
+    const [a, b] = vals.map(v => v[0]), e = 'x^' + ans[0];
+    text = 'Simplify ' + (x.law === 'times' ? 'x^' + a + ' × x^' + b : x.law === 'divide' ? 'x^' + a + ' ÷ x^' + b : '(x^' + a + ')^' + b);
+    return { text, key: e, typed: [e], wrong: 'x^' + (x.law === 'times' ? a * b : x.law === 'divide' ? Math.floor(a / b) || a + b : a + b), nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'collect' && x.two) {
     const [a, b, c, d] = vals.map(v => v[0]), e = (a + c) + 'x + ' + (b + d) + 'y'; text = 'Simplify ' + a + 'x + ' + b + 'y + ' + c + 'x + ' + d + 'y';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a + b + c + d) + 'xy', nums: vals, args: argsOf(x, nm) };
@@ -601,6 +653,9 @@ function questionOf(x, k, byId, W) {
     const [a, d] = vals.map(v => v[0]); text = 'Each term is the last one multiplied by the same number. What is the next term: ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', …?'; nm.slip = Q(2 * a * d ** 3 - a * d ** 2);
   } else if (x.rule === 'sequence') {
     const [a, d] = vals.map(v => v[0]); text = 'What is the next term: ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', …?'; nm.slip = Q(a + 3 * d + 1);
+  } else if (x.rule === 'nth' && x.seq === 'square') {
+    const a = vals[0][0], e = nthSq(a); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => (a + i) ** 2).join(', ') + ', … Write its nth term.';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'n^2 + ' + (a * a - 1), nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'nth') {
     const [a, d] = vals.map(v => v[0]), e = nthOf(a, d); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', … Write its nth term.';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a) + 'n + ' + d, nums: vals, args: argsOf(x, nm) };
@@ -792,6 +847,27 @@ function retired(hand, S) {
       /* a fraction in its simplest form (Write 12/18 in its simplest form.) */
       const fs = /^Write (\d+)\/(\d+) in its simplest form\.$/.exec(tx);
       if (fs) { const ls = all.find(y => y.rule === 'least'); if (!ls) return false; if (String(q.key).split('|')[0].trim() !== show(Q(+fs[1], +fs[2]))) return false; by.add(ls.id); return true; }
+      const key0 = String(q.key).split('|')[0].trim(), idea = (r, f) => all.find(y => y.rule === r && (!f || f(y)));
+      /* the highest common factor */
+      const hc = /^Find the highest common factor \(HCF\) of (\d+) and (\d+)\.$/.exec(tx);
+      if (hc) { const h = idea('hcf'); if (!h || key0 !== String(hcfOf(+hc[1], +hc[2]))) return false; by.add(h.id); return true; }
+      /* factorising (Factorise fully 6x − 9): the highest common factor outside the bracket */
+      const fz = /^Factorise fully (\d+)x ([+−]) (\d+)$/.exec(tx);
+      if (fz) { const f = idea('factorise'); if (!f) return false; const A = +fz[1], B = +fz[3], g = hcfOf(A, B), m = /^(\d+)\((\d*)x ([+-]) (\d+)\)$/.exec(key0);
+        if (!m || +m[1] !== g || +(m[2] || 1) !== A / g || +m[4] !== B / g || (m[3] === '+') !== (fz[2] === '+')) return false; by.add(f.id); return true; }
+      /* an equation with a bracket (Solve 3(x − 2) = 12) */
+      const lb = /^Solve (\d+)\(x ([+−]) (\d+)\) = (-?\d+)$/.exec(tx);
+      if (lb) { const sb = idea('solve', y => y.solveKind === 'bracket'); if (!sb) return false; const a = +lb[1], b = (lb[2] === '+' ? 1 : -1) * +lb[3], xv = Q(+lb[4] - a * b, a);
+        const need = !whole(xv) ? 'share' : xv[0] < 0 ? 'below' : null; if (need && !idea('solve', y => y.solveKind === need)) return false;
+        if (key0 !== 'x = ' + show(xv)) return false; by.add(sb.id); return true; }
+      /* the power laws (Simplify x^3 × x^4, (x^2)^5, y^9 ÷ y^4): any letter */
+      const il = /^Simplify (?:([a-z])\^(\d+) ([×÷]) \1\^(\d+)|\(([a-z])\^(\d+)\)\^(\d+))$/.exec(tx);
+      if (il) { const law = il[1] ? (il[3] === '×' ? 'times' : 'divide') : 'power', L = idea('law', y => y.law === law); if (!L) return false;
+        const v = il[1] || il[5], a = +(il[2] || il[6]), b = +(il[4] || il[7]), e = law === 'times' ? a + b : law === 'divide' ? a - b : a * b;
+        if (key0 !== v + '^' + e) return false; by.add(L.id); return true; }
+      /* a ratio in its simplest form */
+      const ra = /^Write the ratio (\d+) : (\d+) in its simplest form\.$/.exec(tx);
+      if (ra) { const R0 = idea('ratio'); if (!R0) return false; const g = hcfOf(+ra[1], +ra[2]); if (key0 !== (+ra[1] / g) + ' : ' + (+ra[2] / g)) return false; by.add(R0.id); return true; }
       /* expanding a bracket (Expand 3(2x - 5)) */
       const ex = /^Expand (\d+)\((\d*)x ([+−]) (\d+)\)$/.exec(tx);
       if (ex) { const e = all.find(y => y.rule === 'expand'); if (!e) return false; const a = +ex[1], b = +(ex[2] || 1), c = +ex[4];
@@ -845,4 +921,4 @@ function ukView(all, byId, S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
