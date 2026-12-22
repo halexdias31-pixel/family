@@ -77,6 +77,16 @@ function vectors(rows, bars) {
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
         if (segs.some(s => !s)) { c--; continue; }
         const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
+        /* A POINT OF FRACTIONS IN TALL BRACKETS (22 Dec: AQA's "(−1/2, −1/8)" read as three rows of pieces): three rows, the middle holding only
+           signs and commas, top and bottom as many figures as the middle has places, each place its signed fraction, numerator over denominator */
+        if (segs.length === 3 && L[0] === '\uf8eb' && /^[\s\u2212\-\u2013,]*,[\s\u2212\-\u2013,]*$/.test(segs[1].inner)) {
+          const m = segs[1], cut = [m.from]; for (let i = m.from; i < m.to; i++) if (rows[r + 1][i] === ',') cut.push(i); cut.push(m.to);
+          const nums = k => [...rows[k].slice(0, segs[k - r].to).matchAll(/\d{1,4}/g)].filter(x => x.index >= segs[k - r].from).map(x => ({ from: x.index, to: x.index + x[0].length, t: x[0] }));
+          const T = nums(r), B = nums(b);
+          if (T.length === cut.length - 1 && B.length === T.length) { /* (in order: the layout may set a row a column off, so place i takes the i-th figure above and below) */
+            const said = '(' + T.map((x, i) => (/[\u2212\-\u2013]/.test(rows[r + 1].slice(cut[i], cut[i + 1])) ? '\u2212' : '') + mark('f', [x.t, B[i].t])).join(', ') + ')';
+            for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
+            c--; continue; } }
         /* each entry one term ("−4", "2a", "0.5"): a bracket holding a sum or an equation is not rebuilt (its pieces become Unicode pieces) */
         if (!entries.length || entries.some(e => !/^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0]{1,8}$/.test(e))) { c--; continue; }
         /* written where its middle sits; the other rows' pieces become blanks */
@@ -408,7 +418,9 @@ function fontGlyphs(text, pieces, only) {
    "="). A font is known by its family name in the PDF's font dictionary (pdftohtml -xml's fontspec), and its codes are read by the glyphs it
    draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
 const FONT_MAPS = [
-  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } },
+  /* (and its over-arrow, drawn as pieces: 0x75 the shaft, repeated, 0x72 the head at its right end; read off the glyphs, 22 Dec: Pearson's
+     schemes print a vector DQ so; the shaft no letter, the head an arrow) */
+  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ', '\uf075': '', '\uf072': '→' } },
   /* MathType's Euclid Math Two: its slanted less-or-equal at 0x84 (read off the glyph, 22 Dec: Pearson's cumulative frequency tables, "200 < w ⩽ 250") */
   { family: /EuclidMathTwo/i, map: { '\uf084': '≤' } },
   /* Advent 3B2's maths fonts: a subset numbers its codes afresh in each paper and its ToUnicode repeats the code, so the glyph is known by
