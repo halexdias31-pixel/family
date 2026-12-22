@@ -9,9 +9,9 @@
   },
   {
    "cls": "tag-same",
-   "match": "says (questionNumber|book)=",
+   "match": ".",
    "route": "card tags (js/shell.js cardSplit_)",
-   "why": "a tag every card in view shares: questionNumber when a question number is on the path (webLevel=Reading level 27 › question=6; Maths › @family › Level 5 › Multiplying › Dividing › KS2), book=Business at Info cards › Business › any exam › any book"
+   "why": "one cause: a card says an open facet every card in view shares (owner: a card says only what tells it from its siblings): questionNumber with a question number on the path (Reading level 27 › question=6), book=Business (Info cards › Business › any exam › any book), set=As letras “ã” fazem /ɐ̃/ on all 34 cards at Nível de leitura 24 › any set › any out of"
   },
   {
    "cls": "tag-order",
