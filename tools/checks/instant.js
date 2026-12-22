@@ -56,7 +56,7 @@ async function page(plant) {
 }
 function faults(plant) {
   { const m = require('./sign-states.js').swapMissing_(FAST_RE); if (m.length) return m; }
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
+  const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p })))); /* every page at once */
   try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).split('\n').filter(l => l.length < 400).join('\n').slice(-900)]; /* the stack, not the bundle's one long line */ }
 }
 module.exports = {
