@@ -78,7 +78,7 @@ function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
 const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
-const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w) && !UNSAFE().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
+const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w) && !UNSAFE().has(w) && !EUROPEAN().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
 /* A MODERN WORD: English's all are; another language's has a pronunciation in its records (an old spelling, ella, somma, has none) */
 const modern = w => CFG.lang === 'en' || !!(rec(w) || {}).sounds || TRICKY().has(w);
 let TRK = null;
@@ -154,7 +154,7 @@ const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().ma
 /* A SENTENCE OF ITS OWN, not a page's furniture: one found word for word in two texts or more (Problemas ao reproduzir estes arquivos?) is none */
 let SEEN2 = null;
 const furniture = z => { if (!SEEN2) { const n = new Map(); texts().forEach(t => new Set(t.sents).forEach(x => n.set(x, (n.get(x) || 0) + 1))); SEEN2 = n; } return (SEEN2.get(z) || 0) >= 2; };
-const fine = z => { if (/\b[A-Z]{2,}\b/.test(z) || furniture(z) || wordsOf(z).some(w => UNSAFE().has(w))) return false;   /* (never a word not for a child, by the records' open list) */
+const fine = z => { if (/\b[A-Z]{2,}\b/.test(z) || furniture(z) || wordsOf(z).some(w => UNSAFE().has(w) || EUROPEAN().has(w))) return false;   /* (never a word not for a child, by the records' open list) */
   /* a title, not a sentence: two or more words after the first with a capital (A Arte de Amar, Uma Peça a Mais) */
   if (z.split(/\s+/).slice(1).filter(t => RX.cap.test(t)).length >= 2) return false;
   /* a sentence says something: one of its words is a verb (WordNet's or Wiktionary's, a form by morphy), or it is a heading (Sobre o amor) */
@@ -256,6 +256,8 @@ function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sent
 let REC = null;
 /* THE WORDS NOT FOR A CHILD (the records' open list, LDNOOBW) */
 let US = null; const UNSAFE = () => US || (US = new Set(records().unsafe || []));
+/* THE FORMS NOT OF THIS VARIETY (a Portuguese web is Brazilian: the European and old forms Wiktionary labels, records european) */
+let EU = null; const EUROPEAN = () => EU || (EU = new Set(records().european || []));
 const records = () => REC || (REC = CFG.records ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')) : { words: {} });
 const rec = w => records().words[w] || null, pos = w => (rec(w) || {}).pos || [];
 /* A CONTENT WORD names a thing, a doing or a quality (WordNet's n, v, a first); a word that is only ever an adverb or no WordNet word at all

@@ -55,11 +55,22 @@ function faults(read, plant) {
     if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
     if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
   }));
+  /* BRAZILIAN ONLY (owner, 22 Dec): no question holds a European or old form (records european), and every answer word has a Brazilian
+     pronunciation (a word Wiktionary gives none, facto, comboio, telemóvel, is no Brazilian word), names and tricky words aside */
+  const EU = new Set(RC.european || []), qs = W.questions.map(q => Object.assign({}, q));
+  if (plant === 'european') qs[0].text += ' ' + (RC.european || ['desporto'])[0];
+
+  /* (an answer that is a letter or letter group, or a day the calendar says, is no word of the prose) */
+  const LETTERS = ['letters', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'split', 'day-after', 'day-before', 'count', 'beats', 'mark'];
+  if (plant === 'nobr') { qs.find(q => !LETTERS.includes(q.kind)).key = 'facto'; }
+  const names = D.names(), TABLE = new Set([].concat(...Object.values(S.words.value.translations['pt-BR'] || {}).map(x => D.wordsOf(String(x)))));   /* (the site's own words: vogal, consoante) */
+  qs.forEach(q => { D.wordsOf(q.text + ' ' + q.key).forEach(w => { if (EU.has(w)) out.push(q.id + ': "' + w + '" is a European or old form'); });
+    if (!LETTERS.includes(q.kind)) String(q.key).split(' | ').forEach(k => D.wordsOf(k).forEach(w => { if (w.length > 1 && !TABLE.has(w) && !names.has(w) && !tricky.has(w) && !((RC.words[w] || {}).sounds)) out.push(q.id + ': its answer "' + w + '" has no Brazilian pronunciation'); })); });
   if (!W.questions.length) out.push('the Portuguese reading web makes no question');
   return out;
 }
 module.exports = {
   fail: 'the Portuguese reading web is not wholly derived', pass: 'the Portuguese reading web: the one engine, its own code, texts and levels, every answer worked out, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into portuguesePhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }],
+  breaks: [{ what: 'a question typed into portuguesePhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a European form in a question', p: 'european' }, { what: 'an answer with no Brazilian pronunciation', p: 'nobr' }],
 };
