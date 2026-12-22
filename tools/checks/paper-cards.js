@@ -37,7 +37,7 @@ async function page() {
     shown.forEach(x => { const scheme = !!x.same_as; scheme ? out.schemes++ : out.n++;
       /* a mark scheme card shows the details it holds (its lib_has: the answer, the scheme), a question card its words */
       const html = scheme ? String(x.lib_has || '').split(/\s+/).filter(f => f && f !== 'html' && typeof x[f] === 'string').map(f => x[f]).join(' ') : String(x.html || ''); box.innerHTML = safeHtml_(html); const text = box.textContent.replace(/\s+/g, ' ').trim();
-      if (!text && !/<svg|<img|<table/i.test(html)) { bad(scheme ? 'a mark scheme card with no words' : 'a card with no words', x); return; }
+      if (!text && !LEARN_PIC_.test(html)) { bad(scheme ? 'a mark scheme card with no words' : 'a card with no words', x); return; }
       const m = RAW.exec(text); if (m) bad((scheme ? 'mark scheme: ' : '') + 'raw notation ' + JSON.stringify(m[0].slice(0, 12)), x, text.slice(Math.max(0, m.index - 40), m.index + 30));
       if (scheme) return;
       /* a part card opening with another part's tag */
@@ -52,7 +52,7 @@ async function page() {
       const key = String(x.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
       if (!key || learnMarkOf_(x, key, 'sent') == null) return; out.keys++;
       if (learnMarkOf_(x, key, 'sent') !== true) bad('its key does not score', x, key);
-      const num = /^-?\d+(?:\.\d+)?$/.test(key) ? String(+key * 13 + 7) : 'zzqx nonsense';   /* far from the key: a scheme's own range (1968, 1969 accepted) is no wrong answer */
+      const num = key !== '' && Number.isFinite(+key) ? String(+key * 13 + 7) : 'zzqx nonsense';   /* far from the key: a scheme's own range (1968, 1969 accepted) is no wrong answer */
       out.wrongs++; if (learnMarkOf_(x, num, 'sent') === true) bad('a wrong answer scores', x, num + ' against ' + key); });
     return out; }, [W, RAW.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
