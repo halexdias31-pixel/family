@@ -65,7 +65,11 @@ function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
 const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
-const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT)).slice(0, WORDS));
+const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w)).slice(0, WORDS));
+/* A MODERN WORD: English's all are; another language's has a pronunciation in its records (an old spelling, ella, somma, has none) */
+const modern = w => CFG.lang === 'en' || !!(rec(w) || {}).sounds || TRICKY().has(w);
+let TRK = null;
+const TRICKY = () => TRK || (TRK = new Set(settings()[CFG.phonics].value.tricky));
 
 /* ---------- READING A WORD FROM A SET OF LINKS ---------- */
 function split(w, known) {
@@ -89,8 +93,6 @@ function decodes(w, known, tricky) {
     if (CFG.lang === 'en' && x === 'h' && /^(c|s|t|p|w|g)$/.test(pv || '')) return null;
     if ((x === 'c' || x === 'g') && nx && /^[eiy]/.test(nx)) return null;
     if (CFG.lang === 'en' && x === 'e' && i === g.length - 1 && g.length > 1) return null;
-    /* another language: a letter written twice that is no link of its own (ella, somma) is an old spelling, never read as written */
-    if (CFG.lang !== 'en' && x.length === 1 && nx === x) return null;
   }
   /* where the language's pronunciation record has the word, its consonants as the links say them must be the record's (casa is /kaza/: its s
      says /z/, which no link of s gives) */
@@ -99,9 +101,11 @@ function decodes(w, known, tricky) {
 }
 /* A WORD'S CONSONANTS AS SOUNDS (IPA), the same few kept apart that the links keep apart: every r one sound (ɾ, x, h), dʒ and tʃ as d and t, glides
    and vowels left out */
-const skeleton = ipa => ipa.normalize('NFD').replace(/[ˈˌ.\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g').replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
+const skeleton = ipa => ipa.normalize('NFD').replace(/[ˈˌ.()\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g').replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
 let LINKS = null;
-const sayAsWritten = (w, g) => { const r = rec(w); if (!r || !r.sounds) return true;
+const SAW = new Map();
+const sayAsWritten = (w, g) => { const key = w + '|' + g.join('|'); if (!SAW.has(key)) SAW.set(key, sayAsWritten0(w, g)); return SAW.get(key); };   /* worked out once per reading */
+const sayAsWritten0 = (w, g) => { const r = rec(w); if (!r || !r.sounds) return true;
   /* the links' sounds, an l closing a syllable said as a glide (Brasil) left out */
   const lk = LINKS || (LINKS = settings()[CFG.phonics].value.links), mine = skeleton(g.map((x, i) => (x === 'l' && (!g[i + 1] || !VOWEL.test(g[i + 1][0])) ? '' : lk[x] || '')).join(''));
   return r.sounds.some(z => skeleton(z) === mine); };
@@ -201,6 +205,7 @@ const NAME = { a: ['EY'], e: ['IY'], i: ['AY'], o: ['OW'], u: ['UW', 'Y'] };
 /* THE WORDS THE TEXTS PUT BEFORE A THING'S NAME (a concrete noun), counted */
 let BEFORE = null;
 function theBefore() { if (BEFORE) return BEFORE; BEFORE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 1; i < w.length; i++) if (pos(w[i])[0] === 'n' && (rec(w[i]) || {}).concrete) BEFORE[w[i - 1]] = (BEFORE[w[i - 1]] || 0) + 1; })); return BEFORE; }
+let NOUNS = null; const WIDE_OF = new Map();   /* the nouns with kinds, and each kind's width, worked out once */
 let THE = null;
 const NOUN = 10;
 /* A THING'S WORD: in English one the texts put after "the" at least NOUN times; in another language one its meaning record holds only as a noun */
@@ -219,8 +224,14 @@ const verbForm = w => !!((rec(w) || {}).of || {}).v && !pos(w).length;
 const isVerb = w => pos(w).join() === 'v' || verbForm(w);
 /* a word's vowel sounds (stress-marked phones), and its rime: its sounds from the last stressed vowel on */
 const phones = w => ((rec(w) || {}).sounds || [])[0] || '';
-const beats = w => (phones(w).match(/\d/g) || []).length;
-const rime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, j) => { if (/[12]$/.test(x)) i = j; }); if (i < 0) p.forEach((x, j) => { if (/\d$/.test(x)) i = j; }); return i < 0 ? '' : p.slice(i).join(' ').replace(/\d/g, ''); };
+/* SYLLABLES AND RHYME: CMUdict's (English) by its stress digits; IPA's (another language) by its syllable marks, the rhyme from the stressed
+   syllable's vowel on */
+const IPA_VOWEL = /[aeiouɐɛɔəɪʊæɑʌyøœɨʉɯ]/;
+const ipaSyl = w => phones(w).replace(/[()]/g, '').split(/[.ˈˌ]/).filter(x => IPA_VOWEL.test(x.normalize('NFD')));
+const beats = w => (CFG.lang === 'en' ? (phones(w).match(/\d/g) || []).length : ipaSyl(w).length);
+const RIME = new Map(), rime = w => { if (!RIME.has(w)) RIME.set(w, CFG.lang !== 'en' ? ipaRime(w) : enRime(w)); return RIME.get(w); };   /* each word's once */
+const ipaRime = w => { const p = phones(w).replace(/[()]/g, ''), i = p.lastIndexOf('ˈ'), tail = (i < 0 ? p.split('.').slice(-1)[0] : p.slice(i + 1)).replace(/[.ˌ]/g, ''), n = tail.normalize('NFD'), j = n.search(IPA_VOWEL); return j < 0 ? '' : n.slice(j); };
+const enRime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, j) => { if (/[12]$/.test(x)) i = j; }); if (i < 0) p.forEach((x, j) => { if (/\d$/.test(x)) i = j; }); return i < 0 ? '' : p.slice(i).join(' ').replace(/\d/g, ''); };
 
 /* THE QUESTIONS' WORDS, from the site's one word table (settings.json words; owner, 22 Dec: one set of sentence keys for every language):
    `say(key, vars)` in the web's language (words for English, translations for another), each {name} filled */
@@ -344,7 +355,8 @@ function build(S) {
     const lv = z => wordsOf(z).some(y => O.lev.get(y) === L);
     /* the verb: the one word WordNet records only as a verb, every other word recorded and never a verb */
     const vb = short().find(z => lv(z) && wordsOf(z).every(can) && wordsOf(z).length >= 3 && wordsOf(z).filter(y => pos(y).includes('v') || verbForm(y)).length === 1 && wordsOf(z).some(isVerb) && new Set(wordsOf(z)).size === wordsOf(z).length);
-    if (vb) { const k = wordsOf(vb).find(isVerb); add({ kind: 'verb', marks: 1, derived: { sentence: vb }, text: say('rd-verb', { s: vb }), key: k, typed: [k], wrong: wordsOf(vb).find(y => y !== k) }); }
+    /* (another language's inflected verbs have no part of speech in its records yet: no verb question there) */
+    if (vb && CFG.lang === 'en') { const k = wordsOf(vb).find(isVerb); add({ kind: 'verb', marks: 1, derived: { sentence: vb }, text: say('rd-verb', { s: vb }), key: k, typed: [k], wrong: wordsOf(vb).find(y => y !== k) }); }
     const cp = short().find(z => { const t = z.split(' '); return t.length >= 4 && t.slice(1).filter(y => /^[A-Z]/.test(y)).length === 1 && t.slice(1).filter(y => names().has(y.replace(/[,.?]/g, '').toLowerCase()) && /^[A-Z][a-z]{3,}[,.?]?$/.test(y)).length === 1 && t.slice(1).every(y => /^[a-z]/.test(y) || names().has(y.replace(/[,.?]/g, '').toLowerCase())) && wordsOf(z).filter(y => !names().has(y)).every(can) && lv(z); });
     if (cp) { const nm = cp.split(' ').slice(1).find(y => /^[A-Z]/.test(y)).replace(/[,.?]/g, ''), low = cp[0] + cp.slice(1).replace(nm, nm.toLowerCase());
       add({ kind: 'capital', marks: 1, derived: { sentence: cp, name: nm }, text: say('rd-capital', { s: low }), key: nm, typed: [nm], wrong: wordsOf(cp)[1] === nm.toLowerCase() ? wordsOf(cp)[2] : wordsOf(cp)[1] }); }
@@ -352,11 +364,11 @@ function build(S) {
     if (wo) { const ws = wordsOf(wo).slice().sort(); add({ kind: 'order', marks: ws.length - 1, derived: { sentence: wo }, text: say('rd-order', { o: ws.join(', ') }), key: wo, typed: [wo], wrong: ws.join(' ') }); }
     /* ODD ONE OUT (WordNet): three known nouns that are kinds of one thing, and one that is not */
     const isa = w => (pos(w)[0] === 'n' && noun(w) && (rec(w) || {}).concrete ? (rec(w) || {}).isa || [] : []);   /* a thing one can touch, named as the texts name things */   /* only a word the texts use as a thing's name */
-    const oddc = lvlW.filter(w => isa(w).length).map(w => { const nouns = W.filter(y => isa(y).length), wide = c => nouns.filter(y => isa(y).includes(c)).length * WIDE > nouns.length;   /* a kind holding one noun in WIDE or more (abstraction) is too wide to be a group */
+    const oddc = lvlW.filter(w => isa(w).length).map(w => { const nouns = NOUNS || (NOUNS = W.filter(y => isa(y).length)), wide = c => WIDE_OF.has(c) ? WIDE_OF.get(c) : WIDE_OF.set(c, wideOf(c)).get(c), wideOf = c => nouns.filter(y => isa(y).includes(c)).length * WIDE > nouns.length;   /* a kind holding one noun in WIDE or more (abstraction) is too wide to be a group */
       const cat = isa(w).find(c => !wide(c) && W.filter(y => can(y) && y !== w && isa(y).includes(c)).length >= 2); return cat && [w, cat]; }).find(Boolean);
-    if (oddc) { const [w, cat] = oddc, same = [w].concat(W.filter(y => can(y) && y !== w && isa(y).includes(cat)).slice(0, 2)), near1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); },
+    if (oddc) { const [w, cat] = oddc, same = [w].concat(W.filter(y => can(y) && y !== w && isa(y).includes(cat) && !y.startsWith(w) && !w.startsWith(y)).filter((y, i, a) => !a.slice(0, i).some(z => y.startsWith(z) || z.startsWith(y))).slice(0, 2)), near1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; if (a === b) return true; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); },
         odd = lvlW.concat(W).find(y => y !== w && y !== cat.replace(/_/g, ' ') && !same.some(z => near1(z, y) || isa(z).includes(y)) && can(y) && isa(y).length && !isa(y).includes(cat) && !same.some(z => isa(z).some(c => isa(y).slice(0, 2).includes(c))));
-      if (odd) { const opts = same.concat([odd]).sort((a, b) => rank.get(a) - rank.get(b));
+      if (odd && same.length === 3) { const opts = same.concat([odd]).sort((a, b) => rank.get(a) - rank.get(b));
         add({ kind: 'odd', marks: 1, derived: { words: opts, kind_of: cat }, text: say('rd-odd', { o: or(opts) }), key: odd, typed: [odd], wrong: w }); } }
     /* DAYS OF THE WEEK (the calendar, as Intl says them): asked once every letter of the day and the next is linked */
     const DY = DAYS(), day = DY.findIndex((d, i) => { const n = DY[(i + 1) % 7]; return (d + n).toLowerCase().split('').every(c => kn.has(c)) && !(d + n).toLowerCase().split('').every(c => new Set(O.seq.slice(0, L - 1)).has(c)); });

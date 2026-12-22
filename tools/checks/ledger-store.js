@@ -7,7 +7,7 @@ const path = require('path');
 /* THE CALLS THAT TOUCH A SHEET'S CELLS OR TABS. Only core.gs makes them; the library's own tabs (one codec, libRowIn_/libRowOut_) are the
    library's; a one-off job that reads a retired tab outside WHERE (the old inboxes) reads it once, as it ran. */
 const RAW = /\.(getRange|appendRow|deleteRows?|insertSheet|getSheetByName|insertColumnsAfter|deleteSheet)\(/;
-const MAY = /^backend\/(core|library|library-drive|library-machine|access-job-(bookingInbox|docketInbox|inboxTabs5Dec))\.gs$/;
+const MAY = /^backend\/(core|library|library-drive|library-machine|library-figs|access-job-(bookingInbox|docketInbox|inboxTabs5Dec))\.gs$/;
 
 function scan(text, tracked) {
   const out = [];

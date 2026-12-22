@@ -674,7 +674,8 @@ const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-ti
    the ones worked out (tools/checks/draw-touch.js). because: should.now */
 const TICK_DUE_ = new WeakMap();
 let TICK_DUE_N_ = 0;
-const tickWhenSig_ = x => TASK_KINDS.timing.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
+const tickWhenSig_ = x => { const T = TASK_KINDS.timing; let k = ''; /* one pass, nothing made for a detail it lacks (a tap asks it of every library row, which hold none): each one held, by its place */
+  for (let j = 0; j < T.length; j++) { const v = x[T[j]]; if (v != null) k += j + '\u0002' + (typeof v === 'object' ? JSON.stringify(v) : String(v)) + '\u0001'; } return k; };
 /* each paint builds its records anew, so they are known by kind and id (a record with neither by itself); the kept answers are dropped each minute. */
 let TICK_DUE_BY_ = { now: '', m: new Map() };
 /* a built record's source (shell.js recSrc_: the library row it was built from, the same object every paint), else itself. */

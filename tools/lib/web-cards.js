@@ -72,7 +72,7 @@ function card(t, C, UK) {
   const q = b ? QG.generate(b, 0, e.T) : null, key = q ? String(q.key).split('|')[0].trim() : '';
   const parts = [
     '<p><b>Rests on:</b> ' + (rests.length ? rests.map(esc).join('; ') : 'nothing before it: it is where the web starts') + '</p>',
-    statement ? '<p><b>' + (n.def ? 'What it is' : maths ? 'Statement' : 'Rule') + ':</b> ' + esc(statement) + '</p>' : '',
+    statement ? '<p><b>' + (n.def ? 'What it is' : maths ? 'Statement' : 'Rule') + ':</b> ' + (n.def ? html(statement) : esc(statement)) + '</p>' : '',   /* a derived idea's powers raised as its questions' are */
     q ? '<p><b>Worked example:</b></p>' + (q.diagram ? q.diagram.svg || '' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>' : '',
     q ? '<p><b>Answer:</b> ' + html(key) + '</p>' : '',
     views.length ? '<p><b>In the curriculum:</b></p><ul>' + views.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : ''];
