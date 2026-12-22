@@ -108,12 +108,24 @@ function videosAll_() {
   return rows;
 }
 
+/* INACTIVE FILMS (owner, 22 Dec: a film no topic uses is made inactive, not deleted; access-job-filmsInactive22Dec.gs made them): each a row
+   of the Ledger tab videos_inactive (its Drive file id first); its file untouched; deleting the row brings it back. */
+const VIDEOS_INACTIVE_TAB_ = 'videos_inactive', VIDEOS_INACTIVE_HEAD_ = ['file_id', 'title', 'made_inactive'];
+/* THE FILES A TOPIC USES (a topic that needs a film names its Drive file id here, or the web carries it): none yet. */
+const FILM_TOPIC_USES_ = [];
+/* THE INACTIVE FILE IDS, as the tab holds them (no tab, none). */
+function videosInactive_() {
+  try { const sh = tabSheet_(VIDEOS_INACTIVE_TAB_); if (!sh || sh.getLastRow() < 2) return new Set();
+    return new Set(tabRows_(sh, 2, sh.getLastRow() - 1, 1).map(r => S(r[0]).trim()).filter(Boolean)); } catch (err) { return new Set(); }
+}
 /* THE ROWS THIS VIEWER MAY SEE (the one set rule, each row's own `see`); a guest none. */
 function videosFor_(viewerRow, rows) {
   if (!viewerRow) return [];
   const v = taskViewer_(viewerRow), own = v.site ? v.id : videosOwner_(); /* the owner asking is himself, no second read */
   /* A FILE NOT SHARED IS THE OWNER'S (his Drive): made by him, so plain sharing sends it to him alone (owner, 9 Dec: no role sees more). */
-  return (rows || videosAll_()).filter(r => taskMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
+  /* AN INACTIVE FILM IS NOT SENT (owner, 22 Dec: no topic uses it; access-job-filmsInactive22Dec.gs): kept, recoverable by its tab row. */
+  const off = videosInactive_();
+  return (rows || videosAll_()).filter(r => !off.has(S(r.file))).filter(r => taskMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
 }
 function videosOwner_() {
   try { const r = siteHolderRow_(); return r ? pidOf_(r) : ''; } catch (err) { return ''; }

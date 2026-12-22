@@ -35,16 +35,17 @@ What you can say (your own words are fine; these are the words it listens for):
 
 | Say | It does |
 | --- | --- |
-| "What are my tasks?" / "What's next?" | Says the next three due, in the site's order, and how long all that is due now takes. |
-| "What's left in my 8-hourly, and how long?" / "What's left this round?" | Says the repeating tasks still due now (only the 8-hourly ones if you say 8-hourly) and how long they take. |
+| "What are my tasks?" / "What's next?" | Says the next three due, in the site's order. No length total is said. |
+| "Show me my current tasks" / "My tasks with descriptions" | Says the next three, each with its description (its notes). |
+| "What's left in my 8-hourly cycle?" / "What's left this round?" | Says the repeating tasks still due now (only the 8-hourly ones if you say 8-hourly). |
 | "What one-off tasks do I have?" | Says your tasks with no date and no repeat that are not yet done. |
 | "Give me a push exercise" (or pull, legs, core) | Says one exercise from that task's notes (one per line). Each day it moves to the next one in the list. |
 | "Show me the next task" / "Show my tasks" | Opens the top task's card on the site. |
 | "Add book the car service" | Adds a one-off task, as the site's add does ("Car: book the service" puts it in the category car). |
 | "Mark water the plants done" / "Water the plants done" | Ticks that task (due now or today), as a tap on the site does. |
 | "Done" | Ticks the top task. |
-| "Delete sort the shed" | Deletes that task (you can only delete your own). |
-| "Share book the boiler with *account name*" | Adds that account to the task's people. The name must be an existing account's exact name. |
+| "Delete sort the shed" / "Delete the task about the shed" | Deletes that task (you can only delete your own). |
+| "Share book the boiler with *account name*" / "Share this task with *account name*" (this task = the top one, the one "show" opens) | Adds that account to the task's people. The name must be an existing account's exact name. |
 
 ### Reading, with your place kept
 
@@ -56,6 +57,7 @@ Your **Bible reading** task (a chapter each round) and your **Writings** task (t
 | "Give me Genesis 3" / "Give me Ignatius to the Romans" | Gives that part by its name. |
 | "Done" (after a reading) | Keeps that part as your place and ticks the task for this round. |
 | "Skip" / "I already did this" | Moves your place on one part, without ticking. |
+| "I already did that, give me the next one" | Moves your place on, and gives the part after it. |
 | "Go back" | Moves your place back one part. |
 
 The Bible's chapters are in the order of the edition the site shows. A work in your Writings list that the site has no card for is said by its title and part, for example "Ignatius to the Romans, Chapter 3".
@@ -63,6 +65,10 @@ The Bible's chapters are in the order of the edition the site shows. A work in y
 A task's name can be part of it ("mark plants done" finds "Water the plants"). If more than one task fits, Siri says up to three of them and changes nothing: say it again with more of the name. If none fits, or no account has that name, Siri says so and changes nothing. Anything else, and Siri says what it can do.
 
 How it works: the address reads what you said by a short fixed list of phrases (backend/docket-ask.gs), no AI. Asking only works as a POST, so opening the address in a browser never changes anything.
+
+### Other assistants
+
+Any assistant that can send a web form can use the same address the same way: a POST to `YOUR-ADDRESS` with the fields `do` = `ask` and `words` = what you said. The answer is plain text to speak; if it starts with `https://`, open that line instead.
 
 ## Optional: three single-job shortcuts
 
