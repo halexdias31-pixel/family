@@ -2,10 +2,10 @@
    his tasks). A VIEW, NEVER A STORE: the Docket (store-docket.gs) is the one source of truth; the Doc "My tasks" is rewritten from it after
    every Docket write (docketWrite_) and on each setup run (KEEP_BOOKED 'docket-doc'), and never read back. Rewritten only when its text
    (the stamp line aside) changed (DOCKET_DOC_SUM). Its id lives only in Script Properties (DOCKET_DOC_ID); an existing Doc titled exactly
-   "My tasks" owned by this account is adopted once, else one is made. Private: never shared. Written through the Drive API with the existing
+   "My tasks" owned by this account is adopted once (and found again if the stored one is deleted), else one is made. Private: never shared. Written through the Drive API with the existing
    drive scope (urlFetch_ with ScriptApp.getOAuthToken; a plain-text upload converted to a Doc), so no new OAuth scope. tools/checks/docket-doc.js.
    because: owner */
-const DOCKET_DOC_ = { title: 'My tasks', idKey: 'DOCKET_DOC_ID', sumKey: 'DOCKET_DOC_SUM', mime: 'application/vnd.google-apps.document', api: 'https://www.googleapis.com/drive/v3/files', up: 'https://www.googleapis.com/upload/drive/v3/files', week: 168, fnv: [0x811c9dc5, 0x01000193, 16777619, 2246822519], radix: 36, errMax: 200, httpOk: 300, days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], byday: ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], say: { intro: 'This is a read-only copy of my task list from my website, in the order I should do them (earliest due first). "Due" is when the next one is due; "Repeats" says how often a task comes back.', stamp: 'Last updated: ', zone: ' (UK time)', hour: 'Every hour', hours: 'Every %n hours', regular: 'Daily, weekly and monthly', once: 'One-offs', none: '(none)', untitled: '(untitled)' } };
+const DOCKET_DOC_ = { title: 'My tasks', idKey: 'DOCKET_DOC_ID', sumKey: 'DOCKET_DOC_SUM', mime: 'application/vnd.google-apps.document', up: 'https://www.googleapis.com/upload/drive/v3/files', week: 168, fnv: [0x811c9dc5, 0x01000193, 16777619, 2246822519], radix: 36, errMax: 200, httpOk: 300, days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], byday: ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], say: { intro: 'This is a read-only copy of my task list from my website, in the order I should do them (earliest due first). "Due" is when the next one is due; "Repeats" says how often a task comes back.', stamp: 'Last updated: ', zone: ' (UK time)', hour: 'Every hour', hours: 'Every %n hours', regular: 'Daily, weekly and monthly', once: 'One-offs', none: '(none)', untitled: '(untitled)' } };
 /* a wall-clock minute (tickMin_) said "Tue 22 Dec 2026, 14:00" (no time when it is midnight of a bare date). */
 function docketDocWhen_(m, timed) {
   if (m == null) return '';
@@ -69,12 +69,12 @@ function docketDocFetch_(url, o) {
   return JSON.parse(r.getContentText() || '{}');
 }
 /* THE DOC'S ID: the stored one, else an existing "My tasks" this account owns (adopted once), else a new one; never shared. */
-function docketDocId_(props) {
+function docketDocId_(props, stale) {
   const had = S(props.getProperty(DOCKET_DOC_.idKey));
-  if (had) { try { const f = docketDocFetch_(DOCKET_DOC_.api + '/' + had + '?fields=id,trashed'); if (f.id && !f.trashed) return had; } catch (e) { /* gone: find or make */ } }
+  if (had && !stale) return had;
   const q = "name = '" + DOCKET_DOC_.title + "' and mimeType = '" + DOCKET_DOC_.mime + "' and 'me' in owners and trashed = false";
-  const got = (docketDocFetch_(DOCKET_DOC_.api + '?q=' + encodeURIComponent(q) + '&fields=files(id)&orderBy=createdTime').files || [])[0];
-  const id = got ? got.id : docketDocFetch_(DOCKET_DOC_.api, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ name: DOCKET_DOC_.title, mimeType: DOCKET_DOC_.mime }) }).id;
+  const got = (docketDocFetch_(DRIVE_FILES_API + '?q=' + encodeURIComponent(q) + '&orderBy=createdTime').files || []).filter(f => f.id !== had)[0];
+  const id = got ? got.id : docketDocFetch_(DRIVE_FILES_API, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ name: DOCKET_DOC_.title, mimeType: DOCKET_DOC_.mime }) }).id;
   props.setProperty(DOCKET_DOC_.idKey, id); props.deleteProperty(DOCKET_DOC_.sumKey);
   return id;
 }
@@ -83,10 +83,12 @@ function docketDocSync_() {
   try {
     const plan = docketPlanOf_(true);
     if (!plan) return 'no owner';
-    const props = PropertiesService.getScriptProperties(), t = docketDocText_(plan.items, localIso_(), plan.tried);
+    const lists = plan.got && Array.isArray(plan.got.lists) ? plan.got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.tasks) ? L.tasks : [])));
+    const props = PropertiesService.getScriptProperties(), t = docketDocText_(tasks, localIso_(), plan.tried);
     if (docketDocNeed_(t, S(props.getProperty(DOCKET_DOC_.sumKey))) === 'skip') return 'unchanged';
-    const id = docketDocId_(props);
-    docketDocFetch_(DOCKET_DOC_.up + '/' + id + '?uploadType=media', { method: 'patch', contentType: 'text/plain; charset=utf-8', payload: docketDocJoin_(t) });
+    const put = id => docketDocFetch_(DOCKET_DOC_.up + '/' + id + '?uploadType=media', { method: 'patch', contentType: 'text/plain; charset=utf-8', payload: docketDocJoin_(t) });
+    /* the stored Doc gone (deleted by hand): found again by title, else made, once */
+    try { put(docketDocId_(props)); } catch (e) { put(docketDocId_(props, true)); }
     props.setProperty(DOCKET_DOC_.sumKey, docketDocSum_(t.body));
     return 'written';
   } catch (err) { try { console.error('docket doc: ' + err); } catch (e) { /* no console */ } return 'failed: ' + err; }

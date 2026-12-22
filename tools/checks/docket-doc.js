@@ -24,7 +24,7 @@ function run(read, tracked, plant) {
   const lines = doc.split('\n');
   if (!/^Last updated: Tue 22 Dec 2026, 10:00/.test(lines[1] || '')) out.push('no "Last updated" line at the top: ' + lines.slice(0, 2).join(' | '));
   ['Deleted thing', 'Ended habit', 'Finished job'].forEach(n => { if (doc.indexOf(n) >= 0) out.push('a gone task is shown: ' + n); });
-  const order = ['Every 8 hours', 'Take medicine', 'Daily, weekly and monthly', 'Water plants', 'One-offs', 'Overdue letter', 'Book dentist', 'Someday idea'];
+  const W = JSON.parse(B.$('JSON.stringify(DOCKET_DOC_.say)')), order = ['Every 8 hours', 'Take medicine', W.regular, 'Water plants', W.once, 'Overdue letter', 'Book dentist', 'Someday idea'];
   const at = order.map(n => doc.indexOf(n));
   if (at.some(i => i < 0) || at.some((i, k) => k && i < at[k - 1])) out.push('not in groups by due time: ' + JSON.stringify(order.map((n, k) => [n, at[k]])));
   ['Repeats: every 8 hours', 'Repeats: weekly', 'Due: Tue 22 Dec 2026, 14:00', 'Due: Sun 27 Dec 2026, 09:00', 'Due: Wed 23 Dec 2026', 'Deadline: Thu 31 Dec 2026', 'Length: 15 minutes', 'Notes: With food']
