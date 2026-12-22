@@ -350,6 +350,7 @@ function emit(T, E, rows0) {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(count.get(said.name)), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: t.scheme ? 'html answer scheme_points' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
+      if (D.gen && D.gen.lang) r.language = D.gen.lang;   /* the language its words are in (a reading web's: Read aloud and Speakable say and hear it) */
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
       Object.assign(r, web); /* its set's level and topic path, on the question itself (the Finder asks them of questions) */
