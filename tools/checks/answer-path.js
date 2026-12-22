@@ -86,7 +86,8 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
     pathGo_({ t: 'clear' }); await wait(100);
     for (let step = 0; step < 16 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); step++) {
       const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; const D = detailDef_(f); return !!D && !D.attempt /* your own mark is no address: it moves as you answer */ && detailOwn_(D, x0).some(t => spellKey_(t) === spellKey_(v)); });
-      if (!b) break; const was = JSON.stringify(STUFF.filters); b.click();
+      const b2 = b || [...document.querySelectorAll('#s-stuff [data-do="filter"][data-any]')][0]; /* a step its card does not answer (a topic, a level): Does not matter */
+      if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
       while (JSON.stringify(STUFF.filters) === was) await wait(50);
       while (!document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])')) await wait(50); }
