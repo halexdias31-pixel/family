@@ -14,6 +14,8 @@ const RULES = [
   ['never a number in the page\'s foot', /y0 > 0\.92 \* H/],
   ['AQA\'s boxed digits joined', /boxes each digit/],
   ['a figure goes by where its drawing starts', /y <= at\[1\] \+ 4/],
+  ['one figure, one picture (a flow chart whole)', /ONE FIGURE, ONE PICTURE/],
+  ['never part of a sentence in a crop', /a word on a sentence's line/],
   ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
@@ -21,6 +23,7 @@ function faults(plant) {
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ f\.png\.length <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
+  if (!/inPic\(t\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
   return out;
 }
 module.exports = { fail: 'the figure cutter lost a rule it learned', pass: 'covers, back pages and formulae sheets skipped; numbers in their run; answer boxes no figures; past papers cut too',

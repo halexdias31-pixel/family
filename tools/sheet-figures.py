@@ -15,6 +15,7 @@ import fitz
 SCALE = 2.0  # (the PNG at twice the page's size: sharp on a phone)
 JOIN = 14  # (parts nearer than this, in points, are one figure)
 LABEL = 22  # (a short word this near a figure is its label)
+GAP = 40  # (drawings of one question this near are one figure: a flow chart's boxes and arrows)
 
 
 def grey(c):
@@ -94,6 +95,7 @@ def main(pdf):
         txt = page.get_text()
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
+        pend = []
         for x0, y0, x1, y1, pic, box in join(parts(page)):
             if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
@@ -109,6 +111,7 @@ def main(pdf):
                         # (a short word: a length, an angle, a letter, an axis's or a curve's name, "Costs /", "Quantity", "MR"; owner, 22 Dec: a board's graph lost its axis names)
                         if re.match(r'(?i)^(?:-?\d+(?:\.\d+)?(?:mm|cm|m|km|°)?|[a-z]°?|mm|cm|m|km|°|not|drawn|accurately|to|scale)$', w[4]) or (len(w[4]) <= 12 and not re.search(r'[.?!:;]$', w[4])):
                             if any(o is not w and abs(o[1] - w[1]) < 3 and (abs(o[0] - w[2]) < 8 or abs(w[0] - o[2]) < 8) and (re.search(r'[A-Za-z]{3}', o[4]) or (re.search(r'[A-Za-z]{3}', w[4]) and re.search(r'[A-Za-z]', o[4]))) for o in words): continue  # (a word of a sentence, not a label: "What is", "of labour")
+                            if len([o for o in words if abs(o[1] - w[1]) < 3 and re.search(r'[A-Za-z]{3}', o[4])]) >= 4: continue  # (a word on a sentence's line: a crop never takes part of a sentence in)
                             if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
                                 x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
             grew = (x0, y0, x1, y1) != at
@@ -121,12 +124,26 @@ def main(pdf):
             if q is None: continue
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
             if clip.is_empty or clip.width < 10 or clip.height < 8: continue
+            pend.append([q, clip, eq])
+        # ONE FIGURE, ONE PICTURE (owner, 22 Dec: a flow chart's boxes, set apart by its arrows' gaps, came as four pictures): drawings of one question
+        # on one page lying within GAP of each other are one figure
+        merged = True
+        while merged:
+            merged = False
+            for i in range(len(pend)):
+                for k in range(i + 1, len(pend)):
+                    a, b = pend[i], pend[k]
+                    if a[0] == b[0] and not a[2] and not b[2] and a[1].x0 - GAP <= b[1].x1 and b[1].x0 - GAP <= a[1].x1 and a[1].y0 - GAP <= b[1].y1 and b[1].y0 - GAP <= a[1].y1:
+                        pend[i] = [a[0], a[1] | b[1], False]; del pend[k]; merged = True; break
+                if merged: break
+        for q, clip, eq in pend:
             png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
             if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
             if len(png) > 30000: continue
-            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode()})
+            inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
+            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode(), 'words': inside})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 2, 'figs': figs}))
+    print(json.dumps({'v': 3, 'figs': figs}))
 
 
 if __name__ == '__main__':
