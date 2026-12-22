@@ -12,9 +12,9 @@
    because: owner (never meet an error) */
 'use strict';
 const fs = require('fs'), path = require('path');
-/* KNOWN AND ROUTED (22 Dec): cards shown with no words at all (GL Assessment 11+ practice rows, imported with no words and no PDF pages):
+/* KNOWN AND ROUTED (22 Dec): cards shown with no words at all (GL Assessment 11+ practice rows, imported with no words and no PDF pages), now set broken at deploy (tools/machine-cards.js noWords, tools/checks/no-words.js):
    routed to the importer to be given their words or marked broken; this count may only go down. */
-const KNOWN = { 'a card with no words': 396 };
+const KNOWN = { 'a card with no words': 0 };
 const RAW = /⟦|⟧|[\ue000-\uf8ff]|\[[^\]]*\b(?:NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b|\\(?:frac|sqrt|times|div|left|right|begin|end)\b|\{\{|\}\}|\bNaN\b|\bundefined\b(?! (?:at|for|when|where|if)\b)|\[object /;
 function held() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data-private', 'questions.json'), 'utf8')); } catch (e) { return null; } }
 async function page() {
