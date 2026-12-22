@@ -60,7 +60,7 @@ function VOCAB() {
     company:       BOARDS.concat(BOARD_NAMES, SOURCES()),
     /* `exam_wave` WENT (owner, 7 Dec: from the exam calendar): a set's series is its month's (js/shared-levels.js seriesOf_, Ofqual's series). */
     /* `order` IS AN ORDERING — items tapped into slots, marked by their order (`orderBox_` in find.js). */
-    answer_type:   ['annotate', 'calculation', 'drawing', 'explain', 'order', 'proof', 'short', 'written'],
+    answer_type:   ['annotate', 'calculation', 'drawing', 'explain', 'order', 'proof', 'short', 'spoken', 'written'],   /* spoken: said into Speakable (js/view.js), marked as typed */
     /* WHAT A MARK IS MADE ON — squared paper, axes, a blank space, or the passage itself. */
     surface:       ['blank', 'coord', 'grid', 'text'],
     month:         ['5', '6', '11'],
