@@ -41,7 +41,9 @@ function count(L, rows, own) {
   let n = 0; const ex = [];
   rows.forEach(([id, x]) => { const k = x.answer == null ? '4' : L.P(String(x.answer).split(/&mdash;|—/)[0]); if (!k || k.length > 40) return;
     if (own && x.answer != null && L.M(x, k, null, A, L.D) !== true && L.M(x, String(x.accept || '').split('|')[0].trim(), null, A, L.D) !== true) ex.push(id + ': its own key is not marked right');
-    wrongs(k).forEach(t => { let r; try { r = L.M(x, t, null, A, L.D); } catch (e) { r = null; } if (r === true) { n++; if (ex.length < 12) ex.push(id + ': ' + JSON.stringify(t) + ' marked right against ' + JSON.stringify(k)); } }); });
+    /* a key whose scheme also accepts its negative (?² = 1/64: ±1/8) has -(K) right, not surely wrong */
+    const alts = String(x.accept || '').split('|').map(a => a.trim());
+    wrongs(k).filter(t => !(t === '-(' + k + ')' && alts.includes('-' + k))).forEach(t => { let r; try { r = L.M(x, t, null, A, L.D); } catch (e) { r = null; } if (r === true) { n++; if (ex.length < 12) ex.push(id + ': ' + JSON.stringify(t) + ' marked right against ' + JSON.stringify(k)); } }); });
   return { n, ex };
 }
 function faults(read, plant, lib) {
