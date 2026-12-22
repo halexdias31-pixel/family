@@ -27,9 +27,10 @@ function cardRuns_(v) {
   if (v.ln != null) return `<span class="kc-ln" aria-label="line ${esc(String(v.ln))}">${esc(String(v.ln))}</span>`;
   /* MATHS AS TYPED (`x^2`, `a/b`): escaped first, then the typesetter raises and stacks it. */
   /* then typeset_ like any maths, so a printed `<sup>a</sup>&frasl;<sub>b</sub>` is stacked over its line, not left as a slash (owner, 20 Nov). */
+  /* and drawn as MathML (js/shared-typeset.js mathml_, the whole formula one piece of maths; the email keeps typeset_'s spans). */
   if (v.typeset != null && !v.frac && cardHasMarkup_(v.typeset)) { const h = cardRuns_(cardMarkupRuns_(v.typeset));
-    return `<span class="kc-math">${typeof typeset_ === 'function' ? typeset_(h) : h}</span>`; }
-  if (v.typeset != null) return `<span class="kc-math">${v.frac ? cardFrac_(String(v.typeset)) : typeof typeset_ === 'function' ? typeset_(esc(String(v.typeset))) : esc(String(v.typeset))}</span>`;
+    return `<span class="kc-math">${cardMath_(typeof typeset_ === 'function' ? typeset_(h) : h)}</span>`; }
+  if (v.typeset != null) return `<span class="kc-math">${cardMath_(v.frac ? cardFrac_(String(v.typeset)) : typeof typeset_ === 'function' ? typeset_(esc(String(v.typeset))) : esc(String(v.typeset)))}</span>`;
   /* A SMALL MARK BESIDE A WORD (Higher tier's `H`, `only Foundation`): text, one fixed class. */
   if (v.badge != null) return `<span class="kc-badge"${v.hint ? ` title="${esc(v.hint)}"` : ''}>${esc(String(v.badge))}</span>`;
   /* TEXT WITH THE SITE'S HIGHLIGHTS COLOURED (`mark`, which escapes first): still only text in the spec. */
@@ -65,6 +66,8 @@ function cardMarkupRuns_(s) {
 /* A FORMULA (`frac`, a textbook's): its slashes stacked as fractions, and a Unicode subscript drawn as a real one. */
 const CARD_SUB = '₀₁₂₃₄₅₆₇₈₉ₐₑₒₓₙₛₜ', CARD_SUB_AS = '0123456789aeoxnst';
 const cardSub_ = html => String(html).replace(/[₀-₉ₐₑₒₓₙₛₜ]+/g, run => '<sub>' + [...run].map(c => CARD_SUB_AS[CARD_SUB.indexOf(c)]).join('') + '</sub>');
+/* A FORMULA AS MATHML on a page that reads it; words of four letters or more keep it prose with its maths runs drawn (mathml_). */
+const cardMath_ = h => (typeof mathml_ === 'function' ? mathml_(h, !String(h).replace(/<[^>]*>|&[a-z]+;/gi, ' ').split(/[^A-Za-z]+/).some(w => w.length > 3)) : h);
 const cardFrac_ = s => cardSub_(typeof typeset_ === 'function' ? typeset_(esc(s).replace(/\//g, '&frasl;')) : esc(s));
 /* THE LAST SPACE IN SOME HTML THAT IS NEITHER INSIDE A TAG NOR INSIDE A COLOURED SPAN, or -1 (an isotope's subject breaks there). */
 function cardLastGap_(html) {
