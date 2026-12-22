@@ -28,7 +28,7 @@ const ROOT = path.join(__dirname, '..', '..');
 function settings() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); }
 
 /* ---------- EXACT NUMBERS: [n, d], d > 0, lowest terms ---------- */
-const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const gcd = (a, b) => require('./qgen.js').HELP.gcd(a, b);
 const Q = (n, d = 1) => { if (!d) return null; if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; };
 const whole = q => q && q[1] === 1;
 const natural = q => whole(q) && q[0] >= 0;
@@ -179,7 +179,7 @@ const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
 
 /* THE NUMBERS OF ONE KIND: drawn from the small numbers by a hash of the idea and kind (the same every build), the first that makes the idea
    give an answer (for an extension, the first its undo alone cannot answer, so the question needs the new numbers) */
-const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const hash = s => require('./qgen.js').hash(s);
 let IDS = new Set(['0', '1']);
 function numbersOf(x, k) {
   const tries = [];
@@ -250,7 +250,6 @@ function wordsOf(x, k, v, byId, W) {
 
 /* ---------- AS A CURRICULUM FILE AND ITS TEMPLATES ---------- */
 const STEM = 'web.ma.';
-const levelOf = steps => 'Level ' + steps;
 const nodeId = x => STEM + x.id;
 /* THE FINDER'S STEPS (owner, 22 Dec: a layer is a step only where the web branches; a straight chain collapses): an idea's heading is the
    nearest idea it came from that more than one idea came from. */
@@ -260,11 +259,11 @@ function web(S) {
   const all = ideas(S), byId = new Map(all.map(x => [x.id, x]));
   const kids = id => all.filter(y => y.from === id).length;
   const heading = x => { for (let p = byId.get(x.from); p; p = byId.get(p.from)) if (kids(p.id) > 1) return p; return null; };
-  const nodes = [], templates = {}, questions = [], shapes = new Set();
+  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S);
   all.forEach(x => {
     const h = heading(x), steps = stepsOf(x, byId);
     const node = { id: nodeId(x), name: nameOf(x, byId, W), parent: h ? nodeId(h) : '', rule: x.rule, from: x.from ? [nodeId(byId.get(x.from))] : [],
-      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: [levelOf(steps)] };
+      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: VIEW.of(x) ? [VIEW.of(x)] : [] };
     if (node.premise === undefined) delete node.premise;
     nodes.push(node);
     const ids = [];
@@ -281,12 +280,10 @@ function web(S) {
     });
     if (ids.length) templates[node.id] = ids;
   });
-  const LV = [...new Set(nodes.map(n => n.levels[0]))];
   return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
-    /* ITS LEVEL is its steps from the premise (owner, 22 Dec: the web's own measure, never a curriculum's key stage) */
-    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: LV, rows: Object.fromEntries(LV.map(l => [l, { key_stage: '', band_type: 'level', band_value: l, level: l }])),
-      row: { key_stage: '', band_type: '', band_value: '', level: '' } },
+    /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
+    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[VIEW.levels.length - 1]] || {} },
     nodes, templates, questions };
 }
 /* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
@@ -308,6 +305,23 @@ function retired(hand, S) {
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => nodeId(all.find(x => x.id === id))).join(' ');
   });
   return out;
+}
+/* THE UK VIEW OF AN IDEA (owner, 21 Dec: curricula are only views mapped onto the web afterwards): the earliest UK level of any UK node bound
+   to a hand template the idea retires; an idea retiring none, the earliest of the ideas built on it (what rests on it is not learnt before
+   it); none of those either, the view of the idea it came from. */
+function ukView(all, byId, S) {
+  let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
+  if (!U) return { of: () => null, levels: [], rows: {} };
+  const order = [].concat((U.gen || {}).level || []).reverse(), rank = l => order.indexOf(l);   /* earliest first */
+  const ret = retired((S.qgen || {}).value ? S.qgen.value.templates : [], S), own = new Map();
+  Object.entries(ret).forEach(([tid, said]) => said.replace(/^derived: /, '').split(' ').forEach(nid => {
+    Object.entries(U.templates || {}).filter(([, l]) => [].concat(l).includes(tid)).forEach(([n]) => { const nd = (U.nodes || []).find(y => y.id === n);
+      ((nd && nd.levels) || []).forEach(l => { if (rank(l) !== -1) { const k = nid.slice(STEM.length); if (!own.has(k) || rank(l) < rank(own.get(k))) own.set(k, l); } }); }); }));
+  const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
+  const down = new Map(), below = x => { if (down.has(x.id)) return down.get(x.id); down.set(x.id, null);
+    const v = earliest([own.get(x.id)].concat(all.filter(y => y.from === x.id).map(below))); down.set(x.id, v); return v; };
+  const of = x => below(x) || (x.from ? of(byId.get(x.from)) : null);
+  return { of, levels: order.slice().reverse(), rows: (U.gen || {}).rows || {} };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }

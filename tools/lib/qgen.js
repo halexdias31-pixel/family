@@ -381,5 +381,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { hash, sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };
