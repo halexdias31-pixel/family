@@ -51,7 +51,7 @@ function ledgerMoveDoor_(p) {
 function ledgerMoveStep() {
   requestFresh_();
   const st = lmState_(); if (!st || st.done) return;
-  const t0 = Date.now();
+  const t0 = Date.now(); st.error = '';
   try {
     const old = SpreadsheetApp.openById(st.oldId);
     let nu = st.newId ? SpreadsheetApp.openById(st.newId) : null;
@@ -67,6 +67,8 @@ function ledgerMoveStep() {
         const n = Math.min(name === LIB_FILES.questions.tab ? LM_.libRows : LM_.rows, stop - st.row + 1), g = src.getRange(st.row, 1, n, w), vals = g.getValues(), fmts = g.getNumberFormats();
         if (name === LIB_FILES.questions.tab) vals.forEach((cells, i) => { if (st.row + i === 1) return; const out = lmLibRow_(cells); if (out.moved) st.figRows++; if (out.inline) st.inline++; });
         if (dst.getMaxRows() < st.row + n - 1) dst.insertRowsAfter(dst.getMaxRows(), st.row + n - 1 - dst.getMaxRows());
+        /* (a text cell is written as text: "=2" or "1/2" in a note stays the words it was, never a formula or a date made of it) */
+        vals.forEach((r, i) => r.forEach((v, j) => { if (typeof v === 'string' && v !== '') fmts[i][j] = '@'; }));
         const d = dst.getRange(st.row, 1, n, w); d.setNumberFormats(fmts); d.setValues(vals); SpreadsheetApp.flush();
         if (JSON.stringify(lmPlain_(d.getValues())) !== JSON.stringify(lmPlain_(vals))) throw new Error(name + ' rows ' + st.row + '–' + (st.row + n - 1) + ' did not read back');
         st.row += n; st.copied += n; lmSave_(st);
