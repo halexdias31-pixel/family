@@ -112,6 +112,8 @@ function carry(f, x) {
   const isNew = q => (x.kind === 'share' ? q[1] !== 1 : q[0] < 0);
   const made = []; SMALL.forEach(a => SMALL.forEach(c => { const args = x.arity === 1 ? [Q(c)] : [Q(a), Q(c)]; if (x.over.run(args)) return; const r = x.fast(args);
     if (r && isNew(r) && !made.some(m => same(m, r)) && Math.abs(r[0]) < DIGITS && r[1] < DIGITS) made.push(r); }));
+  /* and on from them: a one-number extension done again to its own new numbers (before -1 is -2, ...), while they stay one written digit */
+  if (x.arity === 1) for (let i = 0; i < made.length; i++) { const r = x.fast([made[i]]); if (r && isNew(r) && !made.some(m => same(m, r)) && Math.abs(r[0]) < DIGITS) made.push(r); }
   return { id: x.id + '.carry-' + f.id.replace(/\./g, '-'), rule: 'carry', from: x.id, arity: 2, over: f, kind: x.kind, made,
     run: args => (args.some(isNew) ? f.fast(args) : null), fast: args => f.fast(args), isNew };
 }
