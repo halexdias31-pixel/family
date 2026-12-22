@@ -480,7 +480,7 @@ function actsPart_(x) {
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
@@ -640,11 +640,11 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
-    const r = new SR(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
+    const r = new SR(); r.lang = el.dataset.lang || 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
     r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); };   /* the answer's one send (js/learn.js), as Enter does */
     r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 

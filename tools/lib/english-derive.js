@@ -89,9 +89,22 @@ function decodes(w, known, tricky) {
     if (CFG.lang === 'en' && x === 'h' && /^(c|s|t|p|w|g)$/.test(pv || '')) return null;
     if ((x === 'c' || x === 'g') && nx && /^[eiy]/.test(nx)) return null;
     if (CFG.lang === 'en' && x === 'e' && i === g.length - 1 && g.length > 1) return null;
+    /* another language: a letter written twice that is no link of its own (ella, somma) is an old spelling, never read as written */
+    if (CFG.lang !== 'en' && x.length === 1 && nx === x) return null;
   }
+  /* where the language's pronunciation record has the word, its consonants as the links say them must be the record's (casa is /kaza/: its s
+     says /z/, which no link of s gives) */
+  if (CFG.lang !== 'en' && !sayAsWritten(w, g)) return null;
   return g;
 }
+/* A WORD'S CONSONANTS AS SOUNDS (IPA), the same few kept apart that the links keep apart: every r one sound (ɾ, x, h), dʒ and tʃ as d and t, glides
+   and vowels left out */
+const skeleton = ipa => ipa.normalize('NFD').replace(/[ˈˌ.\u0300-\u036f]/g, '').replace(/dʒ/g, 'd').replace(/tʃ/g, 't').replace(/[ɾxhʁχr]+/g, 'R').replace(/ɡ/g, 'g').replace(/[^bdfgklmnpstvzʃʒʎɲR]/g, '');
+let LINKS = null;
+const sayAsWritten = (w, g) => { const r = rec(w); if (!r || !r.sounds) return true;
+  /* the links' sounds, an l closing a syllable said as a glide (Brasil) left out */
+  const lk = LINKS || (LINKS = settings()[CFG.phonics].value.links), mine = skeleton(g.map((x, i) => (x === 'l' && (!g[i + 1] || !VOWEL.test(g[i + 1][0])) ? '' : lk[x] || '')).join(''));
+  return r.sounds.some(z => skeleton(z) === mine); };
 
 /* ---------- THE ORDER OF LINKS ---------- */
 function order(S) {
@@ -157,7 +170,7 @@ function written(O, L) {
   if (!G.sorted) G.sorted = Object.entries(G.start).sort((a, b) => b[1].plain - a[1].plain || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.split(' ')).filter(w => G.who.has(w[0]));
   /* a slot is a thing's word after the, a, his or her (the words the texts most put before things) */
   const DET = Object.entries(theBefore()).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
-  const thing = w => pos(w)[0] === 'n' && (rec(w) || {}).concrete && (theCount()[w] || 0) >= NOUN && !/s$/.test(w);
+  const thing = w => pos(w)[0] === 'n' && (rec(w) || {}).concrete && noun(w) && !/s$/.test(w);
   /* THE THINGS KNOWN HERE, this level's first; a slot takes one of the same near kind as the text's own, or keeps the text's own */
   const things = [...O.lev.keys()].filter(w => at(w) && thing(w)).sort((a, b) => O.lev.get(b) - O.lev.get(a) || (a < b ? -1 : 1));
   const out = [], used = new Set(), put = new Set();
@@ -190,6 +203,8 @@ let BEFORE = null;
 function theBefore() { if (BEFORE) return BEFORE; BEFORE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 1; i < w.length; i++) if (pos(w[i])[0] === 'n' && (rec(w[i]) || {}).concrete) BEFORE[w[i - 1]] = (BEFORE[w[i - 1]] || 0) + 1; })); return BEFORE; }
 let THE = null;
 const NOUN = 10;
+/* A THING'S WORD: in English one the texts put after "the" at least NOUN times; in another language one its meaning record holds only as a noun */
+const noun = w => (CFG.lang === 'en' ? (theCount()[w] || 0) >= NOUN : pos(w).join() === 'n');
 function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) if (w[i] === 'the') THE[w[i + 1]] = (THE[w[i + 1]] || 0) + 1; })); return THE; }
 
 /* THE RECORDS (data/english-records.json, tools/english-records.js): CMUdict sounds and WordNet meanings for the web's words */
@@ -214,6 +229,9 @@ const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = 
   if (t == null) throw new Error('english-derive: no words for ' + key); return String(t).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? String(vars[k]) : m)); };
 /* a list said as "a, b or c" in the language's own words */
 const or = list => say('rd-or', { a: list.slice(0, -1).join(', '), b: list[list.length - 1] });
+
+/* A WORD TAKEN OUT OF A SENTENCE for a gap, as a whole word in the language's own letters (\\b knows only a-z) */
+const gapOut = (z, w) => z.replace(new RegExp('(^|[^' + CFG.upper + CFG.lower + '])' + w + '(?![' + CFG.upper + CFG.lower + '])', 'i'), '$1___');
 
 /* AN ID IN PLAIN LETTERS (ids become file names and addresses): a letter outside a-z written as u and its code (ã: ue3) */
 const ascii = l => l.replace(/[^a-z]/g, c => 'u' + c.charCodeAt(0).toString(16));
@@ -244,7 +262,7 @@ function build(S) {
       add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: say('rd-count', { w: ex }), key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
       /* READ THIS WORD ALOUD: said into Speakable (the browser's speech to text), marked as typed; where the browser cannot listen the card has no
          Speakable and the typed kinds above ask the same word */
-      if (CFG.lang === 'en') add({ kind: 'aloud', marks: g.length, listen: true, derived: { word: ex, parts: g }, text: say('rd-aloud', { w: ex }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
+      add({ kind: 'aloud', marks: g.length, listen: true, derived: { word: ex, parts: g }, text: say('rd-aloud', { w: ex }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
       add({ kind: 'blend', marks: g.length, derived: { word: ex, parts: g }, text: say('rd-blend', { s: sounds(O, g).map(s => '/' + s + '/').join(' ') }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
     }
     /* WHERE THE SOUND IS: the first, last or middle sound of the commonest word with this single letter there */
@@ -263,10 +281,10 @@ function build(S) {
       if (ws.length < 3 || ws.length > 8 || ws.filter(y => y === w).length !== 1 || !ws.every(y => O.lev.has(y) && O.lev.get(y) <= L)) return; if (!best || z.length < best.length) best = z; }); return best; };
     const spell = (kind, w, parts) => { const f = frame(w); if (!f) return;
       const same = O.seq.slice(0, L).find(y => y !== l && O.links[y] === O.links[l] && w.includes(l)), wrong = same ? w.replace(l, same) : w.slice(0, -1);
-      add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: say('rd-spell', { s: f.replace(new RegExp('\\b' + w + '\\b', 'i'), '___'), n: w.length }),
+      add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: say('rd-spell', { s: gapOut(f, w), n: w.length }),
         say: w + '. ' + f + ' ' + w + '.', key: w, typed: [w], wrong: wrong === w ? w + w.slice(-1) : wrong }); };
-    if (CFG.lang === 'en' && ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
-    if (CFG.lang === 'en' && trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
+    if (ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
+    if (trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
     /* THE OTHER KINDS OF THE WORD WEB, each worked out from the words, the links and the texts at this level */
     const can = w => O.lev.has(w) && O.lev.get(w) <= L, kn = new Set(O.seq.slice(0, L)), dec = w => (O.tricky.has(w) ? null : decodes(w, kn, O.tricky));
     if (l.length === 1) {
@@ -296,8 +314,8 @@ function build(S) {
     /* PLURALS AND ENDINGS: the form the texts themselves use (only one of w+s, w+es attested; for an ending, the one attested spelling) */
     const inW = new Set(W0);
     /* A THING'S WORD (a noun): one the texts put after "the" at least NOUN times */
-    const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && (theCount()[w] || 0) >= NOUN && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
-    if (CFG.lang === 'en' && pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
+    const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && noun(w) && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
+    if (pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
       add({ kind: 'plural', marks: 1, derived: { word: pl }, text: say('rd-plural', { w: pl }), key: k, typed: [k], wrong: k === pl + 's' ? pl + 'es' : pl + 's' }); }
     const forms = w => [w + 'ing', w + w.slice(-1) + 'ing', w.replace(/e$/, '') + 'ing'].filter((x, i, a) => a.indexOf(x) === i && inW.has(x));
     const en = W.find(w => can(w) && dec(w) && O.lev.get(w) === L && forms(w).length === 1);
@@ -321,7 +339,7 @@ function build(S) {
     /* HOMOPHONES: two known spellings CMUdict says alike; the gap is in a plain sentence of the texts with one of them */
     const hp = lvlW.map(w => [w, W.find(y => y !== w && can(y) && rec(y) && phones(y) && phones(y) === phones(w) && !(rec(w).syn || []).includes(y) && !(rec(y).syn || []).includes(w))]).find(x => x[1]);
     if (hp) { const [w, v] = hp, z = short().find(t => wordsOf(t).length >= 3 && wordsOf(t).filter(y => y === w).length === 1 && !wordsOf(t).includes(v) && wordsOf(t).every(can));
-      if (z) { const opts = [w, v].sort(); add({ kind: 'homophone', marks: 1, derived: { word: w, other: v, sentence: z }, text: say('rd-homophone', { s: z.replace(new RegExp('\\b' + w + '\\b', 'i'), '___'), o: or(opts) }), key: w, typed: [w], wrong: v }); } }
+      if (z) { const opts = [w, v].sort(); add({ kind: 'homophone', marks: 1, derived: { word: w, other: v, sentence: z }, text: say('rd-homophone', { s: gapOut(z, w), o: or(opts) }), key: w, typed: [w], wrong: v }); } }
     /* SENTENCES from the plainest texts the level can read: the one verb, the one name to capitalise, the words back in order */
     const lv = z => wordsOf(z).some(y => O.lev.get(y) === L);
     /* the verb: the one word WordNet records only as a verb, every other word recorded and never a verb */
@@ -333,7 +351,7 @@ function build(S) {
     const wo = short().find(z => lv(z) && /\.$/.test(z) && !/,/.test(z) && wordsOf(z).length >= 4 && wordsOf(z).length <= 6 && wordsOf(z).every(can) && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).slice().sort().join(' ') !== wordsOf(z).join(' '));
     if (wo) { const ws = wordsOf(wo).slice().sort(); add({ kind: 'order', marks: ws.length - 1, derived: { sentence: wo }, text: say('rd-order', { o: ws.join(', ') }), key: wo, typed: [wo], wrong: ws.join(' ') }); }
     /* ODD ONE OUT (WordNet): three known nouns that are kinds of one thing, and one that is not */
-    const isa = w => (pos(w)[0] === 'n' && (theCount()[w] || 0) >= NOUN && (rec(w) || {}).concrete ? (rec(w) || {}).isa || [] : []);   /* a thing one can touch, named as the texts name things */   /* only a word the texts use as a thing's name */
+    const isa = w => (pos(w)[0] === 'n' && noun(w) && (rec(w) || {}).concrete ? (rec(w) || {}).isa || [] : []);   /* a thing one can touch, named as the texts name things */   /* only a word the texts use as a thing's name */
     const oddc = lvlW.filter(w => isa(w).length).map(w => { const nouns = W.filter(y => isa(y).length), wide = c => nouns.filter(y => isa(y).includes(c)).length * WIDE > nouns.length;   /* a kind holding one noun in WIDE or more (abstraction) is too wide to be a group */
       const cat = isa(w).find(c => !wide(c) && W.filter(y => can(y) && y !== w && isa(y).includes(c)).length >= 2); return cat && [w, cat]; }).find(Boolean);
     if (oddc) { const [w, cat] = oddc, same = [w].concat(W.filter(y => can(y) && y !== w && isa(y).includes(cat)).slice(0, 2)), near1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); },
@@ -367,13 +385,18 @@ function build(S) {
         text: say('rd-who', { s: wp.text, q: x.rest }), key: x.S, typed: [x.S], wrong: other.S });
       written_.push(wp);
     }
-    if (ids.length) templates[id] = ids;
+    /* ANOTHER LANGUAGE'S LEVEL HOLDS TWO SETS (its sounds and letters; its words and sentences), so a level is a step of its own above them */
+    if (ids.length && CFG.lang !== 'en') { const SOUND = ['letters', 'count', 'blend', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'day-after', 'day-before'];
+      const node = nodes[nodes.length - 1], a = ids.filter(q => SOUND.includes(questions.find(y => y.id === q).kind)), b = ids.filter(q => !a.includes(q));
+      [[a, 'rd-set-sounds'], [b, 'rd-set-words']].forEach(([list, k]) => { if (!list.length) return; const cid = id + '.' + k.slice(7);
+        nodes.push(Object.assign({}, node, { id: cid, name: node.name + ' · ' + say(k), parent: node.parent, from: [id] }));   /* beside it under the premise, so the level, not the link, is the step above them */ templates[cid] = list; }); }
+    else if (ids.length) templates[id] = ids;
   });
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
-    gen: { set_prefix: CFG.setPrefix, row_prefix: CFG.rowPrefix, strip: CFG.stem, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
+    gen: { lang: CFG.locale, set_prefix: CFG.setPrefix, row_prefix: CFG.rowPrefix, strip: CFG.stem, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
     nodes, templates, questions, passages: PS, written: written_, order: O.seq, wordLevels: Object.fromEntries(O.lev) };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };

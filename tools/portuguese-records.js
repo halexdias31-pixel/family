@@ -1,0 +1,47 @@
+/* @family. — tools/portuguese-records.js THE PORTUGUESE READING WEB'S RECORDS (owner, 22 Dec: pronunciations and meanings come from open
+   recorded sources, never typed; meanings shared across languages through the same WordNet synsets). Downloads, keeping each one's address,
+   sha256 and date, and writes data/portuguese-records.json with only the words of the Portuguese texts (tools/lib/portuguese-derive.js):
+   - ipa-dict pt_BR (MIT): each word's Brazilian pronunciation (IPA), every one it lists; a word with none is no modern Brazilian word
+     (a pre-reform spelling: somma, posthumas) and the web leaves it out;
+   - Open Multilingual Wordnet's Portuguese (OpenWN-PT, CC BY-SA) on Princeton WordNet 3.0 (its synsets, the meanings held once): each word's
+     parts of speech, and where it has one meaning of that part (no sense ranking to choose by), the other Portuguese words of it (syn), the
+     Portuguese words of its opposites (ant), of its kinds two up (isa) and whether those reach physical_entity (concrete).
+   Run by hand when the sources move: node tools/portuguese-records.js. Never online in CI. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
+const E = require('./english-records.js');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
+const SOURCES = {
+  ipa: { url: 'https://raw.githubusercontent.com/open-dict-data/ipa-dict/master/data/pt_BR.txt', licence: 'MIT (ipa-dict)' },
+  omw: { url: 'https://raw.githubusercontent.com/omwn/omw-data/main/wns/por/wn-data-por.tab', licence: 'CC BY-SA (OpenWN-PT, Open Multilingual Wordnet)' },
+  wordnet30: { url: 'https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz', licence: 'WordNet 3.0 licence (Princeton University), free use with its notice' },
+};
+function run() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-rec-')), D = require('./lib/portuguese-derive.js');
+  const keep = new Set(D.counted().slice(0, KEEP)), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
+  const word = w => out.words[w] || (out.words[w] = {}), date = new Date().toISOString().slice(0, 10), src = (k, b) => { out.sources[k] = Object.assign({}, SOURCES[k], { sha256: E.sha(b), fetched: date }); };
+  const ib = E.fetchTo(SOURCES.ipa.url, path.join(tmp, 'pt.txt')); src('ipa', ib);
+  ib.toString('utf8').split('\n').forEach(l => { const [w, ipa] = l.split('\t'); if (!w || !ipa || !keep.has(w)) return; word(w).sounds = ipa.split(', ').map(x => x.replace(/^\/|\/$/g, '')); });
+  const ob = E.fetchTo(SOURCES.omw.url, path.join(tmp, 'por.tab')); src('omw', ob);
+  const wb = E.fetchTo(SOURCES.wordnet30.url, path.join(tmp, 'wn30.tgz')); src('wordnet30', wb);
+  execFileSync('tar', ['-xzf', path.join(tmp, 'wn30.tgz'), '-C', tmp]);
+  const dir = [tmp].concat(fs.readdirSync(tmp).map(d => path.join(tmp, d)), fs.readdirSync(tmp).map(d => path.join(tmp, d, 'dict'))).find(d => fs.existsSync(path.join(d, 'data.noun')));
+  const syn = E.synsets(dir), pt = Object.create(null), of = Object.create(null), keyOf = new Map(Object.entries(syn).map(([k, v]) => [v, k]));
+  ob.toString('utf8').split('\n').forEach(l => { const f = l.split('\t'); if (f[1] !== 'lemma' && !/:lemma$/.test(f[1] || '')) return; const m = /^(\d+)-([nvars])$/.exec(f[0]); if (!m) return;
+    const k = (m[2] === 's' ? 'a' : m[2]) + m[1], w = String(f[2]).toLowerCase().trim(); (pt[k] = pt[k] || []).push(w); (of[w] = of[w] || []).push(k); });
+  const S = (p, off) => syn[(p === 's' ? 'a' : p) + off], words = k => (pt[k] || []).filter(w => keep.has(w));
+  keep.forEach(w => { const ks = (of[w] || []).filter(k => syn[k]); if (!ks.length || !out.words[w]) return; const x = word(w);
+    x.pos = [...new Set(ks.map(k => k[0]))];
+    x.pos.forEach(p => { const one = ks.filter(k => k[0] === p); if (one.length !== 1) return; const k = one[0], s = syn[k];
+      words(k).filter(y => y !== w).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
+      s.ptrs.filter(q => q.sym === '!').forEach(q => words(q.pos + q.off).filter(y => y !== w).forEach(y => { (x.ant = x.ant || []).includes(y) || x.ant.push(y); }));
+      if (p === 'n') { let at = [s]; for (let d = 0; d < 2; d++) { at = [].concat(...at.map(t => t.ptrs.filter(q => q.sym === '@').map(q => S(q.pos, q.off)).filter(Boolean)));
+          at.forEach(t => { const kk = keyOf.get(t); words(kk).forEach(y => { (x.isa = x.isa || []).includes(y) || x.isa.push(y); }); t.words.forEach(y => { (x.isa_en = x.isa_en || []).includes(y) || x.isa_en.push(y); }); }); }
+        const seen = new Set(); let up = [s]; while (up.length) { if (up.some(t => t.words.includes('physical_entity'))) { x.concrete = true; break; }
+          up = [].concat(...up.map(t => t.ptrs.filter(q => q.sym === '@' || q.sym === '@i').map(q => S(q.pos, q.off)).filter(t2 => t2 && !seen.has(t2) && seen.add(t2)))); } } }); });
+  out.words = Object.fromEntries(Object.keys(out.words).sort().map(k => [k, out.words[k]]));
+  fs.writeFileSync(OUT, JSON.stringify(out) + '\n'); fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('portuguese-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
+}
+if (require.main === module) run();
+module.exports = { SOURCES };
