@@ -13,7 +13,7 @@ const WQ = require('./web-questions.js');
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), wrongs = require('../lib/qgen.js').emit().wrongs;
   const pg = await SB.open({ as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300, js: WQ.PLANTS[plant] });
-  const r = await pg.evaluate(async ([WR, RAWS, EQ]) => {
+  const r = await pg.evaluate(async ([WR, RAWS, EQ, SCALES]) => {
     const RAW = new RegExp(RAWS), equal = new Function('return ' + EQ)();
     learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
@@ -29,7 +29,7 @@ async function page(plant) {
       else if (RAW.test(text)) { const m = RAW.exec(text); out.bad.push(id + ': raw notation "' + m[0] + '" in: ' + text.slice(Math.max(0, m.index - 50), m.index + 30)); }
       if (x.figure || w.diagram) { box.innerHTML = safeHtml_(w.diagram || ''); const svg = box.querySelector('svg');
         if (!svg) out.bad.push(id + ': its figure is not drawn');
-        else { out.figs++; const aria = svg.getAttribute('aria-label') || '', grid = /numbered|Number line/.test(aria);
+        else { out.figs++; const aria = svg.getAttribute('aria-label') || '', grid = new RegExp(SCALES).test(aria);
           const own = new Set(markNums_(text).concat(markNums_(String(w.accept || '')), (/-[0-9a-f]{8}-(.*)$/.exec(id) || ['', ''])[1].split('-').map(t => +t.replace(/^m/, '-'))).map(String));
           [...svg.querySelectorAll('text')].map(t => t.textContent.trim()).filter(t => /^-?\d+(?:\.\d+)?$/.test(t)).forEach(t => {
             if (!own.has(String(+t)) && !(grid && Number.isInteger(+t))) out.bad.push(id + ': its figure labels ' + t + ', which is not its own'); }); } }
@@ -44,7 +44,7 @@ async function page(plant) {
         box.innerHTML = card_(X, cardSame_([X]), false, [X], [X], null); const t = [...box.querySelectorAll('.words')].map(e => e.textContent).join(' ');
         if (!t.trim()) out.bad.push(id + ': its card shows no words'); else if (RAW.test(t)) out.bad.push(id + ': its card shows raw notation');
         if (x.figure && !box.querySelector('svg')) out.bad.push(id + ': its card draws no figure'); } });
-    return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString()]);
+    return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
   return r;
 }
