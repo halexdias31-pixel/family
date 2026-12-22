@@ -49,9 +49,17 @@ function faults(read, plant) {
       if (q.kind === 'before') { want = A[A.indexOf(d.letter) - 1]; marks = 1; }
       if (q.kind === 'vowel') { want = /^[aeiou]$/.test(d.letter) ? 'vowel' : 'consonant'; marks = 1; }
       if (q.kind === 'abc') { want = opts().slice().sort()[0]; marks = 1; if (!opts().every(can)) out.push(id + ': a word above its level'); }
-      if (q.kind === 'rhyme') { const rime = w => { const h = D.decodes(w, known, tricky) || []; const u = h.map(x => /^[aeiou]/.test(x)).lastIndexOf(true); return u < 0 ? null : h.slice(u).join('|'); };
-        const hit = opts().filter(w => rime(w) && rime(w) === rime(d.word)); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' words rhyme, not one'); marks = 1; }
-      if (q.kind === 'beats') { const h = D.decodes(d.word, known, tricky); if (h) { want = String(h.filter(x => /^[aeiou]/.test(x)).length); marks = +want; } }
+      if (q.kind === 'rhyme') { const hit = opts().filter(w => D.rime(w) && D.rime(w) === D.rime(d.word)); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' words rhyme, not one'); marks = 1; }
+      if (q.kind === 'beats') { want = String(D.beats(d.word)); marks = +want; }
+      const R = w => D.rec(w) || {}, ks = String(q.key).split(' | ');
+      if (q.kind === 'opposite' || q.kind === 'synonym') { const rel = R(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []; marks = 1;
+        if (ks.every(k => rel.includes(k) && can(k)) && ks.length === rel.filter(can).length) want = q.key; else out.push(id + ': its answers are not the recorded ' + q.kind + 's known here'); }
+      if (q.kind === 'family') { marks = 1; const hit = opts().filter(w => (R(d.word).family || []).includes(w)); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' family words among its options'); }
+      if (q.kind === 'homophone') { marks = 1; if (D.rec(d.word) && D.rec(d.other) && (R(d.word).sounds || [])[0] === (R(d.other).sounds || [])[0] && D.wordsOf(d.sentence).includes(d.word)) want = d.word; else out.push(id + ': not two words said alike, or its sentence lacks the word'); }
+      if (q.kind === 'verb') { marks = 1; const v = D.wordsOf(d.sentence).filter(w => (R(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; else out.push(id + ': ' + v.length + ' verbs in its sentence'); }
+      if (q.kind === 'capital') { marks = 1; want = d.name; if (!D.names().has(d.name.toLowerCase()) || d.sentence.split(' ').slice(1).filter(w => /^[A-Z]/.test(w)).length !== 1) out.push(id + ': not one name to capitalise'); }
+      if (q.kind === 'order') { want = d.sentence; marks = D.wordsOf(d.sentence).length - 1; if (String(q.text).split(': ')[1] !== D.wordsOf(d.sentence).slice().sort().join(', ')) out.push(id + ': its words are not its sentence\'s'); }
+      if (q.kind === 'homophone' || q.kind === 'verb' || q.kind === 'capital' || q.kind === 'order') D.wordsOf(d.sentence).forEach(w => { if (!can(w) && !(q.kind === 'capital' && D.names().has(w))) out.push(id + ': "' + w + '" above its level'); });
       if (q.kind === 'plural' || q.kind === 'ending') { want = q.key; marks = 1; const F = new Set(JSON.parse(read('data/word-freq.json')).words);
         if (!F.has(q.key)) out.push(id + ': ' + q.key + ' is not a form the texts use'); if (!can(d.word)) out.push(id + ': ' + d.word + ' above its level'); }
       if (q.kind === 'mark') { want = d.sentence.slice(-1); marks = 1; D.wordsOf(d.sentence).forEach(w => { if (!can(w)) out.push(id + ': "' + w + '" above its level'); }); }
@@ -68,6 +76,11 @@ function faults(read, plant) {
       if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
       if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
     }); });
+  /* THE RECORDS: two open sources, each with its address, sha256 and date; only the words the web reads */
+  const RC = JSON.parse(read('data/english-records.json')), web = new Set(D.words());
+  ['cmudict', 'wordnet'].forEach(k => { const x = RC.sources[k] || {}; if (!/^https:\/\//.test(x.url || '') || String(x.sha256 || '').length !== 64 || /[^0-9a-f]/.test(x.sha256) || !x.fetched) out.push('english-records: ' + k + ' has no address, sha256 or date'); });
+  const extra = Object.keys(RC.words).filter(w => !web.has(w)); if (plant === 'extra') extra.push('planted');
+  if (extra.length) out.push('english-records keeps ' + extra.length + ' words the web does not read (' + extra.slice(0, 3).join(', ') + ')');
   /* RETIRED: no hand template of the English web asks what the derived web asks (the same words, the word asked aside) */
   const shape = t => String(t).replace(/“[^”]*”/g, '“#”'), asks = W.questions.map(q => shape(q.text));
   /* a hand template's slots ({s}) stand for any words */
@@ -75,12 +88,12 @@ function faults(read, plant) {
     return asks.some(a => { if (!a.startsWith(bits[0]) || !a.endsWith(bits[bits.length - 1])) return false; let at = bits[0].length; return bits.slice(1).every((b, k) => { const n = k === bits.length - 2 ? a.length - b.length : a.indexOf(b, at + 1); if (n < at + (bits.length > 1 ? 1 : 0)) return false; at = n + b.length; return true; }); }); };
   const hand = (S.englishWeb && S.englishWeb.value.questions || []).slice(); if (plant === 'covered') hand.push({ id: 'enw-planted', text: 'Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)' });
   hand.forEach(t => { if (covers(t.text)) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
-  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who', 'after', 'before', 'vowel', 'abc', 'rhyme', 'beats', 'plural', 'ending', 'mark'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
+  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who', 'after', 'before', 'vowel', 'abc', 'rhyme', 'beats', 'plural', 'ending', 'mark', 'opposite', 'synonym', 'family', 'homophone', 'verb', 'capital', 'order'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
   faults.count = { links: seq.length, words: Object.keys(lev).length, passages: W.passages.length, questions: W.questions.length };
   return out;
 }
 module.exports = {
   fail: 'the English reading web is not wholly derived', pass: 'the English reading web: one premise and the code, every link, word level, graded passage, answer and mark worked out, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into englishPhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a hand template the derived web covers', p: 'covered' }, { what: 'a word to spell shown in its words', p: 'shown' }],
+  breaks: [{ what: 'a question typed into englishPhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a hand template the derived web covers', p: 'covered' }, { what: 'a word to spell shown in its words', p: 'shown' }, { what: 'a record the web does not need', p: 'extra' }],
 };
