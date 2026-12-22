@@ -1,7 +1,8 @@
 /* @family. — tools/portuguese-records.js THE PORTUGUESE READING WEB'S RECORDS (owner, 22 Dec: pronunciations and meanings come from open
    recorded sources, never typed; meanings shared across languages through the same WordNet synsets). Downloads, keeping each one's address,
    sha256 and date, and writes data/portuguese-records.json with only the words of the Portuguese texts (tools/lib/portuguese-derive.js):
-   - ipa-dict pt_BR (MIT) and Wiktionary's Brazilian IPA (kaikki.org, CC BY-SA): each word's Brazilian pronunciations, every one they list;
+   - ipa-dict pt_BR (MIT) and Wiktionary's Brazilian IPA (kaikki.org, CC BY-SA): each word's Brazilian pronunciations, every one they list, and whether Wiktionary
+     holds it only as a verb or a verb's form (verb);
      a word with none is no modern Brazilian word (a pre-reform spelling: somma, posthumas) and the web leaves it out;
    - Open Multilingual Wordnet's Portuguese (OpenWN-PT, CC BY-SA) on Princeton WordNet 3.0 (its synsets, the meanings held once): each word's
      parts of speech, and the meaning the texts use (of its meanings in a part, the one whose other words the texts hold most), the other Portuguese words of it (syn), the
@@ -26,9 +27,14 @@ function run() {
   /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */
   const kb = E.fetchTo(SOURCES.wiktionary.url, path.join(tmp, 'pt.jsonl')); src('wiktionary', kb);
   const lines = b => { const out = []; let i = 0; for (;;) { const j = b.indexOf(10, i); if (j < 0) break; out.push(b.toString('utf8', i, j)); i = j + 1; } return out; };   /* the file is too large for one string */
-  lines(kb).forEach(l => { if (!l.includes('"Brazil"')) return; let d; try { d = JSON.parse(l); } catch (e) { return; } const w = String(d.word || '').toLowerCase(); if (!keep.has(w)) return;
+  const wpos = {};
+  lines(kb).forEach(l => { let d; try { d = JSON.parse(l); } catch (e) { return; } const w = String(d.word || '').toLowerCase(); if (!keep.has(w)) return;
+    (wpos[w] = wpos[w] || new Set()).add(d.pos); if (!l.includes('"Brazil"')) return;
     (d.sounds || []).filter(x => x.ipa && /^\/.*\/$/.test(x.ipa) && (x.tags || []).includes('Brazil')).forEach(x => { const r = word(w), ipa = x.ipa.replace(/^\/|\/$/g, '');
       (r.sounds = r.sounds || []).includes(ipa) || r.sounds.push(ipa); }); });
+  /* A VERB: a word Wiktionary holds as a verb or a verb's form (foi, sei) and never as a thing's name or a little joining word (a, carta, sobre) */
+  const NOT = ['noun', 'adj', 'article', 'prep', 'conj', 'pron', 'det', 'name', 'num', 'contraction'];
+  Object.keys(wpos).forEach(w => { const p = [...wpos[w]]; if (p.includes('verb') && !p.some(x => NOT.includes(x))) word(w).verb = true; });
   const ob = E.fetchTo(SOURCES.omw.url, path.join(tmp, 'por.tab')); src('omw', ob);
   const wb = E.fetchTo(SOURCES.wordnet30.url, path.join(tmp, 'wn30.tgz')); src('wordnet30', wb);
   execFileSync('tar', ['-xzf', path.join(tmp, 'wn30.tgz'), '-C', tmp]);
