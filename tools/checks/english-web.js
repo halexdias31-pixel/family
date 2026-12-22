@@ -18,7 +18,7 @@ function faults(read, plant) {
   const e = CU.entries().find(x => x.file === FILE);
   if (!e) return [FILE + ' is not read as a curriculum file'];
   const T = JSON.parse(JSON.stringify(e.T));
-  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.phonics.long'); a.needs = ['web.en.purpose.longer']; }
+  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.phonics.alternative'); a.needs = ['web.en.purpose.longer']; }
   const at = new Map(T.nodes.map((n, i) => [n.id, i]));
   T.nodes.forEach((n, i) => {
     if (!n.parent && !PREMISES.includes(n.premise)) out.push(n.id + ': a heading on no English premise (' + n.premise + ')');
