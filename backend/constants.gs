@@ -22,7 +22,10 @@ function ledgerId_() {
 /* `LIBRARY_ID` WAS HERE. § */
 
 /* `installSheetWatch` walks this to put an edit trigger on every file, so a fourth database is one line here and nothing else. § */
-const FILES = { get ledger() { return ledgerId_(); } };
+/* THE QUESTIONS' BOOK (22 Dec: the Ledger too large to edit; backend/ledger-move.gs moved every other tab to a fresh Ledger): lib_questions is read
+   from the book Script Property LIB_QUESTIONS_ID names (the old Ledger, read-only, until it has a book of its own), else from the Ledger. */
+const libBookId_ = () => PropertiesService.getScriptProperties().getProperty('LIB_QUESTIONS_ID') || ledgerId_();
+const FILES = { get ledger() { return ledgerId_(); }, get questions() { return libBookId_(); } };
 
 /* ---------- WHICH FILE EACH TAB IS IN § */
 /* MOVED TABS ARE NOT HERE (17 Nov): a kind in kinds.json ledger.moved is read and written in the tasks or events tab only (core.gs `read`). */
@@ -32,7 +35,7 @@ const WHERE = {
   /* ONE ROW PER TASK (owner, 4 Dec): a kind is read here once its move is proven (tasks.gs). */
   tasks:          { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
-  lib_questions:  { file: 'ledger' },
+  lib_questions:  { file: 'questions' },
   lib_projects:   { file: 'ledger' },
 };
 /* WHO GETS TOLD when something needs doing by hand. § */
