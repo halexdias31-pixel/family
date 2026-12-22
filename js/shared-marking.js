@@ -448,9 +448,10 @@ function algUniGcd_(a, b) {
 const algUniPoly_ = (a, v) => a.reduce((P, c, k) => algPut_(P, k ? { [v]: k } : {}, c), new Map());
 /* tidy: a key's own expression in any simplified form is full; equal but not plainly simplified can not be marked (a scheme's oe may or may not take it) */
 /* TIDY (owner, 22 Dec: an equal answer never gets no mark when it is written simply): simplified, or fully factorised, or a whole power of a
-   tidy part ((n + 2)^2, 3(x + 1)^2): each is a simplest writing of the same thing */
-const algTidy_ = e => { while (e.t === 'br') e = e.a; if (algSimplified_(e) === 'yes' || algFactorised_(e) === 'yes') return 'yes';
+   tidy part ((n + 2)^2, 3(x + 1)^2): each is a simplest writing of one value */
+const algTidy_ = e => { while (e.t === 'br') e = e.a; if (e.t === 'n' || e.t === 'v') return 'yes'; if (algSimplified_(e) === 'yes' || algFactorised_(e) === 'yes') return 'yes';
   if (e.t === 'pow' && e.e && e.e.t === 'n' && !e.e.dec && e.e.v[1] === 1 && e.e.v[0] > 1) return algTidy_(e.a);
+  if (e.t === 'pow' && e.e && e.e.t !== 'n') return algTidy_(e.a) === 'yes' && algTidy_(e.e) === 'yes' ? 'yes' : 'unsure'; /* a power to a letter: its base and its power each tidy (6^(n − 1)) */
   if (e.t === 'mul') return e.a.filter(f => f.t === 'n').length <= 1 && e.a.every(f => f.t === 'n' || algTidy_(f) === 'yes') ? 'yes' : 'unsure';
   return 'unsure'; };
 const ALG_FORM = { tidy: algTidy_, simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };

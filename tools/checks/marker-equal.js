@@ -1,13 +1,13 @@
 /* @family. — tools/checks/marker-equal.js AN EQUAL ANSWER IS NEVER LEFT UNMARKED (owner, 22 Dec: (n + 2)^2 typed for n^2 + 4n + 4 said "Can
    not be marked yet"; a letter in the power, 3 × 2^(n − 1), was not marked at all). For every nth-term question of the derived maths web
-   (tools/lib/maths-derive.js), the same rule written the other ways its own definition gives (the step taken from the first term: d(n − 1) + a;
-   the square of the moved-on place: (n + k)^2; the step's power counted from 0: (a/r) × r^n) must score through the site's one marker
-   (tools/checks/key-self.js marker: js/shared-marking.js, js/mark-levels.js, js/learn.js), and the rule one step off must not. Planted: an
-   expression question that asks no simplifying held to the simplest form again; whole-number values not tried for a letter in a power. because: owner */
+   (tools/lib/maths-derive.js), the same rule written the other ways its own definition gives (the terms in either order: −3 + 6n;
+   the square of the moved-on place: (n + k)^2; its two factors either way round: r^(n − 1) × a) must score through the site's one marker
+   (tools/checks/key-self.js marker: js/shared-marking.js, js/mark-levels.js, js/learn.js), and the rule one step off must not. Planted: a whole
+   power of a tidy part ((n + 2)^2) no longer counted simplest; whole-number values not tried for a letter in a power. because: owner */
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const PLANTS = {
-  tidy: { 'js/mark-levels.js': t => t.replace("if (!/simplif/i.test(t)) return 'rule: equiv ' + k;", '') },
+  tidy: { 'js/shared-marking.js': t => t.replace("if (e.t === 'pow' && e.e && e.e.t === 'n'", "if (false && e.t === 'pow'") },
   power: { 'js/shared-marking.js': t => t.replace('if (exact === null && vs.length) {', 'if (false) {') },
 };
 function faults(read, plant) {
@@ -18,7 +18,7 @@ function faults(read, plant) {
   const nth = new Set(D.ideas().filter(x => x.rule === 'nth').map(x => x.id));
   W.questions.filter(q => q.derived && nth.has(q.derived.idea)).forEach(q => {
     const [a, d] = q.derived.nums.map(Number), seq = /repeat\.repeat\.repeat\.sequence/.test(q.derived.idea) ? 'square' : /repeat\.repeat\.sequence/.test(q.derived.idea) ? 'times' : 'add';
-    const forms = seq === 'square' ? ['(n + ' + (a - 1) + ')^2', '(n+' + (a - 1) + ')²'] : seq === 'times' ? ['(' + a + '/' + d + ') × ' + d + '^n', a + '*' + d + '^(n-1)'] : [d + '(n - 1) + ' + a];
+    const forms = seq === 'square' ? ['(n + ' + (a - 1) + ')^2', '(n+' + (a - 1) + ')²'] : seq === 'times' ? [d + '^(n - 1) × ' + a, a + '*' + d + '^(n-1)'] : [a - d >= 0 ? d + 'n + ' + (a - d) : d + 'n - ' + (d - a), (a - d >= 0 ? (a - d) + ' + ' + d + 'n' : '-' + (d - a) + ' + ' + d + 'n')];
     const off = seq === 'square' ? '(n + ' + a + ')^2' : seq === 'times' ? a + ' × ' + d + '^n' : d + 'n + ' + a;
     const X = { marks: +q.marks, html: '<p>' + q.text + '</p>', answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
     /* and with the key alone, no rule (as a borrowed paper's key comes): the algebra decides, the letter written as the page writes it */
