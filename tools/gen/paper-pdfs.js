@@ -677,10 +677,15 @@ const FIG_TOK = '(?:-?\\d+(?:\\.\\d+)?\\s?(?:mm|cm|m|km|°)|[A-Za-z]°?|\\d+(?:\
 const FIG_LABEL_P = new RegExp('^\\s*(?:' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*|not drawn(?: accurately)?|diagram not (?:drawn )?(?:accurately|to scale)|not to scale|(?:answer\\b[\\s.…_]*)?(?:mm|cm|m|km|°|cm²|cm³|m²|m³|degrees)?)\\s*\\.?\\s*$', 'i');
 const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*\\s*(?=<\\/p>)', 'g');
 function withFigs(w, g, figs, done) {
-  const q = parseInt(String(g.place), 10), mine = figs.filter(f => f.q === q); if (!q || !mine.length || done.has(q)) return;
+  let q = parseInt(String(g.place), 10), mine = figs.filter(f => f.q === q); if (!q || !mine.length || done.has(q)) return;
   done.add(q);
   const P = String(w.html).split(/(?<=<\/p>)/), drawn = mine.some(f => !f.eq);
   const kept = drawn ? P.filter(p => !FIG_LABEL_P.test(p.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '))).map(p => p.replace(FIG_LABEL_TAIL, '$1')) : P;
+  /* ITS PICTURES WITHIN WHAT ONE LEDGER ITEM HOLDS (22 Dec: a question with many figures was 289,208 characters, over the 6 cells an item
+     holds, and the Ledger refused its whole pack): figures are taken in order while they fit half the item's room (its words and answer the
+     rest); one left out leaves its question withheld as missing a figure, never a pack refused */
+  const room = 3 * require('../lib/one-settings.js').values().storeLimits.libCell; let used = 0;
+  mine = mine.filter(f => (used + f.png.length <= room ? (used += f.png.length, true) : false));
   w.html = mine.map(f => '<p><img src="data:image/png;base64,' + f.png + '" alt="' + (f.eq ? 'The sum as the sheet prints it' : 'The figure from the sheet') + '"></p>').join('') + kept.join('');
   (keyer.figs = keyer.figs || []).push(w.id);
 }
