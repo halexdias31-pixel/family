@@ -725,7 +725,7 @@ function numbersOf(x, k) {
 /* ONE QUESTION OF ONE KIND: { text, key, typed, wrong } — the words built from the rule, the key the evaluator's answer */
 /* ONE TRANSFORMATION, DRAWN BY A HASH: a triangle ABC and its rule, the image inside the grid (0 to 10 each way), A's image and the slip */
 /* the turns, said once */
-const TURNS = TURNS;
+const TURNS = ['a quarter turn', 'a half turn', 'three quarter turns'];   /* the turns, said once */
 function transformOf(x) {
   for (let j = 0; j < 4000; j++) {
     const h = hash(x.id + j), n = i => (h >>> (3 * i)) % 8, w = x.what;
