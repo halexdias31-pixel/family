@@ -21,7 +21,9 @@ function faults(read, plant) {
   Object.keys(S.englishPhonics.value).forEach(k => { if (!ALLOWED.includes(k)) out.push('settings.json englishPhonics.' + k + ' is typed: only ' + ALLOWED.join(', ') + ' may be written; the order, words, passages, questions and marks are derived'); });
   if ((S.englishPhonics.value.tricky || []).length > TRICKY) out.push(S.englishPhonics.value.tricky.length + ' tricky words recorded, more than ' + TRICKY);
   if (out.length) return out;
-  const W = D.build(S), seq = W.order, at = new Map(seq.map((l, i) => [l, i + 1])), lev = W.wordLevels, tricky = new Set(S.englishPhonics.value.tricky);
+  /* ONE BUILD PER SETTINGS (the plants below never change what is built: each works on its own copy) */
+  const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
+  const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, at = new Map(seq.map((l, i) => [l, i + 1])), lev = W.wordLevels, tricky = new Set(S.englishPhonics.value.tricky);
   seq.forEach((l, i) => l.split('').forEach(c => { if (l.length > 1 && at.has(c) && at.get(c) > i + 1) out.push('the link ' + l + ' comes before its letter ' + c); }));
   if (plant === 'above') { const p = W.passages.find(x => x.level > 1); p.level = 1; }
   W.passages.concat(W.written).forEach(p => D.wordsOf(p.text).forEach(w => { if (!(w in lev)) out.push(p.id + ': "' + w + '" has no level'); else if (lev[w] > p.level) out.push(p.id + ' (level ' + p.level + ') uses "' + w + '", a level ' + lev[w] + ' word'); }));
@@ -41,7 +43,19 @@ function faults(read, plant) {
         if (plant === 'shown' || new RegExp('\\b' + d.word + '\\b', 'i').test(String(q.text).split(': ').slice(1).join(': '))) out.push(id + ': the word to spell is shown');
         if (!q.say || q.say.indexOf(d.word) < 0) out.push(id + ': Read aloud does not say the word');
         D.wordsOf(d.frame).forEach(w => { if (!(w in lev) || lev[w] > L) out.push(id + ': its sentence uses "' + w + '" above its level'); }); }
-      if (q.kind === 'count' || q.kind === 'blend' || q.kind === 'aloud') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; } want = q.kind === 'count' ? String(g.length) : d.word; if (q.kind === 'aloud' && !q.listen) out.push(id + ': a read-aloud question not marked as listened'); marks = g.length; }
+      /* THE OTHER KINDS, each answer worked out again from what it names */
+      const A = 'abcdefghijklmnopqrstuvwxyz', can = w => (w in lev) && lev[w] <= L, opts = () => String(q.text).replace(/^.*: /, '').replace(/\?$/, '').split(/, | or /);
+      if (q.kind === 'after') { want = A[A.indexOf(d.letter) + 1]; marks = 1; }
+      if (q.kind === 'before') { want = A[A.indexOf(d.letter) - 1]; marks = 1; }
+      if (q.kind === 'vowel') { want = /^[aeiou]$/.test(d.letter) ? 'vowel' : 'consonant'; marks = 1; }
+      if (q.kind === 'abc') { want = opts().slice().sort()[0]; marks = 1; if (!opts().every(can)) out.push(id + ': a word above its level'); }
+      if (q.kind === 'rhyme') { const rime = w => { const h = D.decodes(w, known, tricky) || []; const u = h.map(x => /^[aeiou]/.test(x)).lastIndexOf(true); return u < 0 ? null : h.slice(u).join('|'); };
+        const hit = opts().filter(w => rime(w) && rime(w) === rime(d.word)); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' words rhyme, not one'); marks = 1; }
+      if (q.kind === 'beats') { const h = D.decodes(d.word, known, tricky); if (h) { want = String(h.filter(x => /^[aeiou]/.test(x)).length); marks = +want; } }
+      if (q.kind === 'plural' || q.kind === 'ending') { want = q.key; marks = 1; const F = new Set(JSON.parse(read('data/word-freq.json')).words);
+        if (!F.has(q.key)) out.push(id + ': ' + q.key + ' is not a form the texts use'); if (!can(d.word)) out.push(id + ': ' + d.word + ' above its level'); }
+      if (q.kind === 'mark') { want = d.sentence.slice(-1); marks = 1; D.wordsOf(d.sentence).forEach(w => { if (!can(w)) out.push(id + ': "' + w + '" above its level'); }); }
+      if (q.kind === 'count' || q.kind === 'blend' || q.kind === 'aloud') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; } want = q.kind === 'count' ? String(g.length) : d.word; if (q.kind === 'aloud' && (!q.listen || q.answer_type !== 'spoken')) out.push(id + ': a read-aloud question not marked as listened'); marks = g.length; }
       if (q.kind === 'passage') { const p = PS.get(d.passage); if (!p || p.level !== L || !D.wordsOf(p.text).includes(d.gap)) out.push(id + ': its passage is not at level ' + L + ' or lacks its gap');
         want = d.gap; marks = 1 + (tricky.has(d.gap) ? 1 : (D.decodes(d.gap, known, tricky) || [d.gap]).length); }
       if (q.kind === 'who') { const p = W.written.find(y => y.id === d.passage), x = p && p.sentences[d.asked];
@@ -61,7 +75,7 @@ function faults(read, plant) {
     return asks.some(a => { if (!a.startsWith(bits[0]) || !a.endsWith(bits[bits.length - 1])) return false; let at = bits[0].length; return bits.slice(1).every((b, k) => { const n = k === bits.length - 2 ? a.length - b.length : a.indexOf(b, at + 1); if (n < at + (bits.length > 1 ? 1 : 0)) return false; at = n + b.length; return true; }); }); };
   const hand = (S.englishWeb && S.englishWeb.value.questions || []).slice(); if (plant === 'covered') hand.push({ id: 'enw-planted', text: 'Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)' });
   hand.forEach(t => { if (covers(t.text)) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
-  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
+  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who', 'after', 'before', 'vowel', 'abc', 'rhyme', 'beats', 'plural', 'ending', 'mark'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
   faults.count = { links: seq.length, words: Object.keys(lev).length, passages: W.passages.length, questions: W.questions.length };
   return out;
 }
