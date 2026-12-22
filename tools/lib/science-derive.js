@@ -99,7 +99,7 @@ function retired(hand, S) {
       /* the quantity asked: the longest the web names inside what is asked to calculate ("the resultant force", "the mean rate of reaction") */
       const names = [...new Set(rel.flatMap(x => [x.q, x.a, x.b]))].sort((a, b) => b.length - a.length), askedName = /\bmean time\b/i.test(ph) ? 'mean time' : (names.find(n => new RegExp('\\b' + n + '\\b', 'i').test(ph)) || ''), m = [askedName, askedName];
       if (!askedName) return false;
-      const nums = (tx.replace(/\d+(?:\.\d+)?\s*(?:N\/kg|J\/kg)/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number), k = parseFloat(String(q.key).split('|')[0]); if (!isFinite(k)) return false;
+      const nums = QG.numbersIn(tx.replace(/\S+\s*(?:N\/kg|J\/kg)/g, '')), k = parseFloat(String(q.key).split('|')[0]); if (!isFinite(k)) return false;
       if (askedName === 'mean time') { if (!hasMean || !nums.length) return false; const v = nums.reduce((a, b) => a + b, 0) / nums.length; if (Math.abs(v - k) > 1e-9) return false; by.add('mean-of-repeats'); return true; }
       /* the relation the question is about: the asked quantity is one of its three, and each of the other two is named, or its unit written */
       const V = S.scienceWeb.value, U = V.quantities, says = n => new RegExp('\\b' + n + '\\b', 'i').test(tx) || (U[n] && tx.indexOf(' ' + U[n]) !== -1) || (U[n] && U[n].length > 1 && tx.indexOf(U[n]) !== -1);
@@ -111,6 +111,5 @@ function retired(hand, S) {
   });
   return out;
 }
-let memo = null;
-function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
+const cached = require('./maths-derive.js').memoOf(web);
 module.exports = { ideas, web: cached, build: web, retired, STEM };
