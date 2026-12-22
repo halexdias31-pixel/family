@@ -67,7 +67,7 @@ function cardMarkupRuns_(s) {
 const CARD_SUB = '₀₁₂₃₄₅₆₇₈₉ₐₑₒₓₙₛₜ', CARD_SUB_AS = '0123456789aeoxnst';
 const cardSub_ = html => String(html).replace(/[₀-₉ₐₑₒₓₙₛₜ]+/g, run => '<sub>' + [...run].map(c => CARD_SUB_AS[CARD_SUB.indexOf(c)]).join('') + '</sub>');
 /* A FORMULA AS MATHML on a page that reads it; words of four letters or more keep it prose with its maths runs drawn (mathml_). */
-const cardMath_ = h => (typeof mathml_ === 'function' ? mathml_(h, !/[A-Za-z]{4,}/.test(String(h).replace(/<[^>]*>|&[a-z]+;/gi, ' '))) : h);
+const cardMath_ = h => (typeof mathml_ === 'function' ? mathml_(h, !String(h).replace(/<[^>]*>|&[a-z]+;/gi, ' ').split(/[^A-Za-z]+/).some(w => w.length > 3)) : h);
 const cardFrac_ = s => cardSub_(typeof typeset_ === 'function' ? typeset_(esc(s).replace(/\//g, '&frasl;')) : esc(s));
 /* THE LAST SPACE IN SOME HTML THAT IS NEITHER INSIDE A TAG NOR INSIDE A COLOURED SPAN, or -1 (an isotope's subject breaks there). */
 function cardLastGap_(html) {

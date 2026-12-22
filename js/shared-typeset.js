@@ -297,7 +297,7 @@ function mmlTree_(h) {
 }
 const mmlOut_ = n => n.raw != null ? n.raw : n.t != null ? n.t : n.tag ? n.open + n.kids.map(mmlOut_).join('') + '</' + n.tag + '>' : n.kids.map(mmlOut_).join('');
 const mmlCls_ = n => (/\bclass\s*=\s*"([^"]*)"/.exec(n.open || '') || [])[1] || '';
-const mmlText_ = s => String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1))
+const mmlText_ = s => String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? +('0' + e.slice(1).toLowerCase()) : +e.slice(1))
   : MML_ENT[e] != null ? MML_ENT[e] : typeof HTML_ENT !== 'undefined' && HTML_ENT[e] != null ? HTML_ENT[e] : m);
 const mmlPlain_ = n => n.t != null ? mmlText_(n.t) : n.kids ? n.kids.map(mmlPlain_).join('') : '';
 /* AN ELEMENT AS MATHS: an index, a fraction (each way the site writes one), a root's bar, a variable; null when it is words. */
