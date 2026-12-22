@@ -167,6 +167,16 @@ function settingsOut() {
   /* AND HOW LONG A CHANGE TAKES TO BE NOTICED (owner, 3 Dec; because: persons+world:attention): read from the source's own words, "noticed within N s", never typed twice. */
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
+  /* AND EACH COUNTRY'S CURRICULUM AS A VIEW (owner, 22 Dec: any country; a country is a view over the one store): `curricula`, derived, never
+     typed. `trees`: the countries whose own subject trees hold the nodes (data/settings/curriculum/<country>/<subject>.json with nodes);
+     `views`: each node -> the 'country code' skills of settings.json curriculumViews that point at it; `say`: each skill's statement as its
+     document prints it. js/shell.js curriculumOf_ reads it (the Finder's Country and Skill). */
+  { const dir = path.join(ROOT, 'data/settings/curriculum'), trees = fs.readdirSync(dir).filter(c => fs.statSync(path.join(dir, c)).isDirectory()
+      && fs.readdirSync(path.join(dir, c)).some(f => { if (!/\.json$/.test(f)) return false; try { return Array.isArray(JSON.parse(fs.readFileSync(path.join(dir, c, f), 'utf8')).nodes); } catch (e) { return false; } })).sort();
+    const V = (require('./lib/one-settings.js').values().curriculumViews) || {}, views = {}, say = {};
+    Object.keys(V).sort().forEach(k => { const c = k.split('-')[0]; (V[k].skills || []).forEach(sk => { say[sk.code] = sk.statement; });
+      Object.keys(V[k].views || {}).forEach(code => (V[k].views[code] || []).forEach(id => (views[id] = views[id] || []).push(c + ' ' + code))); });
+    j.curricula = { trees, views, say }; }
   const body = 'const SHARED_SETTINGS = ' + JSON.stringify(shipped(j)) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
     + 'const WORDS_FILE = ' + JSON.stringify(require('./words.js').words()) + ';\n';

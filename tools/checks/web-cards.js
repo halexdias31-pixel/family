@@ -14,7 +14,7 @@ function faults(read, plant) {
   const R = (JSON.parse(read('data/settings/schema.json')).details || {}).read;
   const by = new Map(); rows.forEach(r => by.set(r.web, (by.get(r.web) || []).concat([r])));
   const cards = W.cards();
-  cards.forEach(({ topic: t, example: ex }) => { const k = t.e.subject + ':' + t.node, got = by.get(k) || [];
+  cards.forEach(({ topic: t, example: ex, practical }) => { const k = t.e.subject + ':' + t.node + (practical ? '#practical' : ''), got = by.get(k) || [];
     if (got.length !== 1) { out.push(k + ': ' + got.length + ' info cards, not exactly one'); return; }
     const r = got[0];
     if (!R || !SD.isRead(r, R)) out.push(k + ': its card is not read by the derived rule (details.read)');
