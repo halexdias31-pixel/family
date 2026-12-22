@@ -76,7 +76,7 @@ function faults(plant) {
   const out = o.bad.slice(); if (!o.n) out.push('no derived question was found in the library'); if (!o.cards) out.push('no web info card was found'); if (!o.figs) out.push('no derived question showed a figure');
   return out.length > 40 ? out.slice(0, 40).concat([(out.length - 40) + ' more']) : out;
 }
-module.exports = { fail: 'a derived question or info card is not whole, or its marking is wrong',
+module.exports = { RAW, PLANTS, equal, fail: 'a derived question or info card is not whole, or its marking is wrong',
   pass: 'every derived maths and science question whole on its card, its key and an equal form scoring, its slip not; every web info card whole',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a figure not drawn', p: 'fig' }] };
