@@ -68,6 +68,8 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "The learning web teaches itself by logical derivation (owner, 22 Dec): from the fewest premises it reasons each next topic from earlier ones like a proof, presents each topic as information to read, and generates every kind of question for it at every difficulty, all automatically; hand-written templates are a stopgap only where the derivation cannot yet produce them. A web topic is a Finder choice.",
+  "Premises are cut to the fewest (owner, 22 Dec): the shared roots (logic, collection, equality, sign, before-after) and, for maths, the series of numbers (every number has a next one); anything that can be worked out from these (counting, order, adding, multiplying, place value…) is derived, not a premise.",
   "Any country, any language (owner, 22 Dec): content is stored once, language-free where possible (concepts, numbers, maths), and every language and every country's curriculum is only a view over it. English and Brazilian Portuguese first; the UK and Brazil (BNCC) curricula first; adding a language or a country never means rebuilding content.",
   "Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (monospace: Menlo on Apple, Consolas on Windows), from the one font token.",
   "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place, lesson stop having their own settings and code; a task's own details decide what it shows.",
