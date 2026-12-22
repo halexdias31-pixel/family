@@ -105,6 +105,15 @@ function extend(u) {
   const kind = miss[1] !== 1 ? 'share' : 'below';
   return { id: u.id + '.extend', rule: 'extend', from: u.id, arity: u.arity, kind, run: args => u.fast(args), fast: args => u.fast(args), over: u };
 }
+/* THE SIMPLEST WRITING (from equality: a/b = c/d when a × d = b × c): new numbers that are shares can be written many ways; the simplest
+   is the equal writing with the smallest bottom, found by search. Its question gives a writing and asks for that one. */
+function least(x) {
+  if (x.kind !== 'share') return null;
+  return { id: x.id + '.least', rule: 'least', from: x.id, arity: 2, kind: x.kind,
+    run: ([a, b]) => { if (!natural(a) || !natural(b) || !b[0]) return null;
+      for (let d = 1; d <= b[0]; d++) for (let n = 0; n <= a[0]; n++) if (n * b[0] === a[0] * d) return d === b[0] || d === 1 ? null : Q(n, d); return null; },
+    fast: ([a, b]) => Q(a[0], b[0]) };
+}
 /* CARRY AN IDEA TO NEW NUMBERS: once an undo has made new numbers, every two-number idea before them (adding, subtracting, multiplying,
    dividing) works on them too, by its exact path: a question of it has at least one new number in it (adding fractions, subtracting into
    negatives). The new numbers a question uses are the extension's own answers on the small numbers. */
@@ -151,7 +160,7 @@ function ideas(S) {
   add(premise(P), 0);
   for (let g = 1; g <= G; g++) {
     all.filter(x => x.gen === g - 1).forEach(x => {
-      if (x.rule === 'extend') return;
+      if (x.rule === 'extend') { add(least(x), g); return; }
       if (x.rule === 'compare' || x.rule === 'carry') return;
       repeat(x).forEach(y => add(y, g));
       if (x.rule !== 'undo' && !x.counts) undo(x).forEach(u => { add(u, g); if (g < G) add(extend(u), g + 1); });
@@ -162,14 +171,16 @@ function ideas(S) {
       .forEach(f => add(carry(f, x), g)));
   }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
+  LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   return all;
 }
 
 /* ---------- NAMES, SIGNS, WORDS ---------- */
-const RULE_WORD = { repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from', carry: '' };
+const RULE_WORD = { repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from', carry: '', least: 'Simplest' };
 function nameOf(x, byId, W) {
   const n = (W.names || {})[x.id]; if (n) return n;
   const f = byId.get(x.from);
+  if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
   return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
 }
@@ -182,6 +193,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'repeat') return 'Start at ' + x.base + ' (the number that changes nothing in ' + fn + ') and do ' + fn + ' with a, b times: where you reach is the answer.';
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
+  if (x.rule === 'least') return 'Many writings a/b are the same number (a/b = c/d when a × d = b × c); the simplest is the one with the smallest bottom.';
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' works on the new numbers too, done the same way: ' + defOf(x.over, byId, W, P).replace(/^./, c => c.toLowerCase());
   if (x.rule === 'compare') return 'a comes before b when ' + fn + ' some number to a reaches b; a equals b when they are the same number.';
   return '';
@@ -190,6 +202,7 @@ function defOf(x, byId, W, P) {
 /* EACH KIND: { unknown (index into [inputs..., result]), shown } */
 function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
+  if (x.rule === 'least') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
   /* a carried idea in symbols only: its words count whole steps or times, and a new number is no count */
   /* a number line where the idea is jumps along the numbers: a repeat of the next number (steps of 1) or of adding (jumps of a, from 0) */
@@ -204,7 +217,7 @@ const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
 /* THE NUMBERS OF ONE KIND: drawn from the small numbers by a hash of the idea and kind (the same every build), the first that makes the idea
    give an answer (for an extension, the first its undo alone cannot answer, so the question needs the new numbers) */
 const hash = s => qgl().hash(s);
-let IDS = new Set(['0', '1']);
+let IDS = new Set(['0', '1']), LEAST = new Set();
 function numbersOf(x, k) {
   const tries = [];
   if (x.rule === 'carry') {
@@ -251,6 +264,8 @@ function questionOf(x, k, byId, W) {
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
     text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
+  } else if (x.rule === 'least') {
+    text = 'Write ' + vals[0][0] + '/' + vals[1][0] + ' in its simplest form.';
   } else if (k.shown === 'line') {
     /* the jumps drawn from the numbers: start, jump size and count from the idea's own roles; the unknown is labelled ? (a start or end), or
        its jumps are left for the reader to count */
@@ -266,10 +281,14 @@ function questionOf(x, k, byId, W) {
     else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
     text = 'Work out the missing number: ' + text;
   } else text = wordsOf(x, k, vals, byId, W);
-  /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule */
-  if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
+  /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule; asked in its simplest writing (the web
+     has it once shares have a simplest form: a carried share's result, and the simplest-form idea itself), only that writing scores */
+  const simplest = x.rule === 'least' || (x.rule === 'carry' && x.kind === 'share' && k.unknown === x.arity && LEAST.has(x.from));
+  if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += ' Give your answer in its simplest form.'; }
+  else if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
+  nm.simplest = simplest;
   const wrong = show(Q(ans[0] + ans[1], ans[1]));
-  return { text, key, typed, wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram };
+  return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
 }
 /* A QUESTION'S NUMBERS AS ITS ID SAYS THEM: whole inputs as they are; a carried idea's inputs as top and bottom each (-1/2 is -1, 2) */
 const argsOf = (x, nm) => (x.rule === 'carry' ? [].concat(...nm.args) : nm.args.map(a => a[0]));
@@ -324,9 +343,9 @@ function web(S) {
       const q = questionOf(x, k, byId, W); if (!q) return;
       /* NOT A NEW KIND if an earlier idea already asks it in the same words, numbers aside (an undo in words is its forward idea with an input unknown) */
       const shape = (q.text + ' = ' + q.key).replace(/\d+/g, '#').replace(/[● ]+/g, ' '); if (shapes.has(shape)) return; shapes.add(shape);
-      const marks = steps + (k.unknown === x.arity ? 0 : 1);
+      const marks = steps + (k.unknown === x.arity ? 0 : 1) + (q.simplest && x.rule !== 'least' ? 1 : 0);   /* writing it simplest is one more step */
       const id = 'maw-' + x.id.replace(/\./g, '-') + '-' + (k.unknown === x.arity ? 'result' : 'input' + (k.unknown + 1)) + '-' + k.shown;
-      questions.push(Object.assign({ id, answer_type: 'short', marks, depth: marks, derived: { idea: x.id, unknown: k.unknown, shown: k.shown, nums: q.nums.map(show) },
+      questions.push(Object.assign({ id, answer_type: 'short', marks, depth: marks, derived: { idea: x.id, unknown: k.unknown, shown: k.shown, nums: q.nums.map(show), simplest: !!q.simplest },
         /* its numbers are its inputs (the question's id says them, as every generated id does); its words and key are already worked out */
         vars: Object.fromEntries(q.args.map((n, i) => ['n' + (i + 1), [n, n]])), text: q.text, key: q.key, typed: q.typed, wrong: q.wrong }, q.diagram ? { diagram: q.diagram } : {}));
       ids.push(id);
@@ -347,14 +366,20 @@ function retired(hand, S) {
   S = S || settings();
   const W = (S.mathsWeb || {}).value || {}, all = ideas(S), bySign = new Map();
   all.forEach(x => { const g = (W.signs || {})[x.id]; if (g && x.rule !== 'compare' && x.rule !== 'extend' && !bySign.has(g)) bySign.set(g, x); });
-  const QG = require('./qgen.js'), out = {};
+  const QG = require('./qgen.js'), out = {}, carried = new Map(all.filter(y => y.rule === 'carry' && y.kind === 'share').map(y => [y.over.id, y]));
   (hand || []).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
     const by = new Set();
-    const ok = qs.length && qs.every(q => { const m = /^Work out (\d+) (\S) (\d+)\.?$/.exec(String(q.text).trim()); if (!m) return false;
-      const x = bySign.get(m[2]); if (!x) return false; const a = +m[1], b = +m[3];
-      const args = x.rule === 'undo' ? [Q(b), Q(a)] : [Q(a), Q(b)], r = x.run(args);
-      if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add(x.id); return true; });
+    const num = '(\\d+(?:/\\d+)?)', RE = new RegExp('^Work out ' + num + ' (\\S) ' + num + '\\.?(?: Give your answer (?:as a fraction )?in its simplest form\\.)?$');
+    const read = w => { const [n, d] = w.split('/').map(Number); return Q(n, d || 1); };
+    const ok = qs.length && qs.every(q => { const tx = String(q.text).trim(), m = RE.exec(tx); if (!m) return false;
+      const x = bySign.get(m[2]); if (!x) return false; const a = read(m[1]), b = read(m[3]), lowest = /simplest form/.test(tx);
+      const shares = a[1] !== 1 || b[1] !== 1, c = shares && carried.get(x.id);
+      if (shares && !c) return false;                            /* shares in it, and the web has not carried the idea to them */
+      if (lowest && !all.some(y => y.rule === 'least')) return false;
+      if (lowest !== /rule:\s*lowest/.test(String(q.key))) return false;
+      const args = x.rule === 'undo' ? [b, a] : [a, b], r = shares ? x.fast(args) : x.run(args);
+      if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add((c || x).id); if (lowest) by.add(all.find(y => y.rule === 'least').id); return true; });
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => nodeId(all.find(x => x.id === id))).join(' ');
   });
   return out;
