@@ -17,7 +17,13 @@ const RULES = [
   ['one figure, one picture (a flow chart whole)', /ONE FIGURE, ONE PICTURE/],
   ['never part of a sentence in a crop', /a word on a sentence's line/],
   ['a table ruled across the page kept whole', /A TABLE RULED ACROSS THE PAGE/],
-  ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/]];
+  ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/],
+  ['OCR\'s starred number ("16*") read', /\(\\d\{1,2\}\)\[\.\*\]\?/],
+  ['numbers in the paper\'s own column ("10 minutes." is no question)', /abs\(x0 - MARGIN\[0\]\) > 15/],
+  ['a table to complete (short rules an upright crosses) kept', /A TABLE TO COMPLETE/],
+  ['a pair of axes (not a closed box) kept', /A PAIR OF AXES/],
+  ['a resource booklet\'s figures named by their captions', /def caption\(words, clip/],
+  ['a photograph or map kept as a JPEG before it is left out', /tobytes\('jpeg'/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
