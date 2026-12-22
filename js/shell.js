@@ -470,7 +470,10 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
    Each named in the person's language (Intl, lang_), each skill its code and statement. tools/checks/finder-country.js */
 const CURRIC_NAME_ = new Map();
 const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
-function curriculumOf_(x) { const ids = String((x && x.dfe) || '').split(/\s+/).filter(Boolean), C = SHARED_SETTINGS.curricula; if (!ids.length || !C) return {};
+const CURRIC_OF_ = new Map(); /* one answer per node list and language: thousands of questions share a few hundred lists */
+function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula; if (!d || !C) return {};
+  const k = lang_() + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C)); return CURRIC_OF_.get(k); }
+function curriculumNow_(d, C) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length) return {};
   const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))], cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))];
   return { country: cs.map(countryName_), skill: sk.map(s => { const code = s.split(' ')[1]; return code + ' ' + (C.say[code] || ''); }) }; }
 /* A QUESTION'S OWN AIDS ARE DETAILS (owner, 13 Dec card v4): each value of its own `needs` one tag, in its order; one that names a tool the

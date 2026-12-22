@@ -14,7 +14,9 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   let r = { papers: 0 };
   for (let i = 0; i < 40 && r.papers < WANT; i++) { await pg.waitForTimeout(500);
-    r = await pg.evaluate(() => ({ papers: document.querySelectorAll('#s-stuff [data-f="set"]:not([data-any])').length })); }
+    r = await pg.evaluate(() => { const n = document.querySelectorAll('#s-stuff [data-f="set"]:not([data-any])').length;
+      /* a wider step the cards answer first (a country) is answered Does not matter: the papers are the question here */
+      const any = !n && document.querySelector('#s-stuff [data-do="filter"][data-any]:not([data-f="set"])'); if (any && STORE.flying === 0) any.click(); return { papers: n }; }); }
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 function faults(plant) {
