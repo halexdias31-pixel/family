@@ -234,8 +234,10 @@ function learnScheme_(x) {
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
-const learnShort_ = x => { const t = learnWire_(x);
-  return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
+/* words that came empty (none held for it: a site served without the library's private words) are no words, never words that lost a detail
+   (sweep, 22 Dec: every OCR English insert withheld once its empty words came, so Inserts › English › GCSE emptied and the Finder looped) */
+const learnShort_ = x => { const t = learnWire_(x), w = t && LEARN.words[t];
+  return !!t && !!w && Object.keys(w).length > 0 && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnSlicesAt_() {

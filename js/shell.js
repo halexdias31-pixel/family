@@ -330,6 +330,9 @@ function detailAnswers_(tasks, f) {
   if (!tasks.some(signTaskOf_)) return detailAnswersOf_(tasks, f);
   const core = SIGN_CORE_.get(tasks) || (SIGN_CORE_.set(tasks, tasks.filter(x => !signTaskOf_(x))), SIGN_CORE_.get(tasks)), A = detailAnswersOf_(core, f); let j = 0;
   return tasks.map(x => (signTaskOf_(x) ? detailPlainOwn_(f, x) : A[j++])); }
+/* the library's books (LEARN.books: info cards, inserts, texts), as a set while the list is the same */
+let BOOKS_SET_ = [null, null];
+const booksSet_ = () => { const b = typeof LEARN === 'object' && LEARN.books; if (BOOKS_SET_[0] !== b) BOOKS_SET_ = [b, new Set(b || [])]; return BOOKS_SET_[1]; };
 function detailAnswersOf_(tasks, f) {
   let c = DETAIL_ANS_.get(tasks);
   if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;
@@ -345,10 +348,10 @@ function detailAnswersOf_(tasks, f) {
   const steady = detailSteady_(f), a = new Array(tasks.length);
   /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
      book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
-  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.detail] || []).length;
+  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.detail] || []).length, live = !!L && (L.live || []).indexOf(f.detail) !== -1, books = live && booksSet_(); /* a live facet (too many values to list: topic) is never "answered by no book": a book (an info card) holds its own topics (path-files-backed: Info cards › Astronomy › topic kept nothing); a paper's card is asked its questions, as before */
   for (let i = 0; i < tasks.length; i++) { const sl = steady && c.slots[i];
     if (sl && !learnSliceMv_(sl[0]).has(f.detail)) { const k = sl[0].cols[f.detail], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
-    else if (libNone && LIB_ROW_.has(recSrc_(tasks[i]) || tasks[i])) a[i] = SLICE_NONE_;
+    else if (libNone && LIB_ROW_.has(recSrc_(tasks[i]) || tasks[i]) && !(books && books.has(recSrc_(tasks[i]) || tasks[i]))) a[i] = SLICE_NONE_;
     else if (plain) a[i] = detailPlainOwn_(f, tasks[i]);
     else a[i] = detailOwn_(f, tasks[i]); }
   c.m.set(f, a); return a; }
