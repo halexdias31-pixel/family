@@ -20,7 +20,7 @@ function run(read, tracked, b) { const plant = b && b.plant;
     if (!/^Level \d+$/.test(String(d.web_level || ''))) out.push(d.paper_id + ' (' + d.name + ') has no derived level'); });
   const ks = new Map(docs.map(d => [d.paper_id, d.key_stage])), words = {}, said = q => { const w = q._w || q.paper_id, f = path.join(ROOT, 'data', 'gen', w + '.json');
     if (!(w in words)) words[w] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
-    return String(((words[w] || {})[q.row_id] || {}).html || '').replace(/<[^>]*>/g, '').replace(/-?\d+(\.\d+)?/g, '#'); };
+    return require('../lib/qgen.js').sansNumbers(String(((words[w] || {})[q.row_id] || {}).html || '').replace(/<[^>]*>/g, '')); };
   const home = new Map(), seen = new Set();
   qs.forEach(q => { const k = ks.get(q.paper_id) + '|' + tplOf(q.row_id), s = q.paper_id + '|' + k; if (seen.has(s)) return; seen.add(s);
     const w = said(q); (home.get(k + '|' + w) || home.set(k + '|' + w, new Set()).get(k + '|' + w)).add(q.paper_id); });

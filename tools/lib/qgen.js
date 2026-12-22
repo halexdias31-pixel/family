@@ -265,6 +265,8 @@ function fixed(t, D) {
 }
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
+/* A QUESTION'S WORDS, NUMBERS ASIDE: two questions of one template that differ only in their numbers say the same. */
+const sansNumbers = s => String(s).replace(/-?\d+(\.\d+)?/g, '#');
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
   const rows = [], words = {}, groups = [], at = new Map();
@@ -281,9 +283,9 @@ function emit(T, E, rows0) {
   /* A SET HOLDS ONLY ITS OWN NODE'S TEMPLATES (owner, 22 Dec: "Similar shapes" held Pythagoras from question 21): a template bound to several
      nodes, making the same questions there, has one home in each key stage, the most particular of them (the node binding the fewest templates, then the first); a node left
      with none makes no set. tools/checks/gen-sets-own.js */
-  const R0 = g => rowOf(nodeOf({ _node: g.node }, g.e.T), cfg(g.e)).key_stage, homeOf = new Map(), said0 = new Map();
+    const R0 = g => rowOf(nodeOf({ _node: g.node }, g.e.T), cfg(g.e)).key_stage, homeOf = new Map(), said0 = new Map();
   /* the same questions are the same template's, whatever node binds it: its first question's words, numbers aside (a fact template says its own node's words) */
-  const same = (g, x) => { if (!said0.has(x.b)) said0.set(x.b, String((fixed(x.b, g.e.T)[0] || {}).text || '').replace(/-?\d+(\.\d+)?/g, '#')); return g.e.file + '|' + R0(g) + '|' + x.b.id + '|' + said0.get(x.b); };
+  const same = (g, x) => { if (!said0.has(x.b)) said0.set(x.b, sansNumbers(String((fixed(x.b, g.e.T)[0] || {}).text || ''))); return g.e.file + '|' + R0(g) + '|' + x.b.id + '|' + said0.get(x.b); };
   groups.forEach((g, i) => g.list.forEach(x => { const k = same(g, x), h = homeOf.get(k);
     if (!h || g.list.length < h.n) homeOf.set(k, { i, n: g.list.length }); }));
   const parts = groups.map((g, i) => ({ e: g.e, node: g.node, list: g.list.filter(x => homeOf.get(same(g, x)).i === i) })).filter(g => g.list.length);
@@ -347,5 +349,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { sansNumbers, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };

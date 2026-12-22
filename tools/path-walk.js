@@ -35,12 +35,12 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = SB.NOW; /* the pages' clock (tools/lib/site-browser.js) */
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
-  /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
+  /* EACH WALK OPENS ITS ADDRESS (`at=`; question or mark scheme in it, since it is asked after the set, owner 22 Dec), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */
   /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=Electricity,choose=7',
+  'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2&paperSide=Question&topic=%E2%88%97&subTopic=%E2%88%97&topicPart=%E2%88%97&webLevel=%E2%88%97,choose=Electricity,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
-  'rows from every slice in hand': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
+  'rows from every slice in hand': 'at=type=Task&category=Questions&paperSide=Question,choose=English Literature,off=English Literature',
   'the slice limit over only the slices not in hand': 'at=type=Task&category=%E2%88%97&exam=A-Level&tier=%E2%88%97&subject=%E2%88%97,choose=AQA,off' }; /* 14 Dec: fewer groups first (owner, option a) asks the board here again, as the pinned order once did; the same narrow-then-off walk */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
@@ -50,7 +50,7 @@ const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Questi
   /* SEED 370886 (CI, 13 Dec, and 541043, 1494): Texts drew every chapter of every work, 8.5 MB of words, and never settled; the writing facet read no column */ 'seed 370886: Texts split by work': 'guest,at=type=Task&category=Set%20texts,choose=__writing',
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
-  'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
+  'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions&paperSide=Question,choose=English Literature,off=English Literature',
   /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Set%20texts,choose=Does not matter,choose=1 Corinthians',
   /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
