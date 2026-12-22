@@ -1,0 +1,99 @@
+/* @family. — backend/library-figs.gs A QUESTION'S FIGURES KEPT ONCE, OUT OF THE LEDGER (22 Dec: lib_questions' newest rows were 85% picture
+   data, data:image runs inside the words, and the Ledger refused a pack, "The document cannot be modified. Perhaps it has grown too large?").
+   Each figure is stored once, by its content's hash, in the Figures book (a spreadsheet of its own, made by the backend the first time, its id a
+   Script Property, never in the repository): its tab lib_figs holds one row a figure, [hash, type, pieces, piece 1 …]. The words keep only a
+   reference where the picture was, "fig:png:<hash>", and every door that serves the words puts the picture back, the same bytes as before
+   (libContent_, libExport_), so the site, the marker and the withholding rule see what they always saw. A reference is written only after its
+   figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
+const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600 };
+/* a picture written inside the words, and the reference that stands for it */
+const FIGS_DATA_RE = /data:image\/([a-z0-9.+-]{2,12});base64,([A-Za-z0-9+\/]+={0,2})/g, FIGS_REF_RE = /fig:([a-z0-9.+-]{2,12}):([A-Za-z0-9]{32})/g;
+
+/* PURE: the words with each picture (longer than FIGS_.min) taken out, and the pictures taken: hashOf(b64) names each */
+function figsSplit_(json, hashOf) {
+  const figs = {};
+  const out = String(json).replace(FIGS_DATA_RE, (m, type, b64) => {
+    if (b64.length < FIGS_.min) return m;
+    const h = hashOf(b64); figs[h] = { hash: h, type: type, b64: b64 }; return 'fig:' + type + ':' + h; });
+  return { json: out, figs: figs };
+}
+/* PURE: the words with each reference put back from `have` (hash -> { type, b64 }); a reference with no figure is left as it is */
+function figsJoin_(json, have) {
+  return String(json).replace(FIGS_REF_RE, (m, type, h) => (have[h] ? 'data:image/' + have[h].type + ';base64,' + have[h].b64 : m));
+}
+/* PURE: the hashes a text refers to */
+function figsRefs_(json) { const out = []; String(json).replace(FIGS_REF_RE, (m, t, h) => { if (out.indexOf(h) === -1) out.push(h); return m; }); return out; }
+
+/* THE BOOK AND ITS TAB: made once, the id kept as a Script Property */
+let FIGS_SHEET_ = null, FIGS_AT_ = null;
+function figsSheet_(make) {
+  if (FIGS_SHEET_) return FIGS_SHEET_;
+  const props = PropertiesService.getScriptProperties(); let ss = null;
+  const id = props.getProperty(FIGS_.prop);
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) { if (!make) return null; ss = SpreadsheetApp.create(FIGS_.name); props.setProperty(FIGS_.prop, ss.getId()); }
+  let sh = tabFind_(ss, [FIGS_.tab]);
+  if (!sh) { sh = ss.insertSheet(FIGS_.tab); sh.getRange(1, 1, 1, FIGS_.head.length).setValues([FIGS_.head]); }
+  const wide = 3 + FIGS_.maxPieces;
+  if (sh.getMaxColumns() < wide) sh.insertColumnsAfter(sh.getMaxColumns(), wide - sh.getMaxColumns());
+  return (FIGS_SHEET_ = sh);
+}
+/* hash -> row, read once a run */
+function figsIndex_(sh) {
+  if (FIGS_AT_) return FIGS_AT_;
+  const at = {}, last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, 1).getValues().forEach((r, i) => { const h = String(r[0]); if (h && !at[h]) at[h] = i + 2; });
+  return (FIGS_AT_ = at);
+}
+/* (its SHA-256 written in letters and figures only: base64 without its signs) */
+const figsHash_ = b64 => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b64, Utilities.Charset.UTF_8)).replace(/[+\/=]/g, '').slice(0, FIGS_.hashLen);
+function figsRowOut_(f) { const parts = []; for (let i = 0; i < f.b64.length; i += LIB_CELL) parts.push(f.b64.slice(i, i + LIB_CELL)); return [f.hash, f.type, parts.length].concat(parts); }
+function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Number(cells[2]) || 0)); let b64 = ''; for (let i = 0; i < n; i++) b64 += String(cells[3 + i] || ''); return { hash: String(cells[0]), type: String(cells[1]), b64: b64 }; }
+
+/* THE WORDS AS STORED: each picture written to the book (once by its hash) and read back whole before its reference replaces it; a picture
+   the book could not take stays in the words as it was (never a reference without its figure) */
+function figsOut_(json) {
+  const s = String(json); if (s.indexOf('data:image/') === -1) return s;
+  const split = figsSplit_(s, figsHash_), hs = Object.keys(split.figs); if (!hs.length) return s;
+  const sh = figsSheet_(true), at = figsIndex_(sh), add = hs.filter(h => !at[h]).map(h => split.figs[h]).filter(f => Math.ceil(f.b64.length / LIB_CELL) <= FIGS_.maxPieces);
+  if (add.length) {
+    const width = 3 + FIGS_.maxPieces, from = sh.getLastRow() + 1, rows = add.map(f => { const r = figsRowOut_(f); while (r.length < width) r.push(''); return r; });
+    sh.getRange(from, 1, rows.length, width).setValues(rows); SpreadsheetApp.flush();
+    sh.getRange(from, 1, rows.length, width).getValues().forEach((c, i) => { const f = figsRowIn_(c); if (f.hash === add[i].hash && f.b64 === add[i].b64) at[f.hash] = from + i; });
+  }
+  /* only the pictures held whole become references */
+  const held = {}; hs.forEach(h => { if (at[h]) held[h] = true; });
+  return s.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return held[h] ? 'fig:' + type + ':' + h : m; });
+}
+/* THE WORDS AS SERVED: each reference put back, from the script cache or the book */
+function figsIn_(json) {
+  const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
+  const have = {}, cache = CacheService.getScriptCache(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
+  hs.forEach(h => { const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
+  const need = hs.filter(h => !have[h]);
+  if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
+    need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
+      have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
+  return figsJoin_(s, have);
+}
+
+/* ---------- THE ROWS ALREADY HELD (job figs-out-22dec, backend/access-job-figsOut22Dec.gs) ---------- */
+/* a picture long enough to move, as the book's text search reads it (RE2) */
+const FIGS_FIND_ = () => 'data:image/[a-z0-9.+-]{2,12};base64,[A-Za-z0-9+/]{' + FIGS_.min + '}';
+/* the lib_questions rows whose words still hold such a picture: [{ row, id }], the first `limit` */
+function figsLeft_(limit) {
+  const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
+  const rows = []; sh.createTextFinder(FIGS_FIND_()).useRegularExpression(true).findAll().forEach(r => { const n = r.getRow(); if (n > 1 && rows.indexOf(n) === -1) rows.push(n); });
+  rows.sort((a, b) => a - b);
+  return rows.slice(0, limit == null ? rows.length : limit).map(n => ({ row: n, id: libCellIn_(sh.getRange(n, 1).getValue()) }));
+}
+/* ONE HELD ROW'S PICTURES MOVED: its words with references written only when they serve back exactly the words it held, then read back */
+function figsMoveRow_(n) {
+  const sh = storeSheet_(LIB_FILES.questions.tab), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+  if (!have.id) return 'row ' + n + ' holds no id';
+  const json = figsOut_(have.json); if (json === have.json) return 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book';
+  if (figsIn_(json) !== have.json) return have.id + ': its words would not serve back as they were - left as it was';
+  sh.getRange(n, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_({ id: have.id, json: json, sum: libSum_(json) })]); SpreadsheetApp.flush();
+  const back = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+  return back.id === have.id && back.json === json && figsIn_(back.json) === have.json ? '' : have.id + ' did not read back';
+}

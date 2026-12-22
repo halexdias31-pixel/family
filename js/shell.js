@@ -291,9 +291,10 @@ const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
 /* A FUNCTION THAT ANSWERS SEVERAL PARTS (cardScore_: of, got, mark; curriculumOf_: country, skill) is asked once a record while nothing it
    reads has moved (detailVer_ and the paint, as detailOwn_ keeps), not once a part (learn-paths: a build's hottest calls). */
 const FN_PARTS_SYM_ = Symbol('fn parts');
-const fnParts_ = (name, x) => { if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return self[name](x);
-  const k = detailVer_() + '|' + DETAIL_PAINT_; let m = x[FN_PARTS_SYM_]; if (!m || m.k !== k) { m = { k, by: {} }; Object.defineProperty(x, FN_PARTS_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); }
-  return name in m.by ? m.by[name] : (m.by[name] = self[name](x)); };
+const fnParts_ = (name, x) => { const F = self[name]; if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return F(x);
+  detailVer_(); const v = DETAIL_VER_N_, pt = DETAIL_PAINT_; let m = x[FN_PARTS_SYM_]; /* the version by its number (no key string built a call), the one holder reused */
+  if (!m) { m = { v, pt, by: {} }; Object.defineProperty(x, FN_PARTS_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); } else if (m.v !== v || m.pt !== pt) { m.v = v; m.pt = pt; m.by = {}; }
+  return name in m.by ? m.by[name] : (m.by[name] = F(x)); };
 const DETAIL_STR_ = new WeakMap(); const DETAIL_FN_SYM_ = Symbol('fn');
 /* A PLAIN DETAIL'S ANSWER, ONE WAY FOR THE COUNTS AND THE ANSWERS ALIKE (owner, 15 Dec: fewer parts): a column's words read as detailOwnNow_
    reads them, straight, without the record's own keeping around it (the counts and the answers hold their own). */
