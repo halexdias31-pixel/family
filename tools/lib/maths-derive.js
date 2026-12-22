@@ -28,7 +28,8 @@ const ROOT = path.join(__dirname, '..', '..');
 function settings() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); }
 
 /* ---------- EXACT NUMBERS: [n, d], d > 0, lowest terms ---------- */
-const gcd = (a, b) => require('./qgen.js').HELP.gcd(a, b);
+let QGL = null; const qgl = () => QGL || (QGL = require('./qgen.js'));
+const gcd = (a, b) => qgl().HELP.gcd(a, b);
 const Q = (n, d = 1) => { if (!d) return null; if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; };
 const whole = q => q && q[1] === 1;
 const natural = q => whole(q) && q[0] >= 0;
@@ -198,7 +199,7 @@ const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
 
 /* THE NUMBERS OF ONE KIND: drawn from the small numbers by a hash of the idea and kind (the same every build), the first that makes the idea
    give an answer (for an extension, the first its undo alone cannot answer, so the question needs the new numbers) */
-const hash = s => require('./qgen.js').hash(s);
+const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']);
 function numbersOf(x, k) {
   const tries = [];
