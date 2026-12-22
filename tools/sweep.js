@@ -240,15 +240,16 @@ async function run() {
         if (anyIn(a1) > ANY) { if (!seenAddr.has(a1)) { seenAddr.add(a1); looked++; await inspect(a1); } await back(here); continue; }
         if (depth < SPLIT && WORKERS > 1) { if (!seenAddr.has(a1)) queue.push({ at: a1, depth: depth + 1 }); await back(here); }
         else { await walk(depth + 1); await back(here); } } };
-    for (;;) { if (!queue.length) { if (!busy) break; await pg.waitForTimeout(200); continue; }
+    for (;;) { if (overBudget() || states >= MAX) break; /* the budget spent: the queue is left, said by "(budget reached)" */
+      if (!queue.length) { if (!busy) break; await pg.waitForTimeout(200); continue; }
       const j = queue.shift(); if (seenAddr.has(j.at)) continue; busy++;
       try { await open(j.at); if ((await addr()) !== j.at) fault('back-lost', who + '@' + width + ' ' + decodeURIComponent(j.at), 'a fresh load of the address came to ' + decodeURIComponent(await addr()));
         await walk(j.depth); } catch (e) { fault('page-error', who + '@' + width + ' ' + decodeURIComponent(j.at), 'the walk failed here: ' + String(e.message).split('\n')[0]); }
       busy--; }
     await pg.close(); };
     await Promise.all(Array.from({ length: WORKERS }, worker));
-    stats.push({ who, width, states, looked, cards, taps, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
-    console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens walked, ' + looked + ' more looked at, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached)' : '') + (states >= MAX ? ' (max reached)' : ''));
+    stats.push({ who, width, states, looked, cards, taps, left: queue.length, full: !overBudget() && states < MAX, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
+    console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens walked, ' + looked + ' more looked at, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached, ' + queue.length + ' addresses left unwalked)' : '') + (states >= MAX ? ' (max reached)' : ''));
     await ctx.close();
   }
   await br.close(); if (SB && SB.closeAll) SB.closeAll();
