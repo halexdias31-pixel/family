@@ -42,7 +42,7 @@ async function page(plant) {
   return { asked, all, slice, kb: Math.round(sum / 1024 * 10) / 10, by: by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB') };
 }
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
+  const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p })))); /* every page at once */
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('learn-tap: Learn fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
   return (o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [])

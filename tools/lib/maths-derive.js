@@ -1,0 +1,328 @@
+/* @family. — tools/lib/maths-derive.js THE MATHS WEB, DERIVED FROM ONE PREMISE (owner, 22 Dec: "one premise only": there is a first number and
+   every number has a next one; settings.json webDefinitions maths `premise`, the one hand-written statement). Everything else here is worked
+   out by code, never typed per topic:
+   - THE IDEAS. Three rules, applied to every idea the web has so far, generation by generation (BFS), each new idea recording the rule and the
+     idea it came from (its derivation):
+       repeat  — do an idea again and again: the next number repeated from the first number is counting, from any number adding; a two-number
+                 idea with a number that changes nothing (its identity, found by search) repeated from that number is the next idea up
+                 (adding repeated is multiplying, multiplying repeated is a power);
+       undo    — ask an idea backwards: which number goes in to give this result (once per input that is not the same as another by symmetry,
+                 symmetry found by trying the idea both ways); where the answer is not always one of the numbers so far, the undo also
+       extend  — makes new numbers so it always has one (the number before the first: negative numbers; a share that is not a whole: fractions);
+       compare — an idea that moves numbers on (adding) gives an order: a comes before b when something can be added to a to reach b.
+     How far: `generations` (settings.json mathsWeb), the one number saying where phase 1 stops; the rules themselves have no limit.
+   - ITS ANSWERS: each idea's value is its definition run (repeat: iterate; undo: search the forward idea for the input), so every answer is
+     worked out by the site, never typed; the fast exact path (rational arithmetic) is checked equal to the definition (tools/checks/maths-web.js).
+   - ITS KINDS of question (owner, 22 Dec: one question per genuinely different kind): which quantity of its relation is unknown (the result,
+     or an input, one per input that symmetry does not make the same) x how it is shown (symbols where the idea has a written sign, words
+     always, a picture of things where the idea is counting things). One question per kind.
+   - DIFFICULTY and MARKS (owner, 22 Dec): the steps to solve it, one mark a step: the derivation steps from the premise to the idea, plus one
+     when the unknown is an input (it must be undone).
+   - ITS NAME AND SIGN: the language's word and written sign for the derived path (settings.json mathsWeb `names`, `signs`: vocabulary, how a
+     derived idea is said, never what it is); a path with no word is named by its rule ("Undo adding").
+   Read as one more curriculum file (country web, subject maths) by tools/lib/curriculum.js and its question templates by tools/lib/qgen-store.js
+   (part mathsWeb), so tools/gen-questions.js, the one card, the one marker and the info cards (tools/lib/web-cards.js) treat it like any web. */
+'use strict';
+const path = require('path'), fs = require('fs');
+const ROOT = path.join(__dirname, '..', '..');
+function settings() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); }
+
+/* ---------- EXACT NUMBERS: [n, d], d > 0, lowest terms ---------- */
+const gcd = (a, b) => require('./qgen.js').HELP.gcd(a, b);
+const Q = (n, d = 1) => { if (!d) return null; if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const whole = q => q && q[1] === 1;
+const natural = q => whole(q) && q[0] >= 0;
+const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+const show = q => (q[1] === 1 ? String(q[0]) : q[0] + '/' + q[1]);
+
+/* THE SMALL NUMBERS a definition is tried on (symmetry, identity, the fast path): the premise's first number and the next ones while they stay
+   one written digit (the numbers a child writes with one sign). */
+const DIGITS = 10, SMALL = Array.from({ length: DIGITS }, (_, i) => i);
+
+/* ---------- THE RULES ---------- */
+/* an idea: { id (its derived path), rule, from (the idea it came from), gen, arity, run(args) -> exact number or null (no answer among the
+   numbers so far), fast(args) (exact arithmetic on any numbers, for extended numbers), identity, symmetric, unknowns, extends } */
+function premise(P) {
+  return { id: 'next', rule: 'premise', from: null, gen: 0, arity: 1, statement: P.statement, premiseId: P.id,
+    run: ([a]) => (natural(a) ? Q(a[0] + 1) : null), fast: ([a]) => Q(a[0] + a[1], a[1]) };
+}
+const qadd = (a, b) => Q(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), qmul = (a, b) => Q(a[0] * b[0], a[1] * b[1]);
+/* the number that changes nothing in a two-number idea (op(a, e) = a for every small a), found by search */
+const identityOf = op => SMALL.find(e => SMALL.every(a => same(op.run([Q(a), Q(e)]), Q(a))));
+const symmetricOf = op => SMALL.every(a => SMALL.every(b => same(op.run([Q(a), Q(b)]), op.run([Q(b), Q(a)]))));
+
+/* ONE STEP OF A REPEAT: the idea it repeats, by its exact fast path (checked equal to its own definition on the small numbers,
+   tools/checks/maths-web.js), so a repeat is its definition without re-counting every step below it; a number too big to hold exactly has no answer */
+const step = (op, args) => { const r = op.fast(args); return r && natural(r) && r[0] < 1e9 ? r : null; };
+function repeat(op) {
+  const out = [];
+  if (op.arity === 1) {
+    /* from the first number: counting (how many times the next number was taken); from any number: adding */
+    const it = (a, b) => { let x = a; for (let i = 0; i < b[0]; i++) { x = step(op, [x]); if (!x) return null; } return x; };
+    out.push({ id: op.id + '.repeat-first', rule: 'repeat', from: op.id, arity: 1, counts: true,
+      run: ([b]) => (natural(b) ? it(Q(0), b) : null), fast: ([b]) => b });
+    out.push({ id: op.id + '.repeat', rule: 'repeat', from: op.id, arity: 2,
+      run: ([a, b]) => (natural(a) && natural(b) ? it(a, b) : null), fast: ([a, b]) => qadd(a, b) });
+  } else if (op.arity === 2 && op.rule !== 'undo' && op.identity != null) {
+    const e = Q(op.identity);
+    const it = (a, b) => { let x = e; for (let i = 0; i < b[0]; i++) { x = step(op, [x, a]); if (!x) return null; } return x; };
+    const fastOf = { 0: (a, b) => qmul(a, b), 1: (a, b) => (whole(b) && b[0] >= 0 ? Q(a[0] ** b[0], a[1] ** b[0]) : null) };
+    out.push({ id: op.id + '.repeat', rule: 'repeat', from: op.id, arity: 2, base: op.identity,
+      run: ([a, b]) => (natural(a) && natural(b) ? it(a, b) : null), fast: ([a, b]) => (fastOf[op.identity] || (() => null))(a, b) });
+  }
+  return out;
+}
+/* ASK IT BACKWARDS: for input i, the number x with op(.., x, ..) = c, found by searching the numbers in order (the definition), the result
+   kept within the numbers the forward idea reaches from small inputs. */
+function undo(op) {
+  const pos = op.arity === 1 ? [0] : op.symmetric ? [0] : [0, 1];
+  return pos.map(i => {
+    const at = (rest, x) => (op.arity === 1 ? [x] : i === 0 ? [x, rest] : [rest, x]);
+    const run = args => {
+      const c = args[args.length - 1], rest = args[0];
+      if (!natural(c) || (op.arity === 2 && !natural(rest))) return null;
+      /* the one number that does it: none, or more than one (0 ÷ 0), and the question has no answer */
+      const hits = []; for (let x = 0; x <= Math.max(c[0], 1) + 1 && hits.length < 2; x++) if (same(op.run(at(rest, Q(x))), c)) hits.push(Q(x));
+      return hits.length === 1 ? hits[0] : null;
+    };
+    /* the fast exact answer for numbers outside the forward idea's own (extended numbers): solve by the inverse of its fast path */
+    const fast = args => { const c = args[args.length - 1], rest = args[0];
+      if (op.id === 'next') return qadd(c, Q(-1));
+      if (op.rule === 'repeat' && op.arity === 2 && op.base == null) return qadd(c, [-rest[0], rest[1]]);
+      if (op.base === 0) return rest[0] ? qmul(c, [rest[1], rest[0]]) : null;
+      return run(args); };
+    return { id: op.id + '.undo' + (pos.length > 1 ? '-' + (i + 1) : ''), rule: 'undo', from: op.id, arity: op.arity, input: i, run, fast, over: op };
+  });
+}
+/* NEW NUMBERS where an undo has no answer among the numbers so far: found by trying it on the small numbers, the new number being the fast
+   path's answer (negative: below the first number; a share: not whole). Its kind is what the new numbers are, found from them. */
+function extend(u) {
+  let miss = null;
+  SMALL.forEach(a => SMALL.forEach(c => { if (miss) return; const args = u.arity === 1 ? [Q(c)] : [Q(a), Q(c)];
+    if (!u.run(args)) { const f = u.fast(args); if (f) miss = f; } }));
+  if (!miss) return null;
+  const kind = miss[1] !== 1 ? 'share' : 'below';
+  return { id: u.id + '.extend', rule: 'extend', from: u.id, arity: u.arity, kind, run: args => u.fast(args), fast: args => u.fast(args), over: u };
+}
+/* AN ORDER from an idea that moves numbers on from any number (adding): a before b when some c other than its identity reaches b from a */
+function compare(op) {
+  if (op.rule !== 'repeat' || op.arity !== 2 || op.base != null) return null;
+  return { id: op.id + '.compare', rule: 'compare', from: op.id, arity: 2,
+    run: ([a, b]) => { if (!natural(a) || !natural(b)) return null; if (same(a, b)) return Q(0);
+      for (let c = 1; c <= Math.max(a[0], b[0]); c++) { if (same(op.run([a, Q(c)]), b)) return Q(-1); if (same(op.run([b, Q(c)]), a)) return Q(1); } return null; },
+    fast: ([a, b]) => { const d = a[0] * b[1] - b[0] * a[1]; return Q(Math.sign(d)); } };
+}
+
+/* ---------- THE WEB ---------- */
+function ideas(S) {
+  S = S || settings();
+  const W = (S.mathsWeb || {}).value || {}, P = S.webDefinitions.value.subjects.maths.premise, G = W.generations;
+  /* A NEW IDEA ONLY (derived, nothing per idea): one that does something (not the same number for every input; a two-number idea not always
+     one of its inputs), behaves unlike every idea so far (its answers on the small numbers, either order of inputs), and, for new numbers, of
+     a kind not made yet. */
+  const sig = (x, swap) => SMALL.map(a => (x.arity === 1 ? [[a]] : SMALL.map(b => (swap ? [b, a] : [a, b]))).map(t => { const r = x.run(t.map(n => Q(n))); return r ? show(r) : '-'; }).join(' ')).join('|');
+  const seenSig = new Set(), kinds = new Set();
+  const doesSomething = x => { const outs = [];
+    SMALL.forEach(a => (x.arity === 1 ? [[a]] : SMALL.map(b => [a, b])).forEach(t => { const r = x.run(t.map(n => Q(n))); if (r) outs.push([t, show(r)]); }));
+    if (!outs.length || new Set(outs.map(o => o[1])).size < 2) return false;
+    if (x.arity === 2 && [0, 1].some(i => outs.every(o => o[1] === String(o[0][i])))) return false;
+    return true; };
+  const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
+    if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
+    else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
+      if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
+    x.gen = gen;
+    if (x.arity === 2 && x.rule !== 'compare') { x.identity = identityOf(x); x.symmetric = symmetricOf(x); }
+    all.push(x); byId.set(x.id, x); };
+  add(premise(P), 0);
+  for (let g = 1; g <= G; g++) {
+    all.filter(x => x.gen === g - 1).forEach(x => {
+      if (x.rule === 'extend' || x.rule === 'compare') return;
+      repeat(x).forEach(y => add(y, g));
+      if (x.rule !== 'undo' && !x.counts) undo(x).forEach(u => { add(u, g); if (g < G) add(extend(u), g + 1); });
+      add(compare(x), g);
+    });
+  }
+  IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
+  return all;
+}
+
+/* ---------- NAMES, SIGNS, WORDS ---------- */
+const RULE_WORD = { repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from' };
+function nameOf(x, byId, W) {
+  const n = (W.names || {})[x.id]; if (n) return n;
+  const f = byId.get(x.from); return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
+}
+/* THE DEFINITION IN WORDS, from the rule and the idea it came from (the card's statement; nothing per idea) */
+function defOf(x, byId, W, P) {
+  const f = byId.get(x.from), fn = f ? nameOf(f, byId, W).toLowerCase() : '';
+  if (x.rule === 'premise') return P.statement;
+  if (x.rule === 'repeat' && x.counts) return 'Take the next number again and again, starting from the first number (0): how many times you took it is how many there are.';
+  if (x.rule === 'repeat' && x.base == null) return 'Start at a number a and take the next number b times: where you reach is the answer.';
+  if (x.rule === 'repeat') return 'Start at ' + x.base + ' (the number that changes nothing in ' + fn + ') and do ' + fn + ' with a, b times: where you reach is the answer.';
+  if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
+  if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
+  if (x.rule === 'compare') return 'a comes before b when ' + fn + ' some number to a reaches b; a equals b when they are the same number.';
+  return '';
+}
+
+/* EACH KIND: { unknown (index into [inputs..., result]), shown } */
+function kindsOf(x, W) {
+  const sign = (W.signs || {})[x.id], unknowns = [x.arity];      /* the result first */
+  if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!x.symmetric) unknowns.push(1); } }
+  const shown = x.counts ? ['picture', 'words'] : sign ? ['symbols', 'words'] : ['words'];
+  const out = []; unknowns.forEach(u => shown.forEach(s => out.push({ unknown: u, shown: s })));
+  return out;
+}
+/* steps to solve: the derivation steps from the premise to the idea (each idea one more than the one it came from), plus one to undo it when an input is unknown */
+const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
+
+/* THE NUMBERS OF ONE KIND: drawn from the small numbers by a hash of the idea and kind (the same every build), the first that makes the idea
+   give an answer (for an extension, the first its undo alone cannot answer, so the question needs the new numbers) */
+const hash = s => require('./qgen.js').hash(s);
+let IDS = new Set(['0', '1']);
+function numbersOf(x, k) {
+  const tries = [];
+  /* never the numbers that change nothing (the identities the web found: 0 for adding, 1 for multiplying), in or out: a question that asks nothing;
+     new numbers start from the first number, where the old ones run out */
+  const lo = x.rule === 'extend' ? 0 : x.counts ? 1 : 2;
+  for (let a = lo; a < DIGITS; a++) for (let b = lo; b < DIGITS; b++) tries.push(x.arity === 1 ? [a] : [a, b]);
+  const seen = new Set(), list = tries.filter(t => { const s = t.join(); if (seen.has(s)) return false; seen.add(s); return true; });
+  const start = hash(x.id + '|' + k.unknown + '|' + k.shown) % list.length;
+  for (let j = 0; j < list.length; j++) {
+    const t = list[(start + j) % list.length].map(n => Q(n)), r = x.run(t);
+    if (!r) continue;
+    if (x.rule !== 'compare' && x.rule !== 'extend' && !x.counts && (IDS.has(show(r)))) continue;
+    if (x.rule === 'extend' && x.over.run(t)) continue;
+    if (x.rule === 'compare' && same(t[0], t[1])) continue;
+    if (x.base === 1 && (t[0][0] > 5 || t[1][0] > 4)) continue; /* a power kept to numbers a child can work out in its steps */
+    if (x.over && x.over.over && x.over.over.base === 1 && r[0] > 9) continue;
+    return { args: t, result: r };
+  }
+  return null;
+}
+
+/* ONE QUESTION OF ONE KIND: { text, key, typed, wrong } — the words built from the rule, the key the evaluator's answer */
+function questionOf(x, k, byId, W) {
+  const nm = numbersOf(x, k); if (!nm) return null;
+  const vals = nm.args.concat([nm.result]), ans = vals[k.unknown], sign = (W.signs || {})[x.id];
+  const cmpWord = v => (v[0] < 0 ? 'less than' : v[0] > 0 ? 'more than' : 'equal to');
+  const cmpSign = v => (v[0] < 0 ? '<' : v[0] > 0 ? '>' : '=');
+  const fmt = (v, i) => (i === k.unknown ? '?' : show(v));
+  let text, key = show(ans), typed = [show(ans)];
+  if (x.rule === 'compare') {
+    key = k.shown === 'symbols' ? cmpSign(ans) : cmpWord(ans); typed = [key];
+    text = k.shown === 'symbols' ? 'Which sign goes in the gap: ' + show(vals[0]) + ' ? ' + show(vals[1]) + ' (<, = or >)?' : 'Is ' + show(vals[0]) + ' less than, equal to or more than ' + show(vals[1]) + '?';
+    return { text, key, typed, wrong: k.shown === 'symbols' ? cmpSign([-ans[0]]) : cmpWord([-ans[0], 1]), nums: vals, args: nm.args.map(a => a[0]) };
+  }
+  if (x.counts) {
+    const dots = '●'.repeat(vals[0][0]).split('').join(' ');
+    text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Count on from 0, taking the next number ' + vals[0][0] + ' times. Which number do you reach?';
+  } else if (k.shown === 'symbols') {
+    if (sign === '^') text = (k.unknown === 0 ? '?' : show(vals[0])) + '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + fmt(vals[2], 2);
+    /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
+    else { const o = (x.rule === 'undo' || x.rule === 'extend') ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0]) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2]); }
+    text = 'Work out the missing number: ' + text;
+  } else text = wordsOf(x, k, vals, byId, W);
+  /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule */
+  if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
+  const wrong = show(Q(ans[0] + ans[1], ans[1]));
+  return { text, key, typed, wrong, nums: vals, args: nm.args.map(a => a[0]) };
+}
+/* THE WORDS: the forward idea's own sentence from its rule (the idea it came from named in it), the unknown left as ? and asked for */
+function wordsOf(x, k, v, byId, W) {
+  const verb = id => (W.verbs || {})[id], slot = (q, i) => (i === k.unknown ? '?' : show(q));
+  /* an undo (or its extension) is its forward idea with an input unknown: [rest, c] -> x is o(x, rest) = c (or o(rest, x) = c) */
+  const y = x.rule === 'extend' ? x.over : x;
+  let o = y, A, B, R;
+  if (y.rule === 'undo') { o = y.over;
+    if (o.arity === 1) { A = slot(v[1], 1); R = slot(v[0], 0); }
+    else { const xs = slot(v[2], 2), rest = slot(v[0], 0); R = slot(v[1], 1); if (y.input === 0) { A = xs; B = rest; } else { A = rest; B = xs; } } }
+  else if (o.arity === 1) { A = slot(v[0], 0); R = slot(v[1], 1); }
+  else { A = slot(v[0], 0); B = slot(v[1], 1); R = slot(v[2], 2); }
+  let said;
+  if (o.rule === 'premise' && y.rule === 'undo') said = 'The number that comes just before ' + R + ' is ' + A + '.';
+  else if (o.rule === 'premise') said = 'The number that comes next after ' + A + ' is ' + R + '.';
+  else if (o.base == null) said = 'Start at ' + A + ' and take the next number ' + B + ' times, and you reach ' + R + '.';
+  else said = 'Start at ' + o.base + ' and ' + verb(o.from) + ' ' + A + ', ' + B + ' times, and you reach ' + R + '.';
+  return said + ' What number is ?';
+}
+
+/* ---------- AS A CURRICULUM FILE AND ITS TEMPLATES ---------- */
+const STEM = 'web.ma.';
+const nodeId = x => STEM + x.id;
+/* THE FINDER'S STEPS (owner, 22 Dec: a layer is a step only where the web branches; a straight chain collapses): an idea's heading is the
+   nearest idea it came from that more than one idea came from. */
+function web(S) {
+  S = S || settings();
+  const W = (S.mathsWeb || {}).value || {}, P = S.webDefinitions.value.subjects.maths.premise;
+  const all = ideas(S), byId = new Map(all.map(x => [x.id, x]));
+  const kids = id => all.filter(y => y.from === id).length;
+  const heading = x => { for (let p = byId.get(x.from); p; p = byId.get(p.from)) if (kids(p.id) > 1) return p; return null; };
+  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S);
+  all.forEach(x => {
+    const h = heading(x), steps = stepsOf(x, byId);
+    const node = { id: nodeId(x), name: nameOf(x, byId, W), parent: h ? nodeId(h) : '', rule: x.rule, from: x.from ? [nodeId(byId.get(x.from))] : [],
+      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: VIEW.of(x) ? [VIEW.of(x)] : [] };
+    if (node.premise === undefined) delete node.premise;
+    nodes.push(node);
+    const ids = [];
+    kindsOf(x, W).forEach(k => {
+      const q = questionOf(x, k, byId, W); if (!q) return;
+      /* NOT A NEW KIND if an earlier idea already asks it in the same words, numbers aside (an undo in words is its forward idea with an input unknown) */
+      const shape = (q.text + ' = ' + q.key).replace(/\d+/g, '#').replace(/[● ]+/g, ' '); if (shapes.has(shape)) return; shapes.add(shape);
+      const marks = steps + (k.unknown === x.arity ? 0 : 1);
+      const id = 'maw-' + x.id.replace(/\./g, '-') + '-' + (k.unknown === x.arity ? 'result' : 'input' + (k.unknown + 1)) + '-' + k.shown;
+      questions.push({ id, answer_type: 'short', marks, depth: marks, derived: { idea: x.id, unknown: k.unknown, shown: k.shown, nums: q.nums.map(show) },
+        /* its numbers are its inputs (the question's id says them, as every generated id does); its words and key are already worked out */
+        vars: Object.fromEntries(q.args.map((n, i) => ['n' + (i + 1), [n, n]])), text: q.text, key: q.key, typed: q.typed, wrong: q.wrong });
+      ids.push(id);
+    });
+    if (ids.length) templates[node.id] = ids;
+  });
+  return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
+    premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
+    /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
+    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[VIEW.levels.length - 1]] || {} },
+    nodes, templates, questions };
+}
+/* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
+   a hand template (settings.json qgen) is covered when every question of its fixed set is one derived idea in symbols, "Work out a s b" with s
+   that idea's sign, its key the idea's own answer for those whole numbers (the same skill: the idea works for any whole numbers); a covered template is
+   `retired` (tools/lib/qgen.js table), its questions kept inactive under their ids. Nothing listed by hand. */
+function retired(hand, S) {
+  S = S || settings();
+  const W = (S.mathsWeb || {}).value || {}, all = ideas(S), bySign = new Map();
+  all.forEach(x => { const g = (W.signs || {})[x.id]; if (g && x.rule !== 'compare' && x.rule !== 'extend' && !bySign.has(g)) bySign.set(g, x); });
+  const QG = require('./qgen.js'), out = {};
+  (hand || []).forEach(t => {
+    let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
+    const by = new Set();
+    const ok = qs.length && qs.every(q => { const m = /^Work out (\d+) (\S) (\d+)\.?$/.exec(String(q.text).trim()); if (!m) return false;
+      const x = bySign.get(m[2]); if (!x) return false; const a = +m[1], b = +m[3];
+      const args = x.rule === 'undo' ? [Q(b), Q(a)] : [Q(a), Q(b)], r = x.run(args);
+      if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add(x.id); return true; });
+    if (ok) out[t.id] = 'derived: ' + [...by].map(id => nodeId(all.find(x => x.id === id))).join(' ');
+  });
+  return out;
+}
+/* THE UK VIEW OF AN IDEA (owner, 21 Dec: curricula are only views mapped onto the web afterwards): the earliest UK level of any UK node bound
+   to a hand template the idea retires; an idea retiring none, the earliest of the ideas built on it (what rests on it is not learnt before
+   it); none of those either, the view of the idea it came from. */
+function ukView(all, byId, S) {
+  let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
+  if (!U) return { of: () => null, levels: [], rows: {} };
+  const order = [].concat((U.gen || {}).level || []).reverse(), rank = l => order.indexOf(l);   /* earliest first */
+  const ret = retired((S.qgen || {}).value ? S.qgen.value.templates : [], S), own = new Map();
+  Object.entries(ret).forEach(([tid, said]) => said.replace(/^derived: /, '').split(' ').forEach(nid => {
+    Object.entries(U.templates || {}).filter(([, l]) => [].concat(l).includes(tid)).forEach(([n]) => { const nd = (U.nodes || []).find(y => y.id === n);
+      ((nd && nd.levels) || []).forEach(l => { if (rank(l) !== -1) { const k = nid.slice(STEM.length); if (!own.has(k) || rank(l) < rank(own.get(k))) own.set(k, l); } }); }); }));
+  const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
+  const down = new Map(), below = x => { if (down.has(x.id)) return down.get(x.id); down.set(x.id, null);
+    const v = earliest([own.get(x.id)].concat(all.filter(y => y.from === x.id).map(below))); down.set(x.id, v); return v; };
+  const of = x => below(x) || (x.from ? of(byId.get(x.from)) : null);
+  return { of, levels: order.slice().reverse(), rows: (U.gen || {}).rows || {} };
+}
+let memo = null;
+function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
+module.exports = { retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
