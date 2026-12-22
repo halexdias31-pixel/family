@@ -209,14 +209,18 @@ function nextSteps(items) {
   const n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null; /* the counts that order the details are asked too */
   if (NEXT_STEPS_.items === items && NEXT_STEPS_.at === DETAIL_PAINT_ && NEXT_STEPS_.path === path && NEXT_STEPS_.n === n) return NEXT_STEPS_.out;
   const lib = nextStepsLib_(items, path, n);
-  const was = lib && NEXT_STEPS_LIB_.get(path);
-  if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) {
+  const fits = w => !!w && w.key.every((v, i) => v === lib.key[i]) && sameSrc_(w.src, lib.src);
+  /* A PATH ASKED OF TWO LISTS (the screen's records, and its real ones without the sign-in card: rowReal_): each kept by its length too, so one
+     never throws the other's away (a paused owner's tap found its warmed choices replaced and worked them out again, ~0.5 s) */
+  const alt = lib && NEXT_STEPS_BY_N_.get(path + '#' + lib.src.length), was = lib && (fits(NEXT_STEPS_LIB_.get(path)) ? NEXT_STEPS_LIB_.get(path) : fits(alt) ? alt : null);
+  if (was) {
     NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out: was.out }; return was.out; }
   ENDS_NOW_ = lib ? nextEndsOf_(path, lib) : null;
   let out; try { out = nextStepsNow_(items); } finally { ENDS_NOW_ = null; }
   NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out };
-  if (lib) { NEXT_STEPS_LIB_.delete(path); NEXT_STEPS_LIB_.set(path, { key: lib.key, src: lib.src, out });
-    if (NEXT_STEPS_LIB_.size > 12) NEXT_STEPS_LIB_.delete(NEXT_STEPS_LIB_.keys().next().value); }
+  if (lib) { const e = { key: lib.key, src: lib.src, out }; NEXT_STEPS_LIB_.delete(path); NEXT_STEPS_LIB_.set(path, e);
+    if (NEXT_STEPS_LIB_.size > 12) NEXT_STEPS_LIB_.delete(NEXT_STEPS_LIB_.keys().next().value);
+    const kn = path + '#' + lib.src.length; NEXT_STEPS_BY_N_.delete(kn); NEXT_STEPS_BY_N_.set(kn, e); if (NEXT_STEPS_BY_N_.size > 24) NEXT_STEPS_BY_N_.delete(NEXT_STEPS_BY_N_.keys().next().value); }
   return out;
 }
 /* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 details afresh, 1.2-1.5 s
@@ -225,17 +229,17 @@ function nextSteps(items) {
    the payload rows' words, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
    Anything else in view (a Docket, a person, a lesson) is asked afresh each paint, as before. tools/checks/finder-keep.js. because: should.now */
 const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in the key */
-const NEXT_STEPS_LIB_ = new Map(); /* by path, the last 12 */
+const NEXT_STEPS_LIB_ = new Map(), NEXT_STEPS_BY_N_ = new Map(); /* by path, the last 12; and by path and list length, the last 24 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 const LISTED_SRC_ = new WeakMap(); let STEPS_SAID_ = {};
 function nextStepsLib_(items, path, n) {
   if (typeof learnRows_ !== 'function' || typeof recSrc_ !== 'function') return null;
-  const rows = learnRows_(); if (!rows.length || !items.length) return null;
+  const rows = learnRows_(); if (!items.length) return null; /* no library in view (the owner's own tasks alone) is kept too: its rows are known by what they say */
   const mine = nextStepsLib_.rows === rows ? nextStepsLib_.set : (nextStepsLib_.set = new Set(rows));
   nextStepsLib_.rows = rows;
   const src = new Array(items.length), other = [];
   const now = typeof tickNow_ === 'function' ? tickNow_() : '', L = typeof tickListed_ === 'function'; /* whether a library row is a listed task, kept with the row for the minute and viewer (a tap asked it of every record) */
-  for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r) return null;
+  for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r) { src[i] = PAYLOAD_ROW_; other.push(x); continue; } /* a record built from no row (the sign-in card) is known by what it says, as a payload row */
     if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) { src[i] = PAYLOAD_ROW_; other.push(r); continue; } } /* A LISTED TASK (the person's own Docket) IS KNOWN BY WHAT IT SAYS too, with its ticks, held entries and the minute in the key below */
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same

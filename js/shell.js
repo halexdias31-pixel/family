@@ -762,12 +762,12 @@ function nextWarm_() {
       const t = todo.shift();
       /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
       const nb = pathReduce_({ base }, { t: 'add', detail: t[0], value: t[1] }).base;
-      if (typeof learnPathFile_ === 'function' && learnPathFile_(nb)) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; }
+      if (typeof learnPathFile_ === 'function' && learnPathFile_(nb) && (typeof learnPathMayFit_ !== 'function' || learnPathMayFit_(nb))) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; } /* only a file that can stand for the screen for this viewer */
       /* THE LAST STEP WITH A FILE (its next taps have none): the library is asked now, while the person reads, so the deeper tap finds it in hand */
       if (typeof learnPathFile_ === 'function' && learnPathFile_(base) && !asking_('index')) learnLoad_();
       gen = nextWarmSteps_(base, t[0], t[1]); gen.shelf = t[2]; }
-    const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
-    try { while (!r.done && (gen.shelf || Date.now() - t0 < SHELL_.warmSliceMs)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
+    const was = STUFF.filters, use = typeof LEARN === 'object' ? LEARN.use : null, t0 = Date.now(); let r = { done: false };
+    try { while (!r.done && (gen.shelf || Date.now() - t0 < SHELL_.warmSliceMs)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was; if (typeof LEARN === 'object') LEARN.use = use; /* the screen's own slices back */
     if (r.done) gen = null;
     NEXT_WARM_T_ = setTimeout(one, 0); };
   one();
@@ -778,6 +778,9 @@ function* nextWarmSteps_(base, field, value) {
   const path = pathReduce_({ base }, { t: 'add', detail: field, value }).base.slice();
   for (let i = 0; i < 6; i++) {
     STUFF.filters = path.slice(); DETAIL_PAINT_++;
+    /* THE SLICES THE TAP WILL HOLD (its address alone decides them: learn.js learnSlicesAt_), held while this look runs (put back by nextWarm_
+       between its turns), so the rows it works out are the very ones the tap will hold, and its kept choices are found (owner's paused tap) */
+    const hold = typeof LEARN === 'object' && LEARN.use !== null && typeof learnSlicesAt_ === 'function' ? learnSlicesAt_().use : undefined, held = () => { if (hold !== undefined) LEARN.use = hold; }; held();
     const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null;
     if (items.length < 2 || items.every(tickListed_)) return;
     if (typeof learnSlicesNeed_ === 'function') learnSlicesNeed_(items); /* what the tap will ask of the cards, kept by path (learn.js) */
@@ -786,10 +789,10 @@ function* nextWarmSteps_(base, field, value) {
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.detail);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
     /* only the details the first look asks (view.js nextStepsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
-    for (const step of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(step) || step.heading || asked.indexOf(step.detail) !== -1 || probe.some(x => !detailOwn_(step, x).length) || !underOpen_(step, items)) continue; yield;
+    for (const step of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(step) || step.heading || asked.indexOf(step.detail) !== -1 || probe.some(x => !detailOwn_(step, x).length) || !underOpen_(step, items)) continue; yield; held();
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, step, endAt); } finally { ENDS_NOW_ = null; } }
-    yield; STUFF.filters = path.slice();
-    const f = nextStep(items);
+    yield; held(); STUFF.filters = path.slice();
+    const f = nextStep(items.filter(x => !signTaskOf_(x))); /* as the paint asks it: of the real records, the sign-in card left out (paintPath_ `real`) */
     if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
     path.push({ detail: f.detail, value: ANY_ });
   }
@@ -810,7 +813,7 @@ function paintPath_() {
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
   const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signTaskOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(tasks);
-  NEXT_WARM_NOT_ = tasks.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextStepsLib_) */
+  NEXT_WARM_NOT_ = false; /* a screen with a Docket task in it is warmed too (22 Dec): the kept choices know such a task by what it says, with its ticks, held entries and the minute (view.js nextStepsLib_, tools/checks/listed-key.js), so a paused owner's tap finds them worked out */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
   if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && rowReal_(all, tasks, f) === 1) {

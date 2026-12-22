@@ -15,6 +15,7 @@ const AGAIN_MAX = { Task: 200000, Task2: 8000, Questions: 13000, TaskAsked: 5000
 const MINUTE = ['Date', 'now() / 6e4'].join('.'); /* the page's text, read here as text: this check reads no clock */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;')
   .replace("stuffWho_(USER) + '|' + Math.floor(" + MINUTE + ")", "stuffWho_(USER) + '|' + 0")
+  .replace('NEXT_WARM_NOT_ = false;\n', 'NEXT_WARM_NOT_ = true;\n') /* the tap's own work: the look ahead, which now runs beside the person's own tasks too, is not the tap (tools/checks/paused-tap.js) */
   .replace("k = localMinIso_() + '|'", "k = '' + '|'"); /* and the screen list's minute (shell.js screenAll_; CI, 15 Dec: a minute turning mid-tap made a third list) */
 const PLANTS = {
   rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', '').replace('c = !STUFF_BUILDING_ && SCREEN_ALL_.get(b);', 'c = null;'), /* listed rows made afresh, the list made again at each ask (as when the minute turns) */
