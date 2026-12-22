@@ -7,12 +7,14 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data/pdtexts'), OUT = path.join(ROOT, 'data/word-freq.json');
 const KEEP = 20000, MIN = 3;   // the ranks the coach grades by; a word seen fewer than MIN times is noise, not a rank
 
+/* A WORD in a text: letters, with one apostrophe inside (tools/lib/english-derive.js reads words the same way) */
+const WORD = /[a-z]+(?:'[a-z]+)?/g;
 function build() {
   const n = new Map(), files = fs.readdirSync(DIR).filter(f => /^TX-\d+\.json$/.test(f)).sort();
   for (const f of files) {
     const j = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
     const text = [j.cards || []].flat(Infinity).filter(x => typeof x === 'string').join('\n').toLowerCase().replace(/’/g, "'");
-    for (const m of text.match(/[a-z]+(?:'[a-z]+)?/g) || []) {
+    for (const m of text.match(WORD) || []) {
       const w = m.replace(/'s$/, '');
       if (w.length > 1 || w === 'a' || w === 'i') n.set(w, (n.get(w) || 0) + 1);
     }
@@ -29,7 +31,7 @@ function run() {
   if (now !== out) fs.writeFileSync(OUT, out);
   console.log('word-freq: ' + (now !== out ? 'wrote' : 'unchanged') + ' data/word-freq.json, ' + JSON.parse(out).words.length + ' words');
 }
-module.exports = { run };
+module.exports = { run, WORD };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/pdtexts/**"], "writes": ["data/word-freq.json"]};

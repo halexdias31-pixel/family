@@ -15,7 +15,7 @@ function signInRow_(t0, r, body, by) {
   /* AND IT SAYS HOW LONG. § */
   const wait = authWaitMins_(r);
   if (wait > 0) return jsonOut({ success: false,
-    error: wait === 1 ? 'Too many wrong PINs. Try again in a minute.' : text_('too-many-wrong-pins-try-again-in') + wait + ' minutes.' });
+    error: text_('too-many-wrong-pins-try-again-in') + wait + (wait === 1 ? ' minute.' : ' minutes.') });
   /* HASHED, AND OLD ROWS MOVED ACROSS AS THEY ARRIVE — see `authCheckPin_`. */
   const pinOk = timed_('pin', () => authCheckPin_(t0, r, body.pin));
   if (!pinOk) {
