@@ -104,6 +104,16 @@ function extend(u) {
   const kind = miss[1] !== 1 ? 'share' : 'below';
   return { id: u.id + '.extend', rule: 'extend', from: u.id, arity: u.arity, kind, run: args => u.fast(args), fast: args => u.fast(args), over: u };
 }
+/* CARRY AN IDEA TO NEW NUMBERS: once an undo has made new numbers, every two-number idea before them (adding, subtracting, multiplying,
+   dividing) works on them too, by its exact path: a question of it has at least one new number in it (adding fractions, subtracting into
+   negatives). The new numbers a question uses are the extension's own answers on the small numbers. */
+function carry(f, x) {
+  const isNew = q => (x.kind === 'share' ? q[1] !== 1 : q[0] < 0);
+  const made = []; SMALL.forEach(a => SMALL.forEach(c => { const args = x.arity === 1 ? [Q(c)] : [Q(a), Q(c)]; if (x.over.run(args)) return; const r = x.fast(args);
+    if (r && isNew(r) && !made.some(m => same(m, r)) && Math.abs(r[0]) < DIGITS && r[1] < DIGITS) made.push(r); }));
+  return { id: x.id + '.carry-' + f.id.replace(/\./g, '-'), rule: 'carry', from: x.id, arity: 2, over: f, kind: x.kind, made,
+    run: args => (args.some(isNew) ? f.fast(args) : null), fast: args => f.fast(args), isNew };
+}
 /* AN ORDER from an idea that moves numbers on from any number (adding): a before b when some c other than its identity reaches b from a */
 function compare(op) {
   if (op.rule !== 'repeat' || op.arity !== 2 || op.base != null) return null;
@@ -129,6 +139,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
+    else if (x.rule === 'carry') { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -137,21 +148,27 @@ function ideas(S) {
   add(premise(P), 0);
   for (let g = 1; g <= G; g++) {
     all.filter(x => x.gen === g - 1).forEach(x => {
-      if (x.rule === 'extend' || x.rule === 'compare') return;
+      if (x.rule === 'extend') return;
+      if (x.rule === 'compare' || x.rule === 'carry') return;
       repeat(x).forEach(y => add(y, g));
       if (x.rule !== 'undo' && !x.counts) undo(x).forEach(u => { add(u, g); if (g < G) add(extend(u), g + 1); });
       add(compare(x), g);
     });
+    /* every idea of two numbers so far, carried to every set of new numbers so far, a generation after the later of the two */
+    all.filter(x => x.rule === 'extend').forEach(x => all.filter(f => f.arity === 2 && (f.rule === 'repeat' || f.rule === 'undo') && Math.max(f.gen, x.gen) === g - 1)
+      .forEach(f => add(carry(f, x), g)));
   }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   return all;
 }
 
 /* ---------- NAMES, SIGNS, WORDS ---------- */
-const RULE_WORD = { repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from' };
+const RULE_WORD = { repeat: 'Repeat', undo: 'Undo', extend: 'Numbers for', compare: 'Order from', carry: '' };
 function nameOf(x, byId, W) {
   const n = (W.names || {})[x.id]; if (n) return n;
-  const f = byId.get(x.from); return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
+  const f = byId.get(x.from);
+  if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
+  return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
 }
 /* THE DEFINITION IN WORDS, from the rule and the idea it came from (the card's statement; nothing per idea) */
 function defOf(x, byId, W, P) {
@@ -162,15 +179,17 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'repeat') return 'Start at ' + x.base + ' (the number that changes nothing in ' + fn + ') and do ' + fn + ' with a, b times: where you reach is the answer.';
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
+  if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' works on the new numbers too, done the same way: ' + defOf(x.over, byId, W, P).replace(/^./, c => c.toLowerCase());
   if (x.rule === 'compare') return 'a comes before b when ' + fn + ' some number to a reaches b; a equals b when they are the same number.';
   return '';
 }
 
 /* EACH KIND: { unknown (index into [inputs..., result]), shown } */
 function kindsOf(x, W) {
-  const sign = (W.signs || {})[x.id], unknowns = [x.arity];      /* the result first */
-  if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!x.symmetric) unknowns.push(1); } }
-  const shown = x.counts ? ['picture', 'words'] : sign ? ['symbols', 'words'] : ['words'];
+  const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
+  if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
+  /* a carried idea in symbols only: its words count whole steps or times, and a new number is no count */
+  const shown = x.counts ? ['picture', 'words'] : x.rule === 'carry' ? (sign ? ['symbols'] : []) : sign ? ['symbols', 'words'] : ['words'];
   const out = []; unknowns.forEach(u => shown.forEach(s => out.push({ unknown: u, shown: s })));
   return out;
 }
@@ -183,6 +202,14 @@ const hash = s => require('./qgen.js').hash(s);
 let IDS = new Set(['0', '1']);
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'carry') {
+    const pool = x.made.concat(SMALL.slice(2).map(n => Q(n))), list = [];
+    pool.forEach(a => pool.forEach(b => { if (x.isNew(a) || x.isNew(b)) list.push([a, b]); }));
+    const start = hash(x.id + '|' + k.unknown + '|' + k.shown) % list.length;
+    for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t);
+      if (r && !IDS.has(show(r)) && Math.abs(r[0]) < 100 && r[1] < 100) return { args: t, result: r }; }
+    return null;
+  }
   /* never the numbers that change nothing (the identities the web found: 0 for adding, 1 for multiplying), in or out: a question that asks nothing;
      new numbers start from the first number, where the old ones run out */
   const lo = x.rule === 'extend' ? 0 : x.counts ? 1 : 2;
@@ -205,15 +232,16 @@ function numbersOf(x, k) {
 /* ONE QUESTION OF ONE KIND: { text, key, typed, wrong } — the words built from the rule, the key the evaluator's answer */
 function questionOf(x, k, byId, W) {
   const nm = numbersOf(x, k); if (!nm) return null;
-  const vals = nm.args.concat([nm.result]), ans = vals[k.unknown], sign = (W.signs || {})[x.id];
+  const vals = nm.args.concat([nm.result]), ans = vals[k.unknown], sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null);
   const cmpWord = v => (v[0] < 0 ? 'less than' : v[0] > 0 ? 'more than' : 'equal to');
   const cmpSign = v => (v[0] < 0 ? '<' : v[0] > 0 ? '>' : '=');
-  const fmt = (v, i) => (i === k.unknown ? '?' : show(v));
+  /* a number below the first after a sign is bracketed, so two signs never touch: 7 + (-1) */
+  const fmt = (v, i, first) => (i === k.unknown ? '?' : v[0] < 0 && !first ? '(' + show(v) + ')' : show(v));
   let text, key = show(ans), typed = [show(ans)];
   if (x.rule === 'compare') {
     key = k.shown === 'symbols' ? cmpSign(ans) : cmpWord(ans); typed = [key];
     text = k.shown === 'symbols' ? 'Which sign goes in the gap: ' + show(vals[0]) + ' ? ' + show(vals[1]) + ' (<, = or >)?' : 'Is ' + show(vals[0]) + ' less than, equal to or more than ' + show(vals[1]) + '?';
-    return { text, key, typed, wrong: k.shown === 'symbols' ? cmpSign([-ans[0]]) : cmpWord([-ans[0], 1]), nums: vals, args: nm.args.map(a => a[0]) };
+    return { text, key, typed, wrong: k.shown === 'symbols' ? cmpSign([-ans[0]]) : cmpWord([-ans[0], 1]), nums: vals, args: argsOf(x, nm) };
   }
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
@@ -221,19 +249,21 @@ function questionOf(x, k, byId, W) {
   } else if (k.shown === 'symbols') {
     if (sign === '^') text = (k.unknown === 0 ? '?' : show(vals[0])) + '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + fmt(vals[2], 2);
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
-    else { const o = (x.rule === 'undo' || x.rule === 'extend') ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0]) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2]); }
+    else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
     text = 'Work out the missing number: ' + text;
   } else text = wordsOf(x, k, vals, byId, W);
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule */
   if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   const wrong = show(Q(ans[0] + ans[1], ans[1]));
-  return { text, key, typed, wrong, nums: vals, args: nm.args.map(a => a[0]) };
+  return { text, key, typed, wrong, nums: vals, args: argsOf(x, nm) };
 }
+/* A QUESTION'S NUMBERS AS ITS ID SAYS THEM: whole inputs as they are; a carried idea's inputs as top and bottom each (-1/2 is -1, 2) */
+const argsOf = (x, nm) => (x.rule === 'carry' ? [].concat(...nm.args) : nm.args.map(a => a[0]));
 /* THE WORDS: the forward idea's own sentence from its rule (the idea it came from named in it), the unknown left as ? and asked for */
 function wordsOf(x, k, v, byId, W) {
   const verb = id => (W.verbs || {})[id], slot = (q, i) => (i === k.unknown ? '?' : show(q));
   /* an undo (or its extension) is its forward idea with an input unknown: [rest, c] -> x is o(x, rest) = c (or o(rest, x) = c) */
-  const y = x.rule === 'extend' ? x.over : x;
+  const y = x.rule === 'extend' || x.rule === 'carry' ? x.over : x;
   let o = y, A, B, R;
   if (y.rule === 'undo') { o = y.over;
     if (o.arity === 1) { A = slot(v[1], 1); R = slot(v[0], 0); }
