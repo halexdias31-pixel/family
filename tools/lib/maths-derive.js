@@ -161,6 +161,9 @@ const ACCS = [{ id: 'tenth', places: 1 }, { id: 'hundredth', places: 2 }, { id: 
 const rootTo = (s, acc) => { const isq = v => { let n = 0; while ((n + 1) * (n + 1) <= v) n++; return n; };
   const p = acc.places != null ? acc.places : acc.sf - String(isq(s)).length, sc = 10 ** (2 * p), n = isq(s * sc);
   return Q(4 * s * sc >= (2 * n + 1) * (2 * n + 1) ? n + 1 : n, 10 ** p); };
+/* ANY NUMBER TO A PLACE: the nearer unit of 10^-p (for figures, p from the digits before the point), in whole-number arithmetic */
+const roundTo = (q, acc) => { const p = acc.places != null ? acc.places : acc.sf - String(Math.floor(Math.abs(q[0]) / q[1]) || '').replace(/^$/, '').length - (Math.floor(Math.abs(q[0]) / q[1]) ? 0 : 0);
+  const u = 10 ** p, n = q[0] * u, d = q[1]; return Q(Math.floor((2 * n + d) / (2 * d)), u); };
 const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
 function approx(sl, pr, pw, plus, acc) {
   const sq = t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])]); };
@@ -269,7 +272,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -342,12 +345,24 @@ function ideas(S) {
   /* EXPANDING: multiplying a bracket is multiplying each part (a(bx + c) = abx + ac, from a × (b + c) = a × b + a × c) */
   const cm = all.find(x => x.rule === 'compose' && x.side === 3 && x.f === plus);
   if (cm && cm.gen + 1 <= G) add({ id: cm.id + '.expand', rule: 'expand', from: cm.id, arity: 3, run: ([a, b, c]) => (c && natural(a) && natural(b) && natural(c) ? Q(a[0] * b[0]) : null), fast: ([a, b]) => Q(a[0] * b[0]) }, cm.gen + 1);
+  /* COLLECTING TERMS: x + x + x is x taken 3 times, 3x (multiplying is repeated adding); like letters add their numbers (3x + 4x = 7x),
+     unlike letters stay apart */
+  if (mul && mul.gen + 1 <= G) { add({ id: mul.id + '.collect', rule: 'collect', from: mul.id, arity: 1, run: ([k]) => (k && natural(k) && k[0] >= 2 ? k : null), fast: ([k]) => k }, mul.gen + 1);
+    add({ id: mul.id + '.collect-two', rule: 'collect', two: true, from: mul.id, arity: 4, run: t => (t.length === 4 && t.every(natural) ? Q(t[0][0] + t[2][0]) : null), fast: t => Q(t[0][0] + t[2][0]) }, mul.gen + 1); }
+  /* DOUBLE BRACKETS: each part of one bracket times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab, expanding twice */
+  const exp1 = all.find(x => x.rule === 'expand');
+  if (exp1 && pw && exp1.gen + 1 <= G) add({ id: exp1.id + '.double', rule: 'expand', double: true, from: exp1.id, arity: 2, run: ([a, b]) => (natural(a) && natural(b) && a[0] && b[0] ? Q(a[0] + b[0]) : null), fast: ([a, b]) => Q(a[0] + b[0]) }, exp1.gen + 1);
+  /* SHAPES WITH A SLANT: a parallelogram is a rectangle with one end's triangle moved to the other (base times height); a trapezium is half
+     the parallelogram two copies make ((a + b) times the height, halved) */
+  const ar = all.find(x => x.rule === 'shape' && x.measure === 'area');
+  if (ar && div && ar.gen + 2 <= G) { add({ id: ar.id + '.parallelogram', rule: 'shape', measure: 'parallelogram', from: ar.id, arity: 3, run: ([b, h, s]) => (s && [b, h, s].every(natural) && b[0] > 1 && h[0] > 1 && s[0] > 0 ? Q(b[0] * h[0]) : null), fast: ([b, h]) => Q(b[0] * h[0]) }, ar.gen + 1);
+    add({ id: ar.id + '.trapezium', rule: 'shape', measure: 'trapezium', from: ar.id, arity: 3, run: ([a, b, h]) => (h && [a, b, h].every(natural) && b[0] > a[0] && a[0] > 0 && h[0] > 1 && ((a[0] + b[0]) * h[0]) % 2 === 0 ? Q((a[0] + b[0]) * h[0] / 2) : null), fast: ([a, b, h]) => Q((a[0] + b[0]) * h[0], 2) }, ar.gen + 2); }
   /* SEQUENCES THAT DO NOT ADD THE SAME NUMBER: the squares (n to the power 2) and multiplying by the same number (geometric) */
   if (pw && pw.gen + 1 <= G) add({ id: pw.id + '.sequence', rule: 'sequence', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) ? Q((a[0] + 4) ** 2) : null), fast: ([a]) => Q((a[0] + 4) ** 2) }, pw.gen + 1);
   if (mul && mul.gen + 2 <= G) add({ id: mul.id + '.sequence', rule: 'sequence', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(a[0] * d[0] ** 4) : null), fast: ([a, d]) => Q(a[0] * d[0] ** 4) }, mul.gen + 2);
   /* ROUNDING ANY WORKED-OUT NUMBER: a share that place value cannot write exactly (7 ÷ 3), to 1 place after the point, the nearer tenth */
-  if (share && all.find(x => x.rule === 'write') && share.gen + 2 <= G) add({ id: share.id + '.round', rule: 'round', from: share.id, arity: 2, kind: 'point',
-    run: ([b, c]) => (natural(b) && natural(c) && b[0] > 1 && placesOf(Q(c[0], b[0])) == null ? Q(Math.floor((20 * c[0] + b[0]) / (2 * b[0])), 10) : null), fast: ([b, c]) => Q(Math.floor((20 * c[0] + b[0]) / (2 * b[0])), 10) }, share.gen + 2);
+  if (share && all.find(x => x.rule === 'write') && share.gen + 2 <= G) ACCS.forEach(acc => add({ id: share.id + '.round' + (acc.id === 'tenth' ? '' : '-' + acc.id), rule: 'round', acc, from: share.id, arity: 2, kind: 'point',
+    run: ([b, c]) => (natural(b) && natural(c) && b[0] > 1 && placesOf(Q(c[0], b[0])) == null ? roundTo(Q(c[0], b[0]), acc) : null), fast: ([b, c]) => roundTo(Q(c[0], b[0]), acc) }, share.gen + 2));
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -363,14 +378,17 @@ function nameOf(x, byId, W) {
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
   if (x.rule === 'solve') return { below: 'Equations with negative answers', share: 'Equations with fraction answers', both: 'Equations with the letter on both sides' }[x.solveKind] || 'Equations';
-  if (x.rule === 'expand') return 'Expanding brackets';
-  if (x.rule === 'round') return 'Rounding to 1 decimal place';
+  if (x.rule === 'expand') return x.double ? 'Expanding double brackets' : 'Expanding brackets';
+  if (x.rule === 'collect') return x.two ? 'Collecting like terms' : 'Writing with letters';
+  if (x.rule === 'round') return 'Rounding to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures');
   if (x.rule === 'sequence' && x.seq) return x.seq === 'square' ? 'Square number sequences' : 'Multiplying sequences';
   if (x.rule === 'sequence') return 'Sequences';
   if (x.rule === 'nth') return 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
   if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures') : 'Distance in a straight line';
   if (x.rule === 'shape' && x.measure === 'triangle-perimeter' && x.approx) return 'Perimeter of a right triangle, to 1 decimal place';
+  if (x.rule === 'shape' && x.measure === 'parallelogram') return 'Area of a parallelogram';
+  if (x.rule === 'shape' && x.measure === 'trapezium') return 'Area of a trapezium';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
@@ -387,6 +405,10 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
   if (x.rule === 'solve' && x.solveKind === 'both') return 'With the letter on both sides, take the smaller letter side from both; then undo as before.';
+  if (x.rule === 'expand' && x.double) return 'Two brackets multiplied: each part of one times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab.';
+  if (x.rule === 'collect') return x.two ? 'Like letters add their numbers (3x + 4x = 7x); unlike letters stay apart.' : 'x added to itself n times is n times x, written nx: multiplying is repeated adding.';
+  if (x.rule === 'shape' && x.measure === 'parallelogram') return 'A parallelogram is a rectangle with one end\'s triangle moved to the other: its base times its height.';
+  if (x.rule === 'shape' && x.measure === 'trapezium') return 'Two copies of a trapezium make a parallelogram: the parallel sides added, times the height, halved.';
   if (x.rule === 'expand') return 'Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.';
   if (x.rule === 'round') return 'A share place value cannot write exactly is given to the place asked: the nearer tenth.';
   if (x.rule === 'sequence' && x.seq === 'square') return 'The square numbers: each term is its place number to the power 2.';
@@ -419,6 +441,8 @@ function kindsOf(x, W) {
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
   if (x.rule === 'solve') return [{ unknown: x.solveKind === 'both' ? 4 : x.solveKind ? 3 : 1, shown: 'letter' }];
   if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
+  if (x.rule === 'collect') return x.two ? [{ unknown: 4, shown: 'symbols' }] : [{ unknown: 1, shown: 'symbols' }, { unknown: 1, shown: 'words' }];
+  if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
@@ -448,6 +472,9 @@ let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
+  if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
+  if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
+  if (x.rule === 'expand' && x.double) { const h = hash(x.id), T = [1 + h % 7, 1 + (h >>> 3) % 7].map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'expand') { const h = hash(x.id), t = [2 + h % 8, 2 + (h >>> 4) % 8, 1 + (h >>> 8) % 9].map(v => Q(v)); return { args: t, result: x.run(t) }; }
   if (x.rule === 'round') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), t = [3 + h % 7, 10 + (h >>> 4) % 90].map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'solve' || x.rule === 'sequence' || x.rule === 'nth') { const h = hash(x.id), t = x.rule === 'solve' ? [2 + h % 7, 2 + (h >>> 3) % 8, 1 + (h >>> 6) % 9] : [1 + h % 9, 2 + (h >>> 4) % 7];
@@ -545,11 +572,27 @@ function questionOf(x, k, byId, W) {
     const [a, c, b, d] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + b + 'x + ' + d + '. What is x?'; nm.slip = Q(d - c);   /* the slip: the letters left on both sides */
   } else if (x.rule === 'solve' && x.solveKind) {
     const [a, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c, 1);
+  } else if (x.rule === 'collect' && x.two) {
+    const [a, b, c, d] = vals.map(v => v[0]), e = (a + c) + 'x + ' + (b + d) + 'y'; text = 'Simplify ' + a + 'x + ' + b + 'y + ' + c + 'x + ' + d + 'y';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a + b + c + d) + 'xy', nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'collect') {
+    const n = vals[0][0]; text = k.shown === 'symbols' ? 'Simplify ' + Array(n).fill('x').join(' + ') + '.' : 'Write ' + n + ' × x as simply as you can using algebraic notation.';
+    return { text, key: n + 'x', typed: [n + 'x'], wrong: 'x' + n + 'x', nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'expand' && x.double) {
+    const [a, b] = vals.map(v => v[0]), e = 'x^2 + ' + (a + b) + 'x + ' + a * b; text = 'Expand (x + ' + a + ')(x + ' + b + ')';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'x^2 + ' + a * b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) {
+    const [p, q, r] = vals.map(v => v[0]);
+    if (x.measure === 'parallelogram') { const b = p + 1, h = q, sft = r; nm.diagram = { kind: 'grid-points', size: { w: String(b + sft + 2), h: String(h + 2), pts: [1, 1, 1 + b, 1, 1 + b + sft, 1 + h, 1 + sft, 1 + h].map(String), poly: '1' }, label: { names: '' } };
+      text = 'What is the area of this parallelogram, in squares?'; nm.slip = Q(b * h + sft * h); }   /* the slip: its slant counted as width */
+    else { const a = p, b = q, h = r; nm.diagram = { kind: 'grid-points', size: { w: String(b + 2), h: String(h + 2), pts: [1, 1, 1 + b, 1, 1 + a, 1 + h, 1, 1 + h].map(String), poly: '1' }, label: { names: '' } };
+      text = 'What is the area of this trapezium, in squares?'; nm.slip = Q(b * h); }   /* the slip: the long side times the height */
   } else if (x.rule === 'expand') {
     const [a, b, c] = vals.map(v => v[0]), e = (a * b) + 'x + ' + (a * c); text = 'Expand ' + a + '(' + (b === 1 ? '' : b) + 'x + ' + c + ')';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a * b) + 'x + ' + c, nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'round') {
-    const [b, c] = vals.map(v => v[0]); text = 'Work out ' + c + ' ÷ ' + b + ', giving your answer to 1 decimal place.'; nm.slip = Q(Math.floor(10 * c / b), 10);   /* the slip: cut, not rounded */
+    const [b, c] = vals.map(v => v[0]); text = 'Work out ' + c + ' ÷ ' + b + ',' + accSay(x.acc).replace(' Give your answer', ' giving your answer').replace(/\.$/, '.');
+    nm.slip = Q(Math.floor(ans[0] / ans[1] * 0 + ans[0] - (ans[0] % 1)) - 1, ans[1]);   /* the slip: one unit off, cut not rounded */
   } else if (x.rule === 'solve') {
     const [a, xx, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c);   /* the slip: only the adding undone */
   } else if (x.rule === 'sequence' && x.seq === 'square') {
@@ -737,6 +780,18 @@ function retired(hand, S) {
         const a = +se[1], b = (se[2] === '+' ? 1 : -1) * +se[3], c = +se[4], xv = Q(c - b, a), need = !whole(xv) ? 'share' : xv[0] < 0 ? 'below' : null;
         const v2 = need ? all.find(y => y.rule === 'solve' && y.solveKind === need) : sv; if (!v2) return false;
         if (String(q.key).split('|')[0].trim() !== 'x = ' + show(xv)) return false; by.add(v2.id); return true; }
+      /* writing with letters (Simplify y + y + y, Write 5 × y ...): any single letter, the web's collecting */
+      const col = all.find(y => y.rule === 'collect' && !y.two), col2 = all.find(y => y.rule === 'collect' && y.two);
+      const an = /^(?:Simplify|Write) (?:([a-z])((?: \+ \1)+)|(\d+) × ([a-z]))(?: as simply as you can using algebraic notation)?\.$/.exec(tx);
+      if (an) { if (!col) return false; const n = an[1] ? an[2].split('+').length : +an[3], v = an[1] || an[4]; if (String(q.key).split('|')[0].trim() !== n + v) return false; by.add(col.id); return true; }
+      /* collecting like terms in two letters (Simplify 3x + 2y − 4x + 5y) */
+      const cl = /^Simplify (\d*)x \+ (\d*)y ([+−]) (\d*)x ([+−]) (\d*)y$/.exec(tx);
+      if (cl) { if (!col2) return false; const n = v => (v === '' ? 1 : +v), p = n(cl[1]) + (cl[3] === '+' ? 1 : -1) * n(cl[4]), r = n(cl[2]) + (cl[5] === '+' ? 1 : -1) * n(cl[6]);
+        const k = String(q.key).split('|')[0].replace(/\s+/g, ''), m = /^(-?\d*)x([+-]\d*)y$/.exec(k); if (!m) return false;
+        const c = w => (w === '' || w === '+' ? 1 : w === '-' ? -1 : +w); if (c(m[1]) !== p || c(m[2]) !== r) return false; by.add(col2.id); return true; }
+      /* a fraction in its simplest form (Write 12/18 in its simplest form.) */
+      const fs = /^Write (\d+)\/(\d+) in its simplest form\.$/.exec(tx);
+      if (fs) { const ls = all.find(y => y.rule === 'least'); if (!ls) return false; if (String(q.key).split('|')[0].trim() !== show(Q(+fs[1], +fs[2]))) return false; by.add(ls.id); return true; }
       /* expanding a bracket (Expand 3(2x - 5)) */
       const ex = /^Expand (\d+)\((\d*)x ([+−]) (\d+)\)$/.exec(tx);
       if (ex) { const e = all.find(y => y.rule === 'expand'); if (!e) return false; const a = +ex[1], b = +(ex[2] || 1), c = +ex[4];
