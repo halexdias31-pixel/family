@@ -25,7 +25,9 @@ async function page(mode) {
       let row = null;
       for (let s = 0; s < 16; s++) { row = document.querySelector('#s-stuff [data-do="filter"][data-f="question"]'); if (row) break;
         const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; return detailOwn_(detailDef_(f), x0).some(t => spellKey_(t) === spellKey_(v)); });
-        if (!b) break; const was = JSON.stringify(STUFF.filters); b.click(); await until(() => JSON.stringify(STUFF.filters) !== was); await until(() => !!document.querySelector('#s-stuff [data-do="filter"]')); }
+        /* a step the card answers with several values (a country: it is taught in more than one) does not single it out: Does not matter */
+        const many = b && detailOwn_(detailDef_(b.dataset.f), x0).length > 1, b2 = many ? document.querySelector('#s-stuff [data-do="filter"][data-any][data-f="' + b.dataset.f + '"]') || b : b;
+        if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click(); await until(() => JSON.stringify(STUFF.filters) !== was); await until(() => !!document.querySelector('#s-stuff [data-do="filter"]')); }
       if (!row) continue; out.papers++;
       const at = STUFF.filters.slice(), vals = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="question"]')].map(e => e.dataset.v).filter(v => v && v !== ANY_);
       for (const v of vals) { STUFF.filters = at.slice(); STUFF.base = at.slice(); paint(); await wait(30);
