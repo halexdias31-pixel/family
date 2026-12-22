@@ -71,7 +71,7 @@ async function page(plant) {
   return { n: Object.keys(ONE).length, faults };
 }
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
+  const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p })))); /* every page at once */
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('gen-render: ' + o.n + ' generated templates opened on their cards');
   return o.faults;
