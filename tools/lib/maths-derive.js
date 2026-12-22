@@ -155,13 +155,24 @@ function cut(area, minus) {
       return minus.fast([area.fast([Q(e), Q(f), Q(c), Q(d)]), area.fast([Q(a), Q(b), Q(c), Q(d)])]); },
     fast: t => minus.fast([area.fast([t[4], t[5], t[2], t[3]]), area.fast(t.slice(0, 4))]) };
 }
-function approx(sl, pr, pw, plus) {
+/* acc: { places: p } (p places after the point) or { sf: n } (n figures from the first that is not 0): the root found by search among
+   units of 10^-p (for figures, p from how many digits its whole part has), the nearer unit taken, in whole-number arithmetic */
+const ACCS = [{ id: 'tenth', places: 1 }, { id: 'hundredth', places: 2 }, { id: 'sf2', sf: 2 }];
+const rootTo = (s, acc) => { const isq = v => { let n = 0; while ((n + 1) * (n + 1) <= v) n++; return n; };
+  const p = acc.places != null ? acc.places : acc.sf - String(isq(s)).length, sc = 10 ** (2 * p), n = isq(s * sc);
+  return Q(4 * s * sc >= (2 * n + 1) * (2 * n + 1) ? n + 1 : n, 10 ** p); };
+const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
+function approx(sl, pr, pw, plus, acc) {
   const sq = t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])]); };
-  const tenths = s => { let n = 0; while ((n + 1) * (n + 1) <= 100 * s) n++; return 4 * 100 * s >= (2 * n + 1) * (2 * n + 1) ? n + 1 : n; };   /* the nearer tenth, in whole numbers */
-  return { id: sl.id + '.tenth', rule: 'slant', from: sl.id, arity: 4, approx: true, kind: 'point',
+  return { id: sl.id + '.' + acc.id, rule: 'slant', from: sl.id, arity: 4, approx: true, acc, kind: 'point',
     run: t => { if (t.length !== 4 || !t.every(natural)) return null; const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); if (!w[0] || !h[0]) return null; if (sl.run(t)) return null;
-      return Q(tenths(sq(t)[0]), 10); },
-    fast: t => Q(tenths(sq(t)[0]), 10) };
+      return rootTo(sq(t)[0], acc); },
+    fast: t => rootTo(sq(t)[0], acc) };
+}
+function triPerimApprox(ap, pr, plus) {
+  return { id: ap.id + '.triangle-perimeter', rule: 'shape', from: ap.id, arity: 4, measure: 'triangle-perimeter', approx: true, kind: 'point',
+    run: t => { const d = ap.run(t); if (!d) return null; return plus.fast([plus.fast([pr.fast([t[0], t[2]]), pr.fast([t[1], t[3]])]), d]); },
+    fast: t => plus.fast([plus.fast([pr.fast([t[0], t[2]]), pr.fast([t[1], t[3]])]), ap.fast(t)]) };
 }
 function triPerim(sl, pr, plus) {
   return { id: sl.id + '.triangle-perimeter', rule: 'shape', from: sl.id, arity: 4, measure: 'triangle-perimeter',
@@ -181,6 +192,8 @@ function slant(pr, pw, rt, plus) {
       const s2 = plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])]), r = rt.fast([Q(2), s2]); return r && whole(r) ? r : null; },
     fast: t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return rt.fast([Q(2), plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])])]); } };
 }
+/* THE NTH TERM: n times the step, and what is left to reach the first term (4n - 1 for 3, 7, 11, ...) */
+const nthOf = (a, d) => { const c = a - d; return d + 'n' + (c ? (c > 0 ? ' + ' + c : ' - ' + -c) : ''); };
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
    right (3482: the 4 is worth 4 × 10^2 = 400). The question gives a number of DIGITS-ish size (four places, its digits all different, so a
    digit names one place) and a place, and asks what that digit is worth. */
@@ -256,7 +269,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -287,6 +300,13 @@ function ideas(S) {
   const pr = all.find(x => x.rule === 'pair'), mul = all.find(x => x.rule === 'repeat' && x.base === 0), plus = all.find(x => x.rule === 'repeat' && x.arity === 2 && x.base == null);
   /* THREE IDEAS IN ONE LINE: a line of two (compose) with the undo of its first idea after it (2 + 3 × 7 − 4), read by the derived binding */
   const minus = all.find(x => x.rule === 'undo' && x.over === plus);
+  /* AN EQUATION: two ideas in a line with the letter inside (3x + 2 = 17), solved by undoing them in turn */
+  all.filter(c => c.rule === 'compose' && c.side === 1 && c.f === plus && c.g.base === 0 && c.gen + 1 <= G).forEach(c => add({ id: c.id + '.solve', rule: 'solve', from: c.id, arity: 3, c,
+    run: t => c.run(t), fast: t => c.fast(t) }, c.gen + 1));
+  /* A SEQUENCE: adding the same number again and again from a first term; its next term, and its rule for the nth term (n times the step,
+     and what is left to reach the first term) */
+  if (plus && plus.gen + 2 <= G) { const sq = { id: plus.id + '.sequence', rule: 'sequence', from: plus.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) ? Q(a[0] + 4 * d[0]) : null), fast: ([a, d]) => Q(a[0] + 4 * d[0]) };
+    add(sq, plus.gen + 2); add({ id: sq.id + '.nth', rule: 'nth', from: sq.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(d[0]) : null), fast: ([a, d]) => Q(d[0]) }, plus.gen + 3 <= G ? plus.gen + 3 : plus.gen + 2); }
   if (minus && (W.signs || {})[minus.id]) all.filter(c => c.rule === 'compose' && (c.side === 0 || c.side === 2) && c.gen + 1 <= G && c.f === plus).forEach(c => add(tri(c, minus, all, W), c.gen + 1));
   if (pr && mul && plus && pr.gen + 1 <= G) ['area', 'perimeter'].forEach(m => add(shape(pr, m === 'area' ? mul : plus, m), pr.gen + 1));
   /* A RIGHT TRIANGLE is half the rectangle on its two short sides (the rectangle's area, divided by 2); AN L-SHAPE is a rectangle with a corner
@@ -300,7 +320,10 @@ function ideas(S) {
   /* A DISTANCE THAT IS NO WHOLE NUMBER, to one place after the point (place value: the decimals' first place): the root found by search
      among tenths, rounded to the nearer tenth */
   const sl = all.find(x => x.rule === 'slant'), wr = all.find(x => x.rule === 'write');
-  if (sl && wr && sl.gen + 1 <= G) add(approx(sl, pr, pw, plus), sl.gen + 1);
+  if (sl && wr && sl.gen + 1 <= G) ACCS.forEach(acc => add(approx(sl, pr, pw, plus, acc), sl.gen + 1));
+  /* a right triangle's perimeter where its slant is no whole number: the slant to 1 place, the sides added */
+  const ap = all.find(x => x.rule === 'slant' && x.approx && x.acc.places === 1);
+  if (ap && plus && ap.gen + 1 <= G) add(triPerimApprox(ap, pr, plus), ap.gen + 1);
   /* PERIMETERS OF THE OTHER SHAPES: a right triangle's two short sides and its slant added; an L-shape's sides added (the same as the
      rectangle it was cut from) */
   const ha = all.find(x => x.rule === 'shape' && x.measure === 'triangle'), ct = all.find(x => x.rule === 'shape' && x.measure === 'compound');
@@ -320,8 +343,12 @@ function nameOf(x, byId, W) {
   if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + ['', ', the second first', ' in brackets', ' in brackets, after'][x.side];
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
+  if (x.rule === 'solve') return 'Equations';
+  if (x.rule === 'sequence') return 'Sequences';
+  if (x.rule === 'nth') return 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
-  if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to 1 decimal place' : 'Distance in a straight line';
+  if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures') : 'Distance in a straight line';
+  if (x.rule === 'shape' && x.measure === 'triangle-perimeter' && x.approx) return 'Perimeter of a right triangle, to 1 decimal place';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
@@ -337,8 +364,11 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
+  if (x.rule === 'solve') return 'An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.';
+  if (x.rule === 'sequence') return 'A sequence adds the same number again and again from a first term; the next term is the last one with the step added.';
+  if (x.rule === 'nth') return 'The nth term of such a sequence is n times the step, and what is left to reach the first term.';
   if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
-  if (x.rule === 'slant' && x.approx) return 'Where the root is no whole number, it is found among tenths (place value: the first place after the point): the tenth whose square is nearest.';
+  if (x.rule === 'slant' && x.approx) return 'Where the root is no whole number, it is found among the units of the place asked (place value: tenths, hundredths; for significant figures, the place set by how many digits come before): the unit whose square is nearest.';
   if (x.rule === 'shape' && x.measure === 'triangle-perimeter') return 'A right triangle\'s perimeter is its two short sides and its slant side added.';
   if (x.rule === 'shape' && x.measure === 'compound-perimeter') return 'An L-shape\'s perimeter is its six sides added, walked all the way round.';
   if (x.rule === 'slant') return 'Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.';
@@ -360,6 +390,8 @@ function kindsOf(x, W) {
   if (x.rule === 'place') return [{ unknown: 2, shown: 'words' }];
   if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }, { unknown: 3, shown: 'grid' }];
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
+  if (x.rule === 'solve') return [{ unknown: 1, shown: 'letter' }];
+  if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
   if (x.rule === 'write') return [{ unknown: 2, shown: 'symbols' }, { unknown: 0, shown: 'symbols' }];
@@ -374,7 +406,9 @@ function kindsOf(x, W) {
   const line = x.rule === 'repeat' && x.arity === 2 && (x.base == null || x.base === 0) ? ['line'] : [];
   const shown = x.counts ? ['picture', 'words'] : line.length ? (sign ? ['symbols', 'words', 'line'] : ['words', 'line']) : x.rule === 'carry' ? (sign ? ['symbols'] : []) : sign ? ['symbols', 'words'] : ['words'];
   const out = []; unknowns.forEach(u => shown.forEach(s => out.push({ unknown: u, shown: s })));
-  return out.concat(bar);
+  /* A LETTER FOR THE UNKNOWN (algebra's start): an input asked is a number not yet known, written x: x + 6 = 11 */
+  const letter = (x.rule === 'repeat' || x.rule === 'undo') && x.arity === 2 && sign && sign !== '^' ? unknowns.filter(u => u < x.arity).map(u => ({ unknown: u, shown: 'letter' })) : [];
+  return out.concat(bar, letter);
 }
 /* steps to solve: the derivation steps from the premise to the idea (each idea one more than the one it came from), plus one to undo it when an input is unknown */
 const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
@@ -385,6 +419,8 @@ const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'solve' || x.rule === 'sequence' || x.rule === 'nth') { const h = hash(x.id), t = x.rule === 'solve' ? [2 + h % 7, 2 + (h >>> 3) % 8, 1 + (h >>> 6) % 9] : [1 + h % 9, 2 + (h >>> 4) % 7];
+    const T = t.map(n => Q(n)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
     if (r && !IDS.has(show(r)) && sl && !same(sl, r)) return { args: t, result: r, slip: sl }; } return null; }
   if (x.rule === 'slant' || (x.rule === 'shape' && !/^compound/.test(x.measure))) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + k.shown + j), a = 1 + h % 3, b = 1 + (h >>> 3) % 3, c = a + 1 + (h >>> 6) % 8, d = b + 1 + (h >>> 10) % 8;
@@ -474,19 +510,26 @@ function questionOf(x, k, byId, W) {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'solve') {
+    const [a, xx, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c);   /* the slip: only the adding undone */
+  } else if (x.rule === 'sequence') {
+    const [a, d] = vals.map(v => v[0]); text = 'What is the next term: ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', …?'; nm.slip = Q(a + 3 * d + 1);
+  } else if (x.rule === 'nth') {
+    const [a, d] = vals.map(v => v[0]), e = nthOf(a, d); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', … Write its nth term.';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a) + 'n + ' + d, nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'tri') {
     text = 'Work out ' + x.text(vals.slice(0, 4));
   } else if (x.rule === 'slant') {
     const [a, b, c, d] = vals.map(v => v[0]); nm.slip = x.approx ? Q(Math.floor(vals[4][0] / 10 * 1) + 0, 1) : Q((c - a) + (d - b));   /* the slip: across and up added, not the straight line */
     if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, d].map(String), seg: '1' }, label: { names: 'AB' } };
-      text = 'How long is the straight line from A to B, in squares?' + (x.approx ? ' Give your answer to 1 decimal place.' : ''); }
-    else text = 'How far is it in a straight line from (' + a + ', ' + b + ') to (' + c + ', ' + d + ')?' + (x.approx ? ' Give your answer to 1 decimal place.' : '');
-    if (x.approx) nm.slip = Q(Math.floor(ans[0] / 10), 1);   /* the slip: the whole part only */
+      text = 'How long is the straight line from A to B, in squares?' + (x.approx ? accSay(x.acc) : ''); }
+    else text = 'How far is it in a straight line from (' + a + ', ' + b + ') to (' + c + ', ' + d + ')?' + (x.approx ? accSay(x.acc) : '');
+    if (x.approx) nm.slip = Q(Math.floor(ans[0] / ans[1]), 1);   /* the slip: the whole part only */
   } else if (x.rule === 'shape' && x.measure === 'triangle-perimeter') {
     const [a, b, c, d] = vals.map(v => v[0]); nm.slip = Q((c - a) + (d - b));   /* the slip: the slant side left out */
-    text = 'A triangle has corners (' + a + ', ' + b + '), (' + c + ', ' + b + ') and (' + a + ', ' + d + '). What is its perimeter?';
+    text = 'A triangle has corners (' + a + ', ' + b + '), (' + c + ', ' + b + ') and (' + a + ', ' + d + '). What is its perimeter?' + (x.approx ? accSay({ places: 1 }) : '');
     if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, b, a, d].map(String), poly: '1' }, label: { names: 'ABC' } };
-      text = 'What is the perimeter of triangle ABC, in squares?'; }
+      text = 'What is the perimeter of triangle ABC, in squares?' + (x.approx ? accSay({ places: 1 }) : ''); }
   } else if (x.rule === 'shape' && x.measure === 'triangle') {
     const [a, b, c, d] = vals.map(v => v[0]); nm.slip = Q((c - a) * (d - b));   /* the slip: the whole rectangle */
     if (!whole(ans)) nm.half = true;
@@ -531,13 +574,13 @@ function questionOf(x, k, byId, W) {
     const each = base ? 'Each jump is one step on. ' : 'Each jump is ' + step + '. ';
     text = [base ? each + 'The jumps end at ' + end + '. Where do they start?' : 'The jumps are all the same size. How big is each jump?',
       each + 'How many jumps are there?', each + 'Where do the jumps end?'][k.unknown];
-  } else if (k.shown === 'symbols') {
+  } else if (k.shown === 'symbols' || k.shown === 'letter') {
     /* a power's base bracketed when it is more than one sign (-5, 1/8): (-5)^2, never -5^2 */
     if (sign === '^') { const b0 = k.unknown === 0 ? '?' : sv(vals[0]); text = (vals[0][0] < 0 || (vals[0][1] !== 1 && x.kind !== 'point')) && k.unknown !== 0 ? '(' + b0 + ')' : b0;
       text += '^' + (k.unknown === 1 ? '?' : sv(vals[1])) + ' = ' + (k.unknown === 2 ? '?' : sv(vals[2])); }
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
     else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
-    text = 'Work out the missing number: ' + text;
+    text = k.shown === 'letter' ? text.replace('?', 'x') + '. What is x?' : 'Work out the missing number: ' + text;
   } else text = wordsOf(x, k, vals, byId, W);
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule; asked in its simplest writing (the web
      has it once shares have a simplest form: a carried share's result, and the simplest-form idea itself), only that writing scores */
@@ -690,4 +733,4 @@ function ukView(all, byId, S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
