@@ -173,7 +173,7 @@ function learnRowsNow_(use) {
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
-  out.forEach(x => { const w = LEARN.words[learnWire_(x)]; if (w) Object.assign(x, learnInLang_(learnBare_(w, bare))); else Object.assign(x, learnInLang_(bare(w))); }); /* a record's words made bare once a words object (a tap made every row anew) */
+  out.forEach(x => Object.assign(x, learnInLang_(bare(LEARN.words[learnWire_(x)]))));
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
@@ -229,8 +229,6 @@ function learnScheme_(x) {
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
-const LEARN_BARE_ = new WeakMap(); /* each words object made bare once: the same object's words are the same (new words are a new object) */
-const learnBare_ = (w, bare) => { let o = LEARN_BARE_.get(w); if (!o) LEARN_BARE_.set(w, o = bare(w)); return o; };
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
