@@ -637,7 +637,19 @@ const insertIdOf = pid => {
 /* A CELL READ BY A SHAPE (data/settings/sources.json read.cells) WITH NO SURE KEY sends `answer: null` (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys, a row sent without an answer
    keeping the one it held): the Ledger drops a held answer that is not firm (js/shared-marking.js markKeyFirm_), its old value kept in the
    backup first (backend/library-machine.gs), and keeps a firm one */
-const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
+/* A TABLE AS ITS ROWS AND COLUMNS (owner, 22 Dec: "Australia 110 108" lost its columns, shown as lines): three or more lines in a run that each
+   split, at gaps of three spaces or more, into the same number of cells (two or more; its heading row may hold one fewer) are a table */
+const cellsOf = l => l.trim().split(/\s{3,}/);
+function wordsHtml(s) {
+  const L = String(s).split('\n'), out = []; let i = 0;
+  while (i < L.length) { const n = cellsOf(L[i]).length; let j = i + 1;
+    if (n >= 2) while (j < L.length && cellsOf(L[j]).length === n) j++;
+    if (n >= 2 && j - i >= 3 && !L.slice(i, j).every(l => /^[A-H]$/.test(cellsOf(l)[0]))) { /* (never a choice's letters, "A   Australia") */ const head = out.length && i > 0 && cellsOf(L[i - 1]).length === n - 1 ? out.pop() && cellsOf(L[i - 1]) : null;
+      out.push('<table>' + (head ? '<tr><td></td>' + head.map(c => '<th>' + MATHS.toHtml(esc(c)) + '</th>').join('') + '</tr>' : '') + L.slice(i, j).map(l => '<tr>' + cellsOf(l).map(c => '<td>' + MATHS.toHtml(esc(c)) + '</td>').join('') + '</tr>').join('') + '</table>'); i = j; continue; }
+    out.push(html(L[i])); i++; }
+  return out.join('');
+}
+const rowOf = (id, g) => Object.assign({ id, html: wordsHtml(g.words) }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
 /* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were
    never read, so 1st Class Maths and Corbettmaths stayed unmarkable): a sheet whose answers are handwritten (data/settings/sources.json
    `solutions.read: "handwritten"`; tools/worksheets.js fetched them to <id>.hw.pdf) gives each question its reads of its answer line
@@ -879,4 +891,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
