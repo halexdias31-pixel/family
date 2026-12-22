@@ -144,7 +144,7 @@
    "teachesMain": "Maths (GCSE)",
    "teachesSpec": ["Maths (GCSE)"],
    "photos": [
-    "data/reels/archetest.jpg",
+    "data/diagrams/0059d7762485.png",
     "icon.png",
     "favicon.png"
    ],
@@ -249,11 +249,11 @@
    "author": "@family.",
    "handle": "@family.",
    "authorId": "",
-   "image": "data/reels/archetest.jpg",
+   "image": "data/diagrams/0059d7762485.png",
    "imageW": 540,
    "imageH": 540,
    "media": [
-    "data/reels/archetest.jpg",
+    "data/diagrams/0059d7762485.png",
     "data/reels/v24044gl0000d88i15nog65im2kilnbg.jpg",
     "data/reels/archetest.mp4"
    ],
