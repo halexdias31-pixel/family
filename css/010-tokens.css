@@ -10,7 +10,7 @@
   --space: .5rem; /* because: persons (a person touches with a fingertip) */ /* choices:spacing */
   /* ONE WORD SIZE: the reader's own. (pills) because: site.form+persons */
   --fs-text: 1rem; /* (person) because: persons (the reader's own size) */ /* choices:type */
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font: ui-monospace, Menlo, Consolas, 'SF Mono', 'Cascadia Mono', 'Liberation Mono', monospace;
   /* A FINGERTIP (WCAG 2.5.5: 44 CSS px). (person) because: persons+world:standards */
   --target: calc(var(--space) * 5.5); /* 44 CSS px at the reader's 16 px: a fingertip from the one gap. because: persons+world:standards */
   --hair: 1px; /* because: persons (the least line a screen draws, seen clearly) */
