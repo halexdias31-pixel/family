@@ -10,6 +10,8 @@
    - each info card shows its words with no raw notation.
    Planted: the marker taking any answer; a figure not drawn. because: owner (never meet an error) */
 'use strict';
+/* a figure whose numbers are its own scale (a numbered grid's lines, a number line's ticks), by what it says it is */
+const SCALE = /numbered|Number line/;
 const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+\b|\^|\$\$|⟮|⟯/;
 const PLANTS = { any: t => t.replace('function learnMarkOf_(x, given, verdict) {', 'function learnMarkOf_(x, given, verdict) { return true;'),
   fig: t => t.replace("t.content.querySelectorAll('svg').forEach(svgOwn_);", "t.content.querySelectorAll('svg').forEach(n => n.remove());") };
@@ -33,7 +35,7 @@ function equal(key, text) {
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), W = wrongs();
   const pg = await SB.open({ as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300, js: PLANTS[plant] });
-  const r = await pg.evaluate(async ([W, RAWS, EQ]) => {
+  const r = await pg.evaluate(async ([W, RAWS, EQ, SCALES]) => {
     const RAW = new RegExp(RAWS), equal = new Function('return ' + EQ)();
     learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
@@ -54,7 +56,7 @@ async function page(plant) {
       /* every number the figure labels is the question's own: in its words, or a number it was made from (its start on a number line), or a
          numbered scale's own (a grid's lines, a number line's ticks) */
       if (svg) out.figs++;
-      if (svg) { const aria = svg.getAttribute('aria-label') || '', said = new Set(markNums_(text).map(String).concat((W[tpl] || {}).nums || [])), grid = /numbered|Number line/.test(aria);
+      if (svg) { const aria = svg.getAttribute('aria-label') || '', said = new Set(markNums_(text).map(String).concat((W[tpl] || {}).nums || [])), grid = new RegExp(SCALES).test(aria);
         [...svg.querySelectorAll('text')].map(t => t.textContent.trim()).filter(t => /^-?\d+(?:\.\d+)?$/.test(t)).forEach(t => {
           if (!said.has(t) && !(grid && Number.isInteger(+t))) out.bad.push(id + ': its figure labels ' + t + ', which its words do not give'); }); }
       const key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
@@ -65,7 +67,7 @@ async function page(plant) {
       const eq = equal(key, text); if (eq != null && learnMarkOf_(X, eq, 'sent') !== true) out.bad.push(id + ': an equal form "' + eq + '" of "' + key + '" does not score'); });
     learnRows_().filter(card).forEach(x => { out.cards++; const el = draw(x), t = el.textContent;
       if (!t.trim()) out.bad.push(x.book_id + ': its info card is empty'); else if (RAW.test(t)) { const m = RAW.exec(t); out.bad.push(x.book_id + ': its info card shows raw notation "' + m[0] + '" in: ' + t.slice(Math.max(0, m.index - 60), m.index + 30)); } });
-    return out; }, [W, RAW.source, equal.toString()]);
+    return out; }, [W, RAW.source, equal.toString(), SCALE.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
   return r;
 }
@@ -76,7 +78,7 @@ function faults(plant) {
   const out = o.bad.slice(); if (!o.n) out.push('no derived question was found in the library'); if (!o.cards) out.push('no web info card was found'); if (!o.figs) out.push('no derived question showed a figure');
   return out.length > 40 ? out.slice(0, 40).concat([(out.length - 40) + ' more']) : out;
 }
-module.exports = { fail: 'a derived question or info card is not whole, or its marking is wrong',
+module.exports = { RAW, SCALE, PLANTS, equal, fail: 'a derived question or info card is not whole, or its marking is wrong',
   pass: 'every derived maths and science question whole on its card, its key and an equal form scoring, its slip not; every web info card whole',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a figure not drawn', p: 'fig' }] };
