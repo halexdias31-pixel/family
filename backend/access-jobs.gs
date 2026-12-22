@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* SHAKE MEASURE (owner, 22 Dec): the shake task's notes set to 2 L milk and 180 g powder a day, split in three (backup first). */
+  { id: 'shake-notes-22dec', proof: () => proofShakeNotes_(), backups: ['backup_shake_notes_22dec'], retry: true,
+    what: "the owner's shake task notes set to the new measure: a third of 2 L whole milk and a third of 180 g powder each time (his whole Docket in the backup first)",
+    change: () => shakeNotesJob_() },
   /* SPIRIT, ONE TASK (owner, 21 Dec): the prayers and the two readings one task, Spirit; Clean up added; after docket-restore-21dec (backup first). */
   { id: 'spirit-21dec', proof: () => proofSpirit_(), backups: ['backup_spirit_21dec'], retry: true,
     what: "the owner's eleven prayers, Bible reading and Church Fathers reading made one repeating task, Spirit, each part's words kept in its notes; Clean up added (his whole Docket in the backup first)",
