@@ -119,7 +119,8 @@ const markSumOk_ = (v, s) => { const r = /^(-?[\d./]+)\.\.(-?[\d./]+)$/.exec(s.t
    form each must be written in. */
 function markNumbers_(body, given, x, of) {
   const C = body.split(/\s*,\s*/).map(c => c.trim().toLowerCase()).filter(Boolean), nums = markNumsOf_(given), pct = markPct_(given), say = [], at = [];
-  let ok = nums.length > 0;
+  /* every minus written before a number or a bracket is a number's own sign: -(6 1/6) is not 6 1/6 (wrong-awards) */
+  let ok = nums.length > 0 && (String(given).match(/(?<!\^\s*\(?)-(?=\s*[\d(.])/g) || []).length === nums.filter(n => n.v < 0).length;
   C.forEach(c => { let m;
     if ((m = /^count (\d+)$/.exec(c))) { ok = ok && nums.length === +m[1]; say.push(c); }
     else if (c === 'distinct') ok = ok && new Set(nums.map(n => n.v.toPrecision(12))).size === nums.length;
