@@ -1040,6 +1040,8 @@ const STEM = 'web.ma.';
 const nodeId = x => STEM + x.id;
 /* THE FINDER'S STEPS (owner, 22 Dec: a layer is a step only where the web branches; a straight chain collapses): an idea's heading is the
    nearest idea it came from that more than one idea came from. */
+/* a blank no derivation filled (the maths and science webs both refuse one) */
+const holed = t => /\bundefined\b|\bNaN\b/.test(String(t));
 function web(S) {
   S = S || settings();
   const W = (S.mathsWeb || {}).value || {}, P = S.webDefinitions.value.subjects.maths.premise;
@@ -1070,6 +1072,9 @@ function web(S) {
   /* AN IDEA NO UK STATEMENT TEACHES: no key stage; its level only its own, its steps from the premise ("Level 4") */
   const rowsAll = Object.assign({}, VIEW.rows), levelsAll = VIEW.levels.slice();
   nodes.forEach(n => { const l = n.levels[0]; if (!rowsAll[l]) rowsAll[l] = { key_stage: '', band_type: 'level', band_value: l, level: l }; if (!levelsAll.includes(l)) levelsAll.push(l); });
+  /* A BLANK NO DERIVATION FILLS IS NEVER SHOWN: a definition or question saying undefined or NaN (a figure's too) stops the build here */
+  nodes.forEach(n => { if (holed(n.name + ' ' + n.def)) throw new Error('maths web: ' + n.id + ' says ' + (n.name + ' ' + n.def).slice(0, 160)); });
+  questions.forEach(q => { const t = [q.text, q.key, q.wrong, JSON.stringify(q.diagram || '')].join(' | '); if (holed(t)) throw new Error('maths web: ' + q.id + ' says ' + t.slice(0, 160)); });
   return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
@@ -1238,4 +1243,4 @@ function ukView(all, byId, S, W) {
 /* a web built once per settings.json change (maths, science: each web's one cache) */
 function memoOf(build) { let memo = null; return () => { const m = fs.statSync(path.join(ROOT, 'data/settings/settings.json')).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }; }
 const cached = memoOf(web);
-module.exports = { memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { holed, memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };

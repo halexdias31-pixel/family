@@ -26,30 +26,6 @@
    "why": "a step whose only real choice is forced: as the made-up child, Person › any focus asks Whose with Made by me alone; Info cards › Maths › any key stage › SATs › book=GCSE Maths, point by point › book=GCSE Maths asks book again with Maths alone (the book step asked twice, and a GCSE book under SATs)"
   },
   {
-   "cls": "bad-value",
-   "match": "(is undefined times|Measure the undefined|the undefined)",
-   "route": "Science derive (tools/lib/science-derive.js)",
-   "why": "five Science info cards fill a blank with undefined (see built-words)"
-  },
-  {
-   "cls": "built-words",
-   "match": "WEB-P-FAM-GEN-WEB-SC-(concentration-from-titration|estimate-from-samples|mass-of-the-products-PRACTICAL|percentage-change|reacting-masses): a blank filled with undefined",
-   "route": "Science derive (tools/lib/science-derive.js:249 x.a undefined, :219 n undefined)",
-   "why": "'<name> is undefined times : its definition' and 'Measure the undefined.'"
-  },
-  {
-   "cls": "built-words",
-   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect-result-grid-ff1c0901-1-8-3-8-1-10: NaN",
-   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
-   "why": "its result grid draws a line to y2=NaN"
-  },
-  {
-   "cls": "broken-diagram",
-   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect",
-   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
-   "why": "its result grid draws a line to y2=NaN"
-  },
-  {
    "cls": "no-op-choice",
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
