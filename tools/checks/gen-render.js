@@ -43,7 +43,8 @@ async function page(plant) {
       const has = () => p2.evaluate(k => !!document.querySelector('#s-stuff [data-k="q:' + window.__one[k].row_id + '"]:is(.ans-box, .ans-gone, .ans-pad)'), k);
       for (let i = 0; i < 6 && !(await has()); i++) {
         await p2.evaluate(k => { const T = window.__one[k], bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')];
-          const b = bs.find(e => e.textContent.trim() === T.question) || bs.find(e => e.textContent.trim() === '@family'); if (b) b.click(); }, k);
+          const b = bs.find(e => e.textContent.trim() === T.question) || bs.find(e => e.textContent.trim() === '@family')
+            || bs.find(e => e.dataset.any && e.dataset.f !== 'question'); /* a wider step the set's address leaves open (a country): Does not matter */ if (b) b.click(); }, k);
         await p2.waitForFunction(() => STORE.flying === 0, null, { timeout: 2000, polling: 30 }).catch(() => {}); await p2.waitForTimeout(40);
       }
       r = await p2.evaluate(async ([k, RAWS]) => { const RAW = new RegExp(RAWS); const T = window.__one[k], id = 'q:' + T.row_id, el = document.querySelector('#s-stuff [data-k="' + id + '"]:is(.ans-box, .ans-gone, .ans-pad)');
