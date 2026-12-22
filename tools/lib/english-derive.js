@@ -46,7 +46,8 @@ const SPREAD = 10;
 const SHORT = 300;
 let IN = null;
 function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
-const freqWords = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.filter((w, i) => /^[a-z]+$/.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD && (w.length > 2 || i < SHORT)).slice(0, WORDS);
+let FW = null;
+const freqWords = () => FW || (FW = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.filter((w, i) => /^[a-z]+$/.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD && (w.length > 2 || i < SHORT)).slice(0, WORDS));
 
 /* ---------- READING A WORD FROM A SET OF LINKS ---------- */
 function split(w, known) {
@@ -96,7 +97,8 @@ function order(S) {
 }
 
 /* ---------- GRADED PASSAGES: real texts placed at the level their words reach ---------- */
-const wordsOf = s => (s.toLowerCase().match(require('../word-freq.js').WORD) || []);
+const WORDS_OF = new Map(), WORD_RE = require('../word-freq.js').WORD;
+const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(WORD_RE) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
 function passages(O) {
   const out = [], seen = new Set();
   texts().forEach(T => {
@@ -128,12 +130,13 @@ function grams() {
   GR = { start, who }; return GR;
 }
 /* THE PLAINEST TEXTS FIRST (objective, never by name or age): a text's plainness is the share of its words the whole web can read */
-function plainness(O) { texts().forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w)).length / ws.length : 0; }); GR = null; }
+function plainness(O) { SENTS = null; texts().forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w)).length / ws.length : 0; }); GR = null; }
 function written(O, L) {
   const G = grams(), at = w => O.lev.has(w) && O.lev.get(w) <= L;
   /* every short sentence (3 to 6 words) of the texts with a who-word first that the level can read, from the plainest texts first, this level's own first */
-  const all = Object.entries(G.start).sort((a, b) => b[1].plain - a[1].plain || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.split(' '))
-    .filter(w => G.who.has(w[0]) && w.every(at) && !w.slice(1).includes(w[0])).map(w => ({ S: w[0], rest: w.slice(1).join(' '), level: Math.max(...w.map(x => O.lev.get(x))) }));
+  if (!G.sorted) G.sorted = Object.entries(G.start).sort((a, b) => b[1].plain - a[1].plain || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.split(' ')).filter(w => G.who.has(w[0]));
+  const all = G.sorted
+    .filter(w => w.every(at) && !w.slice(1).includes(w[0])).map(w => ({ S: w[0], rest: w.slice(1).join(' '), level: Math.max(...w.map(x => O.lev.get(x))) }));
   const out = [], used = new Set();
   all.filter(x => x.level === L).concat(all.filter(x => x.level < L)).forEach(x => { if (out.length < 3 && !used.has(x.S) && !out.some(y => y.rest === x.rest)) { used.add(x.S); out.push(x); } });
   if (out.length < 2 || !out.some(x => x.level === L)) return null;
@@ -141,13 +144,31 @@ function written(O, L) {
   return { id: 'web-' + L, title: 'the web', text: out.map(say).join(' '), level: L, sentences: out };
 }
 
+/* THE SHORT PLAIN SENTENCES (letters, spaces, commas; a full stop or question mark; at most 8 words), plainest texts first, read once */
+let SENTS = null;
+function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => /^[A-Za-z ,]+[.?]$/.test(z) && wordsOf(z).length <= 8))); return SENTS; }
+let THE = null;
+const NOUN = 10;
+function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) if (w[i] === 'the') THE[w[i + 1]] = (THE[w[i + 1]] || 0) + 1; })); return THE; }
+
+/* THE RECORDS (data/english-records.json, tools/english-records.js): CMUdict sounds and WordNet meanings for the web's words */
+let REC = null;
+const records = () => REC || (REC = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/english-records.json'), 'utf8')));
+const rec = w => records().words[w] || null, pos = w => (rec(w) || {}).pos || [];
+/* a word's vowel sounds (stress-marked phones), and its rime: its sounds from the last stressed vowel on */
+const phones = w => ((rec(w) || {}).sounds || [])[0] || '';
+const beats = w => (phones(w).match(/\d/g) || []).length;
+const rime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, j) => { if (/[12]$/.test(x)) i = j; }); if (i < 0) p.forEach((x, j) => { if (/\d$/.test(x)) i = j; }); return i < 0 ? '' : p.slice(i).join(' ').replace(/\d/g, ''); };
+
 /* ---------- THE WEB ---------- */
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
   S = S || settings();
   const P = S.webDefinitions.value.subjects.english.premise, O = order(S); plainness(O); const PS = passages(O);
   const byLevel = new Map(); O.lev.forEach((L, w) => { if (!byLevel.has(L)) byLevel.set(L, []); byLevel.get(L).push(w); });
-  const W = freqWords(), rank = new Map(W.map((w, i) => [w, i]));
+  const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
+  /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
+  const W = W0.slice().sort((a, b) => (spread()[b] || 0) - (spread()[a] || 0) || rank.get(a) - rank.get(b));
   const nodes = [{ id: STEM + 'premise', name: 'Marks stand for sounds', parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
   const templates = {}, questions = [], written_ = [];
   O.seq.forEach((l, i) => {
@@ -156,12 +177,12 @@ function build(S) {
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
     nodes.push({ id, name: 'The letters “' + l + '” say /' + O.links[l] + '/', parent: STEM + 'premise', rule: 'link', from, def: 'The letter' + (l.length > 1 ? 's' : '') + ' “' + l + '” stand' + (l.length > 1 ? '' : 's') + ' for the sound /' + O.links[l] + '/.' + (fresh.length ? ' New words to read: ' + fresh.slice(0, 8).join(', ') + '.' : '') + (trick.length ? ' Tricky words: ' + trick.join(', ') + '.' : ''), steps: L, level_word: 'Reading level', levels: ['KS1'], words: fresh, tricky: trick });
-    const ids = [], add = q => { q.id = 'enr-' + l + '-' + q.kind; q.answer_type = 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
+    const ids = [], add = q => { q.id = 'enr-' + l + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
     /* the commonest word with this link in it, decodable at this level */
     const ex = W.find(w => O.lev.has(w) && O.lev.get(w) <= L && !O.tricky.has(w) && (decodes(w, new Set(O.seq.slice(0, L)), O.tricky) || []).includes(l));
     if (ex) {
       const g = decodes(ex, new Set(O.seq.slice(0, L)), O.tricky), near = O.seq.slice(0, L).find(x => x !== l && x[0] !== l[0]) || 'x';
-      add({ kind: 'letters', marks: 1, derived: { link: l, word: ex }, text: l.length === 2 ? 'Two letters together make one sound in “' + ex + '”. Which two letters are they?' : 'Which letter' + (l.length > 1 ? 's make' : ' makes') + ' the sound /' + O.links[l] + '/ in “' + ex + '”?', key: l, typed: [l], wrong: near });
+      add({ kind: 'letters', marks: 1, derived: { link: l, word: ex }, text: l.length > 1 && /^[aeiou]/.test(l) && /[aeiou]/.test(O.links[l]) ? 'Which letters spell the vowel sound in “' + ex + '”? (Two or three letters together make it.)' : l.length === 2 ? 'Two letters together make one sound in “' + ex + '”. Which two letters are they?' : 'Which letter' + (l.length > 1 ? 's make' : ' makes') + ' the sound /' + O.links[l] + '/ in “' + ex + '”?', key: l, typed: [l], wrong: near });
       add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: 'Say the word “' + ex + '” slowly. How many sounds can you hear in it?', key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
       /* READ THIS WORD ALOUD: said into Speakable (the browser's speech to text), marked as typed; where the browser cannot listen the card has no
          Speakable and the typed kinds above ask the same word */
@@ -180,14 +201,78 @@ function build(S) {
     }
     /* SPELL A WORD YOU HEAR (said by Read aloud, never shown): this level's example word and, where one comes in here, a tricky word, each in the
        shortest sentence of the plainest texts that the level can read, with a gap where it goes */
-    const frame = w => { let best = null; texts().slice().sort((a, b) => b.plain - a.plain).forEach(t => t.sents.forEach(z => { if (!/^[A-Za-z ,]+\.$/.test(z)) return; const ws = wordsOf(z);
-      if (ws.length < 3 || ws.length > 8 || ws.filter(y => y === w).length !== 1 || !ws.every(y => O.lev.has(y) && O.lev.get(y) <= L)) return; if (!best || z.length < best.length) best = z; })); return best; };
+    const frame = w => { let best = null; short().forEach(z => { if (!/\.$/.test(z)) return; const ws = wordsOf(z);
+      if (ws.length < 3 || ws.length > 8 || ws.filter(y => y === w).length !== 1 || !ws.every(y => O.lev.has(y) && O.lev.get(y) <= L)) return; if (!best || z.length < best.length) best = z; }); return best; };
     const spell = (kind, w, parts) => { const f = frame(w); if (!f) return;
       const same = O.seq.slice(0, L).find(y => y !== l && O.links[y] === O.links[l] && w.includes(l)), wrong = same ? w.replace(l, same) : w.slice(0, -1);
       add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: 'Spell the word you hear (tap Read aloud to hear it): ' + f.replace(new RegExp('\\b' + w + '\\b', 'i'), '___') + ' (' + w.length + ' letters)',
         say: w + '. ' + f + ' ' + w + '.', key: w, typed: [w], wrong: wrong === w ? w + w.slice(-1) : wrong }); };
     if (ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
     if (trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
+    /* THE OTHER KINDS OF THE WORD WEB, each worked out from the words, the links and the texts at this level */
+    const can = w => O.lev.has(w) && O.lev.get(w) <= L, kn = new Set(O.seq.slice(0, L)), dec = w => (O.tricky.has(w) ? null : decodes(w, kn, O.tricky));
+    if (l.length === 1) {
+      /* THE ALPHABET: the letters' order on the line, as the code points of a to z give it */
+      const A = 'abcdefghijklmnopqrstuvwxyz', at = A.indexOf(l);
+      if (at >= 0 && at < 25) add({ kind: 'after', marks: 1, derived: { letter: l }, text: 'Which letter comes straight after ' + l + ' in the alphabet?', key: A[at + 1], typed: [A[at + 1]], wrong: A[at] });
+      if (at > 0) add({ kind: 'before', marks: 1, derived: { letter: l }, text: 'Which letter comes just before ' + l + ' in the alphabet?', key: A[at - 1], typed: [A[at - 1]], wrong: A[at] });
+      if (at >= 0) add({ kind: 'vowel', marks: 1, derived: { letter: l }, text: 'Is the letter ' + l + ' a vowel or a consonant?', key: VOWEL.test(l) ? 'vowel' : 'consonant', typed: [VOWEL.test(l) ? 'vowel' : 'consonant'], wrong: VOWEL.test(l) ? 'consonant' : 'vowel' });
+    }
+    const fresh3 = W.filter(w => can(w) && O.lev.get(w) === L && !O.tricky.has(w));
+    if (fresh3.length) {
+      const w = fresh3[0], g = dec(w);
+      /* ALPHABETICAL ORDER: this word and two others known here, each starting with another letter */
+      const others = W.filter(y => can(y) && y[0] !== w[0]).filter((y, i, a) => a.findIndex(z => z[0] === y[0]) === i).slice(0, 2);
+      if (others.length === 2) { const opts = [w].concat(others), first = opts.slice().sort()[0], shown = opts.slice().sort((a, b) => rank.get(a) - rank.get(b));
+        add({ kind: 'abc', marks: 1, derived: { words: opts }, text: 'Which of these words comes first in alphabetical order: ' + shown.slice(0, 2).join(', ') + ' or ' + shown[2] + '?', key: first, typed: [first], wrong: opts.find(y => y !== first) }); }
+      /* RHYME (CMUdict): the same sounds from the last stressed vowel on, another start */
+      const r = rec(w) && rime(w) && W.find(y => y !== w && can(y) && rime(y) === rime(w) && phones(y).replace(/\d/g, '') !== phones(w).replace(/\d/g, '') && !y.endsWith(w) && !w.endsWith(y));
+      const no = W.filter(y => y !== w && y !== r && can(y) && rime(y) && rime(y) !== rime(w)).slice(0, 2);
+      if (r && no.length === 2) { const opts = [r].concat(no).sort((a, b) => rank.get(a) - rank.get(b));
+        add({ kind: 'rhyme', marks: 1, derived: { word: w, rhyme: r }, text: 'Which word rhymes with “' + w + '”: ' + opts[0] + ', ' + opts[1] + ' or ' + opts[2] + '?', key: r, typed: [r], wrong: no[0] }); }
+      /* SYLLABLES (CMUdict): its vowel sounds, the word new here with the most */
+      const sy = fresh3.filter(y => beats(y)).sort((a, b) => beats(b) - beats(a))[0];
+      if (sy) { const n = beats(sy);
+        add({ kind: 'beats', marks: n, derived: { word: sy }, text: 'Clap the beats as you say “' + sy + '”. How many syllables (beats) does it have?', key: String(n), typed: [String(n)], wrong: String(n + 1) }); }
+    }
+    /* PLURALS AND ENDINGS: the form the texts themselves use (only one of w+s, w+es attested; for an ending, the one attested spelling) */
+    const inW = new Set(W0);
+    /* A THING'S WORD (a noun): one the texts put after "the" at least NOUN times */
+    const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && (theCount()[w] || 0) >= NOUN && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
+    if (pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
+      add({ kind: 'plural', marks: 1, derived: { word: pl }, text: 'Write the plural of “' + pl + '” (the word for more than one).', key: k, typed: [k], wrong: k === pl + 's' ? pl + 'es' : pl + 's' }); }
+    const forms = w => [w + 'ing', w + w.slice(-1) + 'ing', w.replace(/e$/, '') + 'ing'].filter((x, i, a) => a.indexOf(x) === i && inW.has(x));
+    const en = W.find(w => can(w) && dec(w) && O.lev.get(w) === L && forms(w).length === 1);
+    if (en) { const k = forms(en)[0];
+      add({ kind: 'ending', marks: 1, derived: { word: en }, text: 'Add –ing to “' + en + '”. Write the new word.', key: k, typed: [k], wrong: k === en + 'ing' ? en + en.slice(-1) + 'ing' : en + 'ing' }); }
+    /* END MARKS: a sentence of the plainest texts the level can read, its mark taken off */
+    const em = short().find(z => wordsOf(z).length >= 4 && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).every(can) && wordsOf(z).some(y => O.lev.get(y) === L));
+    if (em) { const mk = em.slice(-1);
+      add({ kind: 'mark', marks: 1, derived: { sentence: em }, text: 'Which punctuation mark should end this sentence? “' + em.slice(0, -1) + '”', key: mk, typed: [mk], wrong: mk === '.' ? '?' : '.' }); }
+    /* MEANINGS (WordNet) AND SOUNDS (CMUdict), each answer a recorded word known at this level */
+    const lvlW = W.filter(w => can(w) && O.lev.get(w) === L && rec(w));
+    const op = lvlW.find(w => (rec(w).ant || []).some(can));
+    if (op) { const ks = rec(op).ant.filter(can); add({ kind: 'opposite', marks: 1, derived: { word: op }, text: 'What is the opposite of “' + op + '”?', key: ks.join(' | '), typed: [ks[0]], wrong: op }); }
+    const sn = lvlW.find(w => (rec(w).syn || []).some(can));
+    if (sn) { const ks = rec(sn).syn.filter(can); add({ kind: 'synonym', marks: 1, derived: { word: sn }, text: 'Write a word that means the same, or nearly the same, as “' + sn + '”.', key: ks.join(' | '), typed: [ks[0]], wrong: sn }); }
+    const fm = lvlW.find(w => (rec(w).family || []).some(can));
+    if (fm) { const f = rec(fm).family.find(can), no = W.filter(y => can(y) && y !== fm && y !== f && !(rec(fm).family || []).includes(y) && y[0] === fm[0] && y.slice(0, 3) !== fm.slice(0, 3)).slice(0, 2);
+      if (no.length === 2) { const opts = [f].concat(no).sort((a, b) => rank.get(a) - rank.get(b));
+        add({ kind: 'family', marks: 1, derived: { word: fm, member: f }, text: 'Which word is in the same word family as “' + fm + '” (built from it): ' + opts[0] + ', ' + opts[1] + ' or ' + opts[2] + '?', key: f, typed: [f], wrong: no[0] }); } }
+    /* HOMOPHONES: two known spellings CMUdict says alike; the gap is in a plain sentence of the texts with one of them */
+    const hp = lvlW.map(w => [w, W.find(y => y !== w && can(y) && rec(y) && phones(y) && phones(y) === phones(w) && !(rec(w).syn || []).includes(y) && !(rec(y).syn || []).includes(w))]).find(x => x[1]);
+    if (hp) { const [w, v] = hp, z = short().find(t => wordsOf(t).length >= 3 && wordsOf(t).filter(y => y === w).length === 1 && !wordsOf(t).includes(v) && wordsOf(t).every(can));
+      if (z) { const opts = [w, v].sort(); add({ kind: 'homophone', marks: 1, derived: { word: w, other: v, sentence: z }, text: 'Which word fits the gap: “' + z.replace(new RegExp('\\b' + w + '\\b', 'i'), '___') + '” — ' + opts[0] + ' or ' + opts[1] + '?', key: w, typed: [w], wrong: v }); } }
+    /* SENTENCES from the plainest texts the level can read: the one verb, the one name to capitalise, the words back in order */
+    const lv = z => wordsOf(z).some(y => O.lev.get(y) === L);
+    /* the verb: the one word WordNet records only as a verb, every other word recorded and never a verb */
+    const vb = short().find(z => lv(z) && wordsOf(z).every(can) && wordsOf(z).length >= 3 && wordsOf(z).every(y => pos(y).length) && wordsOf(z).filter(y => pos(y).includes('v')).length === 1 && wordsOf(z).some(y => pos(y).join() === 'v') && new Set(wordsOf(z)).size === wordsOf(z).length);
+    if (vb) { const k = wordsOf(vb).find(y => pos(y).join() === 'v'); add({ kind: 'verb', marks: 1, derived: { sentence: vb }, text: 'Which word is the verb (the doing word) in this sentence? “' + vb + '”', key: k, typed: [k], wrong: wordsOf(vb).find(y => y !== k) }); }
+    const cp = short().find(z => { const t = z.split(' '); return t.length >= 4 && t.slice(1).filter(y => /^[A-Z]/.test(y)).length === 1 && t.slice(1).filter(y => names().has(y.replace(/[,.?]/g, '').toLowerCase()) && /^[A-Z][a-z]{3,}[,.?]?$/.test(y)).length === 1 && t.slice(1).every(y => /^[a-z]/.test(y) || names().has(y.replace(/[,.?]/g, '').toLowerCase())) && wordsOf(z).filter(y => !names().has(y)).every(can) && lv(z); });
+    if (cp) { const nm = cp.split(' ').slice(1).find(y => /^[A-Z]/.test(y)).replace(/[,.?]/g, ''), low = cp[0] + cp.slice(1).replace(nm, nm.toLowerCase());
+      add({ kind: 'capital', marks: 1, derived: { sentence: cp, name: nm }, text: 'Which word in this sentence should start with a capital letter? “' + low + '”', key: nm, typed: [nm], wrong: wordsOf(cp)[1] === nm.toLowerCase() ? wordsOf(cp)[2] : wordsOf(cp)[1] }); }
+    const wo = short().find(z => lv(z) && /\.$/.test(z) && !/,/.test(z) && wordsOf(z).length >= 4 && wordsOf(z).length <= 6 && wordsOf(z).every(can) && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).slice().sort().join(' ') !== wordsOf(z).join(' '));
+    if (wo) { const ws = wordsOf(wo).slice().sort(); add({ kind: 'order', marks: ws.length - 1, derived: { sentence: wo }, text: 'Put these words in order to make a sentence: ' + ws.join(', '), key: wo, typed: [wo], wrong: ws.join(' ') }); }
     const ps = PS.filter(p => p.level === L).sort((a, b) => b.plain - a.plain)[0];   /* from the plainest text */
     if (ps) {
       const ws = wordsOf(ps.text), gap = ws.slice().sort((a, b) => O.lev.get(b) - O.lev.get(a) || rank.get(a) - rank.get(b))[0];
@@ -202,7 +287,7 @@ function build(S) {
       const x = wp.sentences.find(y => y.level === L) || wp.sentences[0], other = wp.sentences.find(y => y !== x);
       const gp = O.tricky.has(x.S) ? null : decodes(x.S, new Set(O.seq.slice(0, L)), O.tricky);
       add({ kind: 'who', marks: 1 + (gp ? gp.length : 1), derived: { passage: wp.id, level: L, text: wp.text, sentences: wp.sentences, asked: wp.sentences.indexOf(x) },
-        text: 'Read this: ' + wp.text + ' Who ' + x.rest + '?', key: x.S, typed: [x.S], wrong: other.S });
+        text: 'Read this: “' + wp.text + '” Who ' + x.rest + '?', key: x.S, typed: [x.S], wrong: other.S });
       written_.push(wp);
     }
     if (ids.length) templates[id] = ids;
@@ -214,4 +299,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { web: cached, build, order, split, decodes, passages, written, names, wordsOf, STEM };
+module.exports = { rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, STEM };

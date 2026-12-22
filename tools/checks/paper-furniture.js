@@ -28,10 +28,20 @@ function faults(plant) {
   if (!/\(\u22121, \u2212\u27e6f:1\u241f3\u27e7\)/.test(require('../lib/paper-maths.js').page([' \uf8eb      1\uf8f6', ' \uf8ec\u2212 1, \u2212  \uf8f7', ' \uf8ed      3\uf8f8'].join('\n')))) out.push('a point mixing a whole number and a fraction in tall brackets ("(−1, −1/3)") is left as pieces');
   if (!/\u27e6v:2 \+ 3\u03bb\u241f1\u2212\u03bb\u241f4\u27e7/.test(require('../lib/paper-maths.js').page(['\uf8eb 2 + 3\u03bb\uf8f6', '\uf8ec 1 \u2212 \u03bb\uf8f7', '\uf8ed   4  \uf8f8'].join('\n')))) out.push('a column vector of short sums ("2 + 3λ") is left as bracket pieces');
   if (!/for +\u27e6a:DQ\u27e7 =/.test(require('../lib/paper-maths.js').page(['     \u23af\u23af\u2192', 'for  DQ = 1/2'].join('\n')))) out.push('a vector\'s arrow is not set over its letters');
+  /* a column vector drawn in a font's named bracket pieces (AQA 7367's AdvP4C4E46, laid out as cmex: "two" its left top piece), read by where
+     each piece is on the page; and a matrix's rows of entries in bracket pieces (made-up lines and positions, 8px a column, 12px a row) */
+  { const M = require('../lib/paper-maths.js'), at = (t, r, c, h, fam) => ({ pg: 0, top: 100 + 12 * r, left: 10 + 8 * c, width: 8 * t.length, height: h || 12, family: fam || 'ABCDEF+Arial', t });
+    const rows = ['Firstline marker', '                 2 3', '                   8', '                 6 7', 'Theline equation 4 9 5 where', '                   c', 'Lastline closing'];
+    const E = 'ABCDEF+AdvP4C4E46', pcs = [at('Firstline', 0, 0), at('marker', 0, 10), at('Theline', 4, 0), at('equation', 4, 8), at('where', 4, 23), at('Lastline', 6, 0), at('closing', 6, 9),
+      at('8', 2, 19), at('9', 4, 19), at('c', 5, 19), at('2', 1, 17, 19, E), at('6', 3, 17, 19, E), at('4', 4, 17, 19, E), at('3', 1, 21, 19, E), at('7', 3, 21, 19, E), at('5', 4, 21, 19, E)];
+    const enc = plant === 'flat' ? [] : [{ family: 'AdvP4C4E46', map: { 50: 'two', 51: 'three', 52: 'four', 53: 'five', 54: 'six', 55: 'seven' } }];
+    if (!/equation +\u27e6m:8\u241f9\u241fc\u27e7 +where/.test(M.fontFix(rows.join('\n'), pcs, enc))) out.push('a column vector in a font\'s named bracket pieces is read flat ("r = 4 9 5")');
+    if (!/\u27e6x:1\u241e1\u241e2\u241f0\u241e1\u241e0\u241f3\u241e1\u241e1\u27e7/.test(M.page(['    \uf8ee1 1 2\uf8f9', 'U = \uf8ef0 1 0\uf8fa', '    \uf8f03 1 1\uf8fb'].join('\n')))) out.push('a matrix in bracket pieces is not read as a matrix (rows and columns)');
+    if (M.toPlain('\u27e6x:1\u241e2\u241f3\u241e4\u27e7') !== '[1, 2; 3, 4]' || !/m-mat/.test(M.toHtml('\u27e6x:1\u241e2\u241f3\u241e4\u27e7'))) out.push('a matrix marker is not typeset (its rows and columns)'); }
   const T = P.wordsHtml('Index of export prices   Index of import prices\nAustralia     110     108\nNigeria     84     92\nUK     102     96\nA     Australia\nB     Nigeria\nC     UK');
   if (!/<td>Nigeria<\/td><td>84<\/td><td>92<\/td>/.test(T) || /<td>A<\/td>/.test(T)) out.push('a table read as lines (its columns lost), or a choice list made a table');
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'an ask to draw read as a figure', p: 'ask' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

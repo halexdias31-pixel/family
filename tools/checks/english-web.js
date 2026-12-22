@@ -10,14 +10,15 @@
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
 const FILE = 'data/settings/settings.json#englishWeb';
-const PREMISES = ['en.sounds', 'en.letters', 'en.sound-letter', 'en.word-meaning', 'en.sentence', 'en.purpose'];
+/* en.sounds and en.letters: their topics retired, the derived reading web (tools/lib/english-derive.js) asks them now */
+const PREMISES = ['en.sound-letter', 'en.word-meaning', 'en.sentence', 'en.purpose'];
 function faults(read, plant) {
   const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'qgen.js'));
   const QG = R('./qgen.js'), CU = R('./curriculum.js');
   const e = CU.entries().find(x => x.file === FILE);
   if (!e) return [FILE + ' is not read as a curriculum file'];
   const T = JSON.parse(JSON.stringify(e.T));
-  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.sounds.rhyme'); a.needs = ['web.en.purpose.longer']; }
+  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.phonics.alternative'); a.needs = ['web.en.purpose.longer']; }
   const at = new Map(T.nodes.map((n, i) => [n.id, i]));
   T.nodes.forEach((n, i) => {
     if (!n.parent && !PREMISES.includes(n.premise)) out.push(n.id + ': a heading on no English premise (' + n.premise + ')');
