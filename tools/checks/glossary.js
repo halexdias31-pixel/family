@@ -7,7 +7,9 @@ const RATCHET = 'tools/glossary-ratchet.json';
 const inScope = f => /^(js\/[^/]+\.js|backend\/[^/]+\.gs|data\/settings\/words\.json)$/.test(f);
 function count(text, files, banned) {
   const have = {};
-  files.forEach(f => { const t = text(f).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/);
+  /* the words' other languages repeat each English key: counted once, in English (owner, 22 Dec: any language). */
+  const said = f => { const s = text(f); if (f !== 'data/settings/words.json') return s; try { const o = JSON.parse(s); delete o.translations; return JSON.stringify(o); } catch (e) { return s; } };
+  files.forEach(f => { const t = said(f).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/);
     t.forEach(w => { const b = banned[w] ? w : (w.endsWith('s') && banned[w.slice(0, -1)] ? w.slice(0, -1) : (w.endsWith('ies') && banned[w.slice(0, -3) + 'y'] ? w.slice(0, -3) + 'y' : ''));
       if (b) have[b] = (have[b] || 0) + 1; }); });
   return have;
