@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale', 'transform'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -48,9 +48,16 @@ function faults(read, plant) {
       const d = q.derived, x = byId.get(d.idea), k = d.unknown + '|' + d.shown;
       if (kinds.has(k)) out.push(id + ': a second question of one kind'); kinds.add(k);
       const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
-      if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
+      if (x.rule !== 'transform' && (!again || D.show(again) !== vals[x.arity])) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
-      if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
+      if (x.rule === 'transform') { /* the corner's image worked again from the words and the drawn corner A, by the rule on its two numbers */
+        const t = String(q.text), [ax, ay] = q.diagram.size.pts.slice(0, 2).map(Number), n = re => (re.exec(t) || []).slice(1).map(Number); let im = null, m;
+        if ((m = n(/vector \((-?\d+), (-?\d+)\)/)).length) im = [ax + m[0], ay + m[1]];
+        else if ((m = n(/line x = (\d+)/)).length) im = [2 * m[0] - ax, ay]; else if ((m = n(/line y = (\d+)/)).length) im = [ax, 2 * m[0] - ay]; else if (/line y = x/.test(t)) im = [ay, ax];
+        else if ((m = n(/scale factor (\d+) from the centre P \((\d+), (\d+)\)/)).length) im = [m[1] + m[0] * (ax - m[1]), m[2] + m[0] * (ay - m[2])];
+        else if ((m = n(/centre P \((\d+), (\d+)\)/)).length) { const turns = /three quarter/.test(t) ? 3 : /half/.test(t) ? 2 : 1; let dx = ax - m[0], dy = ay - m[1]; for (let i = 0; i < turns; i++) [dx, dy] = [dy, -dx]; im = [m[0] + dx, m[1] + dy]; }
+        if (!im || String(q.key).split('|')[0].trim() !== '(' + im[0] + ', ' + im[1] + ')') out.push(id + ': its key ' + q.key + ' is not the image worked again (' + im + ')'); }
+      else if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
       else if (x.rule === 'circle' && x.what !== 'pi') { /* π times the worked-out number: in terms of π, or to 1 place from the derived π */
         const k0 = String(q.key).split('|')[0].trim(); if (!(k0 === ans + 'π' || Math.abs(+k0 - +ans * Math.PI) < 0.06)) out.push(id + ': ' + k0 + ' is not π × ' + ans); }
       else if (['factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule) && x.kind !== 'point') { /* an expression or ratio: the worked-out number stands in it */
