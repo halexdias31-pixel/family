@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const FILE = 'data/settings/settings.json#contentSources', ROOT = path.join(__dirname, '..', '..');
-const META = ['kind', 'permission', 'publisher', 'read', 'spec_code']; /* (how its papers read and its spec codes: the importer's, not the layout's) */
+const META = ['kind', 'permission', 'publisher', 'read', 'spec_code', 'retired']; /* (how its papers read and its spec codes: the importer's, not the layout's) */
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function load(read) {
   const S = JSON.parse((read || disk)('data/settings/settings.json')).contentSources.value, list = S.sources || [];
@@ -20,7 +20,10 @@ function load(read) {
     byId: id => list.find(s => s.id === id),
     /* a past paper source's layout, by id, in the file's order (the first source to give a paper and role keeps it) */
     boards: () => Object.fromEntries(of('paper').map(s => [s.id, layout(s)])),
-    worksheets: () => of('worksheet').map(s => layout(s)),
+    /* (a retired source is read no more: its held sets are kept, inactive: tools/machine-cards.js retiredIds) */
+    worksheets: () => of('worksheet').filter(s => !s.retired).map(s => layout(s)),
+    /* the ids of the retired sources (an entry's `retired`: who retired it and when) */
+    retired: () => list.filter(s => s.retired).map(s => s.id),
     /* an uploaded folder's name patterns (its id is the entry's, never in a paper id) */
     drive: () => ({ sources: of('drive').map(s => layout(s, ['id'])) }),
     /* the publisher cards by name, as the content pipeline reads them */
