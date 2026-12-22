@@ -15,9 +15,9 @@
   },
   {
    "cls": "tag-order",
-   "match": "century > tradition",
+   "match": ".",
    "route": "card tags (js/shell.js cardSplit_ / pathSteps_)",
-   "why": "the path asked tradition then century (Icons › Christ › any tradition › any century) but each icon card says century before tradition: open tags follow stepOrder_'s counts, not the order the path asked (117 icon cards, e.g. task:icon-christ_pantokrator)"
+   "why": "one cause: a card's open tags follow js/shell.js stepOrder_ (the steps' counts), while the path asks in its own order (fewer groups first), so a card can say century before tradition after the path asked tradition first (Icons › Christ › any tradition › any century: 117 icon cards, e.g. task:icon-christ_pantokrator), or topic before set (GL Assessment › any set › any topic: q:Q-T-GL-11P-maths-2-1), or exam > keyStage > category > subject (ct:TB-GCSE-RS#0). Tags should be said in the order the path asked."
   },
   {
    "cls": "one-choice",
