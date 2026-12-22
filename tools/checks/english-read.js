@@ -63,6 +63,11 @@ function faults(read, plant) {
       if (q.kind === 'plural' || q.kind === 'ending') { want = q.key; marks = 1; const F = new Set(JSON.parse(read('data/word-freq.json')).words);
         if (!F.has(q.key)) out.push(id + ': ' + q.key + ' is not a form the texts use'); if (!can(d.word)) out.push(id + ': ' + d.word + ' above its level'); }
       if (q.kind === 'mark') { want = d.sentence.slice(-1); marks = 1; D.wordsOf(d.sentence).forEach(w => { if (!can(w)) out.push(id + ': "' + w + '" above its level'); }); }
+      if (q.kind === 'odd') { marks = 1; const I = w => D.rec(w) && D.rec(w).isa || [], c = d.kind_of, inn = opts().filter(w => I(w).slice(0, 4).includes(c));
+        const out1 = opts().filter(w => !I(w).includes(c)); if (inn.length === 3 && out1.length === 1) want = out1[0]; else out.push(id + ': not three of one kind and one other'); }
+      if (q.kind === 'day-after' || q.kind === 'day-before') { marks = 1; const i = D.DAYS.indexOf(d.day); want = D.DAYS[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
+      if (q.kind === 'split') { marks = 1; const m = D.SPLIT.exec(d.word), p = D.phones(d.word).split(' ').filter(x => /\d/.test(x));
+        if (m && p.length === 1 && D.NAME[m[1]].includes(p[0].replace(/\d/, ''))) want = q.key; else out.push(id + ': ' + d.word + ' does not say its vowel\'s name'); }
       if (q.kind === 'count' || q.kind === 'blend' || q.kind === 'aloud') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; } want = q.kind === 'count' ? String(g.length) : d.word; if (q.kind === 'aloud' && (!q.listen || q.answer_type !== 'spoken')) out.push(id + ': a read-aloud question not marked as listened'); marks = g.length; }
       if (q.kind === 'passage') { const p = PS.get(d.passage); if (!p || p.level !== L || !D.wordsOf(p.text).includes(d.gap)) out.push(id + ': its passage is not at level ' + L + ' or lacks its gap');
         want = d.gap; marks = 1 + (tricky.has(d.gap) ? 1 : (D.decodes(d.gap, known, tricky) || [d.gap]).length); }
@@ -84,11 +89,14 @@ function faults(read, plant) {
   /* RETIRED: no hand template of the English web asks what the derived web asks (the same words, the word asked aside) */
   const shape = t => String(t).replace(/“[^”]*”/g, '“#”'), asks = W.questions.map(q => shape(q.text));
   /* a hand template's slots ({s}) stand for any words */
-  const covers = t => { const bits = shape(t).split(/\{[a-z]+\}/);
-    return asks.some(a => { if (!a.startsWith(bits[0]) || !a.endsWith(bits[bits.length - 1])) return false; let at = bits[0].length; return bits.slice(1).every((b, k) => { const n = k === bits.length - 2 ? a.length - b.length : a.indexOf(b, at + 1); if (n < at + (bits.length > 1 ? 1 : 0)) return false; at = n + b.length; return true; }); }); };
+  /* and, after a quoted passage, the question's first word is the same in the template's own first item (Who ... is not How ...) */
+  const lead = x => { const m = /”\s+(\S+)/.exec(x); return m ? m[1] : ''; };
+  const filled = t => { let x = String(t.text); (t.cols || []).forEach((c, i) => { x = x.split('{' + c + '}').join(String(((t.items || [])[0] || [])[i] || '')); }); return x; };
+  const covers = t => { const bits = shape(t.text).split(/\{[a-z]+\}/), want = lead(filled(t));
+    return W.questions.some(q => lead(q.text) === want) && asks.filter((a, i) => lead(W.questions[i].text) === want).some(a => { if (!a.startsWith(bits[0]) || !a.endsWith(bits[bits.length - 1])) return false; let at = bits[0].length; return bits.slice(1).every((b, k) => { const n = k === bits.length - 2 ? a.length - b.length : a.indexOf(b, at + 1); if (n < at + (bits.length > 1 ? 1 : 0)) return false; at = n + b.length; return true; }); }); };
   const hand = (S.englishWeb && S.englishWeb.value.questions || []).slice(); if (plant === 'covered') hand.push({ id: 'enw-planted', text: 'Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)' });
-  hand.forEach(t => { if (covers(t.text)) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
-  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who', 'after', 'before', 'vowel', 'abc', 'rhyme', 'beats', 'plural', 'ending', 'mark', 'opposite', 'synonym', 'family', 'homophone', 'verb', 'capital', 'order'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
+  hand.forEach(t => { if (covers(t)) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
+  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'aloud', 'spell', 'spell-tricky', 'passage', 'who', 'after', 'before', 'vowel', 'abc', 'rhyme', 'beats', 'plural', 'ending', 'mark', 'opposite', 'synonym', 'family', 'homophone', 'verb', 'capital', 'order', 'odd', 'day-after', 'day-before', 'split'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
   faults.count = { links: seq.length, words: Object.keys(lev).length, passages: W.passages.length, questions: W.questions.length };
   return out;
 }
