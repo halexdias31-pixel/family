@@ -9,7 +9,7 @@
 'use strict';
 const vm = require('vm');
 const A = { key: 'answer', accept: 'accept', or: '|' };
-const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+|\^|\$/;
+const RAW = require('./gen-render.js').RAW; /* the raw notation the card must never show, said once */
 const mark = lang => new Intl.NumberFormat(lang).formatToParts(1.5).find(p => p.type === 'decimal').value;
 function run(read, tracked, plant) {
   const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), { JSDOM } = require('jsdom');

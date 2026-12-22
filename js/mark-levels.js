@@ -498,7 +498,8 @@ function markCriteria_(x, given, A, D) {
    any reading is. A wrong verdict still rests on the answer as typed. because: world:cldr */
 function markReadings_(g) {
   const s = String(g), group = mark => new RegExp('(\\d)\\' + mark + '(?=\\d{3}(?!\\d))', 'g');
-  const comma = s.replace(group('.'), '$1').replace(/(\d),(\d)/g, '$1.$2'), point = s.replace(group(','), '$1');
+  /* a point groups thousands only beside a decimal comma or as two groups (1.234,5; 1.234.567): 19.435 alone stays nineteen point four three five */
+  const comma = s.replace(/\d[\d.]*\.\d{3}(?:,\d+|\.\d{3})[\d.,]*|\d+,\d+/g, n => n.replace(group('.'), '$1').replace(/(\d),(\d)/, '$1.$2')), point = s.replace(group(','), '$1');
   return [...new Set([s, comma, point])];
 }
 function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
