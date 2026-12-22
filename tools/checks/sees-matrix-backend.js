@@ -15,7 +15,7 @@ function grid(plant) {
   return JSON.parse(B.$('(() => { const K = TASK_STORE_KINDS.kinds, R = ' + JSON.stringify(ROWS) + ', W = ' + JSON.stringify(VIEWERS) + ', out = {};'
     + ' Object.keys(K).sort().forEach(k => { out[k] = Object.keys(R).map(r => r + ":" + W.map(id => { const v = id ? { row: { person_id: id }, id, site: id === "PS", family: [], children: null, reach: null } : { row: null, id: "", site: false, family: [], children: null, reach: null };'
     + ' return taskMaySee_(K[k], Object.assign({}, R[r]), v) ? 1 : 0; }).join("")).join(" "); });'
-    /* AND WHO IS SENT A TASK'S MONEY (owner, 13 Dec: the client and the tutor should not see the price; schema.json sees.maker): a task made by PA,
+    /* AND WHO IS SENT A TASK'S MONEY (owner, 22 Dec: everybody on the task sees it): a task made by PA,
        shared with PB, naming PC, holding a price and costs: for each viewer, its shape (taskShape_) and its shared row (sharedRowPure_) hold them or not. */
     + ' const P = { made_by: "PA", shared_with: ["PB"], person_id: ["PC"], title: "t", price: 5, costs: { tutor_pay: 1 } }, vw = id => ({ row: id ? { person_id: id } : null, id, site: id === "PS", family: [], children: null, reach: null });'
     + ' out["~task money"] = ["price", "costs"].map(f => f + ":" + W.map(id => (f in taskShape_(K.task, Object.assign({}, P), vw(id)) ? 1 : 0) + "" + (f in sharedRowPure_("T", Object.assign({}, P), null, id) ? 1 : 0)).join(",")).join(" ");'
