@@ -12,7 +12,7 @@
 'use strict';
 const QG = require('./qgen.js'), PU = require('./premise-uses.js'), CU = () => require('./curriculum.js');
 const esc = s => require('./gen.js').escText(String(s == null ? '' : s));
-const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
+const html = s => esc(s).replace(/\^(-?\d+|\?)/g, '<sup>$1</sup>');
 /* THE WEBS: the maths web (the UK maths file the concepts stand for) and the English web. */
 const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }, { country: 'web', subject: 'maths', web: 'derived' }];
 const PREFIX = 'WEB-';
