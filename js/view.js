@@ -471,7 +471,7 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
+  const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
@@ -633,6 +633,12 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
+  /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
+     one marker marks it; never AI judging */
+  if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('form input, form textarea'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
+    const r = new SR(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); const f = box.form; if (f) (f.requestSubmit ? f.requestSubmit() : f.submit()); };
+    r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a task a person sent (waiting, saved, refused, not
