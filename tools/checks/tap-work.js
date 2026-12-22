@@ -41,7 +41,7 @@ function run(text, tracked, plant) {
   const file = path.join(os.tmpdir(), 'tap-work-' + process.pid + '.json');
   const d = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')], { env: Object.assign({}, process.env, { SIGNED_COST_DUMP: file }), encoding: 'utf8', timeout: 60000 });
   if (!fs.existsSync(file)) return ['the owner-shaped payload was not made: ' + String(d.stderr || d.stdout).slice(0, 300)];
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: 170000 });
+  const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '', file }, [{ plant: '', file }].concat(module.exports.breaks.map(b => ({ plant: b.p, file })))); /* every page at once */
   try { fs.unlinkSync(file); } catch (e) {}
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!plant) console.log('tap-work: details worked out ' + JSON.stringify(o));

@@ -50,22 +50,17 @@ function smsTest() {
 
 /* ========== REMINDERS ONLY, OFF FOR EVERYONE (owner, 13 Dec; owner.json decisions) ==========
    There is no messaging between people on the site. A text is only ever a booking/appointment reminder, and reminders are off for everyone:
-   SMS_REMINDERS_ON_ is false and nothing calls smsRemind_ (no route, no trigger, no kinds.json action). When the owner switches them on, a
-   Young Giants family is still never texted: that is a property of the data, not a list of people. A person on any lesson task whose
-   `subject` is in settings.json `smsNever`, or whose own `subjects` fact names one, is skipped for every reminder (tools/checks/sms-off.js). */
+   SMS_REMINDERS_ON_ is false and nothing calls smsRemind_ (no route, no trigger, no kinds.json action). When the owner switches them on,
+   a reminder is OPT-IN PER PERSON ON A LESSON (owner, 22 Dec): only a person the lesson's `remind` list names is texted (tools/checks/sms-off.js). */
 const SMS_REMINDERS_ON_ = false;
-const smsNorm_ = s => String(s == null ? '' : s).trim().toLowerCase();
-/* PURE: is this person never to be texted? `tasks` are lesson tasks ({ subject, people: [person ids] }); `person` their task ({ id, subjects: [] }).
-   Lists are arrays end to end (tools/checks/real-lists.js): a value that is not one is one value. */
-function smsNeverTexted_(person, tasks, never) {
-  const no = (never || []).map(smsNorm_).filter(Boolean), pid = String((person && person.id) || ''), list = v => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
-  const marked = s => no.indexOf(smsNorm_(s)) >= 0;
-  if (list(person && person.subjects).some(marked)) return true;
-  return (tasks || []).some(t => t && marked(t.subject) && list(t.people).map(String).indexOf(pid) >= 0);
+/* PURE: did this person opt in to reminders for this lesson? its `remind` list (schema.json kinds.task.details.remind) names them. */
+function smsOptedIn_(person, lesson) {
+  const pid = String((person && person.id) || ''), r = lesson && lesson.remind, list = Array.isArray(r) ? r : r == null || r === '' ? [] : [r];
+  return !!pid && list.map(String).indexOf(pid) >= 0;
 }
-/* ONE REMINDER for one lesson to one person: off while SMS_REMINDERS_ON_ is false; never to a person smsNeverTexted_ marks. */
-function smsRemind_(person, lesson, tasks, to, body) {
+/* ONE REMINDER for one lesson to one person: off while SMS_REMINDERS_ON_ is false; only to a person who opted in on that lesson. */
+function smsRemind_(person, lesson, to, body) {
   if (!SMS_REMINDERS_ON_) return { ok: false, off: true };
-  if (smsNeverTexted_(person, (tasks || []).concat([lesson]), SHARED_SETTINGS.smsNever)) return { ok: false, never: true };
+  if (!smsOptedIn_(person, lesson)) return { ok: false, optedOut: true };
   return smsSend_(to, body);
 }
