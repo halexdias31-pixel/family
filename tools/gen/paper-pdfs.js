@@ -22,7 +22,7 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* (owner, 22 Dec: a science paper's powers, subscripts and tall brackets were read flat, "1.0 × 10−15 m", ~1,000 rows withheld: the sciences
    print maths too, and are read with it) */
 const MATHS_SUBJECTS = /\bmath|statistic|physics|chemistry|biology|science/i;
-const MATHS_MARK = '\u2063maths-1111111111111111111111119125\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111111111111111119126\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
 const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
@@ -681,7 +681,8 @@ function withFigs(w, g, figs, done) {
   done.add(q);
   const P = String(w.html).split(/(?<=<\/p>)/), drawn = mine.some(f => !f.eq);
   /* (and a short line whose every word the picture holds, "Costs /", "MC", "Q1 Q2Q3 Q4 Quantity": the picture shows it, never twice) */
-  const shown = new Set(mine.filter(f => !f.eq).flatMap(f => f.words || [])), inPic = t => { const ws = t.trim().split(/\s+/).filter(Boolean); return ws.length > 0 && ws.length <= 6 && ws.every(x => shown.has(x)); };
+  const shown = new Set(mine.filter(f => !f.eq).flatMap(f => f.words || [])), made = x => { for (let i = x.length; i > 0; i--) if (shown.has(x.slice(0, i)) && (i === x.length || made(x.slice(i)))) return true; return false; },
+    inPic = t => { const ws = t.trim().split(/\s+/).filter(Boolean); return ws.length > 0 && ws.length <= 6 && ws.every(made); }; /* (a word made of the picture's words: "Q1" where it sets Q and its subscript 1 apart, "Q2Q3") */
   const kept = drawn ? P.filter(p => { const t = p.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '); return !FIG_LABEL_P.test(t) && !inPic(t); }).map(p => p.replace(FIG_LABEL_TAIL, '$1')) : P;
   /* ITS PICTURES WITHIN WHAT ONE LEDGER ITEM HOLDS (22 Dec: a question with many figures was 289,208 characters, over the 6 cells an item
      holds, and the Ledger refused its whole pack): figures are taken in order while they fit half the item's room (its words and answer the
