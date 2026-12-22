@@ -4,7 +4,7 @@
    Planted: an untried card has no value (the Unanswered choice holds nothing); the mark read as untried whatever was tried (stale).
    because: should.now+should.true */
 'use strict';
-const AT = '#type=Task&category=Questions&subject=Maths&_guest=1';
+const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1'; /* then a set of several questions, drawn whole */
 const PLANTS = { none: t => t.replace("w: !tr ? 'mark-unanswered' :", "w: !tr ? '' :").replace("const mark = sayRaw_(", "const mark = !tr ? '' : sayRaw_("),
   stale: t => t.replace("w: !tr ? 'mark-unanswered' :", "w: !tr || 1 ? 'mark-unanswered' :") };
 async function page(plant) {
@@ -12,14 +12,21 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
   await SB.settled(pg);
   await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
+  /* a set of at least three questions that can be answered (one answered, others still Unanswered keep the step's value in view) */
+  await pg.evaluate(() => { const S = detailDef_('set'), n = {}; kept_(stuffTasksBuild_()).forEach(x => { if (cardScore_(x).of) detailOwn_(S, x).forEach(v => { n[v] = (n[v] || 0) + 1; }); });
+    const v = Object.keys(n).find(k => n[k] >= 3); if (v) pathGo_({ t: 'add', detail: 'set', value: v }); });
+  await SB.settled(pg);
   const un = await pg.evaluate(() => { const v = sayRaw_({ w: 'mark-unanswered' }); pathGo_({ t: 'add', detail: 'yourMark', value: v }); return v; });
   await SB.settled(pg);
-  const shown = () => [...document.querySelectorAll('#s-stuff [data-do="answer"][data-k]')].map(b => b.dataset.k);
+  /* every step left answered Does not matter, so the cards are drawn */
+  for (let i = 0; i < 8 && await pg.evaluate(() => !document.querySelector('#s-stuff textarea[data-k]') && !!document.querySelector('#s-stuff [data-do="filter"][data-any]')); i++) {
+    await pg.evaluate(() => document.querySelector('#s-stuff [data-do="filter"][data-any]').click()); await SB.settled(pg); }
+  const shown = () => [...new Set([...document.querySelectorAll('#s-stuff textarea[data-k], #s-stuff [data-do="answer"][data-k]')].map(b => b.dataset.k))]; /* a card's answer place */
   const before = await pg.evaluate(shown);
   const k = before[0];
   if (!k) { SB.closeAll && SB.closeAll(); return { un, before: 0 }; }
   /* answered as the answer tap answers (shell.js DO_.answer): the try kept, then one paint */
-  const mark = await pg.evaluate(k => { LEARN.tried[k] = { typed: 'x', ink: '', given: 'x', ok: false, at: Date.now() }; paint();
+  const mark = await pg.evaluate(k => { LEARN.tried[k] = { typed: 'x', ink: '', given: 'x', ok: false, at: 1 }; paint();
     const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === k); return x ? cardScore_(x).mark : ''; }, k);
   const after = await pg.evaluate(shown);
   SB.closeAll && SB.closeAll();
