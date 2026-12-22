@@ -19,5 +19,10 @@ function read(part) {
   return part === 'web' && v ? { templates: (v.questions || []).map(listed) } : v;
 }
 const write = (part, v) => { const w = require('../gen.js').writeTarget_(target(part), v, {}); cache = null; return w; };
-const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {});
+/* the maths web's templates, derived from its one premise each time (tools/lib/maths-derive.js), never stored */
+let RET = null;
+const mathsWeb = () => { if (!all().mathsWeb) return {}; const D = require('./maths-derive.js'), hand = (read('table') || {}).templates || [];
+  const k = JSON.stringify(hand.map(t => t.id)) + cache.m; if (!RET || RET.k !== k) { RET = { k, r: {} }; RET.r = D.retired(hand); } /* RET set first: retired() reads the table again */
+  return { templates: D.web().questions, retired: RET.r }; };
+const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb()]);
 module.exports = { read, write, made, target, KEYS, BUILT };
