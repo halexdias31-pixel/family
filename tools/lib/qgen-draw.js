@@ -236,13 +236,14 @@ function ofTemplate(t, env, evaluate, fill) {
   const size = {}, label = {};
   Object.keys(d.size || {}).forEach(k => { const v = d.size[k]; size[k] = Array.isArray(v) ? v.map(e => evaluate(String(e), env)) : evaluate(String(v), env); });
   Object.keys(d.label || {}).forEach(k => { const v = d.label[k]; label[k] = Array.isArray(v) ? v.map(p => fill(p, env)) : fill(v, env); });
+  const size0 = JSON.parse(JSON.stringify(size));   /* the question's own numbers, as worked out, before any is left out (tools/checks/gen-all.js reads the drawing back against them) */
   /* a list of coordinates (grid-points: pts, mirror) keeps its 0s, which are places, not absent parts */
   Object.keys(size).filter(k => Array.isArray(size[k]) && d.kind !== 'grid-points').forEach(k => {
     const keep = size[k].map(v => Number(v) !== 0);
     size[k] = size[k].filter((_, i) => keep[i]);
     if (Array.isArray(label[k])) label[k] = label[k].filter((_, i) => keep[i]);
   });
-  return { kind: d.kind, svg: draw(d.kind, size, label) };
+  return { kind: d.kind, svg: draw(d.kind, size, label), size: size0 };
 }
 
 /* A DRAWN ANSWER (owner 29 Nov: drawn answers marked mechanically, never by a person or an AI). A template's `draw` is the question's own

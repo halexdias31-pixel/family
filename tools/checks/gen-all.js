@@ -10,8 +10,49 @@
    Planted: the marker taking any answer; a figure not drawn. because: owner (never meet an error) */
 'use strict';
 const WQ = require('./web-questions.js');
+/* WHERE A FIGURE DRAWS THINGS, READ BACK AGAINST THE QUESTION'S OWN NUMBERS (22 Dec: a grid lost its 0s and drew points in the wrong place,
+   and the labels still read right). Read from the drawing itself: a grid's lines give where each square is, so each dot, corner and dashed
+   line is read as grid numbers; a number line's ticks give where each number is, so its start and its jumps are read as numbers; a bar's
+   parts are counted. Each must be the question's own (qgen emit `figs`: the numbers as worked out, before any drawing). Null when right. */
+const A = (t, k) => { const m = new RegExp('\\b' + k + '="([^"]*)"').exec(t); return m ? m[1] : null; };
+const tags = (svg, tag) => [...String(svg).matchAll(new RegExp('<' + tag + '\\b[^>]*>', 'g'))].map(m => m[0]);
+const ends = t => ['x1', 'y1', 'x2', 'y2'].map(k => +A(t, k));   /* a line's two ends */
+const near = (list, v) => { let b = -1, d = 1e9; list.forEach((x, i) => { const e = Math.abs(x - v); if (e < d) { d = e; b = i; } }); return d < 0.6 ? b : null; };
+function place(f) {
+  const s = f.size || {}, svg = f.svg;
+  if (f.kind === 'grid-points') {
+    const L = tags(svg, 'line').filter(t => A(t, 'stroke-opacity') === '0.3').map(ends);
+    const xs = L.filter(l => l[0] === l[2]).map(l => l[0]).sort((a, b) => a - b), ys = L.filter(l => l[1] === l[3]).map(l => l[1]).sort((a, b) => b - a);
+    if (xs.length !== +s.w + 1 || ys.length !== +s.h + 1) return 'its grid has ' + (xs.length - 1) + ' by ' + (ys.length - 1) + ' squares, not ' + s.w + ' by ' + s.h;
+    const at = (x, y) => { const i = near(xs, x), j = near(ys, y); return i == null || j == null ? null : i + ',' + j; };
+    const P = [].concat(s.pts || []).map(Number), want = []; for (let i = 0; i + 1 < P.length; i += 2) want.push(P[i] + ',' + P[i + 1]);
+    const dots = tags(svg, 'circle').map(t => at(+A(t, 'cx'), +A(t, 'cy')));
+    if (dots.join(' ') !== want.join(' ')) return 'its dots stand at ' + dots.join(' ') + ', not ' + want.join(' ');
+    const polys = tags(svg, 'polygon').map(t => A(t, 'points').trim().split(/\s+/).map(p => { const [x, y] = p.split(',').map(Number); return at(x, y); }));
+    const counts = s.poly == null || s.poly === '0' ? [] : String(s.poly) === '1' ? [want.length] : String(s.poly).split(',').map(Number); let k = 0;
+    for (let n = 0; n < counts.length; n++) { const got = (polys[n] || []).join(' '), w = want.slice(k, k + counts[n]).join(' '); k += counts[n]; if (got !== w) return 'its shape ' + (n + 1) + ' runs through ' + got + ', not ' + w; }
+    const dash = tags(svg, 'line').filter(t => /stroke-dasharray/.test(t)).map(t => at(+A(t, 'x1'), +A(t, 'y1')) + ' ' + at(+A(t, 'x2'), +A(t, 'y2')));
+    const wantDash = [].concat(+s.seg ? [want[0] + ' ' + want[1]] : [], s.mirror ? (() => { const M = [].concat(s.mirror).map(Number); return [M[0] + ',' + M[1] + ' ' + M[2] + ',' + M[3]]; })() : []);
+    if (dash.slice().sort().join('|') !== wantDash.slice().sort().join('|')) return 'its dashed lines run ' + (dash.join('; ') || 'nowhere') + ', not ' + (wantDash.join('; ') || 'nowhere');
+    return null;
+  }
+  if (f.kind === 'number-line') {
+    const ticks = tags(svg, 'line').map(ends).filter(l => l[0] === l[2]).map(l => l[0]).sort((a, b) => a - b);
+    const from = +s.from, to = +s.to; if (ticks.length !== to - from + 1) return 'its line has ' + ticks.length + ' ticks, not ' + (to - from + 1);
+    const num = x => { const i = near(ticks, x); return i == null ? null : from + i; };
+    const start = tags(svg, 'circle').map(t => num(+A(t, 'cx')))[0]; if (start !== +s.start) return 'it starts at ' + start + ', not ' + s.start;
+    const hops = tags(svg, 'path').map(t => (/M\s*([\d.-]+)[ ,]+[\d.-]+\s*Q[\d.\s,-]*?([\d.-]+)[ ,]+[\d.-]+\s*$/.exec(A(t, 'd')) || []).slice(1).map(Number)).filter(h => h.length === 2);
+    if (hops.length !== +s.hops) return 'it draws ' + hops.length + ' jumps, not ' + s.hops;
+    for (let i = 0; i < hops.length; i++) { const a = num(hops[i][0]), b = num(hops[i][1]); if (a !== +s.start + i * +s.step || b !== +s.start + (i + 1) * +s.step) return 'its jump ' + (i + 1) + ' runs ' + a + ' to ' + b; }
+    return null;
+  }
+  if (f.kind === 'fraction-bar') { const R = tags(svg, 'rect'), sh = R.filter(t => A(t, 'fill') === 'currentColor').length, parts = +s.parts, bars = Math.max(1, Math.ceil(+s.shaded / parts));
+    if (R.length !== bars * parts) return 'it draws ' + R.length + ' parts, not ' + bars * parts; if (sh !== +s.shaded) return 'it shades ' + sh + ' parts, not ' + s.shaded; return null; }
+  return null;   /* a labelled sketch (not drawn accurately): its labels are read against its words (question-render, figure-shown) */
+}
 async function page(plant) {
-  const SB = require('../lib/site-browser.js'), wrongs = require('../lib/qgen.js').emit().wrongs;
+  const SB = require('../lib/site-browser.js'), E = require('../lib/qgen.js').emit(), wrongs = E.wrongs;
+  const placed = Object.keys(E.figs).map(id => { let why; try { why = place(E.figs[id]); } catch (e) { why = 'could not be read: ' + e.message; } return why && id + ': its figure is in the wrong place: ' + why; }).filter(Boolean);
   const pg = await SB.open({ as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300, js: WQ.PLANTS[plant] });
   const r = await pg.evaluate(async ([WR, RAWS, EQ, SCALES]) => {
     const RAW = new RegExp(RAWS), equal = new Function('return ' + EQ)();
@@ -46,16 +87,17 @@ async function page(plant) {
         if (x.figure && !box.querySelector('svg')) out.bad.push(id + ': its card draws no figure'); } });
     return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
+  r.placed = Object.keys(E.figs).length; r.bad = placed.concat(r.bad);
   return r;
 }
 function faults(plant) {
   const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p }))), 280000);
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('gen-all: ' + o.n + ' generated questions (' + o.figs + ' figures, ' + o.wrongs + ' planted wrong answers, ' + o.equals + ' equal forms, ' + o.cards + ' whole cards) opened and marked');
+  if (!plant) console.log('gen-all: ' + o.n + ' generated questions (' + o.figs + ' figures (' + o.placed + ' read back for place), ' + o.wrongs + ' planted wrong answers, ' + o.equals + ' equal forms, ' + o.cards + ' whole cards) opened and marked');
   const out = o.bad.slice(); if (!o.n) out.push('no generated question was found'); if (!o.figs) out.push('no generated question showed a figure');
   return out.length > 40 ? out.slice(0, 40).concat([(out.length - 40) + ' more']) : out;
 }
-module.exports = { fail: 'a generated question is not whole, or its marking is wrong',
+module.exports = { place, fail: 'a generated question is not whole, or its marking is wrong',
   pass: 'every generated question the site shows: whole, its figure its own, its key and an equal form scoring, its planted wrong answer not',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a figure not drawn', p: 'fig' }] };
