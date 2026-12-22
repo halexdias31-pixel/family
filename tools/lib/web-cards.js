@@ -85,6 +85,10 @@ function cards(T) {
   concepts().forEach(c => { C.byId.set(c.id, c); (c.statements || []).forEach(s => { if (!C.bySt.has(s)) C.bySt.set(s, []); C.bySt.get(s).push(c); }); });
   const tree = s => { const x = CU().entries().find(e => e.country === 'uk' && e.subject === s); return new Map(((x && x.T.nodes) || []).map(n => [n.id, n.name])); };
   const UK = { maths: tree('maths'), english: tree('english') };
-  return topics(T).map(t => Object.assign({ topic: t }, card(t, C, UK)));
+  /* A PRACTICAL (owner, 22 Dec): an idea whose web gives it steps to follow (an observation: the way to see it yourself) has its own card of them */
+  return [].concat(...topics(T).map(t => { const one = Object.assign({ topic: t }, card(t, C, UK)), P = t.n.practical;
+    if (!P || !P.length) return [one];
+    const html = '<p><b>What it shows:</b> ' + esc(t.n.def) + '</p><p><b>Steps to follow:</b></p><ol>' + P.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+    return [one, { topic: t, practical: true, example: null, row: { book_id: PREFIX + t.pid + '-PRACTICAL', title: 'Practical: ' + t.n.name, chapter: '1', web: t.e.subject + ':' + t.node + '#practical', set: t.pid, active: 'True', lib_has: 'html', html } }]; }));
 }
 module.exports = { cards, topics, WEBS, PREFIX };
