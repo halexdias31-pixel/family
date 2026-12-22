@@ -8,7 +8,7 @@
 'use strict';
 const vm = require('vm');
 /* (a past paper since the company worksheets were retired, 22 Dec: KS2 2025 Paper 3, its 9(a) and 9(b) and question 7) */
-const AT = 'type=Task&category=Questions&subject=Maths&madeBy=STA&keyStage=KS2&paperSide=Question&examYear=2025&tier=%E2%88%97&topic=%E2%88%97&set=Paper+3%3A+Reasoning+(STA)&outOf=%E2%88%97&question=%E2%88%97';
+const AT = 'type=Task&category=Questions&subject=Maths&madeBy=STA&keyStage=KS2&paperSide=Question&examYear=2025&tier=%E2%88%97&topic=%E2%88%97&set=Paper+3%3A+Reasoning+(STA)&outOf=%E2%88%97&question=%E2%88%97&country=%E2%88%97'; /* a country left open (22 Dec: Country, a view) */
 const PLANTS = {
   twice: ['js/shell.js', t => t.replace('if (numF.length) sp.pills =', 'if (false) sp.pills =')],
   order: ['js/shell.js', t => t.replace('(src(a) - src(b)) || byQn(a, b) ||', '(src(a) - src(b)) ||')],
