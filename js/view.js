@@ -356,7 +356,7 @@ const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the 
   /* worked out once a kind, detail and language, kept on the function (a paint said a kind's label for every record: kindSay_) */
   const M = label_.once || (label_.once = new Map()), key = (typeof lang_ === 'function' ? lang_() : '') + '\u0000' + k + '\u0000' + p, had = M.get(key); if (had !== undefined) return had;
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  const v = capFirst_(sayWords_(s)); if (M.size > 5000) M.clear(); M.set(key, v); return v; }; /* in the person's language (sayWords_). because: persons */
+  const v = (() => { return capFirst_(sayWords_(s)); })(); M.set(key, v); return v; }; /* in the person's language (sayWords_). because: persons */
 const detailWords_ = (k, p, v) => {
   if (detailUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   if (detailUnit_(k, p) === SHARED_SETTINGS.currency && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) }); /* a price in pounds (owner, 11 Dec: one task standard) */
