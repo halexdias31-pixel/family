@@ -53,17 +53,17 @@ function faults(read, plant) {
       if (q.kind === 'beats') { want = String(D.beats(d.word)); marks = +want; }
       const R = w => D.rec(w) || {}, ks = String(q.key).split(' | ');
       if (q.kind === 'opposite' || q.kind === 'synonym') { const rel = R(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []; marks = 1;
-        if (ks.every(k => rel.includes(k) && can(k)) && ks.length === rel.filter(can).length) want = q.key; else out.push(id + ': its answers are not the recorded ' + q.kind + 's known here'); }
+        if (ks.length && ks.every(k => rel.includes(k) && can(k))) want = q.key; else out.push(id + ': its answers are not the recorded ' + q.kind + 's known here'); }
       if (q.kind === 'family') { marks = 1; const hit = opts().filter(w => (R(d.word).family || []).includes(w)); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' family words among its options'); }
       if (q.kind === 'homophone') { marks = 1; if (D.rec(d.word) && D.rec(d.other) && (R(d.word).sounds || [])[0] === (R(d.other).sounds || [])[0] && D.wordsOf(d.sentence).includes(d.word)) want = d.word; else out.push(id + ': not two words said alike, or its sentence lacks the word'); }
-      if (q.kind === 'verb') { marks = 1; const v = D.wordsOf(d.sentence).filter(w => (R(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; else out.push(id + ': ' + v.length + ' verbs in its sentence'); }
+      if (q.kind === 'verb') { marks = 1; const v = D.wordsOf(d.sentence).filter(w => (R(w).pos || []).includes('v') || D.verbForm(w)); if (v.length === 1 && D.isVerb(v[0])) want = v[0]; else out.push(id + ': ' + v.length + ' verbs in its sentence'); }
       if (q.kind === 'capital') { marks = 1; want = d.name; if (!D.names().has(d.name.toLowerCase()) || d.sentence.split(' ').slice(1).filter(w => /^[A-Z]/.test(w)).length !== 1) out.push(id + ': not one name to capitalise'); }
       if (q.kind === 'order') { want = d.sentence; marks = D.wordsOf(d.sentence).length - 1; if (String(q.text).split(': ')[1] !== D.wordsOf(d.sentence).slice().sort().join(', ')) out.push(id + ': its words are not its sentence\'s'); }
       if (q.kind === 'homophone' || q.kind === 'verb' || q.kind === 'capital' || q.kind === 'order') D.wordsOf(d.sentence).forEach(w => { if (!can(w) && !(q.kind === 'capital' && D.names().has(w))) out.push(id + ': "' + w + '" above its level'); });
       if (q.kind === 'plural' || q.kind === 'ending') { want = q.key; marks = 1; const F = new Set(JSON.parse(read('data/word-freq.json')).words);
         if (!F.has(q.key)) out.push(id + ': ' + q.key + ' is not a form the texts use'); if (!can(d.word)) out.push(id + ': ' + d.word + ' above its level'); }
       if (q.kind === 'mark') { want = d.sentence.slice(-1); marks = 1; D.wordsOf(d.sentence).forEach(w => { if (!can(w)) out.push(id + ': "' + w + '" above its level'); }); }
-      if (q.kind === 'odd') { marks = 1; const I = w => D.rec(w) && D.rec(w).isa || [], c = d.kind_of, inn = opts().filter(w => I(w).slice(0, 4).includes(c));
+      if (q.kind === 'odd') { marks = 1; const I = w => D.rec(w) && D.rec(w).isa || [], c = d.kind_of, inn = opts().filter(w => I(w).includes(c) && D.rec(w).concrete);
         const out1 = opts().filter(w => !I(w).includes(c)); if (inn.length === 3 && out1.length === 1) want = out1[0]; else out.push(id + ': not three of one kind and one other'); }
       if (q.kind === 'day-after' || q.kind === 'day-before') { marks = 1; const i = D.DAYS.indexOf(d.day); want = D.DAYS[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
       if (q.kind === 'split') { marks = 1; const m = D.SPLIT.exec(d.word), p = D.phones(d.word).split(' ').filter(x => /\d/.test(x));

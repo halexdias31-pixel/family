@@ -22,6 +22,8 @@ const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/sso
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
 const mark = (k, parts) => OPEN + k + ':' + parts.join(SEP) + SHUT;
 
+/* nothing but a bracket's middle pieces (and spaces) */
+const MIDS_ONLY_RE = /^[\s\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]*$/;
 /* THE PIECES: left/right x top/middle/bottom, and the Unicode piece each draws */
 const PIECE = { '\uf8eb': '⎛', '\uf8ec': '⎜', '\uf8ed': '⎝', '\uf8f6': '⎞', '\uf8f7': '⎟', '\uf8f8': '⎠',
   '\uf8ee': '⎡', '\uf8ef': '⎢', '\uf8f0': '⎣', '\uf8f9': '⎤', '\uf8fa': '⎥', '\uf8fb': '⎦',
@@ -63,19 +65,24 @@ function vectors(rows, bars) {
       let c = rows[r].length;
       while (c >= 0 && (c = rows[r].lastIndexOf(L[0], c)) !== -1) {
         const right = rows[r].indexOf(R[0], c + 1);
-        /* its bottom piece: the next rows, near the same column (layout may set it a column or two off) */
+        /* its bottom piece: the next rows, near the same column (layout may set it up to five columns off where it squeezes a row) */
         let b = -1, bc = -1;
+        /* (where a row of brackets is squeezed, each bottom piece drifts further right: the i-th top piece on its row is the i-th bottom
+           piece on the first row below with as many, when it lies within a few columns) */
+        { const at = (s0, ch) => [...s0].map((x, i) => (x === ch ? i : -1)).filter(i => i >= 0), tops = at(rows[r], L[0]), i = tops.indexOf(c);
+          for (let k = r + 1; k <= r + 5 && k < rows.length && b < 0; k++) { const bots = at(rows[k], L[2]); if (bots.length && bots.length === tops.length && Math.abs(bots[i] - c) <= 8) { b = k; bc = bots[i]; } } }
         for (let k = r + 1; k <= r + 5 && k < rows.length && b < 0; k++) {
           for (let d = 0; d <= 3 && b < 0; d++) [c + d, c - d].forEach(x => { if (b < 0 && rows[k][x] === L[2]) { b = k; bc = x; } });
           /* a row with none of the bracket's pieces near the column ends the search */
           /* (a row the layout slipped in between, blank at the bracket, does not) */
-          if (b < 0 && ![...rows[k].slice(Math.max(0, c - 3), c + 4)].some(ch => ch === L[1]) && !blank(rows[k], Math.max(0, c - 1), c + 2)) break;
+          if (b < 0 && ![...rows[k].slice(Math.max(0, c - 5), c + 6)].some(ch => L.includes(ch)) && !blank(rows[k], Math.max(0, c - 1), c + 2)) break;
         }
         const bRight = b < 0 ? -1 : rows[b].indexOf(R[2], bc + 1);
         if (right < 0 || b < 0 || bRight < 0) { c--; continue; }
         /* the entries: what each row holds between its left and right pieces */
         const seg = k => { const s = rows[k], from = k === r ? c : k === b ? bc : [...s].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && L.includes(ch));
-          if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
+          /* (a row the layout squeezed, holding only pieces near the column, is an empty one: its lone pieces are cleared below) */
+          if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) || (k !== r && k !== b && MIDS_ONLY_RE.test(s.slice(Math.max(0, c - 6), c + 7))) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
           if (to >= s.length) return null; let end = to; while (end + 1 < s.length && R.includes(s[end + 1])) end++;
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
@@ -83,9 +90,10 @@ function vectors(rows, bars) {
         const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
         /* A POINT OF FRACTIONS IN TALL BRACKETS (22 Dec: AQA's "(−1/2, −1/8)" read as three rows of pieces): three rows, the middle holding only
            signs and commas (and a whole number's own figure), top and bottom as many figures as it has places for fractions, each place its signed fraction, numerator over denominator */
-        if (segs.length === 3 && L[0] === '\uf8eb' && /^[\s\u2212\-\u2013,\d]*,[\s\u2212\-\u2013,\d]*$/.test(segs[1].inner)) {
+        /* (and one signed fraction alone, its middle a sign only: a scheme's exponent "i(−3π/4)", 22 Dec: AQA 7367) */
+        if (segs.length === 3 && L[0] === '\uf8eb' && (/^[\s\u2212\-\u2013,\d]*,[\s\u2212\-\u2013,\d]*$/.test(segs[1].inner) || /^\s*[\u2212\-\u2013]\s*$/.test(segs[1].inner))) {
           const m = segs[1], cut = [m.from]; for (let i = m.from; i < m.to; i++) if (rows[r + 1][i] === ',') cut.push(i); cut.push(m.to);
-          const nums = k => [...rows[k].slice(0, segs[k - r].to).matchAll(/\d{1,4}/g)].filter(x => x.index >= segs[k - r].from).map(x => ({ from: x.index, to: x.index + x[0].length, t: x[0] }));
+          const nums = k => [...rows[k].slice(0, segs[k - r].to).matchAll(/\d{1,4}[\u03c0\u03b8]?|[\u03c0\u03b8]/g)].filter(x => x.index >= segs[k - r].from).map(x => ({ from: x.index, to: x.index + x[0].length, t: x[0] }));
           const T = nums(r), B = nums(b);
           /* (a place whose middle holds its own figure, "(−1, −1/3)", is a whole number: the fractions fill the others) */
           const place = i => rows[r + 1].slice(cut[i] + (i ? 1 : 0), cut[i + 1]), whole = i => /\d/.test(place(i)), fr = cut.slice(1).map((v, i) => i).filter(i => !whole(i));
@@ -125,7 +133,8 @@ function vectors(rows, bars) {
       }
     }
   }
-  return rows;
+  /* a row of nothing but a bracket's middle pieces says nothing once its brackets are read: cleared */
+  return rows.map(x => (/[\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]/.test(x) && MIDS_ONLY_RE.test(x) ? '' : x));
 }
 
 /* ---------- FRACTIONS AND POWERS, from rows above and below ---------- */
@@ -404,7 +413,9 @@ function inlineSubs(words, skip) {
 }
 function applySubs(rows, found, rowAt) {
   found.forEach(f => {
-    const re = new RegExp('((?<![A-Za-z])' + reEsc(f.base) + ')\\s?' + f.sub.map(reEsc).join('\\s*') + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : '(?![0-9A-Za-z])'));
+    /* (its letter as a font's own map reads it: the bbox words say "l" where an Advent Pi font prints λ) */
+    const base = f.base.length === 1 ? '(?:' + [f.base].concat(FONT_MAPS.map(F => F.map && F.map[f.base]).filter(Boolean)).map(reEsc).join('|') + ')' : reEsc(f.base);
+    const re = new RegExp('((?<![A-Za-z\u03b1-\u03c9])' + base + ')\\s?' + f.sub.map(reEsc).join('\\s*') + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : '(?![0-9A-Za-z])'));
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
     rows[k] = rows[k].replace(re, (m, base) => base + mark('d', [f.sub.join('')]));
@@ -428,7 +439,7 @@ const DINGS = [
 function fontGlyphs(text, pieces, only) {
   const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') { if (only && !only.test(x.family)) { (by[ch] = by[ch] || new Set()).add('\u0000other'); continue; } /* (a code another font prints too is left: never a guess) */ const d = DINGS.find(D => D.family.test(x.family.replace(/^[A-Z]{6}\+/, '')));
     (by[ch] = by[ch] || new Set()).add(d ? d.map[ch.charCodeAt(0) - 0xf000] || '' : ''); } });
-  return String(text).replace(new RegExp(DING_RE.source, 'g'), ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; const u = [...s][0]; return u || ch; });
+  return String(text).replace(new RegExp(DING_RE.source, 'g'), ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; const u = [...s][0]; /* (a code only another font prints is that font's: left) */ return u && u !== '\u0000other' ? u : ch; });
 }
 /* ---------- FONTS WHOSE CODES ARE NOT THEIR LETTERS ---------- */
 /* Some maths fonts carry no true map from their codes to letters: MT Extra prints its ellipsis at Symbol's private code U+F026, and the
@@ -456,6 +467,11 @@ const FONT_MAPS = [
     P: '\u2211', X: '\u2211', p: '\u221a', q: '\u221a', n: '\u222b' },
     /* the radical's bar, drawn in pieces at the code its ToUnicode calls the ffi ligature: no letter */
     map: { '\ufb03': '' } },
+  /* Advent 3B2's Greek "Pi" fonts: plain WinAnsi Latin letters whose glyphs are Greek, their glyph names Latin too (read off the glyphs,
+     22 Dec: AQA 7367 printed "eigenvalues l1, l2", "r = a + m b", "e^iy", "−p < y ≤ p"); the third its list bullet */
+  { family: /AdvPi1$/i, map: { l: 'λ', p: 'π' } },
+  { family: /AdvPi2$/i, map: { a: 'α', b: 'β', m: 'μ', y: 'θ' } },
+  { family: /AdvPi3$/i, map: { '*': '•' } },
   { family: /AdvP4C4E51/i, names: { C25: 'π' } },
   { family: /AdvP4C4E59/i, names: { C22: 'ℏ' } },
   { family: /AdvPS0601/i, names: { C176: '°' } }
@@ -575,8 +591,10 @@ function fontFix(text, pieces, encodings) {
         /* the words beside it as they now read (a neighbour of the same font may be read already) */
         const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : asRead(y));
         const pw = prev && dec(prev).trim().split(/\s+/).pop(), nw = next && asRead(next).trim().split(/\s+/)[0]; if (!pw && !nw) { place(x, raw, raw.split(c).join(F.map[c])); return; }
-        const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(raw) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
-        const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) { place(x, raw, raw.split(c).join(F.map[c])); return; }
+        /* both neighbours, else the word before it alone (a subscript after it may sit a row lower), else the word after it alone */
+        const lone = '(?![0-9A-Za-z])', tries = [new RegExp((pw ? reEsc(pw) + '[ \\t]*' : '') + reEsc(raw) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''))];
+        if (pw && nw) { tries.push(new RegExp(reEsc(pw) + '[ \\t]*' + reEsc(raw) + lone)); tries.push(new RegExp('(?<![0-9A-Za-z])' + reEsc(raw) + '(?=[ \\t]*' + reEsc(nw) + ')')); }
+        const p = pages[x.pg]; if (p === undefined) return; let m = null; for (const re of tries) if ((m = re.exec(p))) break; if (!m) { place(x, raw, raw.split(c).join(F.map[c])); return; }
         const at = m.index + m[0].length - raw.length;
         pages[x.pg] = p.slice(0, at) + raw.split(c).join(F.map[c]) + p.slice(at + raw.length);
       });

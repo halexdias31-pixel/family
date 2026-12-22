@@ -87,10 +87,12 @@ const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
 /* A RECORD'S DETAIL KIND (step 3a): a library row folded into task answers its activity's details (its activity's steps). */
 const detailKind_ = x => libAct_(x);
 /* THE FIRST SPLIT, FROM THE STORED DATA (owner, 10 Dec: the first screen is derived, kind first, then activity, then teaches...): the first
-   stored detail (the record's own `kind` and `activity`, then each detail read from a row, in the door order: view.js stepOrder_) whose values
+   stored detail (the record's own system words, `kind` and `activity` (SYSTEM_WORDS_), then each detail read from a row, in the door order: view.js stepOrder_) whose values
    across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by label_; no door or
    shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
-const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.detail)).filter((f, i, a) => a.indexOf(f) === i);
+/* the record's own words first: the schema's system words (schema.json task: kind, then activity, in its order), never a typed list */
+const SYSTEM_WORDS_ = () => { const D = ((((TASK_KINDS.schema || {}).kinds || {}).task) || {}).details || {}; return Object.keys(D).filter(f => D[f] && D[f].system && D[f].type === 'word'); };
+const topSplit_ = rows => { const fs = SYSTEM_WORDS_().concat(stepOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.detail)).filter((f, i, a) => a.indexOf(f) === i);
   for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
     if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
   return { f: 'kind' }; };
