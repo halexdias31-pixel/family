@@ -495,6 +495,10 @@ const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open details of the ca
 let CARD_SIBS_ = { k: '', m: new Map() }, CARD_SIBS_N_ = 0; /* CARD_SIBS_N_: siblings worked out (tools/checks/draw-touch.js) */
 const cardLoadKey_ = all => [typeof LOADS === 'object' ? LOADS.applied : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', (all || []).length, USER ? USER.personId || '' : ''].join('|');
 const cardSibsKept_ = all => { const lk = cardLoadKey_(all); if (CARD_SIBS_.k !== lk) CARD_SIBS_ = { k: lk, m: new Map() }; return CARD_SIBS_.m; };
+/* A QUESTION'S SET, AS THE LIBRARY HOLDS IT (its paper card: the set's own topics and level), found by paper id once a library */
+const CARD_SET_ = new WeakMap();
+const cardSetOf_ = x => { const cards = typeof LEARN === 'object' && LEARN && LEARN.index && LEARN.index.cards; if (!cards || !x) return null;
+  let m = CARD_SET_.get(cards); if (!m) CARD_SET_.set(cards, m = new Map(cards.map(c => [String(c.paper_id), c]))); return m.get(String(x.paper_id)) || null; };
 const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; if (!last || !all) return [x]; const k = JSON.stringify(STUFF.filters) + '\u0001' + x.kind /* the whole path: the siblings are what every other step keeps (path-walk 469415: Icons taken off kept the Icons siblings) */, m = typeof cardSibsKept_ === 'function' ? cardSibsKept_(all) : null; if (!m) return kept_(all, last.detail).filter(y => y.kind === x.kind); if (!m.has(k)) { CARD_SIBS_N_++; m.set(k, kept_(all, last.detail).filter(y => y.kind === x.kind)); } return m.get(k); };
 /* EACH DETAIL'S VALUES COUNTED ONCE A VIEW (owner, 13 Dec: slowness): how many of the view hold a value, and how many hold each one, so asking
    whether a value is on all of them reads no task again. CARD_COUNT_N_ counts the views counted (tools/checks/draw-touch.js). */
@@ -517,6 +521,9 @@ const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
+  /* A CARD SAYS ITS OWN DETAILS ONLY (owner, 22 Dec): with its set on the path, what every question of the set shares is the set's (its topics,
+     its level), so a set of one question says none of them again on its card. tools/checks/card-own.js */
+  const setOnly = one && vs.length === 1 && STUFF.filters.some(c => c.detail === 'set' && c.value !== ANY_), setCard = setOnly ? cardSetOf_(x) : null;
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per task, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
   stepOrder_().filter(f => (open.has(f.detail) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
     ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.detail])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
@@ -527,6 +534,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     const fs = detailSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
+    if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
     if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
