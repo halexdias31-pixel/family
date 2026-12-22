@@ -79,7 +79,10 @@ function look(o) {
   /* THE PATH SAYS EVERY CHOICE THE ADDRESS HOLDS (Practicals › Biology › KS3 drew a path of Task › Practicals alone: two choices gone from
      sight, the subject step asked again); and no step offers a choice the address already holds */
   const held = [...new URLSearchParams(String(location.hash || '').slice(1))], pills = S.querySelectorAll(':scope > p.chips:first-child [data-do="unfilter"]').length;
-  if (pills < held.length) say('path-lost', 'the address holds ' + held.length + ' choices (' + held.map(([k, v]) => k + '=' + v).join(' › ') + '), the path shows ' + pills);
+  /* ONE MEANING ONCE (owner, 21 Dec; js/shell.js pathOnce_): a choice whose words a later choice says again (Questions, then Question) is said
+     by the later tag alone, so it is no choice lost */
+  const said = v => (typeof meaning_ === 'function' ? meaning_(v) : String(v).toLowerCase()), folded = held.filter(([, v], i) => v !== '\u2217' && held.slice(i + 1).some(([, w]) => w !== '\u2217' && said(w) === said(v))).length;
+  if (pills < held.length - folded) say('path-lost', 'the address holds ' + held.length + ' choices (' + held.map(([k, v]) => k + '=' + v).join(' › ') + '), the path shows ' + pills);
   const dup = held.map(([k, v]) => k + '=' + v).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) say('choice-again', 'the address holds ' + [...new Set(dup)].join(', ') + ' more than once');
   /* THE STEPS: every p.chips after the logo row that holds filter buttons */
   const steps = [...S.querySelectorAll(':scope > p.chips')].slice(1);
@@ -88,7 +91,9 @@ function look(o) {
     const real = bs.filter(b => !b.dataset.any), names = real.map(b => (b.innerText || b.textContent).trim());
     if (!bs.length) return;
     const dup = names.filter((n, i) => names.indexOf(n) !== i); if (dup.length) say('duplicate-choice', bs[0].dataset.f + ': ' + JSON.stringify([...new Set(dup)]));
-    if (real.length === 1) say('one-choice', bs[0].dataset.f + ' offers only ' + JSON.stringify(names[0]));
+    /* a detail only some hold (declared `some`: whose it is) is a choice with one value while it narrows (owner, 9 Dec; js/view.js nextStepsNow_) */
+    const some = (() => { try { return typeof detailDef_ === 'function' && !!detailDef_(bs[0].dataset.f).some; } catch (e) { return false; } })();
+    if (real.length === 1 && !some) say('one-choice', bs[0].dataset.f + ' offers only ' + JSON.stringify(names[0]));
     if (names.some(n => !n)) say('empty-step', bs[0].dataset.f + ' has a choice with no words'); });
   /* A DRAWING WITH A HOLE IN ITS NUMBERS (a line to y2="NaN" is drawn nowhere): any svg attribute that is NaN, undefined or Infinity */
   [...S.querySelectorAll('svg, svg *')].forEach(e => { for (const a of e.attributes) if (/\bNaN\b|\bundefined\b|Infinity/.test(a.value)) { say('broken-diagram', e.tagName + ' ' + a.name + '="' + a.value.slice(0, 40) + '" in ' + ((e.closest('article.card') || S).querySelector('[data-k]') || { dataset: {} }).dataset.k); break; } });
@@ -107,7 +112,9 @@ function look(o) {
     new URLSearchParams(String(location.hash || '').slice(1)).forEach((v, k) => { if (!(k in order)) order[k] = i++; });
     stepOrder_().forEach(f => { if (!(f.detail in order)) order[f.detail] = i++; }); } } catch (e) { order = o.order; }
   const tagsOf = c => [...c.querySelectorAll('.pill[data-f], [data-do="filter"][data-f]')].filter(b => !b.closest('.pair, .ans, [data-toggles]')) /* the score pair (got of out of) is the card's mark, not a tag */.map(b => ({ f: b.dataset.f, v: b.dataset.v != null ? b.dataset.v : (b.innerText || '').trim() }));
-  cards.forEach(c => { const fs = tagsOf(c).map(t => t.f).filter(f => f in order), ix = fs.map(f => order[f]);
+  /* within the card's one order (js/shell.js cardRank_: pictures first, when, length, … kinds.json cardOrder), its places come first, the path's order within a place */
+  const place = f => { try { return typeof cardRank_ === 'function' ? Math.round(cardRank_(f) * 1000) : 0; } catch (e) { return 0; } };
+  cards.forEach(c => { const fs = tagsOf(c).map(t => t.f).filter(f => f in order), ix = fs.map(f => place(f) * 1e6 + order[f]);
     for (let k = 1; k < ix.length; k++) if (ix[k] < ix[k - 1]) { say('tag-order', cid(c) + ': ' + fs.join(' > ')); break; } });
   if (cards.length > 1) { const all = cards.map(c => new Set(tagsOf(c).map(t => t.f + '=' + t.v))), first = [...all[0]];
     first.filter(k => all.every(s => s.has(k))).forEach(k => say('tag-same', 'every one of ' + cards.length + ' cards says ' + k)); }

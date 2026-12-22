@@ -8,7 +8,7 @@ const AT = '#type=Task&category=Questions&exam=GCSE&subject=Maths&madeBy=Edexcel
 const WANT = 3; /* Edexcel GCSE Maths' three papers, each a choice (the company worksheets this once counted, 84 at GCSE, were retired 22 Dec) */
 const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
   /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */
-  off: t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}') }; /* and no stepping back from an empty step (js/shell.js), which would fetch them by a wider path */
+  off: t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?').replace('{ STUFF.filters.pop(); stepBackBase_(); return paintPath_(); }', '{}') }; /* and no stepping back from an empty step (js/shell.js), which would fetch them by a wider path */
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });

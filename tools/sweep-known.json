@@ -8,42 +8,6 @@
    "why": "a Finder tap whose first paint took over 300 ms on a loaded machine; the Finder speed work owns it"
   },
   {
-   "cls": "tag-same",
-   "match": ".",
-   "route": "card tags (js/shell.js cardSplit_)",
-   "why": "one cause: a card says an open facet every card in view shares (owner: a card says only what tells it from its siblings): questionNumber with a question number on the path (Reading level 27 › question=6), book=Business (Info cards › Business › any exam › any book), set=As letras “ã” fazem /ɐ̃/ on all 34 cards at Nível de leitura 24 › any set › any out of"
-  },
-  {
-   "cls": "tag-order",
-   "match": ".",
-   "route": "card tags (js/shell.js cardSplit_ / pathSteps_)",
-   "why": "one cause: a card's open tags follow js/shell.js stepOrder_ (the steps' counts), while the path asks in its own order (fewer groups first), so a card can say century before tradition after the path asked tradition first (Icons › Christ › any tradition › any century: 117 icon cards, e.g. task:icon-christ_pantokrator), or topic before set (GL Assessment › any set › any topic: q:Q-T-GL-11P-maths-2-1), or exam > keyStage > category > subject (ct:TB-GCSE-RS#0). Tags should be said in the order the path asked."
-  },
-  {
-   "cls": "one-choice",
-   "match": ".",
-   "route": "Finder steps (js/view.js, js/shell.js madeWhose_)",
-   "why": "a step whose only real choice is forced: as the made-up child, Person › any focus asks Whose with Made by me alone; Info cards › Maths › any key stage › SATs › book=GCSE Maths, point by point › book=GCSE Maths asks book again with Maths alone (the book step asked twice, and a GCSE book under SATs)"
-  },
-  {
-   "cls": "no-op-choice",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "a choice moves the address and draws the same screen: Inserts › English › GCSE offers KS1 and KS2, and KS1 draws the same screen with KS1 offered again (GCSE also missing from the path)"
-  },
-  {
-   "cls": "path-lost",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "the path shows fewer choices than the address holds: Practicals › Biology › KS3 draws Task › Practicals and asks Chemistry/Maths/Physics; Inserts › English › GCSE draws Task › Inserts › English"
-  },
-  {
-   "cls": "choice-again",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
-  },
-  {
    "cls": "never-settled",
    "match": "after question=",
    "route": "library slices (js/learn.js), unverified",
