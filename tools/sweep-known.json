@@ -1,0 +1,6 @@
+{
+  "_": "KNOWN FAULTS of the whole-site sweep (tools/sweep.js): each a fault class, a pattern over what the sweep says, and the area that owns the fix. A known fault is said in every run but fails nothing; a fault not listed here turns the sweep red. An entry goes the moment its fix lands (a full run, --full, says each entry it no longer sees). Never add an entry to make a run green without the area that owns it named.",
+  "known": [
+    { "cls": "slow-tap", "match": ".", "route": "Finder speed (js/view.js, js/shell.js)", "why": "a Finder tap whose first paint took over 300 ms on a loaded machine; the Finder speed work owns it" }
+  ]
+}
