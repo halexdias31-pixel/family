@@ -80,6 +80,9 @@ function tabSheet_(name, head) {
   if (sh && head && head.length && !sh.getLastRow()) tabPut_(sh, 1, 1, [head]);
   return sh;
 }
+/* THE SAME, FROM A FRESH OPEN OF THE LEDGER (a tab deleted since this run first opened it is found or made again by its name, never by the
+   handle held: library-machine.gs libMachineTab_). */
+function tabSheetFresh_(name, head) { delete _open[ledgerId_()]; return tabSheet_(name, head); }
 /* A NEW TAB IN A BOOK, its header the first row (setup). */
 function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); return sh; }
 /* A TAB GONE (an expired backup). */
