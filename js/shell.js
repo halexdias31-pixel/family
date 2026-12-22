@@ -685,7 +685,7 @@ const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
-function paint() { STUFF.filters = STUFF.base.slice(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
+function paint() { STUFF.filters = STUFF.base.slice(); if (typeof attemptArrive_ === 'function') attemptArrive_(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
 /* A DRAW THAT THROWS IS NEVER A DEAD SCREEN (owner, 11 Dec: signed in on his iPhone, Person showed its step row and nothing under it, and no
    tap did anything): the reason is drawn with Sign in again, the screen is live to the touch (no data-was), and the backend's log is told
    once what threw and where (backend postClientError_), so the cause is read, never guessed. tools/checks/signed-person.js. because: should.now+persons */
