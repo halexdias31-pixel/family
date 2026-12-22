@@ -49,6 +49,8 @@ function entries(dir) {
   });
   /* THE @FAMILY ENGLISH WEB (owner 21 Dec): a tree of its own premises, read as one more curriculum file (settings.json englishWeb, country web) */
   if (dir === DIR) { const W = ((SD.json('data/settings/settings.json') || {}).englishWeb || {}).value; if (W && Array.isArray(W.nodes)) out.push(headingsOf({ country: 'web', subject: 'english', file: 'data/settings/settings.json#englishWeb', T: W })); }
+  /* THE @FAMILY MATHS WEB (owner 22 Dec): derived every time from its one premise (tools/lib/maths-derive.js), never stored */
+  if (dir === DIR && (SD.json('data/settings/settings.json') || {}).mathsWeb) out.push(headingsOf({ country: 'web', subject: 'maths', file: 'data/settings/settings.json#mathsWeb', T: require('./maths-derive.js').web() }));
   return out;
 }
 const ofSubject = (E, k) => (E || entries()).filter(e => e.subject === k);
