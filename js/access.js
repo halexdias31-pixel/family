@@ -77,7 +77,17 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u)
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (!!makerId_(x) && me.indexOf(makerId_(x)) !== -1)
     || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
+/* ONE ANSWER A PAINT (an owner's tap asked every record whether its money shows, for every money detail, at every paint: ~0.3 s): whether the
+   viewer sees a record's detail is kept on the record for the paint, the viewer and the record's data version (shell.js DETAIL_PAINT_,
+   detailVer_); a new paint, viewer or data asks again. Off the site (no paints) asked every time. tools/checks/sees-once.js */
+const SEES_SYM_ = typeof Symbol === 'function' ? Symbol('sees') : '__sees';
 function sees_(x, field, u = USER) {
+  if (!x) return false;
+  if (!field || typeof DETAIL_PAINT_ !== 'number' || typeof detailVer_ !== 'function' || typeof x !== 'object' || !Object.isExtensible(x)) return seesNow_(x, field, u);
+  detailVer_(); const v = DETAIL_VER_N_, p = DETAIL_PAINT_; let m = x[SEES_SYM_];
+  if (!m) { m = { v, p, u, by: {} }; Object.defineProperty(x, SEES_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); } else if (m.v !== v || m.p !== p || m.u !== u) { m.v = v; m.p = p; m.u = u; m.by = {}; }
+  return field in m.by ? m.by[field] : (m.by[field] = seesNow_(x, field, u)); }
+function seesNow_(x, field, u = USER) {
   if (!x) return false;
   /* AN AGE RATING (owner, 22 Dec; js/shared-age.js): hidden from a person under it, by their birthday (the sign-in's dob parts); the site's holder sees all. */
   if (!(u && u.site) && ageRatedOut_(x, u ? ageFromParts_(u.dob_y, u.dob_m, u.dob_d) : null)) return false;
