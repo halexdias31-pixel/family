@@ -90,6 +90,8 @@ const fill = (pat, env) => {
   return out.replace(TERM_ONE, (m, a, b, c, d) => (a != null ? a + b : c + d));
 };
 
+/* A FILLED TEXT'S DECIMALS IN A LANGUAGE'S OWN MARK (Intl.NumberFormat): 3.5 is 3,5 where the language writes a comma. because: world:cldr */
+const inLangNums = (lang, s) => { const mark = new Intl.NumberFormat(lang).formatToParts(1.5).find(p => p.type === 'decimal').value; return mark === '.' ? s : s.replace(/(\d)\.(\d)/g, '$1' + mark + '$2'); };
 /* THE SEEDED DRAW: the same template and seed always give the same numbers. */
 function rng(seed) {
   let a = seed >>> 0;
@@ -134,7 +136,7 @@ const liveTable = t => { const e = CU().entries().find(x => x.country === t._cc 
 const nodeOf = (t, D) => ((D || liveTable(t)).nodes || []).find(n => n.id === t._node) || null;
 function version(t, D) {
   if (t._v && t._D === (D || null)) return t._v;
-  const own = {}; Object.keys(t).filter(k => k[0] !== '_').forEach(k => { own[k] = t[k]; });
+  const own = {}; Object.keys(t).filter(k => k[0] !== '_' && k !== 'words').forEach(k => { own[k] = t[k]; }); /* its words in other languages are a view, never a new question (owner, 22 Dec) */
   const v = crypto.createHash('sha1').update(canon(own) + '\n' + canon(nodeOf(t, D))).digest('hex').slice(0, 8);
   Object.defineProperty(t, '_v', { value: v, configurable: true, writable: true });
   Object.defineProperty(t, '_D', { value: D || null, configurable: true, writable: true });
@@ -155,6 +157,9 @@ function make(t, nums, D) {
     text: fill(t.text, env), key: fill(t.key, env), typed: (t.typed || []).map(p => fill(p, env)), wrong: t.wrong == null ? null : fill(t.wrong, env),
     say: t.say ? fill(t.say, env) : null, answer_type: t.answer_type, marks: t.marks, env, diagram: DR.ofTemplate(t, env, evaluate, fill),
   };
+  /* THE SAME QUESTION IN EACH LANGUAGE (owner, 22 Dec: any country, any language): the template's `words.<lang>.text`, filled from the same
+     numbers, each decimal written with that language's own mark (Intl: 3,5 in pt-BR); the maths, the key and the marking are one. because: persons+world:cldr */
+  q.words = Object.fromEntries(Object.entries(t.words || {}).map(([l, w]) => [l, Object.assign({ text: inLangNums(l, fill(w.text, env)) }, w.say ? { say: inLangNums(l, fill(w.say, env)) } : {})]));
   /* A DRAWN ANSWER (`draw`, tools/lib/qgen-draw.js): its grid is the diagram, its key the one drawing form (`draw_answer`), its near miss kept for the check */
   if (t.draw) { const g = DR.ofDraw(t.draw, env, evaluate); q.diagram = { kind: 'grid', svg: g.svg }; q.draw = g.key; q.miss = g.miss; }
   return q;
@@ -312,7 +317,10 @@ function emit(T, E, rows0) {
       r[CU().FIELD] = node;
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
-      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
+      const para = (text, say) => (q.diagram ? '<!--fig-->' : '') + (say ? '<p data-say="' + require('./gen.js').escAttr(say) + '">' : '<p>') + html(text) + '</p>';
+      /* each other language's words beside the English (`words_lang`, js/learn.js shows the person's): the same figure, its own sentence */
+      const langs = Object.keys(q.words || {});
+      words[id] = Object.assign({ html: para(q.text, q.say) }, langs.length ? { words_lang: JSON.stringify(Object.fromEntries(langs.map(l => [l, { html: para(q.words[l].text, q.words[l].say) }]))) } : {}, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
       /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
     });
   });
