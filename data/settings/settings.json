@@ -25240,6 +25240,17 @@
     "roles": {}
    },
    {
+    "id": "GL",
+    "kind": "library",
+    "retired": "owner, 22 Dec: the GL Assessment 11+ practice sets retired for good (their copyright notice forbids any copying and there is no licence); their sets kept, inactive, never deleted",
+    "permission": "none: GL Assessment's notice forbids copying in any form, and there is no CLA arrangement",
+    "publisher": {
+     "name": "GL Assessment",
+     "find": "library",
+     "split": "module"
+    }
+   },
+   {
     "id": "1CM",
     "kind": "worksheet",
     "retired": "owner, 22 Dec: every company worksheet retired now, not topic by topic (the web teaches itself); its sets kept, inactive, never deleted: take this line out to bring them back",
