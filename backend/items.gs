@@ -71,7 +71,7 @@ function taskWriters_(kind, spec, data) {
 const taskMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && taskWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
 function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (taskSetWords_(via) && sharedOn_(taskPeople_(spec, data), v.id))
   /* EVERY TASK A CHILD MAKES OR IS GIVEN IS SHARED WITH THEIR PARENTS (owner, 22 Dec): a task whose set holds one of the viewer's children (taskViewer_ family). */
-  || (spec === taskKind_('task') && (v.family || []).some(c => sharedOn_(taskOwners_(spec, data), c) || sharedOn_(taskPeople_(spec, data), c))); }
+  || (!!(v.family || []).length && spec === TASK_STORE_KINDS.kinds.task && v.family.some(c => sharedOn_(taskOwners_(spec, data), c) || sharedOn_(taskPeople_(spec, data), c))); }
 
 /* THE DETAILS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */

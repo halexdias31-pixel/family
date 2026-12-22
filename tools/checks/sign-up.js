@@ -41,6 +41,6 @@ function run(read, tracked, plant) {
 module.exports = { run, fail: 'anyone cannot sign up the one way, or a child\'s link does more or less than share their tasks with their parents', pass: 'anyone signs up on the Sign in card; a child\'s parents see every task the child makes or is given',
   breaks: [{ what: 'sign-up refused', file: 'backend/post-signin.gs', edit: t => t.replace("if (!first || !/^[0-9]{4}$/.test(pin))", 'if (true)') },
     { what: 'an adult linked', file: 'backend/post-signin.gs', edit: t => t.replace('if (asked.length && !child)', 'if (false)') },
-    { what: 'parents\' sharing gone', file: 'backend/items.gs', edit: t => t.replace("(spec === taskKind_('task') && (v.family", "(false && (v.family") }] };
+    { what: 'parents\' sharing gone', file: 'backend/items.gs', edit: t => t.replace('&& spec === TASK_STORE_KINDS.kinds.task && v.family.some(', '&& false && v.family.some(') }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('sign-up: ' + x)); const caught = module.exports.breaks.map(b => [b.what, run(null, null, b).length]);
   console.log('sign-up: ' + (o.length ? 'FAIL' : module.exports.pass), JSON.stringify(caught)); process.exit(o.length || caught.some(c => !c[1]) ? 1 : 0); }
