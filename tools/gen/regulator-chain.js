@@ -113,7 +113,7 @@ function heldKeys(papers, questions) {
 }
 
 async function main() {
-  const countries = require('../lib/one-settings.js').values().examCountries;
+  const countries = Object.assign({}, require('../lib/one-settings.js').values().examCountries); /* (a copy: the settings are frozen) */
   /* the boards, and every other source of papers, are entries of settings.json contentSources (kind paper) */
   countries.boards = require('../lib/sources.js').load().boards();
   const c = countries.countries[COUNTRY];
@@ -129,7 +129,9 @@ async function main() {
        and never a paper the chain or the Ledger already holds under another id of its series (heldKeys) */
     const had = new Set(was.papers.map(x => x.paper_id + '|' + x.role)), held = heldKeys(was.papers, path.join(ROOT, 'data/questions.json'));
     const add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role) && !held.get(heldKey(x.paper_id))?.some(h => h !== x.paper_id)) : got.filter(mine);
-    was.papers = (b.as ? was.papers : was.papers.filter(x => !mine(x))).concat(add).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
+    /* (a paper and role the board's pages no longer list is kept as it was: a held paper never loses its source because the board moved it off its pages, 22 Dec: OCR's run would have dropped 79) */
+    const fresh = new Set(add.map(x => x.paper_id + '|' + x.role));
+    was.papers = (b.as ? was.papers : was.papers.filter(x => !mine(x) || !fresh.has(x.paper_id + '|' + x.role))).concat(add).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
     fs.writeFileSync(out, JSON.stringify(was, null, 1) + '\n'); console.log('country-papers ' + COUNTRY + ' --board=' + only + ': ' + add.length + ' papers and mark schemes from its own pages'); return; }
   const docs = await specs(c), q = await quals(c, docs), p = await papers(countries.boards || {}, q);
   fs.mkdirSync(path.dirname(out), { recursive: true });
