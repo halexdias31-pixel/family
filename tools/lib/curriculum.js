@@ -33,6 +33,8 @@ const SUBJECTS = {
   science: { tax: 'Science', questions: rows => QI.scienceQuestions(rows) },
   /* English (30 Nov): its papers' questions are tagged by their words (`by_words`, nodesOf) */
   english: { tax: 'English', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && /^English/.test(S(D[r.paper_id].subject)) && !/ESL/.test(S(D[r.paper_id].level))); } },
+  /* PORTUGUESE (owner, 22 Dec): its own reading web (tools/lib/portuguese-derive.js); no papers yet */
+  portuguese: { tax: 'Portuguese', questions: () => [] },   /* the register's name; said Português in pt-BR (the word table) */
 };
 
 /* EVERY COUNTRY FILE IN `dir` (default the live folder): [{ country, subject, file, T }], countries A–Z, subjects in SUBJECTS order. */
@@ -55,6 +57,8 @@ function entries(dir) {
   if (dir === DIR && (SD.json('data/settings/settings.json') || {}).scienceWeb) out.push(headingsOf({ country: 'web', subject: 'science', file: 'data/settings/settings.json#scienceWeb', T: require('./science-derive.js').web() }));
   /* THE ENGLISH WEB'S READING (owner 22 Dec): derived every time from the one English premise and the code (tools/lib/english-derive.js), never stored */
   if (dir === DIR && (SD.json('data/settings/settings.json') || {}).englishPhonics) out.push(headingsOf({ country: 'web', subject: 'english', file: 'data/settings/settings.json#englishPhonics', T: require('./english-derive.js').web() }));
+  /* THE PORTUGUESE READING WEB (owner 22 Dec): the same engine in Portuguese (tools/lib/portuguese-derive.js), never stored */
+  if (dir === DIR && (SD.json('data/settings/settings.json') || {}).portuguesePhonics) out.push(headingsOf({ country: 'web', subject: 'portuguese', file: 'data/settings/settings.json#portuguesePhonics', T: require('./portuguese-derive.js').web() }));
   return out;
 }
 const ofSubject = (E, k) => (E || entries()).filter(e => e.subject === k);

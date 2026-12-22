@@ -19,19 +19,31 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
-const WORDS = 3000, VOWEL = /^[aeiou]+$/, STEM = 'web.en.read.';
+/* ONE ENGINE, A WEB PER LANGUAGE (owner, 22 Dec: each language is its own web of sounds and words): everything this file reads that is the
+   language's own, set by configure() (tools/lib/portuguese-derive.js runs a second copy of this file with Portuguese); English by default */
+const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts', freq: 'data/word-freq.json', records: 'data/english-records.json',
+  stem: 'web.en.read.', setPrefix: 'P-FAM-GEN-WEB-ER-', rowPrefix: 'Q-GEN-WEB-ER-', qid: 'enr-', locale: 'en-GB', lower: 'a-z', upper: 'A-Z', vowels: 'aeiou' };
+const RX = {};
+function configure(c) { Object.assign(CFG, c || {});
+  RX.vowel = new RegExp('^[' + CFG.vowels + ']+$'); RX.word = new RegExp('^[' + CFG.lower + ']+$'); RX.cap = new RegExp('^[' + CFG.upper + ']');
+  RX.tok = new RegExp('^([' + CFG.upper + CFG.lower + ']+)[,.!?]?$'); RX.letters = new RegExp('[' + CFG.upper + CFG.lower + ']+', 'g');
+  RX.sent = new RegExp('[' + CFG.upper + '][^.!?]*[.!?]', 'g'); RX.plain = new RegExp('^[' + CFG.upper + CFG.lower + ' ]+\\.$'); RX.short = new RegExp('^[' + CFG.upper + CFG.lower + ' ,]+[.?]$');
+  RX.words = new RegExp('[' + CFG.lower + ']+(?:\'[' + CFG.lower + ']+)?', 'g');
+  return module.exports; }
+configure();
+const WORDS = 3000, VOWEL = { test: x => RX.vowel.test(x) };
 function settings() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); }
 /* THE TEXTS' SENTENCES, read once: each card's words with their case, cut at . ! ? */
 let TX = null;
 const DRAMA = 0.01, WIDE = 30;
 function texts() {
   if (TX) return TX;
-  const dir = path.join(ROOT, 'data/pdtexts');
-  TX = fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().map(f => { const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const dir = path.join(ROOT, CFG.texts);
+  TX = fs.readdirSync(dir).filter(f => /^TX-[A-Z-]*\d+\.json$/.test(f)).sort().map(f => { const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     const all = [].concat(...(T.cards || [])).filter(x => typeof x === 'string').join(' ').replace(/\s+/g, ' ');
     /* A PLAY, not prose: one percent or more of its words are speakers' names in capitals (LYSANDER.); its lines are speeches, not sentences to read */
-    const drama = (all.match(/\b[A-Z]{3,}\b/g) || []).length >= DRAMA * (all.match(/[A-Za-z]+/g) || []).length;
-    return { id: f.replace(/\.json$/, ''), title: T.title, drama, sents: drama ? [] : all.match(/[A-Z][^.!?]*[.!?]/g) || [] }; });
+    const drama = (all.match(/\b[A-Z]{3,}\b/g) || []).length >= DRAMA * (all.match(RX.letters) || []).length;
+    return { id: f.replace(/\.json$/, ''), title: T.title, drama, sents: drama ? [] : all.match(RX.sent) || [] }; });
   return TX;
 }
 /* A NAME, not a word to decode: one the texts write with a capital more often than without, where no sentence starts (Scrooge, Silas) */
@@ -39,19 +51,21 @@ let NAMES = null;
 function names() {
   if (NAMES) return NAMES;
   const cap = {}, low = {};
-  texts().forEach(t => t.sents.forEach(s => s.split(' ').slice(1).forEach(tok => { const m = /^([A-Za-z]+)[,.!?]?$/.exec(tok); if (!m) return; const w = m[1].toLowerCase();
-    if (/^[A-Z]/.test(m[1])) cap[w] = (cap[w] || 0) + 1; else low[w] = (low[w] || 0) + 1; })));
+  texts().forEach(t => t.sents.forEach(s => s.split(' ').slice(1).forEach(tok => { const m = RX.tok.exec(tok); if (!m) return; const w = m[1].toLowerCase();
+    if (RX.cap.test(m[1])) cap[w] = (cap[w] || 0) + 1; else low[w] = (low[w] || 0) + 1; })));
   NAMES = new Set(Object.keys(cap).filter(w => w !== 'i' && cap[w] > (low[w] || 0)));
   return NAMES;
 }
-/* A WORD OF THE LANGUAGE, not a borrowing (et, en): one found in at least SPREAD of the texts */
-const SPREAD = 10;
+/* A WORD OF THE LANGUAGE, not a borrowing (et, en): one found in at least an eighth of the texts (10 of English's 86) */
+const SPREAD = () => Math.max(2, Math.floor(texts().length / 8));
 /* A TWO-LETTER WORD is one of the language's commonest (in, up, if), never a rare borrowing (et, en): among the first SHORT words */
 const SHORT = 300;
 let IN = null;
 function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
 let FW = null;
-const freqWords = () => FW || (FW = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.filter((w, i) => /^[a-z]+$/.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD && (w.length > 2 || i < SHORT)).slice(0, WORDS));
+/* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
+const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
+const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT)).slice(0, WORDS));
 
 /* ---------- READING A WORD FROM A SET OF LINKS ---------- */
 function split(w, known) {
@@ -61,27 +75,27 @@ function split(w, known) {
 }
 function decodes(w, known, tricky) {
   if (tricky.has(w)) return null;
-  if (/st(en|le)$|[^aeiou]led$|[^aeioutd]ed$/.test(w)) return null;   /* a silent t (listen, castle); -ed said /d/ or /t/, not as written (settled, jumped) */
+  if (CFG.lang === 'en' && /st(en|le)$|[^aeiou]led$|[^aeioutd]ed$/.test(w)) return null;   /* a silent t (listen, castle); -ed said /d/ or /t/, not as written (settled, jumped) */
   const g = split(w, known); if (!g || !g.some(x => VOWEL.test(x))) return null;
   for (let i = 0; i < g.length; i++) {
     const x = g[i], nx = g[i + 1], pv = g[i - 1];
-    if (x.length === 1 && VOWEL.test(x)) {
+    if (CFG.lang === 'en' && x.length === 1 && VOWEL.test(x)) {   /* English's short-vowel rules */
       if (!nx || /^[aeiou]/.test(nx) || nx === 'r' || nx === 'e') return null;             /* open, r-controlled, or a silent e */
       if (x === 'e' && i === g.length - 1) return null;
       if ((x === 'a' || x === 'o') && pv === 'w') return null;                       /* was, want, won */
       if (x === 'a' && (nx === 'll' || (nx === 'l' && g[i + 2] && !/^[aeiou]/.test(g[i + 2])))) return null;   /* all, tall, salt */
       if (nx.length === 1 && g[i + 2] && /^[aeiou]/.test(g[i + 2])) return null;     /* one consonant then a vowel: the syllable may be open (si-lent) */
     }
-    if (x === 'h' && /^(c|s|t|p|w|g)$/.test(pv || '')) return null;
+    if (CFG.lang === 'en' && x === 'h' && /^(c|s|t|p|w|g)$/.test(pv || '')) return null;
     if ((x === 'c' || x === 'g') && nx && /^[eiy]/.test(nx)) return null;
-    if (x === 'e' && i === g.length - 1 && g.length > 1) return null;
+    if (CFG.lang === 'en' && x === 'e' && i === g.length - 1 && g.length > 1) return null;
   }
   return g;
 }
 
 /* ---------- THE ORDER OF LINKS ---------- */
 function order(S) {
-  const C = S.englishPhonics.value, all = Object.keys(C.links).sort(), tricky = new Set(C.tricky), W = freqWords();
+  const C = S[CFG.phonics].value, all = Object.keys(C.links).sort(), tricky = new Set(C.tricky), W = freqWords();
   const freq = {}; W.forEach(w => (split(w, new Set(all)) || []).forEach(g => { freq[g] = (freq[g] || 0) + 1; }));
   const known = new Set(), seq = [], lev = new Map();
   while (seq.length < all.length) {
@@ -101,8 +115,8 @@ function order(S) {
 }
 
 /* ---------- GRADED PASSAGES: real texts placed at the level their words reach ---------- */
-const WORDS_OF = new Map(), WORD_RE = require('../word-freq.js').WORD;
-const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(WORD_RE) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
+const WORDS_OF = new Map();
+const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(CFG.lang === 'en' ? require('../word-freq.js').WORD : RX.words) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
 function passages(O) {
   const out = [], seen = new Set();
   texts().forEach(T => {
@@ -129,7 +143,7 @@ function grams() {
   const start = {}, said = {}, has = {};
   texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
     const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
-    if (!/^[A-Za-z ]+\.$/.test(s) || all.length < 3 || all.length > 8) return;
+    if (!RX.plain.test(s) || all.length < 3 || all.length > 8) return;
     const k = all.join(' '), x = start[k] || (start[k] = { n: 0, plain: 0 }); x.n++; x.plain = Math.max(x.plain, t.plain || 0); }));
   const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && (has[w] || 0) >= 5 && !names().has(w)));
   GR = { start, who }; return GR;
@@ -164,9 +178,9 @@ function written(O, L) {
 
 /* THE SHORT PLAIN SENTENCES (letters, spaces, commas; a full stop or question mark; at most 8 words), plainest texts first, read once */
 let SENTS = null;
-function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => /^[A-Za-z ,]+[.?]$/.test(z) && wordsOf(z).length <= 8))); return SENTS; }
+function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => RX.short.test(z) && wordsOf(z).length <= 8))); return SENTS; }
 /* THE WEEK, from the calendar (Intl, as the site says its days): Monday first, 1 January 2024 being one */
-const DAYS = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + i)));
+const DAYS = () => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(CFG.locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + i)));
 /* A VOWEL LETTER'S OWN NAME, as CMUdict writes the sound (a as in cake: EY) */
 /* A SPLIT VOWEL at a word's end (cake): the vowel, one consonant, e */
 const SPLIT = /([aeiou])[^aeiou]e$/;
@@ -180,7 +194,7 @@ function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sent
 
 /* THE RECORDS (data/english-records.json, tools/english-records.js): CMUdict sounds and WordNet meanings for the web's words */
 let REC = null;
-const records = () => REC || (REC = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/english-records.json'), 'utf8')));
+const records = () => REC || (REC = CFG.records ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')) : { words: {} });
 const rec = w => records().words[w] || null, pos = w => (rec(w) || {}).pos || [];
 /* A CONTENT WORD names a thing, a doing or a quality (WordNet's n, v, a first); a word that is only ever an adverb or no WordNet word at all
    (but, not, the) is a function word, never given synonyms */
@@ -195,11 +209,14 @@ const rime = w => { const p = phones(w).split(' '); let i = -1; p.forEach((x, j)
 
 /* THE QUESTIONS' WORDS, from the site's one word table (settings.json words; owner, 22 Dec: one set of sentence keys for every language):
    `say(key, vars)` in the web's language (words for English, translations for another), each {name} filled */
-let LANG = 'en', WT = null;
-const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (LANG === 'en' ? W.words : W.translations[LANG] || {})[key] || W.words[key];
+let WT = null;
+const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = (CFG.lang === 'en' ? W.words : W.translations[CFG.lang] || {})[key] || W.words[key];
   if (t == null) throw new Error('english-derive: no words for ' + key); return String(t).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? String(vars[k]) : m)); };
 /* a list said as "a, b or c" in the language's own words */
 const or = list => say('rd-or', { a: list.slice(0, -1).join(', '), b: list[list.length - 1] });
+
+/* AN ID IN PLAIN LETTERS (ids become file names and addresses): a letter outside a-z written as u and its code (ã: ue3) */
+const ascii = l => l.replace(/[^a-z]/g, c => 'u' + c.charCodeAt(0).toString(16));
 
 /* ---------- THE WEB ---------- */
 const sounds = (O, g) => g.map(x => O.links[x]);
@@ -210,15 +227,15 @@ function build(S) {
   const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
   /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
   const W = W0.slice().sort((a, b) => (spread()[b] || 0) - (spread()[a] || 0) || rank.get(a) - rank.get(b));
-  const nodes = [{ id: STEM + 'premise', name: 'Marks stand for sounds', parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
+  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
   const templates = {}, questions = [], written_ = [];
   O.seq.forEach((l, i) => {
-    const L = i + 1, id = STEM + 'link-' + l, prev = i ? STEM + 'link-' + O.seq[i - 1] : STEM + 'premise';
-    const from = [prev].concat(l.length > 1 ? l.split('').map(c => STEM + 'link-' + c) : []).filter((x, j, a) => a.indexOf(x) === j);
+    const L = i + 1, id = CFG.stem + 'link-' + ascii(l), prev = i ? CFG.stem + 'link-' + ascii(O.seq[i - 1]) : CFG.stem + 'premise';
+    const from = [prev].concat(l.length > 1 ? l.split('').map(c => CFG.stem + 'link-' + ascii(c)) : []).filter((x, j, a) => a.indexOf(x) === j);
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
-    nodes.push({ id, name: 'The letters “' + l + '” say /' + O.links[l] + '/', parent: STEM + 'premise', rule: 'link', from, def: 'The letter' + (l.length > 1 ? 's' : '') + ' “' + l + '” stand' + (l.length > 1 ? '' : 's') + ' for the sound /' + O.links[l] + '/.' + (fresh.length ? ' New words to read: ' + fresh.slice(0, 8).join(', ') + '.' : '') + (trick.length ? ' Tricky words: ' + trick.join(', ') + '.' : ''), steps: L, level_word: 'Reading level', levels: ['KS1'], words: fresh, tricky: trick });
-    const ids = [], add = q => { q.id = 'enr-' + l + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
+    nodes.push({ id, name: say('rd-node', { l, s: O.links[l] }), parent: CFG.stem + 'premise', rule: 'link', from, def: say(l.length > 1 ? 'rd-link-many' : 'rd-link-one', { l, s: O.links[l] }) + (fresh.length ? ' ' + say('rd-new', { o: fresh.slice(0, 8).join(', ') }) : '') + (trick.length ? ' ' + say('rd-tricky', { o: trick.join(', ') }) : ''), steps: L, level_word: say('rd-level'), levels: ['KS1'], words: fresh, tricky: trick });
+    const ids = [], add = q => { q.id = CFG.qid + ascii(l) + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
     /* the commonest word with this link in it, decodable at this level */
     const ex = W.find(w => O.lev.has(w) && O.lev.get(w) <= L && !O.tricky.has(w) && (decodes(w, new Set(O.seq.slice(0, L)), O.tricky) || []).includes(l));
     if (ex) {
@@ -227,7 +244,7 @@ function build(S) {
       add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: say('rd-count', { w: ex }), key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
       /* READ THIS WORD ALOUD: said into Speakable (the browser's speech to text), marked as typed; where the browser cannot listen the card has no
          Speakable and the typed kinds above ask the same word */
-      add({ kind: 'aloud', marks: g.length, listen: true, derived: { word: ex, parts: g }, text: say('rd-aloud', { w: ex }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
+      if (CFG.lang === 'en') add({ kind: 'aloud', marks: g.length, listen: true, derived: { word: ex, parts: g }, text: say('rd-aloud', { w: ex }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
       add({ kind: 'blend', marks: g.length, derived: { word: ex, parts: g }, text: say('rd-blend', { s: sounds(O, g).map(s => '/' + s + '/').join(' ') }), key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
     }
     /* WHERE THE SOUND IS: the first, last or middle sound of the commonest word with this single letter there */
@@ -248,8 +265,8 @@ function build(S) {
       const same = O.seq.slice(0, L).find(y => y !== l && O.links[y] === O.links[l] && w.includes(l)), wrong = same ? w.replace(l, same) : w.slice(0, -1);
       add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: say('rd-spell', { s: f.replace(new RegExp('\\b' + w + '\\b', 'i'), '___'), n: w.length }),
         say: w + '. ' + f + ' ' + w + '.', key: w, typed: [w], wrong: wrong === w ? w + w.slice(-1) : wrong }); };
-    if (ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
-    if (trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
+    if (CFG.lang === 'en' && ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
+    if (CFG.lang === 'en' && trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
     /* THE OTHER KINDS OF THE WORD WEB, each worked out from the words, the links and the texts at this level */
     const can = w => O.lev.has(w) && O.lev.get(w) <= L, kn = new Set(O.seq.slice(0, L)), dec = w => (O.tricky.has(w) ? null : decodes(w, kn, O.tricky));
     if (l.length === 1) {
@@ -280,11 +297,11 @@ function build(S) {
     const inW = new Set(W0);
     /* A THING'S WORD (a noun): one the texts put after "the" at least NOUN times */
     const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && (theCount()[w] || 0) >= NOUN && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
-    if (pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
+    if (CFG.lang === 'en' && pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
       add({ kind: 'plural', marks: 1, derived: { word: pl }, text: say('rd-plural', { w: pl }), key: k, typed: [k], wrong: k === pl + 's' ? pl + 'es' : pl + 's' }); }
     const forms = w => [w + 'ing', w + w.slice(-1) + 'ing', w.replace(/e$/, '') + 'ing'].filter((x, i, a) => a.indexOf(x) === i && inW.has(x));
     const en = W.find(w => can(w) && dec(w) && O.lev.get(w) === L && forms(w).length === 1);
-    if (en) { const k = forms(en)[0];
+    if (CFG.lang === 'en' && en) { const k = forms(en)[0];
       add({ kind: 'ending', marks: 1, derived: { word: en }, text: say('rd-ending', { w: en }), key: k, typed: [k], wrong: k === en + 'ing' ? en + en.slice(-1) + 'ing' : en + 'ing' }); }
     /* END MARKS: a sentence of the plainest texts the level can read, its mark taken off */
     const em = short().find(z => wordsOf(z).length >= 4 && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).every(can) && wordsOf(z).some(y => O.lev.get(y) === L));
@@ -324,14 +341,14 @@ function build(S) {
       if (odd) { const opts = same.concat([odd]).sort((a, b) => rank.get(a) - rank.get(b));
         add({ kind: 'odd', marks: 1, derived: { words: opts, kind_of: cat }, text: say('rd-odd', { o: or(opts) }), key: odd, typed: [odd], wrong: w }); } }
     /* DAYS OF THE WEEK (the calendar, as Intl says them): asked once every letter of the day and the next is linked */
-    const day = DAYS.findIndex((d, i) => { const n = DAYS[(i + 1) % 7]; return (d + n).toLowerCase().split('').every(c => kn.has(c)) && !(d + n).toLowerCase().split('').every(c => new Set(O.seq.slice(0, L - 1)).has(c)); });
-    if (day >= 0) { const d = DAYS[day], n = DAYS[(day + 1) % 7], b = DAYS[(day + 6) % 7];
+    const DY = DAYS(), day = DY.findIndex((d, i) => { const n = DY[(i + 1) % 7]; return (d + n).toLowerCase().split('').every(c => kn.has(c)) && !(d + n).toLowerCase().split('').every(c => new Set(O.seq.slice(0, L - 1)).has(c)); });
+    if (day >= 0) { const d = DY[day], n = DY[(day + 1) % 7], b = DY[(day + 6) % 7];
       add({ kind: 'day-after', marks: 1, derived: { day: d }, text: say('rd-day-after', { d }), key: n, typed: [n], wrong: n.slice(0, -1) });
       add({ kind: 'day-before', marks: 1, derived: { day: n }, text: say('rd-day-before', { d: n }), key: d, typed: [d], wrong: b }); }
     /* SPLIT VOWELS (CMUdict): a word spelled vowel, consonant, e at its end where the dictionary says the vowel's own name (cake, time) */
     const sv = W.find(w => { const m = /^[^aeiou]*[^aeiou]([aeiou])([^aeiouwxy])e$/.exec(w); if (!m || !w.split('').every(c => kn.has(c)) || !w.split('').some(c => c === l)) return false;
       if (w.split('').every(c => new Set(O.seq.slice(0, L - 1)).has(c))) return false; const p = phones(w).split(' ').filter(x => /\d/.test(x)); return p.length === 1 && NAME[m[1]].includes(p[0].replace(/\d/, '')); });
-    if (sv) { const v = SPLIT.exec(sv)[1], k = v + '-e';
+    if (CFG.lang === 'en' && sv) { const v = SPLIT.exec(sv)[1], k = v + '-e';
       add({ kind: 'split', marks: 1, derived: { word: sv }, text: say('rd-split', { w: sv }), key: k + ' | ' + v + '_e | ' + v + ' e', typed: [k], wrong: v }); }
     const ps = PS.filter(p => p.level === L).sort((a, b) => b.plain - a.plain)[0];   /* from the plainest text */
     if (ps) {
@@ -354,9 +371,9 @@ function build(S) {
   });
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
-    gen: { set_prefix: 'P-FAM-GEN-WEB-ER-', row_prefix: 'Q-GEN-WEB-ER-', strip: STEM, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
+    gen: { set_prefix: CFG.setPrefix, row_prefix: CFG.rowPrefix, strip: CFG.stem, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
     nodes, templates, questions, passages: PS, written: written_, order: O.seq, wordLevels: Object.fromEntries(O.lev) };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, STEM };
+module.exports = { configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
