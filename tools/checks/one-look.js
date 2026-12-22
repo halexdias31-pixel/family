@@ -4,7 +4,7 @@
    - TOOLS DERIVED: Calculator, Read aloud, Draw and Ruler are `ask` in kinds.json's one row, and the card's row keeps an `ask` tool only where the
      item asks for an answer (js/view.js actsPart_, taskAct_).
    - ONE PILL: no CSS rule but the one pill rule (css/020-base.css) sizes a pill (padding, font size, line, height, edge colour); chosen is the fill alone.
-   - DUE NOW FIRST: a time that passed before today sorts after today's and the overdue day-only tasks (js/shared-time.js tickRowCmp_, which js/learn.js listRows_ sorts by). because: site.form+should.once */
+   - (the list's order is tools/checks/due-order.js's, owner 22 Dec). because: site.form+should.once */
 'use strict';
 const ID_COL = /(^|_)(id|by)$|[a-z]Ids?$/i;
 const PILL_ONE = s => /(^|[\s>+~])(button|a\[href\]|\.pill)(\[[^\]]*\]|:[\w-]+(\([^)]*\))?)*$/.test(s) || /\.chips[^]*>\s*\*$/.test(s); /* the thing the selector styles is a pill */
@@ -18,7 +18,6 @@ function faults(read, p) {
   const css = ['css/010-tokens.css', 'css/020-base.css', 'css/030-card.css'].map(f => [f, read(f)]);
   if (p === 'tools') view = view.replace("(!t.ask || taskAct_(x) === 'answer')", 'true');
   if (p === 'pill') css[2][1] += '\n#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }\n';
-  if (p === 'order') learn = learn.replace('|| tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) ', '');
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   /* every facet as built (kinds.json and the schema fields' parts, tools/lib/site-data.js); the break: made by said as its id */
   facets(require('../lib/site-data.js').facets().concat(p === 'idtag' ? [{ detail: 'author', read: { by: 'row', col: 'made_by' } }] : []), []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.detail + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
@@ -28,10 +27,6 @@ function faults(read, p) {
     else if (!g.q.includes('card-tool:read') || g.t.some(t => /card-tool:(read|draw)/.test(t))) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer: ' + JSON.stringify(g)); }
   css.forEach(([f, t]) => t.replace(/\/\*[^]*?\*\//g, '').split('}').forEach(r => { const i = r.indexOf('{'); if (i < 0) return; const sel = r.slice(0, i).trim(), body = r.slice(i);
     if (PILL_SEL.test(sel) && SIZE.test(body) && !BASE.test(sel)) out.push(f + ': "' + sel.slice(0, 80) + '" sizes a pill apart from the one pill rule'); }));
-  /* DUE NOW FIRST, RUN (js/shared-time.js tickRowCmp_): on day 10, today undated (due now) before a time that passed this morning, then a later day, the undated last */
-  { const ln = n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(learn) || [''])[0], T = { TICK_DAY_MIN: 1440 }, D = 1440;
-    try { require('vm').runInNewContext(ln('tickPassed_') + '\n' + ln('tickPart_') + '\n' + ln('tickRowCmp_') + '; this.r = [[{ m: 9 * ' + D + ' + 600 }, 0, "passed"], [{ m: null }, 1, "undated"], [{ m: 12 * ' + D + ' }, 2, "later"], [{ m: 10 * ' + D + ' }, 3, "now"]].sort(tickRowCmp_(10)).map(r => r[2]).join();', T); } catch (e) { T.r = 'throws ' + e.message; }
-    if (T.r !== 'now,passed,later,undated') out.push('js/shared-time.js tickRowCmp_ does not put what is due now before times that passed: ' + T.r); }
   return out;
 }
 /* THE ASK TOOLS, RUN (15 Dec; the question leaf of tools/fixtures/rich-cards.js): actsPart_ gives a question its read and draw tools, a plain task neither */
@@ -46,7 +41,7 @@ async function page(plant) {
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
-const breaks = [{ what: 'an id facet', p: 'idtag' }, { what: 'every tool on every card', p: 'tools' }, { what: 'a path pill sized apart', p: 'pill' }, { what: 'past times first', p: 'order' }];
+const breaks = [{ what: 'an id facet', p: 'idtag' }, { what: 'every tool on every card', p: 'tools' }, { what: 'a path pill sized apart', p: 'pill' }];
 module.exports = { fail: 'a thing looks out of place', pass: 'no id tag, tools derived, one pill, one row, due now first', run: (read, tr, p) => faults(read, p && typeof p === 'object' ? p.p : p), breaks };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

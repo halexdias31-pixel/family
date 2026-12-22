@@ -140,8 +140,7 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
   if (r.act === 'left') {
     const h = /(\d+)\s*-?\s*hour/.exec(r.words), left = next.filter(x => { const R = repeatRead_(x); return R && (!h || R.hours === +h[1]); });
     if (!left.length) return out(text_('dk-say-left-none'));
-    const len = left.reduce((a, x) => a + Math.max(0, +taskLen_(x) || 0), 0);
-    return out(text_('dk-say-left', { list: left.map(nm).join(', ') }) + (len > 0 ? ' ' + text_(left.length > 1 ? 'dk-say-wave' : 'dk-say-wave-one', { n: left.length, len: docketLen_(len) }) : ''));
+    return out(text_('dk-say-left', { list: left.map(nm).join(', ') })); /* NO LENGTH TOTALS (owner, 22 Dec) */
   }
   /* THE ONE-OFFS: no date, no repeat, not yet ticked (their @once key not among the person's kept keys). */
   if (r.act === 'oneoffs') {

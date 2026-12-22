@@ -55,7 +55,7 @@ function faults(plant) {
   t = ask("What's next?");
   if (!/^Next: Water the plants, then /.test(t)) out.push("what's next did not read the site's order: " + t);
   t = ask("What's left in my 8-hourly and how long?");
-  if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || !/25 minutes/.test(t)) out.push("what's left was not the 8-hourly tasks due now with their length: " + t);
+  if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || /minute/.test(t)) out.push("what's left was not the 8-hourly tasks due now, without a length total (owner, 22 Dec): " + t);
   t = ask('What one-off tasks do I have?');
   if (!has(t, 'a4') || !has(t, 'a7') || /Water|Boiler|boiler|Pray|Weekly/.test(t)) out.push('one-offs were not the undated, unrepeated ones: ' + t);
   t = ask('Show me the next task');
