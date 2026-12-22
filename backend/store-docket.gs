@@ -169,6 +169,7 @@ function docketWrite_(pid, value, also) {
   }
   POST_WROTE = true;
   clearCache();
+  docketDocAfter_(pid); /* the owner's "My tasks" Doc, a view rewritten from the rows (docket-doc.gs) */
   return docketCellOf_(w.head, want);
 }
 

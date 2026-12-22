@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* DAILY ROUTINE (owner, 22 Dec): 8-hourly tasks daily, teeth and feed Butter twice a day, Tidy and trash and Laundry folded into Clean up (backup first). */
+  { id: 'daily-routine-22dec', proof: () => proofDailyRoutine_(), backups: ['backup_daily_routine_22dec'], retry: true,
+    what: "the owner's 8-hourly tasks repeat daily (floss, brush teeth and feed Butter every 12 hours); Tidy and trash and Laundry go into Clean up (his whole Docket in the backup first)",
+    change: () => dailyRoutineJob_() },
   /* FIGURES OUT OF THE LEDGER (22 Dec: the Ledger refused a pack as too large, its newest rows mostly picture data): each row's pictures kept once in the Figures book, a reference in their place, a batch a run (backup first). */
   { id: 'figs-out-22dec', proof: () => proofFigsOut_(), backups: ['backup_figs_out_22dec'], retry: true,
     what: 'each library question whose words hold a picture has it kept once in the Figures book, a short reference in its place; the words served are exactly as before (each row checked before and after)',
