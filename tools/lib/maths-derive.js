@@ -293,7 +293,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale', 'transform'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2', 'scale', 'transform', 'vector', 'locus'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -382,6 +382,13 @@ function ideas(S) {
      step from it (dx, dy) to (dy, −dx). The answer is a corner's new coordinates. */
   const pr1 = all.find(x => x.rule === 'pair');
   if (pr1 && mul && pr1.gen + 1 <= G) ['translate', 'reflect', 'enlarge', 'rotate'].forEach(w => add({ id: pr1.id + '.' + w, rule: 'transform', what: w, from: pr1.id, arity: 1, run: () => Q(0), fast: () => Q(0) }, pr1.gen + 1));
+  /* VECTORS, FROM POINTS: a vector is a step (across, up), written as a column ⟮across, up⟯; two steps one after another add number by
+     number; a multiple k repeats the step k times (each number multiplied) */
+  if (pr1 && plus && pr1.gen + 1 <= G) add({ id: pr1.id + '.vector-add', rule: 'vector', what: 'add', from: pr1.id, arity: 2, run: () => Q(0), fast: () => Q(0) }, pr1.gen + 1);
+  if (pr1 && mul && pr1.gen + 1 <= G) add({ id: pr1.id + '.vector-multiple', rule: 'vector', what: 'multiple', from: pr1.id, arity: 2, run: () => Q(0), fast: () => Q(0) }, pr1.gen + 1);
+  /* A LOCUS ON THE GRID, FROM POINTS: the points the same distance from A and B, on one grid line, are the line halfway between them
+     (the mean of their numbers), straight across the segment; its equation is the answer */
+  if (pr1 && pr1.gen + 1 <= G) add({ id: pr1.id + '.locus', rule: 'locus', what: 'bisector', from: pr1.id, arity: 1, run: () => Q(0), fast: () => Q(0) }, pr1.gen + 1);
   /* PROPORTION AND PERCENTAGE CHANGE, FROM FRACTIONS: if a make b, c make b × c/a (multiplying by the fraction c/a); a change from o to n is
      (n − o)/o of o, written per hundred */
   if (div && div.gen + 1 <= G) { const pr = { id: div.id + '.proportion', rule: 'scale', what: 'proportion', from: div.id, arity: 3,
@@ -510,6 +517,8 @@ function nameOf(x, byId, W) {
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'Area of a parallelogram';
   if (x.rule === 'shape' && x.measure === 'cuboid') return 'Volume of a cuboid';
   if (x.rule === 'scale') return x.what === 'proportion' ? 'Direct proportion' : 'Percentage change';
+  if (x.rule === 'vector') return x.what === 'add' ? 'Adding vectors' : 'Multiples of a vector';
+  if (x.rule === 'locus') return 'Points the same distance from two points';
   if (x.rule === 'transform') return { translate: 'Translation by a vector', reflect: 'Reflection in a line', enlarge: 'Enlargement from a centre', rotate: 'Rotation by quarter turns' }[x.what];
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Area of a trapezium';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
@@ -549,6 +558,8 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'chance') return 'When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.';
   if (x.rule === 'stat') return { mean: 'The mean: every value added, then shared by how many there are.', median: 'The median: the middle value once they are in order.', mode: 'The mode: the value that occurs most often.', range: 'The range: the largest value less the smallest.' }[x.st];
   if (x.rule === 'simul') return 'Two equations true together: make one letter\'s numbers match and take one equation from the other, so one letter goes; solve, then put it back.';
+  if (x.rule === 'locus') return 'Every point the same distance from A and B lies on one straight line: halfway between them, straight across the line from A to B (the perpendicular bisector).';
+  if (x.rule === 'vector') return x.what === 'add' ? 'A vector is a step (across, up), written as a column. Two steps one after the other add: the tops added, the bottoms added.' : 'A multiple of a vector repeats its step: each of its numbers multiplied by the same number.';
   if (x.rule === 'transform') return { translate: 'Every corner moves by the same vector (a, b): a across and b up.', reflect: 'Every corner goes to the same distance on the other side of the mirror line: in x = c, x becomes 2c − x; in y = c, y becomes 2c − y; in y = x, the two numbers swap.', enlarge: 'Every corner\'s distance from the centre is multiplied by the scale factor: (p + k(x − p), q + k(y − q)).', rotate: 'A quarter turn clockwise about a centre takes each step from it, (across, up), to (up, minus across).' }[x.what];
   if (x.rule === 'scale') return x.what === 'proportion' ? 'If a make b, then c make b × c ÷ a: b multiplied by the fraction c/a.' : 'A change from an old value to a new one, as a fraction of the old (new − old) ÷ old, written per hundred.';
   if (x.rule === 'shape' && x.measure === 'cuboid') return 'A cuboid is its base rectangle in layers, one for each unit of its height: its length times its width (the base area) times its height.';
@@ -592,7 +603,9 @@ function kindsOf(x, W) {
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
   if (x.rule === 'shape' && x.measure === 'cuboid') return [{ unknown: 3, shown: 'words' }];
   if (x.rule === 'scale') return [{ unknown: x.arity, shown: 'words' }];
-  if (x.rule === 'transform') return [{ unknown: 1, shown: 'grid' }];
+  if (x.rule === 'locus') return [{ unknown: 1, shown: 'grid' }];
+  if (x.rule === 'vector') return x.what === 'add' ? [{ unknown: 2, shown: 'symbols' }, { unknown: 1, shown: 'symbols' }] : [{ unknown: 2, shown: 'symbols' }];
+  if (x.rule === 'transform') return [{ unknown: 1, shown: 'grid' }, { unknown: 0, shown: 'grid' }, { unknown: 1, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any')) return [{ unknown: x.arity, shown: 'grid' }];
   if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
   if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
@@ -635,6 +648,8 @@ function numbersOf(x, k) {
   if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
+  if (x.rule === 'locus') { const h = hash(x.id), across = h % 2 === 0, p = 1 + (h >>> 2) % 4, d = 2 * (1 + (h >>> 5) % 3), o = 1 + (h >>> 8) % 8; return { args: [Q(0)], result: Q(0), L: { across, A: across ? [p, o] : [o, p], B: across ? [p + d, o] : [o, p + d] } }; }
+  if (x.rule === 'vector') { for (let j = 0; j < 200; j++) { const h = hash(x.id + k.unknown + j), n = i => ((h >>> (4 * i)) % 13) - 6; const a = [n(0), n(1)], b = x.what === 'add' ? [n(2), n(3)] : [2 + (h >>> 16) % 4]; if (a.some(v => !v) || b.some(v => !v)) continue; return { args: [Q(0), Q(0)], result: Q(0), V: { a, b } }; } return null; }
   if (x.rule === 'transform') { const T = transformOf(x); return T ? { args: [Q(0)], result: Q(0), T } : null; }
   if (x.rule === 'scale') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), T = (x.what === 'proportion' ? [2 + h % 9, 2 + (h >>> 4) % 30, 2 + (h >>> 9) % 20] : [10 * (1 + h % 10), 2 + (h >>> 5) % 150]).map(v => Q(v)), r = x.run(T); if (r && r[1] === 1) return { args: T, result: r }; } return null; }
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium' || x.measure === 'cuboid')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
@@ -709,23 +724,29 @@ function numbersOf(x, k) {
 
 /* ONE QUESTION OF ONE KIND: { text, key, typed, wrong } — the words built from the rule, the key the evaluator's answer */
 /* ONE TRANSFORMATION, DRAWN BY A HASH: a triangle ABC and its rule, the image inside the grid (0 to 10 each way), A's image and the slip */
+/* the turns, said once */
+const TURNS = ['a quarter turn', 'a half turn', 'three quarter turns'];   /* the turns, said once */
 function transformOf(x) {
   for (let j = 0; j < 4000; j++) {
     const h = hash(x.id + j), n = i => (h >>> (3 * i)) % 8, w = x.what;
     const pts = [[1 + n(0), 1 + n(1)], [1 + n(0) + 1 + n(2) % 3, 1 + n(1)], [1 + n(0), 1 + n(1) + 1 + n(3) % 3]];
-    let f, slip, text, mirror = null, centre = null;
-    if (w === 'translate') { const a = n(4) - 3, b = n(5) - 3; if (!a || !b) continue; f = ([p, q]) => [p + a, q + b]; slip = ([p, q]) => [p - a, q - b]; text = 'Translate triangle ABC by the vector (' + a + ', ' + b + ').'; }
-    else if (w === 'reflect') { const m = n(4) % 3, c = 1 + n(5); if (m === 0) { f = ([p, q]) => [2 * c - p, q]; slip = ([p, q]) => [p, 2 * c - q]; mirror = [c, 0, c, 10]; text = 'Reflect triangle ABC in the line x = ' + c + '.'; }
-      else if (m === 1) { f = ([p, q]) => [p, 2 * c - q]; slip = ([p, q]) => [2 * c - p, q]; mirror = [0, c, 10, c]; text = 'Reflect triangle ABC in the line y = ' + c + '.'; }
-      else { f = ([p, q]) => [q, p]; slip = ([p, q]) => [p, -q]; mirror = [0, 0, 10, 10]; text = 'Reflect triangle ABC in the line y = x.'; } }
-    else if (w === 'enlarge') { const k = 2 + n(4) % 2, c = [n(5) % 4, n(6) % 4]; centre = c; f = ([p, q]) => [c[0] + k * (p - c[0]), c[1] + k * (q - c[1])]; slip = ([p, q]) => [k * p, k * q]; text = 'Enlarge triangle ABC by scale factor ' + k + ' from the centre P (' + c[0] + ', ' + c[1] + ').'; }
+    let f, slip, text, mirror = null, centre = null, back, bslip, ask;
+    if (w === 'translate') { const a = n(4) - 3, b = n(5) - 3; if (!a || !b) continue; f = ([p, q]) => [p + a, q + b]; slip = ([p, q]) => [p - a, q - b]; text = 'Translate triangle ABC by the vector (' + a + ', ' + b + ').';
+      back = '(' + a + ', ' + b + ')'; bslip = '(' + -a + ', ' + -b + ')'; ask = 'Triangle ABC is translated to triangle DEF. What is the vector? Give it as (across, up).'; }
+    else if (w === 'reflect') { const m = n(4) % 3, c = 1 + n(5); if (m === 0) { f = ([p, q]) => [2 * c - p, q]; slip = ([p, q]) => [p, 2 * c - q]; mirror = [c, 0, c, 10]; text = 'Reflect triangle ABC in the line x = ' + c + '.'; back = 'x = ' + c; bslip = 'y = ' + c; }
+      else if (m === 1) { f = ([p, q]) => [p, 2 * c - q]; slip = ([p, q]) => [2 * c - p, q]; mirror = [0, c, 10, c]; text = 'Reflect triangle ABC in the line y = ' + c + '.'; back = 'y = ' + c; bslip = 'x = ' + c; }
+      else { f = ([p, q]) => [q, p]; slip = ([p, q]) => [p, -q]; mirror = [0, 0, 10, 10]; text = 'Reflect triangle ABC in the line y = x.'; back = 'y = x'; bslip = 'y = -x'; }
+      ask = 'Triangle ABC is reflected to triangle DEF. What is the equation of the mirror line?'; }
+    else if (w === 'enlarge') { const k = 2 + n(4) % 2, c = [n(5) % 4, n(6) % 4]; centre = c; f = ([p, q]) => [c[0] + k * (p - c[0]), c[1] + k * (q - c[1])]; slip = ([p, q]) => [k * p, k * q]; text = 'Enlarge triangle ABC by scale factor ' + k + ' from the centre P (' + c[0] + ', ' + c[1] + ').'; back = String(k); bslip = String(k * k); ask = 'Triangle ABC is enlarged from the centre P to triangle DEF. What is the scale factor?'; }
     else { const t = 1 + n(4) % 3, c = [2 + n(5) % 6, 2 + n(6) % 6]; centre = c; const q1 = ([p, q]) => [c[0] + (q - c[1]), c[1] - (p - c[0])], qa = ([p, q]) => [c[0] - (q - c[1]), c[1] + (p - c[0])];
       f = v => { for (let i = 0; i < t; i++) v = q1(v); return v; }; slip = v => { for (let i = 0; i < t; i++) v = qa(v); return v; };
-      text = 'Rotate triangle ABC ' + ['a quarter turn', 'a half turn', 'three quarter turns'][t - 1] + ' clockwise about the centre P (' + c[0] + ', ' + c[1] + ').'; if (t === 2) slip = ([p, q]) => [p, 2 * c[1] - q]; }
+      text = 'Rotate triangle ABC ' + TURNS[t - 1] + ' clockwise about the centre P (' + c[0] + ', ' + c[1] + ').'; if (t === 2) slip = ([p, q]) => [p, 2 * c[1] - q];
+      back = '(' + c[0] + ', ' + c[1] + ')'; bslip = '(' + pts[0][0] + ', ' + pts[0][1] + ')'; ask = 'Triangle ABC is turned ' + TURNS[t - 1] + ' clockwise to triangle DEF. Where is the centre of the turn? Give its coordinates (x, y).'; }
     const im = pts.map(f), all = pts.concat(im, centre ? [centre] : []), sl = slip(pts[0]);
     if (all.some(([p, q]) => p < 0 || q < 0 || p > 10 || q > 10) || (im[0][0] === pts[0][0] && im[0][1] === pts[0][1]) || (sl[0] === im[0][0] && sl[1] === im[0][1])) continue;
     if (centre && pts.some(([p, q]) => p === centre[0] && q === centre[1])) continue;
-    return { pts, image: im[0], slip: sl, text, mirror, centre, w: 10, h: 10 };
+    if (im.some((v, i) => im.some((u, j) => i !== j && u[0] === v[0] && u[1] === v[1])) || im.some(v => pts.some(u => u[0] === v[0] && u[1] === v[1]))) continue;   /* the image apart from the shape */
+    return { pts, ims: im, image: im[0], slip: sl, text, mirror, centre, back, bslip, ask, w: 10, h: 10 };
   }
   return null;
 }
@@ -836,11 +857,29 @@ function questionOf(x, k, byId, W) {
   } else if (x.rule === 'expand' && x.double) {
     const [a, b] = vals.map(v => v[0]), e = 'x^2 + ' + (a + b) + 'x + ' + a * b; text = 'Expand (x + ' + a + ')(x + ' + b + ')';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'x^2 + ' + a * b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'locus') {
+    const { across, A, B } = nm.L, key = across ? 'x = ' + (A[0] + B[0]) / 2 : 'y = ' + (A[1] + B[1]) / 2, slip = across ? 'y = ' + A[1] : 'x = ' + A[0];   /* the slip: the line through A and B */
+    const d = { kind: 'grid-points', size: { w: '10', h: '10', pts: A.concat(B).map(String), seg: '1', axes: '1' }, label: { names: 'AB' } };
+    return { text: 'Which line holds every point the same distance from A and B? Give its equation.', key: key + ' | ' + key.replace(/ /g, ''), typed: [key], wrong: slip, nums: A.concat(B).map(v => Q(v)), args: A.concat(B), diagram: d };
+  } else if (x.rule === 'vector') {
+    const { a, b } = nm.V, col = v => '⟮' + v[0] + ', ' + v[1] + '⟯', alt = v => ['(' + v[0] + ', ' + v[1] + ')', v[0] + ', ' + v[1]];
+    const r = x.what === 'add' ? [a[0] + b[0], a[1] + b[1]] : [b[0] * a[0], b[0] * a[1]], ans = x.what === 'add' && k.unknown === 1 ? b : r;
+    const text = x.what === 'multiple' ? 'a = ' + col(a) + '. Work out ' + b[0] + 'a as a column vector.' : k.unknown === 1 ? 'a = ' + col(a) + ' and a + b = ' + col(r) + '. Work out b as a column vector.' : 'a = ' + col(a) + ' and b = ' + col(b) + '. Work out a + b as a column vector.';
+    const wrong = x.what === 'multiple' ? [b[0] * a[0], a[1]] : k.unknown === 1 ? [a[0] + r[0], a[1] + r[1]] : [a[0] - b[0], a[1] - b[1]];
+    if (wrong[0] === ans[0] && wrong[1] === ans[1]) return null;
+    return { text, key: [col(ans)].concat(alt(ans)).join(' | '), typed: [col(ans)], wrong: col(wrong), nums: a.concat(b, ans).map(v => Q(v)), args: a.concat(b) };
   } else if (x.rule === 'transform') {
-    const T = nm.T, P = [].concat(...T.pts), pt = ([a, b]) => '(' + a + ', ' + b + ')', key = pt(T.image), plain = T.image.join(', ');
+    const T = nm.T, P = [].concat(...T.pts), pt = ([a, b]) => '(' + a + ', ' + b + ')', A = T.pts[0];
+    if (k.shown === 'words') { /* a point alone, no drawing: the rule in words, its new coordinates asked */
+      const t = T.text.replace('triangle ABC', 'the point (' + A[0] + ', ' + A[1] + ')').replace('the centre P (', 'the centre (');
+      return { text: t + ' Where does the point go? Give its coordinates (x, y).', key: pt(T.image) + ' | ' + T.image.join(', '), typed: [pt(T.image)], wrong: pt(T.slip), nums: P.map(v => Q(v)), args: P }; }
+    if (k.unknown === 0) { /* BACKWARDS: the shape and its image drawn, the rule asked (its vector, mirror line, scale factor or centre) */
+      const d = { kind: 'grid-points', size: { w: String(T.w), h: String(T.h), pts: P.concat([].concat(...T.ims), T.centre && T.what !== 'rotate' && x.what === 'enlarge' ? T.centre : []).map(String), poly: '3,3', axes: '1' }, label: { names: 'ABCDEF' + (x.what === 'enlarge' ? 'P' : '') } };
+      const alt = /^\(/.test(T.back) ? [T.back.replace(/[()]/g, '')] : /=/.test(T.back) ? [T.back.replace(/ /g, '')] : [];
+      return { text: T.ask, key: [T.back].concat(alt).join(' | '), typed: [T.back], wrong: T.bslip, nums: P.map(v => Q(v)), args: P, diagram: d }; }
     const d = { kind: 'grid-points', size: { w: String(T.w), h: String(T.h), pts: P.concat(T.centre ? T.centre : []).map(String), poly: '3', axes: '1' }, label: { names: 'ABC' + (T.centre ? 'P' : '') } };
     if (T.mirror) d.size.mirror = T.mirror.map(String);
-    return { text: T.text + ' Where does corner A go? Give its coordinates (x, y).', key: key + ' | ' + plain, typed: [key], wrong: pt(T.slip), nums: P.map(v => Q(v)), args: P, diagram: d };
+    return { text: T.text + ' Where does corner A go? Give its coordinates (x, y).', key: pt(T.image) + ' | ' + T.image.join(', '), typed: [pt(T.image)], wrong: pt(T.slip), nums: P.map(v => Q(v)), args: P, diagram: d };
   } else if (x.rule === 'scale' && x.what === 'proportion') {
     const [a, b, c] = vals.map(v => v[0]); text = a + ' boxes hold ' + b + ' pens. How many pens do ' + c + ' boxes hold, at the same rate?'; nm.slip = Q(b + c - a > 0 ? b + c - a : b * c);   /* the slip: adding the difference */
   } else if (x.rule === 'scale') {
