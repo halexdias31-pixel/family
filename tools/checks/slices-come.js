@@ -1,11 +1,11 @@
-/* @family. — tools/checks/slices-come.js A PATH'S QUESTIONS COME (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths showed one card, its paper,
+/* @family. — tools/checks/slices-come.js A PATH'S QUESTIONS COME (owner, 7 Dec: Learn › Answer › GCSE › Edexcel showed one card, its paper,
    though the library holds its worksheets): at that address (tools/lib/site-browser.js, jsdom), once Question is chosen and year and tier left
    open, the Finder offers 1st Class Maths' papers by the score, each a choice, none a card. Planted: the old probe (a card with no level
    fitting GCSE: 7 slices over the limit, none fetched). because: site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const AT = '#type=Task&category=Questions&exam=GCSE&madeBy=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97&topic=%E2%88%97'; /* any topic: the topics are asked before the sets (owner, 22 Dec) */
-const WANT = 50; /* 84 worksheets and sets at GCSE in the library as committed; far more than the one card it showed */
+const AT = '#type=Task&category=Questions&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97&topic=%E2%88%97'; /* any topic: the topics are asked before the sets (owner, 22 Dec) */
+const WANT = 3; /* Edexcel GCSE Maths' three papers, each a choice (the company worksheets this once counted, 84 at GCSE, were retired 22 Dec) */
 const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
   /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */
   off: t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}') }; /* and no stepping back from an empty step (js/shell.js), which would fetch them by a wider path */
@@ -22,12 +22,13 @@ function faults(plant) {
   const of = b => ({ plant: (b && b.p) || '' }), ins = [of(null)].concat(module.exports.breaks.map(of)), want = JSON.stringify(of(plant && typeof plant === 'object' ? plant : { p: plant })), at = ins.findIndex(i => JSON.stringify(i) === want);
   const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  return g.papers >= WANT ? [] : ['GCSE › 1st Class Maths offers ' + g.papers + ' paper(s), not its ' + WANT + '+'];
+  return g.papers >= WANT ? [] : ['GCSE › Edexcel offers ' + g.papers + ' paper(s), not its ' + WANT];
 }
 module.exports = {
-  fail: 'a path\'s questions do not come', pass: 'GCSE › 1st Class Maths offers its worksheets, each a choice',
+  fail: 'a path\'s questions do not come', pass: 'GCSE › Edexcel offers its papers, each a choice',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a card with no level fitting every level', p: 'old' }, { what: 'slices only for rows in hand (moved from path-walk)', p: 'off' }],
+  /* (the planted 'a card with no level fitting every level' left with the company worksheets, retired 22 Dec: no card without a level is offered now) */
+  breaks: [{ what: 'slices only for rows in hand (moved from path-walk)', p: 'off' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

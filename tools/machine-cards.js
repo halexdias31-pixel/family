@@ -39,6 +39,14 @@ function wholeAsOne(rows) {
     if (m > 1 && (r.part || /^W-/.test(p) || m > 40) && (!total.get(p) || m >= total.get(p))) out.push(r.row_id); });
   return out;
 }
+/* A RETIRED SOURCE'S SETS, KEPT AND NEVER OFFERED (owner, 22 Dec: every company worksheet retired now): each row of a set whose source
+   (its paper id's W-<source>- or P-<source>- prefix) is retired (data/settings/settings.json contentSources, `retired`) is made inactive for this build;
+   the rows stay where they are held (the Ledger, data/questions.json), so taking the source's `retired` out brings them back. */
+function retiredIds(rows, ids) {
+  const pre = (ids || []).flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); /* (its sheets, W-, and its dated sets, P-: Corbett's 5-a-day) */ let n = 0;
+  rows.forEach(r => { if (r && typeof r.paper_id === 'string' && pre.some(p => r.paper_id.startsWith(p)) && r.active !== 'False') { r.active = 'False'; n++; } });
+  return n;
+}
 function prove() {
   const w = wholeAsOne([{ kind: 'document', paper_id: 'W-X', total_marks: '73' }, { kind: 'question', paper_id: 'W-X', row_id: 'Q-X-1a', part: 'a', marks: '73' },
     { kind: 'question', paper_id: 'P-E', row_id: 'Q-E-1', marks: '30' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-1', marks: '2' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-2', marks: '9' }]);
@@ -48,13 +56,16 @@ function prove() {
     throw new Error('machine-cards --prove: a card\'s lib_has did not follow the Ledger, or changed where it should not');
   const out = merged([{ row_id: 'D-P-A', paper_id: 'P-A' }], [{ row_id: 'Q-A-1', paper_id: 'P-A' }, { row_id: 'Q-B-1', paper_id: 'P-B' }, { row_id: 'Q-B-1', paper_id: 'P-B' }]);
   if (out.map(r => r.row_id).join() !== 'D-P-A,Q-B-1') throw new Error('machine-cards --prove: a held paper was added to, or an id twice');
+  const rr = [{ paper_id: 'W-CBM-x', active: 'True' }, { paper_id: 'P-AQA-1', active: 'True' }, { paper_id: 'W-XYZ-y' }];
+  if (retiredIds(rr, ['CBM']) !== 1 || rr[0].active !== 'False' || rr[1].active !== 'True' || rr[2].active === 'False') throw new Error('machine-cards --prove: a retired source\'s set was offered, or another set retired');
 }
 function run() {
   prove();
-  if (!fs.existsSync(FILE) && !fs.existsSync(HAS)) { console.log('machine-cards: no minted cards here'); return; }
+  if (!fs.existsSync(FILE) && !fs.existsSync(HAS)) { const q = IM.cards('questions'), off = retiredIds(q.rows, require('./lib/sources.js').load().retired()); if (off) IM.writeCards('questions', q.rows, q.style); console.log('machine-cards: no minted cards here; ' + off + ' row(s) of retired sources made inactive'); return; }
   const q = IM.cards('questions'), rows = fs.existsSync(FILE) ? merged(q.rows, JSON.parse(fs.readFileSync(FILE, 'utf8'))) : q.rows;
-  const had = fs.existsSync(HAS) ? withHas(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))) : 0;
-  if (rows.length !== q.rows.length || had) IM.writeCards('questions', rows, q.style);
+  const had = fs.existsSync(HAS) ? withHas(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))) : 0, off = retiredIds(rows, require('./lib/sources.js').load().retired());
+  if (rows.length !== q.rows.length || had || off) IM.writeCards('questions', rows, q.style);
+  console.log('machine-cards: ' + off + ' row(s) of retired sources made inactive');
   /* A QUESTION THAT CAN NOT BE SHOWN WHOLE IS NEVER OFFERED (owner, 15 Dec): each row the Ledger's words say so of (js/shared-lost.js lostIds_)
      set broken in data/question-status.json for this deploy, so its slice carries it and js/learn.js learnRowsNow_ never offers it. */
   if (fs.existsSync(HAS)) { const L = require('../js/shared-lost.js'), lost = L.lostIds_(rows, JSON.parse(fs.readFileSync(HAS, 'utf8')), ((require('../data/settings/schema.json').activities.question || {}).answer || {}).lostGlyphs), sf = path.join(__dirname, '..', 'data', 'question-status.json');
@@ -67,6 +78,6 @@ function run() {
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }
 if (require.main === module) run();
-module.exports = { run, merged, withHas, wholeAsOne };
+module.exports = { run, merged, withHas, wholeAsOne, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js'], writes: ['data/questions.json#machine', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };
+module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };

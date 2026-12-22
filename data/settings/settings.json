@@ -27617,6 +27617,7 @@
    {
     "id": "1CM",
     "kind": "worksheet",
+    "retired": "owner, 22 Dec: every company worksheet retired now, not topic by topic (the web teaches itself); its sets kept, inactive, never deleted: take this line out to bring them back",
     "permission": "permission given to the site owner by the author, 7 Dec 2026, by message (the site's copyright notice otherwise allows personal and classroom use only)",
     "publisher": {
      "name": "1st Class Maths",
@@ -27674,6 +27675,7 @@
    {
     "id": "CBM",
     "kind": "worksheet",
+    "retired": "owner, 22 Dec: every company worksheet retired now, not topic by topic (the web teaches itself); its sets kept, inactive, never deleted: take this line out to bring them back",
     "permission": "permission to import its worksheets given to the site owner, 8 Dec 2026 (its worksheets, answers and 5-a-day sets, primary and secondary)",
     "publisher": {
      "name": "Corbett Maths",

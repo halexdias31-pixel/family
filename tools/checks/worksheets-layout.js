@@ -7,7 +7,7 @@ const W = require(path.join(__dirname, '../worksheets.js')), P = require(path.jo
 const row = (t, a, b) => '<tr class="x wixui-table__row"><td>' + t + '</td><td>v</td><td><a href="' + a + '.pdf">q</a></td><td><a href="' + b + '.pdf">s</a></td></tr>';
 const HTML = [row('Bearings', 'a', 'b'), row('Vectors', 'c', 'd'), row('Angle Facts', 'e', 'f'), row('Ratio', 'g', 'h')].join('');
 function run(read, tracked, plant) {
-  const bad = [], S = { sources: require(path.join(__dirname, '../lib/sources.js')).load(read).worksheets() }, L = Object.assign({}, S.sources[0], plant && plant.layout || {});
+  const bad = [], S = { sources: require(path.join(__dirname, '../lib/sources.js')).load(read).worksheets(true) }, L = Object.assign({}, S.sources[0], plant && plant.layout || {});
   const r = (plant && plant.rows || W.rows)(L, HTML);
   if (r.map(x => x.title + ':' + x.grade).join(',') !== 'Bearings:' + L.grade.top + ',Vectors:' + L.grade.top + ',Angle Facts:' + (L.grade.top - 1) + ',Ratio:' + (L.grade.top - 1)) bad.push('the index rows or their grades are not read by the layout: ' + JSON.stringify(r));
   if (!r[0] || !/a\.pdf$/.test(r[0].sheet) || !/b\.pdf$/.test(r[0].solutions)) bad.push('a row\'s sheet and solutions are not read');

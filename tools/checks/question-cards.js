@@ -1,4 +1,4 @@
-/* @family. — tools/checks/question-cards.js A WORKSHEET'S QUESTIONS, AS THE OWNER READS THEM (owner, 14 Dec, Task › Maths › KS2 › Corbettmaths ›
+/* @family. — tools/checks/question-cards.js A PAPER'S QUESTIONS, AS THE OWNER READS THEM (owner, 14 Dec, first on Task › Maths › KS2 › Corbettmaths ›
    Question › Cube Numbers): on a made-up page (tools/lib/site-browser.js) at that worksheet, every question card
    1. says its number once (9(a), never 9(a) and Q9: js/shell.js card_, numF);
    2. stands in the paper's order, by number then part (js/shell.js orderOf_, byQn): 1 … 8, 9(a), 9(b), 10;
@@ -7,7 +7,8 @@
    Planted: the number's parts said again; the words' order; the choices left off; the list left as cells. because: owner */
 'use strict';
 const vm = require('vm');
-const AT = 'type=Task&category=Questions&subject=Maths&madeBy=Corbettmaths&keyStage=KS2&paperSide=Question&set=Cube+Numbers&question=%E2%88%97';
+/* (a past paper since the company worksheets were retired, 22 Dec: KS2 2025 Paper 3, its 9(a) and 9(b) and question 7) */
+const AT = 'type=Task&category=Questions&subject=Maths&madeBy=STA&keyStage=KS2&paperSide=Question&examYear=2025&tier=%E2%88%97&topic=%E2%88%97&set=Paper+3%3A+Reasoning+(STA)&outOf=%E2%88%97&question=%E2%88%97';
 const PLANTS = {
   twice: ['js/shell.js', t => t.replace('if (numF.length) sp.pills =', 'if (false) sp.pills =')],
   order: ['js/shell.js', t => t.replace('(src(a) - src(b)) || byQn(a, b) ||', '(src(a) - src(b)) ||')],
@@ -19,8 +20,8 @@ async function page(o) {
   const pg = await SB.open({ as: 'none', at: '#' + AT, js: P && P[0] === 'js/shell.js' ? P[1] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 120000 });
   await SB.settled(pg).catch(() => {});
   /* words that sort before question 1 by themselves (9(a): "A…"), and question 7's own choices, as the held words have them */
-  await pg.evaluate(() => { stuffTasksBuild_().forEach(x => { if (/cube-numbers-9$/.test(x.row_id || '')) x.html = '<p>A square number</p>';
-    if (/cube-numbers-7$/.test(x.row_id || '')) x.choices = '36 | 52 | 100'; }); TRIED_V_++; paint(); });
+  await pg.evaluate(() => { stuffTasksBuild_().forEach(x => { if (/STA-KS2-2025-P3-9a$/.test(x.row_id || '')) x.html = '<p>A square number</p>';
+    if (/STA-KS2-2025-P3-7$/.test(x.row_id || '')) x.choices = '36 | 52 | 100'; }); TRIED_V_++; paint(); });
   await SB.settled(pg).catch(() => {});
   const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].map(c => ({ n: (c.querySelector('[data-f="questionNumber"]') || {}).textContent || '',
     q: !!c.querySelector('[data-f="question"]'), words: (c.querySelector('.words') || {}).textContent || '' })));

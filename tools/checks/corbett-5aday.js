@@ -10,7 +10,7 @@ const LISTING = '<p>1st June</p><p><a href="https://corbettmaths.com/a.pdf">Foun
 const ANSWERS = '<p>June 1st</p><p><a href="https://corbettmaths.com/a-ans.pdf">Foundation</a></p>';
 function run(text, tracked, plant) {
   const W = require(path.join(__dirname, '..', 'worksheets.js')), bad = [];
-  const L = require(path.join(__dirname, '../lib/sources.js')).load(text).worksheets().find(s => s.days), P = L && L.days.pages.find(p => p.series.some(s => s.code === 'F'));
+  const L = require(path.join(__dirname, '../lib/sources.js')).load(text).worksheets(true).find(s => s.days), P = L && L.days.pages.find(p => p.series.some(s => s.code === 'F'));
   if (!P) return ['no Corbett 5-a-day layout (settings.json contentSources days)'];
   const all = W.daysOf(L.days, P, LISTING, [ANSWERS]), C = (plant && plant.cards || W.dayCards)(L, all), f = C.find(c => c.paper_id === PRE + 'F-0601');
   if (!f || f.row_id !== 'D-' + PRE + 'F-0601' || f.name !== '5-a-day Foundation — 1 June' || f.source_url !== 'https://corbettmaths.com/a.pdf' || !/a-ans\.pdf/.test(f.description || ''))

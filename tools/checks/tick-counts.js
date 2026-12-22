@@ -1,5 +1,5 @@
 /* @family. — tools/checks/tick-counts.js A TICK UPDATES THE COUNTS (7 Dec: the Finder keeps a record's answers between paints while the library
-   is the same, js/shell.js detailOwn_): on a made-up child's page at GCSE › 1st Class Maths (tools/lib/site-browser.js, jsdom), a question answered
+   is the same, js/shell.js detailOwn_): on a made-up child's page at GCSE › Edexcel (tools/lib/site-browser.js, jsdom), a question answered
    right after a paint answers the score facet (got) at the next paint, and the number of records answering it grows by one. A facet that
    reads more than the record (a function: the answer, the clock) is asked again each paint; only one that reads the record alone is kept.
    Planted: a function's facet kept across paints as if it read only the record. because: should.now */
@@ -8,7 +8,7 @@ const PLANTS = { kept: t => t.replace("const detailPure_ = f => !f.school && !f.
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   /* the address slices-come opens: 1st Class Maths' GCSE questions come in their slices */
-  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Questions&exam=GCSE&madeBy=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97',
+  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Questions&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97',
     js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => learnAsk_(x) && learnKeyOf_(x)))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
@@ -26,7 +26,7 @@ async function page(plant) {
 function faults(plant) {
   const ins = [{ plant: '' }, { plant: 'kept' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
-  if (g.none) return ['no unanswered question at GCSE › 1st Class Maths to answer'];
+  if (g.none) return ['no unanswered question at GCSE › Edexcel to answer'];
   const out = [];
   if (g.was || !g.now) out.push('a question answered right says its score "' + g.was + '" before and "' + g.now + '" after the next paint');
   if (g.after !== g.before + 1) out.push('records answering the score went ' + g.before + ' to ' + g.after + ' on one answer, not one more');
