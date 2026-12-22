@@ -35,7 +35,8 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = SB.NOW; /* the pages' clock (tools/lib/site-browser.js) */
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question&country=%E2%88%97,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
+  /* 22 Dec: a country left open too (Country, a view: a paper taught in two asks it before its questions). */
   /* EACH WALK OPENS ITS ADDRESS (`at=`; question or mark scheme in it, since it is asked after the set, owner 22 Dec), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */
   /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2&paperSide=Question&topic=%E2%88%97&subTopic=%E2%88%97&topicPart=%E2%88%97&webLevel=%E2%88%97,choose=Electricity,choose=7',

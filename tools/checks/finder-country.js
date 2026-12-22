@@ -1,0 +1,40 @@
+/* @family. — tools/checks/finder-country.js EVERY COUNTRY IS A VIEW, OFFERED IN THE FINDER (owner, 22 Dec: any country, any language;
+   owner.json "Universal"): on the guest's page under Maths › @family › KS3, the Country step offers exactly the countries the views that exist
+   give (settings.json curriculumViews' countries and the subject trees' own, data/settings/curriculum/<country>/), each named by Intl in the
+   person's language; choosing Brazil keeps only cards a BNCC skill points at, each with its code and statement. Planted: the views' countries
+   left out; a country typed. because: should.true+persons */
+'use strict';
+const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS3&_guest=1';
+const PAGE_MS = 60000;
+const PLANTS = { views: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = [...new Set(C.trees)]"),
+  typed: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = ['uk', 'br', 'fr']") };
+function want() { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'), dir = path.join(ROOT, 'data/settings/curriculum');
+  const trees = fs.readdirSync(dir).filter(c => fs.statSync(path.join(dir, c)).isDirectory() && fs.readdirSync(path.join(dir, c)).some(f => { try { return /\.json$/.test(f) && Array.isArray(JSON.parse(fs.readFileSync(path.join(dir, c, f), 'utf8')).nodes); } catch (e) { return false; } }));
+  const V = ((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).curriculumViews || {}).value) || {};
+  const d = new Intl.DisplayNames(['en'], { type: 'region' });
+  return [...new Set(trees.concat(Object.keys(V).map(k => k.split('-')[0])))].map(c => d.of(c.toUpperCase())).sort(); }
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
+  await SB.settled(pg); await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
+  const r = await pg.evaluate(() => { const F = detailDef_('country'), S = detailDef_('skill'), all = stuffTasksBuild_(), items = kept_(all);
+    const offered = [...new Set([].concat(...items.map(x => detailOwn_(F, x))))].sort(), own = [...new Set([].concat(...items.map(x => curriculumOf_(x).country || [])))].sort(), /* the step's values (counted at build) and the page's own reading */ br = new Intl.DisplayNames([lang_()], { type: 'region' }).of('BR');
+    STUFF.filters = STUFF.filters.concat([{ detail: 'country', value: br }]); DETAIL_PAINT_++;
+    const kept = kept_(all), bad = kept.filter(x => !detailOwn_(S, x).some(v => /^EF\d{2}MA\d{2} \S/.test(v))).length;
+    return { offered, own, br: kept.length, bad }; });
+  SB.closeAll && SB.closeAll(); return r;
+}
+function faults(plant) {
+  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: PAGE_MS });
+  if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s'];
+  let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const out = [], w = want();
+  [['the Country step offers', s.offered], ['the page reads the countries as', s.own]].forEach(([say, got]) => { if (JSON.stringify(got) !== JSON.stringify(w)) out.push(say + ' ' + JSON.stringify(got) + ', the views that exist give ' + JSON.stringify(w)); });
+  if (!s.br) out.push('choosing Brazil keeps no card'); else if (s.bad) out.push(s.bad + ' card(s) kept under Brazil have no BNCC skill');
+  return out;
+}
+module.exports = { fail: 'the Country step is not the views that exist, or Brazil keeps cards no BNCC skill points at', pass: 'Country: the views that exist, each named; Brazil keeps only BNCC-mapped cards',
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'the views\' countries left out', kind: 'views' }, { what: 'a country typed', kind: 'typed' }] };
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-country: ' + x)); console.log('finder-country: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
