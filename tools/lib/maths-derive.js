@@ -1138,6 +1138,7 @@ function ukView(all, byId, S, W) {
   const of = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1))));
   return { of, views, levels: order.slice().reverse(), rows, stems };
 }
-let memo = null;
-function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+/* a web built once per settings.json change (maths, science: each web's one cache) */
+function memoOf(build) { let memo = null; return () => { const m = fs.statSync(path.join(ROOT, 'data/settings/settings.json')).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }; }
+const cached = memoOf(web);
+module.exports = { memoOf, piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
