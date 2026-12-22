@@ -6,7 +6,7 @@
 const vm = require('vm');
 const CLEAN = '<p class="chips"><span class="pill logo" aria-pressed="true">@f.</span> <button data-do="unfilter" aria-pressed="true">Task</button></p>'
   + '<p class="chips"><button data-do="filter" data-f="set" data-v="∗" data-any="1">Does not matter</button> <button data-do="filter" data-f="set" data-v="A">Angles</button> <button data-do="filter" data-f="set" data-v="B">Bounds</button></p>'
-  + '<article class="card"><div><p class="item"><span class="pill" data-f="subject">Maths</span> <span class="pill" data-f="set">Angles</span></p><div class="words"><p>Work out x. In the day of judgment.</p></div></div></article>'
+  + '<article class="card"><div><p class="item"><span class="pill" data-f="subject">Maths</span> <span class="pill" data-f="set">Angles</span></p><div class="words"><p>Work out x. In the day of judgment; my fear was altogether undefined and vague.</p></div></div></article>'
   + '<article class="card"><div><p class="item"><span class="pill" data-f="subject">Science</span> <span class="pill" data-f="set">Bounds</span></p><div class="words"><p>Write 3 &lt; 4 in words.</p></div></div></article>';
 const step = (...v) => '<p class="chips"><button data-do="filter" data-f="tier" data-v="∗" data-any="1">Does not matter</button> ' + v.map(x => '<button data-do="filter" data-f="tier" data-v="' + x + '">' + x + '</button>').join(' ') + '</p>';
 const card = (pills, words, pic) => '<article class="card"><div>' + (pic || '') + '<p class="item">' + pills.map(([f, v]) => '<span class="pill" data-f="' + f + '">' + v + '</span>').join(' ') + '</p><div class="words"><p>' + words + '</p></div></div></article>';
@@ -19,6 +19,7 @@ const CASES = {
   'duplicate-choice': CLEAN.replace('>Bounds<', '>Angles<'),
   'one-choice': CLEAN + step('Higher'),
   'missing-diagram': CLEAN + card([], 'Use the diagram below to find x.'),
+  'broken-diagram': CLEAN + card([], 'Reflect the shape.', '<figure class="words"><svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="5" y2="NaN"></line></svg></figure>'),
   'tag-order': CLEAN + card([['set', 'Z'], ['subject', 'Maths']], 'x') + card([['subject', 'Art']], 'y'),
   'tag-same': CLEAN.replace('data-f="subject">Science', 'data-f="subject">Maths'),
 };

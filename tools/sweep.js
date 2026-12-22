@@ -9,6 +9,7 @@
      raw-markup, escape-code, marker, bad-value    tags, &amp;/\u escapes, LaTeX commands, ⟦…⟧ markers, undefined / NaN / [object Object] in the words seen
      empty-step, duplicate-choice, one-choice      a step with no choice, the same choice twice, a step whose only real choice is forced
      missing-image, missing-diagram                a picture that did not load; a card that names a diagram/figure and shows none
+     broken-diagram                                a drawing with NaN, undefined or Infinity in its numbers
      overflow, overlap                             the page wider than the screen, a thing past its right edge; two tap targets on top of each other
      tag-order, tag-same                           a card's tags not in the Finder's step order; a tag every card in view shares (it tells none apart)
      language                                      American spellings on a British site
@@ -62,7 +63,8 @@ function look(o) {
   const near = (t, i) => t.slice(Math.max(0, i - 40), i + 60);
   const test = (cls, re) => { const m = re.exec(txt); if (m) say(cls, JSON.stringify(m[0]) + ' in "' + near(txt, m.index) + '"'); };
   test('marker', /⟦[^⟧]*⟧?|⟧/);
-  test('bad-value', /\bundefined\b|\bNaN\b|\[object Object\]|\bnull\b(?= ?[·|,]| ?$)/);
+  /* "undefined" as a word a writer chose ("altogether undefined and vague") is prose; a blank filled with it ("Measure the undefined.") is not */
+  test('bad-value', /(?<!\b(?:too|altogether|so|very|quite|remains?|remained|was|were|left|still) )\bundefined\b(?! and\b)|\bNaN\b|\[object Object\]|\bnull\b(?= ?[·|,]| ?$)/);
   test('raw-markup', /<\/?(?:p|div|span|br|b|i|em|strong|sup|sub|img|table|td|tr|li|ul|ol|a|svg|math)\b[^>]*>/i);
   test('raw-markup', /\\(?:frac|sqrt|times|div|left|right|begin|end|text|mathrm|cdot|pi|theta|alpha|le|ge|neq)\b|\$\$|\\\(|\\\)/);
   test('escape-code', /&(?:amp|lt|gt|quot|nbsp|#\d+|#x[0-9a-f]+);|\\u[0-9a-f]{4}|\\n\b|%[0-9A-F]{2}%/i);
@@ -78,6 +80,8 @@ function look(o) {
     const dup = names.filter((n, i) => names.indexOf(n) !== i); if (dup.length) say('duplicate-choice', bs[0].dataset.f + ': ' + JSON.stringify([...new Set(dup)]));
     if (real.length === 1) say('one-choice', bs[0].dataset.f + ' offers only ' + JSON.stringify(names[0]));
     if (names.some(n => !n)) say('empty-step', bs[0].dataset.f + ' has a choice with no words'); });
+  /* A DRAWING WITH A HOLE IN ITS NUMBERS (a line to y2="NaN" is drawn nowhere): any svg attribute that is NaN, undefined or Infinity */
+  [...S.querySelectorAll('svg, svg *')].forEach(e => { for (const a of e.attributes) if (/\bNaN\b|\bundefined\b|Infinity/.test(a.value)) { say('broken-diagram', e.tagName + ' ' + a.name + '="' + a.value.slice(0, 40) + '" in ' + ((e.closest('article.card') || S).querySelector('[data-k]') || { dataset: {} }).dataset.k); break; } });
   /* PICTURES */
   [...S.querySelectorAll('img')].forEach(i => { if (i.complete && i.naturalWidth === 0 && i.getAttribute('src')) say('missing-image', i.getAttribute('src').slice(0, 120)); });
   const cards = [...S.querySelectorAll('article.card')];
@@ -87,7 +91,11 @@ function look(o) {
       say('missing-diagram', cid(c) + ' ' + t.replace(/\s+/g, ' ').slice(0, 140)); });
   /* TAGS: in the Finder's step order; none every card shares */
   /* the order the Finder itself asks in on this screen (js/shell.js stepOrder_, which a card's tags follow: cardSplit_ by pathSteps_), else the steps' list */
-  let order = o.order; try { if (typeof stepOrder_ === 'function') { order = {}; stepOrder_().forEach((f, i) => { if (!(f.detail in order)) order[f.detail] = i; }); } } catch (e) { order = o.order; }
+  /* the order the person was asked in: the path's own steps as the address holds them ("Does not matter" ones too), then the rest as the Finder
+     asks (js/shell.js stepOrder_), else the steps' list */
+  let order = o.order; try { if (typeof stepOrder_ === 'function') { order = {}; let i = 0;
+    new URLSearchParams(String(location.hash || '').slice(1)).forEach((v, k) => { if (!(k in order)) order[k] = i++; });
+    stepOrder_().forEach(f => { if (!(f.detail in order)) order[f.detail] = i++; }); } } catch (e) { order = o.order; }
   const tagsOf = c => [...c.querySelectorAll('.pill[data-f], [data-do="filter"][data-f]')].filter(b => !b.closest('.pair, .ans, [data-toggles]')) /* the score pair (got of out of) is the card's mark, not a tag */.map(b => ({ f: b.dataset.f, v: b.dataset.v != null ? b.dataset.v : (b.innerText || '').trim() }));
   cards.forEach(c => { const fs = tagsOf(c).map(t => t.f).filter(f => f in order), ix = fs.map(f => order[f]);
     for (let k = 1; k < ix.length; k++) if (ix[k] < ix[k - 1]) { say('tag-order', cid(c) + ': ' + fs.join(' > ')); break; } });

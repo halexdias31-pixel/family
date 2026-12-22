@@ -9,9 +9,45 @@
   },
   {
    "cls": "tag-same",
-   "match": "says questionNumber=",
-   "route": "card tags (js/shell.js cardSplit_/cardNumber_)",
-   "why": "with a question number chosen on the path, every card in view still says that number (seen at webLevel=Reading level 27 › question=6); the card's own number slot repeats the path"
+   "match": "says (questionNumber|book)=",
+   "route": "card tags (js/shell.js cardSplit_)",
+   "why": "a tag every card in view shares: questionNumber when a question number is on the path (webLevel=Reading level 27 › question=6; Maths › @family › Level 5 › Multiplying › Dividing › KS2), book=Business at Info cards › Business › any exam › any book"
+  },
+  {
+   "cls": "tag-order",
+   "match": "century > tradition",
+   "route": "card tags (js/shell.js cardSplit_ / pathSteps_)",
+   "why": "the path asked tradition then century (Icons › Christ › any tradition › any century) but each icon card says century before tradition: open tags follow stepOrder_'s counts, not the order the path asked (117 icon cards, e.g. task:icon-christ_pantokrator)"
+  },
+  {
+   "cls": "one-choice",
+   "match": "^whose offers only",
+   "route": "Finder steps (js/view.js, js/shell.js madeWhose_)",
+   "why": "signed in as the made-up child, Person › any focus asks Whose with one choice, Made by me"
+  },
+  {
+   "cls": "bad-value",
+   "match": "(is undefined times|Measure the undefined|the undefined)",
+   "route": "Science derive (tools/lib/science-derive.js)",
+   "why": "five Science info cards fill a blank with undefined (see built-words)"
+  },
+  {
+   "cls": "built-words",
+   "match": "WEB-P-FAM-GEN-WEB-SC-(concentration-from-titration|estimate-from-samples|mass-of-the-products-PRACTICAL|percentage-change|reacting-masses): a blank filled with undefined",
+   "route": "Science derive (tools/lib/science-derive.js:249 x.a undefined, :219 n undefined)",
+   "why": "'<name> is undefined times : its definition' and 'Measure the undefined.'"
+  },
+  {
+   "cls": "built-words",
+   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect-result-grid-ff1c0901-1-8-3-8-1-10: NaN",
+   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
+   "why": "its result grid draws a line to y2=NaN"
+  },
+  {
+   "cls": "broken-diagram",
+   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect",
+   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
+   "why": "its result grid draws a line to y2=NaN"
   }
  ]
 }
