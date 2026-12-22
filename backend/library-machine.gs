@@ -68,9 +68,19 @@ const LIB_MACHINE_ = { answerHeads: ['id', 'when', 'answer'], rowHeads: ['id', '
    1654258354 not found", and the pack was refused): write(sheet) runs on the tab as it is now, and once more, on the tab found or made again by
    name from a fresh open of the Ledger, if the first sheet was gone */
 function libMachineTab_(name, head, write) {
-  try { return write(tabSheet_(name, head)); } catch (err) {
+  try { return write(libMachineTrim_(tabSheet_(name, head))); } catch (err) {
     if (!/sheet\b.*\bnot found/i.test(S(err && err.message || err))) throw err;
-    return write(tabSheetFresh_(name, head)); }
+    return write(libMachineTrim_(tabSheetFresh_(name, head))); }
+}
+/* ITS OLD ROWS GO BY THEMSELVES (22 Dec: kept live, the backups would grow the Ledger without end; "The document cannot be modified. Perhaps it
+   has grown too large?"): a row older than safety.backupKeepDays (its `when`, column 2, rows in the order written) is deleted before more are
+   written, so a backup lasts as long as every other backup and no longer */
+function libMachineTrim_(sh) {
+  const last = sh.getLastRow(); if (last < 2) return sh;
+  const cut = Date.now() - SHARED_SETTINGS.safety.backupKeepDays * DAY_MS_, when = sh.getRange(2, 2, last - 1, 1).getValues();
+  let n = 0; while (n < when.length && new Date(when[n][0]).getTime() < cut) n++;
+  if (n) sh.deleteRows(2, n);
+  return sh;
 }
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
