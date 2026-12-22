@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -49,16 +49,17 @@ function faults(read, plant) {
       if (kinds.has(k)) out.push(id + ': a second question of one kind'); kinds.add(k);
       const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
-      if (x.rule !== 'compare' && String(q.key).split('|')[0].trim() !== ans) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + ans);
+      const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
+      if (x.rule !== 'compare' && String(q.key).split('|')[0].trim() !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1) + (d.simplest && x.rule !== 'least' ? 1 : 0)) out.push(id + ': ' + q.marks + ' marks, not its steps');
       const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
       if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
       if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
       const f = /^(-?\d+)\/(\d+)$/.exec(ans), eq = f && (2 * f[1]) + '/' + (2 * f[2]);
-      if (f && !d.simplest && mark(X, eq) !== true) out.push(id + ': ' + ans + ' in an equal form does not score');
+      if (f && !d.simplest && x.kind !== 'point' && mark(X, eq) !== true) out.push(id + ': ' + ans + ' in an equal form does not score');
       if (f && d.simplest && mark(X, eq) === true) out.push(id + ': ' + eq + ' scores where its simplest form is asked');
     }); });
-  ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
+  ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
   faults.count = { ideas: ideas.length, questions: W.questions.length };
   return out;
 }
