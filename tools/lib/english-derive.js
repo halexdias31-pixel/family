@@ -21,7 +21,7 @@ const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
 /* ONE ENGINE, A WEB PER LANGUAGE (owner, 22 Dec: each language is its own web of sounds and words): everything this file reads that is the
    language's own, set by configure() (tools/lib/portuguese-derive.js runs a second copy of this file with Portuguese); English by default */
-const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts', freq: 'data/word-freq.json', records: 'data/english-records.json',
+const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts', modern: 'data/pdtexts-wiki-en', freq: 'data/word-freq.json', records: 'data/english-records.json',
   stem: 'web.en.read.', setPrefix: 'P-FAM-GEN-WEB-ER-', rowPrefix: 'Q-GEN-WEB-ER-', qid: 'enr-', locale: 'en-GB', lower: 'a-z', upper: 'A-Z', vowels: 'aeiou' };
 const RX = {};
 function configure(c) { Object.assign(CFG, c || {});
@@ -46,6 +46,15 @@ function texts() {
     return { id: f.replace(/\.json$/, ''), title: T.title, drama, sents: drama ? [] : all.match(RX.sent) || [] }; });
   return TX;
 }
+/* MODERN PROSE (tools/wiki-texts.js: the most read Wikipedia articles' whole short sentences, each with its place in its article): sources of
+   sentences and passages only, never of the words, their counts or names (those stay the books') */
+let MX = null;
+function modernTexts() { if (MX) return MX; const dir = CFG.modern && path.join(ROOT, CFG.modern); if (!dir || !fs.existsSync(dir)) return (MX = []);
+  MX = fs.readdirSync(dir).filter(f => /\.json$/.test(f)).sort().map(f => { const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    return { id: f.replace(/\.json$/, ''), title: T.title, modern: true, sents: [].concat(...(T.cards || [])), at: T.at || [] }; });
+  return MX; }
+/* EVERY SOURCE OF SENTENCES */
+const sources = () => (modernTexts().length ? modernTexts() : texts()).slice().sort((a, b) => (b.plain || 0) - (a.plain || 0));   /* today's prose only, where the language has it: the books (a century and more old) stay records for the words, never sentences to read */
 /* A NAME, not a word to decode: one the texts write with a capital more often than without, where no sentence starts (Scrooge, Silas) */
 let NAMES = null;
 function names() {
@@ -135,27 +144,32 @@ function order(S) {
 const WORDS_OF = new Map();
 const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(CFG.lang === 'en' ? require('../word-freq.js').WORD : RX.words) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
 /* A SENTENCE FIT TO READ: no word in capitals (LXVIII), no word said twice running (so, so, so) and none three times or more (Outra de menos, outra de menos) */
-const fine = z => { if (/\b[A-Z]{2,}\b/.test(z)) return false;   /* (a heading or numeral in capitals, LXVIII, is no part of a sentence) */
+const fine = z => { if (/\b[A-Z]{2,}\b/.test(z)) return false;
+  /* a title, not a sentence: two or more words after the first with a capital (A Arte de Amar, Uma Peça a Mais) */
+  if (z.split(/\s+/).slice(1).filter(t => RX.cap.test(t)).length >= 2) return false;
+  /* a sentence says something: one of its words is a verb (WordNet's or Wiktionary's, a form by morphy), or it is a heading (Sobre o amor) */
+  if (!wordsOf(z).some(w => (CFG.lang === 'en' ? pos(w).includes('v') || ((rec(w) || {}).of || {}).v : (rec(w) || {}).verb))) return false;   /* (a heading or numeral in capitals, LXVIII, is no part of a sentence) */
   const w = wordsOf(z), n = {}; for (let i = 0; i < w.length; i++) { if (w[i] === w[i + 1]) return false; n[w[i]] = (n[w[i]] || 0) + 1; if (n[w[i]] > 2) return false; } return true; };
 /* USUAL ENGLISH (or Portuguese): every two words running in it are found running in at least PAIR texts, so a speaker's dialect (And it are
    understood) is never a sentence to read */
 const PAIR = () => Math.max(2, Math.floor(texts().length / 16));
 let PS_ = null;
-function pairs() { if (PS_) return PS_; const want = new Set(); texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); if (w.length <= 12) for (let i = 0; i + 1 < w.length; i++) want.add(w[i] + ' ' + w[i + 1]); }));
-  const n = new Map(); texts().forEach(t => { const here = new Set(); t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) { const k = w[i] + ' ' + w[i + 1]; if (want.has(k)) here.add(k); } }); here.forEach(k => n.set(k, (n.get(k) || 0) + 1)); });
+function pairs() { if (PS_) return PS_; const want = new Set(); texts().concat(modernTexts()).forEach(t => t.sents.forEach(z => { const w = wordsOf(z); if (w.length <= 12) for (let i = 0; i + 1 < w.length; i++) want.add(w[i] + ' ' + w[i + 1]); }));
+  const n = new Map(); texts().concat(modernTexts()).forEach(t => { const here = new Set(); t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) { const k = w[i] + ' ' + w[i + 1]; if (want.has(k)) here.add(k); } }); here.forEach(k => n.set(k, (n.get(k) || 0) + 1)); });
   return (PS_ = n); }
 const usual = z => { const w = wordsOf(z), P = pairs(), min = PAIR(); const nm = names(); for (let i = 0; i + 1 < w.length; i++) if (!nm.has(w[i]) && !nm.has(w[i + 1]) && (P.get(w[i] + ' ' + w[i + 1]) || 0) < min) return false; return true; };   /* (a name is one book's own: its pairs are not counted) */
 function passages(O) {
   const out = [], seen = new Set();
-  texts().forEach(T => {
+  sources().forEach(T => {
     const sents = T.sents;
     const ok = sents.map(s => { const ws = wordsOf(s); return ws.length >= 3 && fine(s) && usual(s) && !/['"“”‘’;:()]/.test(s) && ws.every(w => O.lev.has(w)) ? Math.max(...ws.map(w => O.lev.get(w))) : 0; });
     for (let i = 0; i + 1 < sents.length; i++) {
       if (!ok[i] || !ok[i + 1]) continue;
-      const n = ok[i + 2] && sents[i + 2] !== sents[i + 1] && sents[i + 2] !== sents[i] ? 3 : 2; if (sents[i + 1] === sents[i]) continue;   /* never one sentence twice */
+      if (T.modern && T.at[i + 1] !== T.at[i] + 1) continue;   /* an article's sentences run on only where they did in it */
+      const n = ok[i + 2] && (!T.modern || T.at[i + 2] === T.at[i + 1] + 1) && sents[i + 2] !== sents[i + 1] && sents[i + 2] !== sents[i] ? 3 : 2; if (sents[i + 1] === sents[i]) continue;   /* never one sentence twice */
       const body = sents.slice(i, i + n).join(' '), level = Math.max(...ok.slice(i, i + n));
       if (seen.has(body.toLowerCase())) continue; seen.add(body.toLowerCase());
-      out.push({ id: T.id + '-' + i, title: T.title, text: body, level, plain: T.plain }); i += n - 1;
+      out.push({ id: T.id + '-' + i, title: T.title, text: body, level, plain: T.plain, modern: !!T.modern }); i += n - 1;
     }
   });
   return out;
@@ -170,7 +184,7 @@ let GR = null;
 function grams() {
   if (GR) return GR;
   const start = {}, said = {}, has = {};
-  texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
+  sources().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
     const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
     if (!RX.plain.test(s) || !fine(s) || !usual(s) || all.length < 3 || all.length > 8) return;
     const k = all.join(' '), x = start[k] || (start[k] = { n: 0, plain: 0 }); x.n++; x.plain = Math.max(x.plain, t.plain || 0); }));
@@ -178,7 +192,8 @@ function grams() {
   GR = { start, who }; return GR;
 }
 /* THE PLAINEST TEXTS FIRST (objective, never by name or age): a text's plainness is the share of its words the whole web can read */
-function plainness(O) { SENTS = null; texts().forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w)).length / ws.length : 0; }); GR = null; }
+/* A SOURCE'S MODERNITY (its plainness): the share of its words that have a modern pronunciation in the language's records and a level here */
+function plainness(O) { SENTS = null; texts().concat(modernTexts()).forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w) && (CFG.lang === 'en' ? !!rec(w) : !!(rec(w) || {}).sounds)).length / ws.length : 0; }); GR = null; }
 function written(O, L) {
   const G = grams(), at = w => O.lev.has(w) && O.lev.get(w) <= L;
   /* THE PATTERNS: the texts' short sentences with a who-word first, plainest first; a thing's word in one (a concrete noun, named as the texts
@@ -207,7 +222,7 @@ function written(O, L) {
 
 /* THE SHORT PLAIN SENTENCES (letters, spaces, commas; a full stop or question mark; at most 8 words), plainest texts first, read once */
 let SENTS = null;
-function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && usual(z) && wordsOf(z).length <= 8))); return SENTS; }
+function short() { if (SENTS) return SENTS; SENTS = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && usual(z) && wordsOf(z).length <= 8))); return SENTS; }
 /* THE WEEK, from the calendar (Intl, as the site says its days): Monday first, 1 January 2024 being one */
 const DAYS = () => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(CFG.locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + i)));
 /* A VOWEL LETTER'S OWN NAME, as CMUdict writes the sound (a as in cake: EY) */
@@ -234,7 +249,7 @@ const CONTENT = ['n', 'v', 'a'];
 /* THE LANGUAGE'S COMMONEST WORDS (its first FUNCN): its function words (por, but, de), never given meanings, whatever a meaning record holds */
 const FUNCN = 100; let FN = null; const FUNC = () => FN || (FN = new Set((CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).slice(0, FUNCN)));
 /* A VERB: a word WordNet holds only as a verb, or an inflected form whose base is a verb and that is no other word itself (knows, said, was) */
-const verbForm = w => !!((rec(w) || {}).of || {}).v && !pos(w).length;
+const verbForm = w => { const o = (rec(w) || {}).of || {}; return !!o.v && !o.n && !o.a && !pos(w).length; };   /* (fathers is a noun's plural too: no verb) */
 const isVerb = w => pos(w).join() === 'v' || verbForm(w);
 /* a word's vowel sounds (stress-marked phones), and its rime: its sounds from the last stressed vowel on */
 const phones = w => ((rec(w) || {}).sounds || [])[0] || '';
@@ -304,7 +319,7 @@ function build(S) {
        shortest sentence of the plainest texts that the level can read, with a gap where it goes */
     const frame = w => { let best = null; short().forEach(z => { if (!/\.$/.test(z)) return; const ws = wordsOf(z);
       if (ws.length < 3 || ws.length > 8 || ws.filter(y => y === w).length !== 1 || !ws.every(y => O.lev.has(y) && O.lev.get(y) <= L)) return; if (!best || z.length < best.length) best = z; }); return best; };
-    const spell = (kind, w, parts) => { const f = frame(w); if (!f) return;
+    const spell = (kind, w, parts) => { if (w.length < 2) return; const f = frame(w); if (!f) return;   /* (a one-letter word is no word to spell: "1 letters") */
       const same = O.seq.slice(0, L).find(y => y !== l && O.links[y] === O.links[l] && w.includes(l)), wrong = same ? w.replace(l, same) : w.slice(0, -1);
       add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: say('rd-spell', { s: gapOut(f, w), n: w.length }),
         say: w + '. ' + f + ' ' + w + '.', key: w, typed: [w], wrong: wrong === w ? w + w.slice(-1) : wrong }); };
@@ -397,7 +412,7 @@ function build(S) {
       if (w.split('').every(c => new Set(O.seq.slice(0, L - 1)).has(c))) return false; const p = phones(w).split(' ').filter(x => /\d/.test(x)); return p.length === 1 && NAME[m[1]].includes(p[0].replace(/\d/, '')); });
     if (CFG.lang === 'en' && sv) { const v = SPLIT.exec(sv)[1], k = v + '-e';
       add({ kind: 'split', marks: 1, derived: { word: sv }, text: say('rd-split', { w: sv }), key: k + ' | ' + v + '_e | ' + v + ' e', typed: [k], wrong: v }); }
-    const ps = PS.filter(p => p.level === L).sort((a, b) => b.plain - a.plain)[0];   /* from the plainest text */
+    const ps = PS.filter(p => p.level === L).sort((a, b) => (b.modern - a.modern) || b.plain - a.plain)[0];   /* modern prose first, then the plainest text */
     if (ps) {
       const ws = wordsOf(ps.text), gap = ws.slice().sort((a, b) => O.lev.get(b) - O.lev.get(a) || rank.get(a) - rank.get(b))[0];
       const re = new RegExp('\\b' + gap + '\\b', 'i'), shown = ps.text.replace(re, '____');
