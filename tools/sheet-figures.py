@@ -6,7 +6,7 @@ grid, a table's rules, a tree) and pictures (an equation set as an image) -- the
 (short words beside it: "8 cm", "28°", "x", "Not drawn accurately") taken in, and the region drawn as a PNG. Left out: the page's frame and
 header and footer (logos, QR codes, the web address), and answer lines (long thin rules, dotted lines). Each region is given to the question
 whose number (the sheet's text at its left margin) is the last above it.
-  python3 tools/sheet-figures.py <sheet.pdf>   ->  {"v": 2, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
+  python3 tools/sheet-figures.py <sheet.pdf> [--booklet]   ->  {"v": 2, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
 `eq`: the region is a picture lying over the page's words (an equation set as an image), not a drawing. Needs PyMuPDF."""
 import base64, json, re, sys, warnings
 warnings.filterwarnings('ignore')
@@ -32,10 +32,13 @@ def boxy(d):
     return 0 < len(it) <= 6 and all(i[0] == 're' or (i[0] == 'l' and (abs(i[1].x - i[2].x) < 0.5 or abs(i[1].y - i[2].y) < 0.5)) for i in it)
 
 
-def parts(page):
-    wide = []; words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
+def parts(page, booklet=False):
+    wide = []; thin = []; vert = []; level = []; words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
         r = d['rect']
+        if r.height < 1.5 and r.width > 0.12 * W and r.width < 0.5 * W and top <= r.y0 <= foot: thin.append(r)
+        if r.width < 1.5 and 5 < r.height < 0.5 * H: vert.append(r)
+        if r.height < 1.5: level.append(r)
         if r.width * r.height > 0.5 * W * H or (r.height < 1.5 and r.width > 0.12 * W) or (r.width < 1.5 and r.height > 0.5 * H): continue  # frame, answer line, margin rule
         if grey(d.get('color')) and d.get('fill') is None and r.width > 0.6 * W: continue  # the page's grey box
         if white(d.get('fill')) and d.get('color') is None: continue
@@ -51,10 +54,22 @@ def parts(page):
         if r is not None and run and abs(r.x0 - run[-1].x0) < 3 and abs(r.x1 - run[-1].x1) < 3 and r.y0 - run[-1].y1 < 60: run.append(r); continue
         if len(run) >= 3 and run[0].y0 >= 0.06 * H and run[-1].y1 <= 0.9 * H: out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False])
         run = [r] if r is not None else []
+    # A TABLE TO COMPLETE (22 Dec: OCR's "Complete this stem and leaf diagram", its rows short rules a column rule crosses, read as answer
+    # lines): three or more short rules of one width stacked near each other, crossed by an upright rule, are a table's
+    thin.sort(key=lambda r: r.y0); run = []
+    for r in thin + [None]:
+        if r is not None and run and abs(r.x0 - run[-1].x0) < 3 and abs(r.x1 - run[-1].x1) < 3 and r.y0 - run[-1].y1 < 40: run.append(r); continue
+        if len(run) >= 3 and any(run[0].x0 - 2 <= v.x0 <= run[0].x1 + 2 and v.y0 < run[-1].y1 and v.y1 > run[0].y0 for v in vert): out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False])
+        run = [r] if r is not None else []
+    # A PAIR OF AXES (22 Dec: OCR's "Which energy level diagram shows...", four diagrams of an upright and a level rule, read as answer lines):
+    # an upright rule whose foot meets a level rule's left end, with no rule across its top, is a diagram's axes, kept with what lies between
+    for h in thin:
+        for v in vert:
+            if abs(v.x0 - h.x0) < 4 and abs(v.y1 - h.y0) < 4 and not any(abs(t.y0 - v.y0) < 4 and t.x0 < v.x0 + 4 and t.x1 > v.x0 + 10 for t in level): out.append([h.x0, v.y0, h.x1, h.y1, False, False])  # (a box closed at its top is a box, not axes)
     for i in page.get_image_info():
         x0, y0, x1, y1 = i['bbox']
         if y1 < top or y0 > foot or x1 - x0 < 6: continue
-        if x0 < 0.02 * W or y1 > 0.97 * H or x1 > 0.98 * W: continue  # (a badge or logo running off the page's edge)
+        if not booklet and (x0 < 0.02 * W or y1 > 0.97 * H or x1 > 0.98 * W): continue  # (a badge or logo running off the page's edge)
         out.append([x0, y0, x1, y1, True, False])
     return out
 
@@ -72,6 +87,9 @@ def join(P):
     return P
 
 
+MARGIN = [None]  # (where this paper sets its question numbers: the first one's left edge)
+
+
 def numbers(page, W, last=None):
     """the question numbers at the left margin, first on their line: [(y, n)], in the paper's own run (owner, 22 Dec: a past paper's page number, "20" at the foot,
     and a figure's "2 required" were read as questions): only the current number or one just after it, never one in the page's foot, as the
@@ -86,24 +104,42 @@ def numbers(page, W, last=None):
         j.append(tuple(w[:5]))
     ws = j
     for x0, y0, x1, y1, t in ws:
-        m = re.fullmatch(r'0?(\d{1,2})\.?', t)
+        m = re.fullmatch(r'0?(\d{1,2})[.*]?', t)  # (OCR stars a question its writing is marked in, "16*", 22 Dec: missed, every later figure went to the question before)
         if not m or x0 >= 0.18 * W or y0 > 0.92 * H: continue
         if any(w[2] <= x0 + 1 and abs(w[1] - y0) < 3 and w[4].strip() for w in ws): continue  # (a word before it on its line: "Figure 3", not question 3)
         n = int(m.group(1))
         if last is None and n != 1: continue
         if last is not None and not last <= n <= last + 3: continue  # (the current number or one of the next three: a number the page sets apart, read by no word, skips no more)
+        if MARGIN[0] is not None and abs(x0 - MARGIN[0]) > 15: continue  # (in the paper's own column of numbers: "10 minutes." set in at a question's words is no question 10; 22 Dec, OCR)
+        if MARGIN[0] is None: MARGIN[0] = x0
         out.append((y0, n)); last = n
     return out
 
 
-def main(pdf):
+def caption(words, clip, whole=None):
+    """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
+    ws = sorted([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30], key=lambda w: (round(w[1]), w[0]))
+    for i, w in enumerate(ws[:-1]):
+        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
+        if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: return m.group(0)
+    if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
+        names = set()
+        ws = sorted(words, key=lambda w: (round(w[1]), w[0]))
+        for i, w in enumerate(ws[:-1]):
+            m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
+            if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: names.add(m.group(0))
+        if len(names) == 1: return names.pop()
+    return ''
+
+
+def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
         txt = page.get_text()
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
         pend = []
-        for x0, y0, x1, y1, pic, box in join(parts(page)):
+        for x0, y0, x1, y1, pic, box in join(parts(page, booklet)):
             if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
             eq = len(over) > 0 and (pic or (y1 - y0) < 40)
@@ -128,7 +164,8 @@ def main(pdf):
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
             above = [n for y, n in nums if y <= at[1] + 4]  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
             q = above[-1] if above else last
-            if q is None: continue
+            if q is None and not booklet: continue
+            if q is None: q = 0  # (a resource booklet numbers no questions: its figures go by their captions)
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
             if clip.is_empty or clip.width < 10 or clip.height < 8: continue
             pend.append([q, clip, eq])
@@ -146,12 +183,17 @@ def main(pdf):
         for q, clip, eq in pend:
             png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
             if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
+            mime = 'png'
+            for sc in (1.0, 0.75):  # (a map or photograph smaller still before it is left out, 22 Dec: a resource booklet's figures are whole pages)
+                if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('png')
+            for sc in (1.0, 0.75, 0.6):  # (and a photograph or map as a JPEG, as a photograph is kept)
+                if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
             if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode(), 'words': inside})
+            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode(), 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 4, 'figs': figs}))
+    print(json.dumps({'v': 5, 'figs': figs}))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], '--booklet' in sys.argv[2:])

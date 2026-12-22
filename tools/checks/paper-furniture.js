@@ -18,6 +18,9 @@ function faults(plant) {
   if (fig('Discuss whether or not a frequency polygon would be an appropriate diagram to use.')) out.push('"an appropriate diagram" weighed in the words read as a figure shown');
   if (plant !== 'ask' && (!P.MATHS_PRINT.test('Every 1 mm2 of surface area requires 2 \u00d7 10\u20134 cm3 of paint.') || P.MATHS_PRINT.test('The policy changed in 2010 for 3 regions.'))) out.push('a paper of another subject that prints maths ("2 × 10–4 cm3") is not read with its maths');
   { const pg = P.picturedPages('page   num  type   width height\n----\n   2     0 stencil   396 12696\n   3     1 image    1654  2339'); if (plant !== 'edge' && (pg.has(1) || !pg.has(2))) out.push('a page holding only a margin strip is read by OCR (junk words), or a scanned page is not'); }
+  { const w = { html: '<p>Use Fig. 3 to describe the coast.</p>' }, w2 = { html: '<p>Use Fig. 3 again.</p>' }, book = [{ name: '3', png: 'QUJD', mime: 'jpeg' }];
+    if (plant !== 'edge') { P.withBookFigs(w, { place: '2' }, [], book, new Set()); P.withBookFigs(w2, { place: '2' }, [{ q: 2, name: '3' }], book, new Set()); }
+    if (!/data:image\/jpeg;base64,QUJD/.test(w.html) || /img/.test(w2.html)) out.push('a question naming "Fig. 3" from its resource booklet gets no figure, or gets it beside its own Fig. 3'); }
   if (!fig('The diagram shows a prism with volume 24 cm3')) out.push('"The diagram shows" no longer read as a figure');
   if (plant !== 'ask' && L.flatMaths_('<p>Prop-2-en-1-ol forms a polymer.</p>')) out.push('a chemical name\'s locant ("en-1-ol") read as flattened maths');
   if (!['Physics', 'Chemistry', 'Biology', 'Combined Science'].every(x => P.MATHS_SUBJECTS.test(x))) out.push('a science paper is not read with its maths (powers and subscripts flattened)');

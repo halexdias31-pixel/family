@@ -332,10 +332,11 @@ function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_
   return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
-const qpUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer) */
+const qpUrl = new Map(), insertUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer), and its insert's (a resource booklet's figures, by caption) */
 async function read(chain, pid) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
   if (qp) qpUrl.set(pid, qp.url);
+  { const ins = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (ins) insertUrl.set(pid, ins.url); }
   let ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
   /* a scheme shared by a paper's variants stands only where its own text names this variant (else none: never a key from another paper) */
@@ -675,8 +676,12 @@ function keyer(pid, got, sheet) {
   /* (a past paper's figures too, by the same cut, its question paper's address the one read gave: owner, 22 Dec, ~2,400 board questions withheld for
      a figure their words name and no row held) */
   const figs = sheetFigs(pid, /^W-/.test(pid) ? sheet : { url: qpUrl.get(pid) }), figDone = new Set();
+  /* A FIGURE IN THE RESOURCE BOOKLET (22 Dec: OCR Geography's "labelled on Fig. 3" withheld, its figure in the insert): the insert's figures by
+     their captions, each given to the question that names it and shows no figure of that name itself */
+  const bookFigs = insertUrl.has(pid) && !/^W-/.test(pid) ? sheetFigs(pid + '.insert', { url: insertUrl.get(pid) }, true) : null, bookDone = new Set();
   return (w, g) => { if (!g || !w.html) return w;
     if (figs) withFigs(w, g, figs, figDone);
+    if (bookFigs) withBookFigs(w, g, figs || [], bookFigs, bookDone);
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
     if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
     if (rule && !w.accept) w.accept = rule;
@@ -685,12 +690,12 @@ function keyer(pid, got, sheet) {
 /* A WORKSHEET'S FIGURES (tools/sheet-figures.py; owner, 22 Dec: SOHCAHTOA Q1 showed its triangle's labels as lines, no triangle): each region the
    sheet draws (a triangle, a grid, a table, an equation set as a picture) cut from its page as a PNG, read once a file and kept beside it
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
-function sheetFigs(pid, sheet) {
+function sheetFigs(pid, sheet, booklet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 4) return k.figs; /* (v4: one figure one picture, with its words; a large rectangle is a figure) */ } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 5) return k.figs; /* (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
-  const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf].concat(booklet ? ['--booklet'] : []), { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (r.status) { console.log('sheet-figures: ' + pid + ' not read (' + String(r.stderr || '').trim().split('\n').pop() + ')'); return null; }
   fs.writeFileSync(keep, r.stdout); return JSON.parse(r.stdout).figs;
 }
@@ -712,8 +717,18 @@ function withFigs(w, g, figs, done) {
      rest); one left out leaves its question withheld as missing a figure, never a pack refused */
   const room = 3 * require('../lib/one-settings.js').values().storeLimits.libCell; let used = 0;
   mine = mine.filter(f => (used + f.png.length <= room ? (used += f.png.length, true) : false));
-  w.html = mine.map(f => '<p><img src="data:image/png;base64,' + f.png + '" alt="' + (f.eq ? 'The sum as the sheet prints it' : 'The figure from the sheet') + '"></p>').join('') + kept.join('');
+  w.html = mine.map(f => '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + (f.eq ? 'The sum as the sheet prints it' : 'The figure from the sheet') + '"></p>').join('') + kept.join('');
   (keyer.figs = keyer.figs || []).push(w.id);
+}
+/* the figures a question's words name ("Fig. 3", "Figure 2.1"), not among its own page's figures, from the booklet's: before its words, within its room */
+const FIG_NAME_RE = /\bFig(?:ure|\.)?\s?(\d{1,2}(?:\.\d{1,2})?[a-z]?)\b/gi;
+function withBookFigs(w, g, own, book, done) {
+  const q = parseInt(String(g.place), 10), names = [...new Set([...String(w.html).replace(/<[^>]*>/g, ' ').matchAll(FIG_NAME_RE)].map(m => m[1]))];
+  const mineNamed = new Set(own.filter(f => f.q === q).map(f => f.name).filter(Boolean)), room = 3 * require('../lib/one-settings.js').values().storeLimits.libCell;
+  let used = (String(w.html).match(/data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+/g) || []).reduce((t, x) => t + x.length, 0);
+  const add = names.filter(n => !mineNamed.has(n) && !done.has(q + '|' + n)).flatMap(n => book.filter(f => f.name === n).sort((x, y) => y.png.length - x.png.length)).filter(f => f && (used + f.png.length <= room ? (used += f.png.length, true) : false));
+  if (!add.length) return; add.forEach(f => done.add(q + '|' + f.name)); /* (all of one name, the largest first: a map and its key) */
+  w.html = add.map(f => '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="Fig. ' + f.name + ' from the resource booklet"></p>').join('') + w.html;
 }
 function newRows(pid, got, cards, sheet) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
@@ -904,4 +919,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
