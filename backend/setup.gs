@@ -814,6 +814,8 @@ const KEEP_BOOKED = [
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it is proven (its proof held, or a re-run did nothing)', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => asOwner_(docketInboxRun_), { busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the owner reads what each job does)
   /* BOOKING INBOX (owner, 3 Dec): booking_inbox rows booked as the owner through postAddLesson_, whose lessonKeep_ takes the write lock itself. */
+  /* THE "MY TASKS" DOC (owner, 22 Dec): the owner's Docket written to a private Doc for Gemini, the fallback to the write's own rewrite; skips when unchanged (docket-doc.gs). */
+  { id: 'docket-doc', fn: () => docketDocSync_(), what: 'the owner\'s "My tasks" Doc rewritten from his Docket when it changed', when: {}, everyLoad: true },
   { id: 'booking-inbox', fn: () => asOwner_(bookingInboxRun_), what: 'booking_inbox rows booked as the owner (the site\'s own write path)', when: {}, everyLoad: true }
 ];
 /* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
