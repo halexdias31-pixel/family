@@ -7,7 +7,7 @@
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
 const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600 };
 /* a picture written inside the words, and the reference that stands for it */
-const FIGS_DATA_RE = /data:image\/([a-z0-9.+-]{2,12});base64,([A-Za-z0-9+\/]+={0,2})/g, FIGS_REF_RE = /fig:([a-z0-9.+-]{2,12}):([0-9a-f]{32})/g;
+const FIGS_DATA_RE = /data:image\/([a-z0-9.+-]{2,12});base64,([A-Za-z0-9+\/]+={0,2})/g, FIGS_REF_RE = /fig:([a-z0-9.+-]{2,12}):([A-Za-z0-9]{32})/g;
 
 /* PURE: the words with each picture (longer than FIGS_.min) taken out, and the pictures taken: hashOf(b64) names each */
 function figsSplit_(json, hashOf) {
@@ -32,7 +32,7 @@ function figsSheet_(make) {
   const id = props.getProperty(FIGS_.prop);
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
   if (!ss) { if (!make) return null; ss = SpreadsheetApp.create(FIGS_.name); props.setProperty(FIGS_.prop, ss.getId()); }
-  let sh = ss.getSheetByName(FIGS_.tab);
+  let sh = tabFind_(ss, [FIGS_.tab]);
   if (!sh) { sh = ss.insertSheet(FIGS_.tab); sh.getRange(1, 1, 1, FIGS_.head.length).setValues([FIGS_.head]); }
   const wide = 3 + FIGS_.maxPieces;
   if (sh.getMaxColumns() < wide) sh.insertColumnsAfter(sh.getMaxColumns(), wide - sh.getMaxColumns());
@@ -45,7 +45,8 @@ function figsIndex_(sh) {
   if (last > 1) sh.getRange(2, 1, last - 1, 1).getValues().forEach((r, i) => { const h = String(r[0]); if (h && !at[h]) at[h] = i + 2; });
   return (FIGS_AT_ = at);
 }
-const figsHash_ = b64 => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b64, Utilities.Charset.UTF_8).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, FIGS_.hashLen);
+/* (its SHA-256 written in letters and figures only: base64 without its signs) */
+const figsHash_ = b64 => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b64, Utilities.Charset.UTF_8)).replace(/[^A-Za-z0-9]/g, '').slice(0, FIGS_.hashLen);
 function figsRowOut_(f) { const parts = []; for (let i = 0; i < f.b64.length; i += LIB_CELL) parts.push(f.b64.slice(i, i + LIB_CELL)); return [f.hash, f.type, parts.length].concat(parts); }
 function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Number(cells[2]) || 0)); let b64 = ''; for (let i = 0; i < n; i++) b64 += String(cells[3 + i] || ''); return { hash: String(cells[0]), type: String(cells[1]), b64: b64 }; }
 
@@ -75,8 +76,6 @@ function figsIn_(json) {
       have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
   return figsJoin_(s, have);
 }
-/* how many references the book cannot answer, in one text (the migration's own proof reads it) */
-function figsMissing_(json) { const s = String(json), hs = figsRefs_(s); if (!hs.length) return 0; const sh = figsSheet_(false); if (!sh) return hs.length; const at = figsIndex_(sh); return hs.filter(h => !at[h]).length; }
 
 /* ---------- THE ROWS ALREADY HELD (job figs-out-22dec, backend/access-job-figsOut22Dec.gs) ---------- */
 /* a picture long enough to move, as the book's text search reads it (RE2) */
