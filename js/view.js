@@ -132,7 +132,7 @@ function safeHtml_(h) {
   t.content.querySelectorAll('svg').forEach(svgOwn_);
   t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(n => n.remove());
   t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
-  return mathml_(t.innerHTML); /* its maths drawn as maths (js/shared-typeset.js mathml_) */
+  return mathml_(typeof vecHtml_ === 'function' && t.innerHTML.indexOf('\u27ee') !== -1 ? vecHtml_(t.innerHTML) : t.innerHTML); /* its maths drawn as maths (js/shared-typeset.js mathml_), a column vector ⟮a, b⟯ set as one (vecHtml_) */
 }
 /* A PEN STROKE, drawn while the pen moves (the one part made between screens: the person's own mark as they make it). because: should.grow */
 const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };
