@@ -106,17 +106,18 @@ function passages(O) {
 }
 
 /* ---------- PASSAGES THE WEB WRITES: from what is known at a level, every word order seen in the texts ----------
-   WHO DOES THINGS: the words the texts put after ", said" (", said he."), names aside: I, he, she. The web's sentences are the texts' own
+   WHO DOES THINGS: the words the texts put after ", said" (", said he."), names aside, that the texts put before "has" (one other than the reader, so "Who ...?" agrees): he, she. The web's sentences are the texts' own
    four-word sentences "S V D N." with such an S, every word known at the level; a passage is two or three of them, each with its own S and its
    own "V D N" (so "Who V D N?" has one answer), at least one needing this level's link. */
 let GR = null;
 function grams() {
   if (GR) return GR;
-  const start = {}, said = {};
+  const start = {}, said = {}, has = {};
   texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
-    if (!/\.$/.test(s)) return; const w = wordsOf(s); if (w.length < 4) return;
+    const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
+    if (!/\.$/.test(s)) return; const w = all; if (w.length < 4) return;
     if (w.length === 4) start[w.join(' ')] = (start[w.join(' ')] || 0) + 1; }));
-  const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && !names().has(w)));
+  const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && (has[w] || 0) >= 5 && !names().has(w)));
   GR = { start, who }; return GR;
 }
 function written(O, L) {
