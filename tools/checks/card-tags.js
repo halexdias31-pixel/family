@@ -20,10 +20,10 @@ function load(read, plant) {
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.detail)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
   if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && !tickListed_(x) ? ''", "(!x ? ''");
-  if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
+  if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills,', 'pills: (p => p)(pills,');
   if (plant === 'combined') code = code.replace("question: v => valueParts_(v).map((t, i) => (i ? t : 'Q' + t))", "question: v => valueParts_(v).map((t, i) => (i ? t : 'Paper 1H \\u00b7 Q' + t))");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
-  if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
+  if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_').replace('said = new Set([].concat(...(path || []).map(w)));', 'said = new Set();'); /* and the path's words not said first (shell.js cardAtoms_) */
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.detail !== but).every(f => x[f.detail] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.detail), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: vm.runInNewContext(/^const ROW_NOT_ = (.*);$/m.exec(read('js/view.js'))[1]), /* the page's own */
     stepOrder_: () => FACETS, detailDef_: fd => FACETS.find(f => f.detail === fd) || { detail: fd }, detailOwn_: (f, x) => (x[f.detail] == null || x[f.detail] === '' ? [] : [String(x[f.detail])]),
