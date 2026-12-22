@@ -23,7 +23,7 @@ function wrongs() {
 function equal(key, text) {
   let m; const k = String(key).trim();
   if (/^-?\d+$/.test(k)) return k + '.0';
-  if ((m = /^(-?\d+)\/(\d+)$/.exec(k)) && !/simplest|fraction/i.test(text)) { const v = +m[1] / +m[2], s = String(v); return /^-?\d+\.\d{1,4}$/.test(s) ? s : null; }
+  const fr = k.split('/').map(Number); if (fr.length === 2 && fr.every(Number.isInteger) && fr[1] > 0 && !/simplest|fraction/i.test(text)) { const s = String(fr[0] / fr[1]); return s.length <= 7 && s.indexOf('.') !== -1 ? s : null; }   /* a fraction whose decimal ends */
   if ((m = /^\((-?\d+), (-?\d+)\)$/.exec(k))) return '(' + m[1] + ',' + m[2] + ')';
   if ((m = /^⟮(-?\d+), (-?\d+)⟯$/.exec(k))) return '(' + m[1] + ', ' + m[2] + ')';
   if ((m = /^([xy]) = (-?\d+|x)$/.exec(k))) return m[1] + '=' + m[2];
@@ -54,7 +54,7 @@ async function page(plant) {
       /* every number the figure labels is the question's own: in its words, or a number it was made from (its start on a number line), or a
          numbered scale's own (a grid's lines, a number line's ticks) */
       if (svg) out.figs++;
-      if (svg) { const aria = svg.getAttribute('aria-label') || '', said = new Set((text.match(/-?\d+(?:\.\d+)?/g) || []).concat((W[tpl] || {}).nums || [])), grid = /numbered|Number line/.test(aria);
+      if (svg) { const aria = svg.getAttribute('aria-label') || '', said = new Set(markNums_(text).map(String).concat((W[tpl] || {}).nums || [])), grid = /numbered|Number line/.test(aria);
         [...svg.querySelectorAll('text')].map(t => t.textContent.trim()).filter(t => /^-?\d+(?:\.\d+)?$/.test(t)).forEach(t => {
           if (!said.has(t) && !(grid && Number.isInteger(+t))) out.bad.push(id + ': its figure labels ' + t + ', which its words do not give'); }); }
       const key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
