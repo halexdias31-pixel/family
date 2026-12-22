@@ -22,6 +22,8 @@ const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/sso
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
 const mark = (k, parts) => OPEN + k + ':' + parts.join(SEP) + SHUT;
 
+/* nothing but a bracket's middle pieces (and spaces) */
+const MIDS_ONLY_RE = /^[\s\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]*$/;
 /* THE PIECES: left/right x top/middle/bottom, and the Unicode piece each draws */
 const PIECE = { '\uf8eb': '⎛', '\uf8ec': '⎜', '\uf8ed': '⎝', '\uf8f6': '⎞', '\uf8f7': '⎟', '\uf8f8': '⎠',
   '\uf8ee': '⎡', '\uf8ef': '⎢', '\uf8f0': '⎣', '\uf8f9': '⎤', '\uf8fa': '⎥', '\uf8fb': '⎦',
@@ -80,7 +82,7 @@ function vectors(rows, bars) {
         /* the entries: what each row holds between its left and right pieces */
         const seg = k => { const s = rows[k], from = k === r ? c : k === b ? bc : [...s].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && L.includes(ch));
           /* (a row the layout squeezed, holding only pieces near the column, is an empty one: its lone pieces are cleared below) */
-          if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) || (k !== r && k !== b && /^[\s\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]*$/.test(s.slice(Math.max(0, c - 6), c + 7))) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
+          if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) || (k !== r && k !== b && MIDS_ONLY_RE.test(s.slice(Math.max(0, c - 6), c + 7))) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
           if (to >= s.length) return null; let end = to; while (end + 1 < s.length && R.includes(s[end + 1])) end++;
           return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
         const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
@@ -132,7 +134,7 @@ function vectors(rows, bars) {
     }
   }
   /* a row of nothing but a bracket's middle pieces says nothing once its brackets are read: cleared */
-  return rows.map(x => (/[\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]/.test(x) && /^[\s\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]*$/.test(x) ? '' : x));
+  return rows.map(x => (/[\uf8ec\uf8ef\uf8f2\uf8f4\uf8f7\uf8fa\uf8fd]/.test(x) && MIDS_ONLY_RE.test(x) ? '' : x));
 }
 
 /* ---------- FRACTIONS AND POWERS, from rows above and below ---------- */
