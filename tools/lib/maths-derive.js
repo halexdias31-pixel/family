@@ -140,8 +140,26 @@ function tri(c, h, all, W) {
   return { id: c.id + '.and-' + h.id.split('.').pop(), rule: 'tri', from: c.id, arity: 4, c, h, text,
     run: val, fast: t => { const L = lineValue(text(t), all, W); return L && L.value; },
     /* the slip: worked left to right as written, brackets kept */
-    slip: t => { const toks = text(t).replace(/\((\d+) ([^\d\s]) (\d+)\)/, (m, p, g, q) => show(lineValue(p + ' ' + g + ' ' + q, all, W).value)).split(' ');
+    slip: t => { if (/\(/.test(text(t))) { const L = lineValue(text(t).replace(/[()]/g, ''), all, W); return L && L.value; }   /* brackets: the slip leaves them out */
+      const toks = text(t).replace(/\((\d+) ([^\d\s]) (\d+)\)/, (m, p, g, q) => show(lineValue(p + ' ' + g + ' ' + q, all, W).value)).split(' ');
       let v = Q(+toks[0]); for (let i = 1; i < toks.length; i += 2) { const L = lineValue(show(v) + ' ' + toks[i] + ' ' + toks[i + 1], all, W); if (!L) return null; v = L.value; } return v; } };
+}
+function half(area, div) {
+  return { id: area.id + '.half', rule: 'shape', from: area.id, arity: 4, measure: 'triangle',
+    run: t => { const a = area.run(t); if (!a) return null; const r = div.fast([Q(2), a]); return r && whole(r) ? r : null; }, fast: t => div.fast([Q(2), area.fast(t)]) };
+}
+function cut(area, minus) {
+  /* t: the whole rectangle's corners (a, b, c, d) and the corner cut from its top right, down to (e, f) */
+  return { id: area.id + '.cut', rule: 'shape', from: area.id, arity: 6, measure: 'compound',
+    run: t => { if (t.length !== 6 || !t.every(natural)) return null; const [a, b, c, d, e, f] = t.map(v => v[0]); if (!(a < e && e < c && b < f && f < d)) return null;
+      return minus.fast([area.fast([Q(e), Q(f), Q(c), Q(d)]), area.fast([Q(a), Q(b), Q(c), Q(d)])]); },
+    fast: t => minus.fast([area.fast([t[4], t[5], t[2], t[3]]), area.fast(t.slice(0, 4))]) };
+}
+function slant(pr, pw, rt, plus) {
+  return { id: pr.id + '.slant', rule: 'slant', from: pr.id, arity: 4,
+    run: t => { if (t.length !== 4 || !t.every(natural)) return null; const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); if (!w[0] || !h[0]) return null;
+      const s2 = plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])]), r = rt.fast([Q(2), s2]); return r && whole(r) ? r : null; },
+    fast: t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return rt.fast([Q(2), plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])])]); } };
 }
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
    right (3482: the 4 is worth 4 × 10^2 = 400). The question gives a number of DIGITS-ish size (four places, its digits all different, so a
@@ -218,7 +236,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -251,6 +269,14 @@ function ideas(S) {
   const minus = all.find(x => x.rule === 'undo' && x.over === plus);
   if (minus && (W.signs || {})[minus.id]) all.filter(c => c.rule === 'compose' && (c.side === 0 || c.side === 2) && c.gen + 1 <= G && c.f === plus).forEach(c => add(tri(c, minus, all, W), c.gen + 1));
   if (pr && mul && plus && pr.gen + 1 <= G) ['area', 'perimeter'].forEach(m => add(shape(pr, m === 'area' ? mul : plus, m), pr.gen + 1));
+  /* A RIGHT TRIANGLE is half the rectangle on its two short sides (the rectangle's area, divided by 2); AN L-SHAPE is a rectangle with a corner
+     rectangle taken away (one area subtracted from another) */
+  const div = all.find(x => x.rule === 'undo' && x.over === mul), area = all.find(x => x.rule === 'shape' && x.measure === 'area');
+  if (area && div && area.gen + 1 <= G) { add(half(area, div), area.gen + 1); if (minus) add(cut(area, minus), area.gen + 1); }
+  /* DISTANCE OFF ONE LINE (Pythagoras, from squares and roots): the square on the slant is the squares on across and up added, so the
+     distance is the root of their sum; asked where it is whole */
+  const pw = all.find(x => x.rule === 'repeat' && x.base === 1), rt = all.find(x => x.rule === 'undo' && x.over === pw && x.input === 0);
+  if (pr && pw && rt && Math.max(pr.gen, rt.gen) + 1 <= G) add(slant(pr, pw, rt, plus), Math.max(pr.gen, rt.gen) + 1);
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -266,7 +292,8 @@ function nameOf(x, byId, W) {
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
-  if (x.rule === 'shape') return x.measure === 'area' ? 'Area of a rectangle' : 'Perimeter of a rectangle';
+  if (x.rule === 'slant') return 'Distance in a straight line';
+  if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape' }[x.measure];
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
   return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
@@ -282,6 +309,9 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
   if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
+  if (x.rule === 'slant') return 'Between two points off one line, the square on the straight line is the square across added to the square up; the distance is its root.';
+  if (x.rule === 'shape' && x.measure === 'triangle') return 'A right triangle is half the rectangle on its two short sides: that rectangle\'s area divided by 2.';
+  if (x.rule === 'shape' && x.measure === 'compound') return 'An L-shape is a rectangle with a corner rectangle taken away: the whole area minus the corner\'s.';
   if (x.rule === 'shape') return 'A rectangle is two points as opposite corners; its sides are the distances across and up between them. ' + (x.measure === 'area' ? 'Its area is the sides multiplied: the squares it covers.' : 'Its perimeter is its four sides added: two across and two up.');
   if (x.rule === 'pair') return 'A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.';
   if (x.rule === 'place') return 'A whole number is written in digits; each digit is worth itself times ' + DIGITS + ' to the power of its place, counted from the right starting at 0.';
@@ -298,7 +328,8 @@ function kindsOf(x, W) {
   if (x.rule === 'place') return [{ unknown: 2, shown: 'words' }];
   if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }, { unknown: 3, shown: 'grid' }];
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
-  if (x.rule === 'shape') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
+  if (x.rule === 'shape' && x.measure === 'compound') return [{ unknown: 6, shown: 'grid' }];
+  if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
   if (x.rule === 'write') return [{ unknown: 2, shown: 'symbols' }, { unknown: 0, shown: 'symbols' }];
   if (x.rule === 'compose') return [{ unknown: 3, shown: 'symbols' }];
   /* a power undone has its own writing: the base asked is a root (√, ∛), the power asked a logarithm (log with the base below) */
@@ -324,6 +355,10 @@ function numbersOf(x, k) {
   const tries = [];
   if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
     if (r && !IDS.has(show(r)) && sl && !same(sl, r)) return { args: t, result: r, slip: sl }; } return null; }
+  if (x.rule === 'slant' || (x.rule === 'shape' && x.measure !== 'compound')) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + k.shown + j), a = 1 + h % 3, b = 1 + (h >>> 3) % 3, c = a + 1 + (h >>> 6) % 8, d = b + 1 + (h >>> 10) % 8;
+    const t = [a, b, c, d].map(n => Q(n)), r = x.run(t); if (r && !IDS.has(show(r)) && c <= 12 && d <= 12) return { args: t, result: r }; } return null; }
+  if (x.rule === 'shape' && x.measure === 'compound') { const h = hash(x.id), a = 1, b = 1, c = 5 + h % 3, d = 5 + (h >>> 3) % 3, e = 2 + (h >>> 6) % 2, f = 2 + (h >>> 9) % 2;
+    const t = [a, b, c, d, e, f].map(n => Q(n)); return { args: t, result: x.run(t) }; }
   if (x.rule === 'shape') { const h = hash(x.id + k.shown), a = 1 + h % 3, b = 1 + (h >>> 3) % 3, c = a + 2 + (h >>> 6) % 4, d = b + 2 + (h >>> 9) % 3;
     const t = [a, b, c, d].map(n => Q(n)); return { args: t, result: x.run(t) }; }
   if (x.rule === 'pair' && k.shown === 'grid') { const h = hash(x.id + 'grid'), xx = 1 + h % 6, a = 1 + (h >>> 4) % 3, b = a + 2 + (h >>> 8) % 3; return { args: [Q(a), Q(b), Q(xx)], result: Q(b - a) }; }
@@ -342,6 +377,8 @@ function numbersOf(x, k) {
     pool.forEach(a => pool.forEach(b => { if (x.isNew(a) || x.isNew(b)) list.push([a, b]); }));
     const start = hash(x.id + '|' + k.unknown + '|' + k.shown) % list.length;
     for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t);
+      /* a root or logarithm carried keeps its own writing: a whole power (2 or 3) or a whole base above 1 */
+      if (x.over.rule === 'undo' && x.over.over.base === 1 && !(whole(t[0]) && t[0][0] >= 2 && (x.over.input === 1 || t[0][0] <= 3))) continue;
       if (!r || IDS.has(show(r)) || Math.abs(r[0]) >= (x.kind === 'point' ? 1e4 : 100) || r[1] >= (x.kind === 'point' ? 1e3 : 100)) continue;
       if (x.kind === 'point' && !t.concat([r]).every(v => dec(v))) continue;   /* every number of it written with a point */
       /* an unknown input has one answer only: no other number the question could use gives the same result ((-1)^1 and (-1)^3) */
@@ -404,6 +441,20 @@ function questionOf(x, k, byId, W) {
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
   } else if (x.rule === 'tri') {
     text = 'Work out ' + x.text(vals.slice(0, 4));
+  } else if (x.rule === 'slant') {
+    const [a, b, c, d] = vals.map(v => v[0]); nm.slip = Q((c - a) + (d - b));   /* the slip: across and up added, not the straight line */
+    if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, d].map(String), seg: '1' }, label: { names: 'AB' } };
+      text = 'How long is the straight line from A to B, in squares?'; }
+    else text = 'How far is it in a straight line from (' + a + ', ' + b + ') to (' + c + ', ' + d + ')?';
+  } else if (x.rule === 'shape' && x.measure === 'triangle') {
+    const [a, b, c, d] = vals.map(v => v[0]); nm.slip = Q((c - a) * (d - b));   /* the slip: the whole rectangle */
+    if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, b, a, d].map(String), poly: '1' }, label: { names: 'ABC' } };
+      text = 'What is the area of triangle ABC, in squares?'; }
+    else text = 'A triangle has corners (' + a + ', ' + b + '), (' + c + ', ' + b + ') and (' + a + ', ' + d + '). What is its area?';
+  } else if (x.rule === 'shape' && x.measure === 'compound') {
+    const [a, b, c, d, e, f] = vals.map(v => v[0]); nm.slip = Q((c - a) * (d - b));   /* the slip: the corner not taken away */
+    nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, b, c, f, e, f, e, d, a, d].map(String), poly: '1' }, label: { names: '' } };
+    text = 'What is the area of this shape, in squares?';
   } else if (x.rule === 'shape') {
     const [a, b, c, d] = vals.map(v => v[0]), what = x.measure === 'area' ? 'area (how many squares it covers)' : 'perimeter (the length all the way round)';
     nm.slip = x.measure === 'area' ? Q(2 * ((c - a) + (d - b))) : Q((c - a) * (d - b));   /* the slip: the other measure */
@@ -447,7 +498,7 @@ function questionOf(x, k, byId, W) {
   } else text = wordsOf(x, k, vals, byId, W);
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule; asked in its simplest writing (the web
      has it once shares have a simplest form: a carried share's result, and the simplest-form idea itself), only that writing scores */
-  const simplest = x.rule === 'least' || (x.rule === 'carry' && x.kind === 'share' && k.unknown === x.arity && LEAST.has(x.from));
+  const simplest = x.rule === 'least' || (x.rule === 'carry' && x.kind === 'share' && k.unknown === x.arity && LEAST.has(x.from) && ans[1] !== 1);
   if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += (/[.?]$/.test(text) ? '' : '.') + ' Give your answer in its simplest form.'; }
   else if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   nm.simplest = simplest;

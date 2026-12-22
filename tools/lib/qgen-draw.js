@@ -107,13 +107,15 @@ function closing(angles) {
 
 const KINDS = {
   /* POINTS ON A SQUARED GRID (tools/lib/maths-derive.js): a `w` by `h` grid, each point (x, y) of `pts` (flat: x1, y1, x2, y2, ...) marked
-     and lettered from `names`; with `rect` the rectangle with two of them as opposite corners drawn too. No numbers: squares are counted. */
+     and lettered from `names`; with `rect` the rectangle with two of them as opposite corners drawn too; with `poly` the shape through them in order; with `seg` the first two joined (dashed). No numbers: squares are counted. */
   'grid-points'(s, l) {
     const w = +s.w, h = +s.h, P = [].concat(s.pts).map(Number), sq = Math.min((W - 40) / w, (H - 30) / h), X = x => 20 + x * sq, Y = y => H - 15 - y * sq;
     let body = '';
     for (let i = 0; i <= w; i++) body += '<line x1="' + r1(X(i)) + '" y1="' + r1(Y(0)) + '" x2="' + r1(X(i)) + '" y2="' + r1(Y(h)) + '" stroke="currentColor" stroke-opacity="0.3"/>';
     for (let j = 0; j <= h; j++) body += '<line x1="' + r1(X(0)) + '" y1="' + r1(Y(j)) + '" x2="' + r1(X(w)) + '" y2="' + r1(Y(j)) + '" stroke="currentColor" stroke-opacity="0.3"/>';
     if (+s.rect && P.length >= 4) { const [a, b, c, d] = P; body += '<rect x="' + r1(X(Math.min(a, c))) + '" y="' + r1(Y(Math.max(b, d))) + '" width="' + r1(Math.abs(c - a) * sq) + '" height="' + r1(Math.abs(d - b) * sq) + '" fill="none" stroke="currentColor" stroke-width="2"/>'; }
+    if (+s.poly) body += '<polygon points="' + Array.from({ length: P.length / 2 }, (_, i) => r1(X(P[2 * i])) + ',' + r1(Y(P[2 * i + 1]))).join(' ') + '" fill="none" stroke="currentColor" stroke-width="2"/>';
+    if (+s.seg && P.length >= 4) body += line([X(P[0]), Y(P[1])], [X(P[2]), Y(P[3])], true);
     const names = String(l.names || '').split('');
     for (let i = 0; i + 1 < P.length; i += 2) body += '<circle cx="' + r1(X(P[i])) + '" cy="' + r1(Y(P[i + 1])) + '" r="3" fill="currentColor" stroke="none"/>' + text(X(P[i]) + 9, Y(P[i + 1]) - 6, names[i / 2] || '', 'start');
     return { body, say: 'Squared grid with ' + P.length / 2 + ' points' + (+s.rect ? ' and a rectangle' : '') };
