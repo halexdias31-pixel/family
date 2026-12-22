@@ -26,6 +26,10 @@ function inLang_(lang, fn) { const was = langPick_; langPick_ = String(lang || '
    English, then looked up by its English (settings.json words.derived, DERIVED_LANG); none there, the English. A capital stays. because: persons */
 function sayWords_(s) {
   const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
+  /* a month or weekday the records keep in English (MONTH_NAMES) is the same one in the person's words, by Intl, no list written. because: world:cldr */
+  const cal = [['month', i => Date.UTC(2000, i, 1), 12], ['weekday', i => Date.UTC(2024, 0, 1 + i), 7]];
+  for (const [part, at, n] of cal) for (let i = 0; i < n; i++) if (new Intl.DateTimeFormat('en-GB', { [part]: 'long', timeZone: 'UTC' }).format(at(i)) === t) {
+    const w = new Intl.DateTimeFormat(locale_(), { [part]: 'long', timeZone: 'UTC' }).format(at(i)); return w.charAt(0).toUpperCase() + w.slice(1); }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], w = D && D[t.toLowerCase()];
   return typeof w !== 'string' ? t : (/^[A-Z]/.test(t) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
 }
