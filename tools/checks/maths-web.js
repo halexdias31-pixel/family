@@ -50,7 +50,7 @@ function faults(read, plant) {
       const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
-      if (x.rule !== 'compare' && String(q.key).split('|')[0].trim() !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
+      if (x.rule !== 'compare' && ![want, D.dec(pq(ans))].includes(String(q.key).split('|')[0].trim()))   /* a half may be written with its point (7.5) */ out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1) + (d.simplest && x.rule !== 'least' ? 1 : 0)) out.push(id + ': ' + q.marks + ' marks, not its steps');
       const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
       if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
