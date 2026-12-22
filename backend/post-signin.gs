@@ -34,7 +34,23 @@ function postVerifyLogin_(body, action, began) {
    age (adultAge_) may name existing accounts as parents, each one `family` row (parent_id, child_id); the link's only effect is that every task
    the child makes or is given is shared with those parents (items.gs taskViewer_, taskSharedWith_). Nobody else is linked; an adult naming a
    parent is refused. tools/checks/sign-up.js. */
+/* A CAP ON SIGN-UPS, SITE-WIDE (security review, 22 Dec): at most SIGN_UP_CAP_ accounts an hour, so a script cannot fill the people tab.
+   Pure: the stored count (`{h, n}` JSON or null) and the hour now; answers whether this one is over and the count to store. tools/checks/sign-up-cap.js. */
+const SIGN_UP_CAP_ = 30; // because: site.holds (a busy hour of real families is a handful; a script makes hundreds)
+function signUpCapped_(raw, hour, cap) {
+  let was = null; try { was = JSON.parse(raw || 'null'); } catch (e) { was = null; }
+  const n = was && was.h === hour ? N(was.n) : 0;
+  return { over: n >= cap, next: JSON.stringify({ h: hour, n: n + 1 }) };
+}
+function signUpCapHit_() {
+  try {
+    const p = authProps_(), c = signUpCapped_(p.getProperty('SIGN_UP_HOUR'), Math.floor(Date.now() / 36e5), SIGN_UP_CAP_);
+    if (!c.over) p.setProperty('SIGN_UP_HOUR', c.next);
+    return c.over;
+  } catch (err) { return false; /* script properties are best-effort here */ }
+}
 function postSignUp_(body, action, began) {
+  if (signUpCapHit_()) return jsonOut({ success: false, why: 'busy', error: 'Too many new accounts this hour. Try again later.' });
   const t = readKind_('person'), first = S(body.firstName).trim().slice(0, NAME_MAX), pin = S(body.pin);
   if (!first || !/^[0-9]{4}$/.test(pin)) return jsonOut({ success: false, why: 'how', error: text_('msg-signup-how') });
   if (pinWeak_(pin)) return jsonOut({ success: false, why: 'weak', error: text_('msg-pick-something-less-guessable-than-that') });
