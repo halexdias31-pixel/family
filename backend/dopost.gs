@@ -227,6 +227,8 @@ function loginEntryFor_(r, token, extra) {
   /* NOT THE PAYLOAD'S PARTS (live-check, 6 Dec): entries, favourites, family and answers were sent here too, three more tab reads before
      the PIN was answered, and the site reads none of them off the entry (DATA, the payload asked for straight after, carries them). Sign-in
      reads only what the person's own row and the settings form need; tools/checks/sign-in-reads.js holds it there. because: should.now */
+  /* THEIR BIRTHDAY'S THREE BOXES (owner, 22 Dec: an age rating hides a record from a person under it; js/shared-age.js reads them on the phone). */
+  { const dob = dobOut(r[colName_('dateOfBirth')]); DOB_FIELDS.forEach(f => { out[f] = S(dob[f]); }); }
   if (extra) Object.assign(out, extra);
   return jsonOut(out);
 }
