@@ -64,6 +64,14 @@ function libMachineWorse_(rows) {
    Each answer dropped is kept whole in the backup tab first (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
 /* The two backup tabs' headers. § */
 const LIB_MACHINE_ = { answerHeads: ['id', 'when', 'answer'], rowHeads: ['id', 'when', 'row'] };
+/* A BACKUP TAB WRITTEN BY ITS NAME, looked up afresh (22 Dec: a tab deleted while a pack was read left its handle pointing at nothing, "Sheet
+   1654258354 not found", and the pack was refused): write(sheet) runs on the tab as it is now, and once more, on the tab found or made again by
+   name from a fresh open of the Ledger, if the first sheet was gone */
+function libMachineTab_(name, head, write) {
+  try { return write(tabSheet_(name, head)); } catch (err) {
+    if (!/sheet\b.*\bnot found/i.test(S(err && err.message || err))) throw err;
+    return write(tabSheetFresh_(name, head)); }
+}
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
@@ -75,12 +83,12 @@ function libMachineDrops_(rows) {
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
   if (!out.length) return { kept: 0 };
   try {
-    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, LIB_MACHINE_.answerHeads);
-    const vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill(''))), from = bk.getLastRow() + 1;
-    if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
-    bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
-    const back = bk.getRange(from, 1, vals.length, width).getValues();
-    if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back');
+    const width = Math.max.apply(null, out.map(o => o.cells.length)), vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill('')));
+    libMachineTab_(LIB_MACHINE_BACKUP, LIB_MACHINE_.answerHeads, bk => { const from = bk.getLastRow() + 1;
+      if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
+      bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
+      const back = bk.getRange(from, 1, vals.length, width).getValues();
+      if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back'); });
   } catch (err) { out.forEach(o => { delete o.r.answer; }); return { kept: 0, error: 'no answer dropped: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
 }
@@ -95,12 +103,12 @@ function libMachineBackup_(rows) {
     for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE()) cells.push(j.slice(i, i + LIB_MACHINE_PIECE())); out.push(cells); });
   if (!out.length) return { kept: 0 };
   try {
-    const width = Math.max.apply(null, out.map(c => c.length)), bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads);
-    const vals = out.map(c => c.concat(new Array(width - c.length).fill(''))), from = bk.getLastRow() + 1;
-    if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
-    bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
-    const back = bk.getRange(from, 1, vals.length, width).getValues();
-    if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back');
+    const width = Math.max.apply(null, out.map(c => c.length)), vals = out.map(c => c.concat(new Array(width - c.length).fill('')));
+    libMachineTab_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads, bk => { const from = bk.getLastRow() + 1;
+      if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
+      bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
+      const back = bk.getRange(from, 1, vals.length, width).getValues();
+      if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back'); });
   } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
 }

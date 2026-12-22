@@ -856,7 +856,7 @@ function backupsExpire_() {
   });
   /* PROVEN, THEN GONE (owner, 4 Dec: a backup expires once its job is proven; the nightly Ledger copies keep keepDays of the whole book). */
   const done = m => all['MIGRATED_' + m.id] && !all['FAILED_' + m.id] && (m.proof ? all['PROVEN_' + m.id] : all['VERIFIED_' + m.id]);
-  const ss = read(TAB.people).sheet.getParent(), named = {}, live = [BOOKING_INBOX_BACKUP, DOCKET_INBOX_BACKUP];
+  const ss = read(TAB.people).sheet.getParent(), named = {}, live = [BOOKING_INBOX_BACKUP, DOCKET_INBOX_BACKUP, LIB_MACHINE_BACKUP, LIB_MACHINE_ROWS_BACKUP]; /* (the machine door's two backups are written by every papers run: 22 Dec, one deleted as nobody's mid-import refused two packs, "Sheet … not found") */
   MIGRATIONS.forEach(m => (m.backups || []).forEach(name => { named[name] = m; }));
   /* A BACKUP LASTS AT LEAST safety.backupKeepDays (refactor round 1, 5 Dec: one went minutes after its job was proven): its age is from
      the job's first `migrated` events_log row; a backup whose age cannot be read is kept. */

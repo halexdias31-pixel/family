@@ -1,0 +1,24 @@
+/* @family. — tools/checks/machine-backups.js THE MACHINE DOOR'S BACKUP TABS ARE NEVER PRUNED AS NOBODY'S, AND ARE WRITTEN BY NAME (22 Dec: the
+   backup pruner, backend/setup.gs, deleted backup_machine_rows as a tab no job names while a papers run was importing; the pack's held handle
+   pointed at nothing, "Sheet 1654258354 not found", and two packs were refused). Each backup the machine door writes is in the pruner's live
+   list, and each is written through libMachineTab_, which finds the tab again by its name from a fresh open when the first one is gone.
+   Planted: a backup out of the live list; a backup written on a handle. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path');
+function faults(plant) {
+  const B = path.join(__dirname, '..', '..', 'backend');
+  let setup = fs.readFileSync(path.join(B, 'setup.gs'), 'utf8'), lib = fs.readFileSync(path.join(B, 'library-machine.gs'), 'utf8');
+  const core = fs.readFileSync(path.join(B, 'core.gs'), 'utf8'), out = [];
+  if (plant === 'live') setup = setup.replace(', LIB_MACHINE_ROWS_BACKUP]', ']');
+  if (plant === 'handle') lib = lib.replace("libMachineTab_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads, bk => {", 'bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads); (bk => {');
+  const live = (/live = \[([^\]]*)\]/.exec(setup) || [])[1] || '';
+  const tabs = [...lib.matchAll(/const (LIB_MACHINE_(?:ROWS_)?BACKUP) = '/g)].map(m => m[1]);
+  if (!tabs.length) out.push('the machine door names no backup tab (backend/library-machine.gs)');
+  tabs.forEach(t => { if (live.split(/[\s,]+/).indexOf(t) < 0) out.push('the backup pruner may delete ' + t + ' as a tab no job names (backend/setup.gs live list)');
+    if (!new RegExp('libMachineTab_\\(' + t + '\\b').test(lib)) out.push(t + ' is written on a held handle, not found again by its name (libMachineTab_)'); });
+  if (!/function tabSheetFresh_\(name, head\) \{ delete _open\[ledgerId_\(\)\]/.test(core)) out.push('no fresh by-name lookup of a tab (backend/core.gs tabSheetFresh_)');
+  return out;
+}
+module.exports = { fail: 'a machine-door backup tab can be pruned mid-import or written on a stale handle', pass: 'the machine door\'s backups are live and written by name',
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('machine-backups: ' + x)); console.log('machine-backups: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
