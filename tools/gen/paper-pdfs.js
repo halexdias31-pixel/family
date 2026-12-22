@@ -664,7 +664,7 @@ function keyer(pid, got, sheet) {
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
 function sheetFigs(pid, sheet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 3) return k.figs; /* (v3: one figure one picture, with its words) */ } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 4) return k.figs; /* (v4: one figure one picture, with its words; a large rectangle is a figure) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
   const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
