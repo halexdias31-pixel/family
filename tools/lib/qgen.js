@@ -338,7 +338,7 @@ function emit(T, E, rows0) {
        the web: the depth above the premises of its deepest template (tools/lib/premise-uses.js depth, the longest chain of rests-on), "Level N". */
     const depth = Math.max(...L.map(x => x.d)), topics = topicPath(node, e, subject), web = {};
     /* a derived web's idea says its own steps from the premise (tools/lib/maths-derive.js), the one measure of its level */
-    if (n && n.steps) web.web_level = 'Level ' + n.steps; else if (isFinite(depth)) web.web_level = 'Level ' + depth;
+    if (n && n.steps) web.web_level = (n.level_word || 'Level') + ' ' + n.steps;   /* a web may name its own ladder (tools/lib/english-derive.js: Reading level) */ else if (isFinite(depth)) web.web_level = 'Level ' + depth;
     topics.forEach((t, i) => { web[TOPIC_COLS[i]] = t; });
     rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject, key_stage: R.key_stage,
       band_type: R.band_type, band_value: R.band_value, level: R.level, company: COMPANY, document_type: 'Question set',

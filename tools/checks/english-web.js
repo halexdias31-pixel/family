@@ -58,7 +58,7 @@ function faults(read, plant) {
 module.exports = {
   fail: 'the English web is not whole', pass: 'the English web: every topic stands on a premise and earlier topics, every question drawn whole, its key right and its planted wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }, { what: 'a word to spell shown', p: 'shown' }],
+  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }]   /* a word to spell shown: tools/checks/english-read.js, where the spelling questions now are */,
 };
 if (require.main === module) {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read, null);
