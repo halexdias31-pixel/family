@@ -717,7 +717,9 @@ async function words_main(argv) {
   /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
   chain.papers.forEach(x => { if (x.sheet && /\bmath/i.test(String((x.sheet.card || {}).subject || ''))) mathsPapers.add(x.paper_id); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
-  const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
+  /* (an id ending in * names every paper of the chain it starts: "W-CBM-*", a whole worksheet source read again, its ids kept short in the run's name) */
+  const globbed = args.flatMap(a => a.endsWith('*') ? [...new Set(chain.papers.filter(x => x.role === 'qp' && x.paper_id.startsWith(a.slice(0, -1))).map(x => x.paper_id))] : [a]);
+  const pids = args.length ? globbed : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
     .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id)).map(x => x.paper_id))]);
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
   const hasMs = pid => chain.papers.some(x => x.paper_id === pid && x.role === 'ms');
