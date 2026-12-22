@@ -25,6 +25,6 @@ Apps Script editor → **Editor** (`< >`) → choose `smsTest` in the function m
 ## Scope
 `appsscript.json` already asks `script.external_request`, so no new permission. Texts are capped at 1,600 characters. `tools/checks/sms-off.js` keeps it off, unreachable from the web, and free of secrets.
 
-## Reminders only; never to Young Giants
+## Reminders only; opt-in per person
 
-Texts are only booking/appointment reminders (`smsRemind_`), and `SMS_REMINDERS_ON_` is `false`: off for everyone. Even when switched on, anyone on a lesson whose subject is in `data/settings/settings.json` `smsNever` (Young Giants), or whose own subjects fact names it, is skipped.
+Texts are only booking/appointment reminders (`smsRemind_`), and `SMS_REMINDERS_ON_` is `false`: off for everyone. Even when switched on, a reminder goes only to a person named in that lesson's `remind` list (owner, 22 Dec: opt-in per person on a lesson).

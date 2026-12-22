@@ -6,7 +6,7 @@ grid, a table's rules, a tree) and pictures (an equation set as an image) -- the
 (short words beside it: "8 cm", "28°", "x", "Not drawn accurately") taken in, and the region drawn as a PNG. Left out: the page's frame and
 header and footer (logos, QR codes, the web address), and answer lines (long thin rules, dotted lines). Each region is given to the question
 whose number (the sheet's text at its left margin) is the last above it.
-  python3 tools/sheet-figures.py <sheet.pdf>   ->  {"v": 1, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
+  python3 tools/sheet-figures.py <sheet.pdf>   ->  {"v": 2, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
 `eq`: the region is a picture lying over the page's words (an equation set as an image), not a drawing. Needs PyMuPDF."""
 import base64, json, re, sys, warnings
 warnings.filterwarnings('ignore')
@@ -25,6 +25,12 @@ def white(c):
     return c is not None and all(v > 0.97 for v in c)
 
 
+def boxy(d):
+    """a drawing of a few square rules only (a rectangle, a box with a line in it): an answer box, not a figure"""
+    it = d.get('items') or []
+    return 0 < len(it) <= 6 and all(i[0] == 're' or (i[0] == 'l' and (abs(i[1].x - i[2].x) < 0.5 or abs(i[1].y - i[2].y) < 0.5)) for i in it)
+
+
 def parts(page):
     W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
@@ -35,12 +41,12 @@ def parts(page):
         if r.width > 0.5 * W and len(d.get('items') or []) <= 4: continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
-        out.append([r.x0, r.y0, r.x1, r.y1, False])
+        out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d)])
     for i in page.get_image_info():
         x0, y0, x1, y1 = i['bbox']
         if y1 < top or y0 > foot or x1 - x0 < 6: continue
         if x0 < 0.02 * W or y1 > 0.97 * H or x1 > 0.98 * W: continue  # (a badge or logo running off the page's edge)
-        out.append([x0, y0, x1, y1, True])
+        out.append([x0, y0, x1, y1, True, False])
     return out
 
 
@@ -52,25 +58,33 @@ def join(P):
             for j in range(i + 1, len(P)):
                 a, b = P[i], P[j]
                 if a[0] - JOIN <= b[2] and b[0] - JOIN <= a[2] and a[1] - JOIN <= b[3] and b[1] - JOIN <= a[3]:
-                    P[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] and b[4]]; del P[j]; changed = True; break
+                    P[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] and b[4], a[5] and b[5]]; del P[j]; changed = True; break
             if changed: break
     return P
 
 
-def numbers(page, W):
-    """the question numbers at the left margin: [(y, n)]"""
-    out = []
-    for x0, y0, x1, y1, t, *_ in page.get_text('words'):
-        m = re.fullmatch(r'(\d{1,2})\.?', t)
-        if m and x0 < 0.12 * W: out.append((y0, int(m.group(1))))
+def numbers(page, W, last=None):
+    """the question numbers at the left margin, first on their line: [(y, n)], in the paper's own run (owner, 22 Dec: a past paper's page number, "20" at the foot,
+    and a figure's "2 required" were read as questions): only the current number or one just after it, never one in the page's foot, as the
+    importer reads them (tools/gen/paper-pdfs.js parts)"""
+    out = []; H = page.rect.height
+    ws = page.get_text('words')
+    for x0, y0, x1, y1, t, *_ in sorted(ws, key=lambda w: (w[1], w[0])):
+        m = re.fullmatch(r'0?(\d{1,2})\.?', t)
+        if not m or x0 >= 0.18 * W or y0 > 0.92 * H: continue
+        if any(w[2] <= x0 + 1 and abs(w[1] - y0) < 3 and w[4].strip() for w in ws): continue  # (a word before it on its line: "Figure 3", not question 3)
+        n = int(m.group(1))
+        if last is None and n != 1: continue
+        if last is not None and not last <= n <= last + 3: continue  # (the current number or one of the next three: a number the page sets apart, read by no word, skips no more)
+        out.append((y0, n)); last = n
     return out
 
 
 def main(pdf):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
-        W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W)
-        for x0, y0, x1, y1, pic in join(parts(page)):
+        W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
+        for x0, y0, x1, y1, pic, box in join(parts(page)):
             if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
             eq = len(over) > 0 and (pic or (y1 - y0) < 40)
@@ -78,12 +92,15 @@ def main(pdf):
                 ws = [w for w in words if w[1] < y1 + 2 and w[3] > y0 - 2 and w[0] < x1 + 8 and w[2] > x0 - 8 and not re.match(r'^\(?\d\)?$|^\(Total', w[4])]
                 for w in ws: x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
             # its labels: short words beside it (and "Not drawn accurately"); a picture over words keeps to its own box
+            at = (x0, y0, x1, y1)
             if not eq:
                 for w in words:
                     if re.match(r'(?i)^(?:-?\d+(?:\.\d+)?(?:mm|cm|m|km|°)?|[a-z]°?|mm|cm|m|km|°|not|drawn|accurately|to|scale)$', w[4]):
                         if any(o is not w and abs(o[1] - w[1]) < 3 and (abs(o[0] - w[2]) < 8 or abs(w[0] - o[2]) < 8) and re.search(r'[A-Za-z]{3}', o[4]) for o in words): continue  # (a word of a sentence, not a label)
                         if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
                             x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
+            grew = (x0, y0, x1, y1) != at
+            if box and not grew and len(over) <= 2 and all(len(w[4]) <= 3 for w in over): continue  # (owner, 22 Dec: an answer box, empty or holding "/ 5", is where the answer goes, never a figure; a rectangle with its labels is one)
             near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
             if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
@@ -97,7 +114,7 @@ def main(pdf):
             if len(png) > 30000: continue
             figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode()})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 1, 'figs': figs}))
+    print(json.dumps({'v': 2, 'figs': figs}))
 
 
 if __name__ == '__main__':

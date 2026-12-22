@@ -13,16 +13,12 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
-  # FOUR RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes; 9 Dec: two took just over 3; 13 Dec: three ran past the 6-minute limit, the build alone 2+ minutes): each builds, then runs its half of tools/ci.js (CI_SHARD, split by the
-  # measured CPU in tools/ci-weights.json); every rule, walk, page and break still runs, once, in one of them.
-  shard:
-    name: checks shard ${{ matrix.shard }}
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+  # THE BUILD ONCE (22 Dec: each of the four shards built for itself, 95-130 s of its 6 minutes, the same work four times, and shards were cancelled
+  # at the limit): one job builds, keeps every file the build made or changed as one artifact, and each shard unpacks it.
+  build:
+    name: checks build
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     env:
       LIB_PRIVATE: absent
     steps:
@@ -42,18 +38,55 @@ jobs:
         run: |
           mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
           node tools/build.js --fast
+      - name: Keep what the build made
+        run: |
+          { git ls-files -m; git ls-files -o --exclude-standard; git ls-files -o -i --exclude-standard --directory; } | grep -v '^node_modules' | sort -u > ../built.txt
+          tar -czf built.tgz -T ../built.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built
+          path: built.tgz
+          retention-days: 1
+  # FOUR RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes; 9 Dec: two took just over 3; 13 Dec: three ran past the 6-minute limit): each unpacks the one build, then runs its part of tools/ci.js (CI_SHARD, split by the
+  # measured CPU in tools/ci-weights.json); every rule, walk, page and break still runs, once, in one of them.
+  shard:
+    name: checks shard ${{ matrix.shard }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+      - name: Unpack the build
+        run: tar -xzf built.tgz && rm built.tgz
       - name: Syntax, privacy, smoke
         env: { CI_SHARD: '${{ matrix.shard }}/4', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
         run: node tools/ci.js
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
-    needs: shard
+    needs: [build, shard]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Every shard green
-        run: test "${{ needs.shard.result }}" = success
+        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success
       - uses: actions/checkout@v5
         if: failure() && github.ref == 'refs/heads/main'
       - name: A red run on main tells the owner
