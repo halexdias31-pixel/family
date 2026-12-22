@@ -71,11 +71,20 @@ const HELP = {
 
 /* AN EXPRESSION, only names, numbers, quoted words and arithmetic: anything else is refused, never run. */
 const SAFE = /^(?:\s|\d+(?:\.\d+)?|[A-Za-z_]\w*|'[^'\\]*'|[-+*/%()?:<>=!&|,])*$/;
+/* each expression checked and compiled once (the same few hundred are run hundreds of thousands of times a build) */
+const SAFE_OK = new Map(), COMPILED = new Map(), HELP_V = Object.values(HELP);
 function evaluate(src, env) {
-  if (!SAFE.test(src)) throw new Error('expression "' + src + '" has a character outside the allowed set');
-  (src.replace(/'[^']*'/g, '').match(/[A-Za-z_]\w*/g) || []).forEach(n => { if (!(n in env) && !(n in HELP)) throw new Error('expression "' + src + '": no value "' + n + '"'); });
-  const names = Object.keys(HELP).concat(Object.keys(env).filter(k => !(k in HELP)));
-  return Function(...names, '"use strict"; return (' + src + ');')(...names.map(n => (n in HELP ? HELP[n] : env[n])));
+  const own = Object.keys(env).filter(k => !(k in HELP)), key = src + '\u0000' + own.join(',');
+  let fn = COMPILED.get(key);
+  if (!fn) {
+    let words = SAFE_OK.get(src);
+    if (!words) { if (!SAFE.test(src)) throw new Error('expression "' + src + '" has a character outside the allowed set');
+      words = src.replace(/'[^']*'/g, '').match(/[A-Za-z_]\w*/g) || []; SAFE_OK.set(src, words); }
+    /* every name it uses is a value it is given (the same names give the same answer to this, so it is asked once per names) */
+    words.forEach(n => { if (!(n in env) && !(n in HELP)) throw new Error('expression "' + src + '": no value "' + n + '"'); });
+    fn = Function(...Object.keys(HELP), ...own, '"use strict"; return (' + src + ');'); COMPILED.set(key, fn);
+  }
+  return fn(...HELP_V, ...own.map(n => env[n]));
 }
 /* THE ONE FORMATTER every generated word goes through (owner, 30 Nov: what the student sees, right at the source): each slot's value as
    written, a term's coefficient of 1 left unwritten (1x is x, - 1y is - y), and a slot that cannot be filled refuses the template here, never
