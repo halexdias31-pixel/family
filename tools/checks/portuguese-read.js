@@ -14,13 +14,13 @@ function faults(read, plant) {
   if (plant === 'typed') S.portuguesePhonics.value.questions = [{ id: 'hand', text: 'Leia “casa”.', key: 'casa' }];
   Object.keys(S.portuguesePhonics.value).forEach(k => { if (!['links', 'tricky'].includes(k)) out.push('settings.json portuguesePhonics.' + k + ' is typed: only links and tricky may be written'); });
   if (out.length) return out;
-  fs.readdirSync(path.join(ROOT, 'data/pdtexts-pt')).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read('data/pdtexts-pt/' + f)).sources || [])[0] || {};
+  fs.readdirSync(path.join(ROOT, 'data/pdtexts-wiki-pt')).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read('data/pdtexts-wiki-pt/' + f)).sources || [])[0] || {};
     if (!/^https:\/\//.test(s.url || '') || String(s.sha256 || '').length !== 64 || !s.fetched) out.push(f + ': no address, sha256 or date'); });
   const RC = JSON.parse(read('data/portuguese-records.json')); Object.keys(RC.sources).forEach(k => { const x = RC.sources[k]; if (!/^https:\/\//.test(x.url || '') || String(x.sha256 || '').length !== 64 || !x.fetched) out.push('portuguese-records: ' + k + ' has no address, sha256 or date'); });
   const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
   const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, lev = W.wordLevels;
-  const tricky = new Set(S.portuguesePhonics.value.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
-  if (plant === 'above') { const p = W.passages.find(x => x.level > 1); p.level = 1; }
+  const tricky = new Set(faults.memo.W.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
+  if (plant === 'above') { const p = W.passages.find(x => x.level > 1); if (p) p.level = 1; else { const deep = Object.keys(lev).find(w => lev[w] > 1); W.passages.push({ id: 'planted', text: 'A ' + deep + ' here.', level: 1 }); } }
   W.passages.forEach(p => D.wordsOf(p.text).forEach(w => { if (!(w in lev)) out.push(p.id + ': "' + w + '" has no level'); else if (lev[w] > p.level) out.push(p.id + ' (level ' + p.level + ') uses "' + w + '", a level ' + lev[w] + ' word'); }));
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
   if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }

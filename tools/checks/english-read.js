@@ -23,9 +23,9 @@ function faults(read, plant) {
   if (out.length) return out;
   /* ONE BUILD PER SETTINGS (the plants below never change what is built: each works on its own copy) */
   const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
-  const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, at = new Map(seq.map((l, i) => [l, i + 1])), lev = W.wordLevels, tricky = new Set(S.englishPhonics.value.tricky);
+  const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, at = new Map(seq.map((l, i) => [l, i + 1])), lev = W.wordLevels, tricky = new Set(faults.memo.W.tricky);
   seq.forEach((l, i) => l.split('').forEach(c => { if (l.length > 1 && at.has(c) && at.get(c) > i + 1) out.push('the link ' + l + ' comes before its letter ' + c); }));
-  if (plant === 'above') { const p = W.passages.find(x => x.level > 1); p.level = 1; }
+  if (plant === 'above') { const p = W.passages.find(x => x.level > 1); if (p) p.level = 1; else { const deep = Object.keys(lev).find(w => lev[w] > 1); W.passages.push({ id: 'planted', text: 'A ' + deep + ' here.', level: 1 }); } }
   W.passages.concat(W.written).forEach(p => D.wordsOf(p.text).forEach(w => { if (!(w in lev)) out.push(p.id + ': "' + w + '" has no level'); else if (lev[w] > p.level) out.push(p.id + ' (level ' + p.level + ') uses "' + w + '", a level ' + lev[w] + ' word'); }));
   let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
   if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
