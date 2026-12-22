@@ -163,6 +163,9 @@ function build(S) {
       const g = decodes(ex, new Set(O.seq.slice(0, L)), O.tricky), near = O.seq.slice(0, L).find(x => x !== l && x[0] !== l[0]) || 'x';
       add({ kind: 'letters', marks: 1, derived: { link: l, word: ex }, text: l.length === 2 ? 'Two letters together make one sound in “' + ex + '”. Which two letters are they?' : 'Which letter' + (l.length > 1 ? 's make' : ' makes') + ' the sound /' + O.links[l] + '/ in “' + ex + '”?', key: l, typed: [l], wrong: near });
       add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: 'Say the word “' + ex + '” slowly. How many sounds can you hear in it?', key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
+      /* READ THIS WORD ALOUD: said into Speakable (the browser's speech to text), marked as typed; where the browser cannot listen the card has no
+         Speakable and the typed kinds above ask the same word */
+      add({ kind: 'aloud', marks: g.length, listen: true, derived: { word: ex, parts: g }, text: 'Read this word aloud (tap Speakable, then say it): “' + ex + '”', key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
       add({ kind: 'blend', marks: g.length, derived: { word: ex, parts: g }, text: 'Put the sounds together: ' + sounds(O, g).map(s => '/' + s + '/').join(' ') + '. Which word is it?', key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
     }
     /* WHERE THE SOUND IS: the first, last or middle sound of the commonest word with this single letter there */

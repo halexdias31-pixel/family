@@ -3,7 +3,7 @@
    the set, never again as pills (js/shell.js cardSplit_ setCard: a pill its set's own card holds is not said). On a made-up page (tools/lib/site-browser.js) the guest opens a derived
    one-question set's question; its card must carry no topic or level pill, and its number and marks still show. Its break takes the rule out. */
 'use strict';
-const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS2&set=Roots&paperSide=Question&question=1';
+const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS3&set=Roots&paperSide=Question&question=1';
 const SET_DETAILS = /^(topic|subTopic|topicPart|topicDetail|topicPoint|webLevel)$/;
 async function page(o) {
   const SB = require('../lib/site-browser.js');
