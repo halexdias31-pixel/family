@@ -17,7 +17,7 @@ function faults(read, plant) {
   const e = CU.entries().find(x => x.file === FILE);
   if (!e) return [FILE + ' is not read as a curriculum file'];
   const T = JSON.parse(JSON.stringify(e.T));
-  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.sounds.count'); a.needs = ['web.en.purpose.longer']; }
+  if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.sounds.rhyme'); a.needs = ['web.en.purpose.longer']; }
   const at = new Map(T.nodes.map((n, i) => [n.id, i]));
   T.nodes.forEach((n, i) => {
     if (!n.parent && !PREMISES.includes(n.premise)) out.push(n.id + ': a heading on no English premise (' + n.premise + ')');
@@ -58,7 +58,7 @@ function faults(read, plant) {
 module.exports = {
   fail: 'the English web is not whole', pass: 'the English web: every topic stands on a premise and earlier topics, every question drawn whole, its key right and its planted wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }, { what: 'a word to spell shown', p: 'shown' }],
+  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }]   /* a word to spell shown: tools/checks/english-read.js, where the spelling questions now are */,
 };
 if (require.main === module) {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read, null);

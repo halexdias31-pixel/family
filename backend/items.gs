@@ -15,9 +15,9 @@ function taskKind_(kind) {
    (accepted links, carer to child only: a child is not in the set of a carer's own tasks), and, on first need, those they teach. */
 function taskViewer_(row) {
   if (!row) return { row: null, id: '', site: false, family: [], children: null, reach: null };
-  /* A CHILD'S PARENTS (owner, 22 Dec): the children who named this account as a parent at sign-up (post-signin.gs postSignUp_; `family` rows).
+  /* A CHILD'S PARENTS (owner, 22 Dec): the children who named this account as a parent at sign-up, once this account accepted (linkAccepted_) (post-signin.gs postSignUp_; `family` rows).
      The link's only effect is the sharing in taskSharedWith_. */
-  const id = pidOf_(row), cares = id ? readKind_('family_link').rows.filter(r => parentIdOf_(r) === S(id) && childIdOf_(r)).map(childIdOf_) : [];
+  const id = pidOf_(row), cares = id ? readKind_('family_link').rows.filter(r => parentIdOf_(r) === S(id) && childIdOf_(r) && linkAccepted_(r)).map(childIdOf_) : [];
   return { row, id, site: holdsSite_(row), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names: every account is the same (owner, 9 Dec), so a guest or a member. */

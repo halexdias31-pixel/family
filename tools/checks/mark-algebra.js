@@ -11,7 +11,7 @@ function load(read, plant) {
   let sm = read('js/shared-marking.js'), lv = read('js/mark-levels.js');
   if (plant === 'nonequiv') sm = sm.replace("if (!same) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };", "");
   if (plant === 'form') sm = sm.replace("const f = ALG_FORM[form](T); if (f === 'unsure') return null;", "const f = 'yes';");
-  if (plant === 'tidy') sm = sm.replace("tidy: e => algSimplified_(e) === 'yes' ? 'yes' : 'unsure'", "tidy: e => 'yes'");
+  if (plant === 'tidy') sm = sm.replace("tidy: algTidy_", "tidy: e => 'yes'");
   if (plant === 'unit') { lv = lv.replace("vs.some(v => /[gmslphij]/.test(v) &&", "vs.some(v => false &&"); }
   if (plant === 'numeric') sm = sm.replace("return exact === null || value === null || exact !== value ? null : exact;", "return value;");
   const box = { WORDS_FILE: {} }; vm.runInNewContext(sm + '\n' + lv + '\nthis.A = markAlgebra_; this.K = markAlgebraKey_; this.E = markExprKey_;', box);

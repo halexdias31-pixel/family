@@ -11,15 +11,42 @@
    - A WORD'S LEVEL: the first level where it is decodable; a tricky word's, the first level where all its letters are known.
    - GRADED PASSAGES: real texts (data/pdtexts) are records placed at the level their words reach: runs of two or three whole sentences whose
      every word has a level; the passage's level is its deepest word's.
+   - PASSAGES THE WEB WRITES (written): two or three of the texts' own short sentences, each about a different who-word, all known at the level.
    - QUESTIONS, one per kind, marked by the site's one marker (never AI): which letters make a sound (in an example word), how many sounds a
      word has, blend the sounds into the word, and a gap in a passage. MARKS: one a step: a link 1, a word its sounds (one blend each), a
-     passage gap 1 + the sounds of the missing word. */
+     passage gap 1 + the sounds of the missing word, and who did it in a written passage the same. A hand template asking what the derived web
+     asks is retired (tools/checks/english-read.js). */
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
 const WORDS = 3000, VOWEL = /^[aeiou]+$/, STEM = 'web.en.read.';
 function settings() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); }
-const freqWords = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.filter(w => /^[a-z]+$/.test(w)).slice(0, WORDS);
+/* THE TEXTS' SENTENCES, read once: each card's words with their case, cut at . ! ? */
+let TX = null;
+function texts() {
+  if (TX) return TX;
+  const dir = path.join(ROOT, 'data/pdtexts');
+  TX = fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().map(f => { const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    return { id: f.replace(/\.json$/, ''), title: T.title, sents: [].concat(...(T.cards || [])).filter(x => typeof x === 'string').join(' ').replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?]/g) || [] }; });
+  return TX;
+}
+/* A NAME, not a word to decode: one the texts write with a capital more often than without, where no sentence starts (Scrooge, Silas) */
+let NAMES = null;
+function names() {
+  if (NAMES) return NAMES;
+  const cap = {}, low = {};
+  texts().forEach(t => t.sents.forEach(s => s.split(' ').slice(1).forEach(tok => { const m = /^([A-Za-z]+)[,.!?]?$/.exec(tok); if (!m) return; const w = m[1].toLowerCase();
+    if (/^[A-Z]/.test(m[1])) cap[w] = (cap[w] || 0) + 1; else low[w] = (low[w] || 0) + 1; })));
+  NAMES = new Set(Object.keys(cap).filter(w => w !== 'i' && cap[w] > (low[w] || 0)));
+  return NAMES;
+}
+/* A WORD OF THE LANGUAGE, not a borrowing (et, en): one found in at least SPREAD of the texts */
+const SPREAD = 10;
+/* A TWO-LETTER WORD is one of the language's commonest (in, up, if), never a rare borrowing (et, en): among the first SHORT words */
+const SHORT = 300;
+let IN = null;
+function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].concat(...t.sents.map(wordsOf))).forEach(w => { IN[w] = (IN[w] || 0) + 1; })); return IN; }
+const freqWords = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.filter((w, i) => /^[a-z]+$/.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD && (w.length > 2 || i < SHORT)).slice(0, WORDS);
 
 /* ---------- READING A WORD FROM A SET OF LINKS ---------- */
 function split(w, known) {
@@ -29,6 +56,7 @@ function split(w, known) {
 }
 function decodes(w, known, tricky) {
   if (tricky.has(w)) return null;
+  if (/st(en|le)$|[^aeiou]led$|[^aeioutd]ed$/.test(w)) return null;   /* a silent t (listen, castle); -ed said /d/ or /t/, not as written (settled, jumped) */
   const g = split(w, known); if (!g || !g.some(x => VOWEL.test(x))) return null;
   for (let i = 0; i < g.length; i++) {
     const x = g[i], nx = g[i + 1], pv = g[i - 1];
@@ -36,7 +64,8 @@ function decodes(w, known, tricky) {
       if (!nx || /^[aeiou]/.test(nx) || nx === 'r' || nx === 'e') return null;             /* open, r-controlled, or a silent e */
       if (x === 'e' && i === g.length - 1) return null;
       if ((x === 'a' || x === 'o') && pv === 'w') return null;                       /* was, want, won */
-      if (x === 'a' && nx === 'll') return null;                                     /* all, ball */
+      if (x === 'a' && (nx === 'll' || (nx === 'l' && g[i + 2] && !/^[aeiou]/.test(g[i + 2])))) return null;   /* all, tall, salt */
+      if (nx.length === 1 && g[i + 2] && /^[aeiou]/.test(g[i + 2])) return null;     /* one consonant then a vowel: the syllable may be open (si-lent) */
     }
     if (x === 'h' && /^(c|s|t|p|w|g)$/.test(pv || '')) return null;
     if ((x === 'c' || x === 'g') && nx && /^[eiy]/.test(nx)) return null;
@@ -69,46 +98,94 @@ function order(S) {
 /* ---------- GRADED PASSAGES: real texts placed at the level their words reach ---------- */
 const wordsOf = s => (s.toLowerCase().match(require('../word-freq.js').WORD) || []);
 function passages(O) {
-  const dir = path.join(ROOT, 'data/pdtexts'), out = [], seen = new Set();
-  fs.readdirSync(dir).filter(f => /\.json$/.test(f)).sort().forEach(f => {
-    const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), text = [].concat(...(T.cards || [])).join(' ');
-    const sents = text.replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?]/g) || [];
+  const out = [], seen = new Set();
+  texts().forEach(T => {
+    const sents = T.sents;
     const ok = sents.map(s => { const ws = wordsOf(s); return ws.length >= 3 && !/['"“”‘’;:()]/.test(s) && ws.every(w => O.lev.has(w)) ? Math.max(...ws.map(w => O.lev.get(w))) : 0; });
     for (let i = 0; i + 1 < sents.length; i++) {
       if (!ok[i] || !ok[i + 1]) continue;
       const n = ok[i + 2] ? 3 : 2, body = sents.slice(i, i + n).join(' '), level = Math.max(...ok.slice(i, i + n));
       if (seen.has(body.toLowerCase())) continue; seen.add(body.toLowerCase());
-      out.push({ id: f.replace(/\.json$/, '') + '-' + i, title: T.title, text: body, level }); i += n - 1;
+      out.push({ id: T.id + '-' + i, title: T.title, text: body, level, plain: T.plain }); i += n - 1;
     }
   });
   return out;
+}
+
+/* ---------- PASSAGES THE WEB WRITES: from what is known at a level, every word order seen in the texts ----------
+   WHO DOES THINGS: the words the texts put after ", said" (", said he."), names aside, that the texts put before "has" (one other than the reader, so "Who ...?" agrees): he, she. The web's sentences are the texts' own
+   short sentences (3 to 6 words) with such an S, from the plainest texts first, every word known at the level; a passage is two or three of them, each with its own S and its
+   own rest (so "Who ...?" has one answer), at least one needing this level's link. */
+let GR = null;
+function grams() {
+  if (GR) return GR;
+  const start = {}, said = {}, has = {};
+  texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
+    const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
+    if (!/^[A-Za-z ]+\.$/.test(s) || all.length < 3 || all.length > 6) return;
+    const k = all.join(' '), x = start[k] || (start[k] = { n: 0, plain: 0 }); x.n++; x.plain = Math.max(x.plain, t.plain || 0); }));
+  const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && (has[w] || 0) >= 5 && !names().has(w)));
+  GR = { start, who }; return GR;
+}
+/* THE PLAINEST TEXTS FIRST (objective, never by name or age): a text's plainness is the share of its words the whole web can read */
+function plainness(O) { texts().forEach(t => { const ws = [].concat(...t.sents.map(wordsOf)); t.plain = ws.length ? ws.filter(w => O.lev.has(w)).length / ws.length : 0; }); GR = null; }
+function written(O, L) {
+  const G = grams(), at = w => O.lev.has(w) && O.lev.get(w) <= L;
+  /* every short sentence (3 to 6 words) of the texts with a who-word first that the level can read, from the plainest texts first, this level's own first */
+  const all = Object.entries(G.start).sort((a, b) => b[1].plain - a[1].plain || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.split(' '))
+    .filter(w => G.who.has(w[0]) && w.every(at) && !w.slice(1).includes(w[0])).map(w => ({ S: w[0], rest: w.slice(1).join(' '), level: Math.max(...w.map(x => O.lev.get(x))) }));
+  const out = [], used = new Set();
+  all.filter(x => x.level === L).concat(all.filter(x => x.level < L)).forEach(x => { if (out.length < 3 && !used.has(x.S) && !out.some(y => y.rest === x.rest)) { used.add(x.S); out.push(x); } });
+  if (out.length < 2 || !out.some(x => x.level === L)) return null;
+  const cap = w => (w === 'i' ? 'I' : w[0].toUpperCase() + w.slice(1)), say = x => cap(x.S) + ' ' + x.rest + '.';
+  return { id: 'web-' + L, title: 'the web', text: out.map(say).join(' '), level: L, sentences: out };
 }
 
 /* ---------- THE WEB ---------- */
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
   S = S || settings();
-  const P = S.webDefinitions.value.subjects.english.premise, O = order(S), PS = passages(O);
+  const P = S.webDefinitions.value.subjects.english.premise, O = order(S); plainness(O); const PS = passages(O);
   const byLevel = new Map(); O.lev.forEach((L, w) => { if (!byLevel.has(L)) byLevel.set(L, []); byLevel.get(L).push(w); });
   const W = freqWords(), rank = new Map(W.map((w, i) => [w, i]));
   const nodes = [{ id: STEM + 'premise', name: 'Marks stand for sounds', parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
-  const templates = {}, questions = [];
+  const templates = {}, questions = [], written_ = [];
   O.seq.forEach((l, i) => {
     const L = i + 1, id = STEM + 'link-' + l, prev = i ? STEM + 'link-' + O.seq[i - 1] : STEM + 'premise';
     const from = [prev].concat(l.length > 1 ? l.split('').map(c => STEM + 'link-' + c) : []).filter((x, j, a) => a.indexOf(x) === j);
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
-    nodes.push({ id, name: 'The letters “' + l + '” say /' + O.links[l] + '/', parent: STEM + 'premise', rule: 'link', from, def: 'The letter' + (l.length > 1 ? 's' : '') + ' “' + l + '” stand' + (l.length > 1 ? '' : 's') + ' for the sound /' + O.links[l] + '/.' + (fresh.length ? ' New words to read: ' + fresh.slice(0, 8).join(', ') + '.' : '') + (trick.length ? ' Tricky words: ' + trick.join(', ') + '.' : ''), steps: L, levels: [], words: fresh, tricky: trick });
+    nodes.push({ id, name: 'The letters “' + l + '” say /' + O.links[l] + '/', parent: STEM + 'premise', rule: 'link', from, def: 'The letter' + (l.length > 1 ? 's' : '') + ' “' + l + '” stand' + (l.length > 1 ? '' : 's') + ' for the sound /' + O.links[l] + '/.' + (fresh.length ? ' New words to read: ' + fresh.slice(0, 8).join(', ') + '.' : '') + (trick.length ? ' Tricky words: ' + trick.join(', ') + '.' : ''), steps: L, level_word: 'Reading level', levels: ['KS1'], words: fresh, tricky: trick });
     const ids = [], add = q => { q.id = 'enr-' + l + '-' + q.kind; q.answer_type = 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
     /* the commonest word with this link in it, decodable at this level */
     const ex = W.find(w => O.lev.has(w) && O.lev.get(w) <= L && !O.tricky.has(w) && (decodes(w, new Set(O.seq.slice(0, L)), O.tricky) || []).includes(l));
     if (ex) {
       const g = decodes(ex, new Set(O.seq.slice(0, L)), O.tricky), near = O.seq.slice(0, L).find(x => x !== l && x[0] !== l[0]) || 'x';
-      add({ kind: 'letters', marks: 1, derived: { link: l, word: ex }, text: 'Which letter' + (l.length > 1 ? 's make' : ' makes') + ' the sound /' + O.links[l] + '/ in “' + ex + '”?', key: l, typed: [l], wrong: near });
-      add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: 'Say “' + ex + '” slowly. How many sounds are in it?', key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
+      add({ kind: 'letters', marks: 1, derived: { link: l, word: ex }, text: l.length === 2 ? 'Two letters together make one sound in “' + ex + '”. Which two letters are they?' : 'Which letter' + (l.length > 1 ? 's make' : ' makes') + ' the sound /' + O.links[l] + '/ in “' + ex + '”?', key: l, typed: [l], wrong: near });
+      add({ kind: 'count', marks: g.length, derived: { word: ex, parts: g }, text: 'Say the word “' + ex + '” slowly. How many sounds can you hear in it?', key: String(g.length), typed: [String(g.length)], wrong: String(ex.length === g.length ? g.length + 1 : ex.length) });
       add({ kind: 'blend', marks: g.length, derived: { word: ex, parts: g }, text: 'Put the sounds together: ' + sounds(O, g).map(s => '/' + s + '/').join(' ') + '. Which word is it?', key: ex, typed: [ex], wrong: g.slice(0, -1).join('') || ex + 's' });
     }
-    const ps = PS.find(p => p.level === L);
+    /* WHERE THE SOUND IS: the first, last or middle sound of the commonest word with this single letter there */
+    if (l.length === 1) {
+      const known = new Set(O.seq.slice(0, L)), gs = w => (O.tricky.has(w) || !O.lev.has(w) || O.lev.get(w) > L ? null : decodes(w, known, O.tricky));
+      const near = O.seq.slice(0, L).find(x => x.length === 1 && x !== l && VOWEL.test(x) === VOWEL.test(l)) || O.seq.find(x => x !== l);
+      [['first', g => g[0] === l, 'Which letter makes the first sound in “#”?'], ['last', g => g[g.length - 1] === l && g.length > 1, 'Which letter makes the last sound in “#”?'],
+        ['middle', g => g.length === 3 && g[1] === l && VOWEL.test(l), 'Which vowel letter makes the middle sound in “#”?']].forEach(([kind, ok, t]) => {
+        const w = W.find(y => { const g = gs(y); return g && ok(g); }); if (!w) return;
+        add({ kind, marks: 1, derived: { link: l, word: w }, text: t.replace('#', w), key: l, typed: [l], wrong: near });
+      });
+    }
+    /* SPELL A WORD YOU HEAR (said by Read aloud, never shown): this level's example word and, where one comes in here, a tricky word, each in the
+       shortest sentence of the plainest texts that the level can read, with a gap where it goes */
+    const frame = w => { let best = null; texts().slice().sort((a, b) => b.plain - a.plain).forEach(t => t.sents.forEach(z => { if (!/^[A-Za-z ,]+\.$/.test(z)) return; const ws = wordsOf(z);
+      if (ws.length < 3 || ws.length > 8 || ws.filter(y => y === w).length !== 1 || !ws.every(y => O.lev.has(y) && O.lev.get(y) <= L)) return; if (!best || z.length < best.length) best = z; })); return best; };
+    const spell = (kind, w, parts) => { const f = frame(w); if (!f) return;
+      const same = O.seq.slice(0, L).find(y => y !== l && O.links[y] === O.links[l] && w.includes(l)), wrong = same ? w.replace(l, same) : w.slice(0, -1);
+      add({ kind, marks: parts ? parts.length : 2, derived: { word: w, frame: f }, text: 'Spell the word you hear (tap Read aloud to hear it): ' + f.replace(new RegExp('\\b' + w + '\\b', 'i'), '___') + ' (' + w.length + ' letters)',
+        say: w + '. ' + f + ' ' + w + '.', key: w, typed: [w], wrong: wrong === w ? w + w.slice(-1) : wrong }); };
+    if (ex) spell('spell', ex, decodes(ex, new Set(O.seq.slice(0, L)), O.tricky));
+    if (trick.length) spell('spell-tricky', trick.slice().sort((a, b) => (rank.get(a) || 0) - (rank.get(b) || 0))[0], null);
+    const ps = PS.filter(p => p.level === L).sort((a, b) => b.plain - a.plain)[0];   /* from the plainest text */
     if (ps) {
       const ws = wordsOf(ps.text), gap = ws.slice().sort((a, b) => O.lev.get(b) - O.lev.get(a) || rank.get(a) - rank.get(b))[0];
       const re = new RegExp('\\b' + gap + '\\b', 'i'), shown = ps.text.replace(re, '____');
@@ -117,13 +194,21 @@ function build(S) {
       const gp = decodes(gap, new Set(O.seq.slice(0, L)), O.tricky) || [gap];
       add({ kind: 'passage', marks: 1 + (O.tricky.has(gap) ? 1 : gp.length), derived: { passage: ps.id, title: ps.title, level: ps.level, text: ps.text, gap }, text: 'Read this from “' + ps.title + '”: ' + shown + ' Which word fills the gap: ' + opts.join(', ') + '?', key: gap, typed: [gap], wrong: other[0] || gap + 's' });
     }
+    const wp = written(O, L);
+    if (wp) {
+      const x = wp.sentences.find(y => y.level === L) || wp.sentences[0], other = wp.sentences.find(y => y !== x);
+      const gp = O.tricky.has(x.S) ? null : decodes(x.S, new Set(O.seq.slice(0, L)), O.tricky);
+      add({ kind: 'who', marks: 1 + (gp ? gp.length : 1), derived: { passage: wp.id, level: L, text: wp.text, sentences: wp.sentences, asked: wp.sentences.indexOf(x) },
+        text: 'Read this: ' + wp.text + ' Who ' + x.rest + '?', key: x.S, typed: [x.S], wrong: other.S });
+      written_.push(wp);
+    }
     if (ids.length) templates[id] = ids;
   });
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     gen: { set_prefix: 'P-FAM-GEN-WEB-ER-', row_prefix: 'Q-GEN-WEB-ER-', strip: STEM, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
-    nodes, templates, questions, passages: PS, order: O.seq, wordLevels: Object.fromEntries(O.lev) };
+    nodes, templates, questions, passages: PS, written: written_, order: O.seq, wordLevels: Object.fromEntries(O.lev) };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { web: cached, build, order, split, decodes, passages, wordsOf, STEM };
+module.exports = { web: cached, build, order, split, decodes, passages, written, names, wordsOf, STEM };

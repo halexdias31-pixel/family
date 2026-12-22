@@ -166,6 +166,9 @@ const roundTo = (q, acc) => { const p = acc.places != null ? acc.places : acc.sf
   const u = 10 ** p, n = q[0] * u, d = q[1]; return Q(Math.floor((2 * n + d) / (2 * d)), u); };
 /* the ideas asked once, in symbols, their numbers drawn by search: the highest common factor and what stands on it, and the power laws */
 const NUMBER_THEORY = new Set(['hcf', 'factorise', 'ratio', 'law']);
+/* A TRIANGLE ON GRID POINTS: the rectangle round it, less the right triangles (and any corner rectangle) between them; worked out, that is
+   half of across-times-up of two sides crossed: |(c − a)(f − b) − (e − a)(d − b)| ÷ 2 */
+const boxLess = ([a, b, c, d, e, f]) => Q(Math.abs((c - a) * (f - b) - (e - a) * (d - b)), 2);
 const hcfOf = (a, b) => { for (let g = Math.min(a, b); g > 1; g--) if (a % g === 0 && b % g === 0) return g; return 1; };
 const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
 function approx(sl, pr, pw, plus, acc) {
@@ -199,6 +202,7 @@ function slant(pr, pw, rt, plus) {
     fast: t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return rt.fast([Q(2), plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])])]); } };
 }
 /* THE NTH TERM: n times the step, and what is left to reach the first term (4n - 1 for 3, 7, 11, ...) */
+const nthGeo = (a, d) => (a === 1 ? '' : a + ' × ') + d + '^(n - 1)';
 const nthSq = a => { const k = a - 1; return 'n^2 + ' + 2 * k + 'n + ' + k * k; };
 const nthOf = (a, d) => { const c = a - d; return d + 'n' + (c ? (c > 0 ? ' + ' + c : ' - ' + -c) : ''); };
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
@@ -276,7 +280,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -380,10 +384,25 @@ function ideas(S) {
   /* the square sequence's nth term: its place number moved on to its first term's root, squared, expanded ((n + k)^2 = n^2 + 2kn + k^2) */
   if (pw && pw.gen + 2 <= G) add({ id: pw.id + '.sequence.nth', rule: 'nth', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) && a[0] >= 2 ? Q(2 * (a[0] - 1)) : null), fast: ([a]) => Q(2 * (a[0] - 1)) }, pw.gen + 2);
   if (pw && pw.gen + 1 <= G) add({ id: pw.id + '.sequence', rule: 'sequence', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) ? Q((a[0] + 4) ** 2) : null), fast: ([a]) => Q((a[0] + 4) ** 2) }, pw.gen + 1);
+  /* the multiplying sequence's nth term: the first term times the step to the power of the places before it, a × r^(n − 1) */
+  if (mul && mul.gen + 3 <= G) add({ id: mul.id + '.sequence.nth', rule: 'nth', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (d && natural(a) && natural(d) && d[0] > 1 && a[0] >= 1 ? Q(d[0]) : null), fast: ([a, d]) => Q(d[0]) }, mul.gen + 3);
   if (mul && mul.gen + 2 <= G) add({ id: mul.id + '.sequence', rule: 'sequence', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(a[0] * d[0] ** 4) : null), fast: ([a, d]) => Q(a[0] * d[0] ** 4) }, mul.gen + 2);
   /* ROUNDING ANY WORKED-OUT NUMBER: a share that place value cannot write exactly (7 ÷ 3), to 1 place after the point, the nearer tenth */
   if (share && all.find(x => x.rule === 'write') && share.gen + 2 <= G) ACCS.forEach(acc => add({ id: share.id + '.round' + (acc.id === 'tenth' ? '' : '-' + acc.id), rule: 'round', acc, from: share.id, arity: 2, kind: 'point',
     run: ([b, c]) => (natural(b) && natural(c) && b[0] > 1 && placesOf(Q(c[0], b[0])) == null ? roundTo(Q(c[0], b[0]), acc) : null), fast: ([b, c]) => roundTo(Q(c[0], b[0]), acc) }, share.gen + 2));
+  /* MORE SHAPES: a U-shape (a rectangle with a middle rectangle taken from its top: one area subtracted), and a triangle whose corners are
+     any grid points (the rectangle round it, less the right triangles at its corners) */
+  const ct0 = all.find(x => x.rule === 'shape' && x.measure === 'compound'), hf0 = all.find(x => x.rule === 'shape' && x.measure === 'triangle');
+  if (ct0 && ct0.gen + 1 <= G) add({ id: ct0.id + '-u', rule: 'shape', measure: 'u-shape', from: ct0.id, arity: 4, run: ([w, h, g, d]) => (d && [w, h, g, d].every(natural) && w[0] > g[0] + 1 && h[0] > d[0] && g[0] > 0 && d[0] > 0 ? Q(w[0] * h[0] - g[0] * d[0]) : null), fast: ([w, h, g, d]) => Q(w[0] * h[0] - g[0] * d[0]) }, ct0.gen + 1);
+  if (hf0 && hf0.gen + 1 <= G) add({ id: hf0.id + '-any', rule: 'shape', measure: 'triangle-any', from: hf0.id, arity: 6, run: t => { if (t.length !== 6 || !t.every(natural)) return null; const r = boxLess(t.map(v => v[0])); return r && r[0] > 0 ? r : null; }, fast: t => boxLess(t.map(v => v[0])) }, hf0.gen + 1);
+  /* STRAIGHT-LINE GRAPHS FROM POINTS: the gradient (up over across, a share), the line through two points (y = mx + c, from the gradient and
+     where it crosses the up axis), and two lines' crossing (simultaneous equations: take one from the other so one letter goes) */
+  const pr0 = all.find(x => x.rule === 'pair');
+  if (pr0 && div && share && pr0.gen + 1 <= G) { const gr = { id: pr0.id + '.gradient', rule: 'graph', what: 'gradient', from: pr0.id, arity: 4, run: ([a, b, c, d]) => (d && [a, b, c, d].every(natural) && c[0] > a[0] && d[0] !== b[0] ? Q(d[0] - b[0], c[0] - a[0]) : null), fast: ([a, b, c, d]) => Q(d[0] - b[0], c[0] - a[0]) };
+    add(gr, pr0.gen + 1);
+    add({ id: gr.id + '.line', rule: 'graph', what: 'line', from: gr.id, arity: 4, run: ([a, b, c, d]) => { if (!d || ![a, b, c, d].every(natural) || c[0] <= a[0]) return null; const m = Q(d[0] - b[0], c[0] - a[0]); return whole(m) && m[0] ? m : null; }, fast: ([a, b, c, d]) => Q(d[0] - b[0], c[0] - a[0]) }, pr0.gen + 2 <= G ? pr0.gen + 2 : pr0.gen + 1);
+    const sv2 = all.find(x => x.rule === 'solve' && !x.solveKind);
+    if (sv2) ['x', 'y'].forEach(v => add({ id: sv2.id + '.simultaneous-' + v, rule: 'simul', want: v, from: sv2.id, arity: 4, run: t => (t.length === 4 && t.every(natural) && t[0][0] !== t[2][0] && t[1][0] > 0 && t[3][0] > 0 ? (v === 'x' ? t[1] : t[3]) : null), fast: t => (v === 'x' ? t[1] : t[3]) }, sv2.gen + 1 <= G ? sv2.gen + 1 : sv2.gen)); }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -410,10 +429,14 @@ function nameOf(x, byId, W) {
   if (x.rule === 'round') return 'Rounding to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures');
   if (x.rule === 'sequence' && x.seq) return x.seq === 'square' ? 'Square number sequences' : 'Multiplying sequences';
   if (x.rule === 'sequence') return 'Sequences';
-  if (x.rule === 'nth') return x.seq === 'square' ? 'The nth term of a square sequence' : 'The nth term of a sequence';
+  if (x.rule === 'nth') return x.seq === 'square' ? 'The nth term of a square sequence' : x.seq === 'times' ? 'The nth term of a multiplying sequence' : 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
   if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures') : 'Distance in a straight line';
   if (x.rule === 'shape' && x.measure === 'triangle-perimeter' && x.approx) return 'Perimeter of a right triangle, to 1 decimal place';
+  if (x.rule === 'shape' && x.measure === 'u-shape') return 'Area of a U-shape';
+  if (x.rule === 'shape' && x.measure === 'triangle-any') return 'Area of a triangle on grid points';
+  if (x.rule === 'graph') return x.what === 'gradient' ? 'Gradient of a straight line' : 'The equation of a straight line';
+  if (x.rule === 'simul') return 'Simultaneous equations, finding ' + x.want;
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'Area of a parallelogram';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Area of a trapezium';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
@@ -439,6 +462,11 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'solve' && x.solveKind === 'bracket') return 'An equation with a bracket: expand it, then undo as before.';
   if (x.rule === 'expand' && x.double) return 'Two brackets multiplied: each part of one times each part of the other, (x + a)(x + b) = x^2 + (a + b)x + ab.';
   if (x.rule === 'collect') return x.two ? 'Like letters add their numbers (3x + 4x = 7x); unlike letters stay apart.' : 'x added to itself n times is n times x, written nx: multiplying is repeated adding.';
+  if (x.rule === 'shape' && x.measure === 'u-shape') return 'A U-shape is a rectangle with a middle rectangle taken from its top: the whole area minus the notch.';
+  if (x.rule === 'shape' && x.measure === 'triangle-any') return 'A triangle on grid points is the rectangle round it, less the right triangles (and any corner rectangle) between them.';
+  if (x.rule === 'graph' && x.what === 'gradient') return 'A straight line\'s gradient is how far it goes up for each one across: the difference up divided by the difference across.';
+  if (x.rule === 'graph') return 'A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).';
+  if (x.rule === 'simul') return 'Two equations true together: make one letter\'s numbers match and take one equation from the other, so one letter goes; solve, then put it back.';
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'A parallelogram is a rectangle with one end\'s triangle moved to the other: its base times its height.';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Two copies of a trapezium make a parallelogram: the parallel sides added, times the height, halved.';
   if (x.rule === 'expand') return 'Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.';
@@ -447,6 +475,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'sequence' && x.seq === 'times') return 'A sequence that multiplies by the same number each time; the next term is the last one times that number.';
   if (x.rule === 'solve') return 'An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.';
   if (x.rule === 'sequence') return 'A sequence adds the same number again and again from a first term; the next term is the last one with the step added.';
+  if (x.rule === 'nth' && x.seq === 'times') return 'A sequence that multiplies by r each time from a has nth term a × r^(n − 1): r taken once for each place before the nth.';
   if (x.rule === 'nth' && x.seq === 'square') return 'A square sequence starting at a squared has nth term (n + a − 1) squared: n^2 + 2(a − 1)n + (a − 1)^2.';
   if (x.rule === 'nth') return 'The nth term of such a sequence is n times the step, and what is left to reach the first term.';
   if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
@@ -476,6 +505,9 @@ function kindsOf(x, W) {
   if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
   if (x.rule === 'collect') return x.two ? [{ unknown: 4, shown: 'symbols' }] : [{ unknown: 1, shown: 'symbols' }, { unknown: 1, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
+  if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any')) return [{ unknown: x.arity, shown: 'grid' }];
+  if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
+  if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
@@ -518,6 +550,13 @@ function numbersOf(x, k) {
     const T = t.map(n => Q(n)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
     if (r && !IDS.has(show(r)) && sl && !same(sl, r)) return { args: t, result: r, slip: sl }; } return null; }
+  if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any') || x.rule === 'graph' || x.rule === 'simul') {
+    for (let j = 0; j < 40000; j++) { const h = hash(x.id + k.shown + j), t = Array.from({ length: x.arity }, (_, i) => 1 + ((h >>> (3 * i)) % 8));
+      if (x.rule === 'simul') { /* the equations made from their crossing (x, y): a x + b y and c x + d y, whole numbers */ }
+      const T = t.map(v => Q(v)), r = x.run(T);
+      if (x.measure === 'triangle-any' && r && (t[0] === t[2] || t[1] === t[3] || t[0] === t[4] || t[1] === t[5] || t[2] === t[4] || t[3] === t[5])) continue;   /* off the grid lines: no side across or up */
+      if (x.rule === 'graph' && x.what === 'gradient' && r && (whole(r) === (k.shown === 'words'))) continue;   /* in words a share, drawn a whole */
+      if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
   if (x.rule === 'slant' || (x.rule === 'shape' && !/^compound/.test(x.measure))) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + k.shown + j), a = 1 + h % 3, b = 1 + (h >>> 3) % 3, c = a + 1 + (h >>> 6) % 8, d = b + 1 + (h >>> 10) % 8;
     const t = [a, b, c, d].map(n => Q(n)), r = x.run(t);
     /* a triangle's area in its two kinds: a whole number of squares drawn, a half in words (the half a rectangle of odd area leaves) */
@@ -624,6 +663,19 @@ function questionOf(x, k, byId, W) {
     const [a, b] = vals.map(v => v[0]), e = 'x^' + ans[0];
     text = 'Simplify ' + (x.law === 'times' ? 'x^' + a + ' × x^' + b : x.law === 'divide' ? 'x^' + a + ' ÷ x^' + b : '(x^' + a + ')^' + b);
     return { text, key: e, typed: [e], wrong: 'x^' + (x.law === 'times' ? a * b : x.law === 'divide' ? Math.floor(a / b) || a + b : a + b), nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'graph' && x.what === 'gradient') {
+    const [a, b, c, d] = vals.map(v => v[0]); nm.slip = Q(c - a, d - b);   /* the slip: across over up */
+    if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(Math.max(b, d) + 1), pts: [a, b, c, d].map(String), seg: '1' }, label: { names: 'AB' } }; text = 'What is the gradient of the line from A to B?'; }
+    else text = 'What is the gradient of the straight line through (' + a + ', ' + b + ') and (' + c + ', ' + d + ')?';
+  } else if (x.rule === 'graph' && x.what === 'line') {
+    const [a, b, c, d] = vals.map(v => v[0]), m = ans[0], cc = b - m * a, e = 'y = ' + (m === 1 ? '' : m === -1 ? '-' : m) + 'x' + (cc ? (cc > 0 ? ' + ' + cc : ' - ' + -cc) : '');
+    text = 'Find the equation of the straight line through (' + a + ', ' + b + ') and (' + c + ', ' + d + '). Write it as y = mx + c.';
+    return { text, key: e + ' | rule: eqn ' + e, typed: [e], wrong: 'y = ' + m + 'x + ' + b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'simul') {
+    const [a, xx, c, yy] = vals.map(v => v[0]), b = 1, d = 2;   /* the second letter's numbers differ, so taking one equation from the other leaves one letter */
+    text = 'Solve: ' + a + 'x + ' + (b === 1 ? '' : b) + 'y = ' + (a * xx + b * yy) + ' and ' + c + 'x + ' + d + 'y = ' + (c * xx + d * yy) + '. What is ' + x.want + '?';
+    nm.slip = Q(x.want === 'x' ? yy : xx);   /* the slip: the other letter */
+    if (same(nm.slip, ans)) return null;
   } else if (x.rule === 'collect' && x.two) {
     const [a, b, c, d] = vals.map(v => v[0]), e = (a + c) + 'x + ' + (b + d) + 'y'; text = 'Simplify ' + a + 'x + ' + b + 'y + ' + c + 'x + ' + d + 'y';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a + b + c + d) + 'xy', nums: vals, args: argsOf(x, nm) };
@@ -653,6 +705,9 @@ function questionOf(x, k, byId, W) {
     const [a, d] = vals.map(v => v[0]); text = 'Each term is the last one multiplied by the same number. What is the next term: ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', …?'; nm.slip = Q(2 * a * d ** 3 - a * d ** 2);
   } else if (x.rule === 'sequence') {
     const [a, d] = vals.map(v => v[0]); text = 'What is the next term: ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', …?'; nm.slip = Q(a + 3 * d + 1);
+  } else if (x.rule === 'nth' && x.seq === 'times') {
+    const [a, d] = vals.map(v => v[0]), e = nthGeo(a, d); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', … Write its nth term.';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: a + ' × ' + d + '^n', nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'nth' && x.seq === 'square') {
     const a = vals[0][0], e = nthSq(a); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => (a + i) ** 2).join(', ') + ', … Write its nth term.';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'n^2 + ' + (a * a - 1), nums: vals, args: argsOf(x, nm) };
@@ -661,6 +716,14 @@ function questionOf(x, k, byId, W) {
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a) + 'n + ' + d, nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'tri') {
     text = 'Work out ' + x.text(vals.slice(0, 4));
+  } else if (x.rule === 'shape' && x.measure === 'u-shape') {
+    const [w, h, g, d] = vals.map(v => v[0]), left = Math.floor((w - g) / 2), pts = [1, 1, 1 + w, 1, 1 + w, 1 + h, 1 + left + g, 1 + h, 1 + left + g, 1 + h - d, 1 + left, 1 + h - d, 1 + left, 1 + h, 1, 1 + h];
+    nm.diagram = { kind: 'grid-points', size: { w: String(w + 2), h: String(h + 2), pts: pts.map(String), poly: '1' }, label: { names: '' } };
+    text = 'What is the area of this U-shape, in squares?'; nm.slip = Q(w * h);   /* the slip: the notch not taken away */
+  } else if (x.rule === 'shape' && x.measure === 'triangle-any') {
+    const t = vals.slice(0, 6).map(v => v[0]); nm.diagram = { kind: 'grid-points', size: { w: String(Math.max(t[0], t[2], t[4]) + 1), h: String(Math.max(t[1], t[3], t[5]) + 1), pts: t.map(String), poly: '1' }, label: { names: 'ABC' } };
+    text = 'Triangle ABC has no side along a grid line. What is its area, in squares?'; nm.slip = Q((Math.max(t[0], t[2], t[4]) - Math.min(t[0], t[2], t[4])) * (Math.max(t[1], t[3], t[5]) - Math.min(t[1], t[3], t[5])), 2);   /* the slip: half the box */
+    if (!whole(ans)) nm.half = true;
   } else if (x.rule === 'slant') {
     const [a, b, c, d] = vals.map(v => v[0]); nm.slip = x.approx ? Q(Math.floor(vals[4][0] / 10 * 1) + 0, 1) : Q((c - a) + (d - b));   /* the slip: across and up added, not the straight line */
     if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, d].map(String), seg: '1' }, label: { names: 'AB' } };
@@ -806,7 +869,7 @@ function web(S) {
   return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
-    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[VIEW.levels.length - 1]] || {} },
+    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[0]] || {} },
     nodes, templates, questions };
 }
 /* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
@@ -908,7 +971,11 @@ function lineValue(src, all, W) {
 function ukView(all, byId, S) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
-  const order = [].concat((U.gen || {}).level || []).reverse(), rank = l => order.indexOf(l);   /* earliest first */
+  /* EACH LEVEL'S ROW: the UK file's own, else the generator's default row for a level beyond them (GCSE: KS4), less its tier (no tier on
+     @family content); EARLIEST FIRST by key stage, then the UK file's own order within one (Foundation before Higher) */
+  const L0 = [].concat((U.gen || {}).level || []), base = Object.assign({}, qgl().cfg({ country: 'uk', T: { nodes: [] } }).row); delete base.tier;
+  const rows = Object.fromEntries(L0.map(l => [l, ((U.gen || {}).rows || {})[l] || base]));
+  const stage = l => +(String(rows[l].key_stage).match(/\d+/) || [9])[0], order = L0.slice().sort((a, b) => stage(a) - stage(b) || L0.indexOf(a) - L0.indexOf(b)), rank = l => order.indexOf(l);
   const ret = retired((S.qgen || {}).value ? S.qgen.value.templates : [], S), own = new Map();
   Object.entries(ret).forEach(([tid, said]) => said.replace(/^derived: /, '').split(' ').forEach(nid => {
     Object.entries(U.templates || {}).filter(([, l]) => [].concat(l).includes(tid)).forEach(([n]) => { const nd = (U.nodes || []).find(y => y.id === n);
@@ -917,8 +984,8 @@ function ukView(all, byId, S) {
   const down = new Map(), below = x => { if (down.has(x.id)) return down.get(x.id); down.set(x.id, null);
     const v = earliest([own.get(x.id)].concat(all.filter(y => y.from === x.id).map(below))); down.set(x.id, v); return v; };
   const of = x => below(x) || (x.from ? of(byId.get(x.from)) : null);
-  return { of, levels: order.slice().reverse(), rows: (U.gen || {}).rows || {} };
+  return { of, levels: order.slice().reverse(), rows };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };

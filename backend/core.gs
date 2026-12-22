@@ -375,6 +375,8 @@ const pidOf_ = r => S(r && r.person_id);
 const pidsOf_ = r => listOf_(r && r.person_id);
 const firstNameOf_ = r => S(r && r.first_name), lastNameOf_ = r => S(r && r.last_name);
 const parentIdOf_ = r => S(r && r.parent_id), childIdOf_ = r => S(r && r.child_id); /* a family link's two people */
+/* A LINK TAKES EFFECT ONLY ONCE ITS PARENT HAS ACCEPTED IT (owner, 22 Dec): `accepted_on` set by post-signin.gs postParentAccept_. tools/checks/parent-confirm.js. */
+const linkAccepted_ = r => !!S(r && r.accepted_on);
 const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowTaskIdOf_ = r => S(r && r.target_id), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, task, job and question */
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the tasks and events images (the
    tasks tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */

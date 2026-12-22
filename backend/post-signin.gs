@@ -73,6 +73,25 @@ function postSignUp_(body, action, began) {
   return loginEntryFor_(row, authNewSession_(t, row), { made: true });
 }
 
+/* THE PARENT ACCEPTS (owner, 22 Dec: a named parent confirms before the link takes effect): `accept @child` typed on their own Sign out card
+   (js/sign.js signAnswer_) dates the waiting link from that child to them; nothing else is changed. Only a link already naming the caller as
+   parent can be accepted. tools/checks/parent-confirm.js. because: owner */
+function postParentAccept_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
+  const kid = identityRows_(readKind_('person').rows, S(body.child)).rows, fam = readKind_('family_link');
+  const link = kid.length === 1 && fam.rows.find(r => parentIdOf_(r) === pidOf_(me) && childIdOf_(r) === pidOf_(kid[0]) && !linkAccepted_(r));
+  if (!link) return jsonOut({ success: false, why: 'parent', error: text_('msg-signup-parent-unknown', { handle: S(body.child).replace(/^@+/, '') }) });
+  setCells(fam, link, { accepted_on: localIso_().slice(0, 10) });
+  clearCache();
+  return jsonOut({ success: true });
+}
+/* THE LINKS WAITING FOR THIS PARENT: each child's handle (doget.gs payload `parentAsks`, drawn on the Sign out card). */
+function parentAsks_(me) {
+  const id = pidOf_(me); if (!id) return [];
+  const want = readKind_('family_link').rows.filter(r => parentIdOf_(r) === id && childIdOf_(r) && !linkAccepted_(r)).map(childIdOf_);
+  return readKind_('person').rows.filter(r => want.indexOf(pidOf_(r)) !== -1).map(r => S(r.handle)).filter(Boolean);
+}
 /* changePin: their own PIN, the current one asked first; the phone that changed it gets a new session, every other one ends. because: persons */
 function postChangePin_(body, action, began) {
   const r = findPerson('', S(body.personId));
