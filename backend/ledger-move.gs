@@ -1,0 +1,88 @@
+/* @family. — backend/ledger-move.gs THE LEDGER MOVED TO A FRESH BOOK, NOTHING LOST (22 Dec: the Ledger grew too large to edit, "This document is
+   too large to continue editing"; even a small tab could not be deleted, so nothing could be freed inside it). Its every tab is read (reads
+   still work) and written to a new spreadsheet, a batch of rows a run in its own trigger, each batch read back: the cells as they were, with
+   their number formats, except lib_questions' pictures, which go once to the Figures book (backend/library-figs.gs) and leave a reference, a row
+   so written only when it serves back byte for byte as it was. The old Ledger is never written: it stays whole, the way back. The machine
+   door's two backup tabs are made empty (their rows are in the old book). Asked with the CI key (`?ledger=move&key=…`), followed
+   (`?ledger=status`, counts only), and switched only when the copy is done and checked, with the new book's id's last characters as its
+   confirmation (`?ledger=switch&key=…&confirm=…`): LEDGER_ID becomes the new book, LEDGER_ID_OLD keeps the old, so setting it back undoes it.
+   The ids live in Script Properties only. tools/checks/ledger-move.js. because: owner+should.safe */
+const LM_ = { prop: 'LEDGER_MOVE', fn: 'ledgerMoveStep', name: '@family. Ledger', rows: 200, libRows: 40, ms: 270000, afterMs: 60000, confirm: 6, empty: ['backup_machine_rows', 'backup_machine_answers'] };
+function lmState_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_.prop) || 'null'); } catch (err) { return null; } }
+function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_.prop, JSON.stringify(st)); }
+function lmKeyOk_(key) {
+  const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
+  const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(key || ''), Utilities.Charset.UTF_8).map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
+  return !!want && got === want;
+}
+function lmBook_() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === LM_.fn).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger(LM_.fn).timeBased().after(LM_.afterMs).create();
+}
+/* what anyone may see: where the copy is, never an id */
+function lmStatus_(st) {
+  if (!st) return { move: 'not started' };
+  return { move: st.done ? (st.switched ? 'switched' : 'copied and checked') : 'copying', tab: st.tabs[st.tab] || '', tabOf: st.tab + 1 + ' of ' + st.tabs.length, row: st.row, rows: st.copied, pictures: st.figRows, inline: st.inline, error: st.error || '' };
+}
+/* the door (doget.gs): move, status, switch */
+function ledgerMoveDoor_(p) {
+  const what = S(p.ledger), st = lmState_();
+  if (what === 'status') return lmStatus_(st);
+  if (!lmKeyOk_(p.key)) return { error: 'refused' };
+  if (what === 'move') {
+    if (st && st.switched) return lmStatus_(st);
+    if (!st) { const old = SpreadsheetApp.openById(ledgerId_());
+      lmSave_({ oldId: old.getId(), newId: '', tabs: old.getSheets().map(sh => sh.getName()), tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
+    lmBook_(); return lmStatus_(lmState_());
+  }
+  if (what === 'switch') {
+    if (!st || !st.done || !st.newId) return { error: 'the copy is not done and checked' };
+    if (S(p.confirm) !== st.newId.slice(-LM_.confirm)) return { error: 'confirm with the new book\'s last ' + LM_.confirm + ' characters' };
+    const props = PropertiesService.getScriptProperties();
+    props.setProperty('LEDGER_ID_OLD', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = '';
+    st.switched = new Date().toISOString(); lmSave_(st); return lmStatus_(st);
+  }
+  return { error: 'ledger=move|status|switch' };
+}
+/* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
+function ledgerMoveStep() {
+  requestFresh_();
+  const st = lmState_(); if (!st || st.done) return;
+  const t0 = Date.now();
+  try {
+    const old = SpreadsheetApp.openById(st.oldId);
+    let nu = st.newId ? SpreadsheetApp.openById(st.newId) : null;
+    if (!nu) { nu = SpreadsheetApp.create(LM_.name + ' ' + Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd')); st.newId = nu.getId(); lmSave_(st); }
+    while (st.tab < st.tabs.length && Date.now() - t0 < LM_.ms) {
+      const name = st.tabs[st.tab], src = old.getSheets().find(sh => sh.getName() === name);
+      let dst = nu.getSheets().find(sh => sh.getName() === name);
+      if (!dst) { dst = nu.insertSheet(name); const blank = nu.getSheets().find(sh => sh.getName() !== name && st.tabs.indexOf(sh.getName()) === -1); if (blank) nu.deleteSheet(blank); }
+      const w = Math.max(1, src ? src.getLastColumn() : 1), last = src ? src.getLastRow() : 0, stop = LM_.empty.indexOf(name) !== -1 ? Math.min(last, 1) : last;
+      if (dst.getMaxColumns() < w) dst.insertColumnsAfter(dst.getMaxColumns(), w - dst.getMaxColumns());
+      if (st.row === 1 && src) dst.setFrozenRows(src.getFrozenRows());
+      while (st.row <= stop && Date.now() - t0 < LM_.ms) {
+        const n = Math.min(name === LIB_FILES.questions.tab ? LM_.libRows : LM_.rows, stop - st.row + 1), g = src.getRange(st.row, 1, n, w), vals = g.getValues(), fmts = g.getNumberFormats();
+        if (name === LIB_FILES.questions.tab) vals.forEach((cells, i) => { if (st.row + i === 1) return; const out = lmLibRow_(cells); if (out.moved) st.figRows++; if (out.inline) st.inline++; });
+        if (dst.getMaxRows() < st.row + n - 1) dst.insertRowsAfter(dst.getMaxRows(), st.row + n - 1 - dst.getMaxRows());
+        const d = dst.getRange(st.row, 1, n, w); d.setNumberFormats(fmts); d.setValues(vals); SpreadsheetApp.flush();
+        if (JSON.stringify(lmPlain_(d.getValues())) !== JSON.stringify(lmPlain_(vals))) throw new Error(name + ' rows ' + st.row + '–' + (st.row + n - 1) + ' did not read back');
+        st.row += n; st.copied += n; lmSave_(st);
+      }
+      if (st.row > stop) { if (dst.getLastRow() !== stop) throw new Error(name + ' holds ' + dst.getLastRow() + ' rows, not ' + stop); st.tab++; st.row = 1; lmSave_(st); }
+    }
+    if (st.tab >= st.tabs.length) { st.done = new Date().toISOString(); lmSave_(st); return; }
+  } catch (err) { st.error = S(err && err.message || err).slice(0, NOTE_MAX); lmSave_(st); }
+  lmBook_();
+}
+/* a date as its time, so two reads compare */
+const lmPlain_ = rows => rows.map(r => r.map(v => (v instanceof Date ? v.getTime() : v)));
+/* A LIB_QUESTIONS ROW IN PLACE: its pictures to the Figures book, kept as it was unless it serves back exactly */
+function lmLibRow_(cells) {
+  const have = libRowIn_(cells); if (!have.id || have.json.indexOf('data:image/') === -1) return {};
+  const json = figsOut_(have.json); if (json === have.json) return { inline: true };
+  if (figsIn_(json) !== have.json) return { inline: true };
+  let row; try { row = libRowOut_({ id: have.id, json: json, sum: libSum_(json) }); } catch (err) { return { inline: true }; }
+  for (let i = 0; i < row.length; i++) cells[i] = row[i];
+  for (let i = row.length; i < 3 + LIB_PARTS && i < cells.length; i++) cells[i] = '';
+  return { moved: true };
+}
