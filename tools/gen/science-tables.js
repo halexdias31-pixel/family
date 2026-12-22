@@ -91,4 +91,3 @@ function shape(c) {
 module.exports = c => { try { return shape(c); } catch (e) {
   if (!e.budget) throw e; console.log('gen: science time budget spent; the tables not reached are kept as they are');
   fs.readdirSync(DIR).forEach(f => console.log('gen: science ' + f + ' ' + JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')).rows.length + ' rows')); return null; } };
-module.exports.WD = WD; /* the one Wikidata query address (tools/portuguese-texts.js reads it too) */
