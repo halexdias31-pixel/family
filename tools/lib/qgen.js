@@ -315,7 +315,7 @@ function homed(groups) {
 }
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
-  const rows = [], words = {}, wrongs = {}, groups = [], at = new Map();   /* wrongs: each question's planted wrong answer (tools/checks/gen-all.js) */
+  const rows = [], words = {}, wrongs = {}, figs = {}, groups = [], at = new Map();   /* figs: each figure's kind and own numbers (tools/checks/gen-all.js) */   /* wrongs: each question's planted wrong answer (tools/checks/gen-all.js) */
   bindings(T, E).filter(x => x.b).forEach(x => {
     const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); }
@@ -360,11 +360,12 @@ function emit(T, E, rows0) {
       /* each other language's words beside the English (`words_lang`, js/learn.js shows the person's): the same figure, its own sentence */
       const langs = Object.keys(q.words || {});
       if (q.wrong != null) wrongs[id] = String(q.wrong);
+      if (q.diagram && q.diagram.size) figs[id] = { kind: q.diagram.kind, size: q.diagram.size, svg: q.diagram.svg };
       words[id] = Object.assign({ html: para(q.text, q.say) }, langs.length ? { words_lang: JSON.stringify(Object.fromEntries(langs.map(l => [l, { html: para(q.words[l].text, q.words[l].say) }]))) } : {}, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
       /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
     });
   });
-  return { rows, words, wrongs };
+  return { rows, words, wrongs, figs };
 }
 /* A SET'S ROW FIELDS (concept web step 4, 28 Nov): `gen.rows` gives a below-GCSE level its own key stage and band, taken when that is the first
    `gen.level` its node is taught at (GCSE first, so a GCSE set is as it was); else the country's `gen.row`. */
