@@ -21,7 +21,7 @@ function load(read) {
     /* a past paper source's layout, by id, in the file's order (the first source to give a paper and role keeps it) */
     boards: () => Object.fromEntries(of('paper').map(s => [s.id, layout(s)])),
     /* (a retired source is read no more: its held sets are kept, inactive: tools/machine-cards.js retiredIds) */
-    worksheets: () => of('worksheet').filter(s => !s.retired).map(s => layout(s)),
+    worksheets: all => of('worksheet').filter(s => all || !s.retired).map(s => layout(s)), /* (`all`: a retired source's layout too, still read by its checks) */
     /* the ids of the retired sources (an entry's `retired`: who retired it and when) */
     retired: () => list.filter(s => s.retired).map(s => s.id),
     /* an uploaded folder's name patterns (its id is the entry's, never in a paper id) */
