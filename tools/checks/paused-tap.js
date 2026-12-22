@@ -1,6 +1,6 @@
 /* @family. — tools/checks/paused-tap.js A PAUSED PERSON'S TAP IS QUICK (owner, 22 Dec: taps feeling fast matter most): on the owner-shaped page
    (tools/signed-in-cost.mjs), from the home screen, once the next taps are worked out ahead (js/shell.js NEXT_WARM_IDLE_), "Does not matter"
-   and the Task shelf are tapped; after two rounds to settle, the median of three more rounds of each is under LIMIT_MS on the local build. The cold
+   and the Task shelf are tapped; after one round to settle, the median of three more rounds of each is under LIMIT_MS on the local build. The cold
    tap's time is said by owner-tap. Planted: no warming of a screen holding the person's own tasks (the 22 Dec bug: ~0.5 s); the warmed choices
    of one list thrown away by the other (the sign-in card's). because: persons */
 'use strict';
@@ -18,12 +18,12 @@ async function page(plant, file) {
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 1500 });
   const names = await pg.evaluate(T => T.map(t => (typeof t === 'string' ? t : sayRaw_(t))), TAPS), got = {};
   const bench = await pg.evaluate(N => { const s = performance.now(); for (let i = 0; i < N; i++) JSON.stringify(TASK_KINDS.steps); return performance.now() - s; }, BENCH_N); names.forEach(t => { got[t] = []; });
-  for (let r = 0; r < 5; r++) for (const t of names) {
+  for (let r = 0; r < 4 && !(plant && r > 1 && names.every(t => got[t].some(ms => ms > 300))); r++) for (const t of names) { /* a planted page stops once its taps are plainly slow */
     /* nothing kept from an earlier tap: only what the pause worked out ahead may answer this one */
     await pg.evaluate(() => { NEXT_STEPS_LIB_.clear(); NEXT_STEPS_BY_N_.clear(); NEXT_ENDS_.clear(); KEPT_LIB_.clear(); STUFF.base = []; paint(); }); await SB.settled(pg, { timeout: 30000 }).catch(() => {});
-    await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 8000 }).catch(() => {});
     const ms = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; const s = performance.now(); b.click(); return performance.now() - s; }, t);
-    if (r >= 2 && ms != null) got[t].push(Math.round(ms)); }
+    if (r >= 1 && ms != null) got[t].push(Math.round(ms)); }
   await pg.close(); SB.closeAll && SB.closeAll(); return { got, bench };
 }
 const median = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : Infinity; };
@@ -39,7 +39,7 @@ function faults(plant) {
   if (!plant) console.log('paused-tap: ' + Object.keys(g).map(t => t + ' ' + (g[t] || []).join('/') + ' ms').join(', ') + ' (limit ' + limit + ' ms; the fixed work took ' + Math.round(s.bench) + ' ms here, ' + BENCH_MS + ' where 100 ms was set)');
   return Object.keys(g).filter(t => median(g[t] || []) > limit).map(t => 'a paused owner\'s "' + t + '" tap took ' + median(g[t] || []) + ' ms (median), over ' + limit + ' ms');
 }
-module.exports = { fail: 'a paused owner\'s tap is slow', pass: 'a paused owner\'s taps are under ' + LIMIT_MS + ' ms', run: (t, tr, p) => faults(p),
+module.exports = { fail: 'a paused owner\'s tap is slow', pass: 'a paused owner\'s taps are under ' + LIMIT_MS + ' ms (scaled on a slower machine)', run: (t, tr, p) => faults(p),
   breaks: [{ what: 'no warming beside the person\'s own tasks', kind: 'warm' }, { what: 'one list\'s warmed choices thrown away by the other', kind: 'lists' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const o = JSON.parse(s); page(o.plant, o.file).then(v => { process.stdout.write(JSON.stringify(v), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }); });
