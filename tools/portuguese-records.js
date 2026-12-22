@@ -41,7 +41,10 @@ function run() {
     x.pos = [...new Set(ks.map(k => k[0]))];
     x.pos.forEach(p => { /* THE SENSE THE TEXTS USE: of its meanings in this part, the one whose other words the texts hold most (none held: no sense chosen) */
       const score = k => words(k).filter(y => y !== w).length, k = ks.filter(z => z[0] === p).sort((a, b) => score(b) - score(a))[0]; if (!k || (ks.filter(z => z[0] === p).length > 1 && !score(k))) return; const s = syn[k];
-      words(k).filter(y => y !== w).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
+      /* a synonym: a word sharing this meaning that, where the word has several meanings in this part, shares at least two of them (one shared
+         sense of a many-sense word is a pun, not a synonym: dia, era) */
+      const mine = ks.filter(z => z[0] === p), both = y => mine.filter(z => words(z).includes(y)).length;
+      words(k).filter(y => y !== w && (mine.length === 1 || both(y) >= 2)).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
       s.ptrs.filter(q => q.sym === '!').forEach(q => words(q.pos + q.off).filter(y => y !== w).forEach(y => { (x.ant = x.ant || []).includes(y) || x.ant.push(y); }));
       if (p === 'n') { let at = [s]; for (let d = 0; d < 2; d++) { at = [].concat(...at.map(t => t.ptrs.filter(q => q.sym === '@').map(q => S(q.pos, q.off)).filter(Boolean)));
           at.forEach(t => { const kk = keyOf.get(t); words(kk).forEach(y => { (x.isa = x.isa || []).includes(y) || x.isa.push(y); }); t.words.forEach(y => { (x.isa_en = x.isa_en || []).includes(y) || x.isa_en.push(y); }); }); }
