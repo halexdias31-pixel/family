@@ -25,6 +25,7 @@ function faults(plant) {
   const X = require('../lib/paper-maths.js').FONT_MAPS.find(f => f.family.test('MT-Extra'));
   if (!X || X.map['\uf072'] !== '→' || X.map['\uf075'] !== '') out.push('MT Extra\'s over-arrow pieces are not read (a vector withheld for a private glyph)');
   if (!/\(\u2212\u27e6f:1\u241f2\u27e7, \u2212\u27e6f:1\u241f8\u27e7\)/.test(require('../lib/paper-maths.js').page([' \uf8eb 1   1\uf8f6', ' \uf8ec\u2212 , \u2212 \uf8f7', ' \uf8ed 2   8\uf8f8'].join('\n')))) out.push('a point of fractions in tall brackets ("(−1/2, −1/8)") is left as bracket pieces');
+  if (!/\(\u22121, \u2212\u27e6f:1\u241f3\u27e7\)/.test(require('../lib/paper-maths.js').page([' \uf8eb      1\uf8f6', ' \uf8ec\u2212 1, \u2212  \uf8f7', ' \uf8ed      3\uf8f8'].join('\n')))) out.push('a point mixing a whole number and a fraction in tall brackets ("(−1, −1/3)") is left as pieces');
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
