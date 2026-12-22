@@ -27,6 +27,7 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const LIVE = has('--live'), BASE_LIVE = arg('--url', LIVE ? 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() : ''); /* the live site's name, from the Pages CNAME */
 const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest');
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
+const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
@@ -134,6 +135,11 @@ async function run() {
     RUN_T0 = Date.now();
     const user = who === 'guest' ? null : require('./fixtures/made-up.js').USERS[who];
     const ctx = await br.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0; const slow = [];
+    /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
+       shallower than SPLIT to the queue (tapped, timed and looked at first), so the pages share the tree */
+    const queue = [{ at: '#', depth: 0 }]; let busy = 0, order = null;
+    const worker = async () => {
     const pg = await ctx.newPage();
     let where = '(home)'; const inflight = new Set();
     pg.on('request', r => inflight.add(r)); pg.on('requestfinished', r => inflight.delete(r));
@@ -161,12 +167,12 @@ async function run() {
         if (Date.now() - t > (ms || 20000)) return false; await pg.waitForTimeout(50); } };
     await pg.addInitScript(() => { document.addEventListener('pointerdown', () => { window.__t0 = performance.now(); window.__t1 = 0;
       const s = document.getElementById('s-stuff'); if (!s) return; const mo = new MutationObserver(() => { if (!window.__t1) requestAnimationFrame(() => { window.__t1 = window.__t1 || performance.now(); }); mo.disconnect(); }); mo.observe(s, { childList: true, subtree: true, attributes: true, characterData: true }); }, true); });
-    await pg.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + ' home', 'home never drew a choice'));
-    if (!(await settle(30000))) fault('never-settled', who + '@' + width + ' home', 'home never settled');
-    const order = await pg.evaluate(() => { const o = {}; try { (TASK_KINDS.steps || []).forEach((s, i) => { if (!(s.detail in o)) o[s.detail] = i; }); } catch (e) { /* no steps */ } return o; });
+    /* a fresh load of an address (the first page loads home; each queued address is opened as a person opening that link would) */
+    const open = async (at) => { where = at; await pg.goto(base + '/' + (at === '#' ? '' : at), { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
+      if (!(await settle(30000))) fault('never-settled', who + '@' + width + ' ' + decodeURIComponent(at), 'a fresh load never settled');
+      if (!order) order = await pg.evaluate(() => { const o = {}; try { (TASK_KINDS.steps || []).forEach((s, i) => { if (!(s.detail in o)) o[s.detail] = i; }); } catch (e) { /* no steps */ } return o; }); };
     const addr = () => pg.evaluate(() => location.hash || '#');
-    const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, slow = [];
     const inspect = async (here) => { where = here; const fs_ = await pg.evaluate(look, { us: US_RE.source, order }).catch(e => [{ cls: 'page-error', what: 'look failed: ' + e.message }]);
       fs_.forEach(f => fault(f.cls, who + '@' + width + ' ' + decodeURIComponent(here), f.what)); };
     /* one tap: the element by its attributes, clicked, timed; returns the address reached and whether the screen changed */
@@ -186,8 +192,11 @@ async function run() {
       const here = await addr(); if (seenAddr.has(here)) return; seenAddr.add(here);
       /* THE SAME SCREEN BY ANOTHER ROAD (a "Does not matter" chain reaches what a named choice reached): the screen is a pure function of what is in
          view, so a screen whose next choices and cards were already walked is looked at, never walked again */
-      const fp = await pg.evaluate(() => { const S = document.getElementById('s-stuff'); if (!S) return ''; const rows = [...S.querySelectorAll(':scope > p.chips')].slice(1).filter(p => ![...p.querySelectorAll('button')].some(b => b.getAttribute('aria-pressed') === 'true'));
-        return rows.map(p => [...p.querySelectorAll('button')].map(b => (b.dataset.f || '') + '=' + (b.dataset.v || b.innerText)).join(',')).join('|') + '#' + [...S.querySelectorAll('article.card')].map(c => (c.innerText || '').replace(/\s+/g, ' ').slice(0, 80)).join('|'); });
+      /* the key: what the address fixes (its named choices, in any order; "Does not matter" fixes nothing), the next choices and the cards. Two
+         screens with the same next choices under different sets (question 1 to 12 under each paper) hold different things, so what is fixed is in it */
+      const fp = await pg.evaluate(() => { const S = document.getElementById('s-stuff'); if (!S) return '';
+        const fixed = [...new URLSearchParams(String(location.hash || '').slice(1))].filter(([, v]) => v !== '∗').map(([k, v]) => k + '=' + v).sort().join('&'); const rows = [...S.querySelectorAll(':scope > p.chips')].slice(1).filter(p => ![...p.querySelectorAll('button')].some(b => b.getAttribute('aria-pressed') === 'true'));
+        return fixed + '#' + rows.map(p => [...p.querySelectorAll('button')].map(b => (b.dataset.f || '') + '=' + (b.dataset.v || b.innerText)).join(',')).join('|') + '#' + [...S.querySelectorAll('article.card')].map(c => (c.innerText || '').replace(/\s+/g, ' ').slice(0, 80)).join('|'); });
       if (seenFp.has(fp)) { await inspect(here); return; } seenFp.add(fp); states++;
       if (states % 100 === 0) console.log('sweep: ' + who + ' @' + width + ' ' + states + ' screens, ' + cards + ' cards, ' + Math.round((Date.now() - T0) / 1000) + ' s'); if (process.env.SWEEP_TRACE) console.log('  ' + depth + ' ' + decodeURIComponent(here).slice(0, 200));
       await inspect(here);
@@ -213,8 +222,16 @@ async function run() {
       for (const c of ch) { if (states >= MAX || overBudget()) return;
         const sel = '#s-stuff > p.chips button[data-do="filter"][data-f="' + c.f.replace(/"/g, '\\"') + '"][data-v="' + String(c.v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]:not([aria-pressed="true"])';
         const a1 = await tap(sel, c.f + '=' + c.t); if (a1 === null) continue;
-        if (a1 !== here) { await walk(depth + 1); await back(here); } } };
-    await walk(0);
+        if (a1 === here) continue;
+        if (depth < SPLIT && WORKERS > 1) { if (!seenAddr.has(a1)) queue.push({ at: a1, depth: depth + 1 }); await back(here); }
+        else { await walk(depth + 1); await back(here); } } };
+    for (;;) { if (!queue.length) { if (!busy) break; await pg.waitForTimeout(200); continue; }
+      const j = queue.shift(); if (seenAddr.has(j.at)) continue; busy++;
+      try { await open(j.at); if ((await addr()) !== j.at) fault('back-lost', who + '@' + width + ' ' + decodeURIComponent(j.at), 'a fresh load of the address came to ' + decodeURIComponent(await addr()));
+        await walk(j.depth); } catch (e) { fault('page-error', who + '@' + width + ' ' + decodeURIComponent(j.at), 'the walk failed here: ' + String(e.message).split('\n')[0]); }
+      busy--; }
+    await pg.close(); };
+    await Promise.all(Array.from({ length: WORKERS }, worker));
     stats.push({ who, width, states, cards, taps, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
     console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached)' : '') + (states >= MAX ? ' (max reached)' : ''));
     await ctx.close();
@@ -226,7 +243,7 @@ async function run() {
   classes.forEach(c => { console.log('sweep: FAULT ' + c + ' x' + FAULTS[c].n); FAULTS[c].ex.forEach(e => console.log('    ' + e.where + ' :: ' + e.what)); });
   const J = arg('--json'); if (J) fs.writeFileSync(J, JSON.stringify({ seed: SEED0, live: LIVE, stats, faults: Object.fromEntries(classes.map(c => [c, { n: FAULTS[c].n, ex: FAULTS[c].ex }])) }, null, 1));
   const fresh = classes.filter(c => !/\(known: /.test(c));
-  if (has('--full')) KNOWN.filter(k => !k.hits).forEach(k => console.log('sweep: known fault no longer seen (take it out of tools/sweep-known.json): ' + k.cls + ' /' + k.match + '/'));
+  if (has('--full')) KNOWN.filter(k => !k.hits && k.cls !== 'built-words' && k.cls !== 'slow-tap') /* built-words is the build check's; a slow tap depends on the machine */.forEach(k => console.log('sweep: known fault no longer seen (take it out of tools/sweep-known.json): ' + k.cls + ' /' + k.match + '/'));
   if (fresh.length) console.log('sweep: ' + fresh.length + ' fault class(es) nobody has written down: ' + fresh.join(', '));
   process.exit(fresh.length && !has('--report-only') ? 1 : 0);
 }
