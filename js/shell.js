@@ -294,7 +294,7 @@ const FN_PARTS_SYM_ = Symbol('fn parts');
 const fnParts_ = (name, x) => { if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return self[name](x);
   const k = detailVer_() + '|' + DETAIL_PAINT_; let m = x[FN_PARTS_SYM_]; if (!m || m.k !== k) { m = { k, by: {} }; Object.defineProperty(x, FN_PARTS_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); }
   return name in m.by ? m.by[name] : (m.by[name] = self[name](x)); };
-const DETAIL_STR_ = new WeakMap(); const DETAIL_FN_SYM_ = Symbol('fn'), DETAIL_CUT_SYM_ = Symbol('cut');
+const DETAIL_STR_ = new WeakMap(); const DETAIL_FN_SYM_ = Symbol('fn');
 /* A PLAIN DETAIL'S ANSWER, ONE WAY FOR THE COUNTS AND THE ANSWERS ALIKE (owner, 15 Dec: fewer parts): a column's words read as detailOwnNow_
    reads them, straight, without the record's own keeping around it (the counts and the answers hold their own). */
 const detailPlainOwn_ = (f, x) => { const c = x && typeof x === 'object' ? detailCol_(f, x) : undefined; if (c == null) return detailOwn_(f, x); const w = x[c];
@@ -302,7 +302,7 @@ const detailPlainOwn_ = (f, x) => { const c = x && typeof x === 'object' ? detai
   const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; };
 const detailRead_ = (f, w, c) => {
   /* one pass, the same steps in order (a subject taught said by its subject and level; nothing empty or an object; as words; its note cut; nothing empty) */
-  const src = Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w], cut = f.cut ? (f[DETAIL_CUT_SYM_] || (Object.isExtensible(f) ? (f[DETAIL_CUT_SYM_] = new RegExp(f.cut)) : new RegExp(f.cut))) : null, l = [];
+  const src = Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w], cut = f.cut ? new RegExp(f.cut) : null, l = [];
   for (let j = 0; j < src.length; j++) { let t = src[j]; if (t && typeof t === 'object' && t.subject) t = [t.subject, t.level].filter(Boolean).join(' ');
     if (t == null || t === '' || typeof t === 'object') continue; t = String(t); if (cut) t = t.replace(cut, '').trim(); if (t) l.push(t); }
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
@@ -569,7 +569,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
     String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
-  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => (cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
+  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */
 const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'taskName' : '');
