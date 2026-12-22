@@ -50,6 +50,9 @@ function ideas(S) {
     const x = Object.assign(r, { id: uid(idOf(q), a), rule: why, op, q, a, b, from: 'measure', stands: m && m.id, steps: 2 + (m ? m.gen : 0), excl: [] });
     out.push(x); base.push(x);
   }));
+  /* FROM THE MATHS WEB'S SOLIDS: a volume is a base area in layers, one for each unit of height (the maths web's cuboid) */
+  const cub = maths.find(x => x.rule === 'shape' && x.measure === 'cuboid');
+  if (cub && V.quantities.volume && V.quantities.area && V.quantities.height) { const x = Object.assign(relOf('volume', 'times', 'area', 'height'), { id: uid('volume', 'area'), rule: 'maths', op: 'times', q: 'volume', a: 'area', b: 'height', from: 'measure', stands: cub.id, steps: 2 + cub.gen, excl: [] }); out.push(x); base.push(x); }
   /* KINDS: a weight is a force, a height a distance (a relation of two: the one is the other) */
   const kinds = Object.entries(V.kinds || {}).map(([y, x]) => ({ head: y, k: [1, 1], p: { [y]: 1, [x]: -1 }, rule: 'kind', steps: 0, excl: [] }));
   /* FROM REST: a rate of a rate over time (acceleration = speed per time, speed = distance per time). Steadily from rest, the inner rate's
@@ -85,6 +88,17 @@ function ideas(S) {
     out.push({ head: name, k: r.k, p, id: uid(idOf(name), f.join(' ')), rule: 'composed', q: name, is: h, parts: parts.map(x => x.id), from: from.id, from2: parts.map(x => x.id),
       steps: Math.max(...parts.map(x => x.steps)) + r.depth });
   });
+  /* A CHANGE: a rate of a rate (acceleration = speed per time) not from rest: the speed gained is the final speed less the initial (the maths
+     web's subtracting), so acceleration = (final speed − initial speed) ÷ time */
+  const minus = maths.find(x => x.rule === 'undo' && x.over && x.over.base === 'next');
+  perTime.forEach(A => { const B = perTime.find(y => y.q === A.a); if (!B) return;
+    out.push({ id: idOf(A.q) + '-from-change', rule: 'change', name: A.q.charAt(0).toUpperCase() + A.q.slice(1) + ' from a change in ' + A.a, q: A.q, of: A.a, vars: ['initial ' + A.a, 'final ' + A.a, 'time'], unit: n => V.quantities[n.replace(/^(initial|final) /, '')],
+      from: A.id, stands: minus && minus.id, steps: A.steps + 1, f: ([u, v, t]) => (v - u) / t }); });
+  /* HALVING (scienceWeb `halvings`: a quantity that halves in each of a time, its half-life): repeated halving is dividing by 2 to the power
+     of how many half-lives have passed (the maths web's powers) */
+  const pow = maths.find(x => x.rule === 'law'), powId = pow && pow.from;
+  (V.halvings || []).forEach(([q, h]) => out.push({ id: idOf(q) + '-after-halving', rule: 'halving', name: q.charAt(0).toUpperCase() + q.slice(1) + ' after halving', q, vars: ['starting ' + q, h, 'time'], unit: n => V.quantities[n.replace(/^starting /, '')] || V.quantities[n],
+    from: 'measure', stands: powId, steps: 2 + (pow ? pow.gen : 0), f: ([n0, hl, t]) => (Number.isInteger(t / hl) ? n0 / 2 ** (t / hl) : NaN) }));
   if (mean) out.push({ id: 'mean-of-repeats', rule: 'repeats', from: 'measure', stands: mean.id, steps: 2 + mean.gen, name: 'The mean of repeated measurements' });
   return out;
 }
@@ -110,6 +124,16 @@ const partOf = (x, U) => x.op === 'per' && U[x.q] === '%';
 const hash = s => require('./qgen.js').hash(s);
 function questionOf(x, unknown, V) {
   const U = V.quantities;
+  if (x.rule === 'change' || x.rule === 'halving') { for (let j = 0; j < 500; j++) { const h = hash(x.id + '|' + j); let vals;
+      if (x.rule === 'change') { const a = 2 + h % 5, t = 2 + (h >>> 4) % 8, u = 1 + (h >>> 8) % 15; vals = [u, u + a * t, t]; }
+      else { const r = 1 + (h >>> 4) % 3, hl = 2 + (h >>> 8) % 20, e = 5 + h % 50; vals = [e * 2 ** r, hl, r * hl]; }
+      const ans = x.f(vals); if (!Number.isInteger(ans) || ans < 1) continue;
+      const pre = x.rule === 'change' ? 'Speeding up steadily: ' : 'Halving every half-life: ';
+      const list = x.vars.map((n, k) => (k ? (k === x.vars.length - 1 ? ' and ' : ', ') + 'the ' : 'the ') + n + ' is ' + vals[k] + ' ' + x.unit(n)).join('');
+      const qu = x.unit(x.q) || (x.rule === 'change' ? x.unit(x.vars[0]) + '/s' : ''), u = V.quantities[x.q] || qu;
+      const wrong = x.rule === 'change' ? String(vals[1] / vals[2]) : String(vals[0] / 2);
+      if (wrong === String(ans)) continue;
+      return { text: pre + list + '. Calculate the ' + x.q + ' in ' + u + '.', key: ans + ' ' + u + ' | ' + ans, typed: [String(ans)], wrong, nums: vals.concat([ans]), order: x.vars.concat([x.q]) }; } return null; }
   if (x.rule === 'repeats') { const h = hash(x.id), t = [10 + h % 20, 10 + (h >>> 5) % 20, 10 + (h >>> 10) % 20]; const s = t[0] + t[1] + t[2]; if (s % 3) t[2] += 3 - (s % 3);
     const m = (t[0] + t[1] + t[2]) / 3; return { text: 'A time was measured three times: ' + t[0] + ' s, ' + t[1] + ' s and ' + t[2] + ' s. Calculate the mean time.', key: m + ' s | ' + m, typed: [String(m)], wrong: String(t[0] + t[1] + t[2]), nums: t, order: [] }; }
   const order = Object.keys(x.p), w = alone(x), pc = partOf(x, U);
@@ -170,13 +194,16 @@ function web(S) {
     return w + ' = ' + kk + up.map(pw).join(' × ') + (dn.length ? ' ÷ (' + dn.map(pw).join(' × ') + ')' : ''); };
   all.forEach(x => {
     let def = x.rule === 'premise' ? P.statement : x.rule === 'repeats' ? 'A measurement repeated and its values added, then shared by how many times it was made (the maths web\'s mean).'
+      : x.rule === 'change' ? 'Not from rest, the ' + x.of + ' gained is the final ' + x.of + ' less the initial (the maths web\'s subtracting), so ' + x.q + ' = (final ' + x.of + ' − initial ' + x.of + ') ÷ time.'
+      : x.rule === 'halving' ? 'The ' + x.q + ' halves in each ' + x.vars[1] + ', so after a time it is the starting ' + x.q + ' divided by 2 to the power of how many of them have passed (the maths web\'s powers).'
+      : x.rule === 'maths' ? cap(x.q) + ' is ' + x.a + ' times ' + x.b + ': a base in layers, one for each unit of height (the maths web\'s cuboid).'
       : x.rule === 'rest' ? 'Starting from rest and speeding up steadily, the mean speed is half the speed reached (the maths web\'s mean of 0 and it), so ' + formula(x) + '.'
       : x.rule === 'composed' ? cap(x.q) + ' is the ' + x.is + ' worked out by putting ' + x.parts.map(id => nameOf(all.find(y => y.id === id)).toLowerCase()).join(', ') + ' together: ' + formula(x) + '.'
       : nameOf(x) + ' is ' + x.a + ' ' + (x.op === 'per' ? 'divided by' : 'times') + ' ' + [].concat(x.b).join(' times ') + (x.rule === 'observation' ? ': a law found by measuring.' : ': its definition.');
     const practical = x.rule === 'observation' ? practicalOf(x, all, V) : null;
     nodes.push({ id: STEM + x.id, name: nameOf(x), parent: x.from ? STEM + x.from : '', rule: x.rule, from: x.rule === 'composed' ? x.parts.map(id => STEM + id) : x.from ? [STEM + x.from] : [], def, steps: x.steps, levels: ['Level ' + x.steps], practical });
     if (x.rule === 'premise') return;
-    const ids = [], kinds = x.rule === 'repeats' ? [0] : Object.keys(x.p).map((n, i) => i);
+    const ids = [], kinds = x.rule === 'repeats' ? [0] : x.vars ? [x.vars.length] : Object.keys(x.p).map((n, i) => i);
     kinds.forEach(k => { const q = questionOf(x, k, V); if (!q) return;
       const ask = x.rule === 'repeats' ? x.id : q.order[k], id = 'scw-' + x.id + '-' + (x.rule === 'repeats' ? 'result' : idOf(ask));
       const marks = x.steps + (x.rule === 'repeats' || ask === x.q ? 0 : 1) + (x.p && Math.abs(x.p[ask]) === 2 ? 1 : 0);
@@ -201,7 +228,8 @@ function retired(hand, S) {
   /* A UNIT READ: its base units and how many of them (a prefix a power of ten, scienceWeb `prefixes`; cm³ = (1/100)³ m³); null if not a unit */
   const PF = V.prefixes || {}, bases = new Set([].concat(...Object.values(U).map(x => String(x).split(/[\/ ]/))).map(x => x.replace(/[²³]$/, '')).filter(Boolean));
   [...bases].forEach(b => { if (PF[b.charAt(0)] && bases.has(b.slice(1))) bases.delete(b); });   /* mm, dm, kg: a prefix on a unit */
-  const part = t => { const e = /³$/.test(t) ? 3 : /²$/.test(t) ? 2 : 1, b = t.replace(/[²³]$/, ''); if (bases.has(b)) return [b + e, 1]; const p = b.charAt(0), r = b.slice(1);
+  const CV = V.conventions || {}, word = t => { const w = t.toLowerCase().replace(/s$/, ''); return CV[w] ? [CV[w][1] + '1', CV[w][0]] : null; };
+  const part = t => { if (word(t)) return word(t); const e = /³$/.test(t) ? 3 : /²$/.test(t) ? 2 : 1, b = t.replace(/[²³]$/, ''); if (bases.has(b)) return [b + e, 1]; const p = b.charAt(0), r = b.slice(1);
     return PF[p] && bases.has(r) ? [r + e, PF[p] ** e] : null; };
   const unit = t => { if (!t) return null; const sides = String(t).split('/'); let base = [], f = 1;
     for (let i = 0; i < sides.length; i++) for (const w of sides[i].split(' ').filter(Boolean)) { const r = part(w); if (!r) return null; base.push((i ? '/' : '') + r[0]); f = i ? f / r[1] : f * r[1]; }
@@ -209,7 +237,7 @@ function retired(hand, S) {
   /* a number written with a unit, in the units of quantity n: scaled, or null where the units are of another kind */
   const conv = (v, t, n, un) => { un = un || U[n]; if (t && (un === t || String(un).startsWith(t + ' '))) return v; const a = unit(t), b = unit(un); if (!a) return v; if (!b || a.base !== b.base) return null; return v * a.f / b.f; };
   const rel = all.filter(x => x.p), hasMean = all.some(x => x.rule === 'repeats');
-  const names = [...new Set(rel.flatMap(x => Object.keys(x.p)))].sort((a, b) => b.length - a.length);
+  const names = [...new Set(rel.flatMap(x => Object.keys(x.p)).concat(all.filter(x => x.f).map(x => x.q)))].sort((a, b) => b.length - a.length);
   const perms = (xs, n) => (n === 0 ? [[]] : xs.flatMap((v, i) => perms(xs.slice(0, i).concat(xs.slice(i + 1)), n - 1).map(r => [v].concat(r))));
   (hand || []).filter(t => /^sc-/.test(t.id)).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
@@ -222,9 +250,12 @@ function retired(hand, S) {
       const ks = String(q.key).split('|')[0].trim(), km = /(-?\d+(?:\.\d+)?)\s*(.*)$/.exec(ks), k0 = km ? +km[1] : NaN; if (!isFinite(k0)) return false;
       if (askedName === 'mean time') { if (!hasMean || !nums.length) return false; const v = nums.reduce((a, b) => a + b, 0) / nums.length; if (Math.abs(v - k0) > 1e-9) return false; by.add('mean-of-repeats'); return true; }
       const pct = /\bpercentage\b/i.test(ph) || U[askedName.toLowerCase()] === '%', kraw = pct ? k0 / 100 : k0;
-      const says = n => new RegExp('\\b' + n + '\\b', 'i').test(tx) || (U[n] && tx.indexOf(' ' + U[n]) !== -1) || (U[n] && U[n].length > 1 && tx.indexOf(U[n]) !== -1) || (unit(U[n]) && toks.some(([, t]) => unit(t) && unit(t).base === unit(U[n]).base));
+      const says = n => new RegExp('\\b' + n + '\\b', 'i').test(tx) || (U[n] && tx.indexOf(' ' + U[n]) !== -1) || (U[n] && U[n].length > 1 && tx.indexOf(U[n]) !== -1) || (unit(U[n]) && toks.some(([, t]) => unit(t) && unit(t).base === unit(U[n]).base)) || (U[n] === '' && toks.some(([, t]) => !unit(t)));
+      /* a change (from u to v in t) or a halving (start, half-life, time): the idea's own working from three of the question's numbers */
+      const own = all.filter(x => x.f && x.q === askedName.toLowerCase()).find(x => perms(nums, 3).some(vs => Math.abs(x.f(vs) - k0) < 1e-9));
+      if (own) { by.add(own.id); return true; }
       const asked = askedName.toLowerCase(), hit = rel.find(x => { const ns = Object.keys(x.p); if (!ns.includes(asked) || (x.rule === 'rest' && !/\brest\b/i.test(tx))) return false;   /* a condition (from rest) the question must say */ const others = ns.filter(n => n !== asked);
-        const uq = n => (n in U ? U[n] : n === x.q && x.op ? U[x.a] + '/' + [].concat(x.b).map(y => U[y]).join(' ') : ''), k = pct ? kraw : conv(kraw, km[2], asked, uq(asked)); if (k == null || !others.every(says) || toks.length < others.length) return false;
+        const per = /\bper (second|minute|hour)\b/i.exec(ph), uq = n => (n in U ? U[n] : n === x.q && x.op ? U[x.a] + '/' + [].concat(x.b).map(y => U[y]).join(' ') : ''), k = pct ? kraw : conv(kraw, km[2] || (per ? '/' + per[1] : ''), asked, uq(asked)); if (k == null || !others.every(says) || toks.length < others.length) return false;
         return perms(toks, others.length).some(vs => { const vals = Object.fromEntries(others.map((n, i) => [n, conv(vs[i][0], vs[i][1], n, uq(n))])); if (Object.values(vals).some(v => v == null)) return false; const r = solveNum(x, asked, vals); return isFinite(r) && Math.abs(r - k) < 1e-9 * Math.max(1, Math.abs(k)); }); });
       if (!hit) return false; by.add(hit.id); return true; });
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => STEM + id).join(' ');

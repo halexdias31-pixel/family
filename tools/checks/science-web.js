@@ -6,7 +6,7 @@
    templates sc-mean and sc-rate-* are covered and retired. Relations of more than three (kinetic energy, power from current) are worked out by composing (`named` only names them); each observation carries its practical. Planted: a question typed into scienceWeb; the marker taking any answer. because: owner */
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..', '..');
-const ALLOWED = ['about', 'quantities', 'definitions', 'observations', 'kinds', 'named', 'prefixes'];
+const ALLOWED = ['about', 'quantities', 'definitions', 'observations', 'kinds', 'named', 'prefixes', 'conventions', 'halvings'];
 function faults(read, plant) {
   const R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'science-derive.js')), D = R('./science-derive.js'), out = [];
   const S = JSON.parse(read('data/settings/settings.json')); if (!S.scienceWeb) return ['settings.json has no scienceWeb'];
@@ -25,13 +25,14 @@ function faults(read, plant) {
       const prod = Object.entries(x.p).reduce((v, [n, e]) => v * vals[n] ** e, 1); if (Math.abs(prod - x.k[0] / x.k[1]) > 1e-9) out.push(q.id + ': its numbers do not keep its relation');
       const ask = q.derived.order[q.derived.unknown], want = q.derived.nums[q.derived.unknown]; if (k !== want) out.push(q.id + ': its key ' + k + ' is not the worked-out ' + want);
       if (+q.marks !== x.steps + (ask === x.q ? 0 : 1) + (Math.abs(x.p[ask]) === 2 ? 1 : 0)) out.push(q.id + ': ' + q.marks + ' marks, not its steps'); }
+    else if (x.f) { const v = q.derived.nums.slice(0, -1), want = x.f(v); if (k !== want) out.push(q.id + ': its key is not its working ' + want); if (+q.marks !== x.steps) out.push(q.id + ': marks not its steps'); }
     else { if (k !== (q.derived.nums.reduce((s, v) => s + v, 0) / q.derived.nums.length)) out.push(q.id + ': its key is not the mean'); if (+q.marks !== x.steps) out.push(q.id + ': marks not its steps'); }
     const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
     if (mark(X, q.typed[0]) !== true) out.push(q.id + ': its own answer does not score'); if (mark(X, q.wrong) !== false) out.push(q.id + ': the wrong answer "' + q.wrong + '" is not marked wrong'); });
   /* every named relation is worked out (one way, every path agreeing), never written; every observation has its practical */
   (S.scienceWeb.value.named || []).forEach(([nm, h, ...f]) => { if (!ideas.some(x => x.rule === 'composed' && x.q === nm && f.every(n => n in x.p) && Object.keys(x.p).length === f.length + 1)) out.push(nm + ' from ' + f.join(', ') + ': not worked out from the definitions and observations'); });
   W.nodes.filter(n => n.rule === 'observation').forEach(n => { if (!n.practical || !n.practical.length) out.push(n.id + ': no practical'); });
-  const ret = D.retired(S.qgen.value.templates, S); ['sc-mean', 'sc-rate-mass', 'sc-rate-gas', 'sc-ke', 'sc-gpe', 'sc-efficiency', 'sc-shc-energy', 'sc-piv', 'sc-power-i2r', 'sc-liquid-pressure', 'sc-moles', 'sc-conc', 'sc-magnification', 'sc-hooke-force', 'sc-moment'].forEach(t => { if (!ret[t]) out.push(t + ': not covered by the science web'); });
+  const ret = D.retired(S.qgen.value.templates, S); ['sc-mean', 'sc-rate-mass', 'sc-rate-gas', 'sc-ke', 'sc-gpe', 'sc-efficiency', 'sc-shc-energy', 'sc-piv', 'sc-power-i2r', 'sc-liquid-pressure', 'sc-moles', 'sc-conc', 'sc-magnification', 'sc-hooke-force', 'sc-moment', 'sc-accel', 'sc-half-life', 'sc-photo-rate', 'sc-heart-rate', 'sc-percent-yield', 'sc-atom-economy'].forEach(t => { if (!ret[t]) out.push(t + ': not covered by the science web'); });
   return out;
 }
 module.exports = { fail: 'the science web is not wholly derived', pass: 'the science web: one premise, every relation worked out, every key right and wrong answer wrong, its hand templates retired',
