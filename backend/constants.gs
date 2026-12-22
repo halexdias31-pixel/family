@@ -1,7 +1,7 @@
 /* @family. — 00_constants.gs (1 of 8) THE TOP-LEVEL VALUES IN THE ORIGINAL ORDER (jobs, migrations and ACTION_ACCESS follow in access.gs). § */
 /* SIGNING IN'S NUMBERS (booking.gs, booking-auth.gs, post-account.gs): data/settings/settings.json `signIn`, named as the code reads them. */
 const AUTH = (s => ({ FREE_TRIES: s.freeTries, WAITS: s.waits, QUIET_HOURS: s.quietHours,
-  MOVE_DAYS: s.moveDays }))(SHARED_SETTINGS.signIn);
+  MOVE_DAYS: s.moveDays, SIGN_UPS_HOUR: s.signUpsPerHour }))(SHARED_SETTINGS.signIn);
 
 /* @family. — backend (hermes) Rewritten against the eleven-tab database. § */
 
