@@ -328,7 +328,8 @@ function emit(T, E, rows0) {
     /* NO TIER (owner, 22 Dec): Higher and Foundation are a UK curriculum view, never a property of @family content. ITS LEVEL is derived from
        the web: the depth above the premises of its deepest template (tools/lib/premise-uses.js depth, the longest chain of rests-on), "Level N". */
     const depth = Math.max(...L.map(x => x.d)), topics = topicPath(node, e, subject), web = {};
-    if (isFinite(depth)) web.web_level = 'Level ' + depth;
+    /* a derived web's idea says its own steps from the premise (tools/lib/maths-derive.js), the one measure of its level */
+    if (n && n.steps) web.web_level = 'Level ' + n.steps; else if (isFinite(depth)) web.web_level = 'Level ' + depth;
     topics.forEach((t, i) => { web[TOPIC_COLS[i]] = t; });
     rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject, key_stage: R.key_stage,
       band_type: R.band_type, band_value: R.band_value, level: R.level, company: COMPANY, document_type: 'Question set',
@@ -380,5 +381,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { hash, sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };

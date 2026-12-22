@@ -1,0 +1,67 @@
+/* @family. — tools/checks/maths-web.js THE MATHS WEB IS DERIVED, NOTHING TYPED (owner, 22 Dec: one premise only; no duplicated source of
+   truth, nothing arbitrary or hand-written). Over tools/lib/maths-derive.js, as the build reads it:
+   - the one premise is settings.json webDefinitions maths `premise`; settings.json mathsWeb holds only vocabulary and reach (`generations`,
+     `names`, `verbs`, `signs`), each name, verb and sign for a path the rules derived — never an idea, a question, an answer or a mark typed;
+   - every idea traces back to the premise through `from`, each idea after the one it came from, each by one of the rules;
+   - each idea's fast exact path agrees with its own definition (repeat: iterate; undo: search) on the small numbers;
+   - every question: its key is the evaluator's answer for its numbers worked out again; its marks are its steps (the idea's derivation steps,
+     plus one when an input is unknown); one question per kind (unknown x how shown) per idea; through the site's one marker
+     (tools/checks/key-self.js marker) its key scores, its wrong answer does not, and a fraction scores in an equal form (6/8 for 3/4).
+   because: owner */
+'use strict';
+const path = require('path'), ROOT = path.join(__dirname, '..', '..');
+const ALLOWED = ['generations', 'names', 'verbs', 'signs'];
+function faults(read, plant) {
+  const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'maths-derive.js'));
+  const D = R('./maths-derive.js');
+  const S = JSON.parse(read('data/settings/settings.json'));
+  if (!S.mathsWeb) return ['settings.json has no mathsWeb'];
+  if (plant === 'typed') S.mathsWeb.value.questions = [{ id: 'hand', text: '2 + 2 = ?', key: '4' }];
+  const P = S.webDefinitions.value.subjects.maths.premise;
+  if (!P || !P.statement) out.push('the maths premise (webDefinitions maths premise) is missing');
+  Object.keys(S.mathsWeb.value).forEach(k => { if (!ALLOWED.includes(k)) out.push('settings.json mathsWeb.' + k + ' is typed: only ' + ALLOWED.join(', ') + ' may be written; ideas, questions, answers and marks are derived'); });
+  const ideas = D.ideas(S), byId = new Map(ideas.map(x => [x.id, x]));
+  if (plant === 'fast') { const m = ideas.find(x => x.id === 'next.repeat'); const f = m.fast; m.fast = a => { const r = f(a); return r && D.Q(r[0] + 1, r[1]); }; }
+  if (plant === 'orphan') ideas.push({ id: 'hand.typed', rule: 'repeat', from: 'nowhere', arity: 1, run: () => null, fast: () => null });
+  ['names', 'verbs', 'signs'].forEach(k => Object.keys(S.mathsWeb.value[k] || {}).forEach(id => { if (!byId.has(id)) out.push('mathsWeb.' + k + ' names ' + id + ', which no rule derives'); }));
+  const premises = ideas.filter(x => x.rule === 'premise');
+  if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
+  const at = new Map(ideas.map((x, i) => [x.id, i]));
+  ideas.forEach((x, i) => {
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
+    let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
+    if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
+    /* the fast path is the definition */
+    for (let a = 0; a < 10; a++) for (let b = 0; b < (x.arity === 2 ? 10 : 1); b++) {
+      const t = (x.arity === 2 ? [a, b] : [a]).map(v => D.Q(v)), r = x.run(t);
+      if (r && x.rule !== 'extend' && !D.same(r, x.fast(t))) { out.push(x.id + ': its fast path says ' + (x.fast(t) ? D.show(x.fast(t)) : 'nothing') + ' for ' + t.map(D.show) + ', its definition ' + D.show(r)); a = 10; break; }
+    }
+  });
+  if (out.length) return out;
+  const W = D.build(S), Q = new Map(W.questions.map(q => [q.id, q]));
+  let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
+  if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
+  const nodeSteps = new Map(W.nodes.map(n => [n.id, n.steps]));
+  W.nodes.forEach(n => { const kinds = new Set();
+    (W.templates[n.id] || []).forEach(id => { const q = Q.get(id); if (!q) { out.push(n.id + ': template ' + id + ' is not made'); return; }
+      const d = q.derived, x = byId.get(d.idea), k = d.unknown + '|' + d.shown;
+      if (kinds.has(k)) out.push(id + ': a second question of one kind'); kinds.add(k);
+      const vals = q.derived.nums, ans = vals[d.unknown], args = Object.values(q.vars).map(v => D.Q(v[0])), again = x.run(args);
+      if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
+      if (x.rule !== 'compare' && String(q.key).split('|')[0].trim() !== ans) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + ans);
+      if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1)) out.push(id + ': ' + q.marks + ' marks, not its steps');
+      const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
+      if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
+      if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
+      const f = /^(-?\d+)\/(\d+)$/.exec(ans); if (f && mark(X, (2 * f[1]) + '/' + (2 * f[2])) !== true) out.push(id + ': ' + ans + ' in an equal form does not score');
+    }); });
+  ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
+  faults.count = { ideas: ideas.length, questions: W.questions.length };
+  return out;
+}
+module.exports = {
+  fail: 'the maths web is not wholly derived', pass: 'the maths web: one premise, every idea, answer and mark worked out from it, every key marked right and every wrong answer wrong',
+  run: (read, tracked, plant) => faults(read, plant && plant.p),
+  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }],
+};
