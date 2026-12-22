@@ -633,11 +633,38 @@ function keyer(pid, got, sheet) {
      its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
      ("can not be marked yet", never a wrong score). A handwritten answer confirms a computed key or, where its source trusts two engines
      agreeing, stands where none was computed (handKey); a read that disagrees with a computed key leaves it unmarked */
+  const figs = /^W-/.test(pid) ? sheetFigs(pid, sheet) : null, figDone = new Set();
   return (w, g) => { if (!g || !w.html) return w;
+    if (figs) withFigs(w, g, figs, figDone);
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
     if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
     if (rule && !w.accept) w.accept = rule;
     return w; };
+}
+/* A WORKSHEET'S FIGURES (tools/sheet-figures.py; owner, 22 Dec: SOHCAHTOA Q1 showed its triangle's labels as lines, no triangle): each region the
+   sheet draws (a triangle, a grid, a table, an equation set as a picture) cut from its page as a PNG, read once a file and kept beside it
+   (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
+function sheetFigs(pid, sheet) {
+  const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 1) return k.figs; } catch (e) { /* not read yet */ }
+  if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
+  if (!fs.existsSync(pdf)) return null;
+  const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  if (r.status) { console.log('sheet-figures: ' + pid + ' not read (' + String(r.stderr || '').trim().split('\n').pop() + ')'); return null; }
+  fs.writeFileSync(keep, r.stdout); return JSON.parse(r.stdout).figs;
+}
+/* ITS FIGURES ON ITS QUESTION'S FIRST PART (in the words, so the one door takes them): each figure a picture before the words; with a drawn
+   figure, its labels read as lines ("8 cm", "28°", "x", "Not drawn accurately") and the printed answer line ("Answer ……… cm") leave the words */
+const FIG_TOK = '(?:-?\\d+(?:\\.\\d+)?\\s?(?:mm|cm|m|km|°)|[A-Za-z]°?|\\d+(?:\\.\\d+)?°)';
+const FIG_LABEL_P = new RegExp('^\\s*(?:' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*|not drawn(?: accurately)?|diagram not (?:drawn )?(?:accurately|to scale)|not to scale|(?:answer\\b[\\s.…_]*)?(?:mm|cm|m|km|°|cm²|cm³|m²|m³|degrees)?)\\s*\\.?\\s*$', 'i');
+const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*\\s*(?=<\\/p>)', 'g');
+function withFigs(w, g, figs, done) {
+  const q = parseInt(String(g.place), 10), mine = figs.filter(f => f.q === q); if (!q || !mine.length || done.has(q)) return;
+  done.add(q);
+  const P = String(w.html).split(/(?<=<\/p>)/), drawn = mine.some(f => !f.eq);
+  const kept = drawn ? P.filter(p => !FIG_LABEL_P.test(p.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '))).map(p => p.replace(FIG_LABEL_TAIL, '$1')) : P;
+  w.html = mine.map(f => '<p><img src="data:image/png;base64,' + f.png + '" alt="' + (f.eq ? 'The sum as the sheet prints it' : 'The figure from the sheet') + '"></p>').join('') + kept.join('');
+  (keyer.figs = keyer.figs || []).push(w.id);
 }
 function newRows(pid, got, cards, sheet) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
@@ -783,6 +810,7 @@ async function words_main(argv) {
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
   if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
+  if (keyer.figs) console.log('paper-parse --words: questions given their sheet\'s figures: ' + keyer.figs.length);
   if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');

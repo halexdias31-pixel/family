@@ -12,7 +12,10 @@ function md(o) {
     '## The model', '', ...o.model.map(s => '- ' + s), '', '## How we work', ''];
   Object.keys(o.how).forEach(h => { L.push('### ' + h, '', ...o.how[h].map(s => '- ' + s), ''); });
   L.push('## Top priority', '', ...o.priority.map(s => '- ' + s), '', '## Order of work', '', ...o.order.map((s, i) => (i + 1) + '. ' + s), '',
-    '## Decisions (hold until he says otherwise)', '', ...o.decisions.map(s => '- ' + s), '',
+    '## Decisions (hold until he says otherwise)', '');
+  if (Array.isArray(o.decisions)) L.push(...o.decisions.map(s => '- ' + s), '');
+  else Object.keys(o.decisions).forEach(g => { L.push('### ' + g, '', ...o.decisions[g].map(s => '- ' + s), ''); });
+  L.push(
     '## Open questions', '', ...(o.open || []).map(s => '- ' + s), '',
     '## Rejected (never add)', '', ...(o.rejected || []).map(s => '- ' + s), '', '## Features and ideas', '',
     'Status: ' + Object.keys(o.statuses).map(k => '**' + k + '** (' + o.statuses[k] + ')').join(' · ') + '.', '');
