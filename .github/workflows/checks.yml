@@ -78,15 +78,53 @@ jobs:
       - name: Syntax, privacy, smoke
         env: { CI_SHARD: '${{ matrix.shard }}/${{ strategy.job-total }}', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
         run: node tools/ci.js
+  # THE SWEEP, A SAMPLE EACH RUN (owner, 22 Dec: correctness before scope; tools/sweep.js): the one build served, in a real chromium, as a guest
+  # and as the made-up child at 390 and 1280 px, a few choices of every step (the commit picks which, so every commit walks another sample),
+  # every screen and card reached looked at for every fault class. Red on a fault not written down in tools/sweep-known.json. The whole sweep,
+  # every path, runs after each deploy on the live site (pages.yml). Bounded by its own budget well inside the job's limit.
+  sweep:
+    name: checks sweep
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ steps.pw.outputs.v }}
+      - name: Chromium
+        timeout-minutes: 2
+        run: timeout 100 npx playwright install chromium-headless-shell || timeout 100 npx playwright install chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+      - name: Unpack the build
+        run: tar -xzf built.tgz && rm built.tgz
+      - name: Sweep a sample
+        timeout-minutes: 4
+        run: node tools/sweep.js --seed commit --sample 2 --max 25 --depth 14 --card-tools 6 --budget 150
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
-    needs: [build, shard]
+    needs: [build, shard, sweep]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Every shard green
-        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success
+        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success && test "${{ needs.sweep.result }}" = success
       - uses: actions/checkout@v5
         if: failure() && github.ref == 'refs/heads/main'
       - name: A red run on main tells the owner
