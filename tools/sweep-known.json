@@ -1,0 +1,53 @@
+{
+ "_": "KNOWN FAULTS of the whole-site sweep (tools/sweep.js): each a fault class, a pattern over what the sweep says, and the area that owns the fix. A known fault is said in every run but fails nothing; a fault not listed here turns the sweep red. An entry goes the moment its fix lands (a full run, --full, says each entry it no longer sees). Never add an entry to make a run green without the area that owns it named.",
+ "known": [
+  {
+   "cls": "slow-tap",
+   "match": ".",
+   "route": "Finder speed (js/view.js, js/shell.js)",
+   "why": "a Finder tap whose first paint took over 300 ms on a loaded machine; the Finder speed work owns it"
+  },
+  {
+   "cls": "tag-same",
+   "match": ".",
+   "route": "card tags (js/shell.js cardSplit_)",
+   "why": "one cause: a card says an open facet every card in view shares (owner: a card says only what tells it from its siblings): questionNumber with a question number on the path (Reading level 27 › question=6), book=Business (Info cards › Business › any exam › any book), set=As letras “ã” fazem /ɐ̃/ on all 34 cards at Nível de leitura 24 › any set › any out of"
+  },
+  {
+   "cls": "tag-order",
+   "match": ".",
+   "route": "card tags (js/shell.js cardSplit_ / pathSteps_)",
+   "why": "one cause: a card's open tags follow js/shell.js stepOrder_ (the steps' counts), while the path asks in its own order (fewer groups first), so a card can say century before tradition after the path asked tradition first (Icons › Christ › any tradition › any century: 117 icon cards, e.g. task:icon-christ_pantokrator), or topic before set (GL Assessment › any set › any topic: q:Q-T-GL-11P-maths-2-1), or exam > keyStage > category > subject (ct:TB-GCSE-RS#0). Tags should be said in the order the path asked."
+  },
+  {
+   "cls": "one-choice",
+   "match": "^whose offers only",
+   "route": "Finder steps (js/view.js, js/shell.js madeWhose_)",
+   "why": "signed in as the made-up child, Person › any focus asks Whose with one choice, Made by me"
+  },
+  {
+   "cls": "bad-value",
+   "match": "(is undefined times|Measure the undefined|the undefined)",
+   "route": "Science derive (tools/lib/science-derive.js)",
+   "why": "five Science info cards fill a blank with undefined (see built-words)"
+  },
+  {
+   "cls": "built-words",
+   "match": "WEB-P-FAM-GEN-WEB-SC-(concentration-from-titration|estimate-from-samples|mass-of-the-products-PRACTICAL|percentage-change|reacting-masses): a blank filled with undefined",
+   "route": "Science derive (tools/lib/science-derive.js:249 x.a undefined, :219 n undefined)",
+   "why": "'<name> is undefined times : its definition' and 'Measure the undefined.'"
+  },
+  {
+   "cls": "built-words",
+   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect-result-grid-ff1c0901-1-8-3-8-1-10: NaN",
+   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
+   "why": "its result grid draws a line to y2=NaN"
+  },
+  {
+   "cls": "broken-diagram",
+   "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect",
+   "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
+   "why": "its result grid draws a line to y2=NaN"
+  }
+ ]
+}

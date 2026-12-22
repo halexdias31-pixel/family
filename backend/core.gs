@@ -22,7 +22,7 @@ function requestFresh_() {
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
-  NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
+  NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null;
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
 }
 
