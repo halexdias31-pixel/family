@@ -4,9 +4,9 @@
    fitting GCSE: 7 slices over the limit, none fetched). because: site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const AT = '#type=Task&category=Questions&exam=GCSE&madeBy=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97';
+const AT = '#type=Task&category=Questions&exam=GCSE&madeBy=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97&topic=%E2%88%97'; /* any topic: the topics are asked before the sets (owner, 22 Dec) */
 const WANT = 50; /* 84 worksheets and sets at GCSE in the library as committed; far more than the one card it showed */
-const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
+const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
   /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */
   off: t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}') }; /* and no stepping back from an empty step (js/shell.js), which would fetch them by a wider path */
 async function page(plant) {
@@ -14,7 +14,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   let r = { papers: 0 };
   for (let i = 0; i < 40 && r.papers < WANT; i++) { await pg.waitForTimeout(500);
-    r = await pg.evaluate(() => ({ papers: document.querySelectorAll('#s-stuff [data-f="paperId"]:not([data-any])').length })); }
+    r = await pg.evaluate(() => ({ papers: document.querySelectorAll('#s-stuff [data-f="set"]:not([data-any])').length })); }
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 function faults(plant) {

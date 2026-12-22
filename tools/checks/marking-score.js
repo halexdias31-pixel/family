@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const TAIL = "{ on: S.full, text: S.say })] })) });";
 const PLANTS = {
   key: t => t.replace(TAIL, TAIL.slice(0, -1) + " + pill_('key', { html: learnHtml_(x[A.key]) });"),
-  got: t => t.replace("got: tr && !unmarked ?", "got: tr ?"),
+  got: t => t.replace("const got = tr && !unmarked ?", "const got = tr ?"),
   inline: t => t.replace('cardMarkup_(x[f]) || cardInline_(x[f]) ?', 'cardMarkup_(x[f]) ?'),
   asks: t => t.replace('if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;', 'if (!A) return null;'),
 };

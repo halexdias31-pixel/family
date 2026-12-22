@@ -9,7 +9,7 @@
 /* the order of the steps as written, in place of the nesting and the values in view */
 const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'TASK_KINDS.steps.indexOf(a[0]) - TASK_KINDS.steps.indexOf(b[0])');
 /* a hand-written list of steps back: only fields named in code are asked */
-const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|question)$/.test(f.detail) || ");
+const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|set|question)$/.test(f.detail) || ");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof nextSteps === 'function' && typeof TASK_KINDS === 'object' && typeof DATA === 'object', timeout: 90000,

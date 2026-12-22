@@ -214,14 +214,22 @@ const SET_PREFIX = 'P-FAM-GEN-';
    the node's own words. because: should.word+persons (a person finds one by what it shares; a short proper name) */
 let CONCEPT_OF = null;
 const SHORT_NAME = 5; /* words: a name, not a sentence */
-const conceptName = (node, e) => {
+const conceptOfNode = (node, e) => {
   if (!CONCEPT_OF) { CONCEPT_OF = new Map(); ((SD.json('data/settings/concepts.json') || {}).concepts || []).forEach(c => (c.statements || []).forEach(st => { if (!CONCEPT_OF.has(st)) CONCEPT_OF.set(st, []); CONCEPT_OF.get(st).push(c); })); }
   const short = c => String(c.label || '').trim().split(/\s+/).length <= SHORT_NAME;
   const best = cs => cs.filter(short).sort((a, b) => a.statements.length - b.statements.length || String(a.label).length - String(b.label).length)[0];
   /* the node itself, else its parts; never a node above it (its name would say more than the set holds: all shown is true). */
   const k = (e.country || 'uk') + ':' + node, own = best(CONCEPT_OF.get(k) || []);
-  return own ? own.label : ((best([...CONCEPT_OF.keys()].filter(st => st.startsWith(k + '.')).flatMap(st => CONCEPT_OF.get(st))) || {}).label || null);
+  return own || best([...CONCEPT_OF.keys()].filter(st => st.startsWith(k + '.')).flatMap(st => CONCEPT_OF.get(st))) || null;
 };
+const conceptName = (node, e) => (conceptOfNode(node, e) || {}).label || null;
+/* A SET'S TOPIC PATH (owner, 22 Dec: topics nest as the learning web nests): the names of the headings its node rests in, general to
+   specific, each a short name (never a statement), the subject itself left out; as deep as the web's own structure goes. */
+const TOPIC_COLS = ['topic', 'sub_topic', 'topic_part', 'topic_detail', 'topic_point'];
+const topicPath = (node, e, subject) => { const out = [];
+  for (let n = nodeOf({ _node: node }, e.T), p = n && n.parent ? nodeOf({ _node: n.parent }, e.T) : null; p; p = p.parent ? nodeOf({ _node: p.parent }, e.T) : null)
+    if (p.name && !CLEAN.isStatement(p.name) && String(p.name) !== String(subject)) out.unshift(String(p.name));
+  return out.slice(0, TOPIC_COLS.length); };
 /* A STATEMENT IS ITS OBJECTIVE, NEVER ITS NAME (owner, 12 Dec; tools/lib/clean.js statement): with no concept's name, a node whose own words are
    a curriculum sentence names its set by the nearest node above it that has a short name, and keeps the sentence whole as the set's `objective`. */
 const CLEAN = require('./clean.js');
@@ -279,10 +287,23 @@ function ladders(T, E) {
   const groups = [], at = new Map();
   bindings(T || table(), E || CU().entries()).filter(x => x.b).forEach(x => { const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); } at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) }); });
-  return groups.map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) }));
+  return homed(groups).map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) })); /* its own kinds only (homed) */
 }
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
+/* A QUESTION'S WORDS, NUMBERS ASIDE: two questions of one template that differ only in their numbers say the same. */
+const sansNumbers = s => String(s).replace(/-?\d+(\.\d+)?/g, '#');
+function homed(groups) {
+  /* A SET HOLDS ONLY ITS OWN NODE'S TEMPLATES (owner, 22 Dec: "Similar shapes" held Pythagoras from question 21): a template bound to several
+     nodes, making the same questions there, has one home in each key stage, the most particular of them (the node binding the fewest templates, then the first); a node left
+     with none makes no set. tools/checks/gen-sets-own.js */
+  const R0 = g => rowOf(nodeOf({ _node: g.node }, g.e.T), cfg(g.e)).key_stage, homeOf = new Map(), said0 = new Map();
+  /* the same questions are the same template's, whatever node binds it: its first question's words, numbers aside (a fact template says its own node's words) */
+  const same = (g, x) => { if (!said0.has(x.b)) said0.set(x.b, sansNumbers(String((fixed(x.b, g.e.T)[0] || {}).text || ''))); return g.e.file + '|' + R0(g) + '|' + x.b.id + '|' + said0.get(x.b); };
+  groups.forEach((g, i) => g.list.forEach(x => { const k = same(g, x), h = homeOf.get(k);
+    if (!h || g.list.length < h.n) homeOf.set(k, { i, n: g.list.length }); }));
+  return groups.map((g, i) => ({ e: g.e, node: g.node, list: g.list.filter(x => homeOf.get(same(g, x)).i === i) })).filter(g => g.list.length);
+}
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
   const rows = [], words = {}, groups = [], at = new Map();
@@ -296,16 +317,22 @@ function emit(T, E, rows0) {
      twice): sets that share a name are one list on the site, so their questions are numbered on through the list, and a question whose words
      a set of that name has already shown is not made again. tools/checks/list-unique.js */
   const count = new Map(), shown = new Map();
-  groups.forEach(({ e, node, list: L }) => {
+  const parts = homed(groups);
+  parts.forEach(({ e, node, list: L }) => {
     const list = ladder(L);
     const c = cfg(e), D = e.T, pid = setOf(node, e), n = nodeOf({ _node: node }, D);
     if (!ideas.has(e)) ideas.set(e, ideaOfNode(D));
     const idea = ideas.get(e);
     const R = rowOf(n, c);
-    const said = setName(node, n, e);
-    rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject: subjectOf(node, e, c), key_stage: R.key_stage,
-      band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
-      trackable: 'True', printable: 'False', active: 'True' }, said.objective ? { objective: said.objective } : {}));
+    const said = setName(node, n, e), subject = subjectOf(node, e, c);
+    /* NO TIER (owner, 22 Dec): Higher and Foundation are a UK curriculum view, never a property of @family content. ITS LEVEL is derived from
+       the web: the depth above the premises of its deepest template (tools/lib/premise-uses.js depth, the longest chain of rests-on), "Level N". */
+    const depth = Math.max(...L.map(x => x.d)), topics = topicPath(node, e, subject), web = {};
+    if (isFinite(depth)) web.web_level = 'Level ' + depth;
+    topics.forEach((t, i) => { web[TOPIC_COLS[i]] = t; });
+    rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject, key_stage: R.key_stage,
+      band_type: R.band_type, band_value: R.band_value, level: R.level, company: COMPANY, document_type: 'Question set',
+      trackable: 'True', printable: 'False', active: 'True' }, web, said.objective ? { objective: said.objective } : {}));
     const seen = shown.get(said.name) || shown.set(said.name, new Set()).get(said.name);
     rungs(list, D, seen).forEach(({ t, q }) => {
       const said1 = String(q.text).replace(/\s+/g, ' ').trim(); if (seen.has(said1)) return; seen.add(said1); /* the words as shown */
@@ -315,6 +342,7 @@ function emit(T, E, rows0) {
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
+      Object.assign(r, web); /* its set's level and topic path, on the question itself (the Finder asks them of questions) */
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
       const para = (text, say) => (q.diagram ? '<!--fig-->' : '') + (say ? '<p data-say="' + require('./gen.js').escAttr(say) + '">' : '<p>') + html(text) + '</p>';
@@ -326,17 +354,11 @@ function emit(T, E, rows0) {
   });
   return { rows, words };
 }
-/* A SET'S TIER: `gen.level` is the level (or levels, in order) a generated set is taught at; the set takes the tier `gen.tiers` gives the
-   first of them its node is taught at (26 Nov: a GCSE Higher-only node's set is a Higher set), else the row's own tier. */
 /* A SET'S ROW FIELDS (concept web step 4, 28 Nov): `gen.rows` gives a below-GCSE level its own key stage and band, taken when that is the first
    `gen.level` its node is taught at (GCSE first, so a GCSE set is as it was); else the country's `gen.row`. */
 function rowOf(n, c) {
   const l = c.levels.find(x => ((n && n.levels) || []).includes(x));
   return (l && c.rows[l]) || c.row;
-}
-function tierOf(n, c) {
-  const l = c.levels.find(x => ((n && n.levels) || []).includes(x));
-  return (l && c.tiers[l]) || c.row.tier;
 }
 /* A SET'S SUBJECT: the country file's subject (Maths), or with `gen.subject` "root" the name of the node's top topic (science sets are
    Biology, Chemistry or Physics, as every other science set is). */
@@ -358,5 +380,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };

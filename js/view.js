@@ -181,9 +181,9 @@ function nextEndsOf_(path, lib) {
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
 /* A STEP IS A DETAIL'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
-   when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
-   through the web), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
-const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.detail) && !(f.read && f.read.by === 'fn')));
+   when its declaration says so (`step: false`: a date, a calculator note), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
+/* A TOPIC OF THE WEB IS A STEP (owner, 22 Dec: topic › subtopic › sub-subtopic, as the web nests), general to specific by the nesting rule. */
+const stepNot_ = f => !!f && (f.step === false || (/(^id|Id|_id)$/.test(f.detail) && !(f.read && f.read.by === 'fn')));
 /* WHAT IS GOT COMES AFTER WHAT THE TASK IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
 /* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen (a part named on its own, `alone`, once its parent is
@@ -296,7 +296,14 @@ function nextStepsNow_(tasks) {
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
     return any && new Set(inside.values()).size < inside.size; };
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
-  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail)));
+  /* A DETAIL OF EACH PART COMES AFTER ITS WHOLE (owner, 22 Dec: "out of" was asked before the set): a detail that is not itself a whole
+     (a parent of parts, declared `under`) and takes more than one value inside most values of an outermost whole (marks inside a set) says a part,
+     so it is asked once its whole is chosen. */
+  const within = (g, f) => { const a = vals.get(g), b = vals.get(f), by = new Map();
+    for (let i = 0; i < tasks.length; i++) { if (a[i].size !== 1 || !b[i].size) continue; const k = [...a[i]][0], s = by.get(k) || by.set(k, new Set()).get(k); b[i].forEach(v => s.add(v)); }
+    const G = [...by.values()], many = G.filter(s => s.size > 1).length, same = G.every(s => s.size === G[0].size && [...s].every(v => G[0].has(v)));
+    return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
+  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */

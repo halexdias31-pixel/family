@@ -34,7 +34,7 @@ function run(read, tracked, plant) {
   if (a < 0 || b < 0) out.push('js/shell.js has no detailRead_ to test');
   else { const ctx = { subjectSplit_: x => ({ subject: x.subject }) }; vm.createContext(ctx); vm.runInContext(sh.slice(a, b) + '\nthis.detailRead_ = detailRead_;', ctx);
     const R = (f, w, c) => JSON.stringify(Array.from(ctx.detailRead_(f, w, c)));
-    const cases = [[[{ detail: 'paperId' }, 'Animals, including humans'], ['Animals, including humans']],
+    const cases = [[[{ detail: 'set' }, 'Animals, including humans'], ['Animals, including humans']],
       [[{ detail: 'level' }, ['KS1', 'KS2']], ['KS1', 'KS2']],
       [[{ detail: 'topic', primary: true }, ['Forces', 'Motion'], 'topics'], ['Forces']],
       [[{ detail: 'topic', primary: true }, ['Forces', 'Animals, including humans'], 'topic'], ['Forces', 'Animals, including humans']]];

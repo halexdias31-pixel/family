@@ -77,13 +77,13 @@ async function cardShot(br, s, png) {
     /* THE CARD'S OWN ADDRESS FIRST (a walk through the choices could not reach Corbett or a board's paper): its paper as the site names it
        (js/view.js paperName_, the board said for a publisher's sheet), its number and part; the walk below only where that shows no card */
     const nm = String(s.d.name || '').replace(/ \u2014 .*$/, ''), b = String(s.d.exam_board || '').trim(), mk = String(s.d.company || '').trim();
-    const direct = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', paperId: b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && nm.indexOf('(' + b + ')') < 0 ? nm + ' (' + b + ')' : nm, question: String(s.q.question) });
+    const direct = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', set: b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && nm.indexOf('(' + b + ')') < 0 ? nm + ' (' + b + ')' : nm, question: String(s.q.question) });
     if (s.q.part) direct.set('part', String(s.q.part));
     await pg.goto(SITE + '#' + direct.toString(), { waitUntil: 'load' });
     for (let k = 0; k < 25 && !(await pg.locator('article.card').count()); k++) await pg.waitForTimeout(1000);
     if (await pg.locator('article.card').count()) { await pg.waitForTimeout(4000); await pg.screenshot({ path: png, fullPage: true }); return await pg.evaluate(() => location.hash); }
     /* AN ADDRESS THE SITE DROPS (its paper is not among the shown: withheld, tools/lib/library-schema.js) is said as withheld, never walked to another card */
-    if (!new URLSearchParams(String(await pg.evaluate(() => location.hash)).slice(1)).get('paperId')) { await pg.screenshot({ path: png, fullPage: true }); return 'withheld'; }
+    if (!new URLSearchParams(String(await pg.evaluate(() => location.hash)).slice(1)).get('set')) { await pg.screenshot({ path: png, fullPage: true }); return 'withheld'; }
     const p = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || '') });
     await pg.goto(SITE + '#' + p.toString(), { waitUntil: 'load' }); await pg.waitForTimeout(15000);
     const want = [s.d.name, s.d.worksheet, String(s.q.question), s.q.part ? String(s.q.part) : '', s.q.marks ? 'of ' + s.q.marks : '', s.d.exam_board, s.d.year, s.d.level, s.d.paper_code, 'Question'].concat(String(s.d.key_stage || '').split(/,\s*/).reverse()).filter(Boolean).map(String);
@@ -113,7 +113,7 @@ async function main() {
       Object.assign(item, paperRegion(s.d, s.q, f, path.join(OUT, item.paper_png))); } catch (e) { item.paper_error = String(e.message).slice(0, 200); }
     try { item.at = await cardShot(br, s, path.join(OUT, item.card)); item.withheld = item.at === 'withheld';
       /* whether the screen reached this question's own paper and number (a facet the walk could not choose leaves another card shown) */
-      const a = new URLSearchParams(String(item.at).slice(1)); item.reached = String(a.get('paperId') || '').split(' (')[0].toLowerCase() === String(s.d.name || '').replace(/ \u2014 .*$/, '').split(' (')[0].toLowerCase() && a.get('question') === String(s.q.question); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
+      const a = new URLSearchParams(String(item.at).slice(1)); item.reached = String(a.get('set') || '').split(' (')[0].toLowerCase() === String(s.d.name || '').replace(/ \u2014 .*$/, '').split(' (')[0].toLowerCase() && a.get('question') === String(s.q.question); } catch (e) { item.card_error = String(e.message).slice(0, 200); }
     index.push(item); console.log(n + ' ' + item.id + ' (' + item.why.join(', ') + ')' + (item.paper_error || item.card_error ? ' — ' + (item.paper_error || item.card_error) : ''));
   }
   await br.close();

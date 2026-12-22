@@ -32,7 +32,7 @@ const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
    from them until it is chosen. because: should.now */
 function learnPrefetch_(tasks, f) {
   const ix = LEARN.index;
-  if (!ix || !f || f.detail !== 'paperId' || LEARN.pre === tasks.length) return;
+  if (!ix || !f || f.detail !== 'set' || LEARN.pre === tasks.length) return;
   LEARN.pre = tasks.length;
   [...new Set(tasks.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
     const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];
@@ -248,7 +248,7 @@ function learnSlicesAt_() {
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); recE_(x).src = x; LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.detail] != null ? S[f.detail] : (S[f.detail] = cards.some(c => detailOwn_(f, c).length)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; }); /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
   if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of

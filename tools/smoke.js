@@ -163,7 +163,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* ONE STEP IN, THEN THE PAPER'S ADDRESS (the screen is a function of the address, tools/path-walk.js walks the steps): Learn is tapped, then
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
   await kid.evaluate(() => { const ix = LEARN.index || {}, T = kept_(learnRows_()).filter(x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id] && /math/i.test(x.subject || '')).pop(); window.__T = T;
-    if (!T) return; const q = ['type=Task', 'category=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    if (!T) return; const q = ['type=Task', 'category=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'set'].forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
     q.push('paperSide=Question'); /* its question side, whatever step the generality rule asks next */
     location.hash = q.join('&'); addrRead_(); paint(); /* opened as a link would be: the screen read from the address */ });
   await SB.settled(kid);

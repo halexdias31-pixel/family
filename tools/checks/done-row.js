@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(src + '; this.r = [rowDone_({ done: true }), rowDone_({ done: "TRUE" }), rowDone_({ status: "ended" }), rowDone_({ status: "Cancelled" }), rowDone_({ status: "booked" }), rowDone_({})].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,true,true,false,false') out.push('js/learn.js rowDone_ does not read done: true or an ended status as done: ' + C.r);
   { const ld = (/^const learnDone_ = [^\n]*\n[^\n]*/m.exec(ln) || [''])[0], cs = (require('./card-spec.js').CARD_SCORE_RE.exec(sh) || [''])[0];
-    const D = { LEARN: { tried: {} }, learnAsk_: () => null, learnKeyOf_: () => 'k1', learnWire_: () => '', cardDoable_: () => true, sayRaw_: o => 'of ' + o.vars.n, learnMarkOf_: () => null, doneShare_: () => 0, learnGot_: () => null };
+    const D = { LEARN: { tried: {} }, learnAsk_: () => null, learnKeyOf_: () => 'k1', learnWire_: () => '', cardDoable_: () => true, sayRaw_: o => (o.vars ? 'of ' + o.vars.n : o.w), learnMarkOf_: () => null, doneShare_: () => 0, learnGot_: () => null };
     try { vm.runInNewContext(src + '\n' + ld + '\n' + cs + '; this.r = [learnDone_({ done: true }, "k1"), cardScore_({ done: true }).got, learnDone_({ status: "booked" }, "k1")].join();', D); } catch (e) { D.r = 'throws ' + e.message; }
     if (D.r !== '1,1,0') out.push('learnDone_ or the mark does not read a row said done: ' + D.r); }
   return out;

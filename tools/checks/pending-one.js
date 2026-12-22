@@ -2,7 +2,7 @@
    once; anything not ready yet is the one blank pulsing tag outline (js/view.js pending_, css .pill.pending) until its value comes.
    1. Read: the placeholder is drawn only by pending_ (no other script writes the class `pending`), styled once (css), and no spinner,
       skeleton or loading look exists anywhere (js, css).
-   2. Run (jsdom, tools/lib/site-browser.js, a guest at Questions › Maths): the first real choice is tapped and the screen read in the same
+   2. Run (jsdom, tools/lib/site-browser.js, a guest at Questions › Maths › @family, whose key stages' slices come later): the first real choice is tapped and the screen read in the same
       frame: the tapped value is on the path, the body under the path is never blank, and while what it needs is still coming (a slice of
       the library on its way) the pending outline is drawn.
    Planted: the pending outline not drawn while content comes; a second placeholder style. because: should.now+site.form */
@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '../..');
 const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths&madeBy=%40family', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => !e.dataset.any); if (!b) return { none: true };
     const v = b.textContent.trim(); b.click(); const s = document.getElementById('s-stuff'), path = s.querySelector('p.chips');

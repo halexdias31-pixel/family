@@ -7,7 +7,7 @@
    Planted: the number's parts said again; the words' order; the choices left off; the list left as cells. because: owner */
 'use strict';
 const vm = require('vm');
-const AT = 'type=Task&category=Questions&subject=Maths&madeBy=Corbettmaths&keyStage=KS2&paperSide=Question&paperId=Cube+Numbers&question=%E2%88%97';
+const AT = 'type=Task&category=Questions&subject=Maths&madeBy=Corbettmaths&keyStage=KS2&paperSide=Question&set=Cube+Numbers&question=%E2%88%97';
 const PLANTS = {
   twice: ['js/shell.js', t => t.replace('if (numF.length) sp.pills =', 'if (false) sp.pills =')],
   order: ['js/shell.js', t => t.replace('(src(a) - src(b)) || byQn(a, b) ||', '(src(a) - src(b)) ||')],
