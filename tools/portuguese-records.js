@@ -1,10 +1,10 @@
 /* @family. — tools/portuguese-records.js THE PORTUGUESE READING WEB'S RECORDS (owner, 22 Dec: pronunciations and meanings come from open
    recorded sources, never typed; meanings shared across languages through the same WordNet synsets). Downloads, keeping each one's address,
    sha256 and date, and writes data/portuguese-records.json with only the words of the Portuguese texts (tools/lib/portuguese-derive.js):
-   - ipa-dict pt_BR (MIT): each word's Brazilian pronunciation (IPA), every one it lists; a word with none is no modern Brazilian word
-     (a pre-reform spelling: somma, posthumas) and the web leaves it out;
+   - ipa-dict pt_BR (MIT) and Wiktionary's Brazilian IPA (kaikki.org, CC BY-SA): each word's Brazilian pronunciations, every one they list;
+     a word with none is no modern Brazilian word (a pre-reform spelling: somma, posthumas) and the web leaves it out;
    - Open Multilingual Wordnet's Portuguese (OpenWN-PT, CC BY-SA) on Princeton WordNet 3.0 (its synsets, the meanings held once): each word's
-     parts of speech, and where it has one meaning of that part (no sense ranking to choose by), the other Portuguese words of it (syn), the
+     parts of speech, and the meaning the texts use (of its meanings in a part, the one whose other words the texts hold most), the other Portuguese words of it (syn), the
      Portuguese words of its opposites (ant), of its kinds two up (isa) and whether those reach physical_entity (concrete).
    Run by hand when the sources move: node tools/portuguese-records.js. Never online in CI. because: owner */
 'use strict';
@@ -13,6 +13,7 @@ const E = require('./english-records.js');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
 const SOURCES = {
   ipa: { url: 'https://raw.githubusercontent.com/open-dict-data/ipa-dict/master/data/pt_BR.txt', licence: 'MIT (ipa-dict)' },
+  wiktionary: { url: 'https://kaikki.org/dictionary/Portuguese/kaikki.org-dictionary-Portuguese.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' },
   omw: { url: 'https://raw.githubusercontent.com/omwn/omw-data/main/wns/por/wn-data-por.tab', licence: 'CC BY-SA (OpenWN-PT, Open Multilingual Wordnet)' },
   wordnet30: { url: 'https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz', licence: 'WordNet 3.0 licence (Princeton University), free use with its notice' },
 };
@@ -22,6 +23,12 @@ function run() {
   const word = w => out.words[w] || (out.words[w] = {}), date = new Date().toISOString().slice(0, 10), src = (k, b) => { out.sources[k] = Object.assign({}, SOURCES[k], { sha256: E.sha(b), fetched: date }); };
   const ib = E.fetchTo(SOURCES.ipa.url, path.join(tmp, 'pt.txt')); src('ipa', ib);
   ib.toString('utf8').split('\n').forEach(l => { const [w, ipa] = l.split('\t'); if (!w || !ipa || !keep.has(w)) return; word(w).sounds = ipa.split(', ').map(x => x.replace(/^\/|\/$/g, '')); });
+  /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */
+  const kb = E.fetchTo(SOURCES.wiktionary.url, path.join(tmp, 'pt.jsonl')); src('wiktionary', kb);
+  const lines = b => { const out = []; let i = 0; for (;;) { const j = b.indexOf(10, i); if (j < 0) break; out.push(b.toString('utf8', i, j)); i = j + 1; } return out; };   /* the file is too large for one string */
+  lines(kb).forEach(l => { if (!l.includes('"Brazil"')) return; let d; try { d = JSON.parse(l); } catch (e) { return; } const w = String(d.word || '').toLowerCase(); if (!keep.has(w)) return;
+    (d.sounds || []).filter(x => x.ipa && /^\/.*\/$/.test(x.ipa) && (x.tags || []).includes('Brazil')).forEach(x => { const r = word(w), ipa = x.ipa.replace(/^\/|\/$/g, '');
+      (r.sounds = r.sounds || []).includes(ipa) || r.sounds.push(ipa); }); });
   const ob = E.fetchTo(SOURCES.omw.url, path.join(tmp, 'por.tab')); src('omw', ob);
   const wb = E.fetchTo(SOURCES.wordnet30.url, path.join(tmp, 'wn30.tgz')); src('wordnet30', wb);
   execFileSync('tar', ['-xzf', path.join(tmp, 'wn30.tgz'), '-C', tmp]);
@@ -32,7 +39,8 @@ function run() {
   const S = (p, off) => syn[(p === 's' ? 'a' : p) + off], words = k => (pt[k] || []).filter(w => keep.has(w));
   keep.forEach(w => { const ks = (of[w] || []).filter(k => syn[k]); if (!ks.length || !out.words[w]) return; const x = word(w);
     x.pos = [...new Set(ks.map(k => k[0]))];
-    x.pos.forEach(p => { const one = ks.filter(k => k[0] === p); if (one.length !== 1) return; const k = one[0], s = syn[k];
+    x.pos.forEach(p => { /* THE SENSE THE TEXTS USE: of its meanings in this part, the one whose other words the texts hold most (none held: no sense chosen) */
+      const score = k => words(k).filter(y => y !== w).length, k = ks.filter(z => z[0] === p).sort((a, b) => score(b) - score(a))[0]; if (!k || (ks.filter(z => z[0] === p).length > 1 && !score(k))) return; const s = syn[k];
       words(k).filter(y => y !== w).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
       s.ptrs.filter(q => q.sym === '!').forEach(q => words(q.pos + q.off).filter(y => y !== w).forEach(y => { (x.ant = x.ant || []).includes(y) || x.ant.push(y); }));
       if (p === 'n') { let at = [s]; for (let d = 0; d < 2; d++) { at = [].concat(...at.map(t => t.ptrs.filter(q => q.sym === '@').map(q => S(q.pos, q.off)).filter(Boolean)));
