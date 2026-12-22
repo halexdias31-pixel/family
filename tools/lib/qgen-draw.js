@@ -106,6 +106,18 @@ function closing(angles) {
 }
 
 const KINDS = {
+  /* A NUMBER LINE OF JUMPS (tools/lib/maths-derive.js): the line from `from` to `to`, a tick a number, numbered every `num` (else `step`) from `from`; `hops`
+     jumps of `step` from `start` drawn as arcs (none when `hops` is 0); the start and end marked with their labels (a number, or ? where unknown) */
+  'number-line'(s, l) {
+    const from = +s.from, to = +s.to, y = 130, X0 = 24, X1 = W - 24, x = v => X0 + (v - from) * (X1 - X0) / Math.max(1, to - from);
+    let body = line([X0, y], [X1, y]);
+    for (let v = from; v <= to; v++) { const k = (v - from) % (+s.num || +s.step || 1) === 0; body += line([x(v), y - (k ? 6 : 3)], [x(v), y + (k ? 6 : 3)]); if (k && v !== +s.start && v !== +s.end) body += text(x(v), y + 22, String(v)); }
+    for (let i = 0; i < +s.hops; i++) { const a = x(+s.start + i * +s.step), b = x(+s.start + (i + 1) * +s.step), h = Math.min(40, (b - a) * 0.6 + 8);
+      body += '<path d="M' + r1(a) + ' ' + y + ' Q' + r1((a + b) / 2) + ' ' + r1(y - 2 * h) + ' ' + r1(b) + ' ' + y + '" fill="none" stroke="currentColor"/>'; }
+    body += '<circle cx="' + r1(x(+s.start)) + '" cy="' + y + '" r="3" fill="currentColor" stroke="none"/>' + text(x(+s.start), y + 22, l.start || '');
+    if (+s.hops) body += '<circle cx="' + r1(x(+s.end)) + '" cy="' + y + '" r="3" fill="currentColor" stroke="none"/>' + text(x(+s.end), y + 22, l.end || '');
+    return { body, say: 'Number line with ' + (+s.hops) + ' jumps' };
+  },
   rectangle(s, l) {
     const [w, h] = clampRatio(s.w, s.h, 4), P = fit([[0, 0], [w, 0], [w, h], [0, h]]), c = centroid(P);
     return { body: poly(P) + sideLabel(P[0], P[1], c, l.w) + sideLabel(P[1], P[2], c, l.h), say: 'Rectangle' };
