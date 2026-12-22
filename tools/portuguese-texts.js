@@ -24,7 +24,7 @@ function run() {
     const cards = []; for (let i = 0; i < paras.length; i += 40) cards.push(paras.slice(i, i + 40));
     const id = 'TX-PT-' + b.id, author = (b.authors || []).map(x => x.name).join('; ');
     fs.writeFileSync(path.join(DIR, id + '.json'), JSON.stringify({ id, title: b.title, language: 'pt', texts: ['Project Gutenberg text'],
-      sources: [{ text: b.title + (author ? ', ' + author : ''), url: 'https://www.gutenberg.org/ebooks/' + b.id, licence: 'Public domain', file: url[1], sha256: crypto.createHash('sha256').update(raw).digest('hex'), fetched: new Date().toISOString().slice(0, 10) }], cards }) + '\n');
+      sources: [{ text: b.title + (author ? ', ' + author : ''), url: require('./import-texts.js').pgUrl(b.id), licence: 'Public domain', file: url[1], sha256: crypto.createHash('sha256').update(raw).digest('hex'), fetched: new Date().toISOString().slice(0, 10) }], cards }) + '\n');
     n++; console.log('portuguese-texts: ' + id + ' ' + b.title);
   }
 }

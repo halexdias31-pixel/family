@@ -159,7 +159,7 @@ function run(argv) {
   });
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx) + '\n');
 }
-module.exports = { run, play, novel, poem, body, inCopyright, GUTENBERG };
+module.exports = { pgUrl, run, play, novel, poem, body, inCopyright, GUTENBERG };
 /* ---------- CCEL TEXTS: THE VERSE LINES (7 Dec: the Didache's eucharistic prayers were missing) ----------
    The CCEL texts (data/texts/LICENSE: fathers-en, justin-en, confessions, desert-en) were read paragraph by paragraph (<p>), so what CCEL sets as
    verse (<verse><l>…</l></verse>: a prayer, a hymn, a quotation in lines) was dropped. Each verse is put back after the paragraph it follows,
