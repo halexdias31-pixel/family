@@ -26,6 +26,9 @@ function faults(plant) {
     if (made.map(c => c.row_id).join() !== 'Q-X-3,Q-X-4' || made[0].marks !== '32' || stray.length) out.push('a held paper\'s printed questions no row holds get no new cards, or a stray number gets one');
     const t = P.parts(['1     Robert Browning', 'Explore how Browning presents …   [32]', '2     Emily Dickinson', 'Explore how Dickinson presents …   [32]', '             3            Seamus Heaney', 'Explore how Heaney presents …   [32]'].join('\n'), 'P-X');
     if (t.length !== 3) out.push('a set text\'s option set in from the margin ("             3            Seamus Heaney") is read into the question before'); }
+  { const BP = require('../lib/board-papers.js'), lay = require('../lib/sources.js').load().byId('OCR'), h = '<span>2024 - June series</span><a href="/Images/1-question-paper-x.pdf">Question paper - X</a> <span class="unit-code">J384/03</span><a href="/Images/2-question-paper-x-resource-booklet.pdf">Question paper - X resource booklet</a> <span class="unit-code">J384/03</span>';
+    const f = plant === 'edge' ? [] : BP.files(lay, h, 'https://www.ocr.org.uk/a/');
+    if (!f.some(x => x.role === 'insert' && /resource-booklet/.test(x.url)) || !f.some(x => x.role === 'qp' && /1-question-paper-x\.pdf/.test(x.url))) out.push('a board\'s resource booklet listed as a question paper is not read as the paper\'s insert'); }
   if (!fig('The diagram shows a prism with volume 24 cm3')) out.push('"The diagram shows" no longer read as a figure');
   if (plant !== 'ask' && L.flatMaths_('<p>Prop-2-en-1-ol forms a polymer.</p>')) out.push('a chemical name\'s locant ("en-1-ol") read as flattened maths');
   if (!['Physics', 'Chemistry', 'Biology', 'Combined Science'].every(x => P.MATHS_SUBJECTS.test(x))) out.push('a science paper is not read with its maths (powers and subscripts flattened)');
