@@ -3,7 +3,7 @@
    @family › KS4, then Geometry and measures › Mensuration and calculation (several sets) and "Does not matter" on each other step until a set is chosen: the steps asked are recorded in order, and
      TOPIC: the topic is asked, then the sub-topic, both before the set (tools/lib/qgen.js topicPath, the web's own headings);
      SET: the step that picks one is the detail `set`, said "Set" (never "Paper", for any source);
-     PARTS AFTER: out of (marks) and question or mark scheme, which differ inside every set, are never asked before the set (js/view.js nextStepsNow_ within: a part's detail after its whole);
+     PARTS AFTER: out of (marks), which differs from set to set, is never asked before the set (question or mark scheme, the same in every set, is a view and may come first) (js/view.js nextStepsNow_ within: a part's detail after its whole);
      NO TIER: no @family set carries a tier, so no tier step is asked on its path (a UK view only);
      YOUR MARK: one step from the viewer's latest attempt (Can not be marked yet, None, Some, All; none while untried); the raw got is no step.
    Planted: web topics never a step again; the part rule gone. because: owner, site.form */
@@ -33,8 +33,15 @@ async function walk(plant) {
   /* YOUR MARK: a step of its own, said from the viewer's attempt (none here: untried, so none yet); the raw got is never a step */
   const mark = await pg.evaluate(() => { const T = joinedOf_(keptKept_(screenAll_())), x = T.find(t => t.kind === 'task' && t.marks) || T[0], f = detailDef_('yourMark');
     return { has: !!f, says: f && x ? detailOwn_(f, x) : [], gotStep: !stepNot_(detailDef_('got')) }; });
+  /* A PART AFTER ITS WHOLE, ON MADE-UP CARDS: six sets of four questions (a number under each set), each worth 1 to 3 marks in its own mix;
+     marks split into fewer groups than sets, so only the part rule asks the set first. */
+  const whole = await pg.evaluate(() => { const items = [];
+    for (let s = 0; s < 6; s++) for (let q = 1; q <= 4; q++) items.push({ id: 'W' + items.length, kind: 'wkind', wSet: 'Set ' + s, wNum: String(q), wMarks: 'of ' + (1 + ((s + q) % (s % 2 ? 2 : 3))) });
+    TASK_KINDS.steps.push({ detail: 'wSet' }, { detail: 'wNum', under: 'wSet' }, { detail: 'wMarks' });
+    const was = STUFF.filters; STUFF.filters = []; const r = nextStepsNow_(items); STUFF.filters = was; TASK_KINDS.steps.splice(-3, 3);
+    return ((r[0] || [])[0] || {}).step ? r[0][0].step.detail : 'nothing'; });
   await pg.close(); SB.closeAll && SB.closeAll();
-  return { asked, left, label, mark };
+  return { asked, left, label, mark, whole };
 }
 function faults(plant) { const out = [];
   const ins = [{ plant: '' }].concat(Object.keys(PLANTS).map(p => ({ plant: p }))), all = require('../lib/site-browser.js').pages(__filename, ins);
@@ -45,7 +52,8 @@ function faults(plant) { const out = [];
   if (set === -1) out.push('no set step was asked (asked: ' + r.asked.join(', ') + ')');
   if (at('topic') === -1 || at('topic') > set) out.push('the topic is not asked before the set (asked: ' + r.asked.join(', ') + ')');
   if (at('subTopic') === -1 || at('subTopic') < at('topic') || at('subTopic') > set) out.push('the sub-topic is not asked between the topic and the set (asked: ' + r.asked.join(', ') + ')');
-  ['outOf', 'paperSide'].forEach(d => { if (at(d) !== -1 && at(d) < set) out.push(d + ', a detail of each question, is asked before the set (asked: ' + r.asked.join(', ') + ')'); });
+  if (r.whole !== 'wSet') out.push('on made-up cards, ' + r.whole + ' is asked before the set that holds its values');
+  ['outOf'].forEach(d => { if (at(d) !== -1 && at(d) < set) out.push(d + ', a detail of each question, is asked before the set (asked: ' + r.asked.join(', ') + ')'); });
   if (at('tier') !== -1) out.push('a tier step was asked on an @family path');
   if (r.asked.some(d => /paper(Id)?$/i.test(d))) out.push('a step is named for a paper: ' + r.asked.join(', '));
   if (r.label != null && !/^set$/i.test(String(r.label))) out.push('the set step is said "' + r.label + '", not "Set"');

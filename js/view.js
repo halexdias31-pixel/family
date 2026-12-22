@@ -301,7 +301,8 @@ function nextStepsNow_(tasks) {
      so it is asked once its whole is chosen. */
   const within = (g, f) => { const a = vals.get(g), b = vals.get(f), by = new Map();
     for (let i = 0; i < tasks.length; i++) { if (a[i].size !== 1 || !b[i].size) continue; const k = [...a[i]][0], s = by.get(k) || by.set(k, new Set()).get(k); b[i].forEach(v => s.add(v)); }
-    const many = [...by.values()].filter(s => s.size > 1).length; return many * 2 > by.size; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part) */
+    const G = [...by.values()], many = G.filter(s => s.size > 1).length, same = G.every(s => s.size === G[0].size && [...s].every(v => G[0].has(v)));
+    return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
