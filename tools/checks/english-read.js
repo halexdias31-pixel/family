@@ -65,7 +65,7 @@ function faults(read, plant) {
       if (q.kind === 'mark') { want = d.sentence.slice(-1); marks = 1; D.wordsOf(d.sentence).forEach(w => { if (!can(w)) out.push(id + ': "' + w + '" above its level'); }); }
       if (q.kind === 'odd') { marks = 1; const I = w => D.rec(w) && D.rec(w).isa || [], c = d.kind_of, inn = opts().filter(w => I(w).includes(c) && D.rec(w).concrete);
         const out1 = opts().filter(w => !I(w).includes(c)); if (inn.length === 3 && out1.length === 1) want = out1[0]; else out.push(id + ': not three of one kind and one other'); }
-      if (q.kind === 'day-after' || q.kind === 'day-before') { marks = 1; const i = D.DAYS.indexOf(d.day); want = D.DAYS[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
+      if (q.kind === 'day-after' || q.kind === 'day-before') { marks = 1; const i = D.DAYS().indexOf(d.day); want = D.DAYS()[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
       if (q.kind === 'split') { marks = 1; const m = D.SPLIT.exec(d.word), p = D.phones(d.word).split(' ').filter(x => /\d/.test(x));
         if (m && p.length === 1 && D.NAME[m[1]].includes(p[0].replace(/\d/, ''))) want = q.key; else out.push(id + ': ' + d.word + ' does not say its vowel\'s name'); }
       if (q.kind === 'count' || q.kind === 'blend' || q.kind === 'aloud') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; } want = q.kind === 'count' ? String(g.length) : d.word; if (q.kind === 'aloud' && (!q.listen || q.answer_type !== 'spoken')) out.push(id + ': a read-aloud question not marked as listened'); marks = g.length; }

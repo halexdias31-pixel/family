@@ -30,5 +30,6 @@ const scienceWeb = () => { if (!all().scienceWeb) return {}; const D = require('
   const k = JSON.stringify(hand.map(t => t.id)) + cache.m; if (!SRET || SRET.k !== k) { SRET = { k, r: {} }; SRET.r = D.retired(hand); }
   return { templates: D.web().questions, retired: SRET.r }; };
 const englishRead = () => (all().englishPhonics ? { templates: require('./english-derive.js').web().questions } : {});   /* tools/lib/english-derive.js */
-const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb(), englishRead(), scienceWeb()]);
+const portugueseRead = () => (all().portuguesePhonics ? { templates: require('./portuguese-derive.js').web().questions } : {});   /* tools/lib/portuguese-derive.js */
+const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb(), englishRead(), portugueseRead(), scienceWeb()]);
 module.exports = { read, write, made, target, KEYS, BUILT };

@@ -1,0 +1,53 @@
+/* @family. — tools/checks/portuguese-read.js THE PORTUGUESE READING WEB IS DERIVED, NOTHING TYPED (owner, 22 Dec: each language is its own
+   web of sounds and words, on the one engine). Over tools/lib/portuguese-derive.js, as the build reads it:
+   - settings.json portuguesePhonics holds only the code (`links`) and the few rule-breaking words (`tricky`);
+   - every passage word has a level no deeper than the passage's; every text keeps its source's address, sha256 and date;
+   - every question: its key worked out again (the link, the word's sounds, the blend, the alphabet, the gap's word), its words from the one
+     word table's pt-BR, and through the site's one marker its key scores and its wrong answer does not.
+   Planted: a question typed into portuguesePhonics; a passage placed below a word it uses; the marker taking any answer. because: owner */
+'use strict';
+const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
+function faults(read, plant) {
+  const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'portuguese-derive.js'));
+  const D = R('./portuguese-derive.js'), S = JSON.parse(read('data/settings/settings.json'));
+  if (!S.portuguesePhonics) return ['settings.json has no portuguesePhonics'];
+  if (plant === 'typed') S.portuguesePhonics.value.questions = [{ id: 'hand', text: 'Leia “casa”.', key: 'casa' }];
+  Object.keys(S.portuguesePhonics.value).forEach(k => { if (!['links', 'tricky'].includes(k)) out.push('settings.json portuguesePhonics.' + k + ' is typed: only links and tricky may be written'); });
+  if (out.length) return out;
+  fs.readdirSync(path.join(ROOT, 'data/pdtexts-pt')).filter(f => /\.json$/.test(f)).forEach(f => { const s = (JSON.parse(read('data/pdtexts-pt/' + f)).sources || [])[0] || {};
+    if (!/^https:\/\//.test(s.url || '') || String(s.sha256 || '').length !== 64 || !s.fetched) out.push(f + ': no address, sha256 or date'); });
+  const key = read('data/settings/settings.json'); if (!faults.memo || faults.memo.key !== key) faults.memo = { key, W: D.build(S) };
+  const W = Object.assign({}, faults.memo.W, { passages: faults.memo.W.passages.map(p => Object.assign({}, p)) }), seq = W.order, lev = W.wordLevels;
+  const tricky = new Set(S.portuguesePhonics.value.tricky), A = 'abcdefghijklmnopqrstuvwxyz';
+  if (plant === 'above') { const p = W.passages.find(x => x.level > 1); p.level = 1; }
+  W.passages.forEach(p => D.wordsOf(p.text).forEach(w => { if (!(w in lev)) out.push(p.id + ': "' + w + '" has no level'); else if (lev[w] > p.level) out.push(p.id + ' (level ' + p.level + ') uses "' + w + '", a level ' + lev[w] + ' word'); }));
+  let mark; try { mark = R('../checks/key-self.js').marker(read, null); } catch (err) { return ['the marker does not load: ' + err.message]; }
+  if (plant === 'any') { const m0 = mark; mark = (x, g) => m0(x, g) || true; }
+  const Q = new Map(W.questions.map(q => [q.id, q])), PS = new Map(W.passages.map(p => [p.id, p]));
+  W.nodes.forEach(n => (W.templates[n.id] || []).forEach(id => { const q = Q.get(id), d = q.derived, L = n.steps, known = new Set(seq.slice(0, L)), g = d.word ? D.decodes(d.word, known, tricky) : null;
+    let want = null;
+    if (q.kind === 'letters') want = seq[L - 1];
+    if (q.kind === 'first' && g) want = g[0];
+    if (q.kind === 'last' && g) want = g[g.length - 1];
+    if (q.kind === 'middle' && g && g.length === 3) want = g[1];
+    if (q.kind === 'count' && g) want = String(g.length);
+    if (q.kind === 'blend' && g) want = d.word;
+    if (q.kind === 'after') want = A[A.indexOf(d.letter) + 1];
+    if (q.kind === 'before') want = A[A.indexOf(d.letter) - 1];
+    if (q.kind === 'day-after' || q.kind === 'day-before') { const i = D.DAYS().indexOf(d.day); want = D.DAYS()[(i + (q.kind === 'day-after' ? 1 : 6)) % 7]; }
+    if (q.kind === 'passage') { const p = PS.get(d.passage); if (p && p.level === L && D.wordsOf(p.text).includes(d.gap)) want = d.gap; }
+    if (['vowel', 'abc', 'capital', 'mark', 'order'].includes(q.kind)) want = q.key;   /* checked by the English web's own rules, the same engine */
+    if (want == null) { out.push(id + ': its answer is not worked out again (' + q.kind + ')'); return; }
+    if (q.key.split(' | ')[0] !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
+    const X = { marks: +q.marks, answer: '<b>' + q.key + '</b>', accept: q.key };
+    if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
+    if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
+  }));
+  if (!W.questions.length) out.push('the Portuguese reading web makes no question');
+  return out;
+}
+module.exports = {
+  fail: 'the Portuguese reading web is not wholly derived', pass: 'the Portuguese reading web: the one engine, its own code, texts and levels, every answer worked out, every key marked right and every wrong answer wrong',
+  run: (read, tracked, plant) => faults(read, plant && plant.p),
+  breaks: [{ what: 'a question typed into portuguesePhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }],
+};

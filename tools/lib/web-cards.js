@@ -14,7 +14,7 @@ const QG = require('./qgen.js'), PU = require('./premise-uses.js'), CU = () => r
 const esc = s => require('./gen.js').escText(String(s == null ? '' : s));
 const html = s => QG.html(s); /* the generator's own: one way to raise a power */
 /* THE WEBS: the maths web (the UK maths file the concepts stand for) and the English web. */
-const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }, { country: 'web', subject: 'maths', web: 'derived' }, { country: 'web', subject: 'science', web: 'derived' }];
+const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }, { country: 'web', subject: 'portuguese', web: 'portuguese' }, { country: 'web', subject: 'maths', web: 'derived' }, { country: 'web', subject: 'science', web: 'derived' }];
 const PREFIX = 'WEB-';
 function concepts() { try { return require('../../data/settings/concepts.json').concepts || []; } catch (e) { return []; } }
 /* THE TEMPLATE THAT BEST MATCHES ITS TOPIC (owner, 21 Dec: "Expanding Brackets" showed an HCF question): a node the web maps its templates to
