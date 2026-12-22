@@ -376,6 +376,8 @@ function ideas(S) {
   /* SHAPES WITH A SLANT: a parallelogram is a rectangle with one end's triangle moved to the other (base times height); a trapezium is half
      the parallelogram two copies make ((a + b) times the height, halved) */
   const ar = all.find(x => x.rule === 'shape' && x.measure === 'area');
+  /* A CUBOID: its base rectangle laid in layers, one for each unit of its height (the rectangle's area repeated: base area times height) */
+  if (ar && ar.gen + 1 <= G) add({ id: ar.id + '.cuboid', rule: 'shape', measure: 'cuboid', from: ar.id, arity: 3, run: t => (t.length === 3 && t.every(natural) && t.every(v => v[0] > 1) ? Q(t[0][0] * t[1][0] * t[2][0]) : null), fast: t => Q(t[0][0] * t[1][0] * t[2][0]) }, ar.gen + 1);
   if (ar && div && ar.gen + 2 <= G) { add({ id: ar.id + '.parallelogram', rule: 'shape', measure: 'parallelogram', from: ar.id, arity: 3, run: ([b, h, s]) => (s && [b, h, s].every(natural) && b[0] > 1 && h[0] > 1 && s[0] > 0 ? Q(b[0] * h[0]) : null), fast: ([b, h]) => Q(b[0] * h[0]) }, ar.gen + 1);
     add({ id: ar.id + '.trapezium', rule: 'shape', measure: 'trapezium', from: ar.id, arity: 3, run: ([a, b, h]) => (h && [a, b, h].every(natural) && b[0] > a[0] && a[0] > 0 && h[0] > 1 && ((a[0] + b[0]) * h[0]) % 2 === 0 ? Q((a[0] + b[0]) * h[0] / 2) : null), fast: ([a, b, h]) => Q((a[0] + b[0]) * h[0], 2) }, ar.gen + 2); }
   /* THE HIGHEST COMMON FACTOR: the largest number dividing both with nothing left (dividing, searched downwards); from it, FACTORISING (expanding
@@ -493,6 +495,7 @@ function nameOf(x, byId, W) {
   if (x.rule === 'chance') return 'Probability';
   if (x.rule === 'stat') return { mean: 'The mean', median: 'The median', mode: 'The mode', range: 'The range' }[x.st];
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'Area of a parallelogram';
+  if (x.rule === 'shape' && x.measure === 'cuboid') return 'Volume of a cuboid';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Area of a trapezium';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
@@ -531,6 +534,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'chance') return 'When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.';
   if (x.rule === 'stat') return { mean: 'The mean: every value added, then shared by how many there are.', median: 'The median: the middle value once they are in order.', mode: 'The mode: the value that occurs most often.', range: 'The range: the largest value less the smallest.' }[x.st];
   if (x.rule === 'simul') return 'Two equations true together: make one letter\'s numbers match and take one equation from the other, so one letter goes; solve, then put it back.';
+  if (x.rule === 'shape' && x.measure === 'cuboid') return 'A cuboid is its base rectangle in layers, one for each unit of its height: its length times its width (the base area) times its height.';
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'A parallelogram is a rectangle with one end\'s triangle moved to the other: its base times its height.';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Two copies of a trapezium make a parallelogram: the parallel sides added, times the height, halved.';
   if (x.rule === 'expand') return 'Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.';
@@ -569,6 +573,7 @@ function kindsOf(x, W) {
   if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
   if (x.rule === 'collect') return x.two ? [{ unknown: 4, shown: 'symbols' }] : [{ unknown: 1, shown: 'symbols' }, { unknown: 1, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) return [{ unknown: 3, shown: 'grid' }];
+  if (x.rule === 'shape' && x.measure === 'cuboid') return [{ unknown: 3, shown: 'words' }];
   if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any')) return [{ unknown: x.arity, shown: 'grid' }];
   if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
   if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
@@ -611,7 +616,7 @@ function numbersOf(x, k) {
   if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
-  if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
+  if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium' || x.measure === 'cuboid')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
   if (x.rule === 'expand' && x.double) { const h = hash(x.id), T = [1 + h % 7, 1 + (h >>> 3) % 7].map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'expand') { const h = hash(x.id), t = [2 + h % 8, 2 + (h >>> 4) % 8, 1 + (h >>> 8) % 9].map(v => Q(v)); return { args: t, result: x.run(t) }; }
   if (x.rule === 'round') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), t = [3 + h % 7, 10 + (h >>> 4) % 90].map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
@@ -789,6 +794,8 @@ function questionOf(x, k, byId, W) {
   } else if (x.rule === 'expand' && x.double) {
     const [a, b] = vals.map(v => v[0]), e = 'x^2 + ' + (a + b) + 'x + ' + a * b; text = 'Expand (x + ' + a + ')(x + ' + b + ')';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'x^2 + ' + a * b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'shape' && x.measure === 'cuboid') {
+    const [l, w, h] = vals.map(v => v[0]); text = 'A cuboid is ' + l + ' cm long, ' + w + ' cm wide and ' + h + ' cm tall. What is its volume, in cm³?'; nm.slip = Q(l * w);   /* the slip: one layer only */
   } else if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) {
     const [p, q, r] = vals.map(v => v[0]);
     if (x.measure === 'parallelogram') { const b = p + 1, h = q, sft = r; nm.diagram = { kind: 'grid-points', size: { w: String(b + sft + 2), h: String(h + 2), pts: [1, 1, 1 + b, 1, 1 + b + sft, 1 + h, 1 + sft, 1 + h].map(String), poly: '1' }, label: { names: '' } };
