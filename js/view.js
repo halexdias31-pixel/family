@@ -236,13 +236,13 @@ function nextStepsLib_(items, path, n) {
   const src = new Array(items.length), other = [];
   const now = typeof tickNow_ === 'function' ? tickNow_() : '', L = typeof tickListed_ === 'function'; /* whether a library row is a listed task, kept with the row for the minute and viewer (a tap asked it of every record) */
   for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r) return null;
-    if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) return null; }
+    if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) { src[i] = PAYLOAD_ROW_; other.push(r); continue; } } /* A LISTED TASK (the person's own Docket) IS KNOWN BY WHAT IT SAYS too, with its ticks, held entries and the minute in the key below */
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
   const decl = STEPS_SAID_.steps === TASK_KINDS.steps && STEPS_SAID_.ends === TASK_KINDS.ends && STEPS_SAID_.n === (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length ? STEPS_SAID_.s : (STEPS_SAID_ = { steps: TASK_KINDS.steps, ends: TASK_KINDS.ends, n: (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length, s: JSON.stringify([TASK_KINDS.steps || [], TASK_KINDS.ends || []]) }).s; /* the details as declared, said once while they are the same objects */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER]) + decl; /* and the details as declared */ } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, typeof TICK_HOLD === 'object' ? TICK_HOLD : null, typeof ENTRY_HOLD === 'object' ? ENTRY_HOLD : null, now, typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof ANS_V_ === 'number' ? ANS_V_ : '']) + decl; /* a tick held, an entry held, the minute (a due time said as how soon), any data written and any answer move it */ /* and the details as declared */ } catch (e) { return null; }
   if (other.length > MEASURE_.keepMax) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };
 }
@@ -635,6 +635,7 @@ function roomPad_(x) { /* a function, not a const: card_ finds an activity's `dr
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
   return pill_('row', { html: dots(0).concat(dots(SIGN_PIN_LEN), SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }) + signKeys_(); };
+let CARD_LISTEN_ = null; /* the one listening in progress (Speak), stopped by its tag */
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
@@ -643,16 +644,20 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
     CARD_TOOL_[k] = 'address'; CARD_ADDRESS_ = ''; paint();
     asked_(() => api({ action: 'task', what: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
-  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
+  /* READ ALOUD AND SPEAK ARE ON WHILE THEY RUN (sweep, 22 Dec: tapped off, they changed nothing on screen): the tag is pressed while the card
+     is read or listened to; tapped again it stops and lets go, and it lets go by itself when the reading is read through or the listening ends. */
+  const toolOff_ = () => { if (CARD_TOOL_[k] === t) { CARD_TOOL_[k] = ''; paint(); } };
+  if ((t === 'read' || t === 'speak') && CARD_TOOL_[k] === t) { if (t === 'read' && window.speechSynthesis) window.speechSynthesis.cancel(); if (t === 'speak' && CARD_LISTEN_) { try { CARD_LISTEN_.abort(); } catch (e) { /* already ended */ } CARD_LISTEN_ = null; } toolOff_(); return; }
+  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) sp.cancel();
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; sp.speak(u); } return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = toolOff_; /* let go when read through; a voice that fails keeps it pressed until tapped again */ CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
     const r = new SR(); r.lang = el.dataset.lang || 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
     r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); };   /* the answer's one send (js/learn.js), as Enter does */
-    r.start(); return; }
+    r.onend = r.onerror = () => { CARD_LISTEN_ = null; toolOff_(); }; CARD_LISTEN_ = r; CARD_TOOL_[k] = t; paint(); r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a task a person sent (waiting, saved, refused, not
