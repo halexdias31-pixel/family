@@ -4,7 +4,7 @@
    English web reads (tools/lib/english-derive.js words, from data/word-freq.json):
    - CMUdict (BSD-style licence): each word's sounds (ARPAbet, stress marked), every pronunciation it lists;
    - Princeton WordNet 3.1 (WordNet licence, free use with its notice): each word's parts of speech (n, v, a, r), its first sense's other
-     words (synonyms), its opposites (antonym pointers) and its word family (derivationally related forms), each only among the kept words.
+     words (synonyms, only where that sense carries half its tagged uses), what a noun is a kind of (isa: its hypernyms, three up), its opposites (antonym pointers) and its word family (derivationally related forms), each only among the kept words.
    Run by hand when the sources move: node tools/english-records.js. Never online in CI: data/english-records.json is the kept record and
    tools/checks/english-read.js checks its shape and sources. because: owner */
 'use strict';
@@ -40,11 +40,21 @@ function run() {
     for (let i = 0; i < pc; i++, k += 4) ptrs.push({ sym: f[k], off: f[k + 1], pos: f[k + 2] === 's' ? 'a' : f[k + 2], st: f[k + 3] });
     syn[POS[p] + off] = { words, ptrs }; }));
   const S = (p, off) => syn[(p === 's' ? 'a' : p) + off];
+  /* HOW OFTEN EACH SENSE IS USED (index.sense tag counts, from the tagged texts WordNet was built on): a word's synonyms are kept only where its
+     first sense carries at least half its tagged uses, so a rare first sense never gives the answer */
+  const tags = {};
+  fs.readFileSync(path.join(dir, 'index.sense'), 'utf8').split('\n').forEach(line => { const f = line.split(' '); if (f.length < 4) return;
+    const m = /^([^%]+)%(\d)/.exec(f[0]); if (!m) return; const pos = { 1: 'n', 2: 'v', 3: 'a', 4: 'r', 5: 'a' }[m[2]], k = m[1] + ' ' + pos, t = tags[k] || (tags[k] = { first: 0, all: 0 });
+    t.all += +f[3]; if (f[2] === '1') t.first += +f[3]; });
+  const dominant = (w, pos) => { const t = tags[w + ' ' + pos]; return !!t && t.all > 0 && t.first * 2 >= t.all; };
   Object.keys(POS).forEach(p => fs.readFileSync(path.join(dir, 'index.' + p), 'utf8').split('\n').forEach(line => { if (!line || line[0] === ' ') return;
     const f = line.trim().split(' '), w = f[0]; if (!keep.has(w)) return;
     const pc = +f[3], offs = f.slice(4 + pc + 2), x = word(w), pos = POS[p];
     (x.pos = x.pos || []).includes(pos) || x.pos.push(pos);
-    const first = syn[pos + offs[0]]; if (first) first.words.filter(y => y !== w && keep.has(y)).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
+    const first = syn[pos + offs[0]]; if (first && dominant(w, pos)) first.words.filter(y => y !== w && keep.has(y)).forEach(y => { (x.syn = x.syn || []).includes(y) || x.syn.push(y); });
+    /* WHAT IT IS A KIND OF (nouns, first sense): the words of its hypernyms, three steps up */
+    if (pos === 'n' && first && dominant(w, pos)) { let at = [first]; for (let d = 0; d < 3; d++) { at = [].concat(...at.map(s => s.ptrs.filter(q => q.sym === '@').map(q => S(q.pos, q.off)).filter(Boolean)));
+      at.forEach(s => s.words.forEach(y => { (x.isa = x.isa || []).includes(y) || x.isa.push(y); })); } }
     offs.forEach(o => { const s = syn[pos + o]; if (!s) return; const me = s.words.indexOf(w) + 1;
       s.ptrs.forEach(q => { if (q.sym !== '!' && q.sym !== '+') return; const src = parseInt(q.st.slice(0, 2), 16), tgt = parseInt(q.st.slice(2), 16); if (src && src !== me) return;
         const t = S(q.pos, q.off); if (!t) return; (tgt ? [t.words[tgt - 1]] : t.words).filter(y => y && y !== w && keep.has(y)).forEach(y => {
