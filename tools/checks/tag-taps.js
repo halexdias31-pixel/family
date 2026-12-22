@@ -8,7 +8,7 @@ const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); }
   nowrite: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }"),
   marktap: t => t.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))"),
   qnoattempt: t => t.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');"),
-  plaintap: t => t.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) }))") };
+  plaintap: t => t.replace(": pill_('said', { data: { f: a.f }, html: esc(a.say) })))", ": pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) })))") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'family', at: '#type=Task&whose=Made%20by%20me', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card .ans-box[data-task]'), timeout: 90000 });

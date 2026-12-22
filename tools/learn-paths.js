@@ -32,11 +32,14 @@ async function walk() {
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
   const look1 = keep => { DETAIL_PAINT_++; if (typeof ANS_V_ === 'number') ANS_V_++; /* LEARN.tried set whole here, past its Proxy */ const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, recSrc_(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
-    facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(detailKind_(x)) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
-      const l = detailOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
-      if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);
-        if (l.length) { const a = (c.f[f.detail] = c.f[f.detail] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[c.ids.get(r.row_id)] = a.at.get(k); } }
-      if (!keep || !l.length) return; if (LIB_ROW_.has(r)) l.forEach(t => v.add(t)); else { const i = SLICE_ROW_.get(r), m = (sl[i] = sl[i] || {}); l.forEach(t => (m[f.detail] = m[f.detail] || new Set()).add(t)); } });
+    /* each record's kind, slice and place in it asked once a pass, not once a facet (the same answers, a fraction of the lookups) */
+    const meta = recs.map(([x, r]) => { const sIn = SLICE_ROW_.has(r), i = sIn ? SLICE_ROW_.get(r) : -1; let at = -1;
+      if (keep && sIn) { const c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size); at = c.ids.get(r.row_id); }
+      return { x, kind: detailKind_(x), sIn, i, at, lib: LIB_ROW_.has(r) }; });
+    facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); meta.forEach(R => { if (f.kinds && f.kinds.indexOf(R.kind) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
+      const l = detailOwn_(f, R.x); if (!keep) { h = hash(h, l.join('\u0001')); return; }
+      if (R.sIn && l.length) { const c = col[R.i], a = (c.f[f.detail] = c.f[f.detail] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[R.at] = a.at.get(k); }
+      if (!l.length) return; if (R.lib) l.forEach(t => v.add(t)); else { const m = (sl[R.i] = sl[R.i] || {}); l.forEach(t => (m[f.detail] = m[f.detail] || new Set()).add(t)); } });
       per[f.detail] = h; if (keep && v.size) o[f.detail] = [...v].sort(); }); return { o, per, sl, col }; };
   const all0 = look1(true), sets = all0.o;
   /* what moves is a fact of the facets' own code over a record, proven on the cards, the books and a sample of slices (every seventh, each
