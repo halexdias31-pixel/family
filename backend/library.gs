@@ -59,7 +59,7 @@ function libRowIn_(cells) {
 }
 /* THE TAB, MADE WITH ITS HEADER IF IT IS NOT THERE YET — and as tall as `rows` needs, because a range past the grid throws. */
 function libSheet_(def, rows) {
-  const ss = SpreadsheetApp.openById(ledgerId_());
+  const ss = SpreadsheetApp.openById(WHERE[def.tab] ? FILES[WHERE[def.tab].file] : ledgerId_()); /* (its own book where it has one: constants.gs WHERE) */
   let sh = storeSheetIn_(ss, def.tab);
   if (!sh) {
     sh = ss.insertSheet(def.tab);

@@ -22,7 +22,7 @@ function lmBook_() {
 /* what anyone may see: where the copy is, never an id */
 function lmStatus_(st) {
   if (!st) return { move: 'not started' };
-  return { move: st.done ? (st.switched ? 'switched' : 'copied and checked') : 'copying', tab: st.tabs[st.tab] || '', tabOf: st.tab + 1 + ' of ' + st.tabs.length, row: st.row, rows: st.copied, pictures: st.figRows, inline: st.inline, error: st.error || '' };
+  return { move: st.done ? (st.switched ? 'switched' : 'copied and checked') : 'copying', phase: st.phase || 2, write: st.write || '', counts: st.counts || {}, tab: st.tabs[st.tab] || '', tabOf: st.tab + 1 + ' of ' + st.tabs.length, row: st.row, rows: st.copied, pictures: st.figRows, inline: st.inline, error: st.error || '' };
 }
 /* the door (doget.gs): move, status, switch */
 function ledgerMoveDoor_(p) {
@@ -32,14 +32,17 @@ function ledgerMoveDoor_(p) {
   if (what === 'move') {
     if (st && st.switched) return lmStatus_(st);
     if (!st) { const old = SpreadsheetApp.openById(ledgerId_());
-      lmSave_({ oldId: old.getId(), newId: '', tabs: old.getSheets().map(sh => sh.getName()), tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
+      /* PHASE 1 (owner, 22 Dec: his tasks saving first): every tab but lib_questions and the backups, which stay in the old book (lib_questions
+         read there, read-only, through LIB_QUESTIONS_ID, until phase 2 gives it a book of its own) */
+      const tabs = old.getSheets().map(sh => sh.getName()).filter(n => n !== LIB_FILES.questions.tab && !/^backup_/.test(n));
+      lmSave_({ oldId: old.getId(), newId: '', tabs: tabs, phase: 1, tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
     lmBook_(); return lmStatus_(lmState_());
   }
   if (what === 'switch') {
     if (!st || !st.done || !st.newId) return { error: 'the copy is not done and checked' };
     if (S(p.confirm) !== st.newId.slice(-LM_.confirm)) return { error: 'confirm with the new book\'s last ' + LM_.confirm + ' characters' };
     const props = PropertiesService.getScriptProperties();
-    props.setProperty('LEDGER_ID_OLD', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = '';
+    props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = '';
     st.switched = new Date().toISOString(); lmSave_(st); return lmStatus_(st);
   }
   return { error: 'ledger=move|status|switch' };
@@ -68,9 +71,14 @@ function ledgerMoveStep() {
         if (JSON.stringify(lmPlain_(d.getValues())) !== JSON.stringify(lmPlain_(vals))) throw new Error(name + ' rows ' + st.row + '–' + (st.row + n - 1) + ' did not read back');
         st.row += n; st.copied += n; lmSave_(st);
       }
-      if (st.row > stop) { if (dst.getLastRow() !== stop) throw new Error(name + ' holds ' + dst.getLastRow() + ' rows, not ' + stop); st.tab++; st.row = 1; lmSave_(st); }
+      if (st.row > stop) { if (dst.getLastRow() !== stop) throw new Error(name + ' holds ' + dst.getLastRow() + ' rows, not ' + stop); (st.counts = st.counts || {})[name] = stop + ' of ' + last; st.tab++; st.row = 1; lmSave_(st); }
     }
-    if (st.tab >= st.tabs.length) { st.done = new Date().toISOString(); lmSave_(st); return; }
+    if (st.tab >= st.tabs.length) {
+      /* A WRITE PROVEN on the new book before anyone switches to it: a test row written, read back, and taken out */
+      const t = nu.getSheets().find(sh => sh.getName() === st.tabs[0]), r = t.getLastRow() + 1, mark = 'ledger-move write test ' + Date.now();
+      t.getRange(r, 1).setValue(mark); SpreadsheetApp.flush(); const ok = t.getRange(r, 1).getValue() === mark; t.deleteRow(r); SpreadsheetApp.flush();
+      if (!ok || t.getLastRow() !== r - 1) throw new Error('a test write on the new book did not read back');
+      st.write = 'proven'; st.done = new Date().toISOString(); lmSave_(st); return; }
   } catch (err) { st.error = S(err && err.message || err).slice(0, NOTE_MAX); lmSave_(st); }
   lmBook_();
 }
