@@ -5,10 +5,15 @@
    no set is ten of one template while its topic has more. Planted: a set grouped by kind (ten of the first, then ten of the next); a set holding
    only its first kind. because: owner (every variation of the topic's question, simple to hardest) */
 'use strict';
-function faults(plant) {
-  const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), E = CU.entries(), out = [];
+/* THE SETS WORKED OUT ONCE (22 Dec: emitting every set again for each plant took 160 s, the longest rule); each plant reorders its own copy */
+let BUILT_ = null;
+function built_() { if (BUILT_) return BUILT_;
+  const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), E = CU.entries(), out0 = null;
   const LS = QG.ladders(undefined, E), L = new Map(LS.map(l => [QG.setOf(l.node, l.e), l.kinds.map(t => t.id)])), P = new Map(LS.map(l => [QG.setOf(l.node, l.e), QG.cfg(l.e).row_prefix]));
   const rows = QG.emit(undefined, E).rows, name = new Map(rows.filter(r => r.kind === 'document').map(r => [r.paper_id, r.name])), by = new Map(); rows.filter(r => r.kind === 'question').forEach(r => { const m = P.has(r.paper_id) && /^(.+?)-[0-9a-f]{8}-/.exec(r.row_id.slice(P.get(r.paper_id).length)); if (m) (by.get(r.paper_id) || by.set(r.paper_id, []).get(r.paper_id)).push({ n: +r.question, k: m[1] }); });
+  return (BUILT_ = { L, by, name }); }
+function faults(plant) {
+  const { L, by, name } = built_(), out = [];
   /* a kind another set of the same name already shows is in that one list (tools/lib/qgen.js emit: words shown once a name), so it counts */
   const named = new Map(); by.forEach((qs, pid) => qs.forEach(x => { const k = name.get(pid) + '|' + x.k; (named.get(k) || named.set(k, new Set()).get(k)).add(pid); }));
   const elsewhere = (pid, k) => [...(named.get(name.get(pid) + '|' + k) || [])].some(p => p !== pid);

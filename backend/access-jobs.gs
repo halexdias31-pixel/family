@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE ACCOUNT DELETED (owner, 22 Dec): the account the owner named deleted the one recoverable way (backup first). */
+  { id: 'account-gone-22dec', proof: () => proofAccountGone_(), backups: ['backup_account_gone_22dec'], retry: true,
+    what: 'the one account the owner named deleted, recoverable for 30 days like any deletion (the row whole in the backup first)',
+    change: () => accountGoneJob_() },
   /* SHAKE MEASURE (owner, 22 Dec): the shake task's notes set to 2 L milk and 180 g powder a day, split in three (backup first). */
   { id: 'shake-notes-22dec', proof: () => proofShakeNotes_(), backups: ['backup_shake_notes_22dec'], retry: true,
     what: "the owner's shake task notes set to the new measure: a third of 2 L whole milk and a third of 180 g powder each time (his whole Docket in the backup first)",
