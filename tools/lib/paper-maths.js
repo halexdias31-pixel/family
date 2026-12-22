@@ -78,13 +78,15 @@ function vectors(rows, bars) {
         if (segs.some(s => !s)) { c--; continue; }
         const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
         /* A POINT OF FRACTIONS IN TALL BRACKETS (22 Dec: AQA's "(−1/2, −1/8)" read as three rows of pieces): three rows, the middle holding only
-           signs and commas, top and bottom as many figures as the middle has places, each place its signed fraction, numerator over denominator */
-        if (segs.length === 3 && L[0] === '\uf8eb' && /^[\s\u2212\-\u2013,]*,[\s\u2212\-\u2013,]*$/.test(segs[1].inner)) {
+           signs and commas (and a whole number's own figure), top and bottom as many figures as it has places for fractions, each place its signed fraction, numerator over denominator */
+        if (segs.length === 3 && L[0] === '\uf8eb' && /^[\s\u2212\-\u2013,\d]*,[\s\u2212\-\u2013,\d]*$/.test(segs[1].inner)) {
           const m = segs[1], cut = [m.from]; for (let i = m.from; i < m.to; i++) if (rows[r + 1][i] === ',') cut.push(i); cut.push(m.to);
           const nums = k => [...rows[k].slice(0, segs[k - r].to).matchAll(/\d{1,4}/g)].filter(x => x.index >= segs[k - r].from).map(x => ({ from: x.index, to: x.index + x[0].length, t: x[0] }));
           const T = nums(r), B = nums(b);
-          if (T.length === cut.length - 1 && B.length === T.length) { /* (in order: the layout may set a row a column off, so place i takes the i-th figure above and below) */
-            const said = '(' + T.map((x, i) => (/[\u2212\-\u2013]/.test(rows[r + 1].slice(cut[i], cut[i + 1])) ? '\u2212' : '') + mark('f', [x.t, B[i].t])).join(', ') + ')';
+          /* (a place whose middle holds its own figure, "(−1, −1/3)", is a whole number: the fractions fill the others) */
+          const place = i => rows[r + 1].slice(cut[i] + (i ? 1 : 0), cut[i + 1]), whole = i => /\d/.test(place(i)), fr = cut.slice(1).map((v, i) => i).filter(i => !whole(i));
+          if (fr.length && T.length === fr.length && B.length === T.length) { /* (in order: the layout may set a row a column off, so place i takes the i-th figure above and below) */
+            const said = '(' + cut.slice(1).map((v, i) => { const sg = /[\u2212\-\u2013]/.test(place(i)) ? '\u2212' : ''; if (whole(i)) return sg + place(i).replace(/[^\d.]/g, ''); const j = fr.indexOf(i); return sg + mark('f', [T[j].t, B[j].t]); }).join(', ') + ')';
             for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
             c--; continue; } }
         /* each entry one term ("−4", "2a", "0.5"): a bracket holding a sum or an equation is not rebuilt (its pieces become Unicode pieces) */
