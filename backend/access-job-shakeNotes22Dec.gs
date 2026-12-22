@@ -2,7 +2,7 @@
    owner's repeating shake task (every 8 hours) gets its notes set to the new measure, through the one Docket write (store-docket.gs
    docketWrite_, by position); every other detail and every task's place kept. Proof: the shake task's notes read the new measure.
    because: should.once+should.safe */
-const SHAKE_NOTES_ = 'Each shake (3 a day, every 8 hours): a third of a 2-litre bottle of whole milk (about 670 ml), a third of 180 g of powder (60 g; about the 130 line on the shaker), about 11 g peanut butter (a third of 32 g) and 13 to 33 g oats (a third of 40 to 100 g).\nA day: 2 L whole milk, 180 g powder, 32 g peanut butter, 40 to 100 g oats.';
+const SHAKE_NOTES_ = 'Once a day: a 2-litre bottle of whole milk, 200 g of powder, 32 g peanut butter and 40 to 100 g oats.';
 const shakeIs_ = it => !!it && typeof it === 'object' && (S(it.id) === 'food-shake' || /shake/i.test(S(it.title)));
 function shakePure_(it) { if (!shakeIs_(it) || S(it.notes) === SHAKE_NOTES_) return it; const o = Object.assign({}, it); o.notes = SHAKE_NOTES_; return o; }
 function shakeLeft_() {

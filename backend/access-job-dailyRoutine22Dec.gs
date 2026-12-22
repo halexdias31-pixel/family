@@ -12,7 +12,7 @@ const DAILY_ADD_ = [{ title: 'Go home and see Butter', when: '2026-12-22' }, { t
   { title: 'Learner benchmark', when: '2027-01-04', notes: 'Benchmark first, then a 6-week ILP review every 6 weeks, then an exit report at the end of the programme.' }];
 const dailyMissing_ = tasks => DAILY_ADD_.filter(a => !tasks.some(x => x && titleKey_(x.title) === titleKey_(a.title)));
 const DAILY_CLEAN_ = 'Includes tidying, emptying the bins and laundry.';
-const dailyIs8h_ = x => !!x && !/shake/i.test(S(x.title)) && x.repeat && Number(x.repeat.every) === 8 && S(x.repeat.unit) === 'hour';
+const dailyIs8h_ = x => !!x && x.repeat && Number(x.repeat.every) === 8 && S(x.repeat.unit) === 'hour';
 function dailyPure_(it) {
   if (!it || typeof it !== 'object') return it;
   const k = titleKey_(it.title), o = Object.assign({}, it);
