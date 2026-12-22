@@ -22,16 +22,19 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* (owner, 22 Dec: a science paper's powers, subscripts and tall brackets were read flat, "1.0 × 10−15 m", ~1,000 rows withheld: the sciences
    print maths too, and are read with it) */
 const MATHS_SUBJECTS = /\bmath|statistic|physics|chemistry|biology|science/i;
-const MATHS_MARK = '\u2063maths-1111111111111111111111119128\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111111111111111119129\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
-const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
+/* ANY PAPER THAT PRINTS MATHS IS READ WITH IT (22 Dec: OCR Design and Technology's "2 × 10–4 cm3" withheld as flat): a power of ten or a
+   squared or cubed unit in its text, whatever its subject */
+const MATHS_PRINT = /\d\s?\u00d7\s?10\s?[\u2212\u2013-]?\s?\d|\b\d+(?:\.\d+)?\s?(?:mm|cm|m|km|dm)[23]\b/, mathsByPrint = new Set();
+const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid) || mathsByPrint.has(pid)) return true;
   try { return /math/i.test(fs.readFileSync(path.join(path.dirname(file), pid + '.facts.json'), 'utf8')); } catch (e) { return false; } };
 /* ANY OTHER PAPER'S PRIVATE-USE GLYPHS ARE READ BY THEIR FONT (owner, 20 Dec: ~3,400 rows withheld for a Wingdings tick or arrow, a Symbol
    times): its kept text opens with WORDS_MARK once so read; a text kept before, holding such a glyph, is read again from the PDF. */
 const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.startsWith(WORDS_MARK) ? k.slice(WORDS_MARK.length) : k;
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
-  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
+  if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k)) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
@@ -226,9 +229,9 @@ const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)
    answer is written, which the card's own answer box is, never words of the question (and OCR's "Your answer", AQA's "Answer cm2": 22 Dec) */
 const ANSWER_LINE = /^(?:(?:Your )?[Aa]nswer(?:\s+(?:[£$€]|[a-z%°]{1,10}[23²³]?))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
 /* A PAGE'S EDGE READ ONTO A LINE (Pearson, 22 Dec: a Wingdings 2 hatch down the margin, "\uf0a2\uf0a2\uf0a2\uf0a2   *P69554A0328*   Turn over"): a run of
-   three or more of one private glyph is the margin's pattern (as AQA's "box" at a line's far end, the last word of its margin note), never a sign of the question; and a line left with only a barcode, "Turn over"
+   three or more of one private glyph is the margin's pattern (in a paper read with its maths, Symbol's reading of it: "′′′′") (as AQA's "box" at a line's far end, the last word of its margin note), never a sign of the question; and a line left with only a barcode, "Turn over"
    or a page number beside it is furniture, as is AQA's margin note set down three lines ("Do not write / outside the / box") and its page tag "*02*". A DOTTED ANSWER LINE spaced out (". . . . ." or "… . . .") is one leader, as a solid one is. */
-const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
+const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
 /* an answer line's own label: a few words (or a part's numeral) then the leader, and at most a unit after it ("Cost £ ……", "Driven gear …… RPM", "(i) ……") */
 const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
 function words(text) {
@@ -284,11 +287,19 @@ const pdfText = file => {
   const src = mended(file);
   try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
+/* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
+const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
 const pdfTextOf = (file, src) => {
-  const t = PDFT.pdftotext(src, ['-layout']), pages = t.split('\f');
+  const t = PDFT.pdftotext(src, ['-layout']);
+  /* (a paper of another subject that prints maths: read again from its mended copy, with its maths) */
+  if (!isMaths(file) && MATHS_PRINT.test(t)) { mathsByPrint.add(pidOf(file)); const m = mended(file); if (m !== file) { try { return pdfTextOf(file, m); } finally { fs.rmSync(m, { force: true }); } } }
+  const pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
-  const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
+  /* (a page OCR reads is one that holds a picture of its print: an answer page of lines with only Pearson's margin strips, tall thin
+     stencils, read as junk words, "SRS SRR KS ee vectes", 22 Dec; a page no image lister reads is read as before) */
+  let pictured = null; try { pictured = picturedPages(execFileSync('pdfimages', ['-list', src], { encoding: 'utf8', maxBuffer: 1 << 26 })); } catch (e) { pictured = null; }
+  const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length && (!pictured || pictured.has(i)));
   if (!bare.some(Boolean)) return keep(file, withMaths(file, t, src));
   const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, withMaths(file, fs.readFileSync(ocr, 'utf8'), src));
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'scan-'));
@@ -893,4 +904,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
