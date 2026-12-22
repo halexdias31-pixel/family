@@ -6,6 +6,10 @@
    Proof: no 8-hourly task left, the three twice-daily, the two gone, Clean up noted. because: should.once+should.safe */
 const DAILY_TWICE_ = ['floss', 'brush teeth', 'feed butter'];
 const DAILY_GONE_ = ['tidy and trash', 'laundry'];
+/* Moved from Google Tasks (owner, 22 Dec): three one-offs added when missing; Raspberry pi and Maintenance dropped by the owner. */
+const DAILY_ADD_ = [{ title: 'Go home and see Butter', when: '2026-12-22' }, { title: 'Address alopecia', when: '2026-12-22' },
+  { title: 'Learner benchmark', when: '2027-01-04', notes: 'Benchmark first, then a 6-week ILP review every 6 weeks, then an exit report at the end of the programme.' }];
+const dailyMissing_ = tasks => DAILY_ADD_.filter(a => !tasks.some(x => x && titleKey_(x.title) === titleKey_(a.title)));
 const DAILY_CLEAN_ = 'Includes tidying, emptying the bins and laundry.';
 const dailyIs8h_ = x => !!x && x.repeat && Number(x.repeat.every) === 8 && S(x.repeat.unit) === 'hour';
 function dailyPure_(it) {
@@ -16,7 +20,7 @@ function dailyPure_(it) {
   return o;
 }
 function dailyNeeds_(tasks) {
-  return tasks.some(x => x && (dailyIs8h_(x) || DAILY_GONE_.indexOf(titleKey_(x.title)) >= 0 ||
+  return dailyMissing_(tasks).length > 0 || tasks.some(x => x && (dailyIs8h_(x) || DAILY_GONE_.indexOf(titleKey_(x.title)) >= 0 ||
     (titleKey_(x.title) === 'clean up' && S(x.notes).indexOf(DAILY_CLEAN_) < 0)));
 }
 function dailyLeft_() {
@@ -32,6 +36,8 @@ function dailyMake_(r) {
     if (!L || !Array.isArray(L.tasks)) return;
     L.tasks = L.tasks.filter(x => { const gone = x && DAILY_GONE_.indexOf(titleKey_(x.title)) >= 0; if (gone) drop.push(titleHead_(x.title)); return !gone; }).map(dailyPure_);
   });
+  const L0 = want.lists.find(L => L && Array.isArray(L.tasks));
+  if (L0) dailyMissing_([].concat(...want.lists.map(L => (L && L.tasks) || []))).forEach(a => L0.tasks.push(Object.assign({}, a)));
   DOCKET_DROPS_ = drop;
   try { withWriteLock_(() => { docketWrite_(r.person_id, JSON.stringify(want)); }, { block: true }); } finally { DOCKET_DROPS_ = null; }
   clearCache();
