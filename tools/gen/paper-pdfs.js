@@ -101,7 +101,7 @@ function parts(text, paperId, loose, dotted) {
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
     /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
     /* "      6        The cumulative frequency diagram ...": the next question's number set in from the margin, a wide gap, then its words (1st Class Maths) */
-    if (!m && !loose && !dotted) { const g = /^\s{0,12}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
+    if (!m && !loose && !dotted) { const g = /^\s{0,16}(\d{1,2})(?=\s{3,}(?:[A-Z]|[a-z]\w{0,3}\(\w\) ?=))/.exec(line); /* (up to 16 in: OCR's "             3            Seamus Heaney", a set text's option, 22 Dec) */ /* (or a definition, "2       f(x) = 2x + 3") */ if (g && +g[1] === last + 1 && last > 0) m = [g[0], g[1], '']; }
     /* the next number alone at the margin, its words in the figure beside it (1st Class Maths' vectors) */
     if (!m && !loose && !dotted) { const g = /^\s{1,6}(\d{1,2})\s*$/.exec(line); if (g && +g[1] === last + 1 && last > 0 && !boxed) m = [g[0], g[1], '']; }
     if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
@@ -730,6 +730,16 @@ function withBookFigs(w, g, own, book, done) {
   if (!add.length) return; add.forEach(f => done.add(q + '|' + f.name)); /* (all of one name, the largest first: a map and its key) */
   w.html = add.map(f => '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="Fig. ' + f.name + ' from the resource booklet"></p>').join('') + w.html;
 }
+/* a held paper's printed questions no id holds, as new cards (main: A HELD PAPER'S PRINTED QUESTIONS NO ROW HOLDS): the numbers after the last
+   held one, none skipped, each a whole question or part with words; none when the run breaks. Pure. */
+function newPrinted(pid, heldRows, got, ids) {
+  const have = new Set(heldRows.map(r => r.row_id));
+  const cards = got.filter(g => !have.has(g.id) && !ids.has(g.id) && g.words && !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place))).map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, ''];
+    return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: g.marks ? String(g.marks) : '', active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); });
+  /* (only the printed run carried on: the new questions are the numbers after the last held one, none skipped, so a stray figure is never a question) */
+  const qn = [...new Set(cards.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
+  return qn.some((n, i) => n !== top + 1 + i) ? [] : cards;
+}
 function newRows(pid, got, cards, sheet) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
   return cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
@@ -837,6 +847,13 @@ async function words_main(argv) {
        holds becomes its own row, worth only the mark the sheet prints for it (blank where it prints none, never guessed); a machine row the
        sheet does not print ("5b" where it prints 5 whole) is retired, inactive and its marks emptied; the sheet's card carries the new total.
        Only where no part ran on into another (swallowed). The Ledger backs up every row it replaces first (backend/library-machine.gs). */
+    /* A HELD PAPER'S PRINTED QUESTIONS NO ROW HOLDS (22 Dec: OCR H474's set-text options "3   Seamus Heaney" … read into question 2, the
+       Ledger holding 2 cards of 12): once every held row is matched and no part ran on, each printed question no id holds gets its own new
+       card by the one id scheme, worth the mark it prints (blank where none); nothing held is changed but by its own id's words */
+    if (/^P-/.test(pid) && !miss.length && !got.some(g => g.swallowed)) {
+      const cards = newPrinted(pid, held.get(pid), got, new Set(all.map(r => r.row_id)));
+      if (cards.length) { newRows(pid, got, cards, null).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); }); console.log('paper-parse --words: ' + pid + ': ' + cards.length + ' printed questions no row held made new cards'); }
+    }
     if (/^W-/.test(pid) && !got.some(g => g.swallowed)) {
       const have = new Set(held.get(pid).map(r => r.row_id)), all_ids = new Set(all.map(r => r.row_id)), first = held.get(pid)[0] || {};
       const fresh = got.filter(g => !have.has(g.id) && !all_ids.has(g.id) && g.words);
@@ -919,4 +936,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
