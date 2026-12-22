@@ -3,11 +3,12 @@
    when nothing waited. Planted: the asks not kept, not taken up, cleared always. because: owner (nothing waits on a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
+const W = /writeFileSync\("\.cache\/papers\/asks\.json"/, R = /readFileSync\("\.cache\/papers\/asks\.json"/, G = (re) => new RegExp(re.source, 'g');
 function faults(plant) {
   let y = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8'); const out = [];
-  if (plant === 'keep') y = y.replace(/writeFileSync\("\.cache\/papers\/asks\.json"/g, 'x('); if (plant === 'take') y = y.replace(/readFileSync\("\.cache\/papers\/asks\.json"/g, 'x('); if (plant === 'clear') y = y.replace(/grep -q "budget spent"/g, 'true');
-  if (!/writeFileSync\("\.cache\/papers\/asks\.json"/.test(y)) out.push('a run\'s asks are not kept in its cache');
-  if (!/readFileSync\("\.cache\/papers\/asks\.json"/.test(y)) out.push('a run does not take up the asks an earlier run left');
+  if (plant === 'keep') y = y.replace(G(W), 'x('); if (plant === 'take') y = y.replace(G(R), 'x('); if (plant === 'clear') y = y.replace(/grep -q "budget spent"/g, 'true');
+  if (!W.test(y)) out.push('a run\'s asks are not kept in its cache');
+  if (!R.test(y)) out.push('a run does not take up the asks an earlier run left');
   if (!/grep -q "budget spent"[^\n]*rm -f \.cache\/papers\/asks\.json/.test(y)) out.push('the asks are cleared though the reader\'s budget ran out');
   return out;
 }
