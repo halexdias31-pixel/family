@@ -25,7 +25,7 @@ function faults(read, plant) {
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
   /* WHAT A SHARED TASK SENDS IS THE SCHEMA'S (kinds.task.details `shared: true`), exactly what was shared before it was derived (minutes is now length; board and spec were never task details). */
   const shared = Object.entries(JSON.parse(read('data/settings/schema.json')).kinds.task.details).filter(([f, v]) => v && v.shared && !(plant === 'price' && f === 'price')).map(([f]) => f).concat(plant === 'more' ? ['pin'] : []);
-  const BEFORE = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'people', 'place', 'price', 'costs', 'rrule', 'exdate', 'rdate', 'moved', 'link', 'subject', 'level'];
+  const BEFORE = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'people', 'place', 'price', 'costs', 'rrule', 'exdate', 'rdate', 'moved', 'link', 'subject', 'level', 'remind' /* owner, 22 Dec: reminders opt-in per person on a lesson */];
   if (shared.slice().sort().join() !== BEFORE.slice().sort().join()) out.push('the details a shared task sends changed: ' + shared.filter(f => BEFORE.indexOf(f) < 0).concat(BEFORE.filter(f => shared.indexOf(f) < 0).map(f => '-' + f)).join(', ') + ' (schema.json kinds.task.details `shared`)');
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
   if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
