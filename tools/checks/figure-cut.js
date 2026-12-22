@@ -1,0 +1,27 @@
+/* @family. — tools/checks/figure-cut.js THE FIGURE CUTTER KEEPS ITS LESSONS (owner, 22 Dec: board papers' figures went to the wrong question or none,
+   and answer boxes were cut as figures). tools/sheet-figures.py runs where PyMuPDF does (the papers run), not here, so this check reads that
+   its rules stand: a board paper's cover, back page and formulae sheet are skipped; a question number is first on its line, in the paper's
+   own run, never in the page's foot, AQA's boxed digits joined; a figure goes by where its drawing starts; an empty answer box is no figure;
+   and it serves past papers as worksheets (tools/gen/paper-pdfs.js keyer). Planted: each rule taken out. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path');
+const RULES = [
+  ['a board paper\'s cover skipped', /instructions\\b.*information\\b/],
+  ['its back page skipped', /copyright information/],
+  ['its formulae sheet skipped', /formula\(\?:e\|s\)/],
+  ['a number first on its line', /a word before it on its line/],
+  ['numbers in the paper\'s own run', /last <= n <= last \+ 3/],
+  ['never a number in the page\'s foot', /y0 > 0\.92 \* H/],
+  ['AQA\'s boxed digits joined', /boxes each digit/],
+  ['a figure goes by where its drawing starts', /y <= at\[1\] \+ 4/],
+  ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/]];
+function faults(plant) {
+  let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
+  if (plant) py = py.replace(RULES[+plant][1], 'gone');
+  const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
+  if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
+  return out;
+}
+module.exports = { fail: 'the figure cutter lost a rule it learned', pass: 'covers, back pages and formulae sheets skipped; numbers in their run; answer boxes no figures; past papers cut too',
+  run: (t, tr, p) => faults(p && p.p), breaks: RULES.map((r, i) => ({ what: r[0] + ' taken out', p: String(i) })) };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('figure-cut: ' + x)); console.log('figure-cut: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
