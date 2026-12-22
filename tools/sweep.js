@@ -15,6 +15,7 @@
      language                                      American spellings on a British site
      dead-tap, small-tap, slow-tap                 a tap that changes nothing, a target under 24 px, a tap whose first paint took over 300 ms
    Usage:
+   --any N: roads with more than N "Does not matter" answers are looked at, not walked further (default 1).
      node tools/sweep.js [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
    Local: needs `node tools/build.js --fast` first; the backend is answered by the checks' fixture (tools/lib/site-browser.js).
    --live: https://atfamily.co.uk, guest only, read only (no sign-in, no write; only Finder taps and history back).
@@ -27,6 +28,7 @@ const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k);
 const LIVE = has('--live'), BASE_LIVE = arg('--url', LIVE ? 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() : ''); /* the live site's name, from the Pages CNAME */
 const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest');
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
+const ANY = +arg('--any', 1), anyIn = at => (decodeURIComponent(at).match(/=∗/g) || []).length;
 const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
@@ -135,7 +137,7 @@ async function run() {
     RUN_T0 = Date.now();
     const user = who === 'guest' ? null : require('./fixtures/made-up.js').USERS[who];
     const ctx = await br.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
-    const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0; const slow = [];
+    const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, looked = 0; const slow = [];
     /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
        shallower than SPLIT to the queue (tapped, timed and looked at first), so the pages share the tree */
     const queue = [{ at: '#', depth: 0 }]; let busy = 0, order = null;
@@ -223,6 +225,9 @@ async function run() {
         const sel = '#s-stuff > p.chips button[data-do="filter"][data-f="' + c.f.replace(/"/g, '\\"') + '"][data-v="' + String(c.v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]:not([aria-pressed="true"])';
         const a1 = await tap(sel, c.f + '=' + c.t); if (a1 === null) continue;
         if (a1 === here) continue;
+        /* "DOES NOT MATTER" TWICE OVER IS LOOKED AT, NOT WALKED (--any, default 1): each such answer multiplies every road below it, and what it
+           shows is what the named roads show together; a road with more than ANY of them has its screen looked at, and is not walked further */
+        if (anyIn(a1) > ANY) { if (!seenAddr.has(a1)) { seenAddr.add(a1); looked++; await inspect(a1); } await back(here); continue; }
         if (depth < SPLIT && WORKERS > 1) { if (!seenAddr.has(a1)) queue.push({ at: a1, depth: depth + 1 }); await back(here); }
         else { await walk(depth + 1); await back(here); } } };
     for (;;) { if (!queue.length) { if (!busy) break; await pg.waitForTimeout(200); continue; }
@@ -232,8 +237,8 @@ async function run() {
       busy--; }
     await pg.close(); };
     await Promise.all(Array.from({ length: WORKERS }, worker));
-    stats.push({ who, width, states, cards, taps, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
-    console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached)' : '') + (states >= MAX ? ' (max reached)' : ''));
+    stats.push({ who, width, states, looked, cards, taps, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
+    console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens walked, ' + looked + ' more looked at, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached)' : '') + (states >= MAX ? ' (max reached)' : ''));
     await ctx.close();
   }
   await br.close(); if (SB && SB.closeAll) SB.closeAll();
