@@ -1,6 +1,6 @@
 /* @family. — tools/checks/listed-key.js THE PERSON'S OWN TASKS IN THE KEPT NEXT CHOICES, NEVER STALE (js/view.js nextStepsLib_: a listed task
    is known by what it says, with its ticks, held entries, the data version, the answers and the minute in the key). On the owner's page (the
-   owner-shaped payload, tools/signed-in-cost.mjs) at Task › any › any › any: (1) the kept next choices are what working them out afresh gives;
+   owner-shaped payload, tools/signed-in-cost.mjs) at any › any › Made by me: (1) the kept next choices are what working them out afresh gives;
    (2) the clock moved three days, the choices change and the kept ones are the new ones, and a minute on the key moves (a due time said as how soon); (3) a task ticked moves
    the key, so nothing kept from before the tick is handed out after it (no step reads a tick today: ticking each of the 108 listed tasks
    changed none, 22 Dec; the key holds it all the same). Planted: the minute out of the key; the ticks out of the key. because: should.true */
@@ -16,7 +16,7 @@ async function page(plant, file) {
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 1500 });
   const r = await pg.evaluate(() => {
     const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.step.detail, c.values.map(String)])));
-    const base = [{ detail: 'type', value: ANY_ }, { detail: 'subject', value: ANY_ }, { detail: 'whose', value: ANY_ }];
+    const base = [{ detail: 'type', value: ANY_ }, { detail: 'subject', value: ANY_ }, { detail: 'whose', value: sayRaw_({ w: 'made-mine' }) }]; /* the person's own tasks alone (the library, once in hand, holds the first steps whatever the day) */
     const at = () => { STUFF.base = base.slice(); paint(); STUFF.filters = STUFF.base.slice(); const it = joinedOf_(kept_(screenAll_())); return { it, kept: say(nextSteps(it)), fresh: say(nextStepsNow_(it)), lib: nextStepsLib_(it, JSON.stringify(STUFF.filters), typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null) }; };
     const o = {}, a = at(); o.listed = a.it.filter(tickListed_).length; o.first = a.kept === a.fresh;
     const R = Date, shift = off => { class D extends R { constructor(...v) { if (v.length) super(...v); else super(R.now() + off); } static now() { return R.now() + off; } } window.Date = D; DETAIL_PAINT_++; const r = at(); window.Date = R; DETAIL_PAINT_++; return r; };

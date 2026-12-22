@@ -59,6 +59,11 @@ const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.detail
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].detail === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 /* a viewer with tasks of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
+/* WHETHER A PATH'S FILE CAN STAND FOR ITS SCREEN FOR THIS VIEWER (the warm-up asks it before it leaves a next tap to a file, shell.js nextWarm_:
+   an owner's own tasks make every file not fit, so their next taps were never worked out ahead and a paused tap took ~0.5 s) */
+const learnPathMayFit_ = base => { const f = learnPathFile_(base); if (!f) return false; const p = LEARN.paths[f];
+  if (p && typeof p === 'object') return learnPathFits_(p);
+  return !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say)); };
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !triedKeys_().length)
   && !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say))
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
@@ -143,10 +148,10 @@ function learnJoin_(r, card) {
 /* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: word:derive (least work: code does it, not a person) */
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
-let LR_MEMO_ = null;
+let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
 function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
-  if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
-  const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
+  const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
+  const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
    record and count was worked out again): a slice row joined with its card once (kept while its card is the same), and its mark scheme made
    once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
