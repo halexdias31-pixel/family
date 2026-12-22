@@ -20,6 +20,7 @@ function faults(plant) {
   if (!['Physics', 'Chemistry', 'Biology', 'Combined Science'].every(x => P.MATHS_SUBJECTS.test(x))) out.push('a science paper is not read with its maths (powers and subscripts flattened)');
   const E = require('../lib/paper-maths.js').FONT_MAPS.find(f => f.family.test('SZPFUD+EuclidMathTwo'.replace(/^[A-Z]{6}\+/, '')));
   if (!E || E.map['\uf084'] !== '≤') out.push('Euclid Math Two\'s less-or-equal (its 0x84) is not read, so an inequality is withheld for a private glyph');
+  if (!/2x\u27e6p:2\u27e7/.test(require('../lib/paper-maths.js').applyInline(['the graph of y = 2x2   and a line'], [{ base: 'x', pow: '2', next: 'and', y: 1 }])[0])) out.push('a power after a letter with its coefficient ("y = 2x2") is left on the line');
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',

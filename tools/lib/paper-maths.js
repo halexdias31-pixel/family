@@ -347,7 +347,7 @@ function inlinePowers(words, skip) {
 function applyInline(rows, found, rowAt) {
   found.forEach(f => {
     /* a closing bracket is a word of its own, whatever comes before it */
-    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : f.next ? '(?![0-9A-Za-z])' : '(?=\\s|$)'));
+    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : /^[A-Za-z]$/.test(f.base) ? '(?:^|[\\s(=+\\u2212\\u2013\\u00d70-9])' /* (a letter's coefficient before it: "y = 2x2", 22 Dec) */ : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : f.next ? '(?![0-9A-Za-z])' : '(?=\\s|$)'));
     /* (a next word in a font read by its own map may read otherwise in the text: only letters and figures are matched on) */
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
