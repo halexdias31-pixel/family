@@ -1,4 +1,4 @@
-/* DAILY ROUTINE, 22 DEC (daily-routine-22dec; owner, 22 Dec: "all of the things which cycle every 8 hours will cycle every day now
+/* DAILY ROUTINE, 22 DEC (daily-routine-22dec; owner, 22 Dec: "all of the [tasks] which cycle every 8 hours will cycle every day now
    instead ... flossing and brushing teeth will be x2 ... tidy and trash just becomes cleanup ... cleanup consists of laundry ... feed
    butter should become x2"): in the owner's Docket every task repeating every 8 hours now repeats every 24 hours, except Floss, Brush
    teeth and Feed Butter, every 12 hours (twice a day); Tidy and trash and Laundry go (named in DOCKET_DROPS_), Clean up's notes say it
