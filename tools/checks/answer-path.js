@@ -89,8 +89,8 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
       const b2 = b || [...document.querySelectorAll('#s-stuff [data-do="filter"][data-any]')][0]; /* a step its card does not answer (a topic, a level): Does not matter */
       if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
-      while (JSON.stringify(STUFF.filters) === was) await wait(50);
-      while (!document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])')) await wait(50); }
+      for (let w = 0; w < 400 && JSON.stringify(STUFF.filters) === was; w++) await wait(50);
+      for (let w = 0; w < 400 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])'); w++) await wait(50); } /* bounded: a leaf with no box is a card not reached, never a hang */
     const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
     const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
     const acc = String(x[A.accept] || '').split(A.or).map(t => t.trim()).filter(t => t && !/^rule:/i.test(t)), key = drawn ? '' : acc[0] || plain(markKeyHead_(x[A.key]));
