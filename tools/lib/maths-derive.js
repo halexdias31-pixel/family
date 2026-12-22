@@ -169,6 +169,10 @@ const NUMBER_THEORY = new Set(['hcf', 'factorise', 'ratio', 'law']);
 /* A TRIANGLE ON GRID POINTS: the rectangle round it, less the right triangles (and any corner rectangle) between them; worked out, that is
    half of across-times-up of two sides crossed: |(c − a)(f − b) − (e − a)(d − b)| ÷ 2 */
 const boxLess = ([a, b, c, d, e, f]) => Q(Math.abs((c - a) * (f - b) - (e - a) * (d - b)), 2);
+const statOf = (st, v) => { const o = v.slice().sort((a, b) => a - b), c = new Map(); v.forEach(x => c.set(x, (c.get(x) || 0) + 1));
+  if (st === 'mean') { const s = v.reduce((a, b) => a + b, 0); return s % v.length ? null : Q(s / v.length); }
+  if (st === 'median') return Q(o[2]); if (st === 'range') return Q(o[4] - o[0]);
+  const top = Math.max(...c.values()), modes = [...c].filter(([, n]) => n === top); return top > 1 && modes.length === 1 ? Q(modes[0][0]) : null; };
 const hcfOf = (a, b) => { for (let g = Math.min(a, b); g > 1; g--) if (a % g === 0 && b % g === 0) return g; return 1; };
 const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
 function approx(sl, pr, pw, plus, acc) {
@@ -280,7 +284,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -403,6 +407,21 @@ function ideas(S) {
     add({ id: gr.id + '.line', rule: 'graph', what: 'line', from: gr.id, arity: 4, run: ([a, b, c, d]) => { if (!d || ![a, b, c, d].every(natural) || c[0] <= a[0]) return null; const m = Q(d[0] - b[0], c[0] - a[0]); return whole(m) && m[0] ? m : null; }, fast: ([a, b, c, d]) => Q(d[0] - b[0], c[0] - a[0]) }, pr0.gen + 2 <= G ? pr0.gen + 2 : pr0.gen + 1);
     const sv2 = all.find(x => x.rule === 'solve' && !x.solveKind);
     if (sv2) ['x', 'y'].forEach(v => add({ id: sv2.id + '.simultaneous-' + v, rule: 'simul', want: v, from: sv2.id, arity: 4, run: t => (t.length === 4 && t.every(natural) && t[0][0] !== t[2][0] && t[1][0] > 0 && t[3][0] > 0 ? (v === 'x' ? t[1] : t[3]) : null), fast: t => (v === 'x' ? t[1] : t[3]) }, sv2.gen + 1 <= G ? sv2.gen + 1 : sv2.gen)); }
+  /* QUADRATICS: double brackets undone (x^2 + (p + q)x + pq = (x + p)(x + q): the two numbers that add to the middle and multiply to the
+     last, found by search), and solved (a product is 0 only when a part is: x = −p or −q) */
+  const dbl = all.find(x => x.rule === 'expand' && x.double);
+  if (dbl && dbl.gen + 1 <= G) { const fq = { id: dbl.id + '.factorise', rule: 'quad', what: 'factorise', from: dbl.id, arity: 2, run: ([p, q]) => (q && natural(p) && natural(q) && p[0] >= 1 && q[0] > p[0] ? p : null), fast: ([p]) => p };
+    add(fq, dbl.gen + 1); if (below) add({ id: fq.id + '.solve', rule: 'quad', what: 'solve', from: fq.id, arity: 2, run: ([p, q]) => (q && natural(p) && natural(q) && p[0] >= 1 && q[0] > p[0] ? Q(-p[0]) : null), fast: ([p]) => Q(-p[0]) }, dbl.gen + 2 <= G ? dbl.gen + 2 : dbl.gen + 1); }
+  /* INEQUALITIES: order with a letter: x + a < b holds for every x below b − a (undo the adding on both sides; the order stays) */
+  const ord = all.find(x => x.rule === 'compare');
+  if (ord && sv0 && Math.max(ord.gen, sv0.gen) + 1 <= G) add({ id: ord.id + '.inequality', rule: 'inequality', from: ord.id, arity: 2, run: ([a, b]) => (b && natural(a) && natural(b) && b[0] > a[0] + 1 ? Q(b[0] - a[0]) : null), fast: ([a, b]) => Q(b[0] - a[0]) }, Math.max(ord.gen, sv0.gen) + 1);
+  /* PROBABILITY FROM COUNTING: of things all as likely, the chance of one kind is how many of that kind over how many in all (a share) */
+  const cnt = all.find(x => x.counts);
+  if (cnt && share && share.gen + 1 <= G) add({ id: share.id + '.chance', rule: 'chance', from: share.id, arity: 2, run: ([r, b]) => (b && natural(r) && natural(b) && r[0] > 0 && b[0] > 0 ? Q(r[0], r[0] + b[0]) : null), fast: ([r, b]) => Q(r[0], r[0] + b[0]) }, share.gen + 1);
+  /* AVERAGES AND SPREAD FROM ORDER, ADDING AND DIVIDING: the mean (all added, shared by how many), the median (the middle once in order), the
+     mode (the one counted most), the range (the largest less the smallest) */
+  if (div && ord && div.gen + 1 <= G) ['mean', 'median', 'mode', 'range'].forEach(st => add({ id: div.id + '.' + st, rule: 'stat', st, from: st === 'mean' ? div.id : st === 'range' ? minus.id : ord.id, arity: 5,
+    run: t => { if (t.length !== 5 || !t.every(natural)) return null; const v = t.map(q => q[0]), r = statOf(st, v); return r == null ? null : r; }, fast: t => statOf(st, t.map(q => q[0])) }, div.gen + 1));
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -437,6 +456,10 @@ function nameOf(x, byId, W) {
   if (x.rule === 'shape' && x.measure === 'triangle-any') return 'Area of a triangle on grid points';
   if (x.rule === 'graph') return x.what === 'gradient' ? 'Gradient of a straight line' : 'The equation of a straight line';
   if (x.rule === 'simul') return 'Simultaneous equations, finding ' + x.want;
+  if (x.rule === 'quad') return x.what === 'factorise' ? 'Factorising quadratics' : 'Solving quadratics';
+  if (x.rule === 'inequality') return 'Inequalities';
+  if (x.rule === 'chance') return 'Probability';
+  if (x.rule === 'stat') return { mean: 'The mean', median: 'The median', mode: 'The mode', range: 'The range' }[x.st];
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'Area of a parallelogram';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Area of a trapezium';
   if (x.rule === 'shape') return { area: 'Area of a rectangle', perimeter: 'Perimeter of a rectangle', triangle: 'Area of a right triangle', compound: 'Area of an L-shape', 'triangle-perimeter': 'Perimeter of a right triangle', 'compound-perimeter': 'Perimeter of an L-shape' }[x.measure];
@@ -466,6 +489,11 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'shape' && x.measure === 'triangle-any') return 'A triangle on grid points is the rectangle round it, less the right triangles (and any corner rectangle) between them.';
   if (x.rule === 'graph' && x.what === 'gradient') return 'A straight line\'s gradient is how far it goes up for each one across: the difference up divided by the difference across.';
   if (x.rule === 'graph') return 'A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).';
+  if (x.rule === 'quad' && x.what === 'factorise') return 'A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).';
+  if (x.rule === 'quad') return 'A product is 0 only when one of its parts is: factorise, then each bracket equal to 0 gives an answer.';
+  if (x.rule === 'inequality') return 'An inequality keeps its order when the same number is added to or taken from both sides: undo as in an equation.';
+  if (x.rule === 'chance') return 'When every outcome is as likely, the probability of one kind is how many of that kind over how many in all.';
+  if (x.rule === 'stat') return { mean: 'The mean: every value added, then shared by how many there are.', median: 'The median: the middle value once they are in order.', mode: 'The mode: the value that occurs most often.', range: 'The range: the largest value less the smallest.' }[x.st];
   if (x.rule === 'simul') return 'Two equations true together: make one letter\'s numbers match and take one equation from the other, so one letter goes; solve, then put it back.';
   if (x.rule === 'shape' && x.measure === 'parallelogram') return 'A parallelogram is a rectangle with one end\'s triangle moved to the other: its base times its height.';
   if (x.rule === 'shape' && x.measure === 'trapezium') return 'Two copies of a trapezium make a parallelogram: the parallel sides added, times the height, halved.';
@@ -508,6 +536,7 @@ function kindsOf(x, W) {
   if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any')) return [{ unknown: x.arity, shown: 'grid' }];
   if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
   if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
+  if (['quad', 'inequality', 'chance', 'stat'].includes(x.rule)) return [{ unknown: x.arity, shown: 'symbols' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
@@ -550,10 +579,11 @@ function numbersOf(x, k) {
     const T = t.map(n => Q(n)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
     if (r && !IDS.has(show(r)) && sl && !same(sl, r)) return { args: t, result: r, slip: sl }; } return null; }
-  if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any') || x.rule === 'graph' || x.rule === 'simul') {
+  if (x.rule === 'shape' && (x.measure === 'u-shape' || x.measure === 'triangle-any') || ['graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) {
     for (let j = 0; j < 40000; j++) { const h = hash(x.id + k.shown + j), t = Array.from({ length: x.arity }, (_, i) => 1 + ((h >>> (3 * i)) % 8));
       if (x.rule === 'simul') { /* the equations made from their crossing (x, y): a x + b y and c x + d y, whole numbers */ }
       const T = t.map(v => Q(v)), r = x.run(T);
+      if (x.rule === 'stat' && r && ((x.st === 'median' && t[2] === r[0]) || (x.st === 'mode' && t[0] === r[0]))) continue;   /* its slip must differ from it */
       if (x.measure === 'triangle-any' && r && (t[0] === t[2] || t[1] === t[3] || t[0] === t[4] || t[1] === t[5] || t[2] === t[4] || t[3] === t[5])) continue;   /* off the grid lines: no side across or up */
       if (x.rule === 'graph' && x.what === 'gradient' && r && (whole(r) === (k.shown === 'words'))) continue;   /* in words a share, drawn a whole */
       if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
@@ -671,6 +701,23 @@ function questionOf(x, k, byId, W) {
     const [a, b, c, d] = vals.map(v => v[0]), m = ans[0], cc = b - m * a, e = 'y = ' + (m === 1 ? '' : m === -1 ? '-' : m) + 'x' + (cc ? (cc > 0 ? ' + ' + cc : ' - ' + -cc) : '');
     text = 'Find the equation of the straight line through (' + a + ', ' + b + ') and (' + c + ', ' + d + '). Write it as y = mx + c.';
     return { text, key: e + ' | rule: eqn ' + e, typed: [e], wrong: 'y = ' + m + 'x + ' + b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'quad' && x.what === 'factorise') {
+    const [p, q] = vals.map(v => v[0]), e = '(x + ' + p + ')(x + ' + q + ')'; text = 'Factorise x^2 + ' + (p + q) + 'x + ' + p * q;
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: '(x + ' + (p + q) + ')(x + ' + p * q + ')', nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'quad') {
+    const [p, q] = vals.map(v => v[0]), e = 'x = -' + p + ' or x = -' + q; text = 'Solve x^2 + ' + (p + q) + 'x + ' + p * q + ' = 0. Give both answers.';
+    /* both answers, in either order and either writing (the set rule reads no signs, so each writing is listed) */
+    const A2 = ['-' + p, '-' + q], forms = [A2, A2.slice().reverse()].flatMap(o => [o.join(', '), 'x = ' + o.join(', x = '), 'x = ' + o.join(' or x = ')]);
+    return { text, key: [e].concat(forms.filter(f => f !== e)).join(' | '), typed: [A2.join(', ')], wrong: p + ', ' + q, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'inequality') {
+    const [a, b] = vals.map(v => v[0]), e = 'x < ' + (b - a); text = 'Solve x + ' + a + ' < ' + b + '.';
+    return { text, key: e, typed: [e], wrong: 'x > ' + (b - a), nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'chance') {
+    const [r, b] = vals.map(v => v[0]); text = 'A bag holds ' + r + ' red counters and ' + b + ' blue counters. One is taken without looking. What is the probability it is red?'; nm.slip = Q(r, b);   /* the slip: red over blue, not over all */
+  } else if (x.rule === 'stat') {
+    const v = vals.slice(0, 5).map(q => q[0]); text = 'Find the ' + x.st + ' of ' + v.join(', ') + '.';
+    nm.slip = x.st === 'median' ? Q(v[2]) : x.st === 'range' ? Q(Math.max(...v)) : x.st === 'mean' ? Q(v.reduce((a, b) => a + b, 0)) : Q(v[0]);
+    if (same(nm.slip, ans)) return null;
   } else if (x.rule === 'simul') {
     const [a, xx, c, yy] = vals.map(v => v[0]), b = 1, d = 2;   /* the second letter's numbers differ, so taking one equation from the other leaves one letter */
     text = 'Solve: ' + a + 'x + ' + (b === 1 ? '' : b) + 'y = ' + (a * xx + b * yy) + ' and ' + c + 'x + ' + d + 'y = ' + (c * xx + d * yy) + '. What is ' + x.want + '?';
