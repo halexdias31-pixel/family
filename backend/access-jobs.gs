@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* FILMS NO TOPIC USES INACTIVE (owner, 22 Dec): each video no topic uses gets a row in videos_inactive and is no longer sent; the files untouched (backup first). */
+  { id: 'films-inactive-22dec', proof: () => proofFilmsInactive_(), backups: ['backup_films_inactive_22dec'], retry: true,
+    what: 'each film, video and reel no topic uses made inactive: a row in the videos_inactive tab, no longer shown, the Drive file untouched; delete its row to bring it back (each video in the backup first)',
+    change: () => filmsInactiveJob_() },
   /* ONE ACCOUNT DELETED (owner, 22 Dec): the account the owner named deleted the one recoverable way (backup first). */
   { id: 'account-gone-22dec', proof: () => proofAccountGone_(), backups: ['backup_account_gone_22dec'], retry: true,
     what: 'the one account the owner named deleted, recoverable for 30 days like any deletion (the row whole in the backup first)',

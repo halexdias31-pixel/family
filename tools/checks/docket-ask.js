@@ -27,6 +27,9 @@ function faults(plant) {
   if (plant === 'left') re('docketAsk_', 'return R && (!h || R.hours === +h[1]);', 'return true;');
   if (plant === 'day') re('docketAsk_', "lines[((day % lines.length) + lines.length) % lines.length]", 'lines[0]');
   if (plant === 'table') B.$('DOCKET_ASK_RULES_.length = 0');
+  if (plant === 'nodesc') re('docketAsk_', "desc(x) ? text_('dk-say-described', { title: nm(x), desc: desc(x) }) : nm(x)", 'nm(x)');
+  if (plant === 'about') B.$("DOCKET_ASK_RULES_.find(x => x[0] === 'delete')[1] = /^(?:delete|remove)\\s+(?:the\\s+)?(?:task\\s+)?(.+)$/i");
+  if (plant === 'this') re('docketAsk_', 'r.a = nm(next[0]);', '{}');
   B.$(`(() => {
     globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', tasks: ${JSON.stringify(TASKS)} }] }) },
       { person_id: 'P077', handle: 'kit', todo: '' }, { person_id: 'P066', handle: 'dot', todo: '' }, { person_id: 'P067', handle: 'dot', todo: '' }];
@@ -52,14 +55,21 @@ function faults(plant) {
   const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);
   const has = (t, id) => t.indexOf(TASKS.find(x => x.id === id).title) >= 0;
   let t, s0;
+  const NEXT = /^Next: Water the plants, then /;
   t = ask("What's next?");
-  if (!/^Next: Water the plants, then /.test(t)) out.push("what's next did not read the site's order: " + t);
+  if (!NEXT.test(t)) out.push("what's next did not read the site's order: " + t);
   t = ask("What's left in my 8-hourly and how long?");
   if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || /minute/.test(t)) out.push("what's left was not the 8-hourly tasks due now, without a length total (owner, 22 Dec): " + t);
   t = ask('What one-off tasks do I have?');
   if (!has(t, 'a4') || !has(t, 'a7') || /Water|Boiler|boiler|Pray|Weekly/.test(t)) out.push('one-offs were not the undated, unrepeated ones: ' + t);
   t = ask('Show me the next task');
   if (t.split('\n')[0] !== B.$('SITE_URL') + '#taskName=Water%20the%20plants' || !/Water the plants/.test(t.split('\n')[1] || '')) out.push("show did not answer the top task's card address first: " + t);
+  /* the owner's own words (22 Dec): current tasks with their descriptions; the task about …; this task; no length said anywhere */
+  t = ask('What are my tasks?');
+  if (!NEXT.test(t) || /minute/.test(t)) out.push('what are my tasks did not read the next in the site\'s order: ' + t);
+  s0 = st(); t = ask('Show me my current tasks');
+  if (!/^Next: Water the plants, then Pray \(Our Father; Amen\)/.test(t) || /minute/.test(t) || st() !== s0) out.push('current tasks were not the next in order with their descriptions: ' + t);
+  if (/how long/i.test(ask('Sing me a song'))) out.push('help still offers a length (no length totals, owner 22 Dec)');
   t = ask('Add Buy milk.');
   const mk = cell().find(x => x.title === 'Buy milk');
   if (!/^Added Buy milk/.test(t) || !mk || [].concat(mk.people || []).indexOf('P088') < 0 || mk.made_by !== 'P088' || !mk.id) out.push('add did not save the task standard: ' + t);
@@ -74,7 +84,7 @@ function faults(plant) {
   if (t !== 'Done: Call the vet.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a5@once' || B.$('__via') !== v0 + 1) out.push("mark … done did not tick by the site's done path: " + t + ' ' + B.$('__ticks.join("|")'));
   t = ask('Done');
   if (t !== 'Done: ' + TASKS[0].title + '.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a1@once') out.push('done did not tick the top task: ' + t);
-  t = ask('Delete sort the shed');
+  t = ask('Delete the task about the shed');
   if (t !== 'Deleted Sort the shed.' || !(cell().find(x => x.id === 'a7') || {}).deleted) out.push("delete did not mark the cell item's deleted detail: " + t);
   if (has(ask('What one-off tasks do I have'), 'a7')) out.push('a deleted task was still read');
   t = ask('Delete fix the fence');
@@ -83,6 +93,8 @@ function faults(plant) {
   if (!/not yours/.test(t) || st() !== s0) out.push("a row someone else made was deleted: " + t);
   t = ask('Share book the boiler with Kit');
   if (t !== 'Shared Book the boiler with Kit.' || B.$('__shares.join("|")') !== 'P088 task a6 P077') out.push('share did not go through the one share with the account: ' + t + ' ' + B.$('__shares.join("|")'));
+  t = ask('Share this task with Kit');
+  if (!/^Shared Pray with Kit\.$/.test(t) || !/P088 task a2 P077/.test(B.$('__shares.join("|")'))) out.push('share this task did not share the top task: ' + t + ' ' + B.$('__shares.join("|")'));
   s0 = st(); t = ask('Share book the boiler with nobody');
   if (!/No account is called nobody/.test(t) || st() !== s0) out.push('an unknown account was shared with: ' + t);
   s0 = st(); t = ask('Share book the boiler with dot');
@@ -140,7 +152,11 @@ function reading(plant) {
   if (!gave(t, 'Genesis 2')) out.push('the next Bible reading was not after the place: ' + JSON.stringify(t));
   t = ask('Skip');
   if (!/Skipped Genesis 2/.test(t) || ticks() !== 1) out.push('skip did not move the place without a tick: ' + t);
-  t = ask(BIBLE); ask('Go back'); t = ask(BIBLE);
+  t = ask('I already did that, give me the next one');
+  if (t !== link('Exodus 1') + 'Skipped Genesis 3. Your place is after it. Exodus 1. Say done when finished.' || ticks() !== 1) out.push('I already did that, give me the next one did not skip and give the next: ' + JSON.stringify(t));
+  t = ask(BIBLE);
+  if (!gave(t, 'Exodus 1')) out.push('after the next one was given, the reading did not stay on it: ' + JSON.stringify(t));
+  ask('Go back'); ask('Go back'); t = ask(BIBLE);
   if (!gave(t, 'Genesis 2')) out.push('go back did not step the place one back: ' + JSON.stringify(t));
   t = ask('Give me Exodus 1');
   if (t.split('\n')[0] + '\n' !== link('Exodus 1')) out.push('a chapter by its name was not given: ' + JSON.stringify(t));
@@ -156,7 +172,8 @@ module.exports = {
     { what: 'a GET that asks', p: 'get' }, { what: 'share to anyone typed', p: 'anyone' }, { what: 'show with no card address', p: 'show' },
     { what: "what's left counting every task", p: 'left' }, { what: 'a rule table that matches nothing', p: 'table' }, { what: 'the same exercise every day', p: 'day' },
     { what: 'a reading forgetting its place', p: 'place' }, { what: 'done after a reading not ticking', p: 'untick' }, { what: 'a chapter with no address', p: 'nolink' },
-    { what: 'a note counted as a done', p: 'note' }],
+    { what: 'a note counted as a done', p: 'note' }, { what: 'current tasks without their descriptions', p: 'nodesc' },
+    { what: '"the task about" taken as part of the name', p: 'about' }, { what: '"this task" looked for by name', p: 'this' }],
 };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('docket-ask: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b.p).length); miss.forEach(b => console.error('docket-ask: planted break not caught: ' + b.what));
