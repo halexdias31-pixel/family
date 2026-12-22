@@ -186,6 +186,13 @@ function nextEndsOf_(path, lib) {
 const stepNot_ = f => !!f && (f.step === false || (/(^id|Id|_id)$/.test(f.detail) && !(f.read && f.read.by === 'fn')));
 /* WHAT IS GOT COMES AFTER WHAT THE TASK IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
+/* A STEP YOUR OWN ANSWERS MAKE IS NEVER PUT BETWEEN YOU AND THE CARDS YOU ARE ANSWERING (owner, 22 Dec: Your mark has Unanswered; a filter
+   applies at once): an `attempt` step is asked at a path only if it split the view when the path was reached; an answer there moves the cards'
+   marks (a chosen mark keeps or drops them at once) but puts no new step over them. Forgotten once a paint arrives at another path (shell.js
+   paint). tools/checks/finder-mark.js */
+const ATTEMPT_SEEN_ = new Map(); let ATTEMPT_AT_ = '';
+const attemptArrive_ = () => { const b = JSON.stringify(STUFF.base); if (b !== ATTEMPT_AT_) { ATTEMPT_AT_ = b; [...ATTEMPT_SEEN_.keys()].forEach(k => { if (k.slice(k.indexOf('\u0000') + 1) !== b) ATTEMPT_SEEN_.delete(k); }); } }; /* the path arrived at keeps what was seen of it ahead (warmed), every other is forgotten */
+const attemptAsked_ = (f, n) => { const k = f.detail + '\u0000' + JSON.stringify(STUFF.filters); if (!ATTEMPT_SEEN_.has(k)) ATTEMPT_SEEN_.set(k, n >= 2); return ATTEMPT_SEEN_.get(k); };
 /* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen (a part named on its own, `alone`, once its parent is
    answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every task has one parent only; its address is
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
@@ -286,7 +293,8 @@ function nextStepsNow_(tasks) {
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.step) || by.set(c.step, []).get(c.step)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  order.forEach(f => { if (f.attempt) attemptAsked_(f, (by.get(f) || []).length); }); /* what each attempt step was at its first look, held */
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) && (!f.attempt || attemptAsked_(f, v.length)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
