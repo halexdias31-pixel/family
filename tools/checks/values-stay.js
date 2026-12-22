@@ -16,6 +16,7 @@ async function page(mode) {
     const rows = learnRows_(), caseRow = rows.find(r => r.row_id === O.CASE), byPaper = {};
     rows.forEach(r => { if (r.kind === 'question' && r.paper_id) (byPaper[r.paper_id] = byPaper[r.paper_id] || []).push(r); });
     const papers = [caseRow.paper_id].concat(Object.keys(byPaper).filter(p => p !== caseRow.paper_id && byPaper[p].length >= 12).filter((p, i) => i % 97 === 0).slice(0, 2));
+    if (O.mode === 'unmarked') papers.splice(1); /* the plant changes only its own paper's words: the others walk as in `clean`, already walked */
     const wires = byPaper[caseRow.paper_id].filter(r => String(r.question) === String(caseRow.question)).map(learnWire_);
     if (O.mode === 'marked') Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (wires.indexOf(learnWire_(r)) !== -1) s.status = Object.assign({}, s.status, { [r.row_id]: 'broken' }); })); /* as the deploy marks it */
     LEARN.use = use0;
