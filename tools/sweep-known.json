@@ -66,6 +66,12 @@
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
    "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
+  },
+  {
+   "cls": "never-settled",
+   "match": "after question=",
+   "route": "library slices (js/learn.js), unverified",
+   "why": "live, 22 Dec (an older deploy): Task › Bengali › Mark scheme › June › 2023 › question=4 did not settle within 20 s; one time in 4,000 screens, not yet reproduced, may be the network"
   }
  ]
 }

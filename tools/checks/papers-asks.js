@@ -9,11 +9,11 @@ function faults(plant) {
   if (plant === 'next') y = y.replace(/papers\.yml\/dispatches/g, 'x');
   if (!/more\.txt[\s\S]*papers\.yml\/dispatches/.test(y)) out.push('a run with work left does not ask for the next one');
   const S = require('../lib/sources.js').load(), off = S.retired(), MC = require('../machine-cards.js');
-  ['1CM', 'CBM'].forEach(id => { if (!off.includes(id)) out.push('company worksheet source ' + id + ' is not retired (owner, 22 Dec)'); });
+  ['1CM', 'CBM', 'GL'].forEach(id => { if (!off.includes(id)) out.push('source ' + id + ' is not retired (owner, 22 Dec: company worksheets, and the GL Assessment 11+ sets for good)'); });
   if (S.worksheets().some(w => off.includes(w.id))) out.push('a retired source is still fetched');
-  const rows = [{ paper_id: 'W-CBM-a', active: 'True' }, { paper_id: 'P-AQA-8300-1711-2H', active: 'True' }, { paper_id: 'P-CBM-5AD-F-0601', active: 'True' }];
+  const rows = [{ paper_id: 'W-CBM-a', active: 'True' }, { paper_id: 'P-AQA-8300-1711-2H', active: 'True' }, { paper_id: 'P-CBM-5AD-F-0601', active: 'True' }, { paper_id: 'T-GL-11P-maths-8', active: 'True' }];
   if (plant !== 'offer') MC.retiredIds(rows, off);
-  if (rows[0].active !== 'False' || rows[2].active !== 'False' || rows[1].active !== 'True') out.push('a retired source\'s set is offered, or a past paper retired with it');
+  if (rows[0].active !== 'False' || rows[2].active !== 'False' || rows[3].active !== 'False' || rows[1].active !== 'True') out.push('a retired source\'s set is offered, or a past paper retired with it');
   return out;
 }
 module.exports = { fail: 'a papers run stalls, or a retired source comes back', pass: 'papers runs go on by themselves; retired worksheet sources stay retired, kept',

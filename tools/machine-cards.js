@@ -50,7 +50,7 @@ function wholeAsOne(rows) {
    (its paper id's W-<source>- or P-<source>- prefix) is retired (data/settings/settings.json contentSources, `retired`) is made inactive for this build;
    the rows stay where they are held (the Ledger, data/questions.json), so taking the source's `retired` out brings them back. */
 function retiredIds(rows, ids) {
-  const pre = (ids || []).flatMap(id => ['W-' + id + '-', 'P-' + id + '-']); /* (its sheets, W-, and its dated sets, P-: Corbett's 5-a-day) */ let n = 0;
+  const pre = (ids || []).flatMap(id => ['W-' + id + '-', 'P-' + id + '-', 'T-' + id + '-']); /* (its sheets, W-, its dated sets, P-: Corbett's 5-a-day, and its practice tests, T-: GL Assessment's 11+) */ let n = 0;
   rows.forEach(r => { if (r && typeof r.paper_id === 'string' && pre.some(p => r.paper_id.startsWith(p)) && r.active !== 'False') { r.active = 'False'; n++; } });
   return n;
 }
@@ -65,6 +65,9 @@ function prove() {
   if (out.map(r => r.row_id).join() !== 'D-P-A,Q-B-1') throw new Error('machine-cards --prove: a held paper was added to, or an id twice');
   const rr = [{ paper_id: 'W-CBM-x', active: 'True' }, { paper_id: 'P-AQA-1', active: 'True' }, { paper_id: 'W-XYZ-y' }];
   if (retiredIds(rr, ['CBM']) !== 1 || rr[0].active !== 'False' || rr[1].active !== 'True' || rr[2].active === 'False') throw new Error('machine-cards --prove: a retired source\'s set was offered, or another set retired');
+  /* (a retired publisher's practice tests too, T-: the GL Assessment 11+ sets, owner 22 Dec) */
+  const tt = [{ paper_id: 'T-GL-11P-maths-8', active: 'True' }, { paper_id: 'T-GLX-1', active: 'True' }];
+  if (retiredIds(tt, ['GL']) !== 1 || tt[0].active !== 'False' || tt[1].active !== 'True') throw new Error('machine-cards --prove: a retired publisher\'s practice test was offered, or another retired');
 }
 function run() {
   prove();
