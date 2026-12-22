@@ -315,7 +315,7 @@ function homed(groups) {
 }
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
-  const rows = [], words = {}, groups = [], at = new Map();
+  const rows = [], words = {}, wrongs = {}, groups = [], at = new Map();   /* wrongs: each question's planted wrong answer (tools/checks/gen-all.js) */
   bindings(T, E).filter(x => x.b).forEach(x => {
     const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); }
@@ -359,11 +359,12 @@ function emit(T, E, rows0) {
       const para = (text, say) => (q.diagram ? '<!--fig-->' : '') + (say ? '<p data-say="' + require('./gen.js').escAttr(say) + '">' : '<p>') + html(text) + '</p>';
       /* each other language's words beside the English (`words_lang`, js/learn.js shows the person's): the same figure, its own sentence */
       const langs = Object.keys(q.words || {});
+      if (q.wrong != null) wrongs[id] = String(q.wrong);
       words[id] = Object.assign({ html: para(q.text, q.say) }, langs.length ? { words_lang: JSON.stringify(Object.fromEntries(langs.map(l => [l, { html: para(q.words[l].text, q.words[l].say) }]))) } : {}, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
       /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
     });
   });
-  return { rows, words };
+  return { rows, words, wrongs };
 }
 /* A SET'S ROW FIELDS (concept web step 4, 28 Nov): `gen.rows` gives a below-GCSE level its own key stage and band, taken when that is the first
    `gen.level` its node is taught at (GCSE first, so a GCSE set is as it was); else the country's `gen.row`. */
