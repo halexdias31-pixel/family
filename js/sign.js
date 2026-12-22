@@ -56,13 +56,17 @@ function signAnswer_(typed, box) {
   if (box) box.value = '';
   SIGN.at = 'item'; /* what the site says next is said on this task (Change PIN says its own on one's own card) */
   if (USER) { if (/^sign\s*out$/i.test(v)) { pathGo_({ t: 'signout' }); return; } SIGN.said = { w: 'sign-out-how' }; paint(); return; }
-  const m = /^@?(\S+)\s+(\d{4})$/.exec(v);
+  /* ANYONE SIGNS UP, ONE WAY FOR EVERYONE (owner, 22 Dec): `new <first name> <PIN> [birthday] [@parent ...]` on this same card makes the
+     account and signs it in (backend post-signin.gs postSignUp_); a child names each parent's @handle. tools/checks/sign-up.js. */
+  const nu = /^new\s+(\S+)\s+(\d{4})(?:\s+(\d{4}-\d{2}-\d{2}))?((?:\s+@\S+)*)$/i.exec(v);
+  if (/^new\s/i.test(v) && !nu) { SIGN.said = { w: 'msg-signup-how' }; paint(); return; }
+  const m = nu ? [v, nu[1], nu[2]] : /^@?(\S+)\s+(\d{4})$/.exec(v);
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
   /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
   let at = null; try { const si = stuffTasksBuild_().find(signTaskOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ detail: 'type', value: tv }]; } catch (e) { at = null; }
   /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the entry carries the signed-in payload; load() draws from it, asking nothing more. */
-  signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
+  signSend_(nu ? { action: 'signUp', firstName: who, pin, dob: nu[3] || '', parents: JSON.stringify((nu[4] || '').trim().split(/\s+/).filter(Boolean)) } : { action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
     USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
@@ -95,8 +99,6 @@ function signSend_(body, ok, o = {}) {
       SIGN.step = ''; SIGN.said = ''; ok(d); });
   SIGN.busy = true; SIGN.said = ''; paint(); send();
 }
-/* NOBODY SIGNS UP (owner.json decisions, People: only the owner makes accounts, through a person's card, backend/post-family.gs
-   postPersonSave_): no Create account anywhere. tools/checks/no-signup.js. */
 /* CHANGE PIN (owner, 4 Dec): on their own settings; the current PIN's four digits, then the new PIN's four, each a dot on the path; the
    eighth saves. A wrong current PIN is one entry pill, and the digits start again. The digits live in SIGN.pin only. because: persons */
 function signPinChange_() { if (!USER || SIGN.busy) return; SIGN.at = ''; SIGN.step = SIGN.step === 'change' ? '' : 'change'; SIGN.pin = []; SIGN.said = ''; paint(); }

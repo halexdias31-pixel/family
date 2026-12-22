@@ -28,8 +28,35 @@ function postVerifyLogin_(body, action, began) {
     error: text_('msg-sign-in-with-the-email-on') });
 }
 
-/* NOBODY SIGNS UP (owner.json decisions, People): there is no register; the owner makes accounts through a person's card
-   (backend/post-family.gs postPersonSave_). tools/checks/no-signup.js. */
+/* ANYONE SIGNS UP, ONE WAY FOR EVERYONE (owner, 22 Dec, owner.json "People, sharing and privacy"): through the Sign in card (js/sign.js
+   signAnswer_: `new <first name> <PIN> [birthday] [@parent ...]`). The account takes a free handle made from the first name (handleMake_, the
+   owner's way too) and its PIN, and is signed in at once. A CHILD'S ACCOUNT LINKS TO ITS PARENTS: one whose birthday puts them under the adult
+   age (adultAge_) may name existing accounts as parents, each one `family` row (parent_id, child_id); the link's only effect is that every task
+   the child makes or is given is shared with those parents (items.gs taskViewer_, taskSharedWith_). Nobody else is linked; an adult naming a
+   parent is refused. tools/checks/sign-up.js. */
+function postSignUp_(body, action, began) {
+  const t = readKind_('person'), first = S(body.firstName).trim().slice(0, NAME_MAX), pin = S(body.pin);
+  if (!first || !/^[0-9]{4}$/.test(pin)) return jsonOut({ success: false, why: 'how', error: text_('msg-signup-how') });
+  if (pinWeak_(pin)) return jsonOut({ success: false, why: 'weak', error: text_('msg-pick-something-less-guessable-than-that') });
+  const dob = adminDobDetails_(S(body.dob)), bad = dobRefusal_(dob);
+  if (bad) return jsonOut({ success: false, why: 'dob', error: bad });
+  const draft = { person_id: newId_('P'), joined_on: new Date(), first_name: first, date_of_birth: dobIn(dob) };
+  const age = personAge_(draft), child = age !== null && age < adultAge_(''), asked = listOf_((p => { try { return typeof p === 'string' && /^\[/.test(p) ? JSON.parse(p) : p; } catch (e) { return []; } })(body.parents)).map(S).filter(Boolean);
+  if (asked.length && !child) return jsonOut({ success: false, why: 'adult', error: text_('msg-signup-parent-adult') });
+  const parents = [];
+  for (let i = 0; i < asked.length; i++) { const hit = identityRows_(t.rows, asked[i]).rows;
+    if (hit.length !== 1) return jsonOut({ success: false, why: 'parent', error: text_('msg-signup-parent-unknown', { handle: asked[i].replace(/^@+/, '') }) });
+    if (parents.indexOf(pidOf_(hit[0])) === -1) parents.push(pidOf_(hit[0])); }
+  const handle = handleMake_(draft);
+  if (!handle) return refuse_('err-no-free-handle', 'no-handle');
+  const row = addRow(t, Object.assign(draft, { handle, pin: authPinHash_(pin), came_from: 'signup' }));
+  if (!row) return jsonOut({ success: false, why: 'server', error: text_('msg-the-people-tab-could-not-be') });
+  const fam = readKind_('family_link');
+  parents.forEach(p => addRow(fam, { [colName_('parentId')]: p, [colName_('childId')]: pidOf_(draft) }));
+  clearCache();
+  recordEvent_(pidOf_(draft), 'sign-up', parents.length ? 'child' : 'self', 'people:' + pidOf_(draft), {}, true);
+  return loginEntryFor_(row, authNewSession_(t, row), { made: true });
+}
 
 /* changePin: their own PIN, the current one asked first; the phone that changed it gets a new session, every other one ends. because: persons */
 function postChangePin_(body, action, began) {

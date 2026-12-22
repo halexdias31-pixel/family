@@ -33,7 +33,7 @@ function run() {
   /* A LIBRARY ROW IS ITS MAKER'S (owner, 9 Dec: made_by decides, never a role): any signed-in person may save or delete one, and the
      one write (taskWrite_) keeps each to the rows whose made_by names them. */
   const MEANT_WIDER_ITEMS = Object.fromEntries(['question', 'content', 'practical'].flatMap(k => [[k + ':save', ['member']], [k + ':delete', ['member']]]));
-  /* NOBODY SIGNS UP (owner.json decisions, People, 9 Dec): `register` is gone on purpose; tools/checks/no-signup.js holds it gone. */
+  /* ANYONE SIGNS UP (owner, 22 Dec): through signUp (tools/checks/sign-up.js); the old `register` stays gone. */
   /* BOOKING IS ADDING A TASK (owner, 9 Dec): `makeLesson` (lesson:make), never called by the site, is gone; a lesson is a task with a time, place and price. */
   const MEANT_GONE = { register: true, makeLesson: true, childAllows: true /* no relations (owner, 9 Dec) */, lessons: true /* a lesson is a task (owner, 13 Dec): no lesson fetch */ };
   let names_ = 0;

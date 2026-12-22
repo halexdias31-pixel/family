@@ -96,7 +96,7 @@ fault impossible because the field exists once, with one type, or the kind is go
   per-part tick-counts`
 - gone kinds/stores (nothing left to drift): `answers-gone answers-own
   answer-only marks-gone marks-beside rel-gone venues-gone saving-gone
-  docket-cells-gone day-parts-gone old-gone deleted no-roles no-signup
+  docket-cells-gone day-parts-gone old-gone deleted no-roles sign-up
   no-rotation rotation-walk food-notes outcomes task-answer
   task-book task-private task-sharing booking-task booking-readers
   book-items person-lessons signed-person sign-states sign-in-reads
