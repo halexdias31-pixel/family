@@ -44,6 +44,10 @@ function faults(read, plant) {
     if (q.kind === 'plural' && D.counted().includes(q.key) && (R0(d.word).pos || []).includes('n')) want = q.key;
     if ((q.kind === 'opposite' || q.kind === 'synonym') && ks.every(k => (R0(d.word)[q.kind === 'opposite' ? 'ant' : 'syn'] || []).includes(k) && can(k))) want = q.key;
     if (q.kind === 'verb') { const v = D.wordsOf(d.sentence).filter(w => (R0(w).pos || []).includes('v')); if (v.length === 1) want = v[0]; }
+    const opts = () => String(q.text).replace(/^.*: /, '').replace(/\?$/, '').split(/, | ou /);
+    if (q.kind === 'rhyme') { const hit = opts().filter(w => D.rime(w) && D.rime(w) === D.rime(d.word)); if (hit.length === 1) want = hit[0]; }
+    if (q.kind === 'beats' && D.beats(d.word)) want = String(D.beats(d.word));
+    if (q.kind === 'odd') { const I = w => R0(w).isa || [], inn = opts().filter(w => I(w).includes(d.kind_of)), o = opts().filter(w => !I(w).includes(d.kind_of)); if (inn.length === 3 && o.length === 1) want = o[0]; }
     if (q.kind === 'homophone' && (R0(d.word).sounds || [])[0] && (R0(d.word).sounds || [])[0] === (R0(d.other).sounds || [])[0]) want = d.word;   /* checked by the English web's own rules, the same engine */
     if (want == null) { out.push(id + ': its answer is not worked out again (' + q.kind + ')'); return; }
     if (q.key !== want && q.key.split(' | ')[0] !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
