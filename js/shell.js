@@ -477,7 +477,8 @@ function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SET
   const k = lang_() + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C)); return CURRIC_OF_.get(k); }
 function curriculumNow_(d, C) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length) return {};
   const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))], cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))];
-  return { country: cs.map(countryName_), skill: sk.map(s => { const code = s.split(' ')[1]; return code + ' ' + (C.say[code] || ''); }) }; }
+  const say = s => { const code = s.split(' ')[1]; return code + ' ' + (C.say[code] || ''); }, skillIn = {}; sk.forEach(s => { skillIn[say(s)] = countryName_(s.split(' ')[0]); });
+  return { country: cs.map(countryName_), skill: sk.map(say), skillIn }; } /* each skill's own country (`skillIn`), for a card under a chosen country */
 /* A QUESTION'S OWN AIDS ARE DETAILS (owner, 13 Dec card v4): each value of its own `needs` one tag, in its order; one that names a tool the
    card can open (a ruler, a protractor: view.js cardMeasure_) is tapped to open it under the card. No general tool (a calculator) is a card
    button: it is its own task, under Task › Tool. tools/checks/card-spec.js */
@@ -539,11 +540,13 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
      its level), so a set of one question says none of them again on its card. tools/checks/card-own.js */
   const setOnly = one && vs.length === 1 && STUFF.filters.some(c => c.detail === 'set' && c.value !== ANY_), setCard = setOnly ? cardSetOf_(x) : null;
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per task, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
-  stepOrder_().filter(f => (open.has(f.detail) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
+  stepOrder_().filter(f => ((open.has(f.detail) || f.card) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && (!stepNot_(f) || f.card)).forEach(f => { /* `card`: said on the card though never a step (a country's skill) */
+    const inOf = f.within && f.read && f.read.by === 'fn' ? (() => { const ch = STUFF.filters.filter(c => c.detail === f.within && c.value !== ANY_).map(c => spellKey_(String(c.value))), [fn, part] = String(f.read.col).split('.'); if (!ch.length || typeof self[fn] !== 'function') return null; const m = (self[fn](x) || {})[part + 'In'] || {}; return v => ch.indexOf(spellKey_(String(m[v] || ''))) !== -1; })() : null; /* `within`: under a chosen value of that detail, only the values that are its (a UK path shows no BNCC skill) */
     ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.detail])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
       /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
          record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
       if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.detail, v: t, say: t })); return; }
+      if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
