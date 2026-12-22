@@ -19,7 +19,10 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-1111111111111111111111119120\n', mathsPapers = new Set();
+/* (owner, 22 Dec: a science paper's powers, subscripts and tall brackets were read flat, "1.0 × 10−15 m", ~1,000 rows withheld: the sciences
+   print maths too, and are read with it) */
+const MATHS_SUBJECTS = /\bmath|statistic|physics|chemistry|biology|science/i;
+const MATHS_MARK = '\u2063maths-1111111111111111111111119121\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
 const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
@@ -479,7 +482,10 @@ function judge(heldRows, got, noMs) {
   /* A QUESTION HELD BY ITS NUMBER ALONE where the paper prints only its parts ("01" where AQA 7037 prints 01.1 ... 01.4): the row is its
      first part, when no other row holds that part. The id stays; only where it is read changes. because: word:derive (least work: code does it, not a person) */
   const place0 = r => placeOfId(r.row_id.slice(base.length)), heldAt = new Set(heldRows.map(place0));
-  const place = r => { const p = place0(r); return p && /^\d+$/.test(p) && !byPlace.has(p) && byPlace.has(p + '.1') && !heldAt.has(p + '.1') ? p + '.1' : p; };
+  /* (and a part held by its letter where the paper prints its first numeral under it, "19b" held where 19(b)(i) and (ii) are printed, the
+     (i) beside the (b) once missed: the row is its (i), when no row holds that) */
+  const place = r => { const p = place0(r); return p && /^\d+$/.test(p) && !byPlace.has(p) && byPlace.has(p + '.1') && !heldAt.has(p + '.1') ? p + '.1'
+    : p && /^\d+[a-h]$/.test(p) && !byPlace.has(p) && byPlace.has(p + 'i') && !heldAt.has(p + 'i') ? p + 'i' : p; };
   const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
     .sort((a, b) => b.place.length - a.place.length)[0];
   const map = [], miss = [], retire = [], fix = [], extra = new Map();
@@ -722,7 +728,7 @@ async function words_main(argv) {
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
-  all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
+  all.forEach(r => { if (r.kind === 'document' && r.paper_id && MATHS_SUBJECTS.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
   /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
   chain.papers.forEach(x => { if (x.sheet && /\bmath/i.test(String((x.sheet.card || {}).subject || ''))) mathsPapers.add(x.paper_id); });
@@ -863,4 +869,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers, MATHS_SUBJECTS });
