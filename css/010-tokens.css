@@ -11,6 +11,8 @@
   /* ONE WORD SIZE: the reader's own. (pills) because: site.form+persons */
   --fs-text: 1rem; /* (person) because: persons (the reader's own size) */ /* choices:type */
   --font: ui-monospace, Menlo, Consolas, 'SF Mono', 'Cascadia Mono', 'Liberation Mono', monospace;
+  /* MATHS IN A MATH FONT, whatever the body's type (owner, 22 Dec: the notation looked goofy): the platform's own math face first. because: world:standards */
+  --font-math: math, 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'STIXGeneral', serif;
   /* A FINGERTIP (WCAG 2.5.5: 44 CSS px). (person) because: persons+world:standards */
   --target: calc(var(--space) * 5.5); /* 44 CSS px at the reader's 16 px: a fingertip from the one gap. because: persons+world:standards */
   --hair: 1px; /* because: persons (the least line a screen draws, seen clearly) */

@@ -125,14 +125,14 @@ function svgOwn_(svg) {
     if ((a.name === 'href' || a.name === 'xlink:href') && /^#/.test(a.value) && own.has(a.value.slice(1))) n.setAttribute(a.name, a.value + sfx);
     else if (/url\(/.test(a.value)) n.setAttribute(a.name, a.value.replace(re, (m, q, id) => (own.has(id) ? 'url(#' + id + sfx + ')' : m))); }));
 }
-/* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
+/* A RECORD'S OWN MARKUP, made safe (no script, frame or handler) and its maths set as MathML, to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
   t.innerHTML = String(h || '');
   t.content.querySelectorAll('svg').forEach(svgOwn_);
   t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(n => n.remove());
   t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
-  return t.innerHTML;
+  return mathml_(t.innerHTML); /* its maths drawn as maths (js/shared-typeset.js mathml_) */
 }
 /* A PEN STROKE, drawn while the pen moves (the one part made between screens: the person's own mark as they make it). because: should.grow */
 const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };
@@ -341,7 +341,7 @@ const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => ne
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
 const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the detail's own name in words; a name that reads badly is renamed */
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  return capFirst_(s); };
+  return capFirst_(sayWords_(s)); }; /* in the person's language (sayWords_). because: persons */
 const detailWords_ = (k, p, v) => {
   if (detailUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   if (detailUnit_(k, p) === SHARED_SETTINGS.currency && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) }); /* a price in pounds (owner, 11 Dec: one task standard) */
