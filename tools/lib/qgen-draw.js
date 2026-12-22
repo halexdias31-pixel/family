@@ -222,6 +222,8 @@ function draw(kind, size, label) {
   const k = KINDS[kind];
   if (!k) throw new Error('no diagram kind "' + kind + '" (kinds: ' + Object.keys(KINDS).join(', ') + ')');
   const { body, say } = k(size, label);
+  /* A FIGURE THAT CANNOT BE DRAWN IS NEVER MADE: a position or size that is not a number (NaN, undefined) stops the build here */
+  const bad = /="[^"]*(?:NaN|undefined|Infinity)[^"]*"/.exec(body); if (bad) throw new Error('diagram ' + kind + ' drew ' + bad[0] + ' from ' + JSON.stringify(size));
   return require('./fig-norm.js').norm('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(say) + ' (not drawn accurately)">' + body + '</svg>');
 }
 const labels = svg => (String(svg).match(/<text\b[^>]*>([^<]*)<\/text>/g) || []).map(t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
@@ -234,7 +236,8 @@ function ofTemplate(t, env, evaluate, fill) {
   const size = {}, label = {};
   Object.keys(d.size || {}).forEach(k => { const v = d.size[k]; size[k] = Array.isArray(v) ? v.map(e => evaluate(String(e), env)) : evaluate(String(v), env); });
   Object.keys(d.label || {}).forEach(k => { const v = d.label[k]; label[k] = Array.isArray(v) ? v.map(p => fill(p, env)) : fill(v, env); });
-  Object.keys(size).filter(k => Array.isArray(size[k])).forEach(k => {
+  /* a list of coordinates (grid-points: pts, mirror) keeps its 0s, which are places, not absent parts */
+  Object.keys(size).filter(k => Array.isArray(size[k]) && d.kind !== 'grid-points').forEach(k => {
     const keep = size[k].map(v => Number(v) !== 0);
     size[k] = size[k].filter((_, i) => keep[i]);
     if (Array.isArray(label[k])) label[k] = label[k].filter((_, i) => keep[i]);

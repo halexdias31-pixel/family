@@ -260,6 +260,9 @@ function web(S) {
       ids.push(id); });
     if (ids.length) templates[STEM + x.id] = ids;
   });
+  /* A BLANK NO DERIVATION FILLS IS NEVER SHOWN: a definition, step or question saying undefined or NaN stops the build here */
+  nodes.forEach(n => { const t = [n.name, n.def].concat(n.practical || []).join(' | '); if (M().holed(t)) throw new Error('science web: ' + n.id + ' says ' + t.slice(0, 160)); });
+  questions.forEach(q => { const t = [q.text, q.key, q.wrong].join(' | '); if (M().holed(t)) throw new Error('science web: ' + q.id + ' says ' + t.slice(0, 160)); });
   const lv = [...new Set(nodes.map(n => n.levels[0]))];
   return { about: 'THE SCIENCE WEB, DERIVED (tools/lib/science-derive.js): built every time from its premise and its recorded observations.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
