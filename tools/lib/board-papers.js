@@ -55,6 +55,10 @@ function files(layout, html, base) {
     files_one(g, layout.roles[String(g.role || '').toUpperCase()]);
   }
   function files_one(g, role) {
+    /* A BOOKLET LISTED AS A QUESTION PAPER (22 Dec: OCR lists "Question paper - Geographical exploration resource booklet" beside the paper
+       itself, so it was taken for a second question paper and dropped, and ~2,000 questions naming its figures were withheld): a file whose
+       name or address says resource booklet, source booklet or insert is the paper's insert */
+    if (role === 'qp' && /resource[\s_-]?booklet|source[\s_-]?booklet|\binsert\b/i.test(String(g.name || '') + ' ' + String(g.url || ''))) role = 'insert';
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
     const url = (base ? new URL(g.url, base).href : g.url).replace(/&amp;/g, '&'), title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
     /* (`title`, if given: the file's name as a template of its groups; a table's entry is named by its place, not for people) */
