@@ -5,15 +5,12 @@
    "My tasks" owned by this account is adopted once, else one is made. Private: never shared. Written through the Drive API with the existing
    drive scope (UrlFetchApp + ScriptApp.getOAuthToken; a plain-text upload converted to a Doc), so no new OAuth scope. tools/checks/docket-doc.js.
    because: owner */
-const DOCKET_DOC_ = { title: 'My tasks', idKey: 'DOCKET_DOC_ID', sumKey: 'DOCKET_DOC_SUM', mime: 'application/vnd.google-apps.document',
-  api: 'https://www.googleapis.com/drive/v3/files', up: 'https://www.googleapis.com/upload/drive/v3/files',
-  heads: { regular: 'Daily, weekly and monthly', once: 'One-offs' } };
-const DOCKET_DOC_DAYS_ = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOCKET_DOC_MONTHS_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOCKET_DOC_ = { title: 'My tasks', idKey: 'DOCKET_DOC_ID', sumKey: 'DOCKET_DOC_SUM', mime: 'application/vnd.google-apps.document', api: 'https://www.googleapis.com/drive/v3/files', up: 'https://www.googleapis.com/upload/drive/v3/files', week: 168, fnv: [0x811c9dc5, 0x01000193, 16777619, 2246822519], radix: 36, errMax: 200, httpOk: 300, days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], byday: ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], say: { intro: 'This is a read-only copy of my task list from my website, in the order I should do them (earliest due first). "Due" is when the next one is due; "Repeats" says how often a task comes back.', stamp: 'Last updated: ', zone: ' (UK time)', hour: 'Every hour', hours: 'Every %n hours', regular: 'Daily, weekly and monthly', once: 'One-offs', none: '(none)', untitled: '(untitled)' } };
 /* a wall-clock minute (tickMin_) said "Tue 22 Dec 2026, 14:00" (no time when it is midnight of a bare date). */
 function docketDocWhen_(m, timed) {
   if (m == null) return '';
   const d = new Date(m * 6e4), p = n => ('0' + n).slice(-2);
-  return DOCKET_DOC_DAYS_[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + DOCKET_DOC_MONTHS_[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + (timed || m % TICK_DAY_MIN ? ', ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) : '');
+  return DOCKET_DOC_.days[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + DOCKET_DOC_.months[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + (timed || m % TICK_DAY_MIN ? ', ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) : '');
 }
 const docketDocLen_ = n => { const h = Math.floor(n / 60), m = n % 60; return [h ? h + (h === 1 ? ' hour' : ' hours') : '', m ? m + (m === 1 ? ' minute' : ' minutes') : ''].filter(Boolean).join(' ') || '0 minutes'; };
 /* HOW OFTEN, IN WORDS: "every 8 hours", "daily", "every 2 days", "weekly", "weekly on Mon, Thu", "monthly", "yearly"; '' for a one-off. */
@@ -21,8 +18,8 @@ function docketDocRepeat_(x) {
   const r = repeatRead_(x);
   if (!r) return '';
   if (r.hours) { const h = r.hours, n = (k, one, many) => (h / k === 1 ? one : 'every ' + h / k + ' ' + many);
-    return h % 168 === 0 ? n(168, 'weekly', 'weeks') : h % 24 === 0 ? n(24, 'daily', 'days') : h === 1 ? 'every hour' : 'every ' + h + ' hours'; }
-  const R = repeatRule_(x), k = +(R.INTERVAL || 1), by = R.BYDAY ? ' on ' + R.BYDAY.split(',').map(c => DOCKET_DOC_DAYS_[['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(c.slice(-2))] || c).join(', ') : R.BYMONTHDAY ? ' on day ' + R.BYMONTHDAY : '';
+    return h % DOCKET_DOC_.week === 0 ? n(DOCKET_DOC_.week, 'weekly', 'weeks') : h % 24 === 0 ? n(24, 'daily', 'days') : h === 1 ? 'every hour' : 'every ' + h + ' hours'; }
+  const R = repeatRule_(x), k = +(R.INTERVAL || 1), by = R.BYDAY ? ' on ' + R.BYDAY.split(',').map(c => DOCKET_DOC_.days[DOCKET_DOC_.byday.indexOf(c.slice(-2))] || c).join(', ') : R.BYMONTHDAY ? ' on day ' + R.BYMONTHDAY : '';
   const w = { WEEKLY: ['weekly', 'weeks'], MONTHLY: ['monthly', 'months'], YEARLY: ['yearly', 'years'], DAILY: ['daily', 'days'] }[R.FREQ] || ['repeating', 'times'];
   return (k > 1 ? 'every ' + k + ' ' + w[1] : w[0]) + by;
 }
@@ -45,7 +42,7 @@ function docketDocText_(tasks, now, tried) {
     const due = tickAtOn_(x, tickDueOfNow_(x, now)), dl = tickMin_(x.deadline), len = taskLen_(x), rep = docketDocRepeat_(x);
     const note = [x.note, x.notes].filter(v => S(v).trim()).map(v => S(v).trim().replace(/\s*\n\s*/g, ' ')).join(' ');
     const rest = S(x.title).split('\n').slice(1).join(' ').trim();
-    const lines = ['- ' + (titleHead_(x.title) || '(untitled)')];
+    const lines = ['- ' + (titleHead_(x.title) || DOCKET_DOC_.say.untitled)];
     if (rep) lines.push('  Repeats: ' + rep);
     if (due != null) lines.push('  Due: ' + docketDocWhen_(due, whenTimed_(whenRead_(x).start || '') || !!atOf_(x)));
     if (dl != null) lines.push('  Deadline: ' + docketDocWhen_(dl, /T\d\d:\d\d/.test(S(x.deadline))));
@@ -54,21 +51,21 @@ function docketDocText_(tasks, now, tried) {
     if (note) lines.push('  Notes: ' + note);
     groups[g].push(lines.join('\n'));
   });
-  const parts = ['My tasks', 'This is a read-only copy of my task list from my website, in the order I should do them (earliest due first). "Due" is when the next one is due; "Repeats" says how often a task comes back.'];
+  const W = DOCKET_DOC_.say, parts = [DOCKET_DOC_.title, W.intro];
   /* "Every 8 hours" (each hourly period its own heading, shortest first), then daily/weekly/monthly, then one-offs. */
   const hk = Object.keys(groups).filter(g => g.charAt(0) === 'h').sort((a, b) => +a.slice(1) - +b.slice(1));
-  hk.forEach(g => parts.push((g === 'h1' ? 'Every hour' : 'Every ' + g.slice(1) + ' hours') + '\n' + groups[g].join('\n')));
-  ['regular', 'once'].forEach(g => parts.push(DOCKET_DOC_.heads[g] + '\n' + ((groups[g] || []).length ? groups[g].join('\n') : '(none)')));
-  return { stamp: 'Last updated: ' + docketDocWhen_(tickMin_(now), true) + ' (UK time)', body: parts.join('\n\n') };
+  hk.forEach(g => parts.push((g === 'h1' ? W.hour : W.hours.replace('%n', g.slice(1))) + '\n' + groups[g].join('\n')));
+  ['regular', 'once'].forEach(g => parts.push(W[g] + '\n' + ((groups[g] || []).length ? groups[g].join('\n') : W.none)));
+  return { stamp: W.stamp + docketDocWhen_(tickMin_(now), true) + W.zone, body: parts.join('\n\n') };
 }
 const docketDocJoin_ = t => t.body.replace('\n\n', '\n' + t.stamp + '\n\n') + '\n';
 /* PURE: what to do given the text and the last body written: 'skip' when the body is the same. */
 const docketDocNeed_ = (t, lastSum) => (lastSum && lastSum === docketDocSum_(t.body) ? 'skip' : 'write');
 /* PURE: a short sum of the body (two FNV-1a passes and its length), kept to tell an unchanged Docket. */
-const docketDocSum_ = s => { let a = 0x811c9dc5, b = 0x01000193; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; } return s.length + '-' + a.toString(36) + '-' + b.toString(36); };
+const docketDocSum_ = s => { const F = DOCKET_DOC_.fnv; let a = F[0], b = F[1]; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, F[2]) >>> 0; b = Math.imul(b ^ c, F[3]) >>> 0; } return s.length + '-' + a.toString(DOCKET_DOC_.radix) + '-' + b.toString(DOCKET_DOC_.radix); };
 function docketDocFetch_(url, o) {
-  const r = UrlFetchApp.fetch(url, Object.assign({ muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }, o || {}));
-  if (r.getResponseCode() >= 300) throw new Error('docket doc: drive ' + r.getResponseCode() + ' ' + S(r.getContentText()).slice(0, 200));
+  const r = urlFetch_(url, Object.assign({ muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }, o || {}));
+  if (r.getResponseCode() >= DOCKET_DOC_.httpOk) throw new Error('docket doc: drive ' + r.getResponseCode() + ' ' + S(r.getContentText()).slice(0, DOCKET_DOC_.errMax));
   return JSON.parse(r.getContentText() || '{}');
 }
 /* THE DOC'S ID: the stored one, else an existing "My tasks" this account owns (adopted once), else a new one; never shared. */
