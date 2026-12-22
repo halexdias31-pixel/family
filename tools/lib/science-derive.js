@@ -115,8 +115,8 @@ function ideas(S) {
       unit: n => V.quantities[n.replace(/ on (one|the other) side$/, '')], from: d.id, stands: div && div.id, steps: d.steps + 1, f: ([F, a, G]) => F * a / G, pre: 'Balanced: ',
       gen: h => { const G = 2 + h % 9, b = 2 + (h >>> 4) % 9, a = 2 + (h >>> 8) % 9; return [G * b / a, a, G]; } }); });
   /* A FORMULA'S MASS (scienceWeb `atomicMasses`: each element's relative atomic mass, recorded): each atom's mass times how many, added */
-  /* the elements a topic uses, their relative atomic masses read from the recorded source (address, sha256, date), rounded as recorded */
-  const AM = V.atomicMasses || {}, AR = Object.fromEntries(Object.entries(AM.values || {}).map(([e, v]) => [e, +v.toFixed(AM.round || 0)])), els = Object.keys(AR);
+  /* the elements a topic uses, their standard atomic weights read from the recorded source (address, sha256, date): an interval's middle, rounded as recorded */
+  const AM = V.atomicMasses || {}, AR = Object.fromEntries(Object.entries(AM.values || {}).map(([e, v]) => [e, +([].concat(v).reduce((a, b) => a + b, 0) / [].concat(v).length).toFixed(AM.round || 0)])), els = Object.keys(AR);
   if (els.length) out.push({ id: 'relative-formula-mass-from-a-formula', rule: 'formula', name: 'Relative formula mass from a formula', q: 'relative formula mass', from: 'measure', stands: plus && plus.id, steps: 3, AR,
     mass: f => { let t = 0, ok = true; f.replace(/([A-Z][a-z]?)(\d*)/g, (_, e, n) => { if (!(e in AR)) ok = false; t += AR[e] * (n ? +n : 1); return ''; }); return ok ? t : NaN; } });
   /* HALVING (scienceWeb `halvings`: a quantity that halves in each of a time, its half-life): repeated halving is dividing by 2 to the power
@@ -289,11 +289,13 @@ function retired(hand, S) {
   (hand || []).filter(t => /^sc-/.test(t.id)).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
     const by = new Set();
-    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph0 = (/(?:Calculate|Estimate) (?:the|its|their) (.*?)(?:\.\s|\.?$)/i.exec(tx) || [])[1]; if (!ph0) return false;
+    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph0 = (/(?:Calculate|Estimate) (?:the |its |their |(?=how far))(.*?)(?:\.\s|\.?$)/i.exec(tx) || [])[1]; if (!ph0) return false;
       /* "the speed of the wave" names the wave speed */
-      const ph = ph0.replace(/^(\w+) of the (\w+)\b/, (m, a, b) => (names.includes(b + ' ' + a) ? b + ' ' + a : m));
+      /* "how far" asks a distance; a kind's name (amount: the number of moles) asks what it is */
+      const ph = ph0.replace(/^how far\b/i, 'distance').replace(/^(\w+) of the (\w+)\b/, (m, a, b) => (names.includes(b + ' ' + a) ? b + ' ' + a : m));
       /* the quantity asked: the longest the web names inside what is asked to calculate ("the resultant force", "the mean rate of reaction") */
-      const askedName = /\bmean time\b/i.test(ph) ? 'mean time' : (names.map(n => [n, ph.toLowerCase().search(new RegExp('\\b' + n + '\\b'))]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1] || b[0].length - a[0].length).map(([n]) => n)[0] || '');   /* the earliest named, the longest there */
+      const KD = V.kinds || {}, askedName0 = /\bmean time\b/i.test(ph) ? 'mean time' : (names.concat(Object.keys(KD)).map(n => [n, ph.toLowerCase().search(new RegExp('\\b' + n + '\\b'))]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1] || b[0].length - a[0].length).map(([n]) => n)[0] || '');   /* the earliest named, the longest there */
+      const askedName = !names.includes(askedName0) && KD[askedName0] && names.includes(KD[askedName0]) ? KD[askedName0] : askedName0;
       if (!askedName) return false;
       const nums = QG.numbersIn(tx), toks = [...tx.matchAll(/(\d+(?:\.\d+)?)\s*([^\s.,;:()]*)/g)].map(m => [+m[1], m[2]]);
       const ks = String(q.key).split('|')[0].trim(), km = /(-?\d+(?:\.\d+)?)\s*(.*)$/.exec(ks), k0 = km ? +km[1] : NaN; if (!isFinite(k0)) return false;
@@ -304,8 +306,9 @@ function retired(hand, S) {
          holds with the key in that place and the question's numbers in the others (any arrangement); a condition (an echo) the question says */
       const asked0 = askedName.toLowerCase();
       if (all.some(x => x.mass && x.q === asked0)) { const fm = /formula[^.]*? is ((?:[A-Z][a-z]?\d*)+)\b/.exec(tx), x = all.find(y => y.mass); if (fm && Math.abs(x.mass(fm[1]) - k0) < 1e-9) { by.add(x.id); return true; } }
-      const own = all.filter(x => x.f && x.vars.concat([x.q]).includes(asked0) && (!x.say || x.say.test(tx))).find(x => { const pl = x.vars.concat([x.q]), at = pl.indexOf(asked0);
-        return perms(nums, pl.length - 1).some(vs => { const v = vs.slice(); v.splice(at, 0, k0); return Math.abs(x.f(v.slice(0, -1)) - v[v.length - 1]) < 1e-9 * Math.max(1, Math.abs(v[v.length - 1])); }); });
+      const fits = (n) => n === asked0 || n.startsWith(asked0 + ' on ');   /* "distance" asks a distance on one side or the other */
+      const own = all.filter(x => x.f && x.vars.concat([x.q]).some(fits) && (!x.say || x.say.test(tx))).find(x => { const pl = x.vars.concat([x.q]);
+        return pl.map((n, i) => i).filter(i => fits(pl[i])).some(at => perms(nums, pl.length - 1).some(vs => { const v = vs.slice(); v.splice(at, 0, k0); return Math.abs(x.f(v.slice(0, -1)) - v[v.length - 1]) < 1e-9 * Math.max(1, Math.abs(v[v.length - 1])); })); });
       if (own) { by.add(own.id); return true; }
       const asked = askedName.toLowerCase(), hit = rel.find(x => { const ns = Object.keys(x.p); if (!ns.includes(asked) || (x.rule === 'rest' && !/\brest\b/i.test(tx))) return false;   /* a condition (from rest) the question must say */ const others = ns.filter(n => n !== asked && !(n in (V.constants || {})));
         const per = /\bper (second|minute|hour)\b/i.exec(ph), inU = /\bin ([^()]+?)\s*(?:\(|$)/.exec(ph), CS = V.constants || {}, uq = n => ((x.units || {})[n] || (n in U ? U[n] : n === x.q && x.op ? U[x.a] + '/' + [].concat(x.b).map(y => U[y]).join(' ') : '')), k = pct ? kraw : conv(kraw, km[2] || (inU && unit(inU[1].replace(/ per /g, '/')) ? inU[1].replace(/ per /g, '/') : per ? '/' + per[1] : ''), asked, uq(asked)), dp = /to (\d+) decimal place/i.exec(tx); if (k == null || !others.every(says) || toks.length < others.length) return false;
