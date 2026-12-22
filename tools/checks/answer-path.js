@@ -85,7 +85,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
   for (const r of pick) { const x0 = recOf_(r, r.kind), k = learnKeyOf_(x0), id = (r.paper_id || '') + ' Q' + (r.question || '');
     pathGo_({ t: 'clear' }); await wait(100);
     for (let step = 0; step < 16 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); step++) {
-      const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; const D = detailDef_(f); return !!D && detailOwn_(D, x0).some(t => spellKey_(t) === spellKey_(v)); });
+      const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; const D = detailDef_(f); return !!D && !D.attempt /* your own mark is no address: it moves as you answer */ && detailOwn_(D, x0).some(t => spellKey_(t) === spellKey_(v)); });
       if (!b) break; const was = JSON.stringify(STUFF.filters); b.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
       while (JSON.stringify(STUFF.filters) === was) await wait(50);
