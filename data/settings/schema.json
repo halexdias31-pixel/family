@@ -446,7 +446,6 @@
     "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account (`guest`, the token a built task names in shared_with, as `$site` names the site's own account; js/access.js guestShared_). Secret fields are only for the person themselves and those with whom the person task is shared.",
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
-    "maker": {"_about": "MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price): these fields of a task are sent and drawn only to the account in its made_by; those it is shared with, the people it names and a guest never see them. A task naming no maker keeps them open as before. backend/items.gs taskShape_ and sharedRowPure_, js/access.js sees_; held by tools/checks/sees-matrix.js and sees-matrix-backend.js.", "details": ["price", "costs"]},
     "secret_fields": "only the person and accounts the person task is shared with",
     "private": {
       "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs taskMaySee_, TASK_STORE_KINDS kinds' `private`, tools/cards-gen.js).",

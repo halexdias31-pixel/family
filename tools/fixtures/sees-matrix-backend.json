@@ -5,6 +5,7 @@
 "claude_note": "made:0100000 shared:0010000 person:0000000 learner:0000000 guest:1111111 personMade:0100000 none:0000000",
 "client_error": "made:0100000 shared:0010000 person:0000000 learner:0000000 guest:1111111 personMade:0100000 none:0000000",
 "digest": "made:0100000 shared:0010000 person:0000000 learner:0000000 guest:1111111 personMade:0100000 none:0000000",
+"entry": "made:0100000 shared:0000000 person:0000000 learner:0000000 guest:0000000 personMade:0100000 none:0000000",
 "exam": "made:0100000 shared:0010000 person:0001000 learner:0000100 guest:1111111 personMade:0101000 none:0000000",
 "fact": "made:0100000 shared:0010000 person:0001000 learner:0000100 guest:1111111 personMade:0101000 none:0000000",
 "family_link": "made:0100000 shared:0010000 person:0001000 learner:0000100 guest:1111111 personMade:0101000 none:0000000",
@@ -27,10 +28,9 @@
 "report": "made:0100000 shared:0010000 person:0000000 learner:0000000 guest:1111111 personMade:0100000 none:0000000",
 "room": "made:1111111 shared:1111111 person:1111111 learner:1111111 guest:1111111 personMade:1111111 none:1111111",
 "setting": "made:0100000 shared:0010000 person:0000000 learner:0000000 guest:1111111 personMade:0100000 none:0000000",
-"entry": "made:0100000 shared:0000000 person:0000000 learner:0000000 guest:0000000 personMade:0100000 none:0000000",
 "task": "made:0100000 shared:0010000 person:0001000 learner:0000100 guest:1111111 personMade:0101000 none:0000000",
 "trip": "made:1111111 shared:1111111 person:1111111 learner:1111111 guest:1111111 personMade:1111111 none:1111111",
 "venue": "made:1111111 shared:1111111 person:1111111 learner:1111111 guest:1111111 personMade:1111111 none:1111111",
 "vote": "made:0100000 shared:0000000 person:0000000 learner:0000000 guest:0000000 personMade:0100000 none:0000000",
-"~task money": "price:00,11,00,00,00,00,00 costs:00,11,00,00,00,00,00"
+"~task money": "price:11,11,11,11,11,11,11 costs:11,11,11,11,11,11,11"
 }

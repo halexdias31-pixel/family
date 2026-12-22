@@ -24,7 +24,7 @@ function schemaOf_() {
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].details : {}, K.details);
     kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.details || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { details: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { detail: K.name.detail, show: K.name.show } } : {}); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
-  return { version: S.version, kinds, can, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).details || []).map(N.detailName) };
+  return { version: S.version, kinds, can, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest };
 }
 /* EACH KIND'S END, DERIVED (`persons`: a person does things for an end; what serves the same end belongs together; root plan, 1 Dec). No
    kind types its end: it follows from the kind's own fields and links, by the first rule that holds; a kind no rule reaches fails the build.
