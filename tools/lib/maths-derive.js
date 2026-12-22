@@ -217,7 +217,7 @@ function questionOf(x, k, byId, W) {
   }
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
-    text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Count on from 0, taking the next number ' + vals[0][0] + ' times. Which number do you reach?';
+    text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
   } else if (k.shown === 'symbols') {
     if (sign === '^') text = (k.unknown === 0 ? '?' : show(vals[0])) + '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + fmt(vals[2], 2);
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
@@ -240,12 +240,21 @@ function wordsOf(x, k, v, byId, W) {
     else { const xs = slot(v[2], 2), rest = slot(v[0], 0); R = slot(v[1], 1); if (y.input === 0) { A = xs; B = rest; } else { A = rest; B = xs; } } }
   else if (o.arity === 1) { A = slot(v[0], 0); R = slot(v[1], 1); }
   else { A = slot(v[0], 0); B = slot(v[1], 1); R = slot(v[2], 2); }
-  let said;
-  if (o.rule === 'premise' && y.rule === 'undo') said = 'The number that comes just before ' + R + ' is ' + A + '.';
-  else if (o.rule === 'premise') said = 'The number that comes next after ' + A + ' is ' + R + '.';
-  else if (o.base == null) said = 'Start at ' + A + ' and take the next number ' + B + ' times, and you reach ' + R + '.';
-  else said = 'Start at ' + o.base + ' and ' + verb(o.from) + ' ' + A + ', ' + B + ' times, and you reach ' + R + '.';
-  return said + ' What number is ?';
+  /* THE SENTENCE BY THE ROLE THAT IS UNKNOWN (one sentence per rule and role, never per idea): the next number (after / just before),
+     a repeat of the next number (steps on from a start), a repeat with a base (doing the idea below with a number, so many times) */
+  const q = [A, B, R].indexOf('?'), vb = o.base == null ? '' : verb(o.from);
+  if (o.rule === 'premise') {
+    if (y.rule === 'undo') return q === 0 ? 'Which number comes just before ' + R + '?' : A + ' comes just before which number?';
+    return q === 2 ? 'Which number comes next after ' + A + '?' : R + ' comes next after which number?';
+  }
+  if (o.base == null) return [
+    'You start at a number and take ' + B + ' steps on. You reach ' + R + '. Which number did you start at?',
+    'You start at ' + A + ' and take some steps on. You reach ' + R + '. How many steps did you take?',
+    'Start at ' + A + ' and take ' + B + ' steps on. Which number do you reach?'][q];
+  return [
+    'Start at ' + o.base + ' and ' + vb + ' the same number ' + B + ' times. You reach ' + R + '. Which number was it?',
+    'Start at ' + o.base + ' and ' + vb + ' ' + A + ' again and again until you reach ' + R + '. How many times?',
+    'Start at ' + o.base + ' and ' + vb + ' ' + A + ', ' + B + ' times. Which number do you reach?'][q];
 }
 
 /* ---------- AS A CURRICULUM FILE AND ITS TEMPLATES ---------- */
