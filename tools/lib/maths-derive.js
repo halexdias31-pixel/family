@@ -35,6 +35,11 @@ const whole = q => q && q[1] === 1;
 const natural = q => whole(q) && q[0] >= 0;
 const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
 const show = q => (q[1] === 1 ? String(q[0]) : q[0] + '/' + q[1]);
+/* A NUMBER WRITTEN WITH A POINT (place value: each place DIGITS times the one after it): a share whose bottom divides a power of DIGITS; null
+   for one that does not (1/3) */
+const placesOf = q => { let d = q[1], k = 0; while (d % 2 === 0 || d % 5 === 0) { d /= d % 2 === 0 ? 2 : 5; } if (d !== 1) return null; let p = 1; while (p % q[1]) { p *= 10; k++; } return k; };
+const dec = q => { const k = placesOf(q); if (k == null) return null; if (!k) return String(q[0]); const n = Math.abs(q[0]) * (10 ** k / q[1]), s = String(n).padStart(k + 1, '0');
+  return (q[0] < 0 ? '-' : '') + s.slice(0, -k) + '.' + s.slice(-k); };
 
 /* THE SMALL NUMBERS a definition is tried on (symmetry, identity, the fast path): the premise's first number and the next ones while they stay
    one written digit (the numbers a child writes with one sign). */
@@ -107,6 +112,15 @@ function extend(u) {
 }
 /* THE SIMPLEST WRITING (from equality: a/b = c/d when a × d = b × c): new numbers that are shares can be written many ways; the simplest
    is the equal writing with the smallest bottom, found by search. Its question gives a writing and asks for that one. */
+/* WRITING WITH A POINT (place value): a share whose bottom is DIGITS, DIGITS × DIGITS, ... is written by places after a point (345/100 is
+   3.45). Its question gives a share over a power of DIGITS and asks for the pointed writing, or the other way. Its new writings are the
+   pointed numbers below DIGITS with one or two places. */
+function write(x) {
+  if (x.kind !== 'share') return null;
+  const raw = []; for (let k = 1; k <= 2; k++) for (let n = 1; n < DIGITS * 10 ** k; n++) if (n % 10 && n % 7 === 0) raw.push([n, k]);
+  return { id: x.id + '.write', rule: 'write', from: x.id, arity: 2, kind: 'point', raw, made: raw.map(([n, k]) => Q(n, 10 ** k)), isNew: q => q[1] !== 1 && placesOf(q) != null,
+    run: ([a, b]) => (natural(a) && natural(b) && b[0] >= 1 && b[0] <= 2 && a[0] % 10 ? Q(a[0], 10 ** b[0]) : null), fast: ([a, b]) => Q(a[0], 10 ** b[0]) };
+}
 function least(x) {
   if (x.kind !== 'share') return null;
   return { id: x.id + '.least', rule: 'least', from: x.id, arity: 2, kind: x.kind,
@@ -126,7 +140,9 @@ function compose(f, gx, side) {
    dividing) works on them too, by its exact path: a question of it has at least one new number in it (adding fractions, subtracting into
    negatives). The new numbers a question uses are the extension's own answers on the small numbers. */
 function carry(f, x) {
-  const isNew = q => (x.kind === 'share' ? q[1] !== 1 : q[0] < 0);
+  const isNew = x.isNew || (q => (x.kind === 'share' ? q[1] !== 1 : q[0] < 0));
+  if (x.made) return { id: x.id + '.carry-' + f.id.replace(/\./g, '-'), rule: 'carry', from: x.id, arity: 2, over: f, kind: x.kind, made: x.made,
+    run: args => (args.some(isNew) ? f.fast(args) : null), fast: args => f.fast(args), isNew };
   const made = []; SMALL.forEach(a => SMALL.forEach(c => { const args = x.arity === 1 ? [Q(c)] : [Q(a), Q(c)]; if (x.over.run(args)) return; const r = x.fast(args);
     if (r && isNew(r) && !made.some(m => same(m, r)) && Math.abs(r[0]) < DIGITS && r[1] < DIGITS) made.push(r); }));
   /* and on from them: a one-number extension done again to its own new numbers (before -1 is -2, ...), while they stay one written digit */
@@ -159,7 +175,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (x.rule === 'carry' || x.rule === 'compose') { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (x.rule === 'carry' || x.rule === 'compose' || x.rule === 'write') { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -168,7 +184,7 @@ function ideas(S) {
   add(premise(P), 0);
   for (let g = 1; g <= G; g++) {
     all.filter(x => x.gen === g - 1).forEach(x => {
-      if (x.rule === 'extend') { add(least(x), g); return; }
+      if (x.rule === 'extend') { add(least(x), g); add(write(x), g); return; }
       if (x.rule === 'compare' || x.rule === 'carry') return;
       repeat(x).forEach(y => add(y, g));
       if (x.rule !== 'undo' && !x.counts) undo(x).forEach(u => { add(u, g); if (g < G) add(extend(u), g + 1); });
@@ -180,7 +196,7 @@ function ideas(S) {
       /* only where both are written with a sign: two ideas in one written line */
       if (fx && fx.rule === 'repeat' && fx.arity === 2 && (W.signs || {})[fx.id] && (W.signs || {})[gx.id] && Math.max(fx.gen, gx.gen) === g - 1) [0, 1].forEach(side => add(compose(fx, gx, side), g)); });
     /* every idea of two numbers so far, carried to every set of new numbers so far, a generation after the later of the two */
-    all.filter(x => x.rule === 'extend').forEach(x => all.filter(f => f.arity === 2 && (f.rule === 'repeat' || f.rule === 'undo') && Math.max(f.gen, x.gen) === g - 1)
+    all.filter(x => x.rule === 'extend' || x.rule === 'write').forEach(x => all.filter(f => f.arity === 2 && (f.rule === 'repeat' || f.rule === 'undo') && Math.max(f.gen, x.gen) === g - 1)
       .forEach(f => add(carry(f, x), g)));
   }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
@@ -218,6 +234,7 @@ function defOf(x, byId, W, P) {
 function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
   if (x.rule === 'least') return [{ unknown: 2, shown: 'symbols' }];
+  if (x.rule === 'write') return [{ unknown: 2, shown: 'symbols' }, { unknown: 0, shown: 'symbols' }];
   if (x.rule === 'compose') return [{ unknown: 3, shown: 'symbols' }];
   /* a share is one of b equal parts taken a times: drawn, it is a bar cut into b, a parts shaded, and the share is read off it */
   const bar = x.rule === 'extend' && x.kind === 'share' ? [{ unknown: x.arity, shown: 'bar' }] : [];
@@ -238,6 +255,7 @@ const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']), LEAST = new Set();
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'write') { const [n, p] = x.raw[hash(x.id + '|' + k.unknown) % x.raw.length]; return { args: [Q(n), Q(p)], result: Q(n, 10 ** p) }; }
   if (x.rule === 'compose') {
     const list = []; for (let a = 2; a < DIGITS; a++) for (let b = 2; b < DIGITS; b++) for (let c = 2; c < DIGITS; c++) list.push([a, b, c].map(n => Q(n)));
     const start = hash(x.id) % list.length;
@@ -250,7 +268,8 @@ function numbersOf(x, k) {
     pool.forEach(a => pool.forEach(b => { if (x.isNew(a) || x.isNew(b)) list.push([a, b]); }));
     const start = hash(x.id + '|' + k.unknown + '|' + k.shown) % list.length;
     for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t);
-      if (!r || IDS.has(show(r)) || Math.abs(r[0]) >= 100 || r[1] >= 100) continue;
+      if (!r || IDS.has(show(r)) || Math.abs(r[0]) >= (x.kind === 'point' ? 1e4 : 100) || r[1] >= (x.kind === 'point' ? 1e3 : 100)) continue;
+      if (x.kind === 'point' && !t.concat([r]).every(v => dec(v))) continue;   /* every number of it written with a point */
       /* an unknown input has one answer only: no other number the question could use gives the same result ((-1)^1 and (-1)^3) */
       if (k.unknown < 2 && pool.some(o => !same(o, t[k.unknown]) && same(x.run(k.unknown ? [t[0], o] : [o, t[1]]) || [NaN, 1], r))) continue;
       return { args: t, result: r }; }
@@ -282,7 +301,8 @@ function questionOf(x, k, byId, W) {
   const cmpWord = v => (v[0] < 0 ? 'less than' : v[0] > 0 ? 'more than' : 'equal to');
   const cmpSign = v => (v[0] < 0 ? '<' : v[0] > 0 ? '>' : '=');
   /* a number below the first after a sign is bracketed, so two signs never touch: 7 + (-1) */
-  const fmt = (v, i, first) => (i === k.unknown ? '?' : v[0] < 0 && !first ? '(' + show(v) + ')' : show(v));
+  const sv = v => (x.kind === 'point' ? dec(v) || show(v) : show(v));   /* pointed numbers written with their point */
+  const fmt = (v, i, first) => (i === k.unknown ? '?' : v[0] < 0 && !first ? '(' + sv(v) + ')' : sv(v));
   let text, key = show(ans), typed = [show(ans)];
   if (x.rule === 'compare') {
     key = k.shown === 'symbols' ? cmpSign(ans) : cmpWord(ans); typed = [key];
@@ -300,6 +320,12 @@ function questionOf(x, k, byId, W) {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'write') {
+    const sh = vals[0][0] + '/' + 10 ** vals[1][0], d = dec(vals[2]);
+    if (k.unknown === 2) { text = 'Write ' + sh + ' as a decimal.'; key = d; typed = [d]; return { text, key, typed, wrong: dec(Q(vals[2][0], vals[2][1] * 10)), nums: vals, args: argsOf(x, nm) }; }
+    /* backwards: the pointed number given, the top of its writing over that power of DIGITS asked */
+    text = d + ' = ?/' + 10 ** vals[1][0] + '. What number is ?'; key = String(vals[0][0]); typed = [key];
+    return { text, key, typed, wrong: String(vals[0][0] * 10), nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'least') {
     text = 'Write ' + vals[0][0] + '/' + vals[1][0] + ' in its simplest form.';
   } else if (k.shown === 'line') {
@@ -313,8 +339,8 @@ function questionOf(x, k, byId, W) {
       each + 'How many jumps are there?', each + 'Where do the jumps end?'][k.unknown];
   } else if (k.shown === 'symbols') {
     /* a power's base bracketed when it is more than one sign (-5, 1/8): (-5)^2, never -5^2 */
-    if (sign === '^') { const b0 = k.unknown === 0 ? '?' : show(vals[0]); text = (vals[0][0] < 0 || vals[0][1] !== 1) && k.unknown !== 0 ? '(' + b0 + ')' : b0;
-      text += '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + (k.unknown === 2 ? '?' : show(vals[2])); }
+    if (sign === '^') { const b0 = k.unknown === 0 ? '?' : sv(vals[0]); text = (vals[0][0] < 0 || (vals[0][1] !== 1 && x.kind !== 'point')) && k.unknown !== 0 ? '(' + b0 + ')' : b0;
+      text += '^' + (k.unknown === 1 ? '?' : sv(vals[1])) + ' = ' + (k.unknown === 2 ? '?' : sv(vals[2])); }
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
     else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
     text = 'Work out the missing number: ' + text;
@@ -325,6 +351,7 @@ function questionOf(x, k, byId, W) {
   if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += ' Give your answer in its simplest form.'; }
   else if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   nm.simplest = simplest;
+  if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
   const wrong = nm.slip ? show(nm.slip) : show(Q(ans[0] + ans[1], ans[1]));
   return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
 }
@@ -404,25 +431,26 @@ function retired(hand, S) {
   S = S || settings();
   const W = (S.mathsWeb || {}).value || {}, all = ideas(S), bySign = new Map();
   all.forEach(x => { const g = (W.signs || {})[x.id]; if (g && x.rule !== 'compare' && x.rule !== 'extend' && !bySign.has(g)) bySign.set(g, x); });
-  const QG = require('./qgen.js'), out = {}, carried = new Map(all.filter(y => y.rule === 'carry' && y.kind === 'share').map(y => [y.over.id, y]));
+  const QG = require('./qgen.js'), out = {}, carried = new Map(all.filter(y => y.rule === 'carry' && y.kind === 'share').map(y => [y.over.id, y])), pcarried = new Map(all.filter(y => y.rule === 'carry' && y.kind === 'point').map(y => [y.over.id, y]));
   (hand || []).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
     const by = new Set();
-    const num = '(\\d+(?:/\\d+)?)', RE = new RegExp('^Work out ' + num + ' (\\S) ' + num + '\\.?(?: Give your answer (?:as a fraction )?in its simplest form\\.)?$');
-    const read = w => { const [n, d] = w.split('/').map(Number); return Q(n, d || 1); };
+    const num = '(\\d+(?:\\.\\d+)?(?:/\\d+)?)', RE = new RegExp('^Work out ' + num + ' (\\S) ' + num + '(,? giving your answer as a decimal)?\\.?(?: Give your answer (?:as a fraction )?in its simplest form\\.)?$');
+    const read = w => { if (/\./.test(w)) { const k = w.split('.')[1].length; return Q(Math.round(+w * 10 ** k), 10 ** k); } const [n, d] = w.split('/').map(Number); return Q(n, d || 1); };
     const RE3 = /^Work out (\d+) (\S) (\d+) (\S) (\d+)\.?$/;
-    const ok = qs.length && qs.every(q => { const tx = String(q.text).trim(), m3 = RE3.exec(tx);
+    const ok = qs.length && qs.every(q => { const tx = String(q.text).trim().replace(/ - /g, ' − '), m3 = RE3.exec(tx); /* a hyphen between numbers is the minus sign */
       if (m3) { /* two ideas in one line: a composed idea written with these two signs in this order */
         const c = all.find(y => y.rule === 'compose' && (W.signs || {})[y.f.id] && (y.side ? (W.signs || {})[y.g.id] === m3[2] && (W.signs || {})[y.f.id] === m3[4] : (W.signs || {})[y.f.id] === m3[2] && (W.signs || {})[y.g.id] === m3[4]));
         const r = c && c.run([m3[1], m3[3], m3[5]].map(n => Q(+n))); if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add(c.id); return true; }
       const m = RE.exec(tx); if (!m) return false;
       const x = bySign.get(m[2]); if (!x) return false; const a = read(m[1]), b = read(m[3]), lowest = /simplest form/.test(tx);
-      const shares = a[1] !== 1 || b[1] !== 1, c = shares && carried.get(x.id);
+      const pointed = /\d\.\d/.test(m[1] + ' ' + m[3]) || !!m[4], shares = a[1] !== 1 || b[1] !== 1, c = shares && (pointed ? pcarried : carried).get(x.id);
+      if (pointed && !all.some(y => y.rule === 'write')) return false;   /* written with a point, and the web does not write so yet */
       if (shares && !c) return false;                            /* shares in it, and the web has not carried the idea to them */
       if (lowest && !all.some(y => y.rule === 'least')) return false;
       if (lowest !== /rule:\s*lowest/.test(String(q.key))) return false;
-      const args = x.rule === 'undo' ? [b, a] : [a, b], r = shares ? x.fast(args) : x.run(args);
-      if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add((c || x).id); if (lowest) by.add(all.find(y => y.rule === 'least').id); return true; });
+      const args = x.rule === 'undo' ? [b, a] : [a, b], r = shares || pointed ? x.fast(args) : x.run(args);
+      if (!r || String(q.key).split('|')[0].trim() !== (pointed ? dec(r) : show(r))) return false; by.add((c || x).id); if (pointed && !c) by.add(all.find(y => y.rule === 'write').id); if (lowest) by.add(all.find(y => y.rule === 'least').id); return true; });
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => nodeId(all.find(x => x.id === id))).join(' ');
   });
   return out;
@@ -446,4 +474,4 @@ function ukView(all, byId, S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
