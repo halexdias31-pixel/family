@@ -279,7 +279,7 @@ function libContent_(ids, fresh) {
   const need = {};
   ids.forEach(t => {
     const text = hit[keyOf(t)];
-    if (text != null) { try { tasks[t] = JSON.parse(text); return; } catch (err) { /* a malformed stored value counts as absent */ } }
+    if (text != null) { try { tasks[t] = JSON.parse(figsIn_(text)); return; } catch (err) { /* a malformed stored value counts as absent */ } }
     const d = libDefOf_(t);
     if (!d) { missing.push(t); return; }
     (need[d.key] = need[d.key] || []).push(d);
@@ -314,7 +314,8 @@ function libContent_(ids, fresh) {
         const t = def.prefix + ':' + rows[k].d.id;
         const have = libRowIn_(got[rows[k].row - lo]);
         let content = null;
-        try { content = have.id === rows[k].d.id ? JSON.parse(have.json) : null; } catch (err) { content = null; }
+        /* (its pictures put back from the Figures book: what is served is what was written) */
+        try { content = have.id === rows[k].d.id ? JSON.parse(figsIn_(have.json)) : null; } catch (err) { content = null; }
         if (!content) { missing.push(t); continue; }
         tasks[t] = content;
         libCachePut_(cache, keyOf(t), have.json);
@@ -349,7 +350,7 @@ function libExport_(fileKey, from, count) {
     const have = libRowIn_(c);
     if (!have.id) return;
     let content = null;
-    try { content = JSON.parse(have.json); } catch (err) { content = null; }
+    try { content = JSON.parse(figsIn_(have.json)); } catch (err) { content = null; }
     rows.push({ id: have.id, sum: have.sum, content: content });
   });
   return { success: true, file: S(fileKey), total: total, from: a, rows: rows };

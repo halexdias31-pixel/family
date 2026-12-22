@@ -172,7 +172,8 @@ function libPackApply_(parsed, memo, step) {
         if (Object.prototype.hasOwnProperty.call(one.set, f)) { if (one.set[f] === null) { if (f in prev) c.deleted++; } else next[f] = one.set[f]; }
         else if (Object.prototype.hasOwnProperty.call(prev, f)) next[f] = prev[f];
       });
-      const json = JSON.stringify(next);
+      /* (its pictures kept once in the Figures book, a reference in their place: backend/library-figs.gs) */
+      const json = figsOut_(JSON.stringify(next));
       try { libCells_(json); } catch (err) { return { error: one.id + ': ' + err.message + ' — nothing was written' }; }
       const self = libSelfTest_(key, next);
       if (self && self.refuse) return { error: one.id + ': ' + self.refuse + ' — nothing was written' };
