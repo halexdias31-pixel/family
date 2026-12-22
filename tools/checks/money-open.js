@@ -8,8 +8,7 @@ function run(read, tracked, plant) {
   const get = f => { const t = read(f); return plant && plant.file === f ? plant.edit(t) : t; }, out = [];
   const S = JSON.parse(get('data/settings/schema.json'));
   if ((S.sees || {}).maker) out.push('schema.json sees.maker is back: money seen by its maker alone');
-  if (/maker(Only|Hides)_/.test(get('js/access.js'))) out.push('js/access.js gates money by its maker');
-  if (/maker(Only|Hides)_/.test(get('backend/items.gs'))) out.push('backend/items.gs gates money by its maker');
+  ['js/access.js', 'backend/items.gs'].forEach(f => { if (/maker(Only|Hides)_/.test(get(f))) out.push(f + ' gates money by its maker'); });
   const g = (JSON.parse(get('tools/fixtures/sees-matrix-backend.json'))['~task money'] || '');
   if (!/^price:/.test(g)) out.push('the backend grid holds no ~task money row');
   g.split(' ').forEach(p => { const [f, cells] = p.split(':'); (cells || '').split(',').slice(0, 3).forEach((c, i) => { if (c !== '11') out.push(f + ' is not sent to ' + ['the maker', 'the person shared with', 'the person named'][i]); }); });
