@@ -96,6 +96,10 @@ function undo(op) {
       if (op.id === 'next') return qadd(c, Q(-1));
       if (op.rule === 'repeat' && op.arity === 2 && op.base == null) return qadd(c, [-rest[0], rest[1]]);
       if (op.base === 0) return rest[0] ? qmul(c, [rest[1], rest[0]]) : null;
+      /* a power undone on any numbers: the base by whole roots of top and bottom (an odd power keeps a sign), the power by trying -9..9 */
+      if (op.base === 1 && i === 0 && whole(rest) && rest[0] > 0) { const b = rest[0], rt = n => { const r = Math.round(Math.abs(n) ** (1 / b)); return r ** b === Math.abs(n) ? r : null; };
+        const n = rt(c[0]), d = rt(c[1]); if (n == null || d == null || (c[0] < 0 && b % 2 === 0)) return null; return Q(c[0] < 0 ? -n : n, d); }
+      if (op.base === 1 && i === 1) { for (let e = -9; e <= 9; e++) { const p = e >= 0 ? Q(rest[0] ** e, rest[1] ** e) : Q(rest[1] ** -e, rest[0] ** -e); if (p && same(p, c)) return Q(e); } return null; }
       return run(args); };
     return { id: op.id + '.undo' + (pos.length > 1 ? '-' + (i + 1) : ''), rule: 'undo', from: op.id, arity: op.arity, input: i, run, fast, over: op };
   });
@@ -118,6 +122,26 @@ function pair(sub) {
   return { id: sub.id + '.pair', rule: 'pair', from: sub.id, arity: 3, kind: 'point2',
     run: ([a, b, y]) => (natural(a) && natural(b) && natural(y) && a[0] !== b[0] ? sub.run(a[0] < b[0] ? [a, b] : [b, a]) : null),
     fast: ([a, b]) => Q(Math.abs(b[0] - a[0])) };
+}
+function shape(pr, op, measure) {
+  const side = (a, b) => pr.fast([a, b]);
+  return { id: pr.id + '.rect-' + measure, rule: 'shape', from: pr.id, arity: 4, measure, op,
+    run: t => { if (t.length !== 4 || !t.every(natural)) return null; const w = side(t[0], t[2]), h = side(t[1], t[3]); if (!w[0] || !h[0]) return null;
+      return measure === 'area' ? op.fast([w, h]) : op.fast([op.fast([w, h]), op.fast([w, h])]); },
+    fast: t => { const w = side(t[0], t[2]), h = side(t[1], t[3]); return measure === 'area' ? op.fast([w, h]) : op.fast([op.fast([w, h]), op.fast([w, h])]); } };
+}
+function lineOf(c, t, W) {
+  const sf = (W.signs || {})[c.f.id], sg = (W.signs || {})[c.g.id], [a, b, d] = t.map(show), op = (p, sgn, q) => (sgn === '^' ? p + '^' + q : p + ' ' + sgn + ' ' + q), br = e => '(' + e + ')';
+  return [() => op(a, sf, op(b, sg, d)), () => op(op(a, sg, b), sf, d), () => op(br(op(a, sf, b)), sg, d), () => op(a, sg, br(op(b, sf, d)))][c.side]();
+}
+function tri(c, h, all, W) {
+  const text = t => lineOf(c, t.slice(0, 3), W) + ' ' + W.signs[h.id] + ' ' + show(t[3]);
+  const val = t => { if (t.length !== 4 || !t.every(natural)) return null; const L = lineValue(text(t), all, W); return L && natural(L.value) ? L.value : null; };
+  return { id: c.id + '.and-' + h.id.split('.').pop(), rule: 'tri', from: c.id, arity: 4, c, h, text,
+    run: val, fast: t => { const L = lineValue(text(t), all, W); return L && L.value; },
+    /* the slip: worked left to right as written, brackets kept */
+    slip: t => { const toks = text(t).replace(/\((\d+) ([^\d\s]) (\d+)\)/, (m, p, g, q) => show(lineValue(p + ' ' + g + ' ' + q, all, W).value)).split(' ');
+      let v = Q(+toks[0]); for (let i = 1; i < toks.length; i += 2) { const L = lineValue(show(v) + ' ' + toks[i] + ' ' + toks[i + 1], all, W); if (!L) return null; v = L.value; } return v; } };
 }
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
    right (3482: the 4 is worth 4 × 10^2 = 400). The question gives a number of DIGITS-ish size (four places, its digits all different, so a
@@ -194,7 +218,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -220,6 +244,13 @@ function ideas(S) {
     all.filter(x => x.rule === 'extend' || x.rule === 'write').forEach(x => all.filter(f => f.arity === 2 && (f.rule === 'repeat' || f.rule === 'undo') && Math.max(f.gen, x.gen) === g - 1)
       .forEach(f => add(carry(f, x), g)));
   }
+  /* SHAPES FROM POINTS: a rectangle is two points as opposite corners; its sides are the distances across and up (the pair idea), its area
+     the sides multiplied, its perimeter the four sides added. Made once the points and multiplying are there, a generation after the points. */
+  const pr = all.find(x => x.rule === 'pair'), mul = all.find(x => x.rule === 'repeat' && x.base === 0), plus = all.find(x => x.rule === 'repeat' && x.arity === 2 && x.base == null);
+  /* THREE IDEAS IN ONE LINE: a line of two (compose) with the undo of its first idea after it (2 + 3 × 7 − 4), read by the derived binding */
+  const minus = all.find(x => x.rule === 'undo' && x.over === plus);
+  if (minus && (W.signs || {})[minus.id]) all.filter(c => c.rule === 'compose' && (c.side === 0 || c.side === 2) && c.gen + 1 <= G && c.f === plus).forEach(c => add(tri(c, minus, all, W), c.gen + 1));
+  if (pr && mul && plus && pr.gen + 1 <= G) ['area', 'perimeter'].forEach(m => add(shape(pr, m === 'area' ? mul : plus, m), pr.gen + 1));
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -234,6 +265,8 @@ function nameOf(x, byId, W) {
   if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + ['', ', the second first', ' in brackets', ' in brackets, after'][x.side];
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
+  if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
+  if (x.rule === 'shape') return x.measure === 'area' ? 'Area of a rectangle' : 'Perimeter of a rectangle';
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
   return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
@@ -248,6 +281,8 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
+  if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
+  if (x.rule === 'shape') return 'A rectangle is two points as opposite corners; its sides are the distances across and up between them. ' + (x.measure === 'area' ? 'Its area is the sides multiplied: the squares it covers.' : 'Its perimeter is its four sides added: two across and two up.');
   if (x.rule === 'pair') return 'A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.';
   if (x.rule === 'place') return 'A whole number is written in digits; each digit is worth itself times ' + DIGITS + ' to the power of its place, counted from the right starting at 0.';
   if (x.rule === 'least') return 'Many writings a/b are the same number (a/b = c/d when a × d = b × c); the simplest is the one with the smallest bottom.';
@@ -261,11 +296,13 @@ function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
   if (x.rule === 'least') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'place') return [{ unknown: 2, shown: 'words' }];
-  if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }];
+  if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }, { unknown: 3, shown: 'grid' }];
+  if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
+  if (x.rule === 'shape') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
   if (x.rule === 'write') return [{ unknown: 2, shown: 'symbols' }, { unknown: 0, shown: 'symbols' }];
   if (x.rule === 'compose') return [{ unknown: 3, shown: 'symbols' }];
   /* a power undone has its own writing: the base asked is a root (√, ∛), the power asked a logarithm (log with the base below) */
-  if (x.rule === 'undo' && x.over.base === 1) return [{ unknown: 2, shown: 'symbols' }];
+  if ((x.rule === 'undo' && x.over.base === 1) || (x.rule === 'carry' && x.over.rule === 'undo' && x.over.over.base === 1)) return [{ unknown: 2, shown: 'symbols' }];
   /* a share is one of b equal parts taken a times: drawn, it is a bar cut into b, a parts shaded, and the share is read off it */
   const bar = x.rule === 'extend' && x.kind === 'share' ? [{ unknown: x.arity, shown: 'bar' }] : [];
   if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
@@ -285,6 +322,11 @@ const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
+    if (r && !IDS.has(show(r)) && sl && !same(sl, r)) return { args: t, result: r, slip: sl }; } return null; }
+  if (x.rule === 'shape') { const h = hash(x.id + k.shown), a = 1 + h % 3, b = 1 + (h >>> 3) % 3, c = a + 2 + (h >>> 6) % 4, d = b + 2 + (h >>> 9) % 3;
+    const t = [a, b, c, d].map(n => Q(n)); return { args: t, result: x.run(t) }; }
+  if (x.rule === 'pair' && k.shown === 'grid') { const h = hash(x.id + 'grid'), xx = 1 + h % 6, a = 1 + (h >>> 4) % 3, b = a + 2 + (h >>> 8) % 3; return { args: [Q(a), Q(b), Q(xx)], result: Q(b - a) }; }
   if (x.rule === 'pair') { const h = hash(x.id), a = 1 + h % 4, b = a + 2 + (h >>> 4) % 5, y = 1 + (h >>> 8) % 8; return { args: [Q(a), Q(b), Q(y)], result: Q(b - a) }; }
   if (x.rule === 'place') { for (let j = 0; j < 9000; j++) { const n = DIGITS ** 3 + (hash(x.id + j) % (9 * DIGITS ** 3)), kk = 1 + (j % 3), r = x.run([Q(n), Q(kk)]); if (r) return { args: [Q(n), Q(kk)], result: r }; } return null; }
   if (x.rule === 'write') { const [n, p] = x.raw[hash(x.id + '|' + k.unknown) % x.raw.length]; return { args: [Q(n), Q(p)], result: Q(n, 10 ** p) }; }
@@ -342,12 +384,15 @@ function questionOf(x, k, byId, W) {
     text = k.shown === 'symbols' ? 'Which sign goes in the gap: ' + show(vals[0]) + ' ? ' + show(vals[1]) + ' (<, = or >)?' : 'Is ' + show(vals[0]) + ' less than, equal to or more than ' + show(vals[1]) + '?';
     return { text, key, typed, wrong: k.shown === 'symbols' ? cmpSign([-ans[0]]) : cmpWord([-ans[0], 1]), nums: vals, args: argsOf(x, nm) };
   }
+  const RT = x.rule === 'undo' ? x : x.rule === 'carry' && x.over.rule === 'undo' ? x.over : null;   /* a root or a logarithm, on any numbers */
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
     text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
-  } else if (x.rule === 'undo' && x.over.base === 1 && k.shown === 'symbols') {
-    const [b, c] = [vals[0][0], vals[1][0]], sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
-    text = 'Work out ' + (x.input === 0 ? (b === 2 ? '√' : '∛') + c : 'log' + sub(b) + ' ' + c);
+  } else if (RT && RT.over.base === 1 && k.shown === 'symbols') {
+    const b = vals[0], c = vals[1], sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]), wr = v => ((v[1] !== 1 && x.kind !== 'point') || v[0] < 0 ? '(' + sv(v) + ')' : sv(v));
+    if (RT.input === 0 && !(whole(b) && b[0] >= 2 && b[0] <= 3)) return null;
+    if (RT.input === 1 && !(whole(b) && b[0] > 1)) return null;
+    text = 'Work out ' + (RT.input === 0 ? (b[0] === 2 ? '√' : '∛') + wr(c) : 'log' + sub(b[0]) + ' ' + wr(c));
   } else if (x.rule === 'compose') {
     const sf = (W.signs || {})[x.f.id], sg = (W.signs || {})[x.g.id], [a, b, c] = vals.map(show);
     const op = (p, sgn, q) => (sgn === '^' ? p + '^' + q : p + ' ' + sgn + ' ' + q);   /* a power written raised, as the typesetter draws ^n */
@@ -357,6 +402,18 @@ function questionOf(x, k, byId, W) {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'tri') {
+    text = 'Work out ' + x.text(vals.slice(0, 4));
+  } else if (x.rule === 'shape') {
+    const [a, b, c, d] = vals.map(v => v[0]), what = x.measure === 'area' ? 'area (how many squares it covers)' : 'perimeter (the length all the way round)';
+    nm.slip = x.measure === 'area' ? Q(2 * ((c - a) + (d - b))) : Q((c - a) * (d - b));   /* the slip: the other measure */
+    if (k.shown === 'grid') { nm.diagram = { kind: 'grid-points', size: { w: String(c + 1), h: String(d + 1), pts: [a, b, c, d].map(String), rect: '1' }, label: { names: 'AB' } };
+      text = 'The rectangle has corners A and B. What is its ' + what + '?'; }
+    else text = 'A rectangle has opposite corners (' + a + ', ' + b + ') and (' + c + ', ' + d + '). What is its ' + what + '?';
+  } else if (x.rule === 'pair' && k.shown === 'grid') {
+    const [a, b, xx] = vals.map(v => v[0]);
+    nm.diagram = { kind: 'grid-points', size: { w: String(xx + 1), h: String(b + 1), pts: [xx, a, xx, b].map(String), rect: '0' }, label: { names: 'AB' } };
+    text = 'How many squares apart are A and B?'; nm.slip = Q(a + b);
   } else if (x.rule === 'pair') {
     text = 'A point is a pair of numbers (across, up). How far apart are the points (' + vals[0][0] + ', ' + vals[2][0] + ') and (' + vals[1][0] + ', ' + vals[2][0] + ')?';
     nm.slip = Q(vals[0][0] + vals[1][0]);
@@ -391,12 +448,13 @@ function questionOf(x, k, byId, W) {
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule; asked in its simplest writing (the web
      has it once shares have a simplest form: a carried share's result, and the simplest-form idea itself), only that writing scores */
   const simplest = x.rule === 'least' || (x.rule === 'carry' && x.kind === 'share' && k.unknown === x.arity && LEAST.has(x.from));
-  if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += ' Give your answer in its simplest form.'; }
+  if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += (/[.?]$/.test(text) ? '' : '.') + ' Give your answer in its simplest form.'; }
   else if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   nm.simplest = simplest;
   /* MORE THAN ONE ANSWER once numbers below the first exist: a power's base asked (?^2 = 4) is also its negative ((-2)^2 = 4), both right */
-  if (x.base === 1 && k.unknown === 0 && BELOW && ans[1] === 1 && ans[0] > 0 && same(x.fast([Q(-ans[0]), vals[1]]), vals[2])) {
-    key = show(ans) + ' | ' + (-ans[0]); typed = [show(ans), String(-ans[0])]; nm.both = true; }
+  const PW = x.base === 1 ? x : x.rule === 'carry' && x.over.base === 1 ? x.over : null;
+  if (PW && k.unknown === 0 && BELOW && ans[0] > 0 && x.kind !== 'point' && same(PW.fast([Q(-ans[0], ans[1]), vals[1]]), vals[2])) {
+    const ng = show(Q(-ans[0], ans[1])); key = show(ans) + ' | ' + ng + (ans[1] !== 1 ? ' | rule: expr ' + show(ans) + ' | rule: expr ' + ng : ''); typed = [show(ans), ng]; nm.both = true; }
   if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
   const wrong = nm.slip ? show(nm.slip) : show(Q(ans[0] + ans[1], ans[1]));
   return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
