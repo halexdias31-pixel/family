@@ -80,8 +80,9 @@ jobs:
               ((/\[w:([^\]]*)\]/.exec(t)||[])[1]||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(x=>W.add(x)); }
             /* ASKS NOT YET DONE, KEPT IN THE CACHE (22 Dec: a push run superseded a waiting dispatch, and a long ask, 680 sheets at ~60 a run,
                needed a dispatch per run): every run, a push or the weekly one too, takes up what an earlier run left unfinished */
-            try { const k=JSON.parse(require("fs").readFileSync(".cache/papers/asks.json","utf8")); (k.papers||[]).forEach(x=>P.add(x)); (k.sheets||[]).forEach(x=>W.add(x)); } catch (e) { /* none waiting */ }
-            require("fs").mkdirSync(".cache/papers",{recursive:true}); require("fs").writeFileSync(".cache/papers/asks.json", JSON.stringify({ papers:[...P], sheets:[...W] }));
+            /* (the worksheets alone are carried: a later run reads every paper, the fetched sheets among them, so past papers are never starved by an ask) */
+            try { const k=JSON.parse(require("fs").readFileSync(".cache/papers/asks.json","utf8")); (k.sheets||[]).forEach(x=>W.add(x)); } catch (e) { /* none waiting */ }
+            require("fs").mkdirSync(".cache/papers",{recursive:true}); require("fs").writeFileSync(".cache/papers/asks.json", JSON.stringify({ sheets:[...W] }));
             console.log("WANT_PAPERS="+[...P].join(" ")+"\nWANT_SHEETS="+[...W].join("|"));' "$RUNNER_TEMP/runs.json" "${{ github.run_id }}" | tee -a "$GITHUB_ENV"
       # WORKSHEETS (tools/worksheets.js, data/settings/sources.json kind worksheet): only the titles asked for, each fetched politely into the reader's cache
       - name: The worksheets asked for
