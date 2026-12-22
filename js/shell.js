@@ -737,11 +737,11 @@ function busyWatch_() { const s = document.getElementById('s-stuff'); if (!s || 
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
    once a paint has settled, each choice in the row (once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextStepsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
-let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
-const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, SHELL_.warmMs); };
+let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false, NEXT_WARM_IDLE_ = false; /* idle: every next tap of this screen worked out (tools/checks/owner-tap.js measures a paused person's tap after it) */
+const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_IDLE_ = false; NEXT_WARM_T_ = setTimeout(nextWarm_, SHELL_.warmMs); };
 function nextWarm_() {
-  if (typeof nextStepsLib_ !== 'function' || NEXT_WARM_NOT_) return;
-  const s = document.getElementById('s-stuff'); if (!s) return;
+  if (typeof nextStepsLib_ !== 'function' || NEXT_WARM_NOT_) { NEXT_WARM_IDLE_ = true; return; }
+  const s = document.getElementById('s-stuff'); if (!s) { NEXT_WARM_IDLE_ = true; return; }
   /* NO DOOR (owner, 9 Dec: the site opens on the Finder for everyone); the home's shelves are warmed as any row's choices. */
   const door = false;
   /* THE FIRST REAL CHOICE OF EVERY ROW IN ONE TURN (live, 9 Dec: sliced, the row under Learn was not ready 1.5 s in, and its first choice is the
@@ -754,11 +754,11 @@ function nextWarm_() {
   const base = STUFF.base.slice(), todo = pills
     .sort((a, b) => (b[2] - a[2]) || (a[1] === ANY_) - (b[1] === ANY_)).slice(0, 6); /* the whole ones, then a real choice before Does not matter */
   let gen = null;
-  const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
+  const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) { NEXT_WARM_IDLE_ = true; return; } /* another screen's warming takes over (its paint asks again) */
     /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
     if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, SHELL_.warmRetryMs); return; }
-    if (!gen) { if (!todo.length) return;
+    if (!gen) { if (!todo.length) { NEXT_WARM_IDLE_ = true; return; }
       const t = todo.shift();
       /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
       const nb = pathReduce_({ base }, { t: 'add', detail: t[0], value: t[1] }).base;

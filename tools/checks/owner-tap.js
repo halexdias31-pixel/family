@@ -29,9 +29,16 @@ async function page(plant, file) {
       const m = [m0].concat(await pg.evaluate(() => [window.KEYS_N_, window.DETAIL_N_])); taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
     }
   }
+  /* A PERSON WHO PAUSED (said, never judged): each tap again from the home screen once the next taps are worked out ahead (js/shell.js NEXT_WARM_IDLE_) */
+  const paused = [];
+  if (!plant) for (const t of (taps.slice(0, 3).map(x => x[0]))) {
+    await pg.evaluate(() => { STUFF.base = []; paint(); }); await SB.settled(pg, { timeout: 60000 }).catch(() => {});
+    await pg.waitForFunction(() => typeof NEXT_WARM_IDLE_ !== 'undefined' && NEXT_WARM_IDLE_ === true, null, { timeout: 20000 }).catch(() => {});
+    const ms = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; const s = performance.now(); b.click(); return Math.round(performance.now() - s); }, t);
+    if (ms != null) paused.push([t, ms]); }
   const after = calls.slice(c0); await pg.close(); SB.closeAll && SB.closeAll();
   const most = i => Math.max(0, ...taps.map(x => x[i]));
-  return { worst: most(1), keys: most(2), facet: most(3), taps, calls: after };
+  return { worst: most(1), keys: most(2), facet: most(3), taps, paused, calls: after };
 }
 function faults(plant) {
   const file = path.join(os.tmpdir(), 'owner-tap-' + process.pid + '.json');
@@ -42,7 +49,7 @@ function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: plant ? HANG_MS : 170000 });
   try { fs.unlinkSync(file); } catch (e) {}
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickDetail_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); backend calls on taps: ' + o.calls.length);
+  if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickDetail_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); after a pause (the next taps worked out ahead): ' + (o.paused || []).map(x => x.join(' ') + ' ms').join(', ') + '; backend calls on taps: ' + o.calls.length);
   return (o.keys > KEYS_MAX ? ['a tap as the owner listed the answers\' keys ' + o.keys + ' times, over ' + KEYS_MAX] : [])
     .concat(o.facet > FACET_MAX ? ['a tap as the owner worked tickDetail_ out ' + o.facet + ' times, over ' + FACET_MAX] : [])
     .concat(o.calls.length ? ['taps signed in as the owner called the backend: ' + o.calls.join(', ')] : []);
