@@ -16,7 +16,7 @@
 const PATH_PT_SRC = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/; /* one M or L point of an SVG path */
 const NOT_LINE_PATH = /[^MLZ\s\d.eE+-]/; /* anything but straight lines in a path */
 const MARK_ANY_RE = /\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g;
-const MARK_KIND_RE = /⟦([fvmbpqrsda]):([^⟦⟧]*)⟧/g;
+const MARK_KIND_RE = /⟦([fvmbpqrsdax]):([^⟦⟧]*)⟧/g;
 const NON_ALNUM = /[^0-9A-Za-z]/;
 const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/ssot-audit.js) */
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
@@ -48,6 +48,10 @@ const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 
   0x6f: '\u00b0',
   0xe6: '\u239b', 0xe7: '\u239c', 0xe8: '\u239d', 0xe9: '\u23a1', 0xea: '\u23a2', 0xeb: '\u23a3', 0xec: '\u23a7', 0xed: '\u23a8', 0xee: '\u23a9', 0xef: '\u23aa',
   0xf3: '\u2320', 0xf4: '\u23ae', 0xf5: '\u2321', 0xf6: '\u239e', 0xf7: '\u239f', 0xf8: '\u23a0', 0xf9: '\u23a4', 0xfa: '\u23a5', 0xfb: '\u23a6', 0xfc: '\u23ab', 0xfd: '\u23ac', 0xfe: '\u23ad' };
+/* a left top piece's bottom piece and its right-hand partner's top and bottom */
+const STACK_OF = { '\uf8eb': ['\uf8ed', '\uf8f6', '\uf8f8'], '\uf8ee': ['\uf8f0', '\uf8f9', '\uf8fb'], '\uf8f1': ['\uf8f3', '\uf8fc', '\uf8fe'] };
+/* a matrix's cells within a row: a second separator (its rows apart by SEP) */
+const COL = '\u241e';
 const PUA = require('./site-re.js')('js/shared-lost.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
 
 /* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
@@ -93,6 +97,15 @@ function vectors(rows, bars) {
         /* (or each a short sum of terms, "2 + 3λ", "1−μ": a line's or plane's column vector, 22 Dec: AQA 7367's scheme; never a row of several
            entries, which a matrix sets apart) */
         const term = e => /^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0\u03bb\u03bc]{1,8}$/.test(e), sum = e => /^[\u2212\-+]?[0-9A-Za-z.\u03bb\u03bc]{1,6}(?: ?[+\u2212] ?[0-9A-Za-z.\u03bb\u03bc]{1,6}){1,2}$/.test(e);
+        /* A MATRIX (22 Dec: AQA 7367's scheme, "⎡1 1 2⎤ ⎢0 1 0⎥ ⎣3 1 1⎦" left as pieces): every row as many entries, two or more, set apart by
+           spaces; a sign spaced on both sides joins its neighbours into one entry ("8c − 6"), a sign against its figure starts one ("−6") */
+        const cellsOf = t => { const out = []; let join = false; String(t).replace(/[\-\u2013]/g, '\u2212').trim().split(/\s+/).filter(Boolean).forEach(w => {
+          if (/^[+\u2212]$/.test(w) && out.length) { out[out.length - 1] += ' ' + w; join = true; } else if (join) { out[out.length - 1] += ' ' + w; join = false; } else out.push(w); }); return out; };
+        const grid = segs.map(x => x.inner).filter(Boolean).map(cellsOf), cols = grid.length ? grid[0].length : 0;
+        if (grid.length >= 2 && cols >= 2 && grid.every(g => g.length === cols && g.every(e => term(e) || sum(e)))) {
+          const said = mark('x', grid.map(g => g.join(COL))), host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0);
+          for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === host ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
+          c--; continue; }
         if (!entries.length || entries.some(e => !term(e) && !sum(e))) { c--; continue; }
         /* written where its middle sits; the other rows' pieces become blanks */
         const host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0), kind = /[\uf8eb\uf0e6]/.test(L[0]) ? 'v' : /[\uf8ee\uf0e9]/.test(L[0]) ? 'm' : 'b';
@@ -433,7 +446,12 @@ const FONT_MAPS = [
   { family: /AdvP4C4E74/i, names: { C0: '−', C2: '×', C3: '∗', C6: '±', C8: '⊕', C10: '⊗', C12: '⊙', C17: '≡',
     C20: '≤', C21: '≥', C24: '∼', C25: '≈', onequarter: '=', thorn: '+', p: '√', exclam: '→', one: '∞',
     comma: '⇔', parenright: '⇒', two: '∈', zero: '′', f: '{', g: '}', h: '⟨', i: '⟩', j: '|' }, map: { '\ufb03': '' } },
+  /* (laid out as TeX's cmex, 22 Dec: AQA 7367's column vectors read "r = 4 9 5 + m 4 1 5": its C16..C27 are whole big brackets, but its
+     codes 0x30..0x37 and 0x40..0x43, named by their figures and letters, are a tall bracket's top, extension and bottom pieces; each becomes
+     the piece vectors() stacks, placed by its own position on the page) */
   { family: /AdvP4C4E46/i, names: { C2: '[', C3: ']', C20: '[', C21: ']', C16: '(', C17: ')', C18: '(', C19: ')', C26: '(', C27: ')', C12: '|', eth: '∫',
+    zero: '\uf8eb', one: '\uf8f6', at: '\uf8ed', A: '\uf8f8', B: '\uf8ec', C: '\uf8f7',
+    two: '\uf8ee', three: '\uf8f9', four: '\uf8f0', five: '\uf8fb', six: '\uf8ef', seven: '\uf8fa',
     /* its tall summation, radical and integral, at their Latin letters */
     P: '\u2211', X: '\u2211', p: '\u221a', q: '\u221a', n: '\u222b' },
     /* the radical's bar, drawn in pieces at the code its ToUnicode calls the ffi ligature: no letter */
@@ -442,11 +460,19 @@ const FONT_MAPS = [
   { family: /AdvP4C4E59/i, names: { C22: 'ℏ' } },
   { family: /AdvPS0601/i, names: { C176: '°' } }
 ];
+/* ANY FONT THAT NAMES ITS TALL-BRACKET PIECES by the standard glyph names (Adobe's: "parenlefttp", "bracketrightex", "braceleftmid") has
+   them read as the pieces vectors() stacks, whatever its family: fontFix adds such a font from its /Differences */
+const PIECE_NAMES = { parenlefttp: '\uf8eb', parenleftex: '\uf8ec', parenleftbt: '\uf8ed', parenrighttp: '\uf8f6', parenrightex: '\uf8f7', parenrightbt: '\uf8f8',
+  bracketlefttp: '\uf8ee', bracketleftex: '\uf8ef', bracketleftbt: '\uf8f0', bracketrighttp: '\uf8f9', bracketrightex: '\uf8fa', bracketrightbt: '\uf8fb',
+  bracelefttp: '\uf8f1', braceleftmid: '\uf8f2', braceleftbt: '\uf8f3', bracerighttp: '\uf8fc', bracerightmid: '\uf8fd', bracerightbt: '\uf8fe', braceex: '\uf8f4' };
+const namedFonts = encodings => { const seen = new Set();
+  return (encodings || []).filter(e => !FONT_MAPS.some(F => F.family.test(e.family)) && Object.values(e.map).some(n => PIECE_NAMES[n]))
+    .map(e => e.family.replace(/^[A-Z]{6}\+/, '')).filter(f => !seen.has(f) && seen.add(f)).map(f => ({ family: new RegExp('^(?:[A-Z]{6}\\+)?' + reEsc(f) + '$'), names: PIECE_NAMES, map: {} })); };
 /* pdftohtml -xml's text pieces: page, line top, font family, words */
 function fontPieces(xml) {
   const fam = {}, out = []; let m; const fs = /<fontspec id="(\d+)"[^>]*family="([^"]*)"/g; while ((m = fs.exec(xml))) fam[m[1]] = m[2];
-  String(xml).split(/<page\b/).slice(1).forEach((p, pg) => { const re = /<text top="(\d+)" left="(\d+)"[^>]*font="(\d+)"[^>]*>([\s\S]*?)<\/text>/g; let t;
-    while ((t = re.exec(p))) out.push({ pg, top: +t[1], left: +t[2], family: fam[t[3]] || '', t: t[4].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') }); });
+  String(xml).split(/<page\b/).slice(1).forEach((p, pg) => { const re = /<text top="(\d+)" left="(\d+)"(?: width="(\d+)")?(?: height="(\d+)")?[^>]*font="(\d+)"[^>]*>([\s\S]*?)<\/text>/g; let t;
+    while ((t = re.exec(p))) out.push({ pg, top: +t[1], left: +t[2], width: +(t[3] || 0), height: +(t[4] || 0), family: fam[t[5]] || '', t: t[6].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') }); });
   return out;
 }
 /* a document's text with each such font's codes read as its letters: a code no other font prints (a control code, or every one of its
@@ -456,13 +482,13 @@ function fontFix(text, pieces, encodings) {
   let pages = String(text).split('\f');
   /* each known font of this paper with its codes: by code, or (a font known by its glyph names) from this paper's /Differences; a code
      named two ways in two subsets is left, and one the text keeps as a space, tab, line or page break is never remapped */
-  const fonts = FONT_MAPS.map(F0 => { const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return null;
+  const fonts = FONT_MAPS.concat(namedFonts(encodings)).map(F0 => { const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return null;
     if (!F0.names) return { family: F0.family, map: F0.map, mine };
     const map = Object.assign({}, F0.map), clash = new Set();
     (encodings || []).filter(e => F0.family.test(e.family)).forEach(e => Object.keys(e.map).forEach(code => { const u = F0.names[e.map[code]], ch = String.fromCharCode(+code);
       if (/[\s]/.test(ch)) return;
       if (u === undefined) { if (map[ch]) clash.add(ch); return; } if (map[ch] && map[ch] !== u) clash.add(ch); map[ch] = u; }));
-    clash.forEach(ch => delete map[ch]); return { family: F0.family, map, mine }; }).filter(Boolean);
+    clash.forEach(ch => delete map[ch]); return { family: F0.family, map, mine, named: true }; }).filter(Boolean);
   /* WHERE A PIECE IS ON ITS PAGE'S ROWS: a fit of row to height and column to left edge, from the pieces whose words occur once on the
      page and once in its text; a piece with no words beside it (a lone ∞ over a ∑, a radical's sign) is read in place by them */
   const fits = {};
@@ -479,12 +505,61 @@ function fontFix(text, pieces, encodings) {
       while ((i = row.indexOf(raw, i + 1)) !== -1) { const d = Math.abs(i - c0) + Math.abs(r - r0) * 4; if (d <= 6 && (!best || d < best.d)) best = { r, i, d }; } }
     if (!best) return; const row = rows[best.r]; rows[best.r] = row.slice(0, best.i) + out + row.slice(best.i + raw.length);
     pages[x.pg] = rows.join('\n'); };
+  /* A TALL BRACKET DRAWN IN NAMED PIECES, READ BY WHERE EACH PIECE IS (22 Dec: AQA 7367's "r = 4 9 5 + m 4 1 5"): the layout sets a piece at
+     its baseline, so a column's entries interleave its pieces' rows and the last sits below the bottom piece. From the pieces' own boxes
+     (pdftohtml -xml): a left top piece, the bottom piece under it, the right pieces level with them; its entries are the words between them,
+     from the top piece's top to two piece-heights below the bottom piece's top; one word a row is a column vector, as many a row in every row
+     a matrix (markers v and x). The layout text loses exactly that rectangle, found where the fit puts it and holding exactly those
+     characters, or the bracket is left to vectors() */
+  fonts.filter(F => F.named).forEach(F => {
+    const pc = x => { const raw = x.t.trim(); return raw.length === 1 && F.family.test(x.family) ? F.map[raw] : undefined; };
+    const decode = y => { const G = fonts.find(H => H.family.test(y.family)); return (G ? [...y.t].map(ch => (G.map[ch] !== undefined ? G.map[ch] : ch)).join('') : y.t).replace(/\s+/g, ' ').trim(); };
+    const chars = s => [...String(s).replace(/\s+/g, '')].sort().join('');
+    F.mine.filter(x => STACK_OF[pc(x)]).sort((a, b) => b.left - a.left).forEach(lt => { /* (right to left: a bracket rewritten never moves one still to read) */
+      const [bot, rTop, rBot] = STACK_OF[pc(lt)], mineP = F.mine.filter(y => y.pg === lt.pg);
+      const bt = mineP.filter(y => pc(y) === bot && Math.abs(y.left - lt.left) <= 2 && y.top > lt.top).sort((a, b) => a.top - b.top)[0]; if (!bt) return;
+      const rt = mineP.filter(y => pc(y) === rTop && Math.abs(y.top - lt.top) <= 3 && y.left > lt.left).sort((a, b) => a.left - b.left)[0]; if (!rt) return;
+      const rb = mineP.find(y => pc(y) === rBot && Math.abs(y.top - bt.top) <= 3 && Math.abs(y.left - rt.left) <= 2); if (!rb) return;
+      const yTop = lt.top - 2, yBot = bt.top + 2 * (bt.height || lt.height || 12), xL = lt.left + (lt.width || 0) - 1, xR = rt.left + 1;
+      const inside = y => y.pg === lt.pg && y.top + (y.height || 0) / 2 >= yTop && y.top + (y.height || 0) / 2 <= yBot;
+      const own = mineP.filter(y => pc(y) !== undefined && inside(y) && y.left >= lt.left - 2 && y.left <= rt.left + 2);
+      if (own.some(y => y.left > lt.left + 2 && y.left < rt.left - 2)) return; /* (a bracket inside: left to the rows) */
+      const ents = pieces.filter(y => inside(y) && own.indexOf(y) < 0 && y.t.trim() && y.left >= xL && y.left + (y.width || 0) <= xR).sort((a, b) => a.top - b.top || a.left - b.left);
+      if (!ents.length) return;
+      const rowsE = []; ents.forEach(y => { const r = rowsE.find(R => Math.abs(R[0].top - y.top) <= 6); r ? r.push(y) : rowsE.push([y]); });
+      const cells = rowsE.map(R => { R.sort((a, b) => a.left - b.left); const out = []; let last = null;
+        R.forEach(y => { const gap = last ? y.left - (last.left + (last.width || 0)) : 0; if (last && gap < Math.max(8, (y.height || 12) * 0.6)) out[out.length - 1] += ' ' + decode(y); else out.push(decode(y)); last = y; }); return out.map(s => s.replace(/\s*\u2212\s*/g, '\u2212').trim()); });
+      const k = cells[0].length; if (cells.some(c => c.length !== k || c.some(e => !e || e.length > 12))) return;
+      const kind = /[\uf8eb]/.test(pc(lt)) ? 'v' : /[\uf8ee]/.test(pc(lt)) ? 'm' : 'b';
+      const said = k === 1 ? mark(kind, cells.map(c => c[0])) : mark('x', cells.map(c => c.join(COL)));
+      /* where it is in the layout text: the rectangle the fit puts it in, a column or row either way, holding exactly its characters */
+      const f = fitOf(lt.pg); if (!f || !f.row || !f.col) return; const rows = pages[lt.pg].split('\n');
+      const want = chars(own.concat(ents).map(y => y.t).join('')), r0 = Math.round(f.row(yTop + 2)), r1 = Math.round(f.row(bt.top + (bt.height || 12))), c0 = Math.round(f.col(lt.left)), c1 = Math.round(f.col(rt.left));
+      let hit = null;
+      for (const dr of [0, -1, 1, -2, 2, -3, 3, -4, 4]) for (const dc of [0, -1, 1, -2, 2, -3, 3]) for (const grow of [0, 1, 2]) for (const pad of [[0, 1], [1, 1], [0, 2], [1, 2]]) { if (hit) break;
+        const a = r0 + dr - (grow === 2 ? 1 : 0), b = r1 + dr + (grow ? 1 : 0), from = Math.max(0, c0 + dc - pad[0]), to = c1 + dc + pad[1]; if (a < 0 || b >= rows.length) continue;
+        if (chars(rows.slice(a, b + 1).map(s => s.slice(from, to)).join('')) === want) hit = { a, b, from, to }; }
+      if (!hit) return;
+      /* written on the row of the words printed just right of it (", v2 ="), else just left of it, else the row with most words beside it */
+      const beside = pieces.filter(y => y.pg === lt.pg && y.t.trim() && Math.abs(y.top - (lt.top + yBot) / 2) <= (yBot - lt.top) / 2 && own.indexOf(y) < 0 && ents.indexOf(y) < 0);
+      const nextW = beside.filter(y => y.left >= rt.left + (rt.width || 0) - 1).sort((x, y) => x.left - y.left)[0], prevW = beside.filter(y => y.left + (y.width || 0) <= lt.left + 1).sort((x, y) => y.left - x.left)[0];
+      const rowOf = (w, right) => { if (!w) return -1; const tok = right ? w.t.trim().split(/\s+/)[0] : w.t.trim().split(/\s+/).pop();
+        for (let r = hit.a; r <= hit.b; r++) { const t = right ? rows[r].slice(hit.to).trimStart() : rows[r].slice(0, hit.from).trimEnd(); if (right ? t.startsWith(tok) : t.endsWith(tok)) return r; } return -1; };
+      let hostRow = rowOf(nextW, true); if (hostRow < 0) hostRow = rowOf(prevW, false);
+      if (hostRow < 0) { hostRow = Math.round((hit.a + hit.b) / 2); let most = 0; for (let r = hit.a; r <= hit.b; r++) { const n = (rows[r].slice(0, hit.from) + rows[r].slice(hit.to)).replace(/\s+/g, '').length; if (n > most) { most = n; hostRow = r; } } }
+      for (let r = hit.a; r <= hit.b; r++) rows[r] = rows[r].slice(0, hit.from) + ' '.repeat(Math.max(0, Math.min(rows[r].length, hit.to) - hit.from)) + rows[r].slice(hit.to);
+      const host = hostRow, s = rows[host].padEnd(hit.from), room = (s.slice(hit.from).match(/^ */) || [''])[0].length;
+      rows[host] = s.slice(0, hit.from) + ' ' + said + ' ' + s.slice(hit.from + Math.min(room, said.length + 2));
+      pages[lt.pg] = rows.join('\n');
+    });
+  });
   /* a code more than one known font of this paper uses (a subset's \u0002 is ≤ in one font, ° in another) */
   const claims = {}; fonts.forEach(F => Object.keys(F.map).forEach(c => { claims[c] = (claims[c] || 0) + 1; }));
   /* letters first, in every font; what reads as nothing (a bar's pieces) last, so a sign beside it is still found by it */
   [false, true].forEach(nothing => fonts.forEach(F => {
     const mine = F.mine;
-    Object.keys(F.map).filter(c => (F.map[c] === '') === nothing).forEach(c => {
+    /* (a named bracket piece the stacks above did not read stays as its text: never placed by a guess at its neighbours) */
+    Object.keys(F.map).filter(c => (F.map[c] === '') === nothing && !(F.named && PIECE[F.map[c]])).forEach(c => {
       const all = pages.join('\f').split(c).length - 1; if (!all) return;
       const own = mine.reduce((n, x) => n + x.t.split(c).length - 1, 0), others = pieces.filter(x => !F.family.test(x.family)).reduce((n, x) => n + x.t.split(c).length - 1, 0);
       const control = c.charCodeAt(0) < 0x20;
@@ -579,11 +654,14 @@ function toHtml1(s) {
     if (k === 'q') return '<sup><span class="m-frac" style="' + STACK + ';font-size:.85em"><span style="border-bottom:1px solid currentColor;padding:0 .1em">' + p[0] + '</span><span style="padding:0 .1em">' + p[1] + '</span></span></sup>';
     if (k === 's') return '\u221a<span style="border-top:1px solid currentColor">' + p[0] + '</span>';
     if (k === 'r') return '<sup>' + p[0] + '</sup>√<span style="border-top:1px solid currentColor">' + p[1] + '</span>';
+    /* a matrix: its rows apart by SEP, its cells by COL, set on a grid inside square brackets */
+    if (k === 'x') { const cells = p.map(r => r.split(COL)), n = Math.max(...cells.map(r => r.length));
+      return '<span class="m-vec m-mat" style="display:inline-grid;grid-template-columns:repeat(' + n + ',auto);column-gap:.8em;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em;padding:0 .35em;border-left:1.5px solid currentColor;border-right:1.5px solid currentColor">' + cells.map(r => r.map(x => '<span>' + x + '</span>').join('')).join('') + '</span>'; }
     const side = k === 'm' ? '1.5px solid currentColor' : '1.5px solid currentColor', round = k === 'v' ? 'border-radius:.7em' : k === 'm' ? 'border-radius:0' : 'border-radius:.7em';
     return '<span class="m-vec" style="' + STACK + ';padding:0 .35em;border-left:' + side + ';border-right:' + side + ';' + round + '">' + p.map(x => '<span>' + x + '</span>').join('') + '</span>'; });
 }
 /* the same markers as plain words (an answer compared as text): a fraction "3/64", a vector "(−2, 3)", a power "^2", a root "3√64" */
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
-  return k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
+  return k === 'x' ? '[' + p.map(r => r.split(COL).join(', ')).join('; ') + ']' : k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { PIECE_NAMES, namedFonts, fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
