@@ -3,7 +3,8 @@
    child (birthday under the adult age) who names an existing account's handle is linked to it, one `family` row; an adult naming a parent is
    refused, so is a handle nobody has. The link's only effect: a task the child makes, or one only naming the child, is seen by the parent
    (taskMaySee_), one naming neither is not. js/sign.js sends `new <first name> <PIN> [birthday] [@parent ...]` as signUp. Made-up names only.
-   Planted: sign-up refused to all; an adult linked; the parents' sharing gone. because: owner */
+   The link waits until the named parent types `accept @child` (postParentAccept_; owner, 22 Dec); no other account can accept it.
+   Planted: sign-up refused to all; an adult linked; the parents' sharing gone; a link working unaccepted; anyone accepting. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), V = () => require('../lib/backend-vm.js');
 function run(read, tracked, plant) {
@@ -32,6 +33,14 @@ function run(read, tracked, plant) {
   const links = $('clearCache(); return JSON.stringify(readKind_("family_link").rows.map(r => [r.parent_id, r.child_id]));');
   if (links !== JSON.stringify([['PA', kid.personId]])) out.push('the family links are not the one child to its parent: ' + links);
   const sees = (data, as) => $('clearCache(); const r = readKind_("person").rows.find(x => pidOf_(x) === ' + JSON.stringify(as) + '); return String(taskMaySee_(TASK_STORE_KINDS.kinds.task, ' + JSON.stringify(data) + ', taskViewer_(r)));');
+  /* THE PARENT CONFIRMS (owner, 22 Dec): nothing is shared until the named parent accepts; only they can; then it is. */
+  if (sees({ title: 'Before', made_by: kid.personId, person_id: [kid.personId] }, 'PA') !== 'false') out.push('the parent sees the child\'s task before accepting the link');
+  if ($('clearCache(); return JSON.stringify(parentAsks_(findPerson("", "PA")));') !== JSON.stringify([kid.handle])) out.push('the waiting link is not offered to the parent');
+  const acc = (as, child) => { const r = $('clearCache(); return postParentAccept_(' + JSON.stringify({ personId: as, child }) + ', "task", 0).getContent();'); try { return JSON.parse(r); } catch (e) { return { raw: r }; } };
+  if (acc(adult.personId, '@' + kid.handle).success) out.push('an account the child did not name accepted the link');
+  if (sees({ title: 'Still before', made_by: kid.personId, person_id: [kid.personId] }, 'PA') !== 'false') out.push('another account\'s accept opened the link');
+  if (!acc('PA', '@' + kid.handle).success) out.push('the named parent could not accept: ' + JSON.stringify(acc('PA', '@' + kid.handle)));
+  if (!/const acc = USER && \/\^accept/.test(rd('js/sign.js'))) out.push('js/sign.js does not send accept @child');
   if (sees({ title: 'Made by the child', made_by: kid.personId, person_id: [kid.personId] }, 'PA') !== 'true') out.push('the parent does not see a task the child made');
   if (sees({ title: 'Given to the child', made_by: 'PX', person_id: [kid.personId] }, 'PA') !== 'true') out.push('the parent does not see a task the child is given');
   if (sees({ title: 'Not theirs', made_by: 'PX', person_id: ['PX'] }, 'PA') !== 'false') out.push('the parent sees a task naming neither');
@@ -41,6 +50,8 @@ function run(read, tracked, plant) {
 module.exports = { run, fail: 'anyone cannot sign up the one way, or a child\'s link does more or less than share their tasks with their parents', pass: 'anyone signs up on the Sign in card; a child\'s parents see every task the child makes or is given',
   breaks: [{ what: 'sign-up refused', file: 'backend/post-signin.gs', edit: t => t.replace("if (!first || !/^[0-9]{4}$/.test(pin))", 'if (true)') },
     { what: 'an adult linked', file: 'backend/post-signin.gs', edit: t => t.replace('if (asked.length && !child)', 'if (false)') },
+    { what: 'link works unaccepted', file: 'backend/core.gs', edit: t => t.replace('const linkAccepted_ = r => !!S(r && r.accepted_on);', 'const linkAccepted_ = r => true;') },
+    { what: 'anyone accepts', file: 'backend/post-signin.gs', edit: t => t.replace('fam.rows.find(r => parentIdOf_(r) === pidOf_(me) && ', 'fam.rows.find(r => ') },
     { what: 'parents\' sharing gone', file: 'backend/items.gs', edit: t => t.replace('&& spec === TASK_STORE_KINDS.kinds.task && v.family.some(', '&& false && v.family.some(') }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('sign-up: ' + x)); const caught = module.exports.breaks.map(b => [b.what, run(null, null, b).length]);
   console.log('sign-up: ' + (o.length ? 'FAIL' : module.exports.pass), JSON.stringify(caught)); process.exit(o.length || caught.some(c => !c[1]) ? 1 : 0); }
