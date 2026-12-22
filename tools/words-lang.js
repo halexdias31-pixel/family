@@ -33,9 +33,12 @@ function onScreen(factsLang) {
    words. A subject or other value with no word there shows in English. because: persons */
 function derivedNeeded() {
   const SD = require('./lib/site-data.js'), K = SD.json('data/settings/kinds.json');
-  const lab = p => String(p).replace(/([a-z0-9])Id$/, '$1').replace(/Pence$/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  const units = Object.keys(SV_('units') || {}), cut = p => { const u = units.find(u => new RegExp('[a-z0-9]' + u + '$').test(p)); return u ? p.slice(0, -u.length) : p; };
-  return [...new Set([].concat(SD.facets().map(f => lab(cut(f.detail))), Object.keys(K.kinds || {}).map(lab), Object.keys(K.activities || {}).filter(k => k !== 'say').map(lab),
+  /* each step's name by label_ itself (js/view.js), its unit cut as there, said in English (sayWords_ the identity here) */
+  const vw = fs.readFileSync(path.join(ROOT, 'js/view.js'), 'utf8'), line = n => { const i = vw.indexOf('const ' + n + ' = '); return vw.slice(i, vw.indexOf('\n', i) + 1); };
+  const lb = vw.indexOf('const label_ = '), C = { SHARED_SETTINGS: { units: SV_('units') || {} }, listDetailOf_: () => ({}), capFirst_: t => t, sayWords_: t => t };
+  require('vm').runInNewContext(line('detailSuffix_') + line('detailUnit_') + vw.slice(lb, vw.indexOf('};\n', lb) + 3) + 'this.label_ = label_;', C);
+  const lab = p => C.label_('', p).toLowerCase();
+  return [...new Set([].concat(SD.facets().map(f => lab(f.detail)), Object.keys(K.kinds || {}).map(lab), Object.keys(K.activities || {}).filter(k => k !== 'say').map(lab),
     Object.values(SV_('endSay') || {}).map(w => String(w).toLowerCase())))].filter(Boolean).sort();
 }
 

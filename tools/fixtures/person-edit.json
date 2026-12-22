@@ -15,6 +15,7 @@
   "postcode",
   "address",
   "travel_km",
+  "language",
   "travel_mode",
   "venues_ok",
   "photo",
