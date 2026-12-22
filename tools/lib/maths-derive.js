@@ -269,7 +269,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -329,6 +329,25 @@ function ideas(S) {
   const ha = all.find(x => x.rule === 'shape' && x.measure === 'triangle'), ct = all.find(x => x.rule === 'shape' && x.measure === 'compound');
   if (ha && sl && Math.max(ha.gen, sl.gen) + 1 <= G) add(triPerim(sl, pr, plus), Math.max(ha.gen, sl.gen) + 1);
   if (ct && ct.gen + 1 <= G) add(lPerim(ct, pr, plus), ct.gen + 1);
+  /* EQUATIONS ON ANY NUMBERS: once numbers below the first and shares exist, an equation's answer may be either (2x + 9 = 4: x = -5/2); the
+     letter on both sides (5x + 3 = 2x + 12): take the smaller letter-side from both, then solve as before */
+  const sv0 = all.find(x => x.rule === 'solve'), below = all.find(x => x.rule === 'extend' && x.kind === 'below'), share = all.find(x => x.rule === 'extend' && x.kind === 'share');
+  if (sv0 && div && minus && sv0.gen + 1 <= G) {
+    const xOf = ([a, c, r]) => (a && c && r && a[0] >= 2 ? div.fast([a, minus.fast([c, r])]) : null);   /* a letter times 1 is the letter: a number of x's from 2 */
+    if (below) add({ id: sv0.id + '-below', rule: 'solve', from: sv0.id, arity: 3, solveKind: 'below', run: t => { const x = xOf(t); return x && whole(x) && x[0] < 0 ? x : null; }, fast: xOf }, sv0.gen + 1);
+    if (share) add({ id: sv0.id + '-share', rule: 'solve', from: sv0.id, arity: 3, solveKind: 'share', run: t => { const x = xOf(t); return x && !whole(x) ? x : null; }, fast: xOf }, sv0.gen + 1);
+    add({ id: sv0.id + '-both', rule: 'solve', from: sv0.id, arity: 4, solveKind: 'both', run: ([a, c, b, d]) => { if (!d || !(a[0] - b[0] >= 2)) return null; const x = div.fast([minus.fast([b, a]), minus.fast([c, d])]); return x && natural(x) && x[0] > 1 ? x : null; },
+      fast: ([a, c, b, d]) => div.fast([minus.fast([b, a]), minus.fast([c, d])]) }, sv0.gen + 1);
+  }
+  /* EXPANDING: multiplying a bracket is multiplying each part (a(bx + c) = abx + ac, from a × (b + c) = a × b + a × c) */
+  const cm = all.find(x => x.rule === 'compose' && x.side === 3 && x.f === plus);
+  if (cm && cm.gen + 1 <= G) add({ id: cm.id + '.expand', rule: 'expand', from: cm.id, arity: 3, run: ([a, b, c]) => (c && natural(a) && natural(b) && natural(c) ? Q(a[0] * b[0]) : null), fast: ([a, b]) => Q(a[0] * b[0]) }, cm.gen + 1);
+  /* SEQUENCES THAT DO NOT ADD THE SAME NUMBER: the squares (n to the power 2) and multiplying by the same number (geometric) */
+  if (pw && pw.gen + 1 <= G) add({ id: pw.id + '.sequence', rule: 'sequence', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) ? Q((a[0] + 4) ** 2) : null), fast: ([a]) => Q((a[0] + 4) ** 2) }, pw.gen + 1);
+  if (mul && mul.gen + 2 <= G) add({ id: mul.id + '.sequence', rule: 'sequence', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(a[0] * d[0] ** 4) : null), fast: ([a, d]) => Q(a[0] * d[0] ** 4) }, mul.gen + 2);
+  /* ROUNDING ANY WORKED-OUT NUMBER: a share that place value cannot write exactly (7 ÷ 3), to 1 place after the point, the nearer tenth */
+  if (share && all.find(x => x.rule === 'write') && share.gen + 2 <= G) add({ id: share.id + '.round', rule: 'round', from: share.id, arity: 2, kind: 'point',
+    run: ([b, c]) => (natural(b) && natural(c) && b[0] > 1 && placesOf(Q(c[0], b[0])) == null ? Q(Math.floor((20 * c[0] + b[0]) / (2 * b[0])), 10) : null), fast: ([b, c]) => Q(Math.floor((20 * c[0] + b[0]) / (2 * b[0])), 10) }, share.gen + 2);
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -343,7 +362,10 @@ function nameOf(x, byId, W) {
   if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + ['', ', the second first', ' in brackets', ' in brackets, after'][x.side];
   if (x.rule === 'place') return 'Place value';
   if (x.rule === 'pair') return 'Points and distance';
-  if (x.rule === 'solve') return 'Equations';
+  if (x.rule === 'solve') return { below: 'Equations with negative answers', share: 'Equations with fraction answers', both: 'Equations with the letter on both sides' }[x.solveKind] || 'Equations';
+  if (x.rule === 'expand') return 'Expanding brackets';
+  if (x.rule === 'round') return 'Rounding to 1 decimal place';
+  if (x.rule === 'sequence' && x.seq) return x.seq === 'square' ? 'Square number sequences' : 'Multiplying sequences';
   if (x.rule === 'sequence') return 'Sequences';
   if (x.rule === 'nth') return 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
@@ -364,6 +386,11 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
+  if (x.rule === 'solve' && x.solveKind === 'both') return 'With the letter on both sides, take the smaller letter side from both; then undo as before.';
+  if (x.rule === 'expand') return 'Multiplying a bracket multiplies each part of it: a(bx + c) = abx + ac, as a × (b + c) = a × b + a × c.';
+  if (x.rule === 'round') return 'A share place value cannot write exactly is given to the place asked: the nearer tenth.';
+  if (x.rule === 'sequence' && x.seq === 'square') return 'The square numbers: each term is its place number to the power 2.';
+  if (x.rule === 'sequence' && x.seq === 'times') return 'A sequence that multiplies by the same number each time; the next term is the last one times that number.';
   if (x.rule === 'solve') return 'An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.';
   if (x.rule === 'sequence') return 'A sequence adds the same number again and again from a first term; the next term is the last one with the step added.';
   if (x.rule === 'nth') return 'The nth term of such a sequence is n times the step, and what is left to reach the first term.';
@@ -390,7 +417,8 @@ function kindsOf(x, W) {
   if (x.rule === 'place') return [{ unknown: 2, shown: 'words' }];
   if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }, { unknown: 3, shown: 'grid' }];
   if (x.rule === 'tri') return [{ unknown: 4, shown: 'symbols' }];
-  if (x.rule === 'solve') return [{ unknown: 1, shown: 'letter' }];
+  if (x.rule === 'solve') return [{ unknown: x.solveKind === 'both' ? 4 : x.solveKind ? 3 : 1, shown: 'letter' }];
+  if (x.rule === 'expand' || x.rule === 'round') return [{ unknown: x.arity, shown: 'symbols' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
@@ -419,6 +447,9 @@ const hash = s => qgl().hash(s);
 let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
+  if (x.rule === 'expand') { const h = hash(x.id), t = [2 + h % 8, 2 + (h >>> 4) % 8, 1 + (h >>> 8) % 9].map(v => Q(v)); return { args: t, result: x.run(t) }; }
+  if (x.rule === 'round') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), t = [3 + h % 7, 10 + (h >>> 4) % 90].map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
   if (x.rule === 'solve' || x.rule === 'sequence' || x.rule === 'nth') { const h = hash(x.id), t = x.rule === 'solve' ? [2 + h % 7, 2 + (h >>> 3) % 8, 1 + (h >>> 6) % 9] : [1 + h % 9, 2 + (h >>> 4) % 7];
     const T = t.map(n => Q(n)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'tri') { for (let j = 0; j < 4000; j++) { const h = hash(x.id + j), t = [2 + h % 8, 2 + (h >>> 3) % 8, 2 + (h >>> 6) % 8, 2 + (h >>> 9) % 8].map(n => Q(n)), r = x.run(t), sl = x.slip(t);
@@ -510,8 +541,21 @@ function questionOf(x, k, byId, W) {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'solve' && x.solveKind === 'both') {
+    const [a, c, b, d] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + b + 'x + ' + d + '. What is x?'; nm.slip = Q(d - c);   /* the slip: the letters left on both sides */
+  } else if (x.rule === 'solve' && x.solveKind) {
+    const [a, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c, 1);
+  } else if (x.rule === 'expand') {
+    const [a, b, c] = vals.map(v => v[0]), e = (a * b) + 'x + ' + (a * c); text = 'Expand ' + a + '(' + (b === 1 ? '' : b) + 'x + ' + c + ')';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: (a * b) + 'x + ' + c, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'round') {
+    const [b, c] = vals.map(v => v[0]); text = 'Work out ' + c + ' ÷ ' + b + ', giving your answer to 1 decimal place.'; nm.slip = Q(Math.floor(10 * c / b), 10);   /* the slip: cut, not rounded */
   } else if (x.rule === 'solve') {
     const [a, xx, c, r] = vals.map(v => v[0]); text = a + 'x + ' + c + ' = ' + r + '. What is x?'; nm.slip = Q(r - c);   /* the slip: only the adding undone */
+  } else if (x.rule === 'sequence' && x.seq === 'square') {
+    const a = vals[0][0]; text = 'What is the next square number: ' + [0, 1, 2, 3].map(i => (a + i) ** 2).join(', ') + ', …?'; nm.slip = Q((a + 3) ** 2 + (a + 3) ** 2 - (a + 2) ** 2);   /* the slip: the last gap added again */
+  } else if (x.rule === 'sequence' && x.seq === 'times') {
+    const [a, d] = vals.map(v => v[0]); text = 'Each term is the last one multiplied by the same number. What is the next term: ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', …?'; nm.slip = Q(2 * a * d ** 3 - a * d ** 2);
   } else if (x.rule === 'sequence') {
     const [a, d] = vals.map(v => v[0]); text = 'What is the next term: ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', …?'; nm.slip = Q(a + 3 * d + 1);
   } else if (x.rule === 'nth') {
@@ -580,7 +624,9 @@ function questionOf(x, k, byId, W) {
       text += '^' + (k.unknown === 1 ? '?' : sv(vals[1])) + ' = ' + (k.unknown === 2 ? '?' : sv(vals[2])); }
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
     else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
-    text = k.shown === 'letter' ? text.replace('?', 'x') + '. What is x?' : 'Work out the missing number: ' + text;
+    /* a number times the letter written number first, no sign (8x): multiplying is what writing them together means */
+    if (k.shown === 'letter') text = text.replace('?', 'x').replace(/^x × (\d+)/, '$1x').replace(/^(\d+) × x/, '$1x') + '. What is x?';
+    else text = 'Work out the missing number: ' + text;
   } else text = wordsOf(x, k, vals, byId, W);
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule; asked in its simplest writing (the web
      has it once shares have a simplest form: a carried share's result, and the simplest-form idea itself), only that writing scores */
@@ -593,7 +639,7 @@ function questionOf(x, k, byId, W) {
   const PW = x.base === 1 ? x : x.rule === 'carry' && x.over.base === 1 ? x.over : null;
   if (PW && k.unknown === 0 && BELOW && ans[0] > 0 && x.kind !== 'point' && same(PW.fast([Q(-ans[0], ans[1]), vals[1]]), vals[2])) {
     const ng = show(Q(-ans[0], ans[1])); key = show(ans) + ' | ' + ng + (ans[1] !== 1 ? ' | rule: expr ' + show(ans) + ' | rule: expr ' + ng : ''); typed = [show(ans), ng]; nm.both = true; }
-  if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: nm.slip ? show(nm.slip) : dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
+  if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: nm.slip ? dec(nm.slip) || show(nm.slip) : dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
   const wrong = nm.slip ? show(nm.slip) : show(Q(ans[0] + ans[1], ans[1]));
   return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
 }
@@ -684,6 +730,17 @@ function retired(hand, S) {
       if (line && line.ops > 1) { /* several ideas in one line: read by the web's own binding, and the web joins ideas so (compose) */
         if (!all.some(y => y.rule === 'compose' && (!line.brackets || y.side >= 2))) return false;
         if (String(q.key).split('|')[0].trim() !== show(line.value)) return false; line.ideas.forEach(id => by.add(id)); return true; }
+      /* an equation with a letter (Solve 5x - 3 = 12): solved by undoing, as the web's equations are; an answer below the first number or a
+         share needs the web's equations on those numbers */
+      const se = /^Solve (\d+)x ([+−]) (\d+) = (-?\d+)$/.exec(tx);
+      if (se) { const sv = all.find(y => y.rule === 'solve' && !y.solveKind); if (!sv) return false;
+        const a = +se[1], b = (se[2] === '+' ? 1 : -1) * +se[3], c = +se[4], xv = Q(c - b, a), need = !whole(xv) ? 'share' : xv[0] < 0 ? 'below' : null;
+        const v2 = need ? all.find(y => y.rule === 'solve' && y.solveKind === need) : sv; if (!v2) return false;
+        if (String(q.key).split('|')[0].trim() !== 'x = ' + show(xv)) return false; by.add(v2.id); return true; }
+      /* expanding a bracket (Expand 3(2x - 5)) */
+      const ex = /^Expand (\d+)\((\d*)x ([+−]) (\d+)\)$/.exec(tx);
+      if (ex) { const e = all.find(y => y.rule === 'expand'); if (!e) return false; const a = +ex[1], b = +(ex[2] || 1), c = +ex[4];
+        const want = (a * b === 1 ? '' : a * b) + 'x ' + (ex[3] === '+' ? '+' : '-') + ' ' + a * c; if (String(q.key).split('|')[0].trim() !== want) return false; by.add(e.id); return true; }
       const m = RE.exec(tx); if (!m) return false;
       const x = bySign.get(m[2]); if (!x) return false; const a = read(m[1]), b = read(m[3]), lowest = /simplest form/.test(tx);
       const pointed = /\d\.\d/.test(m[1] + ' ' + m[3]) || !!m[4], shares = a[1] !== 1 || b[1] !== 1, c = shares && (pointed ? pcarried : carried).get(x.id);
