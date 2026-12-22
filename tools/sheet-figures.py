@@ -69,8 +69,15 @@ def numbers(page, W, last=None):
     and a figure's "2 required" were read as questions): only the current number or one just after it, never one in the page's foot, as the
     importer reads them (tools/gen/paper-pdfs.js parts)"""
     out = []; H = page.rect.height
-    ws = page.get_text('words')
-    for x0, y0, x1, y1, t, *_ in sorted(ws, key=lambda w: (w[1], w[0])):
+    ws = sorted(page.get_text('words'), key=lambda w: (round(w[1]), w[0]))
+    # (AQA boxes each digit of its number apart, "0 6 . 2": the digits at the margin, side by side on one line, are one number)
+    j = []
+    for w in ws:
+        if j and re.fullmatch(r'\d', w[4]) and re.fullmatch(r'\d{1,2}', j[-1][4]) and abs(w[1] - j[-1][1]) < 3 and 0 <= w[0] - j[-1][2] < 24 and j[-1][0] < 0.18 * W:
+            p = j[-1]; j[-1] = (p[0], p[1], w[2], max(p[3], w[3]), p[4] + w[4]); continue
+        j.append(tuple(w[:5]))
+    ws = j
+    for x0, y0, x1, y1, t in ws:
         m = re.fullmatch(r'0?(\d{1,2})\.?', t)
         if not m or x0 >= 0.18 * W or y0 > 0.92 * H: continue
         if any(w[2] <= x0 + 1 and abs(w[1] - y0) < 3 and w[4].strip() for w in ws): continue  # (a word before it on its line: "Figure 3", not question 3)
