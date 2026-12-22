@@ -134,13 +134,22 @@ function order(S) {
 /* ---------- GRADED PASSAGES: real texts placed at the level their words reach ---------- */
 const WORDS_OF = new Map();
 const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(CFG.lang === 'en' ? require('../word-freq.js').WORD : RX.words) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
-/* A SENTENCE FIT TO READ: no word said twice running (so, so, so) and none three times or more (Outra de menos, outra de menos) */
-const fine = z => { const w = wordsOf(z), n = {}; for (let i = 0; i < w.length; i++) { if (w[i] === w[i + 1]) return false; n[w[i]] = (n[w[i]] || 0) + 1; if (n[w[i]] > 2) return false; } return true; };
+/* A SENTENCE FIT TO READ: no word in capitals (LXVIII), no word said twice running (so, so, so) and none three times or more (Outra de menos, outra de menos) */
+const fine = z => { if (/\b[A-Z]{2,}\b/.test(z)) return false;   /* (a heading or numeral in capitals, LXVIII, is no part of a sentence) */
+  const w = wordsOf(z), n = {}; for (let i = 0; i < w.length; i++) { if (w[i] === w[i + 1]) return false; n[w[i]] = (n[w[i]] || 0) + 1; if (n[w[i]] > 2) return false; } return true; };
+/* USUAL ENGLISH (or Portuguese): every two words running in it are found running in at least PAIR texts, so a speaker's dialect (And it are
+   understood) is never a sentence to read */
+const PAIR = () => Math.max(2, Math.floor(texts().length / 16));
+let PS_ = null;
+function pairs() { if (PS_) return PS_; const want = new Set(); texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); if (w.length <= 12) for (let i = 0; i + 1 < w.length; i++) want.add(w[i] + ' ' + w[i + 1]); }));
+  const n = new Map(); texts().forEach(t => { const here = new Set(); t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) { const k = w[i] + ' ' + w[i + 1]; if (want.has(k)) here.add(k); } }); here.forEach(k => n.set(k, (n.get(k) || 0) + 1)); });
+  return (PS_ = n); }
+const usual = z => { const w = wordsOf(z), P = pairs(), min = PAIR(); const nm = names(); for (let i = 0; i + 1 < w.length; i++) if (!nm.has(w[i]) && !nm.has(w[i + 1]) && (P.get(w[i] + ' ' + w[i + 1]) || 0) < min) return false; return true; };   /* (a name is one book's own: its pairs are not counted) */
 function passages(O) {
   const out = [], seen = new Set();
   texts().forEach(T => {
     const sents = T.sents;
-    const ok = sents.map(s => { const ws = wordsOf(s); return ws.length >= 3 && fine(s) && !/['"“”‘’;:()]/.test(s) && ws.every(w => O.lev.has(w)) ? Math.max(...ws.map(w => O.lev.get(w))) : 0; });
+    const ok = sents.map(s => { const ws = wordsOf(s); return ws.length >= 3 && fine(s) && usual(s) && !/['"“”‘’;:()]/.test(s) && ws.every(w => O.lev.has(w)) ? Math.max(...ws.map(w => O.lev.get(w))) : 0; });
     for (let i = 0; i + 1 < sents.length; i++) {
       if (!ok[i] || !ok[i + 1]) continue;
       const n = ok[i + 2] && sents[i + 2] !== sents[i + 1] && sents[i + 2] !== sents[i] ? 3 : 2; if (sents[i + 1] === sents[i]) continue;   /* never one sentence twice */
@@ -163,7 +172,7 @@ function grams() {
   const start = {}, said = {}, has = {};
   texts().forEach(t => t.sents.forEach(s => { (s.match(/[,.!?”] said ([A-Za-z]+)[.,]/g) || []).forEach(m => { const w = /said ([A-Za-z]+)/.exec(m)[1].toLowerCase(); said[w] = (said[w] || 0) + 1; });
     const all = wordsOf(s); for (let i = 0; i + 1 < all.length; i++) if (all[i + 1] === 'has') has[all[i]] = (has[all[i]] || 0) + 1;
-    if (!RX.plain.test(s) || !fine(s) || all.length < 3 || all.length > 8) return;
+    if (!RX.plain.test(s) || !fine(s) || !usual(s) || all.length < 3 || all.length > 8) return;
     const k = all.join(' '), x = start[k] || (start[k] = { n: 0, plain: 0 }); x.n++; x.plain = Math.max(x.plain, t.plain || 0); }));
   const who = new Set(Object.keys(said).filter(w => said[w] >= 5 && (has[w] || 0) >= 5 && !names().has(w)));
   GR = { start, who }; return GR;
@@ -186,7 +195,7 @@ function written(O, L) {
   G.sorted.filter(slots).concat(G.sorted.filter(w => !slots(w))).forEach(w => { if (out.length >= 3 || used.has(w[0]) || w.slice(1).includes(w[0])) return;
     if (!w.every((y, i) => (i && thing(y) && DET.includes(w[i - 1])) || at(y))) return;
     const made = w.map((y, i) => { if (!(i && thing(y) && DET.includes(w[i - 1]))) return y; const kin = t => ((rec(t) || {}).isa || []).some(c => ((rec(y) || {}).isa || []).includes(c));   /* only a thing of the same near kind (hand for finger, hill for coast) */
-      const n = things.find(t => !put.has(t) && t !== y && kin(t)) || (at(y) ? y : null); if (n) put.add(n); return n; });
+      const n = at(y) ? y : null;   /* (the text's own thing kept: a thing put in its place made odd sentences, his neck on my back) */ if (n) put.add(n); return n; });
     if (made.some(y => !y)) return; const x = { S: made[0], rest: made.slice(1).join(' '), level: Math.max(...made.map(y => O.lev.get(y))) };
     if (out.some(y => y.rest === x.rest)) return; used.add(x.S); out.push(x); });
   if (out.length < 2) return null;
@@ -198,7 +207,7 @@ function written(O, L) {
 
 /* THE SHORT PLAIN SENTENCES (letters, spaces, commas; a full stop or question mark; at most 8 words), plainest texts first, read once */
 let SENTS = null;
-function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && wordsOf(z).length <= 8))); return SENTS; }
+function short() { if (SENTS) return SENTS; SENTS = [].concat(...texts().slice().sort((a, b) => b.plain - a.plain).map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && usual(z) && wordsOf(z).length <= 8))); return SENTS; }
 /* THE WEEK, from the calendar (Intl, as the site says its days): Monday first, 1 January 2024 being one */
 const DAYS = () => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(CFG.locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + i)));
 /* A VOWEL LETTER'S OWN NAME, as CMUdict writes the sound (a as in cake: EY) */

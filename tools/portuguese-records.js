@@ -38,7 +38,7 @@ function run() {
     const k = (m[2] === 's' ? 'a' : m[2]) + m[1], w = String(f[2]).toLowerCase().trim(); (pt[k] = pt[k] || []).push(w); (of[w] = of[w] || []).push(k); });
   const S = (p, off) => syn[(p === 's' ? 'a' : p) + off], words = k => (pt[k] || []).filter(w => keep.has(w));
   keep.forEach(w => { const ks = (of[w] || []).filter(k => syn[k]); if (!ks.length || !out.words[w]) return; const x = word(w);
-    x.pos = [...new Set(ks.map(k => k[0]))];
+    x.pos = [...new Set(ks.map(k => k[0]))].sort((a, b) => ks.filter(k => k[0] === b).length - ks.filter(k => k[0] === a).length);   /* its main part first: the part it has most meanings in */
     x.pos.forEach(p => { /* THE SENSE THE TEXTS USE: of its meanings in this part, the one whose other words the texts hold most (none held: no sense chosen) */
       const score = k => words(k).filter(y => y !== w).length, k = ks.filter(z => z[0] === p).sort((a, b) => score(b) - score(a))[0]; if (!k || (ks.filter(z => z[0] === p).length > 1 && !score(k))) return; const s = syn[k];
       /* a synonym: a word sharing this meaning that, where the word has several meanings in this part, shares at least two of them (one shared

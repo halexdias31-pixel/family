@@ -77,6 +77,8 @@ function run() {
       s.ptrs.forEach(q => { if (q.sym !== '!' && q.sym !== '+') return; const src = parseInt(q.st.slice(0, 2), 16), tgt = parseInt(q.st.slice(2), 16); if (src && src !== me) return;
         const t = S(q.pos, q.off); if (!t) return; (tgt ? [t.words[tgt - 1]] : t.words).filter(y => y && y !== w && keep.has(y)).forEach(y => {
           const key = q.sym === '!' ? 'ant' : 'family'; (x[key] = x[key] || []).includes(y) || x[key].push(y); }); }); }); }));
+  /* A WORD'S MAIN PART OF SPEECH FIRST: by its tagged uses in each part (index.sense), not by WordNet's file order (thick is an adjective) */
+  Object.keys(out.words).forEach(w => { const x = out.words[w]; if (x.pos) x.pos.sort((a, b) => ((tags[w + ' ' + b] || {}).all || 0) - ((tags[w + ' ' + a] || {}).all || 0)); });
   out.words = Object.fromEntries(Object.keys(out.words).sort().map(k => [k, out.words[k]]));
   fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
   fs.rmSync(tmp, { recursive: true, force: true });
