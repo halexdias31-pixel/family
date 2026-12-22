@@ -23,7 +23,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = k => args.includes(k);
-const LIVE = has('--live'), BASE_LIVE = arg('--url', 'https://atfamily.co.uk');
+const LIVE = has('--live'), BASE_LIVE = arg('--url', LIVE ? 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() : ''); /* the live site's name, from the Pages CNAME */
 const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest');
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
@@ -119,6 +119,8 @@ async function run() {
   if (LIVE) base = BASE_LIVE.replace(/\/$/, '');
   else { SB = require('./lib/site-browser.js'); base = await SB.serve(); }
   const br = await chromium.launch();
+  /* a file asked on the chance it exists (a Finder path file, data/q/path/: js/learn.js learnPathView_ falls back), or the browser's own icon ask */
+  const NOT_A_FAULT_URL = /favicon|\/data\/q\/path\/|google-analytics|googletagmanager/;
   const stats = []; let refused = 0; const NOSEND = new WeakSet(); /* the requests the sweep itself refused (live, read only) */
   for (const who of WHO) for (const width of WIDTHS) {
     RUN_T0 = Date.now();
@@ -127,8 +129,8 @@ async function run() {
     const pg = await ctx.newPage();
     let where = '(home)'; const inflight = new Set();
     pg.on('request', r => inflight.add(r)); pg.on('requestfinished', r => inflight.delete(r));
-    pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!/favicon|\/data\/q\/path\//.test(u) && !/favicon|google-analytics|googletagmanager/.test(u)) fault('request-failed', who + '@' + width + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
-    pg.on('response', r => { if (r.status() >= 400 && !/favicon|\/data\/q\/path\//.test(r.url())) fault('request-failed', who + '@' + width + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
+    pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!NOT_A_FAULT_URL.test(u)) fault('request-failed', who + '@' + width + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
+    pg.on('response', r => { if (r.status() >= 400 && !NOT_A_FAULT_URL.test(r.url())) fault('request-failed', who + '@' + width + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
     pg.on('pageerror', e => fault('page-error', who + '@' + width + ' ' + where, e.message));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fault('console-error', who + '@' + width + ' ' + where, m.text()); });
     if (!LIVE) {
