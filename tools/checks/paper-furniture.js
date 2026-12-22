@@ -38,6 +38,17 @@ function faults(plant) {
     if (!/equation +\u27e6m:8\u241f9\u241fc\u27e7 +where/.test(M.fontFix(rows.join('\n'), pcs, enc))) out.push('a column vector in a font\'s named bracket pieces is read flat ("r = 4 9 5")');
     if (!/\u27e6x:1\u241e1\u241e2\u241f0\u241e1\u241e0\u241f3\u241e1\u241e1\u27e7/.test(M.page(['    \uf8ee1 1 2\uf8f9', 'U = \uf8ef0 1 0\uf8fa', '    \uf8f03 1 1\uf8fb'].join('\n')))) out.push('a matrix in bracket pieces is not read as a matrix (rows and columns)');
     if (M.toPlain('\u27e6x:1\u241e2\u241f3\u241e4\u27e7') !== '[1, 2; 3, 4]' || !/m-mat/.test(M.toHtml('\u27e6x:1\u241e2\u241f3\u241e4\u27e7'))) out.push('a matrix marker is not typeset (its rows and columns)'); }
+  /* an Advent Pi font's Latin letter printed as its Greek glyph ("eigenvalues l1" for λ1), only where that font prints it */
+  { const M = require('../lib/paper-maths.js'), pc = [{ pg: 0, top: 100, left: 10, family: 'ABCDEF+AdvArial', t: 'The eigenvalues are' }, { pg: 0, top: 100, left: 200, family: 'ABCDEF+AdvPi1', t: 'l' },
+      { pg: 0, top: 100, left: 220, family: 'ABCDEF+AdvArial', t: 'respectively.' }, { pg: 0, top: 112, left: 10, family: 'ABCDEF+AdvArial', t: 'The line' }, { pg: 0, top: 112, left: 80, family: 'ABCDEF+AdvPS2B42', t: 'l' }];
+    const got = M.fontFix('The eigenvalues are l respectively.\nThe line l here', plant === 'flat' ? pc.map(x => Object.assign({}, x, { family: 'ABCDEF+AdvArial' })) : pc, []);
+    if (!/are \u03bb respectively/.test(got) || !/line l here/.test(got)) out.push('an Advent Pi font\'s Greek letter is read as its Latin code ("eigenvalues l1"), or another font\'s l read as λ'); }
+  /* a row of tall brackets the layout squeezed (each bottom piece further right), a signed fraction in tall brackets alone ("i(−3π/4)"),
+     and a code only a font other than the one asked for prints, left as it is (it read "\u0000other") */
+  { const M = require('../lib/paper-maths.js'), sq = ['                   \uf8ee \u22123\uf8f9 \uf8ee \u22122 \uf8f9 \uf8ee18 \uf8f9', '                  \uf8ef \uf8fa \uf8ef \uf8fa \uf8ef \uf8fa', '        u \u00d7 v   = \uf8ef \u22129 \uf8fa \u00d7 \uf8ef \u22123\uf8fa = \uf8ef \u22126 \uf8fa', '                   \uf8ef\uf8f0 0 \uf8fa\uf8fb \uf8ef\uf8f0 \u22122 \uf8fa\uf8fb \uf8ef\uf8f0 \u22129 \uf8fa\uf8fb'];
+    if (plant !== 'flat' && !/\u27e6m:18\u241f\u22126\u241f\u22129\u27e7/.test(M.page(sq.join('\n')))) out.push('a squeezed row of tall brackets pairs a top piece with the wrong bottom piece');
+    if (!/\(\u2212\u27e6f:3\u03c0\u241f4\u27e7\)/.test(M.page([' \uf8eb 3\u03c0\uf8f6', 'i\uf8ec \u2212  \uf8f7', ' \uf8ed 4 \uf8f8'].join('\n')))) out.push('a signed fraction alone in tall brackets ("i(−3π/4)") is left as pieces');
+    if (M.fontGlyphs('AB \uf075\uf072', [{ t: '\uf075\uf072', family: 'ABCDEF+MT-Extra' }], /Wingdings/i) !== 'AB \uf075\uf072') out.push('a code only another font prints is replaced by a placeholder word'); }
   const T = P.wordsHtml('Index of export prices   Index of import prices\nAustralia     110     108\nNigeria     84     92\nUK     102     96\nA     Australia\nB     Nigeria\nC     UK');
   if (!/<td>Nigeria<\/td><td>84<\/td><td>92<\/td>/.test(T) || /<td>A<\/td>/.test(T)) out.push('a table read as lines (its columns lost), or a choice list made a table');
   return out;
