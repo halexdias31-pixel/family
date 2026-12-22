@@ -13,7 +13,7 @@ const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 1500, HANG_MS = 30000; /* mea
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
   .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.DETAIL_N_ = (window.DETAIL_N_ || 0) + 1;');
 const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ?', 'const triedKeys_ = () => (false ?'),
-  facet: t => COUNT(t).replace('if (o && o.k === k) return o.v; const v = tickDetailNow_(x);', 'const v = tickDetailNow_(x);') };
+  facet: t => COUNT(t).replace('if (o && o.k === k) return o.v; const v = tickDetailNow_(x);', 'const v = tickDetailNow_(x);').replace('return name in m.by ? m.by[name] : (m.by[name] = self[name](x)); };', 'return self[name](x); };') }; /* and not kept once a record by its parts' one ask (shell.js fnParts_) */
 async function page(plant, file) {
   const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8')), calls = [];
   const pg = await SB.open({ as: 'admin', payload: JSON.stringify(Object.assign(JSON.parse(SB.PAYLOAD()), own)), js: PLANTS[plant] || COUNT,

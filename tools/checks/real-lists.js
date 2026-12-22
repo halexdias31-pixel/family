@@ -56,7 +56,7 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'a detail is split at commas, or a list leaves the build as a string', pass: 'every list detail an array; no reader splits a value at commas; "Animals, including humans" one value',
   breaks: [{ what: 'the people line splitting a task\'s person_id again', file: 'js/view.js', from: "people: listOf_(x.person_id),", to: "people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean)," },
-    { what: 'detailRead_ splitting a string at commas', file: 'js/shell.js', from: "const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w])", to: "const l = (Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w])" },
+    { what: 'detailRead_ splitting a string at commas', file: 'js/shell.js', from: "const src = Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]", to: "const src = Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w]" },
     { what: 'the build joining a question\'s topics', build: s => { Object.values(s.slices).forEach(x => x.rows.forEach(r => { if (Array.isArray(r.topics)) r.topics = r.topics.join(', '); })); return s; } }] };
 if (require.main === module) {
   const fs = require('fs'), ROOT = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');

@@ -224,7 +224,7 @@ const stepOrder_ = () => { const F = (TASK_KINDS.steps || []).filter(f => f.acti
   const n = f => DETAIL_N_[f.detail] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].detail < b[0].detail ? -1 : a[0].detail > b[0].detail ? 1 : 0)).map(x => x[0]); };
 /* A DETAIL'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
-const DETAIL_COLS_ = new Map(), DETAIL_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
+const DETAIL_COLS_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
 const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.detail).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; DETAIL_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
@@ -263,19 +263,19 @@ const detailVer_ = () => { const a = DETAIL_VER_AT_, an = typeof ANS_V_ === 'num
 const DETAIL_SYM_ = Symbol('steps'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_SYM_ = Symbol('pure');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
-const DETAIL_PURE_ = new WeakMap();
+const DETAIL_PURE_SRC_ = Symbol('pure answers'); /* kept on the row itself (never enumerable): a property read, not a WeakMap's lookup, once per record per detail (learn-paths: detailOwn_ the build's hottest line) */
 const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
-const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
+const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x || typeof x !== 'object' || Object.isFrozen(x))) return detailOwnNow_(f, x); /* a record already holding its kept answers is not frozen: asked once, not each call */
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
-  const src = (pure || detailSteady_(f)) && recSrc_(x);
-  if (src && (pure || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
-  let s = x[DETAIL_SYM_];
-  if (!s) { s = { at: '', v: [], pat: -1, p: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
+  let s = s0;
+  if (!s) { s = { at: '', v: [], pat: -1, p: [], src: undefined }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own); its row read once with it, not a WeakMap's lookup a detail */
+  const src = (pure || detailSteady_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
+  if (src && (pure || s.lib === src || ((LIB_ROW_.has(src) || SLICE_ROW_.has(src)) && (s.lib = src)))) { /* a library row once known stays one: asked once a record, not each detail */ let p = src[DETAIL_PURE_SRC_]; if (!p || p.u !== USER) { p = Object.assign([], { u: USER }); if (Object.isExtensible(src)) Object.defineProperty(src, DETAIL_PURE_SRC_, { value: p, writable: true, configurable: true, enumerable: false }); } const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
   if (!f.school && !f.money) { const ver = detailVer_(); /* a function-read detail too: its inputs (answers, marking data, rows) all move detailVer_ */ if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
@@ -284,19 +284,27 @@ const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFroze
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.detail)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the task itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && (DETAIL_FN_.get(f) || (DETAIL_FN_.set(f, String(f.read.col).split('.')), DETAIL_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
+  const fn = f.read && f.read.by === 'fn' && (f[DETAIL_FN_SYM_] || (Object.isExtensible(f) ? (f[DETAIL_FN_SYM_] = String(f.read.col).split('.')) : String(f.read.col).split('.'))), /* kept on the detail itself */ c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (fnParts_(fn[0], x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
   return fn || c == null ? detailRead_(f, w, c) : detailPlainOwn_(f, x); };
-const DETAIL_STR_ = new WeakMap();
+/* A FUNCTION THAT ANSWERS SEVERAL PARTS (cardScore_: of, got, mark; curriculumOf_: country, skill) is asked once a record while nothing it
+   reads has moved (detailVer_ and the paint, as detailOwn_ keeps), not once a part (learn-paths: a build's hottest calls). */
+const FN_PARTS_SYM_ = Symbol('fn parts');
+const fnParts_ = (name, x) => { if (!x || typeof x !== 'object' || !Object.isExtensible(x)) return self[name](x);
+  const k = detailVer_() + '|' + DETAIL_PAINT_; let m = x[FN_PARTS_SYM_]; if (!m || m.k !== k) { m = { k, by: {} }; Object.defineProperty(x, FN_PARTS_SYM_, { value: m, writable: true, configurable: true, enumerable: false }); }
+  return name in m.by ? m.by[name] : (m.by[name] = self[name](x)); };
+const DETAIL_STR_ = new WeakMap(); const DETAIL_FN_SYM_ = Symbol('fn');
 /* A PLAIN DETAIL'S ANSWER, ONE WAY FOR THE COUNTS AND THE ANSWERS ALIKE (owner, 15 Dec: fewer parts): a column's words read as detailOwnNow_
    reads them, straight, without the record's own keeping around it (the counts and the answers hold their own). */
 const detailPlainOwn_ = (f, x) => { const c = x && typeof x === 'object' ? detailCol_(f, x) : undefined; if (c == null) return detailOwn_(f, x); const w = x[c];
   if (typeof w !== 'string' || f.whole) return detailRead_(f, w, c);
   const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; };
 const detailRead_ = (f, w, c) => {
-  const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
-    .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
+  /* one pass, the same steps in order (a subject taught said by its subject and level; nothing empty or an object; as words; its note cut; nothing empty) */
+  const src = Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w], cut = f.cut ? new RegExp(f.cut) : null, l = [];
+  for (let j = 0; j < src.length; j++) { let t = src[j]; if (t && typeof t === 'object' && t.subject) t = [t.subject, t.level].filter(Boolean).join(' ');
+    if (t == null || t === '' || typeof t === 'object') continue; t = String(t); if (cut) t = t.replace(cut, '').trim(); if (t) l.push(t); }
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.detail ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
 const detailDef_ = name => (TASK_KINDS.steps || []).find(f => f.detail === name) || { detail: name };
@@ -469,16 +477,20 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
 /* EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language; content is stored once): the countries whose curriculum teaches a task,
    derived from its nodes (`dfe`) and the views that exist (SHARED_SETTINGS.curricula, built from settings.json curriculumViews and the subject
    trees by tools/cards-gen.js), never a typed list: a tree's own country teaches every node of it, a view's country each node a skill points at.
-   Each named in the person's language (Intl, lang_), each skill its code and statement. tools/checks/finder-country.js */
+   Each named in the person's language (Intl, lang_), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
 const CURRIC_NAME_ = new Map();
 const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
-const CURRIC_OF_ = new Map(); /* one answer per node list and language: thousands of questions share a few hundred lists */
+const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
 function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula; if (!d || !C) return {};
-  const k = lang_() + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C)); return CURRIC_OF_.get(k); }
+  if (CURRIC_LANG_[0] !== DETAIL_PAINT_) CURRIC_LANG_ = [DETAIL_PAINT_, lang_()]; /* the language asked once a paint, never once a record (learn-paths: 1.3 s of a build) */
+  const k = CURRIC_LANG_[1] + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C)); return CURRIC_OF_.get(k); }
 function curriculumNow_(d, C) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length) return {};
   const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))], cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))];
-  const say = s => { const code = s.split(' ')[1]; return code + ' ' + (C.say[code] || ''); }, skillIn = {}; sk.forEach(s => { skillIn[say(s)] = countryName_(s.split(' ')[0]); });
+  const say = s => s.split(' ')[1], skillIn = {}; /* a skill is its code; its statement is said when its tag is tapped (cardSays_) */ sk.forEach(s => { skillIn[say(s)] = countryName_(s.split(' ')[0]); });
   return { country: cs.map(countryName_), skill: sk.map(say), skillIn }; } /* each skill's own country (`skillIn`), for a card under a chosen country */
+/* A VALUE WITH LONGER WORDS OF ITS OWN (schema `says`: where they are kept; a skill's statement, SHARED_SETTINGS.curricula.say): its tag is the
+   short value, tapped to say the words under the card (view.js cardToolPart_, as a ruler opens), so a card stays one row of short tags. */
+const cardSays_ = (f, v) => { const D = detailDef_(f), at = D && D.says && ((SHARED_SETTINGS || {})[D.says] || {}).say; return at && at[v] ? at[v] : ''; };
 /* A QUESTION'S OWN AIDS ARE DETAILS (owner, 13 Dec card v4): each value of its own `needs` one tag, in its order; one that names a tool the
    card can open (a ruler, a protractor: view.js cardMeasure_) is tapped to open it under the card. No general tool (a calculator) is a card
    button: it is its own task, under Task › Tool. tools/checks/card-spec.js */
@@ -557,7 +569,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
     String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
-  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
+  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */
 const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'taskName' : '');
