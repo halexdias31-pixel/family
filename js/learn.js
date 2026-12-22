@@ -173,13 +173,13 @@ function learnRowsNow_(use) {
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
-  out.forEach(x => Object.assign(x, learnInLang_(bare(LEARN.words[learnWire_(x)]))));
+  out.forEach(x => { const w = LEARN.words[learnWire_(x)]; if (w) Object.assign(x, learnInLang_(learnBare_(w, bare))); else Object.assign(x, learnInLang_(bare(w))); }); /* a record's words made bare once a words object (a tap made every row anew) */
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
   learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
   const wn = Object.keys(LEARN.words).length;
-  return out.concat(out.map(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));
+  return out.concat(out.map(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnLostOf_(x, F));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
@@ -229,6 +229,14 @@ function learnScheme_(x) {
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
+/* WHAT A ROW'S OWN WORDS LOSE (a figure, words, glyphs), asked again only when those words change: each tap made every library row anew
+   and ran these patterns over every question's words (a tap's slowest work). Kept per row with the very values read (html, stem, its figure, diagram, choices, its glyph fields). */
+const LEARN_LOST_ = new WeakMap();
+const learnLostOf_ = (x, F) => { const G = ((defOf_(x) || {}).answer || {}).lostGlyphs || [], v = [x.html, x.stem, x[F], F, x.diagram, x.choices].concat(G.map(f => x[f]));
+  const o = LEARN_LOST_.get(x); if (o && o.v.length === v.length && o.v.every((t, i) => t === v[i])) return o.r;
+  const r = learnFigLost_(x, F) || learnWordsLost_(x) || lostGlyphs_(x); LEARN_LOST_.set(x, { v, r }); return r; };
+const LEARN_BARE_ = new WeakMap(); /* each words object made bare once: the same object's words are the same (new words are a new object) */
+const learnBare_ = (w, bare) => { let o = LEARN_BARE_.get(w); if (!o) LEARN_BARE_.set(w, o = bare(w)); return o; };
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
@@ -674,7 +682,8 @@ const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-ti
    the ones worked out (tools/checks/draw-touch.js). because: should.now */
 const TICK_DUE_ = new WeakMap();
 let TICK_DUE_N_ = 0;
-const tickWhenSig_ = x => TASK_KINDS.timing.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
+const tickWhenSig_ = x => { const T = TASK_KINDS.timing; let k = ''; /* one pass, nothing made for a field it lacks (a tap asks it of every library row, which hold none): each field held, by its place */
+  for (let j = 0; j < T.length; j++) { const v = x[T[j]]; if (v != null) k += j + '\u0002' + (typeof v === 'object' ? JSON.stringify(v) : String(v)) + '\u0001'; } return k; };
 /* each paint builds its records anew, so they are known by kind and id (a record with neither by itself); the kept answers are dropped each minute. */
 let TICK_DUE_BY_ = { now: '', m: new Map() };
 /* a built record's source (shell.js recSrc_: the library row it was built from, the same object every paint), else itself. */
