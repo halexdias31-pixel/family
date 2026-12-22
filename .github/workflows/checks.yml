@@ -47,7 +47,7 @@ jobs:
           name: built
           path: built.tgz
           retention-days: 1
-  # FOUR RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes; 9 Dec: two took just over 3; 13 Dec: three ran past the 6-minute limit): each unpacks the one build, then runs its part of tools/ci.js (CI_SHARD, split by the
+  # EIGHT RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes; 13 Dec: three ran past the 6-minute limit; 22 Dec: four took 5+ minutes end to end, the goal is 3; the count is read from the matrix, strategy.job-total): each unpacks the one build, then runs its part of tools/ci.js (CI_SHARD, split by the
   # measured CPU in tools/ci-weights.json); every rule, walk, page and break still runs, once, in one of them.
   shard:
     name: checks shard ${{ matrix.shard }}
@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
@@ -76,7 +76,7 @@ jobs:
       - name: Unpack the build
         run: tar -xzf built.tgz && rm built.tgz
       - name: Syntax, privacy, smoke
-        env: { CI_SHARD: '${{ matrix.shard }}/4', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
+        env: { CI_SHARD: '${{ matrix.shard }}/${{ strategy.job-total }}', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
         run: node tools/ci.js
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
