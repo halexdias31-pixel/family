@@ -5,7 +5,7 @@
      SET: the step that picks one is the detail `set`, said "Set" (never "Paper", for any source);
      PARTS AFTER: out of (marks), which differs from set to set, is never asked before the set (question or mark scheme, the same in every set, is a view and may come first) (js/view.js nextStepsNow_ within: a part's detail after its whole);
      NO TIER: no @family set carries a tier, so no tier step is asked on its path (a UK view only);
-     YOUR MARK: one step from the viewer's latest attempt (Can not be marked yet, None, Some, All; none while untried); the raw got is no step.
+     YOUR MARK: one step from the viewer's latest attempt (Unanswered while untried, Can not be marked yet, None, Some, All); the raw got is no step.
    Planted: web topics never a step again; the part rule gone. because: owner, site.form */
 'use strict';
 const PLANTS = {
@@ -26,13 +26,13 @@ async function walk(plant) {
     if (r.chosen.indexOf('set') !== -1) break;
     const i = left.findIndex(v => r.say.indexOf(v) !== -1 || r.v.indexOf(v) !== -1);
     if (i !== -1) { await tap(left.splice(i, 1)[0]); continue; }
-    if (left.length) break;
+    if (left.length) { if (r.f[0] === 'set' || r.v.indexOf('∗') === -1) break; await tap('∗', r.f[0]); continue; } /* a step before the next one walked (a set with no key stage makes the derived level general): Does not matter */
     if (r.f[0] === 'set') { label = await pg.evaluate(() => (typeof label_ === 'function' ? label_('task', 'set') : null)); const first = r.v.find(v => v !== '∗'); await tap(first, 'set'); continue; }
     if (r.f[0] === 'topic' || r.f[0] === 'subTopic') { { const want = ['Geometry and measures', 'Mensuration and calculation'].find(v => r.v.indexOf(v) !== -1); await tap(want || r.v.find(v => v !== '∗'), r.f[0]); } continue; } /* a real topic with sub-topics (geometry's: vectors, mensuration, properties), so they are asked */
     await tap('∗', r.f[0]); }
-  /* YOUR MARK: a step of its own, said from the viewer's attempt (none here: untried, so none yet); the raw got is never a step */
+  /* YOUR MARK: a step of its own, said from the viewer's attempt (here untried: Unanswered, owner 22 Dec); the raw got is never a step */
   const mark = await pg.evaluate(() => { const T = joinedOf_(keptKept_(screenAll_())), x = T.find(t => t.kind === 'task' && t.marks) || T[0], f = detailDef_('yourMark');
-    return { has: !!f, says: f && x ? detailOwn_(f, x) : [], gotStep: !stepNot_(detailDef_('got')) }; });
+    return { has: !!f, says: f && x ? detailOwn_(f, x) : [], want: x && cardScore_(x).of ? [sayRaw_({ w: 'mark-unanswered' })] : [], gotStep: !stepNot_(detailDef_('got')) }; });
   /* A PART AFTER ITS WHOLE, ON MADE-UP CARDS: six sets of four questions (a number under each set), each worth 1 to 3 marks in its own mix;
      marks split into fewer groups than sets, so only the part rule asks the set first. */
   const whole = await pg.evaluate(() => { const items = [];
@@ -58,7 +58,7 @@ function faults(plant) { const out = [];
   if (r.asked.some(d => /paper(Id)?$/i.test(d))) out.push('a step is named for a paper: ' + r.asked.join(', '));
   if (r.label != null && !/^set$/i.test(String(r.label))) out.push('the set step is said "' + r.label + '", not "Set"');
   if (!r.mark || !r.mark.has) out.push('no Your mark step is declared');
-  else if (r.mark.says.length) out.push('an untried question\'s mark is said ' + JSON.stringify(r.mark.says) + ': it has none yet');
+  else if (JSON.stringify(r.mark.says) !== JSON.stringify(r.mark.want)) out.push('an untried question\'s mark is said ' + JSON.stringify(r.mark.says) + ', not ' + JSON.stringify(r.mark.want));
   if (r.mark && r.mark.gotStep) out.push('the raw mark got is a Finder step (it stays on the card)');
   return out;
 }

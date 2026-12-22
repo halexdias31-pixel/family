@@ -7747,49 +7747,6 @@
      ]
     },
     {
-     "id": "web.en.phonics.first",
-     "name": "Phonics: first sounds",
-     "parent": "web.en.phonics",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.sounds",
-      "web.en.letters"
-     ],
-     "views": [
-      "uk:dfe.en.x.reading-word-reading.s2"
-     ]
-    },
-    {
-     "id": "web.en.phonics.last",
-     "name": "Phonics: last sounds",
-     "parent": "web.en.phonics",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.phonics.first"
-     ],
-     "views": [
-      "uk:dfe.en.x.reading-word-reading.s2"
-     ]
-    },
-    {
-     "id": "web.en.phonics.middle",
-     "name": "Phonics: middle vowel sounds",
-     "parent": "web.en.phonics",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.phonics.last"
-     ],
-     "views": [
-      "uk:dfe.en.x.reading-word-reading.s2"
-     ]
-    },
-    {
      "id": "web.en.phonics.long",
      "name": "Phonics: long vowel sounds",
      "parent": "web.en.phonics",
@@ -7818,92 +7775,11 @@
      ]
     },
     {
-     "id": "web.en.spell",
-     "name": "Spelling words",
-     "parent": "",
-     "premise": "en.sound-letter",
-     "needs": [
-      "web.en.phonics"
-     ]
-    },
-    {
-     "id": "web.en.spell.cvc",
-     "name": "Spelling three-letter words",
-     "parent": "web.en.spell",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.phonics"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s2"
-     ]
-    },
-    {
-     "id": "web.en.spell.blends",
-     "name": "Spelling words with blends",
-     "parent": "web.en.spell",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.spell.cvc"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s2"
-     ]
-    },
-    {
-     "id": "web.en.spell.digraphs",
-     "name": "Spelling sh, ch, th words",
-     "parent": "web.en.spell",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.spell.blends"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s2"
-     ]
-    },
-    {
-     "id": "web.en.spell.long-vowels",
-     "name": "Spelling long vowel words",
-     "parent": "web.en.spell",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.spell.digraphs"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s2"
-     ]
-    },
-    {
      "id": "web.en.rules",
      "name": "Spelling rules and tricky words",
      "parent": "",
      "premise": "en.sound-letter",
-     "needs": [
-      "web.en.spell"
-     ]
-    },
-    {
-     "id": "web.en.rules.ff-ll-ss",
-     "name": "Spelling: ff, ll, ss, zz, ck",
-     "parent": "web.en.rules",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.spell"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s12"
-     ]
+     "needs": []
     },
     {
      "id": "web.en.rules.plurals",
@@ -7912,9 +7788,7 @@
      "levels": [
       "KS1"
      ],
-     "needs": [
-      "web.en.rules.ff-ll-ss"
-     ],
+     "needs": [],
      "views": [
       "uk:dfe.en.x.writing-transcription.s9"
      ]
@@ -7935,30 +7809,13 @@
      ]
     },
     {
-     "id": "web.en.rules.exceptions",
-     "name": "Common exception words",
-     "parent": "web.en.rules",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.rules.endings"
-     ],
-     "views": [
-      "uk:dfe.en.x.writing-transcription.s3",
-      "uk:dfe.en.x.reading-word-reading.s4"
-     ]
-    },
-    {
      "id": "web.en.rules.days",
      "name": "Days of the week",
      "parent": "web.en.rules",
      "levels": [
       "KS1"
      ],
-     "needs": [
-      "web.en.rules.exceptions"
-     ],
+     "needs": [],
      "views": [
       "uk:dfe.en.x.writing-transcription.s4"
      ]
@@ -7983,9 +7840,7 @@
      "name": "Word meanings",
      "parent": "",
      "premise": "en.word-meaning",
-     "needs": [
-      "web.en.spell"
-     ]
+     "needs": []
     },
     {
      "id": "web.en.meaning.opposites",
@@ -7994,9 +7849,7 @@
      "levels": [
       "KS1"
      ],
-     "needs": [
-      "web.en.spell"
-     ],
+     "needs": [],
      "views": [
       "uk:dfe.en.x.reading-comprehension.s7"
      ]
@@ -8251,44 +8104,17 @@
     "web.en.letters.abc-order": [
      "enw-abc-first"
     ],
-    "web.en.phonics.first": [
-     "enw-first-letter"
-    ],
-    "web.en.phonics.last": [
-     "enw-last-letter"
-    ],
-    "web.en.phonics.middle": [
-     "enw-middle"
-    ],
     "web.en.phonics.long": [
      "enw-long-vowel"
     ],
     "web.en.phonics.alternative": [
      "enw-alt-spelling"
     ],
-    "web.en.spell.cvc": [
-     "enw-spell-cvc"
-    ],
-    "web.en.spell.blends": [
-     "enw-spell-blend"
-    ],
-    "web.en.spell.digraphs": [
-     "enw-spell-digraph"
-    ],
-    "web.en.spell.long-vowels": [
-     "enw-spell-long"
-    ],
-    "web.en.rules.ff-ll-ss": [
-     "enw-spell-ffllss"
-    ],
     "web.en.rules.plurals": [
      "enw-plural"
     ],
     "web.en.rules.endings": [
      "enw-ending"
-    ],
-    "web.en.rules.exceptions": [
-     "enw-spell-exception"
     ],
     "web.en.rules.days": [
      "enw-days",
@@ -8693,300 +8519,6 @@
      "wrong": "{x}"
     },
     {
-     "id": "enw-first-letter",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "k",
-      "x"
-     ],
-     "items": [
-      [
-       "sun",
-       "s",
-       "c"
-      ],
-      [
-       "map",
-       "m",
-       "n"
-      ],
-      [
-       "dog",
-       "d",
-       "b"
-      ],
-      [
-       "bat",
-       "b",
-       "d"
-      ],
-      [
-       "pen",
-       "p",
-       "b"
-      ],
-      [
-       "top",
-       "t",
-       "d"
-      ],
-      [
-       "fan",
-       "f",
-       "v"
-      ],
-      [
-       "net",
-       "n",
-       "m"
-      ],
-      [
-       "leg",
-       "l",
-       "r"
-      ],
-      [
-       "rat",
-       "r",
-       "w"
-      ],
-      [
-       "hat",
-       "h",
-       "a"
-      ],
-      [
-       "gap",
-       "g",
-       "j"
-      ],
-      [
-       "jam",
-       "j",
-       "g"
-      ],
-      [
-       "van",
-       "v",
-       "f"
-      ],
-      [
-       "web",
-       "w",
-       "v"
-      ],
-      [
-       "zip",
-       "z",
-       "s"
-      ],
-      [
-       "kit",
-       "k",
-       "c"
-      ],
-      [
-       "yes",
-       "y",
-       "e"
-      ]
-     ],
-     "text": "Which letter makes the first sound in “{w}”?",
-     "key": "{k}",
-     "typed": [
-      "{k}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-last-letter",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "k",
-      "x"
-     ],
-     "items": [
-      [
-       "cat",
-       "t",
-       "c"
-      ],
-      [
-       "dog",
-       "g",
-       "d"
-      ],
-      [
-       "sun",
-       "n",
-       "s"
-      ],
-      [
-       "bed",
-       "d",
-       "b"
-      ],
-      [
-       "cup",
-       "p",
-       "c"
-      ],
-      [
-       "bus",
-       "s",
-       "b"
-      ],
-      [
-       "hen",
-       "n",
-       "m"
-      ],
-      [
-       "map",
-       "p",
-       "m"
-      ],
-      [
-       "fox",
-       "x",
-       "f"
-      ],
-      [
-       "lid",
-       "d",
-       "l"
-      ],
-      [
-       "jam",
-       "m",
-       "n"
-      ],
-      [
-       "web",
-       "b",
-       "w"
-      ],
-      [
-       "kit",
-       "t",
-       "k"
-      ],
-      [
-       "hug",
-       "g",
-       "h"
-      ],
-      [
-       "pot",
-       "t",
-       "p"
-      ]
-     ],
-     "text": "Which letter makes the last sound in “{w}”?",
-     "key": "{k}",
-     "typed": [
-      "{k}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-middle",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "k",
-      "x"
-     ],
-     "items": [
-      [
-       "cat",
-       "a",
-       "e"
-      ],
-      [
-       "pin",
-       "i",
-       "e"
-      ],
-      [
-       "dog",
-       "o",
-       "a"
-      ],
-      [
-       "bus",
-       "u",
-       "o"
-      ],
-      [
-       "bed",
-       "e",
-       "a"
-      ],
-      [
-       "map",
-       "a",
-       "u"
-      ],
-      [
-       "sit",
-       "i",
-       "e"
-      ],
-      [
-       "hot",
-       "o",
-       "u"
-      ],
-      [
-       "cup",
-       "u",
-       "o"
-      ],
-      [
-       "leg",
-       "e",
-       "i"
-      ],
-      [
-       "fan",
-       "a",
-       "e"
-      ],
-      [
-       "lid",
-       "i",
-       "e"
-      ],
-      [
-       "mud",
-       "u",
-       "a"
-      ],
-      [
-       "pen",
-       "e",
-       "i"
-      ],
-      [
-       "top",
-       "o",
-       "a"
-      ]
-     ],
-     "text": "Which vowel letter makes the middle sound in “{w}”?",
-     "key": "{k}",
-     "typed": [
-      "{k}"
-     ],
-     "wrong": "{x}"
-    },
-    {
      "id": "enw-long-vowel",
      "answer_type": "short",
      "marks": 1,
@@ -9215,608 +8747,6 @@
      "wrong": "{x}"
     },
     {
-     "id": "enw-spell-cvc",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "cat",
-       "The ___ sat on the mat.",
-       "The cat sat on the mat.",
-       "3",
-       "kat"
-      ],
-      [
-       "dog",
-       "The ___ ran to the park.",
-       "The dog ran to the park.",
-       "3",
-       "dogg"
-      ],
-      [
-       "sun",
-       "The ___ is hot today.",
-       "The sun is hot today.",
-       "3",
-       "son"
-      ],
-      [
-       "pig",
-       "The ___ is in the mud.",
-       "The pig is in the mud.",
-       "3",
-       "pigg"
-      ],
-      [
-       "hat",
-       "Put on your ___.",
-       "Put on your hat.",
-       "3",
-       "hatt"
-      ],
-      [
-       "bed",
-       "I go to ___ at night.",
-       "I go to bed at night.",
-       "3",
-       "bedd"
-      ],
-      [
-       "cup",
-       "Drink from the ___.",
-       "Drink from the cup.",
-       "3",
-       "cop"
-      ],
-      [
-       "red",
-       "The bus is ___.",
-       "The bus is red.",
-       "3",
-       "rad"
-      ],
-      [
-       "net",
-       "Catch the fish in the ___.",
-       "Catch the fish in the net.",
-       "3",
-       "nett"
-      ],
-      [
-       "jam",
-       "I like ___ on toast.",
-       "I like jam on toast.",
-       "3",
-       "jamm"
-      ],
-      [
-       "pen",
-       "Write with a ___.",
-       "Write with a pen.",
-       "3",
-       "pin"
-      ],
-      [
-       "box",
-       "The toys are in the ___.",
-       "The toys are in the box.",
-       "3",
-       "boks"
-      ],
-      [
-       "hen",
-       "The ___ laid an egg.",
-       "The hen laid an egg.",
-       "3",
-       "hin"
-      ],
-      [
-       "mud",
-       "The pig rolled in the ___.",
-       "The pig rolled in the mud.",
-       "3",
-       "mad"
-      ],
-      [
-       "six",
-       "I am ___ years old.",
-       "I am six years old.",
-       "3",
-       "siks"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-spell-blend",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "frog",
-       "The ___ hopped into the pond.",
-       "The frog hopped into the pond.",
-       "4",
-       "forg"
-      ],
-      [
-       "stop",
-       "The bus will ___ here.",
-       "The bus will stop here.",
-       "4",
-       "sop"
-      ],
-      [
-       "clap",
-       "Let us ___ our hands.",
-       "Let us clap our hands.",
-       "4",
-       "cap"
-      ],
-      [
-       "drum",
-       "He hit the ___.",
-       "He hit the drum.",
-       "4",
-       "dum"
-      ],
-      [
-       "flag",
-       "The ___ is on the pole.",
-       "The flag is on the pole.",
-       "4",
-       "falg"
-      ],
-      [
-       "swim",
-       "Fish can ___.",
-       "Fish can swim.",
-       "4",
-       "sim"
-      ],
-      [
-       "jump",
-       "I can ___ high.",
-       "I can jump high.",
-       "4",
-       "jup"
-      ],
-      [
-       "hand",
-       "Hold my ___.",
-       "Hold my hand.",
-       "4",
-       "han"
-      ],
-      [
-       "milk",
-       "The cat drank the ___.",
-       "The cat drank the milk.",
-       "4",
-       "mik"
-      ],
-      [
-       "tent",
-       "We slept in a ___.",
-       "We slept in a tent.",
-       "4",
-       "tet"
-      ],
-      [
-       "nest",
-       "The bird sat on its ___.",
-       "The bird sat on its nest.",
-       "4",
-       "nets"
-      ],
-      [
-       "crab",
-       "A ___ walked on the sand.",
-       "A crab walked on the sand.",
-       "4",
-       "carb"
-      ],
-      [
-       "step",
-       "Mind the ___.",
-       "Mind the step.",
-       "4",
-       "sep"
-      ],
-      [
-       "plum",
-       "I ate a ___.",
-       "I ate a plum.",
-       "4",
-       "pum"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-spell-digraph",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "ship",
-       "The ___ sailed on the sea.",
-       "The ship sailed on the sea.",
-       "4",
-       "sip"
-      ],
-      [
-       "chip",
-       "I ate a hot ___.",
-       "I ate a hot chip.",
-       "4",
-       "cip"
-      ],
-      [
-       "thin",
-       "The stick is very ___.",
-       "The stick is very thin.",
-       "4",
-       "tin"
-      ],
-      [
-       "duck",
-       "The ___ swam on the pond.",
-       "The duck swam on the pond.",
-       "4",
-       "duk"
-      ],
-      [
-       "ring",
-       "She has a gold ___.",
-       "She has a gold ring.",
-       "4",
-       "rin"
-      ],
-      [
-       "shop",
-       "We went to the ___.",
-       "We went to the shop.",
-       "4",
-       "sop"
-      ],
-      [
-       "chin",
-       "He has a cut on his ___.",
-       "He has a cut on his chin.",
-       "4",
-       "cin"
-      ],
-      [
-       "bath",
-       "I have a ___ at night.",
-       "I have a bath at night.",
-       "4",
-       "baf"
-      ],
-      [
-       "sock",
-       "I lost my ___.",
-       "I lost my sock.",
-       "4",
-       "sok"
-      ],
-      [
-       "king",
-       "The ___ wore a crown.",
-       "The king wore a crown.",
-       "4",
-       "kin"
-      ],
-      [
-       "fish",
-       "The ___ swam fast.",
-       "The fish swam fast.",
-       "4",
-       "fis"
-      ],
-      [
-       "much",
-       "Thank you very ___.",
-       "Thank you very much.",
-       "4",
-       "mutch"
-      ],
-      [
-       "song",
-       "We sang a ___.",
-       "We sang a song.",
-       "4",
-       "sog"
-      ],
-      [
-       "lunch",
-       "We had ___ at noon.",
-       "We had lunch at noon.",
-       "5",
-       "lunsh"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-spell-long",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "rain",
-       "The ___ made us wet.",
-       "The rain made us wet.",
-       "4",
-       "rane"
-      ],
-      [
-       "tree",
-       "The bird is in the ___.",
-       "The bird is in the tree.",
-       "4",
-       "tre"
-      ],
-      [
-       "night",
-       "The stars come out at ___.",
-       "The stars come out at night.",
-       "5",
-       "nite"
-      ],
-      [
-       "boat",
-       "We sailed in a ___.",
-       "We sailed in a boat.",
-       "4",
-       "bote"
-      ],
-      [
-       "moon",
-       "The ___ is bright tonight.",
-       "The moon is bright tonight.",
-       "4",
-       "mune"
-      ],
-      [
-       "car",
-       "Dad drove the ___.",
-       "Dad drove the car.",
-       "3",
-       "kar"
-      ],
-      [
-       "fork",
-       "Eat with a knife and ___.",
-       "Eat with a knife and fork.",
-       "4",
-       "fawk"
-      ],
-      [
-       "turn",
-       "It is your ___.",
-       "It is your turn.",
-       "4",
-       "tern"
-      ],
-      [
-       "cow",
-       "The ___ gave us milk.",
-       "The cow gave us milk.",
-       "3",
-       "cou"
-      ],
-      [
-       "coin",
-       "I found a ___.",
-       "I found a coin.",
-       "4",
-       "coyn"
-      ],
-      [
-       "hair",
-       "She brushed her ___.",
-       "She brushed her hair.",
-       "4",
-       "hare"
-      ],
-      [
-       "play",
-       "Can I ___ with you?",
-       "Can I play with you?",
-       "4",
-       "plai"
-      ],
-      [
-       "star",
-       "Look at that ___.",
-       "Look at that star.",
-       "4",
-       "starr"
-      ],
-      [
-       "seed",
-       "Plant the ___ in soil.",
-       "Plant the seed in soil.",
-       "4",
-       "sead"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-spell-ffllss",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "off",
-       "Turn the light ___.",
-       "Turn the light off.",
-       "3",
-       "of"
-      ],
-      [
-       "hill",
-       "We ran up the ___.",
-       "We ran up the hill.",
-       "4",
-       "hil"
-      ],
-      [
-       "kiss",
-       "Give Gran a ___.",
-       "Give Gran a kiss.",
-       "4",
-       "kis"
-      ],
-      [
-       "buzz",
-       "Bees ___ in the garden.",
-       "Bees buzz in the garden.",
-       "4",
-       "buz"
-      ],
-      [
-       "back",
-       "Come ___ soon.",
-       "Come back soon.",
-       "4",
-       "bak"
-      ],
-      [
-       "cliff",
-       "The ___ is very high.",
-       "The cliff is very high.",
-       "5",
-       "clif"
-      ],
-      [
-       "bell",
-       "Ring the ___.",
-       "Ring the bell.",
-       "4",
-       "bel"
-      ],
-      [
-       "dress",
-       "She wore a red ___.",
-       "She wore a red dress.",
-       "5",
-       "dres"
-      ],
-      [
-       "fizz",
-       "The drink will ___.",
-       "The drink will fizz.",
-       "4",
-       "fiz"
-      ],
-      [
-       "neck",
-       "A giraffe has a long ___.",
-       "A giraffe has a long neck.",
-       "4",
-       "nek"
-      ],
-      [
-       "puff",
-       "The wolf will huff and ___.",
-       "The wolf will huff and puff.",
-       "4",
-       "puf"
-      ],
-      [
-       "doll",
-       "The ___ has blue eyes.",
-       "The doll has blue eyes.",
-       "4",
-       "dol"
-      ],
-      [
-       "grass",
-       "The ___ is green.",
-       "The grass is green.",
-       "5",
-       "gras"
-      ],
-      [
-       "lock",
-       "Please ___ the door.",
-       "Please lock the door.",
-       "4",
-       "lok"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
-     ],
-     "wrong": "{x}"
-    },
-    {
      "id": "enw-plural",
      "answer_type": "short",
      "marks": 1,
@@ -10033,153 +8963,6 @@
      "key": "{k}",
      "typed": [
       "{k}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-spell-exception",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "s",
-      "f",
-      "n",
-      "x"
-     ],
-     "items": [
-      [
-       "are",
-       "Where ___ my shoes?",
-       "Where are my shoes?",
-       "3",
-       "ar"
-      ],
-      [
-       "said",
-       "Mum ___ we can go out.",
-       "Mum said we can go out.",
-       "4",
-       "sed"
-      ],
-      [
-       "was",
-       "It ___ a sunny day.",
-       "It was a sunny day.",
-       "3",
-       "wos"
-      ],
-      [
-       "one",
-       "I have ___ sister.",
-       "I have one sister.",
-       "3",
-       "wun"
-      ],
-      [
-       "friend",
-       "Sam is my best ___.",
-       "Sam is my best friend.",
-       "6",
-       "frend"
-      ],
-      [
-       "because",
-       "I wore a coat ___ it was cold.",
-       "I wore a coat because it was cold.",
-       "7",
-       "becos"
-      ],
-      [
-       "people",
-       "Lots of ___ came to the party.",
-       "Lots of people came to the party.",
-       "6",
-       "peeple"
-      ],
-      [
-       "school",
-       "We walk to ___.",
-       "We walk to school.",
-       "6",
-       "skool"
-      ],
-      [
-       "they",
-       "Are ___ coming too?",
-       "Are they coming too?",
-       "4",
-       "thay"
-      ],
-      [
-       "could",
-       "I ___ hear the birds.",
-       "I could hear the birds.",
-       "5",
-       "cud"
-      ],
-      [
-       "would",
-       "I ___ like a drink.",
-       "I would like a drink.",
-       "5",
-       "wud"
-      ],
-      [
-       "some",
-       "Can I have ___ cake?",
-       "Can I have some cake?",
-       "4",
-       "sum"
-      ],
-      [
-       "come",
-       "Please ___ in.",
-       "Please come in.",
-       "4",
-       "cum"
-      ],
-      [
-       "water",
-       "Fish live in ___.",
-       "Fish live in water.",
-       "5",
-       "worter"
-      ],
-      [
-       "again",
-       "Can we play ___?",
-       "Can we play again?",
-       "5",
-       "agen"
-      ],
-      [
-       "many",
-       "How ___ eggs are there?",
-       "How many eggs are there?",
-       "4",
-       "meny"
-      ],
-      [
-       "laugh",
-       "The joke made me ___.",
-       "The joke made me laugh.",
-       "5",
-       "larf"
-      ],
-      [
-       "busy",
-       "The shop is very ___.",
-       "The shop is very busy.",
-       "4",
-       "bizzy"
-      ]
-     ],
-     "text": "Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)",
-     "say": "{w}. {f} {w}.",
-     "key": "{w}",
-     "typed": [
-      "{w}"
      ],
      "wrong": "{x}"
     },
@@ -29184,7 +27967,7 @@
  "londonBoroughs": {"_about":"LONDON'S LOCAL AUTHORITIES (owner, 30 Nov: boroughs from the official list): the 32 London boroughs and the City of London, as the London Government Act 1963 and the ONS name them (https://www.ons.gov.uk, local authority districts, region London). A source fact, copied once; the borough dropdown is this list (tools/cards-gen.js OPTION_SOURCES).","value":["Barking and Dagenham","Barnet","Bexley","Brent","Bromley","Camden","City of London","Croydon","Ealing","Enfield","Greenwich","Hackney","Hammersmith and Fulham","Haringey","Harrow","Havering","Hillingdon","Hounslow","Islington","Kensington and Chelsea","Kingston upon Thames","Lambeth","Lewisham","Merton","Newham","Redbridge","Richmond upon Thames","Southwark","Sutton","Tower Hamlets","Waltham Forest","Wandsworth","Westminster"],"unit":"London local authority","limits":"the ONS names, as the London Government Act 1963 sets them","because":"world:gov-uk","uses":"tools/cards-gen.js OPTION_SOURCES.boroughs (the borough dropdown)"},
  "gradeScales": {"_about":"EACH GRADE SCALE FROM ITS OUTSIDE SOURCE (owner, 7 Dec: no typed option lists). The regulators' and awarding bodies' own scales, highest first, each citing where it is published. A publisher's own scale (1st Class Maths, Corbettmaths: about 1-8) is not here: it is the set of grades its own rows carry, as its importer read them from its site (tools/checks/grades-derived.js derives it).","value":{"GCSE":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/gcse-new-grading-scale-factsheets","grades":["9","8","7","6","5","4","3","2","1","U"]},"A-Level":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A*","A","B","C","D","E","U"]},"AS":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A","B","C","D","E","U"]},"BTEC":{"source":"Pearson","cite":"https://qualifications.pearson.com/en/qualifications/btec-nationals.html","grades":["D*","D","M","P","U"],"say":{"D*":"Distinction*","D":"Distinction","M":"Merit","P":"Pass","U":"Unclassified"}}},"unit":"grade scale, highest first","limits":"each with its source and a citation (https)","because":"world:gov-uk","uses":"tools/checks/grades-derived.js"},
  "laws": {"_about":"THE LAWS THE SITE OBEYS (owner, 2 Dec: filled from public primary sources; because: persons+world:legislation). Each entry: `law` (its citation), `requires` (what it says, quoted or summarised from `url`, no advice added), `url` (the official page), `because` (the world:<source> in settings.json sources it is read from), `country` (ISO 3166-1 alpha-2 where it holds; GB-ENG/GB-EWS where narrower) and, where code must obey a number in it, that number (`age`, `days`). `code`: where the site obeys it, checked by tools/consequences.js (c:laws, c:majority, c:child-no-price, c:keep-days). `owner`: what only the owner can do (not code). The age of majority is read from here into SHARED_SETTINGS.majority by tools/cards-gen.js, never typed twice.","value":{"majority":{"law":"Family Law Reform Act 1969 s.1","requires":"\"a person shall attain full age on attaining the age of eighteen\" (England and Wales; Scotland: Age of Majority (Scotland) Act 1969 s.1; Northern Ireland: Age of Majority Act (Northern Ireland) 1969 s.1, both 18).","url":"https://www.legislation.gov.uk/ukpga/1969/46/section/1","because":"world:legislation","country":"GB","age":18,"code":"adultAge_ (js/shared-country.js, backend isChild_) reads SHARED_SETTINGS.majority, derived from this entry"},"parental-responsibility":{"law":"Children Act 1989 ss.2-3","requires":"\"parental responsibility\" means all the rights, duties, powers, responsibilities and authority which by law a parent of a child has in relation to the child and his property (s.3(1)); s.2 says who has it (a child's mother; the father if married to the mother at the birth or as s.4 provides; others by court order).","url":"https://www.legislation.gov.uk/ukpga/1989/41/section/3","because":"world:legislation","country":"GB-EWS","code":"a child's record is shown to the child, those who look after them, their tutors and the owner only (js/access.js, backend gate)"},"gdpr-principles":{"law":"UK GDPR art. 5","requires":"Personal data shall be processed lawfully, fairly and transparently; collected for specified, explicit and legitimate purposes; adequate, relevant and limited to what is necessary (data minimisation); accurate; kept in a form which permits identification no longer than necessary (storage limitation); and kept secure.","url":"https://www.legislation.gov.uk/eur/2016/679/article/5","because":"world:legislation","country":"GB","code":"backups and logs kept settings.json safety.keepDays, then deleted by the nightly job (backend/nightly.gs)"},"lawful-basis":{"law":"UK GDPR art. 6","requires":"Processing is lawful only if and to the extent that at least one basis applies: consent, contract, legal obligation, vital interests, public task or legitimate interests (art. 6(1)(a)-(f)).","url":"https://www.legislation.gov.uk/eur/2016/679/article/6","because":"world:legislation","country":"GB","owner":"name the basis for each kind of data in the privacy notice"},"child-consent-age":{"law":"UK GDPR art. 8 (as amended by Data Protection Act 2018 s.9)","requires":"Where consent is the basis for offering an information society service directly to a child, processing is lawful where the child is at least 13 years old; below 13, only if consent is given or authorised by the holder of parental responsibility.","url":"https://www.legislation.gov.uk/eur/2016/679/article/8","because":"world:legislation","country":"GB","age":13,"code":"a child's account is made by one who looks after them (people.gs), never by the child's own consent"},"privacy-notice":{"law":"UK GDPR art. 13","requires":"Where personal data are collected from the data subject, the controller shall provide at that time its identity and contact details, the purposes and lawful basis, the recipients, the retention period and the data subject's rights.","url":"https://www.legislation.gov.uk/eur/2016/679/article/13","because":"world:legislation","country":"GB","owner":"approve and publish the privacy notice (draft: docs/policies/privacy-notice.md)"},"childrens-code":{"law":"ICO Age appropriate design: a code of practice for online services (Data Protection Act 2018 s.123)","requires":"15 standards for online services likely to be accessed by children: best interests of the child, data protection impact assessments, age appropriate application, transparency, detrimental use of data, policies and community standards, default settings (high privacy), data minimisation, data sharing, geolocation, parental controls, profiling, nudge techniques, connected toys and devices, online tools.","url":"https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/","because":"world:ico","country":"GB","code":"no price shown to a child (js/cards-render.js); nothing moves unless chosen; no preset choices (c:no-preset)","owner":"a data protection impact assessment, and the code's statement on the site"},"data-protection-fee":{"law":"Data Protection (Charges and Information) Regulations 2018","requires":"\"organisations (including sole traders) that use personal information need to pay a data protection fee, unless they are exempt.\"","url":"https://ico.org.uk/for-organisations/data-protection-fee/","because":"world:ico","country":"GB","owner":"check exemption and register with the ICO (https://www.gov.uk/data-protection-register-notify-ico-personal-data)"},"dbs-checks":{"law":"Safeguarding Vulnerable Groups Act 2006; DBS eligibility guidance","requires":"The Disclosure and Barring Service's guidance sets whether a role working with children is eligible for a Basic, Standard, Enhanced or Enhanced with Barred List DBS check, including becoming a regulated activity provider and its responsibilities.","url":"https://www.gov.uk/government/publications/eligibility-for-roles-working-with-children","because":"world:gov-uk","country":"GB-EWS","owner":"hold a current DBS check for each tutor who teaches children"},"cancellation":{"law":"Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013 regs. 30, 36","requires":"For a service contract the cancellation period ends at the end of 14 days after the day on which the contract is entered into (reg. 30(2)); the trader must not begin the service within it unless the consumer has made an express request (reg. 36(1)).","url":"https://www.legislation.gov.uk/uksi/2013/3134/regulation/30","because":"world:legislation","country":"GB","days":14,"owner":"terms that state the 14-day right and ask for the express request when a lesson is booked within 14 days"}},"unit":"law","limits":"each from its official page (url), no advice added","because":"world:legislation","uses":"tools/cards-gen.js majority (SHARED_SETTINGS.majority), tools/checks consequences"},
- "termDates": {"_about":"THE MAINSTREAM TERM DATES (owner, 2 Dec): each country's school holidays by academic year, the dates most of its councils publish, read from their pages by tools/gen.js (world:gov-uk's card, shape council-pages) every build; GEN_KEEP keeps the committed ones.","value":{"countries":{"E":{"years":{"2025":[["2025-10-25","2025-11-02"],["2025-12-20","2026-01-04"],["2026-02-14","2026-02-22"],["2026-03-28","2026-04-12"],["2026-05-23","2026-05-31"],["2026-07-18","2026-09-01"]],"2026":[["2026-10-24","2026-11-01"],["2026-12-19","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-26","2027-04-11"],["2027-05-29","2027-06-06"],["2027-07-22","2027-08-31"]],"2027":[["2027-10-23","2027-10-31"],["2027-12-18","2028-01-03"],["2028-02-12","2028-02-20"],["2028-04-01","2028-04-17"],["2028-05-27","2028-06-04"],["2028-07-22","2028-08-31"]]}}},"source":"https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv (LGSL 36), each council's own page; the most common date per boundary"},"unit":"country -> academic year -> [first, last] day of each break","limits":"ISO dates","because":"world","uses":"SHARED_SETTINGS.termDates"},
+ "termDates": {"_about":"THE MAINSTREAM TERM DATES (owner, 2 Dec): each country's school holidays by academic year, the dates most of its councils publish, read from their pages by tools/gen.js (world:gov-uk's card, shape council-pages) every build; GEN_KEEP keeps the committed ones.","value":{"countries":{"E":{"years":{"2025":[["2025-10-25","2025-11-02"],["2025-12-20","2026-01-04"],["2026-02-14","2026-02-22"],["2026-03-28","2026-04-12"],["2026-05-23","2026-05-31"],["2026-07-18","2026-09-01"]],"2026":[["2026-10-24","2026-11-01"],["2026-12-19","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-26","2027-04-11"],["2027-05-29","2027-06-06"],["2027-07-21","2027-08-31"]],"2027":[["2027-10-23","2027-10-31"],["2027-12-18","2028-01-03"],["2028-02-12","2028-02-20"],["2028-04-01","2028-04-17"],["2028-05-27","2028-06-04"],["2028-07-22","2028-08-31"]]}}},"source":"https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv (LGSL 36), each council's own page; the most common date per boundary"},"unit":"country -> academic year -> [first, last] day of each break","limits":"ISO dates","because":"world","uses":"SHARED_SETTINGS.termDates"},
  "markRows": {
   "site": false,
   "_about": "THE MARKER'S ROWS BY KIND (was data/settings/marking.json; owner, 9 Dec: the site and an emailed sheet mark alike): methods, level rule sets, word lists, PEEL boxes, question types, computed keys and units. Build-only: tools/cards-gen.js writes them for the site (data/mark-rows.json, fetched by js/learn.js learnMarkData_) and for the backend (MARK_DATA).",
@@ -29993,6 +28776,8 @@
     "signing-in": "Signing in…",
     "sign-in-how": "Type your handle, a space, then your 4-digit PIN. New here? Type new, your first name, a 4-digit PIN and your birthday (2014-06-30); a child adds each parent's @handle.",
     "msg-signup-busy": "Too many new accounts this hour. Try again later.",
+    "parent-asks": "Named as their parent by {who}. Type accept and the handle to agree.",
+    "parent-accepted": "Accepted: their tasks are shared with you now.",
     "msg-signup-how": "To make an account, type new, your first name and a 4-digit PIN; then your birthday if you like (2014-06-30).",
     "msg-signup-parent-adult": "Only a child's account links to parents: give your birthday.",
     "msg-signup-parent-unknown": "There is no single account @{handle}.",
@@ -30219,7 +29004,8 @@
     "dk-say-read-back": "Back one: your place is now after {part}.",
     "dk-say-read-start": "{what} is at its start.",
     "dk-say-read-end": "{what}: you have read it all.",
-    "dk-say-help": "I can tell you what's next, what's left this round and how long, or your one-off tasks; give you a push, pull, legs or core exercise; show the next task; add a task; mark a task done; delete a task; or share a task with an account. For example: what's next, add buy milk, mark water the plants done.",
+    "dk-say-described": "{title} ({desc})",
+    "dk-say-help": "I can tell you what's next, your current tasks with their descriptions, what's left this round, or your one-off tasks; give you a push, pull, legs or core exercise or your next reading; show the next task; add a task; mark a task done; delete a task; or share a task with an account. For example: what's next, add buy milk, mark water the plants done.",
     "err-docket-post": "Ticking or adding needs a POST, not an open of the address. Nothing was changed.",
     "dk-from": "from {at}",
     "learn-carry-on": "Carry on · {done} of {all} done",
@@ -30348,6 +29134,7 @@
     "plus-hours": "{n}+ hours",
     "read-aloud": "Read aloud",
     "of-n": "of {n}",
+    "mark-unanswered": "Unanswered",
     "mark-none": "None",
     "mark-some": "Some",
     "mark-all": "All",
@@ -30645,6 +29432,8 @@
      "signing-in": "Entrando…",
      "sign-in-how": "Digite seu usuário, um espaço e depois seu PIN de 4 dígitos. Novo aqui? Digite new, seu primeiro nome, um PIN de 4 dígitos e seu aniversário (2014-06-30); uma criança adiciona o @usuário de cada pai ou mãe.",
      "msg-signup-busy": "Muitas contas novas nesta hora. Tente mais tarde.",
+     "parent-asks": "Indicado como responsável por {who}. Digite accept e o nome de usuário para aceitar.",
+     "parent-accepted": "Aceito: as tarefas dessa pessoa agora são compartilhadas com você.",
      "msg-signup-how": "Para criar uma conta, digite new, seu primeiro nome e um PIN de 4 dígitos; depois seu aniversário, se quiser (2014-06-30).",
      "msg-signup-parent-adult": "Só a conta de uma criança se liga aos pais: informe seu aniversário.",
      "msg-signup-parent-unknown": "Não há uma única conta @{handle}.",
@@ -30871,7 +29660,8 @@
      "dk-say-read-back": "Um para trás: seu lugar agora fica depois de {part}.",
      "dk-say-read-start": "{what} está no começo.",
      "dk-say-read-end": "{what}: você leu tudo.",
-     "dk-say-help": "Posso dizer o que vem a seguir, o que falta nesta rodada e quanto tempo, ou suas tarefas avulsas; dar um exercício de empurrar, puxar, pernas ou abdômen; mostrar a próxima tarefa; adicionar uma tarefa; marcar uma tarefa como feita; excluir uma tarefa; ou compartilhar uma tarefa com uma conta. Por exemplo: o que vem a seguir, adicionar comprar leite, marcar regar as plantas feito.",
+     "dk-say-described": "{title} ({desc})",
+     "dk-say-help": "Posso dizer o que vem a seguir, suas tarefas atuais com descrição, o que falta nesta rodada, ou suas tarefas avulsas; dar um exercício de empurrar, puxar, pernas ou abdômen; mostrar a próxima tarefa; adicionar uma tarefa; marcar uma tarefa como feita; excluir uma tarefa; ou compartilhar uma tarefa com uma conta. Por exemplo: o que vem a seguir, adicionar comprar leite, marcar regar as plantas feito.",
      "err-docket-post": "Marcar ou adicionar precisa de um POST, não de abrir o endereço. Nada foi mudado.",
      "dk-from": "a partir de {at}",
      "learn-carry-on": "Continuar · {done} de {all} feitos",
@@ -31000,6 +29790,7 @@
      "plus-hours": "{n}+ horas",
      "read-aloud": "Ler em voz alta",
      "of-n": "de {n}",
+     "mark-unanswered": "Sem resposta",
      "mark-none": "Nenhuma",
      "mark-some": "Algumas",
      "mark-all": "Todas",

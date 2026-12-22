@@ -34,11 +34,18 @@ function faults(read, plant) {
       const g = d.word ? D.decodes(d.word, known, tricky) : null;
       let want = null, marks = null;
       if (q.kind === 'letters') { want = seq[L - 1]; marks = 1; if (!g || !g.includes(want)) out.push(id + ': ' + d.word + ' is not read with ' + want + ' at level ' + L); }
+      if (q.kind === 'first' || q.kind === 'last' || q.kind === 'middle') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; }
+        want = q.kind === 'first' ? g[0] : q.kind === 'last' ? g[g.length - 1] : g.length === 3 ? g[1] : null; marks = 1; if (want !== seq[L - 1]) out.push(id + ': not this level\'s link'); }
+      if (q.kind === 'spell' || q.kind === 'spell-tricky') { want = d.word; marks = q.kind === 'spell' ? (g || []).length : 2;
+        if (q.kind === 'spell' && !g) out.push(id + ': ' + d.word + ' is not decodable at level ' + L); if (q.kind === 'spell-tricky' && !(tricky.has(d.word) && lev[d.word] === L)) out.push(id + ': not this level\'s tricky word');
+        if (plant === 'shown' || new RegExp('\\b' + d.word + '\\b', 'i').test(String(q.text).split(': ').slice(1).join(': '))) out.push(id + ': the word to spell is shown');
+        if (!q.say || q.say.indexOf(d.word) < 0) out.push(id + ': Read aloud does not say the word');
+        D.wordsOf(d.frame).forEach(w => { if (!(w in lev) || lev[w] > L) out.push(id + ': its sentence uses "' + w + '" above its level'); }); }
       if (q.kind === 'count' || q.kind === 'blend') { if (!g) { out.push(id + ': ' + d.word + ' is not decodable at level ' + L); return; } want = q.kind === 'count' ? String(g.length) : d.word; marks = g.length; }
       if (q.kind === 'passage') { const p = PS.get(d.passage); if (!p || p.level !== L || !D.wordsOf(p.text).includes(d.gap)) out.push(id + ': its passage is not at level ' + L + ' or lacks its gap');
         want = d.gap; marks = 1 + (tricky.has(d.gap) ? 1 : (D.decodes(d.gap, known, tricky) || [d.gap]).length); }
       if (q.kind === 'who') { const p = W.written.find(y => y.id === d.passage), x = p && p.sentences[d.asked];
-        if (!p || p.level !== L || !x || p.sentences.filter(y => y.V + y.D + y.N === x.V + x.D + x.N).length !== 1) out.push(id + ': its passage is not at level ' + L + ' or its question has not one answer');
+        if (!p || p.level !== L || !x || p.sentences.filter(y => y.rest === x.rest).length !== 1) out.push(id + ': its passage is not at level ' + L + ' or its question has not one answer');
         else { want = x.S; marks = 1 + (tricky.has(x.S) ? 1 : (D.decodes(x.S, known, tricky) || [x.S]).length); } }
       if (want == null) { out.push(id + ': a kind the web does not derive (' + q.kind + ')'); return; }
       if (q.key !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
@@ -48,15 +55,18 @@ function faults(read, plant) {
       if (mark(X, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
     }); });
   /* RETIRED: no hand template of the English web asks what the derived web asks (the same words, the word asked aside) */
-  const shape = t => String(t).replace(/“[^”]*”/g, '“#”'), asks = new Set(W.questions.map(q => shape(q.text)));
-  const hand = (S.englishWeb && S.englishWeb.value.questions || []).slice(); if (plant === 'covered') hand.push({ id: 'enw-planted', text: 'Say the word “{w}” slowly. How many sounds can you hear in it?' });
-  hand.forEach(t => { if (asks.has(shape(t.text))) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
-  ['letters', 'count', 'blend', 'passage', 'who'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
+  const shape = t => String(t).replace(/“[^”]*”/g, '“#”'), asks = W.questions.map(q => shape(q.text));
+  /* a hand template's slots ({s}) stand for any words */
+  const covers = t => { const bits = shape(t).split(/\{[a-z]+\}/);
+    return asks.some(a => { if (!a.startsWith(bits[0]) || !a.endsWith(bits[bits.length - 1])) return false; let at = bits[0].length; return bits.slice(1).every((b, k) => { const n = k === bits.length - 2 ? a.length - b.length : a.indexOf(b, at + 1); if (n < at + (bits.length > 1 ? 1 : 0)) return false; at = n + b.length; return true; }); }); };
+  const hand = (S.englishWeb && S.englishWeb.value.questions || []).slice(); if (plant === 'covered') hand.push({ id: 'enw-planted', text: 'Spell the word you hear (tap Read aloud to hear it): {s} ({n} letters)' });
+  hand.forEach(t => { if (covers(t.text)) out.push(t.id + ': a hand template asking what the derived reading web asks: retire it'); });
+  ['letters', 'first', 'last', 'middle', 'count', 'blend', 'spell', 'spell-tricky', 'passage', 'who'].forEach(k => { if (!W.questions.some(q => q.kind === k)) out.push('the reading web makes no ' + k + ' question'); });
   faults.count = { links: seq.length, words: Object.keys(lev).length, passages: W.passages.length, questions: W.questions.length };
   return out;
 }
 module.exports = {
   fail: 'the English reading web is not wholly derived', pass: 'the English reading web: one premise and the code, every link, word level, graded passage, answer and mark worked out, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into englishPhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a hand template the derived web covers', p: 'covered' }],
+  breaks: [{ what: 'a question typed into englishPhonics', p: 'typed' }, { what: 'a passage placed below a word it uses', p: 'above' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a hand template the derived web covers', p: 'covered' }, { what: 'a word to spell shown in its words', p: 'shown' }],
 };

@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -50,8 +50,8 @@ function faults(read, plant) {
       const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
-      if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
-      else if (['factorise', 'ratio', 'law'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
+      if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
+      else if (['factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
         if (!new RegExp('(^|[^\\d])' + ans + '([^\\d]|$)').test(String(q.key).split('|')[0])) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans); }
       else if (x.rule === 'collect' || (x.rule === 'expand' && x.double)) { /* an expression: its worked-out number is the coefficient of its x */
         if (!new RegExp('(^|\\+ )' + ans + 'x( |$)').test(String(q.key).split('|')[0].trim())) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans + 'x'); }
@@ -66,11 +66,23 @@ function faults(read, plant) {
       if (f && d.simplest && mark(X, eq) === true) out.push(id + ': ' + eq + ' scores where its simplest form is asked');
     }); });
   ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
+  /* THE UK VIEW IS MATCHED, NEVER BORROWED: an idea's key stage is the earliest among the UK statements it is matched to (`views`: each
+     binds a hand template the idea retires, or names every word of the idea's name); no match, no key stage */
+  const UK = JSON.parse(read('data/settings/curriculum/uk/maths.json')), ukNode = new Map(UK.nodes.map(n => [n.id, n])), ret = D.retired(S.qgen.value.templates, S);
+  const order = R('./curriculum.js').levelsList(UK);   /* the UK file's levels, earliest first */
+  W.nodes.forEach(n => { if (plant === 'borrow' && n.id === W.nodes[0].id) { n.levels = ['KS1']; n.views = []; }
+    const vs = (n.views || []).map(v => ukNode.get(v.replace(/^uk:/, ''))).filter(Boolean), want = D.ukStems(n.name);
+    vs.forEach(u => { const binds = Object.entries(ret).some(([t, said]) => said.split(' ').includes(n.id) && [].concat(UK.templates[u.id] || []).includes(t)), names = want.length && want.every(w => D.ukStems(u.name).includes(w));
+      if (!binds && !names) out.push(n.id + ': matched to ' + u.id + ', which neither binds a template it retires nor names it'); });
+    const first = vs.flatMap(u => u.levels || []).filter(l => order.includes(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
+    if (first !== undefined ? (n.levels || [])[0] !== first : (n.levels || []).some(l => order.includes(l))) out.push(n.id + ': shows ' + ((n.levels || [])[0] || 'no key stage') + ', not the earliest of its matched statements (' + (first || 'none') + ')'); });
+  /* EVERY LEVEL HAS ITS OWN ROW: a set's key stage is its level's, never a fallback (Multiplying powers once showed as KS1) */
+  W.nodes.forEach(n => (n.levels || []).forEach(l => { if (!(W.gen.rows || {})[l]) out.push(n.id + ': its level ' + l + ' has no row of its own'); }));
   faults.count = { ideas: ideas.length, questions: W.questions.length };
   return out;
 }
 module.exports = {
   fail: 'the maths web is not wholly derived', pass: 'the maths web: one premise, every idea, answer and mark worked out from it, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }],
+  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a key stage borrowed with no matched statement', p: 'borrow' }],
 };

@@ -460,9 +460,9 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
   if (typeof rowDone_ === 'function' && rowDone_(x)) return { got: String(n), none: false, of: sayRaw_({ w: 'of-n', vars: { n } }), mark: sayRaw_({ w: 'mark-all' }) }; /* a row said done is done, as a tick is */
   const unmarked = ask && tr && learnOk_(x, tr) == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   const got = tr && !unmarked ? Math.round(learnDone_(x, t) * n) : null;
-  /* YOUR MARK (owner, 22 Dec): the viewer's latest attempt against the marks, one word: tried but no key, 0, part, all. An untried card says
-     none yet, as got does: a value on every card would make the step appear under cards the moment one is answered, hiding them. */
-  const mark = tr ? sayRaw_({ w: unmarked ? 'cant-mark-yet' : got === 0 ? 'mark-none' : got >= n ? 'mark-all' : 'mark-some' }) : '';
+  /* YOUR MARK (owner, 22 Dec): the viewer's latest attempt against the marks, one word: untried, tried but no key, 0, part, all. Read at
+     every paint, so a filter on it applies at once: with Unanswered chosen, a card answered leaves the view. tools/checks/finder-mark.js */
+  const mark = sayRaw_({ w: !tr ? 'mark-unanswered' : unmarked ? 'cant-mark-yet' : got === 0 ? 'mark-none' : got >= n ? 'mark-all' : 'mark-some' });
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: got == null ? '' : String(got), none: !tr, mark }; }
 /* A QUESTION'S OWN AIDS ARE DETAILS (owner, 13 Dec card v4): each value of its own `needs` one tag, in its order; one that names a tool the
    card can open (a ruler, a protractor: view.js cardMeasure_) is tapped to open it under the card. No general tool (a calculator) is a card
@@ -685,7 +685,7 @@ const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
-function paint() { STUFF.filters = STUFF.base.slice(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
+function paint() { STUFF.filters = STUFF.base.slice(); if (typeof attemptArrive_ === 'function') attemptArrive_(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
 /* A DRAW THAT THROWS IS NEVER A DEAD SCREEN (owner, 11 Dec: signed in on his iPhone, Person showed its step row and nothing under it, and no
    tap did anything): the reason is drawn with Sign in again, the screen is live to the touch (no data-was), and the backend's log is told
    once what threw and where (backend postClientError_), so the cause is read, never guessed. tools/checks/signed-person.js. because: should.now+persons */
