@@ -106,6 +106,15 @@ function closing(angles) {
 }
 
 const KINDS = {
+  /* SHARES OF A WHOLE (tools/lib/maths-derive.js): `bars` bars each cut into `parts` equal parts, the first `shaded` parts shaded in order */
+  'fraction-bar'(s, l) {
+    const parts = +s.parts, shaded = +s.shaded, bars = Math.max(1, Math.ceil(shaded / parts)), X0 = 24, X1 = W - 24, h = 34, gap = 14;
+    const top = (H - bars * h - (bars - 1) * gap) / 2, w = (X1 - X0) / parts;
+    let body = '';
+    for (let b = 0; b < bars; b++) for (let i = 0; i < parts; i++) { const k = b * parts + i, y = top + b * (h + gap);
+      body += '<rect x="' + r1(X0 + i * w) + '" y="' + r1(y) + '" width="' + r1(w) + '" height="' + h + '" fill="' + (k < shaded ? 'currentColor' : 'none') + '" fill-opacity="' + (k < shaded ? '0.35' : '0') + '" stroke="currentColor"/>'; }
+    return { body, say: bars + (bars > 1 ? ' bars' : ' bar') + ' cut into ' + parts + ' equal parts, ' + shaded + ' shaded' };
+  },
   /* A NUMBER LINE OF JUMPS (tools/lib/maths-derive.js): the line from `from` to `to`, a tick a number, numbered every `num` (else `step`) from `from`; `hops`
      jumps of `step` from `start` drawn as arcs (none when `hops` is 0); the start and end marked with their labels (a number, or ? where unknown) */
   'number-line'(s, l) {

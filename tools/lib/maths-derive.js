@@ -219,13 +219,15 @@ function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
   if (x.rule === 'least') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'compose') return [{ unknown: 3, shown: 'symbols' }];
+  /* a share is one of b equal parts taken a times: drawn, it is a bar cut into b, a parts shaded, and the share is read off it */
+  const bar = x.rule === 'extend' && x.kind === 'share' ? [{ unknown: x.arity, shown: 'bar' }] : [];
   if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
   /* a carried idea in symbols only: its words count whole steps or times, and a new number is no count */
   /* a number line where the idea is jumps along the numbers: a repeat of the next number (steps of 1) or of adding (jumps of a, from 0) */
   const line = x.rule === 'repeat' && x.arity === 2 && (x.base == null || x.base === 0) ? ['line'] : [];
   const shown = x.counts ? ['picture', 'words'] : line.length ? (sign ? ['symbols', 'words', 'line'] : ['words', 'line']) : x.rule === 'carry' ? (sign ? ['symbols'] : []) : sign ? ['symbols', 'words'] : ['words'];
   const out = []; unknowns.forEach(u => shown.forEach(s => out.push({ unknown: u, shown: s })));
-  return out;
+  return out.concat(bar);
 }
 /* steps to solve: the derivation steps from the premise to the idea (each idea one more than the one it came from), plus one to undo it when an input is unknown */
 const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
@@ -239,7 +241,8 @@ function numbersOf(x, k) {
   if (x.rule === 'compose') {
     const list = []; for (let a = 2; a < DIGITS; a++) for (let b = 2; b < DIGITS; b++) for (let c = 2; c < DIGITS; c++) list.push([a, b, c].map(n => Q(n)));
     const start = hash(x.id) % list.length;
-    for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t), sl = x.slip(t); if (r && (!sl || !same(sl, r))) return { args: t, result: r, slip: sl }; }
+    for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t), sl = x.slip(t);
+      const gi = x.side ? [0, 1] : [1, 2]; if (x.g.base === 1 && (t[gi[0]][0] > 5 || t[gi[1]][0] > 4)) continue; /* a power kept as the power idea keeps it */ if (r && (!sl || !same(sl, r))) return { args: t, result: r, slip: sl }; }
     return null;
   }
   if (x.rule === 'carry') {
@@ -247,7 +250,10 @@ function numbersOf(x, k) {
     pool.forEach(a => pool.forEach(b => { if (x.isNew(a) || x.isNew(b)) list.push([a, b]); }));
     const start = hash(x.id + '|' + k.unknown + '|' + k.shown) % list.length;
     for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t);
-      if (r && !IDS.has(show(r)) && Math.abs(r[0]) < 100 && r[1] < 100) return { args: t, result: r }; }
+      if (!r || IDS.has(show(r)) || Math.abs(r[0]) >= 100 || r[1] >= 100) continue;
+      /* an unknown input has one answer only: no other number the question could use gives the same result ((-1)^1 and (-1)^3) */
+      if (k.unknown < 2 && pool.some(o => !same(o, t[k.unknown]) && same(x.run(k.unknown ? [t[0], o] : [o, t[1]]) || [NaN, 1], r))) continue;
+      return { args: t, result: r }; }
     return null;
   }
   /* never the numbers that change nothing (the identities the web found: 0 for adding, 1 for multiplying), in or out: a question that asks nothing;
@@ -288,7 +294,12 @@ function questionOf(x, k, byId, W) {
     text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
   } else if (x.rule === 'compose') {
     const sf = (W.signs || {})[x.f.id], sg = (W.signs || {})[x.g.id], [a, b, c] = vals.map(show);
-    text = 'Work out ' + (x.side ? a + ' ' + sg + ' ' + b + ' ' + sf + ' ' + c : a + ' ' + sf + ' ' + b + ' ' + sg + ' ' + c);
+    const op = (p, sgn, q) => (sgn === '^' ? p + '^' + q : p + ' ' + sgn + ' ' + q);   /* a power written raised, as the typesetter draws ^n */
+    text = 'Work out ' + (x.side ? op(op(a, sg, b), sf, c) : op(a, sf, op(b, sg, c)));
+  } else if (k.shown === 'bar') {
+    const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
+    nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
+    text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
   } else if (x.rule === 'least') {
     text = 'Write ' + vals[0][0] + '/' + vals[1][0] + ' in its simplest form.';
   } else if (k.shown === 'line') {
@@ -301,7 +312,9 @@ function questionOf(x, k, byId, W) {
     text = [base ? each + 'The jumps end at ' + end + '. Where do they start?' : 'The jumps are all the same size. How big is each jump?',
       each + 'How many jumps are there?', each + 'Where do the jumps end?'][k.unknown];
   } else if (k.shown === 'symbols') {
-    if (sign === '^') text = (k.unknown === 0 ? '?' : show(vals[0])) + '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + fmt(vals[2], 2);
+    /* a power's base bracketed when it is more than one sign (-5, 1/8): (-5)^2, never -5^2 */
+    if (sign === '^') { const b0 = k.unknown === 0 ? '?' : show(vals[0]); text = (vals[0][0] < 0 || vals[0][1] !== 1) && k.unknown !== 0 ? '(' + b0 + ')' : b0;
+      text += '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + (k.unknown === 2 ? '?' : show(vals[2])); }
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
     else { const o = (x.rule === 'undo' || x.rule === 'extend' || (x.rule === 'carry' && x.over.rule === 'undo')) ? [1, 0, 2] : [0, 1, 2]; text = fmt(vals[o[0]], o[0], true) + ' ' + sign + ' ' + fmt(vals[o[1]], o[1]) + ' = ' + fmt(vals[o[2]], o[2], true); }
     text = 'Work out the missing number: ' + text;
