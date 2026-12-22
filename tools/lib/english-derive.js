@@ -215,6 +215,9 @@ const say = (key, vars) => { const W = WT || (WT = settings().words.value), t = 
 /* a list said as "a, b or c" in the language's own words */
 const or = list => say('rd-or', { a: list.slice(0, -1).join(', '), b: list[list.length - 1] });
 
+/* AN ID IN PLAIN LETTERS (ids become file names and addresses): a letter outside a-z written as u and its code (ã: ue3) */
+const ascii = l => l.replace(/[^a-z]/g, c => 'u' + c.charCodeAt(0).toString(16));
+
 /* ---------- THE WEB ---------- */
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
@@ -227,12 +230,12 @@ function build(S) {
   const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
   const templates = {}, questions = [], written_ = [];
   O.seq.forEach((l, i) => {
-    const L = i + 1, id = CFG.stem + 'link-' + l, prev = i ? CFG.stem + 'link-' + O.seq[i - 1] : CFG.stem + 'premise';
-    const from = [prev].concat(l.length > 1 ? l.split('').map(c => CFG.stem + 'link-' + c) : []).filter((x, j, a) => a.indexOf(x) === j);
+    const L = i + 1, id = CFG.stem + 'link-' + ascii(l), prev = i ? CFG.stem + 'link-' + ascii(O.seq[i - 1]) : CFG.stem + 'premise';
+    const from = [prev].concat(l.length > 1 ? l.split('').map(c => CFG.stem + 'link-' + ascii(c)) : []).filter((x, j, a) => a.indexOf(x) === j);
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
     nodes.push({ id, name: say('rd-node', { l, s: O.links[l] }), parent: CFG.stem + 'premise', rule: 'link', from, def: say(l.length > 1 ? 'rd-link-many' : 'rd-link-one', { l, s: O.links[l] }) + (fresh.length ? ' ' + say('rd-new', { o: fresh.slice(0, 8).join(', ') }) : '') + (trick.length ? ' ' + say('rd-tricky', { o: trick.join(', ') }) : ''), steps: L, level_word: say('rd-level'), levels: ['KS1'], words: fresh, tricky: trick });
-    const ids = [], add = q => { q.id = CFG.qid + l + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
+    const ids = [], add = q => { q.id = CFG.qid + ascii(l) + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
     /* the commonest word with this link in it, decodable at this level */
     const ex = W.find(w => O.lev.has(w) && O.lev.get(w) <= L && !O.tricky.has(w) && (decodes(w, new Set(O.seq.slice(0, L)), O.tricky) || []).includes(l));
     if (ex) {
