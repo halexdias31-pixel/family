@@ -92,7 +92,13 @@ function ledgerBackup_() {
   /* the owner's settled way (data/settings/settings.json choices): choices:copies. because: owner */
   const binned = all.slice(SHARED_SETTINGS.safety.keepDays);
   binned.forEach(f => f.setTrashed(true));
-  return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length };
+  /* AND THE FIGURES BOOK (backend/library-figs.gs), copied beside it on a night it grew; its copies kept as the Ledger's */
+  let figs = '';
+  try { const fid = S(props.getProperty(FIGS_.prop)); if (fid) { const n = String(SpreadsheetApp.openById(fid).getSheets().map(sh => sh.getLastRow()).join(','));
+    if (props.getProperty('FIGS_COPIED') !== n) { const fname = 'Figures ' + day; if (!folder.getFilesByName(fname).hasNext()) DriveApp.getFileById(fid).makeCopy(fname, folder); props.setProperty('FIGS_COPIED', n); figs = fname; }
+    const fl = [], fit = folder.getFiles(); while (fit.hasNext()) { const f = fit.next(); if (/^Figures \d{4}-\d{2}-\d{2}$/.test(f.getName())) fl.push(f); }
+    fl.sort((a2, b2) => b2.getName() < a2.getName() ? -1 : 1); fl.slice(SHARED_SETTINGS.safety.keepDays).forEach(f => f.setTrashed(true)); } } catch (err) { figs = 'the Figures book was not copied (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')'; }
+  return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length, figs: figs };
 }
 
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
