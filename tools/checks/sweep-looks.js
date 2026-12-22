@@ -44,5 +44,5 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'the sweep (tools/sweep.js look) no longer sees a fault class it names', pass: 'the sweep sees every fault class it names, and none on a clean screen',
   breaks: [{ what: 'markers unseen', from: "test('marker', /⟦[^⟧]*⟧?|⟧/);", to: '' }, { what: 'NaN unseen', from: "test('bad-value', ", to: "0 && test('bad-value', " },
-    { what: 'one-choice unseen', from: "if (real.length === 1) say(", to: 'if (0) say(' }, { what: 'tag-same unseen', from: "first.filter(k => all.every(s => s.has(k)))", to: 'first.filter(k => false)' },
-    { what: 'a lost path unseen', from: "if (pills < held.length) say(", to: 'if (0) say(' }] };
+    { what: 'one-choice unseen', from: "if (real.length === 1 && !some) say(", to: 'if (0) say(' }, { what: 'tag-same unseen', from: "first.filter(k => all.every(s => s.has(k)))", to: 'first.filter(k => false)' },
+    { what: 'a lost path unseen', from: "if (pills < held.length - folded) say(", to: 'if (0) say(' }] };
