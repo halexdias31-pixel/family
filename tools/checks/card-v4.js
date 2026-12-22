@@ -24,7 +24,7 @@ function run(read, tracked, plant) {
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = '));
   if (/charAt\(0\)\.toUpperCase\(\)/.test(card)) out.push('js/shell.js card_ invents an initial for a face with no photo');
   /* (2) A QUESTION'S NAME IS ITS WORDS, ITS NUMBER A DETAIL */
-  if (/title:[^\n]*cardNumber_\(x, L\) : ''\)\)/.test(card) || !/L && asked && !bare \? \[cardNumber_\(x, L\)\]/.test(card)) out.push('js/shell.js card_: a question\'s number is its name tag, not a detail tag');
+  if (/title:[^\n]*cardNumber_\(x, L\) : ''\)\)/.test(card) || !/L && asked && !bare \? cardNumberParts_\(x, L\)/.test(card)) out.push('js/shell.js card_: a question\'s number is its name tag, not a detail tag');
   /* (3) THE MARK, TWO TAGS, AFTER THE WORDS */
   const dt = (/^const doneTags_ = [^\n]*/m.exec(sh) || [''])[0], D = { pill_: PILL, cardScore_: x => x, pickKey_: () => 'k', CARD_TOOL_: {} };
   try { vm.runInNewContext(dt + '; this.r = [doneTags_({ of: "of 2", got: "", none: true }), doneTags_({ of: "of 2", got: "1" }), doneTags_({ of: "of 2", got: "" }), doneTags_({})].join("|");', D); } catch (e) { D.r = 'throws ' + e.message; }
