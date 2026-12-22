@@ -220,11 +220,17 @@ function placeOfId(suffix) {
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
 const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?|@[a-z0-9_]{3,}|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 /* AN ANSWER LINE'S LABEL ("u₂ =", "x =", "a = ……" with nothing after it; owner, 21 Dec: Iteration showed "u2 =" as question words): where the
-   answer is written, which the card's own answer box is, never words of the question */
-const ANSWER_LINE = /^(?:Answer(?:\s+(?:[£$€]|[a-z%°]{1,12}))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
+   answer is written, which the card's own answer box is, never words of the question (and OCR's "Your answer", AQA's "Answer cm2": 22 Dec) */
+const ANSWER_LINE = /^(?:(?:Your )?[Aa]nswer(?:\s+(?:[£$€]|[a-z%°]{1,10}[23²³]?))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
+/* A PAGE'S EDGE READ ONTO A LINE (Pearson, 22 Dec: a Wingdings 2 hatch down the margin, "\uf0a2\uf0a2\uf0a2\uf0a2   *P69554A0328*   Turn over"): a run of
+   three or more of one private glyph is the margin's pattern (as AQA's "box" at a line's far end, the last word of its margin note), never a sign of the question; and a line left with only a barcode, "Turn over"
+   or a page number beside it is furniture, as is AQA's margin note set down three lines ("Do not write / outside the / box") and its page tag "*02*". A DOTTED ANSWER LINE spaced out (". . . . ." or "… . . .") is one leader, as a solid one is. */
+const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
+/* an answer line's own label: a few words (or a part's numeral) then the leader, and at most a unit after it ("Cost £ ……", "Driven gear …… RPM", "(i) ……") */
+const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
 function words(text) {
-  return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
-    .filter(l => l && !FURNITURE.test(l) && !ANSWER_LINE.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+  return text.split('\n').map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
+    .filter(l => l && !FURNITURE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
@@ -310,8 +316,10 @@ function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_
   return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
+const qpUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer) */
 async function read(chain, pid) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
+  if (qp) qpUrl.set(pid, qp.url);
   let ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
   /* a scheme shared by a paper's variants stands only where its own text names this variant (else none: never a key from another paper) */
@@ -633,7 +641,9 @@ function keyer(pid, got, sheet) {
      its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
      ("can not be marked yet", never a wrong score). A handwritten answer confirms a computed key or, where its source trusts two engines
      agreeing, stands where none was computed (handKey); a read that disagrees with a computed key leaves it unmarked */
-  const figs = /^W-/.test(pid) ? sheetFigs(pid, sheet) : null, figDone = new Set();
+  /* (a past paper's figures too, by the same cut, its question paper's address the one read gave: owner, 22 Dec, ~2,400 board questions withheld for
+     a figure their words name and no row held) */
+  const figs = sheetFigs(pid, /^W-/.test(pid) ? sheet : { url: qpUrl.get(pid) }), figDone = new Set();
   return (w, g) => { if (!g || !w.html) return w;
     if (figs) withFigs(w, g, figs, figDone);
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
@@ -646,7 +656,7 @@ function keyer(pid, got, sheet) {
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
 function sheetFigs(pid, sheet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 1) return k.figs; } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 2) return k.figs; /* (v2: numbers in the paper's own run) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
   const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });

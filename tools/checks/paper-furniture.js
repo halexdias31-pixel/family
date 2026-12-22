@@ -1,0 +1,23 @@
+/* @family. — tools/checks/paper-furniture.js A PAGE'S EDGE AND ANSWER LINES ARE NEVER A QUESTION'S WORDS (owner, 22 Dec: ~2,700 board questions
+   withheld for a private glyph that was only Pearson's Wingdings 2 margin hatch on the barcode's line, "\uf0a2\uf0a2\uf0a2\uf0a2  *P69554A0328*  Turn over";
+   AQA's "*02*" and its "Do not write / outside the / box"; dotted answer lines spaced out, ". . . . ." and "Cost £ … . . ."; OCR's "Your
+   answer"; an essay's "using an appropriate diagram(s)" read as a figure it shows). tools/gen/paper-pdfs.js words drops them, js/shared-lost.js
+   learnFigNeed_ reads no figure in such an ask. Made-up lines; planted: the edge kept, the leaders kept, the ask read as a figure. because: owner */
+'use strict';
+const KEEP = ['Calculate how much copper is required to make 50 kg of brass.', 'Felted wool fabric hat', 'Give two factors that affect the rate.'];
+const DROP = ['\uf0a2\uf0a2\uf0a2\uf0a2        *P69554A0328*          Turn over', 'Answer … . . . . . . . . . . . . kg', 'Cost £ … . . . . . . . . . . .', '(i) … . . . . . . . . .',
+  'Driven gear … . . . . . . . . RPM', '*02*', 'Do not write', '3                          outside the', 'box', 'Your answer', 'Answer                  cm2', '1. … . . . . . . . . . . . . . . . . . . .'];
+function faults(plant) {
+  const P = require('../gen/paper-pdfs.js'), L = require('../../js/shared-lost.js'), out = [];
+  const words = plant === 'edge' ? t => t : P.words, fig = plant === 'ask' ? t => /diagram/.test(t) : L.learnFigNeed_;
+  const got = words(KEEP.concat(DROP).join('\n')).split('\n');
+  KEEP.forEach(k => { if (got.indexOf(k) < 0) out.push('a line of the question was dropped: ' + JSON.stringify(k)); });
+  got.filter(l => KEEP.indexOf(l) < 0).forEach(l => out.push('a page\'s edge or answer line kept as words: ' + JSON.stringify(l)));
+  if (/\uf0a2/.test(words('The tank \uf0a2\uf0a2\uf0a2 holds water.'))) out.push('a margin hatch run kept inside a line');
+  if (fig('Evaluate, using an appropriate diagram(s) and the information in Extract 2, the impact.')) out.push('"using an appropriate diagram(s)" read as a figure shown');
+  if (!fig('The diagram shows a prism with volume 24 cm3')) out.push('"The diagram shows" no longer read as a figure');
+  return out;
+}
+module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'an ask to draw read as a figure', p: 'ask' }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
