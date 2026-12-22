@@ -17,6 +17,8 @@ function faults(plant) {
   tabs.forEach(t => { if (live.split(/[\s,]+/).indexOf(t) < 0) out.push('the backup pruner may delete ' + t + ' as a tab no job names (backend/setup.gs live list)');
     if (!new RegExp('libMachineTab_\\(' + t + '\\b').test(lib)) out.push(t + ' is written on a held handle, not found again by its name (libMachineTab_)'); });
   if (!/function tabSheetFresh_\(name, head\) \{ delete _open\[ledgerId_\(\)\]/.test(core)) out.push('no fresh by-name lookup of a tab (backend/core.gs tabSheetFresh_)');
+  if (plant === 'grow') lib = lib.replace('write(libMachineTrim_(tabSheet_(name, head)))', 'write(tabSheet_(name, head))');
+  if (!/write\(libMachineTrim_\(tabSheet_\(name, head\)\)\)/.test(lib) || !/backupKeepDays \* DAY_MS_/.test(lib)) out.push('the machine door\'s backups are never trimmed: kept live, they grow the Ledger without end');
   /* and no one call or sample holds the papers queue (22 Dec: the next run waited 40 minutes behind a review pack): each import call is bounded,
      and the review pack too */
   let wf = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8'); if (plant === 'queue') wf = wf.replace('signal:AbortSignal.timeout(', 'x:(');
@@ -25,5 +27,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a machine-door backup tab can be pruned mid-import or written on a stale handle', pass: 'the machine door\'s backups are live and written by name',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'backups never trimmed', p: 'grow' }, { what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('machine-backups: ' + x)); console.log('machine-backups: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
