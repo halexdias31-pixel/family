@@ -29,7 +29,7 @@ function run(read, tracked, plant) {
   if (up({ firstName: 'Other', pin: '6182', dob: '1990-01-01', parents: '["@madeupparent"]' }).success) out.push('an adult was linked to a parent');
   if (up({ firstName: 'Lost', pin: '6182', dob: '2016-01-01', parents: '["@nobodyhere"]' }).success) out.push('a child was linked to a handle nobody has');
   if (up({ firstName: 'Weak', pin: '1234' }).success || up({ firstName: '', pin: '6182' }).success) out.push('a weak PIN or no name made an account');
-  const links = $('clearCache(); return JSON.stringify(read(TAB.family).rows.map(r => [r.parent_id, r.child_id]));');
+  const links = $('clearCache(); return JSON.stringify(readKind_("family_link").rows.map(r => [r.parent_id, r.child_id]));');
   if (links !== JSON.stringify([['PA', kid.personId]])) out.push('the family links are not the one child to its parent: ' + links);
   const sees = (data, as) => $('clearCache(); const r = readKind_("person").rows.find(x => pidOf_(x) === ' + JSON.stringify(as) + '); return String(taskMaySee_(TASK_STORE_KINDS.kinds.task, ' + JSON.stringify(data) + ', taskViewer_(r)));');
   if (sees({ title: 'Made by the child', made_by: kid.personId, person_id: [kid.personId] }, 'PA') !== 'true') out.push('the parent does not see a task the child made');

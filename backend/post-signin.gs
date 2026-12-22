@@ -51,10 +51,10 @@ function postSignUp_(body, action, began) {
   if (!handle) return refuse_('err-no-free-handle', 'no-handle');
   const row = addRow(t, Object.assign(draft, { handle, pin: authPinHash_(pin), came_from: 'signup' }));
   if (!row) return jsonOut({ success: false, why: 'server', error: text_('msg-the-people-tab-could-not-be') });
-  const fam = read(TAB.family);
-  parents.forEach(p => addRow(fam, { parent_id: p, child_id: draft.person_id }));
+  const fam = readKind_('family_link');
+  parents.forEach(p => addRow(fam, { [colName_('parentId')]: p, [colName_('childId')]: pidOf_(draft) }));
   clearCache();
-  recordEvent_(draft.person_id, 'sign-up', parents.length ? 'child' : 'self', 'people:' + draft.person_id, {}, true);
+  recordEvent_(pidOf_(draft), 'sign-up', parents.length ? 'child' : 'self', 'people:' + pidOf_(draft), {}, true);
   return loginEntryFor_(row, authNewSession_(t, row), { made: true });
 }
 
