@@ -14,6 +14,8 @@
      tag-order, tag-same                           a card's tags not in the Finder's step order; a tag every card in view shares (it tells none apart)
      language                                      American spellings on a British site
      dead-tap, small-tap, slow-tap                 a tap that changes nothing, a target under 24 px, a tap whose first paint took over 300 ms
+     no-op-choice, path-lost, choice-again         a choice that moves the address but not the screen; a path that shows fewer choices than
+                                                   its address holds; an address holding one choice twice (the Finder looping)
    Usage:
    --any N: roads with more than N "Does not matter" answers are looked at, not walked further (default 1).
      node tools/sweep.js [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
@@ -74,6 +76,11 @@ function look(o) {
   const own = [...S.querySelectorAll('button, .pill, h1, h2, h3, label, [placeholder], [aria-label]')].map(e => (e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' · ');
   const us = new RegExp(o.us, 'i').exec(own); /* the site's own words (steps, tags, buttons): a record's quoted text (a King James verse says judgment) is its source's */
   if (us) say('language', JSON.stringify(us[0]) + ' in "' + near(own, us.index) + '"'); if (0) if (us) say('language', JSON.stringify(us[0]) + ' in "' + near(txt, us.index) + '"');
+  /* THE PATH SAYS EVERY CHOICE THE ADDRESS HOLDS (Practicals › Biology › KS3 drew a path of Task › Practicals alone: two choices gone from
+     sight, the subject step asked again); and no step offers a choice the address already holds */
+  const held = [...new URLSearchParams(String(location.hash || '').slice(1))], pills = S.querySelectorAll(':scope > p.chips:first-child [data-do="unfilter"]').length;
+  if (pills < held.length) say('path-lost', 'the address holds ' + held.length + ' choices (' + held.map(([k, v]) => k + '=' + v).join(' › ') + '), the path shows ' + pills);
+  const dup = held.map(([k, v]) => k + '=' + v).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) say('choice-again', 'the address holds ' + [...new Set(dup)].join(', ') + ' more than once');
   /* THE STEPS: every p.chips after the logo row that holds filter buttons */
   const steps = [...S.querySelectorAll(':scope > p.chips')].slice(1);
   steps.forEach(p => { const bs = [...p.querySelectorAll('button[data-do="filter"]')]; if (!bs.length && !p.querySelector('[aria-pressed="true"], .pill')) { say('empty-step', 'a step with no choice: ' + p.outerHTML.slice(0, 120)); return; }
@@ -186,6 +193,8 @@ async function run() {
       if (t > SLOW_MS) { fault('slow-tap', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' took ' + Math.round(t) + ' ms'); slow.push(t); }
       const a1 = await addr(), after = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');
       if (a1 === a0 && after === before) fault('dead-tap', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' changed nothing');
+      /* A CHOICE THAT MOVES THE ADDRESS AND NOTHING ELSE (Inserts › English › GCSE › KS1 drew the same screen, KS1 offered again, without end) */
+      else if (a1 !== a0 && after === before && /^[a-zA-Z]+=/.test(label)) fault('no-op-choice', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' moved the address but drew the same screen');
       return a1; };
     const back = async (to) => { await pg.evaluate(() => history.back()); await settle();
       if ((await addr()) !== to) { await pg.goto(base + '/' + (to === '#' ? '' : to), { waitUntil: 'domcontentloaded' }); await settle(30000);
@@ -197,7 +206,7 @@ async function run() {
       /* the key: what the address fixes (its named choices, in any order; "Does not matter" fixes nothing), the next choices and the cards. Two
          screens with the same next choices under different sets (question 1 to 12 under each paper) hold different things, so what is fixed is in it */
       const fp = await pg.evaluate(() => { const S = document.getElementById('s-stuff'); if (!S) return '';
-        const fixed = [...new URLSearchParams(String(location.hash || '').slice(1))].filter(([, v]) => v !== '∗').map(([k, v]) => k + '=' + v).sort().join('&'); const rows = [...S.querySelectorAll(':scope > p.chips')].slice(1).filter(p => ![...p.querySelectorAll('button')].some(b => b.getAttribute('aria-pressed') === 'true'));
+        const fixed = [...new URLSearchParams(String(location.hash || '').slice(1))].filter(([, v]) => v !== '∗').map(([k, v]) => k + '=' + v).filter((x, i, a) => a.indexOf(x) === i).sort().join('&'); const rows = [...S.querySelectorAll(':scope > p.chips')].slice(1).filter(p => ![...p.querySelectorAll('button')].some(b => b.getAttribute('aria-pressed') === 'true'));
         return fixed + '#' + rows.map(p => [...p.querySelectorAll('button')].map(b => (b.dataset.f || '') + '=' + (b.dataset.v || b.innerText)).join(',')).join('|') + '#' + [...S.querySelectorAll('article.card')].map(c => (c.innerText || '').replace(/\s+/g, ' ').slice(0, 80)).join('|'); });
       if (seenFp.has(fp)) { await inspect(here); return; } seenFp.add(fp); states++;
       if (states % 100 === 0) console.log('sweep: ' + who + ' @' + width + ' ' + states + ' screens, ' + cards + ' cards, ' + Math.round((Date.now() - T0) / 1000) + ' s'); if (process.env.SWEEP_TRACE) console.log('  ' + depth + ' ' + decodeURIComponent(here).slice(0, 200));
@@ -225,6 +234,7 @@ async function run() {
         const sel = '#s-stuff > p.chips button[data-do="filter"][data-f="' + c.f.replace(/"/g, '\\"') + '"][data-v="' + String(c.v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]:not([aria-pressed="true"])';
         const a1 = await tap(sel, c.f + '=' + c.t); if (a1 === null) continue;
         if (a1 === here) continue;
+        { const ps = [...new URLSearchParams(decodeURIComponent(a1).slice(1))].map(([k, v]) => k + '=' + v); if (new Set(ps).size < ps.length) { await inspect(a1); await back(here); continue; } } /* a choice again: said (choice-again), never walked (it would loop) */
         /* "DOES NOT MATTER" TWICE OVER IS LOOKED AT, NOT WALKED (--any, default 1): each such answer multiplies every road below it, and what it
            shows is what the named roads show together; a road with more than ANY of them has its screen looked at, and is not walked further */
         if (anyIn(a1) > ANY) { if (!seenAddr.has(a1)) { seenAddr.add(a1); looked++; await inspect(a1); } await back(here); continue; }
