@@ -67,7 +67,7 @@ function order(S) {
 }
 
 /* ---------- GRADED PASSAGES: real texts placed at the level their words reach ---------- */
-const wordsOf = s => (s.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []);
+const wordsOf = s => (s.toLowerCase().match(require('../word-freq.js').WORD) || []);
 function passages(O) {
   const dir = path.join(ROOT, 'data/pdtexts'), out = [], seen = new Set();
   fs.readdirSync(dir).filter(f => /\.json$/.test(f)).sort().forEach(f => {
