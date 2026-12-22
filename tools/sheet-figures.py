@@ -122,7 +122,7 @@ def main(pdf):
                             if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
                                 x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
             grew = (x0, y0, x1, y1) != at
-            if box and not grew and len(over) <= 2 and all(len(w[4]) <= 3 for w in over): continue  # (owner, 22 Dec: an answer box, empty or holding "/ 5", is where the answer goes, never a figure; a rectangle with its labels is one)
+            if box and not grew and (x1 - x0) < 0.2 * W and len(over) <= 2 and all(len(w[4]) <= 3 for w in over): continue  # (owner, 22 Dec: an answer box, empty or holding "/ 5", is where the answer goes, never a figure; a rectangle with its labels is one, and so is a large one: "Not drawn accurately" beside a rectangle)
             near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
             if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
@@ -150,7 +150,7 @@ def main(pdf):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode(), 'words': inside})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 3, 'figs': figs}))
+    print(json.dumps({'v': 4, 'figs': figs}))
 
 
 if __name__ == '__main__':
