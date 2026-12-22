@@ -22,7 +22,7 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* (owner, 22 Dec: a science paper's powers, subscripts and tall brackets were read flat, "1.0 × 10−15 m", ~1,000 rows withheld: the sciences
    print maths too, and are read with it) */
 const MATHS_SUBJECTS = /\bmath|statistic|physics|chemistry|biology|science/i;
-const MATHS_MARK = '\u2063maths-1111111111111111111111119122\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111111111111111119123\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 /* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
 const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
@@ -273,6 +273,8 @@ const withMaths = (file, t, src) => { src = src || file;
   /* and each font's glyph names behind its codes (its /Differences) */
   try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(src)); } catch (e) { /* none */ }
   try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch (e) { /* none */ }
+  /* (a Wingdings tick, box or arrow read by its own font first: the layout reads a private code as Symbol's) */
+  if (geo && geo.pieces) t = MATHS.fontGlyphs(t, geo.pieces, /Wingdings/i);
   return MATHS_MARK + MATHS.layout(t, geo); };
 /* a maths paper is read from a copy whose fonts' ToUnicode is mended where it says nothing true (tools/lib/pdf-encodings.js repairToUnicode) */
 const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));

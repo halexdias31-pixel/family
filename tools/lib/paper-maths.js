@@ -395,8 +395,10 @@ const DINGS = [
   { family: /Wingdings(?![-\s]?[23])/i, map: { 0x20: ' ', 0xfb: '\u2717', 0xfc: '\u2713', 0xfd: '\u2612', 0xfe: '\u2611', 0x6c: '\u25cf', 0x6e: '\u25a0', 0x6f: '\u25a1', 0xa8: '\u25fb', 0xa7: '\u25aa',
     0xdf: '\u2190', 0xe0: '\u2192', 0xe1: '\u2191', 0xe2: '\u2193', 0xe7: '\u2190', 0xe8: '\u2192', 0xe9: '\u2191', 0xea: '\u2193' } },
   { family: /Symbol/i, map: SYMBOL }];
-function fontGlyphs(text, pieces) {
-  const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') { const d = DINGS.find(D => D.family.test(x.family.replace(/^[A-Z]{6}\+/, '')));
+/* (`only`: the fonts read, by family; a maths paper's Wingdings alone, its Symbol codes left to the maths layout: 22 Dec, a science paper's
+   "Tick (✓) one box" read as Symbol's brace piece) */
+function fontGlyphs(text, pieces, only) {
+  const by = {}; (pieces || []).forEach(x => { for (const ch of x.t) if (ch >= '\uf020' && ch <= '\uf0ff') { if (only && !only.test(x.family)) { (by[ch] = by[ch] || new Set()).add('\u0000other'); continue; } /* (a code another font prints too is left: never a guess) */ const d = DINGS.find(D => D.family.test(x.family.replace(/^[A-Z]{6}\+/, '')));
     (by[ch] = by[ch] || new Set()).add(d ? d.map[ch.charCodeAt(0) - 0xf000] || '' : ''); } });
   return String(text).replace(new RegExp(DING_RE.source, 'g'), ch => { const s = by[ch]; if (!s || s.size !== 1) return ch; const u = [...s][0]; return u || ch; });
 }
