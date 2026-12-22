@@ -14,6 +14,8 @@ const SOURCES = {
   cmudict: { url: 'https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict', licence: 'BSD-style (CMU Pronouncing Dictionary)' },
   wordnet: { url: 'https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz', licence: 'WordNet 3.1 licence (Princeton University), free use with its notice' },
 };
+/* the open list of words not for a child's sentence, by language */
+const UNSAFE = lang => 'https://raw.githubusercontent.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/master/' + lang;
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 function fetchTo(url, file) { execFileSync('curl', ['-sSfL', '-o', file, url], { stdio: 'inherit' }); return fs.readFileSync(file); }
 
@@ -79,10 +81,14 @@ function run() {
           const key = q.sym === '!' ? 'ant' : 'family'; (x[key] = x[key] || []).includes(y) || x[key].push(y); }); }); }); }));
   /* A WORD'S MAIN PART OF SPEECH FIRST: by its tagged uses in each part (index.sense), not by WordNet's file order (thick is an adjective) */
   Object.keys(out.words).forEach(w => { const x = out.words[w]; if (x.pos) x.pos.sort((a, b) => ((tags[w + ' ' + b] || {}).all || 0) - ((tags[w + ' ' + a] || {}).all || 0)); });
+  /* NOT FOR A CHILD'S SENTENCE (LDNOOBW's list for the language, CC BY 4.0): each kept word it holds is marked `unsafe`, and no sentence with
+     one is read (tools/lib/english-derive.js fine) */
+  const nb = fetchTo(UNSAFE('en'), path.join(tmp, 'unsafe.txt')); out.sources.unsafe = { url: UNSAFE('en'), licence: 'CC BY 4.0 (LDNOOBW)', sha256: sha(nb), fetched: new Date().toISOString().slice(0, 10) };
+  out.unsafe = [...new Set(nb.toString('utf8').split('\n').map(x => x.trim().toLowerCase()).filter(x => x && !/\s/.test(x)))].sort();   /* the whole list: the web reads it as it is */
   out.words = Object.fromEntries(Object.keys(out.words).sort().map(k => [k, out.words[k]]));
   fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log('english-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
 }
 if (require.main === module) run();
-module.exports = { SOURCES, synsets, POS, fetchTo, sha };
+module.exports = { SOURCES, synsets, POS, fetchTo, sha, UNSAFE };

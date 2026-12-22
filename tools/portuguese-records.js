@@ -10,7 +10,7 @@
    Run by hand when the sources move: node tools/portuguese-records.js. Never online in CI. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const E = require('./english-records.js');
+const E = require('./english-records.js'), UNSAFE = E.UNSAFE;
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
 const SOURCES = {
   ipa: { url: 'https://raw.githubusercontent.com/open-dict-data/ipa-dict/master/data/pt_BR.txt', licence: 'MIT (ipa-dict)' },
@@ -27,14 +27,25 @@ function run() {
   /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */
   const kb = E.fetchTo(SOURCES.wiktionary.url, path.join(tmp, 'pt.jsonl')); src('wiktionary', kb);
   const lines = b => { const out = []; let i = 0; for (;;) { const j = b.indexOf(10, i); if (j < 0) break; out.push(b.toString('utf8', i, j)); i = j + 1; } return out; };   /* the file is too large for one string */
-  const wpos = {};
+  const wpos = {}, OLD = ['obsolete', 'archaic', 'dated'];
   lines(kb).forEach(l => { let d; try { d = JSON.parse(l); } catch (e) { return; } const w = String(d.word || '').toLowerCase(); if (!keep.has(w)) return;
-    (wpos[w] = wpos[w] || new Set()).add(d.pos); if (!l.includes('"Brazil"')) return;
+    const ps = wpos[w] || (wpos[w] = {}); ps[d.pos] = (ps[d.pos] || 0) + (d.senses || []).filter(x => !(x.tags || []).some(t => OLD.includes(t))).length;   /* its living senses (never an obsolete or archaic spelling), counted by part of speech */ if (!l.includes('"Brazil"')) return;
     (d.sounds || []).filter(x => x.ipa && /^\/.*\/$/.test(x.ipa) && (x.tags || []).includes('Brazil')).forEach(x => { const r = word(w), ipa = x.ipa.replace(/^\/|\/$/g, '');
       (r.sounds = r.sounds || []).includes(ipa) || r.sounds.push(ipa); }); });
-  /* A VERB: a word Wiktionary holds as a verb or a verb's form (foi, sei) and never as a thing's name or a little joining word (a, carta, sobre) */
-  const NOT = ['noun', 'adj', 'article', 'prep', 'conj', 'pron', 'det', 'name', 'num', 'contraction'];
-  Object.keys(wpos).forEach(w => { const p = [...wpos[w]]; if (p.includes('verb') && !p.some(x => NOT.includes(x))) word(w).verb = true; });
+  /* A VERB: a word whose senses Wiktionary holds as a verb or a verb's form are at least as many as its senses as a thing's name or a little
+     joining word (é: is, against the letter's name; never a, carta, sobre) */
+  const NOT = ['noun', 'adj', 'adv', 'article', 'prep', 'conj', 'pron', 'det', 'name', 'num', 'contraction'];
+  /* ...and, where it is a thing's name too (governo, tarde), the prose itself decides: a verb is put after an article (o, a, um: words
+     Wiktionary holds as articles) in fewer than a third of its uses */
+  const arts = new Set(Object.keys(wpos).filter(w => wpos[w].article || wpos[w].contraction)),   /* (do, na: an article run into a preposition) */ after = {}, uses = {};
+  const PT = path.join(ROOT, require('./lib/portuguese-derive.js').CFG.texts);
+  fs.readdirSync(PT).filter(f => /\.json$/.test(f)).forEach(f => [].concat(...(JSON.parse(fs.readFileSync(path.join(PT, f), 'utf8')).cards || [])).forEach(z => {
+    const ws = D.wordsOf(z); ws.forEach((w, i) => { uses[w] = (uses[w] || 0) + 1; if (i && arts.has(ws[i - 1])) after[w] = (after[w] || 0) + 1; }); }));
+  /* A THING'S NAME: a word Wiktionary holds as a noun and never as a little joining word or pointing word (este, dela, pelo) */
+  const CLOSED = ['article', 'prep', 'conj', 'pron', 'det', 'contraction'];
+  Object.keys(wpos).forEach(w => { if (wpos[w].noun && !CLOSED.some(k => wpos[w][k])) word(w).noun = true; });
+  Object.keys(wpos).forEach(w => { const p = wpos[w], other = NOT.reduce((n, k) => n + (p[k] || 0), 0); if (!(p.verb > 0) || p.verb < other) return;
+    if ((p.noun || p.adj) && (after[w] || 0) * 3 >= (uses[w] || 0)) return; word(w).verb = true; });
   const ob = E.fetchTo(SOURCES.omw.url, path.join(tmp, 'por.tab')); src('omw', ob);
   const wb = E.fetchTo(SOURCES.wordnet30.url, path.join(tmp, 'wn30.tgz')); src('wordnet30', wb);
   execFileSync('tar', ['-xzf', path.join(tmp, 'wn30.tgz'), '-C', tmp]);
@@ -56,6 +67,10 @@ function run() {
           at.forEach(t => { const kk = keyOf.get(t); words(kk).forEach(y => { (x.isa = x.isa || []).includes(y) || x.isa.push(y); }); t.words.forEach(y => { (x.isa_en = x.isa_en || []).includes(y) || x.isa_en.push(y); }); }); }
         const seen = new Set(); let up = [s]; while (up.length) { if (up.some(t => t.words.includes('physical_entity'))) { x.concrete = true; break; }
           up = [].concat(...up.map(t => t.ptrs.filter(q => q.sym === '@' || q.sym === '@i').map(q => S(q.pos, q.off)).filter(t2 => t2 && !seen.has(t2) && seen.add(t2)))); } } }); });
+  /* NOT FOR A CHILD'S SENTENCE (LDNOOBW's list for the language, CC BY 4.0): each kept word it holds is marked `unsafe`, and no sentence with
+     one is read (tools/lib/english-derive.js fine) */
+  const nb = E.fetchTo(UNSAFE('pt'), path.join(tmp, 'unsafe.txt')); out.sources.unsafe = { url: UNSAFE('pt'), licence: 'CC BY 4.0 (LDNOOBW)', sha256: E.sha(nb), fetched: new Date().toISOString().slice(0, 10) };
+  out.unsafe = [...new Set(nb.toString('utf8').split('\n').map(x => x.trim().toLowerCase()).filter(x => x && !/\s/.test(x)))].sort();   /* the whole list: the web reads it as it is */
   out.words = Object.fromEntries(Object.keys(out.words).sort().map(k => [k, out.words[k]]));
   fs.writeFileSync(OUT, JSON.stringify(out) + '\n'); fs.rmSync(tmp, { recursive: true, force: true });
   console.log('portuguese-records: ' + Object.keys(out.words).length + ' words, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');

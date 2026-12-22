@@ -21,7 +21,7 @@ const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..');
 /* ONE ENGINE, A WEB PER LANGUAGE (owner, 22 Dec: each language is its own web of sounds and words): everything this file reads that is the
    language's own, set by configure() (tools/lib/portuguese-derive.js runs a second copy of this file with Portuguese); English by default */
-const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts', modern: 'data/pdtexts-wiki-en', freq: 'data/word-freq.json', records: 'data/english-records.json',
+const CFG = { lang: 'en', phonics: 'englishPhonics', texts: 'data/pdtexts-wiki-en', modern: null, freq: null, records: 'data/english-records.json',
   stem: 'web.en.read.', setPrefix: 'P-FAM-GEN-WEB-ER-', rowPrefix: 'Q-GEN-WEB-ER-', qid: 'enr-', locale: 'en-GB', lower: 'a-z', upper: 'A-Z', vowels: 'aeiou' };
 const RX = {};
 function configure(c) { Object.assign(CFG, c || {});
@@ -43,7 +43,11 @@ function texts() {
     const all = [].concat(...(T.cards || [])).filter(x => typeof x === 'string').join(' ').replace(/\s+/g, ' ');
     /* A PLAY, not prose: one percent or more of its words are speakers' names in capitals (LYSANDER.); its lines are speeches, not sentences to read */
     const drama = (all.match(/\b[A-Z]{3,}\b/g) || []).length >= DRAMA * (all.match(RX.letters) || []).length;
+    /* modern prose (tools/wiki-texts.js) keeps its whole sentences and each one's place in its article */
+    if (T.at) return { id: f.replace(/\.json$/, ''), title: T.title, modern: true, sents: [].concat(...(T.cards || [])), at: T.at };
     return { id: f.replace(/\.json$/, ''), title: T.title, drama, sents: drama ? [] : all.match(RX.sent) || [] }; });
+  /* AN ARTICLE ABOUT WHAT IS NOT FOR A CHILD (any of its words on the records' open list) is left out whole */
+  TX = TX.filter(t => !t.modern || !t.sents.some(z => (z.toLowerCase().match(RX.words) || []).some(w => UNSAFE().has(w))));
   return TX;
 }
 /* MODERN PROSE (tools/wiki-texts.js: the most read Wikipedia articles' whole short sentences, each with its place in its article): sources of
@@ -65,8 +69,8 @@ function names() {
   NAMES = new Set(Object.keys(cap).filter(w => w !== 'i' && cap[w] > (low[w] || 0)));
   return NAMES;
 }
-/* A WORD OF THE LANGUAGE, not a borrowing (et, en): one found in at least an eighth of the texts (10 of English's 86) */
-const SPREAD = () => Math.max(2, Math.floor(texts().length / 8));
+/* A WORD OF THE LANGUAGE, not a borrowing (et, en) nor one article's own: one found in at least one text in two hundred */
+const SPREAD = () => Math.max(2, Math.ceil(texts().length / 200));
 /* A TWO-LETTER WORD is one of the language's commonest (in, up, if), never a rare borrowing (et, en): among the first SHORT words */
 const SHORT = 300;
 let IN = null;
@@ -74,7 +78,7 @@ function spread() { if (IN) return IN; IN = {}; texts().forEach(t => new Set([].
 let FW = null;
 /* THE WORDS COMMONEST FIRST: English's are counted by tools/word-freq.js; another language's are counted here from its own texts */
 const counted = () => { const n = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { n[w] = (n[w] || 0) + 1; }))); return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); };
-const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w)).slice(0, WORDS));
+const freqWords = () => FW || (FW = (CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).filter((w, i) => RX.word.test(w) && !names().has(w) && (spread()[w] || 0) >= SPREAD() && (w.length > 2 || i < SHORT) && modern(w) && !UNSAFE().has(w)).slice(0, WORDS));   /* (never a word not for a child) */
 /* A MODERN WORD: English's all are; another language's has a pronunciation in its records (an old spelling, ella, somma, has none) */
 const modern = w => CFG.lang === 'en' || !!(rec(w) || {}).sounds || TRICKY().has(w);
 let TRK = null;
@@ -137,6 +141,9 @@ function order(S) {
   }
   /* a tricky word: taught whole at the first level where all its letters are known */
   C.tricky.forEach(w => { const i = Math.max(...w.split('').map(c => seq.indexOf(c))); if (i >= 0 && seq.includes(w[0])) lev.set(w, i + 1); });
+  /* THE COMMONEST WORDS THE CODE CANNOT READ (the first SIGHT of the language's words): learned whole, like a tricky word, once all their letters
+     are linked; the few a reader meets in nearly every sentence (one, two, could), found by count, never listed */
+  W.slice(0, SIGHT).forEach(w => { if (lev.has(w)) return; const i = Math.max(...w.split('').map(c => seq.indexOf(c))); if (w.split('').every(c => seq.includes(c))) { lev.set(w, i + 1); tricky.add(w); } });
   return { seq, lev, tricky, links: C.links };
 }
 
@@ -144,15 +151,21 @@ function order(S) {
 const WORDS_OF = new Map();
 const wordsOf = s => { let w = WORDS_OF.get(s); if (!w) { w = s.toLowerCase().match(CFG.lang === 'en' ? require('../word-freq.js').WORD : RX.words) || []; WORDS_OF.set(s, w); } return w; };   /* each sentence read once */
 /* A SENTENCE FIT TO READ: no word in capitals (LXVIII), no word said twice running (so, so, so) and none three times or more (Outra de menos, outra de menos) */
-const fine = z => { if (/\b[A-Z]{2,}\b/.test(z)) return false;
+/* A SENTENCE OF ITS OWN, not a page's furniture: one found word for word in two texts or more (Problemas ao reproduzir estes arquivos?) is none */
+let SEEN2 = null;
+const furniture = z => { if (!SEEN2) { const n = new Map(); texts().forEach(t => new Set(t.sents).forEach(x => n.set(x, (n.get(x) || 0) + 1))); SEEN2 = n; } return (SEEN2.get(z) || 0) >= 2; };
+const fine = z => { if (/\b[A-Z]{2,}\b/.test(z) || furniture(z) || wordsOf(z).some(w => UNSAFE().has(w))) return false;   /* (never a word not for a child, by the records' open list) */
   /* a title, not a sentence: two or more words after the first with a capital (A Arte de Amar, Uma Peça a Mais) */
   if (z.split(/\s+/).slice(1).filter(t => RX.cap.test(t)).length >= 2) return false;
   /* a sentence says something: one of its words is a verb (WordNet's or Wiktionary's, a form by morphy), or it is a heading (Sobre o amor) */
-  if (!wordsOf(z).some(w => (CFG.lang === 'en' ? pos(w).includes('v') || ((rec(w) || {}).of || {}).v : (rec(w) || {}).verb))) return false;   /* (a heading or numeral in capitals, LXVIII, is no part of a sentence) */
+  if (!wordsOf(z).some(w => (CFG.lang === 'en' ? pos(w).includes('v') || ((rec(w) || {}).of || {}).v : (rec(w) || {}).verb && COMMON().has(w) && !names().has(w)))) return false;
+  /* and a sentence of another language has at least five words: its shorter lines in the prose are headings and captions (Por que ser nerd) */
+  if (CFG.lang !== 'en' && wordsOf(z).length < 5) return false;
+  /* (another language's verb must be one of its commonest words too, so a rare verb form of a thing's name, folha, militar, makes no sentence) */   /* (a heading or numeral in capitals, LXVIII, is no part of a sentence) */
   const w = wordsOf(z), n = {}; for (let i = 0; i < w.length; i++) { if (w[i] === w[i + 1]) return false; n[w[i]] = (n[w[i]] || 0) + 1; if (n[w[i]] > 2) return false; } return true; };
-/* USUAL ENGLISH (or Portuguese): every two words running in it are found running in at least PAIR texts, so a speaker's dialect (And it are
+/* USUAL ENGLISH (or Portuguese): every two words running in it are found running in at least one text in five hundred (PAIR), so a speaker's dialect (And it are
    understood) is never a sentence to read */
-const PAIR = () => Math.max(2, Math.floor(texts().length / 16));
+const PAIR = () => Math.max(2, Math.ceil(texts().length / 500));
 let PS_ = null;
 function pairs() { if (PS_) return PS_; const want = new Set(); texts().concat(modernTexts()).forEach(t => t.sents.forEach(z => { const w = wordsOf(z); if (w.length <= 12) for (let i = 0; i + 1 < w.length; i++) want.add(w[i] + ' ' + w[i + 1]); }));
   const n = new Map(); texts().concat(modernTexts()).forEach(t => { const here = new Set(); t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) { const k = w[i] + ' ' + w[i + 1]; if (want.has(k)) here.add(k); } }); here.forEach(k => n.set(k, (n.get(k) || 0) + 1)); });
@@ -236,18 +249,20 @@ let NOUNS = null; const WIDE_OF = new Map();   /* the nouns with kinds, and each
 let THE = null;
 const NOUN = 10;
 /* A THING'S WORD: in English one the texts put after "the" at least NOUN times; in another language one its meaning record holds only as a noun */
-const noun = w => (CFG.lang === 'en' ? (theCount()[w] || 0) >= NOUN : pos(w).join() === 'n');
+const noun = w => (CFG.lang === 'en' ? (theCount()[w] || 0) >= NOUN : !!(rec(w) || {}).noun);
 function theCount() { if (THE) return THE; THE = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) if (w[i] === 'the') THE[w[i + 1]] = (THE[w[i + 1]] || 0) + 1; })); return THE; }
 
 /* THE RECORDS (data/english-records.json, tools/english-records.js): CMUdict sounds and WordNet meanings for the web's words */
 let REC = null;
+/* THE WORDS NOT FOR A CHILD (the records' open list, LDNOOBW) */
+let US = null; const UNSAFE = () => US || (US = new Set(records().unsafe || []));
 const records = () => REC || (REC = CFG.records ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')) : { words: {} });
 const rec = w => records().words[w] || null, pos = w => (rec(w) || {}).pos || [];
 /* A CONTENT WORD names a thing, a doing or a quality (WordNet's n, v, a first); a word that is only ever an adverb or no WordNet word at all
    (but, not, the) is a function word, never given synonyms */
 const CONTENT = ['n', 'v', 'a'];
 /* THE LANGUAGE'S COMMONEST WORDS (its first FUNCN): its function words (por, but, de), never given meanings, whatever a meaning record holds */
-const FUNCN = 100; let FN = null; const FUNC = () => FN || (FN = new Set((CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).slice(0, FUNCN)));
+const FUNCN = 100, SIGHT = 300; let CM = null; const COMMON = () => CM || (CM = new Set(counted().slice(0, SIGHT))); let FN = null; const FUNC = () => FN || (FN = new Set((CFG.freq ? JSON.parse(fs.readFileSync(path.join(ROOT, CFG.freq), 'utf8')).words : counted()).slice(0, FUNCN)));
 /* A VERB: a word WordNet holds only as a verb, or an inflected form whose base is a verb and that is no other word itself (knows, said, was) */
 const verbForm = w => { const o = (rec(w) || {}).of || {}; return !!o.v && !o.n && !o.a && !pos(w).length; };   /* (fathers is a noun's plural too: no verb) */
 const isVerb = w => pos(w).join() === 'v' || verbForm(w);
@@ -354,7 +369,7 @@ function build(S) {
     /* PLURALS AND ENDINGS: the form the texts themselves use (only one of w+s, w+es attested; for an ending, the one attested spelling) */
     const inW = new Set(W0);
     /* A THING'S WORD (a noun): one the texts put after "the" at least NOUN times */
-    const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && noun(w) && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
+    const pl = W.find(w => can(w) && dec(w) && !/s$/.test(w) && noun(w) && !FUNC().has(w) && pos(w).includes('n') && (inW.has(w + 's') !== inW.has(w + 'es')) && O.lev.get(w) === L);
     if (pl) { const k = inW.has(pl + 's') ? pl + 's' : pl + 'es';
       add({ kind: 'plural', marks: 1, derived: { word: pl }, text: say('rd-plural', { w: pl }), key: k, typed: [k], wrong: k === pl + 's' ? pl + 'es' : pl + 's' }); }
     const forms = w => [w + 'ing', w + w.slice(-1) + 'ing', w.replace(/e$/, '') + 'ing'].filter((x, i, a) => a.indexOf(x) === i && inW.has(x));
@@ -370,9 +385,10 @@ function build(S) {
     /* an opposite each way (each word's record lists the other), so a loose meaning never answers (abrir, acabar) */
     const antOf = w => (rec(w).ant || []).filter(y => can(y) && !FUNC().has(y) && ((rec(y) || {}).ant || []).includes(w));
     /* (in another language a noun's opposite is left out: its meaning record keeps no gender pairs, so filha would be answered pai) */
-    const op = lvlW.find(w => !FUNC().has(w) && antOf(w).length && (CFG.lang === 'en' || pos(w)[0] !== 'n'));
+    /* (another language's opposites are left out: its meaning record links synsets, not a word's own opposite, so negro would be answered alvo) */
+    const op = CFG.lang !== 'en' ? null : lvlW.find(w => !FUNC().has(w) && antOf(w).length);
     if (op) { const ks = antOf(op); add({ kind: 'opposite', marks: 1, derived: { word: op }, text: say('rd-opposite', { w: op }), key: ks.join(' | '), typed: [ks[0]], wrong: op }); }
-    const synOf = w => (!CONTENT.includes(pos(w)[0]) || FUNC().has(w) ? [] : (rec(w).syn || [])).filter(y => can(y) && CONTENT.includes(pos(y)[0]) && pos(y)[0] === pos(w)[0] && !y.startsWith(w.slice(0, 3)) && !w.startsWith(y.slice(0, 3)) && phones(y) !== phones(w) && ((rec(y) || {}).syn || []).includes(w));   /* a synonym each way (WordNet lists each for the other in its main sense), not the same stem (gold, golden) */
+    const synOf = w => (CFG.lang !== 'en' || !CONTENT.includes(pos(w)[0]) || FUNC().has(w) ? [] : (rec(w).syn || [])).filter(y => can(y) && !FUNC().has(y) && CONTENT.includes(pos(y)[0]) && pos(y)[0] === pos(w)[0] && !y.startsWith(w.slice(0, 3)) && !w.startsWith(y.slice(0, 3)) && phones(y) !== phones(w) && ((rec(y) || {}).syn || []).includes(w));   /* a synonym each way (WordNet lists each for the other in its main sense), not the same stem (gold, golden) */
     const sn = lvlW.find(w => synOf(w).length);
     if (sn) { const ks = synOf(sn); add({ kind: 'synonym', marks: 1, derived: { word: sn }, text: say('rd-synonym', { w: sn }), key: ks.join(' | '), typed: [ks[0]], wrong: sn }); }
     const fm = lvlW.find(w => (rec(w).family || []).some(can));
@@ -395,7 +411,8 @@ function build(S) {
     const wo = short().find(z => lv(z) && /\.$/.test(z) && !/,/.test(z) && wordsOf(z).length >= 4 && wordsOf(z).length <= 6 && wordsOf(z).every(can) && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).slice().sort().join(' ') !== wordsOf(z).join(' '));
     if (wo) { const ws = wordsOf(wo).slice().sort(); add({ kind: 'order', marks: ws.length - 1, derived: { sentence: wo }, text: say('rd-order', { o: ws.join(', ') }), key: wo, typed: [wo], wrong: ws.join(' ') }); }
     /* ODD ONE OUT (WordNet): three known nouns that are kinds of one thing, and one that is not */
-    const isa = w => (pos(w)[0] === 'n' && noun(w) && (rec(w) || {}).concrete ? (rec(w) || {}).isa || [] : []);   /* a thing one can touch, named as the texts name things */   /* only a word the texts use as a thing's name */
+    /* (another language's synonyms and kinds are left out: its meaning record links translated synsets, este would be answered leste, noite tarde) */
+    const isa = w => (CFG.lang === 'en' && pos(w)[0] === 'n' && noun(w) && !FUNC().has(w) && (rec(w) || {}).concrete ? (rec(w) || {}).isa || [] : []);   /* a thing one can touch, named as the texts name things */   /* only a word the texts use as a thing's name */
     const oddc = lvlW.filter(w => isa(w).length).map(w => { const nouns = NOUNS || (NOUNS = W.filter(y => isa(y).length)), wide = c => WIDE_OF.has(c) ? WIDE_OF.get(c) : WIDE_OF.set(c, wideOf(c)).get(c), wideOf = c => nouns.filter(y => isa(y).includes(c)).length * WIDE > nouns.length;   /* a kind holding one noun in WIDE or more (abstraction) is too wide to be a group */
       const cat = isa(w).find(c => !wide(c) && W.filter(y => can(y) && y !== w && isa(y).includes(c)).length >= 2); return cat && [w, cat]; }).find(Boolean);
     if (oddc) { const [w, cat] = oddc, same = [w].concat(W.filter(y => can(y) && y !== w && isa(y).includes(cat) && !y.startsWith(w) && !w.startsWith(y)).filter((y, i, a) => !a.slice(0, i).some(z => y.startsWith(z) || z.startsWith(y))).slice(0, 2)), near1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; if (a === b) return true; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); },
@@ -439,7 +456,7 @@ function build(S) {
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     gen: { lang: CFG.locale, set_prefix: CFG.setPrefix, row_prefix: CFG.rowPrefix, strip: CFG.stem, key: 'node', level: ['KS1'], rows: { KS1: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } }, row: { key_stage: 'KS1', band_type: 'stage', band_value: 'KS1', level: 'KS1' } },
-    nodes, templates, questions, passages: PS, written: written_, order: O.seq, wordLevels: Object.fromEntries(O.lev) };
+    nodes, templates, questions, passages: PS, written: written_, tricky: [...O.tricky], order: O.seq, wordLevels: Object.fromEntries(O.lev) };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
