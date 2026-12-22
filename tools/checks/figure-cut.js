@@ -16,6 +16,7 @@ const RULES = [
   ['a figure goes by where its drawing starts', /y <= at\[1\] \+ 4/],
   ['one figure, one picture (a flow chart whole)', /ONE FIGURE, ONE PICTURE/],
   ['never part of a sentence in a crop', /a word on a sentence's line/],
+  ['a table ruled across the page kept whole', /A TABLE RULED ACROSS THE PAGE/],
   ['an empty answer box is no figure', /if boxy\(d\) and r\.width < 0\.2 \* W/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');

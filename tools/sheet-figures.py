@@ -33,17 +33,24 @@ def boxy(d):
 
 
 def parts(page):
-    words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
+    wide = []; words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
         r = d['rect']
         if r.width * r.height > 0.5 * W * H or (r.height < 1.5 and r.width > 0.12 * W) or (r.width < 1.5 and r.height > 0.5 * H): continue  # frame, answer line, margin rule
         if grey(d.get('color')) and d.get('fill') is None and r.width > 0.6 * W: continue  # the page's grey box
         if white(d.get('fill')) and d.get('color') is None: continue
-        if r.width > 0.5 * W and len(d.get('items') or []) <= 4: continue  # (a box around words, a rule across the page; a table's grid is many lines)
+        if r.width > 0.5 * W and len(d.get('items') or []) <= 4: wide.append(r); continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
         if boxy(d) and r.width < 0.2 * W and all(re.fullmatch(r'\d{1,3}', w[4]) for w in words if w[0] >= r.x0 - 1 and w[2] <= r.x1 + 1 and w[1] >= r.y0 - 1 and w[3] <= r.y1 + 1): continue  # (an answer box, empty or "/ 5": where the answer goes, so never joined to a figure; a box holding words is a flow chart's)
         out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d)])
+    # A TABLE RULED ACROSS THE PAGE (owner, 22 Dec: a board's table came cut to its first column): three or more wide rules of one width,
+    # stacked near each other, are a table's, kept as one part with what lies between
+    wide.sort(key=lambda r: r.y0); run = []
+    for r in wide + [None]:
+        if r is not None and run and abs(r.x0 - run[-1].x0) < 3 and abs(r.x1 - run[-1].x1) < 3 and r.y0 - run[-1].y1 < 60: run.append(r); continue
+        if len(run) >= 3 and run[0].y0 >= 0.06 * H and run[-1].y1 <= 0.9 * H: out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False])
+        run = [r] if r is not None else []
     for i in page.get_image_info():
         x0, y0, x1, y1 = i['bbox']
         if y1 < top or y0 > foot or x1 - x0 < 6: continue
