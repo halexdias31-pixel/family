@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -51,7 +51,7 @@ function faults(read, plant) {
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
       if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
-      else if (['factorise', 'ratio', 'law', 'graph', 'simul'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
+      else if (['factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
         if (!new RegExp('(^|[^\\d])' + ans + '([^\\d]|$)').test(String(q.key).split('|')[0])) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans); }
       else if (x.rule === 'collect' || (x.rule === 'expand' && x.double)) { /* an expression: its worked-out number is the coefficient of its x */
         if (!new RegExp('(^|\\+ )' + ans + 'x( |$)').test(String(q.key).split('|')[0].trim())) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans + 'x'); }
