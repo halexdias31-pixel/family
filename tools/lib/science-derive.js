@@ -115,7 +115,8 @@ function ideas(S) {
       unit: n => V.quantities[n.replace(/ on (one|the other) side$/, '')], from: d.id, stands: div && div.id, steps: d.steps + 1, f: ([F, a, G]) => F * a / G, pre: 'Balanced: ',
       gen: h => { const G = 2 + h % 9, b = 2 + (h >>> 4) % 9, a = 2 + (h >>> 8) % 9; return [G * b / a, a, G]; } }); });
   /* A FORMULA'S MASS (scienceWeb `atomicMasses`: each element's relative atomic mass, recorded): each atom's mass times how many, added */
-  const AR = V.atomicMasses || {}, els = Object.keys(AR);
+  /* the elements a topic uses, their relative atomic masses read from the recorded source (address, sha256, date), rounded as recorded */
+  const AM = V.atomicMasses || {}, AR = Object.fromEntries(Object.entries(AM.values || {}).map(([e, v]) => [e, +v.toFixed(AM.round || 0)])), els = Object.keys(AR);
   if (els.length) out.push({ id: 'relative-formula-mass-from-a-formula', rule: 'formula', name: 'Relative formula mass from a formula', q: 'relative formula mass', from: 'measure', stands: plus && plus.id, steps: 3, AR,
     mass: f => { let t = 0, ok = true; f.replace(/([A-Z][a-z]?)(\d*)/g, (_, e, n) => { if (!(e in AR)) ok = false; t += AR[e] * (n ? +n : 1); return ''; }); return ok ? t : NaN; } });
   /* HALVING (scienceWeb `halvings`: a quantity that halves in each of a time, its half-life): repeated halving is dividing by 2 to the power
@@ -124,6 +125,22 @@ function ideas(S) {
   (V.halvings || []).forEach(([q, h]) => out.push({ id: idOf(q) + '-after-halving', rule: 'halving', name: q.charAt(0).toUpperCase() + q.slice(1) + ' after halving', q, vars: ['starting ' + q, h, 'time'], unit: n => V.quantities[n.replace(/^starting /, '')] || V.quantities[n],
     from: 'measure', stands: powId, steps: 2 + (pow ? pow.gen : 0), f: ([n0, hl, t]) => (Number.isInteger(t / hl) ? n0 / 2 ** (t / hl) : NaN), pre: 'Halving every half-life: ',
     gen: h => { const k = 1 + (h >>> 4) % 3, hl = 2 + (h >>> 8) % 20, e = 5 + h % 50; return [e * 2 ** k, hl, k * hl]; } }));
+  /* FROM THE MATHS WEB'S PROPORTION AND PERCENTAGE CHANGE: reacting masses scale together (more reactant, the same fraction more product);
+     a number counted in samples scales to the whole area; a measurement's percentage change */
+  const prop = maths.find(x => x.rule === 'scale' && x.what === 'proportion'), pchg = maths.find(x => x.rule === 'scale' && x.what === 'percent');
+  if (prop) {
+    out.push({ id: 'reacting-masses', rule: 'proportion', name: 'Reacting masses', q: 'mass of product', vars: ['mass of reactant', 'mass of product made', 'mass of reactant used'], unit: () => 'g',
+      from: 'measure', stands: prop.id, steps: 2 + prop.gen, f: ([a, b, c]) => b * c / a, pre: 'Reacting in the same proportion: ', gen: h => { const a = 2 + h % 9, k = 2 + (h >>> 4) % 9, m = 2 + (h >>> 8) % 9; return [a, a * k, a * m]; } });
+    out.push({ id: 'estimate-from-samples', rule: 'proportion', name: 'Estimating a number from samples', q: 'number', vars: ['number of 1 m² samples', 'number counted', 'area'], unit: n => (n === 'area' ? 'm²' : ''),
+      from: 'measure', stands: prop.id, steps: 2 + prop.gen, f: ([sm, n, A]) => n * A / sm, pre: 'Counting in samples: ', gen: h => { const sm = 2 + h % 9, k = 2 + (h >>> 4) % 9, A = 10 * (2 + (h >>> 8) % 40); return [sm, sm * k, A]; } });
+  }
+  if (pchg) out.push({ id: 'percentage-change', rule: 'proportion', name: 'Percentage change in a measurement', q: 'percentage change', vars: ['starting value', 'final value'], unit: n => (n === 'percentage change' ? '%' : ''),
+    from: 'measure', stands: pchg.id, steps: 2 + pchg.gen, f: ([o, n]) => (n - o) * 100 / o, pre: 'Measured twice: ', gen: h => { const o = 10 * (1 + h % 10), n = o + o * (1 + (h >>> 4) % 9) / 10; return [o, n]; } });
+  /* EQUAL AMOUNTS (a reaction 1:1): the moles of one solution, concentration × volume, equal the other's, so concentration = c × V ÷ V' */
+  const mc = out.find(x => x.q === 'number of moles' && x.op === 'times');
+  if (mc) out.push({ id: 'concentration-from-titration', rule: 'titration', name: 'Concentration from a titration', q: 'concentration', vars: ['concentration of the other solution', 'volume of the other solution', 'volume'],
+    unit: n => (/volume/.test(n) ? 'cm³' : 'mol/dm³'), say: /1:1/, from: mc.id, stands: div && div.id, steps: mc.steps + 1, f: ([c, v, w]) => c * v / w, pre: 'Reacting 1:1: ',
+    gen: h => { const w = 5 * (2 + h % 9), a = 2 + (h >>> 4) % 9, c = 2 + (h >>> 8) % 9; return [c, a * w, w]; } });
   if (mean) out.push({ id: 'mean-of-repeats', rule: 'repeats', from: 'measure', stands: mean.id, steps: 2 + mean.gen, name: 'The mean of repeated measurements' });
   return out;
 }
@@ -155,11 +172,11 @@ function questionOf(x, unknown, V) {
     for (let j = 0; j < 500; j++) { const v = x.gen(hash(x.id + '|' + unknown + '|' + j)), ans0 = x.f(v); if (!Number.isInteger(ans0) || ans0 < 1 || v.some(y => !Number.isInteger(y) || y < 1)) continue;
       const vals = v.concat([ans0]), ask = all[unknown], ans = vals[unknown], given = all.filter((n, i) => i !== unknown);
       if (new Set(vals).size < vals.length) continue;
-      const list = given.map((n, k) => (k ? (k === given.length - 1 ? ' and ' : ', ') + 'the ' : 'the ') + n + ' is ' + vals[all.indexOf(n)] + (un(n) ? ' ' + un(n) : '')).join('');
+      const list = given.map((n, k) => (k ? (k === given.length - 1 ? ' and ' : ', ') + 'the ' : 'the ') + n + ' is ' + vals[all.indexOf(n)] + (un(n) ? (un(n) === '%' ? '' : ' ') + un(n) : '')).join('');
       const gv = given.map(n => vals[all.indexOf(n)]), wrong = String(gv.reduce((a, b) => a + b, 0) !== ans ? gv.reduce((a, b) => a + b, 0) : gv.reduce((a, b) => a * b, 1));
       if (wrong === String(ans)) continue;
       const pre = x.pre || '', text = (pre ? pre + list : list.charAt(0).toUpperCase() + list.slice(1)) + '. Calculate the ' + ask + (un(ask) ? ' in ' + un(ask) : '') + '.';
-      return { text, key: ans + (un(ask) ? ' ' + un(ask) : '') + ' | ' + ans, typed: [String(ans)], wrong, nums: vals, order: all }; } return null; }
+      return { text, key: ans + (un(ask) ? (un(ask) === '%' ? '' : ' ') + un(ask) : '') + ' | ' + ans, typed: [String(ans)], wrong, nums: vals, order: all }; } return null; }
   if (x.rule === 'repeats') { const h = hash(x.id), t = [10 + h % 20, 10 + (h >>> 5) % 20, 10 + (h >>> 10) % 20]; const s = t[0] + t[1] + t[2]; if (s % 3) t[2] += 3 - (s % 3);
     const m = (t[0] + t[1] + t[2]) / 3; return { text: 'A time was measured three times: ' + t[0] + ' s, ' + t[1] + ' s and ' + t[2] + ' s. Calculate the mean time.', key: m + ' s | ' + m, typed: [String(m)], wrong: String(t[0] + t[1] + t[2]), nums: t, order: [] }; }
   const order = Object.keys(x.p), w = alone(x), pc = partOf(x, U);
@@ -272,7 +289,9 @@ function retired(hand, S) {
   (hand || []).filter(t => /^sc-/.test(t.id)).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
     const by = new Set();
-    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph = (/Calculate (?:the|its|their) (.*?)(?:\.\s|\.?$)/i.exec(tx) || [])[1]; if (!ph) return false;
+    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph0 = (/(?:Calculate|Estimate) (?:the|its|their) (.*?)(?:\.\s|\.?$)/i.exec(tx) || [])[1]; if (!ph0) return false;
+      /* "the speed of the wave" names the wave speed */
+      const ph = ph0.replace(/^(\w+) of the (\w+)\b/, (m, a, b) => (names.includes(b + ' ' + a) ? b + ' ' + a : m));
       /* the quantity asked: the longest the web names inside what is asked to calculate ("the resultant force", "the mean rate of reaction") */
       const askedName = /\bmean time\b/i.test(ph) ? 'mean time' : (names.map(n => [n, ph.toLowerCase().search(new RegExp('\\b' + n + '\\b'))]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1] || b[0].length - a[0].length).map(([n]) => n)[0] || '');   /* the earliest named, the longest there */
       if (!askedName) return false;

@@ -34,7 +34,12 @@ function faults(read, plant) {
   /* every named relation is worked out (one way, every path agreeing), never written; every observation has its practical */
   (S.scienceWeb.value.named || []).forEach(([nm, h, ...f]) => { if (!ideas.some(x => x.rule === 'composed' && x.q === nm && f.every(n => n in x.p) && Object.keys(x.p).length === f.length + 1)) out.push(nm + ' from ' + f.join(', ') + ': not worked out from the definitions and observations'); });
   W.nodes.filter(n => n.rule === 'observation').forEach(n => { if (!n.practical || !n.practical.length) out.push(n.id + ': no practical'); });
-  const ret = D.retired(S.qgen.value.templates, S); ['sc-mean', 'sc-rate-mass', 'sc-rate-gas', 'sc-ke', 'sc-gpe', 'sc-efficiency', 'sc-shc-energy', 'sc-piv', 'sc-power-i2r', 'sc-liquid-pressure', 'sc-moles', 'sc-conc', 'sc-magnification', 'sc-hooke-force', 'sc-moment', 'sc-accel', 'sc-half-life', 'sc-photo-rate', 'sc-heart-rate', 'sc-percent-yield', 'sc-atom-economy', 'sc-stopping', 'sc-echo', 'sc-conservation', 'sc-mr', 'sc-gas-volume', 'sc-bmi', 'sc-cardiac-output', 'sc-mass-moles'].forEach(t => { if (!ret[t]) out.push(t + ': not covered by the science web'); });
+  /* relative atomic masses: read from a recorded source (address, sha256, date), and only the elements a topic's formula uses */
+  const AM = S.scienceWeb.value.atomicMasses || {}, src = AM.source || {};
+  if (AM.values && !(src.url && String(src.sha256 || '').length === 64 && !/[^0-9a-f]/.test(src.sha256) && src.read)) out.push('atomicMasses: not read from a recorded source (url, sha256, date)');
+  const forms = S.qgen.value.templates.filter(t => /^sc-/.test(t.id) && /formula/i.test(t.text)).map(t => String(t.text));
+  Object.keys(AM.values || {}).forEach(e => { if (!forms.some(t => new RegExp('\\b' + e + ' = \\d').test(t))) out.push('atomicMasses.' + e + ': no topic\'s formula uses it'); });
+  const ret = D.retired(S.qgen.value.templates, S); ['sc-mean', 'sc-rate-mass', 'sc-rate-gas', 'sc-ke', 'sc-gpe', 'sc-efficiency', 'sc-shc-energy', 'sc-piv', 'sc-power-i2r', 'sc-liquid-pressure', 'sc-moles', 'sc-conc', 'sc-magnification', 'sc-hooke-force', 'sc-moment', 'sc-accel', 'sc-half-life', 'sc-photo-rate', 'sc-heart-rate', 'sc-percent-yield', 'sc-atom-economy', 'sc-stopping', 'sc-echo', 'sc-conservation', 'sc-mr', 'sc-gas-volume', 'sc-bmi', 'sc-cardiac-output', 'sc-mass-moles', 'sc-reacting-mass', 'sc-osmosis', 'sc-quadrat', 'sc-biomass-eff', 'sc-titration', 'sc-wave-speed'].forEach(t => { if (!ret[t]) out.push(t + ': not covered by the science web'); });
   return out;
 }
 module.exports = { fail: 'the science web is not wholly derived', pass: 'the science web: one premise, every relation worked out, every key right and wrong answer wrong, its hand templates retired',
