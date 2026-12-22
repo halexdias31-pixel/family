@@ -190,7 +190,9 @@ function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
   if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
   /* a carried idea in symbols only: its words count whole steps or times, and a new number is no count */
-  const shown = x.counts ? ['picture', 'words'] : x.rule === 'carry' ? (sign ? ['symbols'] : []) : sign ? ['symbols', 'words'] : ['words'];
+  /* a number line where the idea is jumps along the numbers: a repeat of the next number (steps of 1) or of adding (jumps of a, from 0) */
+  const line = x.rule === 'repeat' && x.arity === 2 && (x.base == null || x.base === 0) ? ['line'] : [];
+  const shown = x.counts ? ['picture', 'words'] : line.length ? (sign ? ['symbols', 'words', 'line'] : ['words', 'line']) : x.rule === 'carry' ? (sign ? ['symbols'] : []) : sign ? ['symbols', 'words'] : ['words'];
   const out = []; unknowns.forEach(u => shown.forEach(s => out.push({ unknown: u, shown: s })));
   return out;
 }
@@ -247,6 +249,15 @@ function questionOf(x, k, byId, W) {
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
     text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
+  } else if (k.shown === 'line') {
+    /* the jumps drawn from the numbers: start, jump size and count from the idea's own roles; the unknown is labelled ? (a start or end), or
+       its jumps are left for the reader to count */
+    const [a, b, r] = vals.map(v => v[0]), base = x.base == null, start = base ? a : 0, step = base ? 1 : a, hops = base ? b : b, end = r;
+    const L = { start: k.unknown === 0 && base ? '?' : String(start), end: k.unknown === 2 ? '?' : String(end) };
+    nm.diagram = { kind: 'number-line', size: { from: '0', to: String(Math.max(end, start) + (base ? 1 : step)), step: String(step), start: String(start), end: String(end), hops: String(hops), num: String(Math.max(end, start) + (base ? 1 : step)) }, label: L }; /* only the first number written: the rest are counted */
+    const each = base ? 'Each jump is one step on. ' : 'Each jump is ' + step + '. ';
+    text = [base ? each + 'The jumps end at ' + end + '. Where do they start?' : 'The jumps are all the same size. How big is each jump?',
+      each + 'How many jumps are there?', each + 'Where do the jumps end?'][k.unknown];
   } else if (k.shown === 'symbols') {
     if (sign === '^') text = (k.unknown === 0 ? '?' : show(vals[0])) + '^' + (k.unknown === 1 ? '?' : show(vals[1])) + ' = ' + fmt(vals[2], 2);
     /* an undo is written result-first: c − b = ?, c ÷ b = ? (its inputs are [b, c]) */
@@ -256,7 +267,7 @@ function questionOf(x, k, byId, W) {
   /* a share is also right in any equal form (6/8 for 3/4), by the one marker's own equal-form rule */
   if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   const wrong = show(Q(ans[0] + ans[1], ans[1]));
-  return { text, key, typed, wrong, nums: vals, args: argsOf(x, nm) };
+  return { text, key, typed, wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram };
 }
 /* A QUESTION'S NUMBERS AS ITS ID SAYS THEM: whole inputs as they are; a carried idea's inputs as top and bottom each (-1/2 is -1, 2) */
 const argsOf = (x, nm) => (x.rule === 'carry' ? [].concat(...nm.args) : nm.args.map(a => a[0]));
@@ -313,9 +324,9 @@ function web(S) {
       const shape = (q.text + ' = ' + q.key).replace(/\d+/g, '#').replace(/[● ]+/g, ' '); if (shapes.has(shape)) return; shapes.add(shape);
       const marks = steps + (k.unknown === x.arity ? 0 : 1);
       const id = 'maw-' + x.id.replace(/\./g, '-') + '-' + (k.unknown === x.arity ? 'result' : 'input' + (k.unknown + 1)) + '-' + k.shown;
-      questions.push({ id, answer_type: 'short', marks, depth: marks, derived: { idea: x.id, unknown: k.unknown, shown: k.shown, nums: q.nums.map(show) },
+      questions.push(Object.assign({ id, answer_type: 'short', marks, depth: marks, derived: { idea: x.id, unknown: k.unknown, shown: k.shown, nums: q.nums.map(show) },
         /* its numbers are its inputs (the question's id says them, as every generated id does); its words and key are already worked out */
-        vars: Object.fromEntries(q.args.map((n, i) => ['n' + (i + 1), [n, n]])), text: q.text, key: q.key, typed: q.typed, wrong: q.wrong });
+        vars: Object.fromEntries(q.args.map((n, i) => ['n' + (i + 1), [n, n]])), text: q.text, key: q.key, typed: q.typed, wrong: q.wrong }, q.diagram ? { diagram: q.diagram } : {}));
       ids.push(id);
     });
     if (ids.length) templates[node.id] = ids;
