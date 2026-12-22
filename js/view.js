@@ -635,6 +635,7 @@ function roomPad_(x) { /* a function, not a const: card_ finds an activity's `dr
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
   return pill_('row', { html: dots(0).concat(dots(SIGN_PIN_LEN), SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }) + signKeys_(); };
+let CARD_LISTEN_ = null; /* the one listening in progress (Speak), stopped by its tag */
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
@@ -643,16 +644,20 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
     CARD_TOOL_[k] = 'address'; CARD_ADDRESS_ = ''; paint();
     asked_(() => api({ action: 'task', what: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
-  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
+  /* READ ALOUD AND SPEAK ARE ON WHILE THEY RUN (sweep, 22 Dec: tapped off, they changed nothing on screen): the tag is pressed while the card
+     is read or listened to; tapped again it stops and lets go, and it lets go by itself when the reading or the listening ends. */
+  const toolOff_ = () => { if (CARD_TOOL_[k] === t) { CARD_TOOL_[k] = ''; paint(); } };
+  if ((t === 'read' || t === 'speak') && CARD_TOOL_[k] === t) { if (t === 'read' && window.speechSynthesis) window.speechSynthesis.cancel(); if (t === 'speak' && CARD_LISTEN_) { try { CARD_LISTEN_.abort(); } catch (e) { /* already ended */ } CARD_LISTEN_ = null; } toolOff_(); return; }
+  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) sp.cancel();
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; sp.speak(u); } return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = u.onerror = toolOff_; CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
     const r = new SR(); r.lang = el.dataset.lang || 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
     r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); };   /* the answer's one send (js/learn.js), as Enter does */
-    r.start(); return; }
+    r.onend = r.onerror = () => { CARD_LISTEN_ = null; toolOff_(); }; CARD_LISTEN_ = r; CARD_TOOL_[k] = t; paint(); r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a task a person sent (waiting, saved, refused, not
