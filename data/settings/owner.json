@@ -113,7 +113,8 @@
    "Dates and numbers (owner, 13 and 14 Dec): a date is four tags (weekday, ordinal day \"14th\", month, time); a list of numbers is said as a list; a question's number is said once (\"1\", not also \"Q1\") and, as a value with parts, is one tag per part: \"1(ai)\" is three tags, \"1\" \"a\" \"i\" (not yet so in the code, 22 Dec).",
    "One tag line (owner, 14 Dec): every tag in a row shares the same top edge; one ink and one weight for every tag; every pill hugs what it holds; no colour or size typed in the page's code (one colour set, one tag height); no word said twice across a card's tags.",
    "Intuitive, not clanky (owner, 20 and 21 Dec): every tap is seen at once; a repaint at the same address changes only what changed, and an answer changes only what it changes. One failure look: offline, load failed and save failed are each one plain tag in the normal tag style where the content goes, no banner, box or colour of its own; it retries by itself and on a tap (tools/checks/fail-look.js).",
-   "Files open by a tap, played in Drive itself, never embedded in a frame (owner, 13 Dec, iPhone); a film or video shows its file's own poster."
+   "Files open by a tap, played in Drive itself, never embedded in a frame (owner, 13 Dec, iPhone); a film or video shows its file's own poster.",
+   "Tools and games are tasks (owner, 13 Dec): each is an ordinary task whose activity is the tool or game, found under Task by its activity's group (Tools, Games), never a card button or a door of its own. Tools: the calculator, print and post (Lulu), the e-ink screen, the speed reader, the LEGO verifier, the room organiser, Gmail sync (built, off). Games: chess (two players on one device), chess for four (a stub), Imposter, Flappy Bird, the console (emulators) and the hometown racer (data/settings/schema.json task items)."
   ],
   "Content and the learning web": [
    "The summary (owner, 22 Dec): fewest sources of truth; everything derives. The web gives two things, information and questions; marking follows from the question.",
@@ -730,7 +731,7 @@
    "area": "Learn and content",
    "status": "idea",
    "name": "Practicals and projects",
-   "say": "A practical is doing a topic in the real world: science practicals test an observation the web records (measure it yourself), and any subject can have them. A project is a bigger build that draws on many topics (e.g. build your own games console: electronics, programming, design). Both fit as ordinary tasks that point at the web topics they use; a practical's method follows from the observation it tests, and a project's parts from the topics it needs. Open: how far their steps can be derived rather than written. (owner, 22 Dec)",
+   "say": "A practical is doing a topic in the real world: science practicals test an observation the web records (measure it yourself), and any subject can have them. A project is a bigger build that draws on many topics (e.g. build your own games console: electronics, programming, design). Both fit as ordinary tasks that point at the web topics they use; a practical's method follows from the observation it tests, and a project's parts from the topics it needs. More project examples: build your own PC, build a 3D printer (the owner has a Prusa kit). Projects depend on each other the way web topics rest on earlier ones (a games console needs printed plastic parts, which need the 3D printer), so projects form their own small web of what each needs. Open: how far their steps can be derived rather than written. (owner, 22 Dec)",
    "where": ""
   }
  ],
