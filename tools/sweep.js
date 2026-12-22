@@ -18,7 +18,7 @@
                                                    its address holds; an address holding one choice twice (the Finder looping)
    Usage:
    --any N: roads with more than N "Does not matter" answers are looked at, not walked further (default 1).
-     node tools/sweep.js [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
+     node tools/sweep.js [--from addr|addr] [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
    Local: needs `node tools/build.js --fast` first; the backend is answered by the checks' fixture (tools/lib/site-browser.js).
    --live: https://atfamily.co.uk, guest only, read only (no sign-in, no write; only Finder taps and history back).
    --max: states per run (each person and width); --sample: at most K choices per step (spread by the seed), so a bounded run still reaches deep.
@@ -32,6 +32,7 @@ const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w =>
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
 const ANY = +arg('--any', 1), anyIn = at => (decodeURIComponent(at).match(/=∗/g) || []).length;
 const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
+const FROM = (arg('--from', '') || '').split('|').filter(Boolean); /* --from a|b: the walk starts at these addresses */
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
@@ -154,7 +155,7 @@ async function run() {
     const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, looked = 0; const slow = [];
     /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
        shallower than SPLIT to the queue (tapped, timed and looked at first), so the pages share the tree */
-    const queue = [{ at: '#', depth: 0 }]; let busy = 0, order = null;
+    const queue = FROM.length ? FROM.map(at => ({ at: at.startsWith('#') ? at : '#' + at, depth: 0 })) : [{ at: '#', depth: 0 }]; /* --from: start at these addresses (a road a fault was seen on), else home */ let busy = 0, order = null;
     const worker = async () => {
     const pg = await ctx.newPage();
     let where = '(home)'; const inflight = new Set();
