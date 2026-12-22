@@ -407,7 +407,7 @@ function storeEventsOf_(kinds, who) {
 }
 const storeTasksTab_ = () => TAB.tasks;
 const storeSheetIn_ = (ss, tab) => tabFind_(ss, tabNames_(tab));
-const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
+const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(WHERE[tab] ? FILES[WHERE[tab].file] : ledgerId_()), tab); /* (a tab in a book of its own read there: constants.gs WHERE) */
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);

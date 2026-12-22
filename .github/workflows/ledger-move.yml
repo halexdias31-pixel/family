@@ -1,0 +1,27 @@
+# THE LEDGER MOVED TO A FRESH BOOK (backend/ledger-move.gs; 22 Dec: the Ledger grew too large to edit). By hand only: `move` starts (or
+# resumes) the copy, which runs in the backend's own triggers; `status` shows where it is (counts only); `switch` points the backend at the new
+# book once the copy is done and checked, confirmed with the new book's id's last 6 characters (read from the Script Properties by the owner).
+# The key is the papers run's, made from CLASP_CREDENTIALS; no id is printed.
+name: ledger-move
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: 'move | status | switch', required: true, default: 'status' }
+      confirm: { description: 'switch only: the new book id last 6 characters', required: false, default: '' }
+permissions: { contents: read }
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the backend
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          case "$ACTION" in move|status|switch) ;; *) echo "::error::action is move, status or switch"; exit 1;; esac
+          api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)
+          key=$(node -e 'process.stdout.write(require("crypto").createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex"))')
+          curl -sSL --max-time 120 -G "$api" --data-urlencode "ledger=$ACTION" --data-urlencode "key=$key" --data-urlencode "confirm=$CONFIRM"; echo
