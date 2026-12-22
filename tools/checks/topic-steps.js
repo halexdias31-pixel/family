@@ -5,7 +5,7 @@
      SET: the step that picks one is the detail `set`, said "Set" (never "Paper", for any source);
      PARTS AFTER: out of (marks) and question or mark scheme, which differ inside every set, are never asked before the set (js/view.js nextStepsNow_ within: a part's detail after its whole);
      NO TIER: no @family set carries a tier, so no tier step is asked on its path (a UK view only);
-     YOUR MARK: one step from the viewer's latest attempt (Unanswered, Can not be marked yet, None, Some, All); the raw got is no step.
+     YOUR MARK: one step from the viewer's latest attempt (Can not be marked yet, None, Some, All; none while untried); the raw got is no step.
    Planted: web topics never a step again; the part rule gone. because: owner, site.form */
 'use strict';
 const PLANTS = {
@@ -30,7 +30,7 @@ async function walk(plant) {
     if (r.f[0] === 'set') { label = await pg.evaluate(() => (typeof label_ === 'function' ? label_('task', 'set') : null)); const first = r.v.find(v => v !== '∗'); await tap(first, 'set'); continue; }
     if (r.f[0] === 'topic' || r.f[0] === 'subTopic') { { const want = ['Geometry and measures', 'Mensuration and calculation'].find(v => r.v.indexOf(v) !== -1); await tap(want || r.v.find(v => v !== '∗'), r.f[0]); } continue; } /* a real topic with sub-topics (geometry's: vectors, mensuration, properties), so they are asked */
     await tap('∗', r.f[0]); }
-  /* YOUR MARK: a step of its own, said from the viewer's attempt (none here: Unanswered); the raw got is never a step */
+  /* YOUR MARK: a step of its own, said from the viewer's attempt (none here: untried, so none yet); the raw got is never a step */
   const mark = await pg.evaluate(() => { const T = joinedOf_(keptKept_(screenAll_())), x = T.find(t => t.kind === 'task' && t.marks) || T[0], f = detailDef_('yourMark');
     return { has: !!f, says: f && x ? detailOwn_(f, x) : [], gotStep: !stepNot_(detailDef_('got')) }; });
   await pg.close(); SB.closeAll && SB.closeAll();
@@ -50,7 +50,7 @@ function faults(plant) { const out = [];
   if (r.asked.some(d => /paper(Id)?$/i.test(d))) out.push('a step is named for a paper: ' + r.asked.join(', '));
   if (r.label != null && !/^set$/i.test(String(r.label))) out.push('the set step is said "' + r.label + '", not "Set"');
   if (!r.mark || !r.mark.has) out.push('no Your mark step is declared');
-  else if (String(r.mark.says) !== 'Unanswered') out.push('an unanswered question\'s mark is said ' + JSON.stringify(r.mark.says) + ', not Unanswered');
+  else if (r.mark.says.length) out.push('an untried question\'s mark is said ' + JSON.stringify(r.mark.says) + ': it has none yet');
   if (r.mark && r.mark.gotStep) out.push('the raw mark got is a Finder step (it stays on the card)');
   return out;
 }

@@ -460,8 +460,9 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
   if (typeof rowDone_ === 'function' && rowDone_(x)) return { got: String(n), none: false, of: sayRaw_({ w: 'of-n', vars: { n } }), mark: sayRaw_({ w: 'mark-all' }) }; /* a row said done is done, as a tick is */
   const unmarked = ask && tr && learnOk_(x, tr) == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   const got = tr && !unmarked ? Math.round(learnDone_(x, t) * n) : null;
-  /* YOUR MARK (owner, 22 Dec): the viewer's latest attempt against the marks, one word: none tried, tried but no key, 0, part, all. */
-  const mark = sayRaw_({ w: !tr ? 'mark-unanswered' : unmarked ? 'cant-mark-yet' : got === 0 ? 'mark-none' : got >= n ? 'mark-all' : 'mark-some' });
+  /* YOUR MARK (owner, 22 Dec): the viewer's latest attempt against the marks, one word: tried but no key, 0, part, all. An untried card says
+     none yet, as got does: a value on every card would make the step appear under cards the moment one is answered, hiding them. */
+  const mark = tr ? sayRaw_({ w: unmarked ? 'cant-mark-yet' : got === 0 ? 'mark-none' : got >= n ? 'mark-all' : 'mark-some' }) : '';
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: got == null ? '' : String(got), none: !tr, mark }; }
 /* A QUESTION'S OWN AIDS ARE DETAILS (owner, 13 Dec card v4): each value of its own `needs` one tag, in its order; one that names a tool the
    card can open (a ruler, a protractor: view.js cardMeasure_) is tapped to open it under the card. No general tool (a calculator) is a card
