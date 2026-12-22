@@ -1,7 +1,7 @@
 /* @family. — tools/portuguese-records.js THE PORTUGUESE READING WEB'S RECORDS (owner, 22 Dec: pronunciations and meanings come from open
    recorded sources, never typed; meanings shared across languages through the same WordNet synsets). Downloads, keeping each one's address,
    sha256 and date, and writes data/portuguese-records.json with only the words of the Portuguese texts (tools/lib/portuguese-derive.js):
-   - ipa-dict pt_BR (MIT) and Wiktionary's Brazilian IPA (kaikki.org, CC BY-SA): each word's Brazilian pronunciations, every one they list, and whether Wiktionary
+   - Wiktionary's Brazilian IPA (kaikki.org, CC BY-SA): each word's Brazilian pronunciations, never a European one, and whether Wiktionary
      holds it only as a verb or a verb's form (verb);
      a word with none is no modern Brazilian word (a pre-reform spelling: somma, posthumas) and the web leaves it out;
    - Open Multilingual Wordnet's Portuguese (OpenWN-PT, CC BY-SA) on Princeton WordNet 3.0 (its synsets, the meanings held once): each word's
@@ -13,7 +13,6 @@ const fs = require('fs'), path = require('path'), os = require('os'), { execFile
 const E = require('./english-records.js'), UNSAFE = E.UNSAFE;
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/portuguese-records.json'), KEEP = 6000;
 const SOURCES = {
-  ipa: { url: 'https://raw.githubusercontent.com/open-dict-data/ipa-dict/master/data/pt_BR.txt', licence: 'MIT (ipa-dict)' },
   wiktionary: { url: 'https://kaikki.org/dictionary/Portuguese/kaikki.org-dictionary-Portuguese.jsonl', licence: 'CC BY-SA (Wiktionary, extracted by kaikki.org)' },
   omw: { url: 'https://raw.githubusercontent.com/omwn/omw-data/main/wns/por/wn-data-por.tab', licence: 'CC BY-SA (OpenWN-PT, Open Multilingual Wordnet)' },
   wordnet30: { url: 'https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz', licence: 'WordNet 3.0 licence (Princeton University), free use with its notice' },
@@ -22,13 +21,21 @@ function run() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-rec-')), D = require('./lib/portuguese-derive.js');
   const keep = new Set(D.counted().slice(0, KEEP)), out = { about: 'THE PORTUGUESE READING WEB\'S RECORDS (tools/portuguese-records.js): only the words of its texts, from three open sources, each with its address, sha256 and date.', sources: {}, words: {} };
   const word = w => out.words[w] || (out.words[w] = {}), date = new Date().toISOString().slice(0, 10), src = (k, b) => { out.sources[k] = Object.assign({}, SOURCES[k], { sha256: E.sha(b), fetched: date }); };
-  const ib = E.fetchTo(SOURCES.ipa.url, path.join(tmp, 'pt.txt')); src('ipa', ib);
-  ib.toString('utf8').split('\n').forEach(l => { const [w, ipa] = l.split('\t'); if (!w || !ipa || !keep.has(w)) return; word(w).sounds = ipa.split(', ').map(x => x.replace(/^\/|\/$/g, '')); });
+  /* (owner, 22 Dec: Portuguese is Brazilian Portuguese: its pronunciations are Wiktionary's Brazilian ones only, never a list that mixes) */
   /* WIKTIONARY (kaikki.org's extract): the Brazilian IPA of every kept word it has, read line by line (the file is large) */
   const kb = E.fetchTo(SOURCES.wiktionary.url, path.join(tmp, 'pt.jsonl')); src('wiktionary', kb);
   const lines = b => { const out = []; let i = 0; for (;;) { const j = b.indexOf(10, i); if (j < 0) break; out.push(b.toString('utf8', i, j)); i = j + 1; } return out; };   /* the file is too large for one string */
   const wpos = {}, OLD = ['obsolete', 'archaic', 'dated'];
+  /* A EUROPEAN OR OLD FORM (never on a Brazilian card), by Wiktionary's own labels: a word Wiktionary names as the form Brazil writes
+     another way (fato is the Brazilian form of facto), a word every sense of which it labels Portugal (telemóvel),
+     and a pre-reform spelling (acção, óptimo); a word with no Brazilian pronunciation (facto, comboio) is never read at all */
+  const eu = new Set(), allPt = {}, allOld = {};
+  lines(kb).forEach(l => { if (!l.includes('Brazil')) return; let d; try { d = JSON.parse(l); } catch (e) { return; }
+    (d.senses || []).forEach(x => { const m = /Brazilian Portuguese(?: standard)? (?:form|spelling) of ([^;,.)]+)/.exec((x.glosses || [])[0] || ''); if (m && /\s/.test(m[1].trim())) return;   /* (a phrase's form: de facto, not de) */ if (m && m[1].trim() === m[1].trim().toLowerCase()) eu.add(m[1].trim()); }); });   /* (a lower-case form only: Abril, the month's old capital, is not a European word) */
   lines(kb).forEach(l => { let d; try { d = JSON.parse(l); } catch (e) { return; } const w = String(d.word || '').toLowerCase(); if (!keep.has(w)) return;
+    const ss = d.senses || [], pt = x => (x.tags || []).includes('Portugal') && !(x.tags || []).includes('Brazil');
+    (allPt[w] = allPt[w] || []).push(ss.length > 0 && ss.every(pt));
+    (allOld[w] = allOld[w] || []).push(ss.length > 0 && ss.every(x => /pre-reform spelling|obsolete spelling/.test((x.glosses || [])[0] || '')));
     const ps = wpos[w] || (wpos[w] = {}); ps[d.pos] = (ps[d.pos] || 0) + (d.senses || []).filter(x => !(x.tags || []).some(t => OLD.includes(t))).length;   /* its living senses (never an obsolete or archaic spelling), counted by part of speech */ if (!l.includes('"Brazil"')) return;
     (d.sounds || []).filter(x => x.ipa && /^\/.*\/$/.test(x.ipa) && (x.tags || []).includes('Brazil')).forEach(x => { const r = word(w), ipa = x.ipa.replace(/^\/|\/$/g, '');
       (r.sounds = r.sounds || []).includes(ipa) || r.sounds.push(ipa); }); });
@@ -67,6 +74,10 @@ function run() {
           at.forEach(t => { const kk = keyOf.get(t); words(kk).forEach(y => { (x.isa = x.isa || []).includes(y) || x.isa.push(y); }); t.words.forEach(y => { (x.isa_en = x.isa_en || []).includes(y) || x.isa_en.push(y); }); }); }
         const seen = new Set(); let up = [s]; while (up.length) { if (up.some(t => t.words.includes('physical_entity'))) { x.concrete = true; break; }
           up = [].concat(...up.map(t => t.ptrs.filter(q => q.sym === '@' || q.sym === '@i').map(q => S(q.pos, q.off)).filter(t2 => t2 && !seen.has(t2) && seen.add(t2)))); } } }); });
+  Object.keys(allPt).forEach(w => { if (allPt[w].every(Boolean)) eu.add(w); });
+  Object.keys(allOld).forEach(w => { if (allOld[w].every(Boolean)) eu.add(w); });   /* every entry an old spelling (acção), never porque, which is also today's word */   /* every sense of every entry labelled Portugal (telemóvel) */
+  out.european = [...eu].filter(w => keep.has(w)).sort();
+  out.european.forEach(w => { if (out.words[w]) delete out.words[w].sounds; });   /* (a European form has no Brazilian pronunciation here, so the web never reads it) */
   /* NOT FOR A CHILD'S SENTENCE (LDNOOBW's list for the language, CC BY 4.0): each kept word it holds is marked `unsafe`, and no sentence with
      one is read (tools/lib/english-derive.js fine) */
   const nb = E.fetchTo(UNSAFE('pt'), path.join(tmp, 'unsafe.txt')); out.sources.unsafe = { url: UNSAFE('pt'), licence: 'CC BY 4.0 (LDNOOBW)', sha256: E.sha(nb), fetched: new Date().toISOString().slice(0, 10) };
