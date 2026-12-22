@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""@family. -- tools/sheet-figures.py A WORKSHEET'S FIGURES, CUT FROM ITS OWN PAGES (owner, 21-22 Dec: "every question shown whole, looking like
+the paper"; 1st Class Maths SOHCAHTOA Q1 showed its triangle's labels as lines and no triangle; its equations are pictures over a hidden text
+layer, so a root or a subscript was lost). On each page, what the paper draws in a question's body is found -- vector drawing (a triangle, a
+grid, a table's rules, a tree) and pictures (an equation set as an image) -- the parts lying close together joined into one region, its labels
+(short words beside it: "8 cm", "28°", "x", "Not drawn accurately") taken in, and the region drawn as a PNG. Left out: the page's frame and
+header and footer (logos, QR codes, the web address), and answer lines (long thin rules, dotted lines). Each region is given to the question
+whose number (the sheet's text at its left margin) is the last above it.
+  python3 tools/sheet-figures.py <sheet.pdf>   ->  {"v": 1, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
+`eq`: the region is a picture lying over the page's words (an equation set as an image), not a drawing. Needs PyMuPDF."""
+import base64, json, re, sys, warnings
+warnings.filterwarnings('ignore')
+import fitz
+
+SCALE = 2.0  # (the PNG at twice the page's size: sharp on a phone)
+JOIN = 14  # (parts nearer than this, in points, are one figure)
+LABEL = 22  # (a short word this near a figure is its label)
+
+
+def grey(c):
+    return c is not None and len(c) == 3 and abs(c[0] - c[1]) < 0.02 and abs(c[1] - c[2]) < 0.02 and 0.6 < c[0] < 0.95
+
+
+def white(c):
+    return c is not None and all(v > 0.97 for v in c)
+
+
+def parts(page):
+    W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
+    for d in page.get_drawings():
+        r = d['rect']
+        if r.width * r.height > 0.5 * W * H or (r.height < 1.5 and r.width > 0.12 * W) or (r.width < 1.5 and r.height > 0.5 * H): continue  # frame, answer line, margin rule
+        if grey(d.get('color')) and d.get('fill') is None and r.width > 0.6 * W: continue  # the page's grey box
+        if white(d.get('fill')) and d.get('color') is None: continue
+        if r.width > 0.5 * W and len(d.get('items') or []) <= 4: continue  # (a box around words, a rule across the page; a table's grid is many lines)
+        if r.y1 < top or r.y0 > foot: continue
+        if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
+        out.append([r.x0, r.y0, r.x1, r.y1, False])
+    for i in page.get_image_info():
+        x0, y0, x1, y1 = i['bbox']
+        if y1 < top or y0 > foot or x1 - x0 < 6: continue
+        if x0 < 0.02 * W or y1 > 0.97 * H or x1 > 0.98 * W: continue  # (a badge or logo running off the page's edge)
+        out.append([x0, y0, x1, y1, True])
+    return out
+
+
+def join(P):
+    P = [p[:] for p in P]; changed = True
+    while changed:
+        changed = False
+        for i in range(len(P)):
+            for j in range(i + 1, len(P)):
+                a, b = P[i], P[j]
+                if a[0] - JOIN <= b[2] and b[0] - JOIN <= a[2] and a[1] - JOIN <= b[3] and b[1] - JOIN <= a[3]:
+                    P[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] and b[4]]; del P[j]; changed = True; break
+            if changed: break
+    return P
+
+
+def numbers(page, W):
+    """the question numbers at the left margin: [(y, n)]"""
+    out = []
+    for x0, y0, x1, y1, t, *_ in page.get_text('words'):
+        m = re.fullmatch(r'(\d{1,2})\.?', t)
+        if m and x0 < 0.12 * W: out.append((y0, int(m.group(1))))
+    return out
+
+
+def main(pdf):
+    doc = fitz.open(pdf); figs = []; last = None
+    for pn, page in enumerate(doc):
+        W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W)
+        for x0, y0, x1, y1, pic in join(parts(page)):
+            if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
+            over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
+            eq = len(over) > 0 and (pic or (y1 - y0) < 40)
+            if eq:  # a sum set as a picture or drawn (a root, a fraction's bar) among words: the words it stands among, on its own lines only
+                ws = [w for w in words if w[1] < y1 + 2 and w[3] > y0 - 2 and w[0] < x1 + 8 and w[2] > x0 - 8 and not re.match(r'^\(?\d\)?$|^\(Total', w[4])]
+                for w in ws: x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
+            # its labels: short words beside it (and "Not drawn accurately"); a picture over words keeps to its own box
+            if not eq:
+                for w in words:
+                    if re.match(r'(?i)^(?:-?\d+(?:\.\d+)?(?:mm|cm|m|km|°)?|[a-z]°?|mm|cm|m|km|°|not|drawn|accurately|to|scale)$', w[4]):
+                        if any(o is not w and abs(o[1] - w[1]) < 3 and (abs(o[0] - w[2]) < 8 or abs(w[0] - o[2]) < 8) and re.search(r'[A-Za-z]{3}', o[4]) for o in words): continue  # (a word of a sentence, not a label)
+                        if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
+                            x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
+            near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
+            if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
+            if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
+            above = [n for y, n in nums if y <= y0 + 4]
+            q = above[-1] if above else last
+            if q is None: continue
+            clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
+            if clip.is_empty or clip.width < 10 or clip.height < 8: continue
+            png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
+            if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
+            if len(png) > 30000: continue
+            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode()})
+        if nums: last = nums[-1][1]
+    print(json.dumps({'v': 1, 'figs': figs}))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
