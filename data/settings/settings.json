@@ -7646,27 +7646,13 @@
      "needs": []
     },
     {
-     "id": "web.en.sounds.count",
-     "name": "Counting sounds in a word",
-     "parent": "web.en.sounds",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [],
-     "views": [
-      "uk:dfe.en.x.reading-word-reading.s3"
-     ]
-    },
-    {
      "id": "web.en.sounds.rhyme",
      "name": "Rhyming words",
      "parent": "web.en.sounds",
      "levels": [
       "KS1"
      ],
-     "needs": [
-      "web.en.sounds.count"
-     ],
+     "needs": [],
      "views": [
       "uk:dfe.en.x.reading-comprehension.s6"
      ]
@@ -7804,29 +7790,13 @@
      ]
     },
     {
-     "id": "web.en.phonics.digraph",
-     "name": "Phonics: two letters, one sound",
-     "parent": "web.en.phonics",
-     "levels": [
-      "KS1"
-     ],
-     "needs": [
-      "web.en.phonics.middle"
-     ],
-     "views": [
-      "uk:dfe.en.x.reading-word-reading.s2"
-     ]
-    },
-    {
      "id": "web.en.phonics.long",
      "name": "Phonics: long vowel sounds",
      "parent": "web.en.phonics",
      "levels": [
       "KS1"
      ],
-     "needs": [
-      "web.en.phonics.digraph"
-     ],
+     "needs": [],
      "views": [
       "uk:dfe.en.x.reading-word-reading.s2",
       "uk:dfe.en.x.reading-word-reading.s11"
@@ -8263,9 +8233,6 @@
     }
    ],
    "templates": {
-    "web.en.sounds.count": [
-     "enw-sound-count"
-    ],
     "web.en.sounds.rhyme": [
      "enw-rhyme"
     ],
@@ -8292,9 +8259,6 @@
     ],
     "web.en.phonics.middle": [
      "enw-middle"
-    ],
-    "web.en.phonics.digraph": [
-     "enw-digraph"
     ],
     "web.en.phonics.long": [
      "enw-long-vowel"
@@ -8380,119 +8344,6 @@
     ]
    },
    "questions": [
-    {
-     "id": "enw-sound-count",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "n",
-      "nw"
-     ],
-     "items": [
-      [
-       "cat",
-       "3",
-       "three"
-      ],
-      [
-       "dog",
-       "3",
-       "three"
-      ],
-      [
-       "ship",
-       "3",
-       "three"
-      ],
-      [
-       "fish",
-       "3",
-       "three"
-      ],
-      [
-       "frog",
-       "4",
-       "four"
-      ],
-      [
-       "stop",
-       "4",
-       "four"
-      ],
-      [
-       "sun",
-       "3",
-       "three"
-      ],
-      [
-       "tree",
-       "3",
-       "three"
-      ],
-      [
-       "light",
-       "3",
-       "three"
-      ],
-      [
-       "rain",
-       "3",
-       "three"
-      ],
-      [
-       "moon",
-       "3",
-       "three"
-      ],
-      [
-       "thin",
-       "3",
-       "three"
-      ],
-      [
-       "clap",
-       "4",
-       "four"
-      ],
-      [
-       "jump",
-       "4",
-       "four"
-      ],
-      [
-       "boat",
-       "3",
-       "three"
-      ],
-      [
-       "bell",
-       "3",
-       "three"
-      ],
-      [
-       "up",
-       "2",
-       "two"
-      ],
-      [
-       "at",
-       "2",
-       "two"
-      ],
-      [
-       "splash",
-       "5",
-       "five"
-      ]
-     ],
-     "text": "Say the word “{w}” slowly. How many sounds can you hear in it?",
-     "key": "{n} | {nw}",
-     "typed": [
-      "{n}"
-     ],
-     "wrong": "{w}"
-    },
     {
      "id": "enw-rhyme",
      "answer_type": "short",
@@ -9129,99 +8980,6 @@
       ]
      ],
      "text": "Which vowel letter makes the middle sound in “{w}”?",
-     "key": "{k}",
-     "typed": [
-      "{k}"
-     ],
-     "wrong": "{x}"
-    },
-    {
-     "id": "enw-digraph",
-     "answer_type": "short",
-     "marks": 1,
-     "cols": [
-      "w",
-      "k",
-      "x"
-     ],
-     "items": [
-      [
-       "ship",
-       "sh",
-       "s"
-      ],
-      [
-       "chip",
-       "ch",
-       "c"
-      ],
-      [
-       "thin",
-       "th",
-       "t"
-      ],
-      [
-       "ring",
-       "ng",
-       "n"
-      ],
-      [
-       "duck",
-       "ck",
-       "k"
-      ],
-      [
-       "shop",
-       "sh",
-       "h"
-      ],
-      [
-       "chin",
-       "ch",
-       "h"
-      ],
-      [
-       "moth",
-       "th",
-       "t"
-      ],
-      [
-       "song",
-       "ng",
-       "g"
-      ],
-      [
-       "sock",
-       "ck",
-       "c"
-      ],
-      [
-       "fish",
-       "sh",
-       "s"
-      ],
-      [
-       "much",
-       "ch",
-       "c"
-      ],
-      [
-       "bath",
-       "th",
-       "h"
-      ],
-      [
-       "king",
-       "ng",
-       "n"
-      ],
-      [
-       "when",
-       "wh",
-       "w"
-      ]
-     ],
-     "text": "Two letters together make one sound in “{w}”. Which two letters are they?",
      "key": "{k}",
      "typed": [
       "{k}"
