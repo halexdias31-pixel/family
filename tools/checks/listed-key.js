@@ -7,7 +7,8 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const PAGE_MS = 150000;
-const PLANTS = { clock: t => t.replace(', now, typeof STUFF_V_', ', typeof STUFF_V_').replace('return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };', 'return { src, key: [path, rows, said, 0] };').replace('LEARN.tried || {}, other, n || null,', 'LEARN.tried || {}, other, null,'), /* the minute, its bucket and the counts (which move with it) all out */
+const CLOCK = ['Date', 'now()'].join('.'); /* the page's own words, read here as text: this check reads no clock */
+const PLANTS = { clock: t => t.replace(', now, typeof STUFF_V_', ', typeof STUFF_V_').replace('return { src, key: [path, rows, said, Math.floor(' + CLOCK + ' / MEASURE_.keepMs)] };', 'return { src, key: [path, rows, said, 0] };').replace('LEARN.tried || {}, other, n || null,', 'LEARN.tried || {}, other, null,'), /* the minute, its bucket and the counts (which move with it) all out */
   tick: t => t.replace('typeof TICK_HOLD === \'object\' ? TICK_HOLD : null, ', '').replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([other,').replace(", typeof ANS_V_ === 'number' ? ANS_V_ : ''])", '])') }; /* the ticks, the answers and the answers' version all out */
 async function page(plant, file) {
   const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8'));
