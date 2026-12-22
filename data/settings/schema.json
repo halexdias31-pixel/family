@@ -416,8 +416,7 @@
         "cost_per_hour": {"type": "text", "edit": ["venue"]},
         "dbs_checked": {"type": "text", "show": true, "edit": ["admin"]},
         "role": {"type": "word", "show": true, "edit": ["admin"] },
-        "weekly_email": {"type": "bool", "def": false, "say": "A BLANK CELL IS THE FIELD'S `def` (owner, 9 Dec: no roles): one value for everyone, so nobody gets an email until they tick it. One reader: backend/people.gs notifyCellOn_."},
-        "bookings_email": {"type": "bool", "def": false},
+        "bookings_email": {"type": "bool", "def": false, "say": "A BLANK CELL IS THE FIELD'S `def` (owner, 9 Dec: no roles): one value for everyone, so nobody gets an email until they tick it. One reader: backend/people.gs notifyCellOn_."},
         "referrals_email": {"type": "bool", "def": false},
         "channel": {"type": "word", "values": ["email", "push"], "say": "ONE CHANNEL (owner, 3 Dec): the one way the site tells this person what follows from their own choices; blank is push once they have turned push on, else email. Notices that must reach them (access, security, family, booked) also go by email. because: should.now+persons"},
         "handle": {"type": "text", "show": true, "say": "The people tab's handle column (account.handle as stored)."},
@@ -447,7 +446,6 @@
     "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account (`guest`, the token a built task names in shared_with, as `$site` names the site's own account; js/access.js guestShared_). Secret fields are only for the person themselves and those with whom the person task is shared.",
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
-    "maker": {"_about": "MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price): these fields of a task are sent and drawn only to the account in its made_by; those it is shared with, the people it names and a guest never see them. A task naming no maker keeps them open as before. backend/items.gs taskShape_ and sharedRowPure_, js/access.js sees_; held by tools/checks/sees-matrix.js and sees-matrix-backend.js.", "details": ["price", "costs"]},
     "secret_fields": "only the person and accounts the person task is shared with",
     "private": {
       "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs taskMaySee_, TASK_STORE_KINDS kinds' `private`, tools/cards-gen.js).",

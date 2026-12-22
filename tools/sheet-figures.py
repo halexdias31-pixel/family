@@ -32,7 +32,7 @@ def boxy(d):
 
 
 def parts(page):
-    W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
+    words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
         r = d['rect']
         if r.width * r.height > 0.5 * W * H or (r.height < 1.5 and r.width > 0.12 * W) or (r.width < 1.5 and r.height > 0.5 * H): continue  # frame, answer line, margin rule
@@ -41,6 +41,7 @@ def parts(page):
         if r.width > 0.5 * W and len(d.get('items') or []) <= 4: continue  # (a box around words, a rule across the page; a table's grid is many lines)
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
+        if boxy(d) and r.width < 0.2 * W and all(re.fullmatch(r'\d{1,3}', w[4]) for w in words if w[0] >= r.x0 - 1 and w[2] <= r.x1 + 1 and w[1] >= r.y0 - 1 and w[3] <= r.y1 + 1): continue  # (an answer box, empty or "/ 5": where the answer goes, so never joined to a figure; a box holding words is a flow chart's)
         out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d)])
     for i in page.get_image_info():
         x0, y0, x1, y1 = i['bbox']
@@ -83,6 +84,8 @@ def numbers(page, W, last=None):
 def main(pdf):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
+        txt = page.get_text()
+        if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt): continue  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; and its back page, the board's copyright notes and logo)
         W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
         for x0, y0, x1, y1, pic, box in join(parts(page)):
             if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
@@ -94,17 +97,19 @@ def main(pdf):
             # its labels: short words beside it (and "Not drawn accurately"); a picture over words keeps to its own box
             at = (x0, y0, x1, y1)
             if not eq:
-                for w in words:
-                    if re.match(r'(?i)^(?:-?\d+(?:\.\d+)?(?:mm|cm|m|km|°)?|[a-z]°?|mm|cm|m|km|°|not|drawn|accurately|to|scale)$', w[4]):
-                        if any(o is not w and abs(o[1] - w[1]) < 3 and (abs(o[0] - w[2]) < 8 or abs(w[0] - o[2]) < 8) and re.search(r'[A-Za-z]{3}', o[4]) for o in words): continue  # (a word of a sentence, not a label)
-                        if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
-                            x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
+                for _ in range(3):  # (a label taken in may bring the next one near: an axis's name beside its last number)
+                    for w in words:
+                        # (a short word: a length, an angle, a letter, an axis's or a curve's name, "Costs /", "Quantity", "MR"; owner, 22 Dec: a board's graph lost its axis names)
+                        if re.match(r'(?i)^(?:-?\d+(?:\.\d+)?(?:mm|cm|m|km|°)?|[a-z]°?|mm|cm|m|km|°|not|drawn|accurately|to|scale)$', w[4]) or (len(w[4]) <= 12 and not re.search(r'[.?!:;]$', w[4])):
+                            if any(o is not w and abs(o[1] - w[1]) < 3 and (abs(o[0] - w[2]) < 8 or abs(w[0] - o[2]) < 8) and (re.search(r'[A-Za-z]{3}', o[4]) or (re.search(r'[A-Za-z]{3}', w[4]) and re.search(r'[A-Za-z]', o[4]))) for o in words): continue  # (a word of a sentence, not a label: "What is", "of labour")
+                            if w[0] < x1 + LABEL and w[2] > x0 - LABEL and w[1] < y1 + LABEL and w[3] > y0 - LABEL and w[0] > 0.1 * W:
+                                x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
             grew = (x0, y0, x1, y1) != at
             if box and not grew and len(over) <= 2 and all(len(w[4]) <= 3 for w in over): continue  # (owner, 22 Dec: an answer box, empty or holding "/ 5", is where the answer goes, never a figure; a rectangle with its labels is one)
             near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
             if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
-            above = [n for y, n in nums if y <= y0 + 4]
+            above = [n for y, n in nums if y <= at[1] + 4]  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
             q = above[-1] if above else last
             if q is None: continue
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect

@@ -407,6 +407,8 @@ function fontGlyphs(text, pieces) {
    draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
 const FONT_MAPS = [
   { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } },
+  /* MathType's Euclid Math Two: its slanted less-or-equal at 0x84 (read off the glyph, 22 Dec: Pearson's cumulative frequency tables, "200 < w ⩽ 250") */
+  { family: /EuclidMathTwo/i, map: { '\uf084': '≤' } },
   /* Advent 3B2's maths fonts: a subset numbers its codes afresh in each paper and its ToUnicode repeats the code, so the glyph is known by
      its /Differences name (tools/lib/pdf-encodings.js), which is the full font's: "onequarter" is where that font keeps its equals sign */
   { family: /AdvP4C4E74/i, names: { C0: '−', C2: '×', C3: '∗', C6: '±', C8: '⊕', C10: '⊗', C12: '⊙', C17: '≡',

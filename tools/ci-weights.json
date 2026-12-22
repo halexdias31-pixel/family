@@ -110,7 +110,6 @@
   "sources-one": 0.5,
   "worksheets-layout": 0.7,
   "mail-door": 0.3,
-  "weekly-email": 0.3,
   "css-rules": 0.3,
   "repeat-until": 0.5,
   "menu-goals": 0.4,
@@ -309,6 +308,7 @@
   "path-once": 0.1,
   "pending-shape": 0.1,
   "maths-web": 3.2,
+  "weekly-email": 0.3,
   "paper-furniture": 0.1
  },
  "wall": {
@@ -418,7 +418,6 @@
   "pill-entries": 0.5,
   "kind-ratchet": 0.3,
   "mail-door": 0.4,
-  "weekly-email": 0.5,
   "css-rules": 0.2,
   "repeat-until": 0.7,
   "menu-goals": 0.7,
@@ -619,6 +618,7 @@
   "path-once": 0,
   "pending-shape": 0,
   "maths-web": 4,
+  "weekly-email": 0.5,
   "paper-furniture": 0
  },
  "setup": 31

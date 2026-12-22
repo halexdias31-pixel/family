@@ -2,7 +2,7 @@
    withheld for a private glyph that was only Pearson's Wingdings 2 margin hatch on the barcode's line, "\uf0a2\uf0a2\uf0a2\uf0a2  *P69554A0328*  Turn over";
    AQA's "*02*" and its "Do not write / outside the / box"; dotted answer lines spaced out, ". . . . ." and "Cost £ … . . ."; OCR's "Your
    answer"; an essay's "using an appropriate diagram(s)" read as a figure it shows). tools/gen/paper-pdfs.js words drops them, js/shared-lost.js
-   learnFigNeed_ reads no figure in such an ask. Made-up lines; planted: the edge kept, the leaders kept, the ask read as a figure. because: owner */
+   learnFigNeed_ reads no figure in such an ask; a science paper is read with its maths ("× 10−15" was flat) and a chemical name is no flat maths. Made-up lines; planted: the edge kept, the leaders kept, the ask read as a figure. because: owner */
 'use strict';
 const KEEP = ['Calculate how much copper is required to make 50 kg of brass.', 'Felted wool fabric hat', 'Give two factors that affect the rate.'];
 const DROP = ['\uf0a2\uf0a2\uf0a2\uf0a2        *P69554A0328*          Turn over', 'Answer … . . . . . . . . . . . . kg', 'Cost £ … . . . . . . . . . . .', '(i) … . . . . . . . . .',
@@ -16,6 +16,10 @@ function faults(plant) {
   if (/\uf0a2/.test(words('The tank \uf0a2\uf0a2\uf0a2 holds water.'))) out.push('a margin hatch run kept inside a line');
   if (fig('Evaluate, using an appropriate diagram(s) and the information in Extract 2, the impact.')) out.push('"using an appropriate diagram(s)" read as a figure shown');
   if (!fig('The diagram shows a prism with volume 24 cm3')) out.push('"The diagram shows" no longer read as a figure');
+  if (plant !== 'ask' && L.flatMaths_('<p>Prop-2-en-1-ol forms a polymer.</p>')) out.push('a chemical name\'s locant ("en-1-ol") read as flattened maths');
+  if (!['Physics', 'Chemistry', 'Biology', 'Combined Science'].every(x => P.MATHS_SUBJECTS.test(x))) out.push('a science paper is not read with its maths (powers and subscripts flattened)');
+  const E = require('../lib/paper-maths.js').FONT_MAPS.find(f => f.family.test('SZPFUD+EuclidMathTwo'.replace(/^[A-Z]{6}\+/, '')));
+  if (!E || E.map['\uf084'] !== '≤') out.push('Euclid Math Two\'s less-or-equal (its 0x84) is not read, so an inequality is withheld for a private glyph');
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',

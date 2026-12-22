@@ -77,15 +77,9 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u)
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (!!makerId_(x) && me.indexOf(makerId_(x)) !== -1)
     || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
-/* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
-   one of those details of a task that names its maker is hidden from every other viewer. because: should.private */
-const makerOnly_ = (x, f, u) => { const F = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).maker || [], by = makerId_(x);
-  if (F.indexOf(f) === -1 || !by) return false;
-  return myIds_(u).indexOf(by) === -1; };
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
-  if (field && makerOnly_(x, field, u)) return false;
   if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && detailServes_(x, field, u);
   if (u) return allowedFor_(x, u);
   return readable_('anyone', x);
