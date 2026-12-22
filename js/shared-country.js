@@ -22,6 +22,18 @@ function lang_() {
 /* IN ONE PERSON'S LANGUAGE (owner, 4 Dec: one language for the site, emails and notices): `fn` run with their chosen `language` as the
    pick, so every text_ it says is in the words they read; the backend's emails and notices are said this way, to the one they reach. because: persons */
 function inLang_(lang, fn) { const was = langPick_; langPick_ = String(lang || ''); try { return fn(); } finally { langPick_ = was; langAt_ = null; } }
+/* A DERIVED WORD IN THE PERSON'S LANGUAGE (owner, 22 Dec: any language): a detail's name, a kind, an end or a subject, said by its rule in
+   English, then looked up by its English (settings.json words.derived, DERIVED_LANG); none there, the English. A capital stays. because: persons */
+function sayWords_(s) {
+  const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
+  /* a month or weekday the records keep in English (MONTH_NAMES) is the same one in the person's words, by Intl, no list written. because: world:cldr */
+  const en = (part, at) => new Intl.DateTimeFormat('en-GB', { [part]: 'long', timeZone: 'UTC' }).format(at);
+  for (const [part, at] of [['month', i => Date.UTC(COUNTRY_.anyYear, i, 1)], ['weekday', i => Date.UTC(COUNTRY_.mondayYear, 0, 1 + i)]])
+    for (let i = 0, first = en(part, at(0)); i === 0 || en(part, at(i)) !== first; i++) if (en(part, at(i)) === t) {
+      const w = new Intl.DateTimeFormat(locale_(), { [part]: 'long', timeZone: 'UTC' }).format(at(i)); return w.charAt(0).toUpperCase() + w.slice(1); }
+  const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], w = D && D[t.toLowerCase()];
+  return typeof w !== 'string' ? t : (/^[A-Z]/.test(t) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+}
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
   const w = (L && typeof L[key] === 'string') ? L[key] : WORDS_FILE[key];

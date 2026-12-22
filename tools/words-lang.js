@@ -29,8 +29,21 @@ function onScreen(factsLang) {
   }
 }
 
+/* THE DERIVED WORDS EVERY LANGUAGE MUST HAVE: each Finder step's name (label_'s rule over every facet), each kind and activity, each end's
+   words. A subject or other value with no word there shows in English. because: persons */
+function derivedNeeded() {
+  const SD = require('./lib/site-data.js'), K = SD.json('data/settings/kinds.json');
+  /* each step's name by label_ itself (js/view.js), its unit cut as there, said in English (sayWords_ the identity here) */
+  const vw = fs.readFileSync(path.join(ROOT, 'js/view.js'), 'utf8'), line = n => { const i = vw.indexOf('const ' + n + ' = '); return vw.slice(i, vw.indexOf('\n', i) + 1); };
+  const lb = vw.indexOf('const label_ = '), C = { SHARED_SETTINGS: { units: SV_('units') || {} }, listDetailOf_: () => ({}), capFirst_: t => t, sayWords_: t => t };
+  require('vm').runInNewContext(line('detailSuffix_') + line('detailUnit_') + vw.slice(lb, vw.indexOf('};\n', lb) + 3) + 'this.label_ = label_;', C);
+  const lab = p => C.label_('', p).toLowerCase();
+  return [...new Set([].concat(SD.facets().map(f => lab(f.detail)), Object.keys(K.kinds || {}).map(lab), Object.keys(K.activities || {}).filter(k => k !== 'say').map(lab),
+    Object.values(SV_('endSay') || {}).map(w => String(w).toLowerCase())))].filter(Boolean).sort();
+}
+
 async function run() {
-  const all = {}, facts = {};
+  const all = {}, facts = {}, derived = {}, need = derivedNeeded();
   for (const lang of WJ.languages || []) {
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');
     const o = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, words = o.words || {}, fl = o.facts || {};
@@ -43,11 +56,14 @@ async function run() {
     const none = Object.keys(en).filter(k => typeof joined[k] !== 'string' || !joined[k].trim()), off = Object.keys(en).filter(k => k in hand && slots(en[k]) !== slots(hand[k]));
     if (none.length) throw new Error('words-lang: ' + lang + ' has no text for ' + none.length + ' key(s): ' + none.slice(0, 20).join(', ') + ' (should: add each to settings.json words.translations.' + lang + ')');
     if (off.length) throw new Error('words-lang: ' + lang + ' fills other {names} than the English for ' + off.join(', '));
+    const D = (WJ.derived || {})[lang] || {}, lack = need.filter(w => typeof D[w] !== 'string' || !D[w].trim());
+    if (lack.length) throw new Error('words-lang: ' + lang + ' has no derived word for ' + lack.join(', ') + ' (should: add each to settings.json words.derived.' + lang + ')');
+    derived[lang] = D;
     all[lang] = joined; facts[lang] = fl;
     const n = Object.keys(en).length;
     console.log('words-lang: ' + lang + ' ' + Object.keys(hand).length + '/' + n + ' keys translated, ' + Object.keys(joined).length + ' texts in all');
   }
-  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\n');
+  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\nconst DERIVED_LANG = ' + JSON.stringify(derived) + ';\n');
   onScreen(facts);
 }
 module.exports = { run };

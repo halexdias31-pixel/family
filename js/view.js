@@ -335,7 +335,7 @@ const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => ne
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
 const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the detail's own name in words; a name that reads badly is renamed */
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  return capFirst_(s); };
+  return capFirst_(sayWords_(s)); }; /* in the person's language (sayWords_). because: persons */
 const detailWords_ = (k, p, v) => {
   if (detailUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   if (detailUnit_(k, p) === SHARED_SETTINGS.currency && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) }); /* a price in pounds (owner, 11 Dec: one task standard) */

@@ -69,8 +69,8 @@ function run(read, tracked, plant) {
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
       if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
     /* label_ runs (js/view.js): a schema.json label first, else the name in words */
-    { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('return capFirst_(s);', 'return ((TASK_KINDS.schema || {}).labels || {})[p] || capFirst_(s);');
-      const i = vw.indexOf('const label_ = '), src = i < 0 ? '' : vw.slice(i, vw.indexOf('};\n', i) + 3), C = { TASK_KINDS: { schema: { labels: { made_by: 'Who made it' } } }, colName_: f => f, detailUnit_: () => '', detailSuffix_: () => '', capFirst_: t => t ? t[0].toUpperCase() + t.slice(1) : t };
+    { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('return capFirst_(sayWords_(s));', 'return ((TASK_KINDS.schema || {}).labels || {})[p] || capFirst_(s);');
+      const i = vw.indexOf('const label_ = '), src = i < 0 ? '' : vw.slice(i, vw.indexOf('};\n', i) + 3), C = { TASK_KINDS: { schema: { labels: { made_by: 'Who made it' } } }, colName_: f => f, detailUnit_: () => '', detailSuffix_: () => '', capFirst_: t => t ? t[0].toUpperCase() + t.slice(1) : t, sayWords_: t => t };
       try { require('vm').runInNewContext(src + 'this.r = [label_("task", "made_by"), label_("task", "examBoard")].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
       if (C.r !== 'Made by|Exam board') out.push('js/view.js label_ does not say the name in words, and only that: ' + C.r); }
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
