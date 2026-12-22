@@ -28,6 +28,8 @@ function faults(plant) {
   if (!/\(\u22121, \u2212\u27e6f:1\u241f3\u27e7\)/.test(require('../lib/paper-maths.js').page([' \uf8eb      1\uf8f6', ' \uf8ec\u2212 1, \u2212  \uf8f7', ' \uf8ed      3\uf8f8'].join('\n')))) out.push('a point mixing a whole number and a fraction in tall brackets ("(−1, −1/3)") is left as pieces');
   if (!/\u27e6v:2 \+ 3\u03bb\u241f1\u2212\u03bb\u241f4\u27e7/.test(require('../lib/paper-maths.js').page(['\uf8eb 2 + 3\u03bb\uf8f6', '\uf8ec 1 \u2212 \u03bb\uf8f7', '\uf8ed   4  \uf8f8'].join('\n')))) out.push('a column vector of short sums ("2 + 3λ") is left as bracket pieces');
   if (!/for +\u27e6a:DQ\u27e7 =/.test(require('../lib/paper-maths.js').page(['     \u23af\u23af\u2192', 'for  DQ = 1/2'].join('\n')))) out.push('a vector\'s arrow is not set over its letters');
+  const T = P.wordsHtml('Index of export prices   Index of import prices\nAustralia     110     108\nNigeria     84     92\nUK     102     96\nA     Australia\nB     Nigeria\nC     UK');
+  if (!/<td>Nigeria<\/td><td>84<\/td><td>92<\/td>/.test(T) || /<td>A<\/td>/.test(T)) out.push('a table read as lines (its columns lost), or a choice list made a table');
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
