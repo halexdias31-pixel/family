@@ -146,7 +146,8 @@
    "Questions and imported learning items cannot be deleted by anyone.",
    "Never a wrong score (owner, 7–15 Dec; Hard rules): a key is used only where it is sure and scores itself first; a key whose maths was lost marks nothing; a question whose words cannot be read, or that names a figure it cannot show, is not shown; Can not be marked yet instead of a guess. No more broken questions than today (a ratchet, 14 Dec: \"he keeps finding broken questions\").",
    "Marked exactly by type (owner, 7, 8 and 14 Dec): one mechanical marker by question type, no AI marks and no AI feedback. Algebra: an equal answer gets the mark and an unequal one never (2(x + 1) = 2x + 2); a drawn answer is marked by its geometry; a tick is a tick however it is typed (18 Nov); a letter the question uses as a variable is no unit (21 Dec); a number answer is typed on the number keys (4 Dec).",
-   "Maths drawn as maths (owner, 16 Nov, 21 and 22 Dec: \"the notations look goofy\"): notation from any source is typeset as maths (fractions in an index as small stacked fractions, subscripts on their base's row, vectors in brackets), and marked the same way it is drawn. A question keeps its paper's order, each number once; a question printed alike by more than one board is one question."
+   "Maths drawn as maths (owner, 16 Nov, 21 and 22 Dec: \"the notations look goofy\"): notation from any source is typeset as maths (fractions in an index as small stacked fractions, subscripts on their base's row, vectors in brackets), and marked the same way it is drawn. A question keeps its paper's order, each number once; a question printed alike by more than one board is one question.",
+   "A topic's set is a ladder (owner, 22 Dec): every kind of question the topic has, simplest to hardest, then more practice."
   ],
   "People, sharing and privacy": [
    "What anyone sees comes only from sharing (owner, 9 and 11 Dec): every account is the same, with no special powers at all; no roles and no relationships (family, teaches) control anything (tools/checks/per-task.js). The owner's powers come from the site's settings tasks being shared with him, never from checking his email.",
@@ -723,6 +724,14 @@
    "name": "Sign-in rules",
    "say": "See decisions › People, sharing and privacy: Signing in.",
    "where": "tools/checks/sign-states.js"
+  },
+  {
+   "id": "practicals-projects",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Practicals and projects",
+   "say": "A practical is doing a topic in the real world: science practicals test an observation the web records (measure it yourself), and any subject can have them. A project is a bigger build that draws on many topics (e.g. build your own games console: electronics, programming, design). Both fit as ordinary tasks that point at the web topics they use; a practical's method follows from the observation it tests, and a project's parts from the topics it needs. Open: how far their steps can be derived rather than written. (owner, 22 Dec)",
+   "where": ""
   }
  ],
  "rejected": [
