@@ -635,9 +635,9 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
-  if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('form input, form textarea'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
+  if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
     const r = new SR(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); const f = box.form; if (f) (f.requestSubmit ? f.requestSubmit() : f.submit()); };
+    r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); };   /* the answer's one send (js/learn.js), as Enter does */
     r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
