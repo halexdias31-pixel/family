@@ -39,6 +39,8 @@ function taskMaySee_(spec, data, v) {
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
   /* A PRIVATE SYSTEM RECORD (data/settings/schema.json sees.private: a push token, a entry, a vote, a library serve, a reaction): its maker alone. */
   if (spec.private) return !!v.row && !!S(v.id) && S(data[colName_('madeBy')]) === S(v.id);
+  /* AN AGE RATING (owner, 22 Dec; js/shared-age.js): a row rated above the viewer's age is sent to nobody under it; the site's holder sees all. */
+  if (!v.site && typeof ageRatedOut_ === 'function' && ageRatedOut_(data, v.row ? personAge_(v.row) : null)) return false;
   if (words.indexOf('anyone') !== -1) return true;
   /* SHARED WITH EVERYONE (owner: the whole site is open to anyone): a row whose shared_with holds the guest account (data/settings/schema.json sees.guest) is sent to a guest and every account. */
   if (typeof TASK_STORE_KINDS === 'object' && S(TASK_STORE_KINDS.guest) && listOf_(data[colName_('sharedWith')]).map(S).indexOf(S(TASK_STORE_KINDS.guest)) !== -1) return true;

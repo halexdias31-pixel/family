@@ -663,8 +663,7 @@ const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', e =
   if (k && k.t === t && k.m === m) return k.row;
   const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); e.list = { t, m, row };
   if (e.src) recE_(row).src = e.src; /* the listed copy is its record's row still (15 Dec: a listed library card was asked every detail afresh, its row unknown) */ return row; };
-/* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
-   tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
+/* A TASK'S SIDE OF THE DOCKET (0 today or overdue, 1 later, 2 no date): js/shared-time.js tickPart_, beside tickRowCmp_ (by due time only, owner 22 Dec) (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
 const tickDaySay_ = m => sayRaw_({ w: LEARN_.daySays[tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 /* A TASK'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-time.js tickAtOn_, the private address's too */

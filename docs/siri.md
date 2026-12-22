@@ -76,7 +76,7 @@ These are the older way, one shortcut per job. They still work.
 4. Tap **Search Actions**, type `Speak Text`, and tap it. It speaks **Contents of URL** on its own.
 5. Tap the name at the top, tap **Rename**, type `What's next`, and tap **Done**.
 
-Say "Hey Siri, what's next". Siri reads the next three tasks in the order the site shows them, then how long everything due now takes, for example: "Next: Water the plants, then Pay the cleaner, then Post the parcel. All 3 due now take about 35 minutes." Ticked tasks are left out.
+Say "Hey Siri, what's next". Siri reads the next three tasks in the order the site shows them, for example: "Next: Water the plants, then Pay the cleaner, then Post the parcel." No length total is said. Ticked tasks are left out.
 
 To hear a single task's own lines (a prayer, or a reading task's notes), use `YOUR-ADDRESS&do=read&what=Wisdom` as the URL instead.
 
