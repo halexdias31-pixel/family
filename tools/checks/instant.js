@@ -54,9 +54,14 @@ async function page(plant) {
   if (said.indexOf('Offline') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
   SB.closeAll && SB.closeAll(); return out;
 }
+let ALL_ = null, ALL_ERR_ = '';
 function faults(plant) {
   { const m = require('./sign-states.js').swapMissing_(FAST_RE); if (m.length) return m; }
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
+  /* ALL FIVE PAGES AT ONCE (22 Dec: the clean run and its four plants one after another took 150 s, the longest rule, and held its shard
+     near the 6-minute limit): the first call opens every page side by side (`--pages`), each in its own process; the rest read the result. */
+  if (!ALL_) { const r = spawnSync(process.execPath, [__filename, '--pages'], { input: JSON.stringify([''].concat(module.exports.breaks.map(b => b.p))), encoding: 'utf8', timeout: 170000, maxBuffer: 1 << 26 });
+    try { ALL_ = JSON.parse(r.stdout); } catch (e) { ALL_ = {}; ALL_ERR_ = String(r.stderr || r.stdout); } }
+  const r = ALL_[plant ? plant.p : ''] || { stdout: '', stderr: ALL_ERR_ };
   try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).split('\n').filter(l => l.length < 400).join('\n').slice(-900)]; /* the stack, not the bundle's one long line */ }
 }
 module.exports = {
@@ -64,7 +69,12 @@ module.exports = {
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }, { what: 'a failed save left on screen', p: 'undo' }],
 };
-if (require.main === module && process.argv[2] === '--page') {
+if (require.main === module && process.argv[2] === '--pages') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const { spawn } = require('child_process'), plants = JSON.parse(s), all = {};
+    Promise.all(plants.map(p => new Promise(done => { const c = spawn(process.execPath, [__filename, '--page']); let o = '', e = '';
+      c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); c.on('close', () => { all[p] = { stdout: o, stderr: e }; done(); });
+      c.stdin.end(JSON.stringify({ plant: p })); }))).then(() => process.stdout.write(JSON.stringify(all), () => process.exit(0))); });
+} else if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('instant: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('instant: a planted break was not caught: ' + b.what));
