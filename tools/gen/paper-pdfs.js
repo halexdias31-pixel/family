@@ -752,6 +752,10 @@ async function words_main(argv) {
       const gone = retire.filter(id => machineCard.get(id));
       gone.forEach(id => { const r = held.get(pid).find(x => x.row_id === id), up = got.find(g => id.startsWith(g.id) && g.id !== id);
         if (!up) return; const w = row(id, up); w.card = JSON.stringify(Object.assign({}, machineCard.get(id), { active: 'False', marks: '' })); paperOf.set(id, pid); made_rows.push(w); });
+      /* A HELD SET'S GRADE FROM ITS PUBLISHER'S OWN LABEL (owner, 22 Dec: 1st Class Maths labels each sheet by grade): a held set's card that
+         lacks the grade its index gives (tools/worksheets.js, the layout's `grade`) takes it, as a new set's card does at mint; never guessed */
+      const qS = (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet || {}, dG = machineCard.get('D-' + pid);
+      if (dG && qS.grade != null && (qS.card || {}).band_type === 'grade' && String(dG.band_value || '') !== String(qS.grade)) { paperOf.set('D-' + pid, pid); const g2 = Object.assign({}, dG, { band_type: 'grade', band_value: String(qS.grade) }); machineCard.set('D-' + pid, g2); made_rows.push({ id: 'D-' + pid, card: JSON.stringify(g2) }); (keyer.graded = keyer.graded || []).push(pid); }
       const doc = machineCard.get('D-' + pid), total = got.every(g => g.marks) ? String(partsTotal(got)) : '';
       if (doc && (cards.length || gone.length || fix.length) && String(doc.total_marks) !== total) { paperOf.set('D-' + pid, pid); made_rows.push({ id: 'D-' + pid, card: JSON.stringify(Object.assign({}, doc, { total_marks: total })) }); }
       if (cards.length || gone.length) console.log('paper-parse --words: ' + pid + ': ' + cards.length + ' printed questions made rows (' + cards.filter(c => !c.marks).length + ' with no printed mark), ' + gone.length + ' retired, total ' + (total || 'unknown (a part prints no mark)'));
@@ -778,6 +782,7 @@ async function words_main(argv) {
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
+  if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
   if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');

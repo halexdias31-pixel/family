@@ -69,6 +69,7 @@
  ],
  "decisions": [
   "Any country, any language (owner, 22 Dec): content is stored once, language-free where possible (concepts, numbers, maths), and every language and every country's curriculum is only a view over it. English and Brazilian Portuguese first; the UK and Brazil (BNCC) curricula first; adding a language or a country never means rebuilding content.",
+  "Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (monospace: Menlo on Apple, Consolas on Windows), from the one font token.",
   "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place, lesson stop having their own settings and code; a task's own details decide what it shows.",
   "Info cards are derived from the learning web (owner, 21 Dec), never hand-written; hand textbook chapters are hidden as the web covers them.",
   "Finder step names are derived from the data (owner, 21 Dec): the nine hand-written labels in schema.json go.",
