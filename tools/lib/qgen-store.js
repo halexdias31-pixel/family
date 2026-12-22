@@ -24,5 +24,6 @@ let RET = null;
 const mathsWeb = () => { if (!all().mathsWeb) return {}; const D = require('./maths-derive.js'), hand = (read('table') || {}).templates || [];
   const k = JSON.stringify(hand.map(t => t.id)) + cache.m; if (!RET || RET.k !== k) { RET = { k, r: {} }; RET.r = D.retired(hand); } /* RET set first: retired() reads the table again */
   return { templates: D.web().questions, retired: RET.r }; };
-const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb()]);
+const englishRead = () => (all().englishPhonics ? { templates: require('./english-derive.js').web().questions } : {});   /* tools/lib/english-derive.js */
+const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb(), englishRead()]);
 module.exports = { read, write, made, target, KEYS, BUILT };
