@@ -219,9 +219,9 @@ function practicalOf(x, all, V) {
     if (!d) { steps.push('Measure the ' + n + (U[n] ? ' in ' + U[n] : '') + '.'); return; }
     [d.a].concat(d.b).forEach(y => measure(y, seen.concat([n])));
     steps.push('Work out the ' + n + ': the ' + d.a + ' ' + (d.op === 'per' ? 'divided by' : 'times') + ' the ' + [].concat(d.b).join(' times the ') + '.'); };
-  [x.q, x.a, x.b].forEach(n => measure(n, []));
+  (x.vars ? [x.q].concat(x.vars) : [x.q, x.a, x.b]).forEach(n => measure(n, []));
   steps.push('Repeat each measurement three times and take the mean.');
-  steps.push('Change the ' + x.a + ' and measure again, keeping the ' + x.b + ' the same: each time the ' + x.q + ' is the ' + x.a + ' times the ' + x.b + '.');
+  steps.push(x.vars ? 'Do it again with other amounts: each time the ' + x.q + ' is the ' + x.vars.join(' added to the ') + '.' : 'Change the ' + x.a + ' and measure again, keeping the ' + x.b + ' the same: each time the ' + x.q + ' is the ' + x.a + ' times the ' + x.b + '.');
   return steps;
 }
 
@@ -241,6 +241,7 @@ function web(S) {
       : x.rule === 'balance' ? 'Balanced, the turning effect on one side equals the other (a law found by measuring): force × distance on one side = force × distance on the other.'
       : x.rule === 'formula' ? 'Each atom\'s relative atomic mass, times how many of it, added (relative atomic masses recorded: ' + Object.keys(x.AR).map(e => e + ' = ' + x.AR[e]).join(', ') + ').'
       : x.def ? x.def.charAt(0).toUpperCase() + x.def.slice(1) + ' (the maths web\'s adding).'
+      : x.f && x.vars ? cap(x.name || x.q) + ': the ' + x.q + ' worked out from the ' + x.vars.slice(0, -1).join(', the ') + ' and the ' + x.vars[x.vars.length - 1] + ' (' + ({ proportion: 'the maths web\'s proportion', titration: 'equal amounts reacting 1:1' }[x.rule] || 'the maths web') + ').'
       : x.rule === 'change' ? 'Not from rest, the ' + x.of + ' gained is the final ' + x.of + ' less the initial (the maths web\'s subtracting), so ' + x.q + ' = (final ' + x.of + ' − initial ' + x.of + ') ÷ time.'
       : x.rule === 'halving' ? 'The ' + x.q + ' halves in each ' + x.vars[1] + ', so after a time it is the starting ' + x.q + ' divided by 2 to the power of how many of them have passed (the maths web\'s powers).'
       : x.rule === 'maths' ? cap(x.q) + ' is ' + x.a + ' times ' + x.b + ': a base in layers, one for each unit of height (the maths web\'s cuboid).'
