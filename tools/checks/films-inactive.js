@@ -14,10 +14,10 @@ function faults(plant) {
         setValues: v => { v.forEach((x, i) => { __tab[r - 1 + i] = x; }); } }) });
     tabSheet_ = (name, head) => { if (name !== VIDEOS_INACTIVE_TAB_) return null; if (!__tab && head) __tab = [head]; return __tab ? sheet() : null; };
     videosAll_ = () => ${JSON.stringify(VIDS)}; withWriteLock_ = f => { f(); return null; }; clearCache = () => {};
-    FILM_TOPIC_USES_.length = 0; FILM_TOPIC_USES_.push('F3'); videosOwner_ = () => 'P001';
+    filmTopicUses_ = () => ['F3']; videosOwner_ = () => 'P001';
   })()`);
   if (plant === 'sent') re('videosFor_', '.filter(r => !off.has(S(r.file)))', '');
-  if (plant === 'used') re('filmsInactiveLeft_', 'FILM_TOPIC_USES_', '[]');
+  if (plant === 'used') re('filmsInactiveLeft_', 'filmTopicUses_()', '[]');
   if (plant === 'twice') re('filmsInactiveMake_', 'if (!videosInactive_().has(S(r.file))) ', '');
   const seen = () => JSON.parse(B.$("JSON.stringify(videosFor_({ person_id: 'P001', owner: true }, " + JSON.stringify(VIDS) + ").map(r => r.file))"));
   if (seen().join() !== 'F1,F2,F3') out.push('before the job the owner did not see every video: ' + seen());

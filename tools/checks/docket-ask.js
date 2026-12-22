@@ -55,8 +55,9 @@ function faults(plant) {
   const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);
   const has = (t, id) => t.indexOf(TASKS.find(x => x.id === id).title) >= 0;
   let t, s0;
+  const NEXT = /^Next: Water the plants, then /;
   t = ask("What's next?");
-  if (!/^Next: Water the plants, then /.test(t)) out.push("what's next did not read the site's order: " + t);
+  if (!NEXT.test(t)) out.push("what's next did not read the site's order: " + t);
   t = ask("What's left in my 8-hourly and how long?");
   if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || /minute/.test(t)) out.push("what's left was not the 8-hourly tasks due now, without a length total (owner, 22 Dec): " + t);
   t = ask('What one-off tasks do I have?');
@@ -65,9 +66,9 @@ function faults(plant) {
   if (t.split('\n')[0] !== B.$('SITE_URL') + '#taskName=Water%20the%20plants' || !/Water the plants/.test(t.split('\n')[1] || '')) out.push("show did not answer the top task's card address first: " + t);
   /* the owner's own words (22 Dec): current tasks with their descriptions; the task about …; this task; no length said anywhere */
   t = ask('What are my tasks?');
-  if (!/^Next: Water the plants, then /.test(t) || /minute/.test(t)) out.push('what are my tasks did not read the next in the site\'s order: ' + t);
+  if (!NEXT.test(t) || /minute/.test(t)) out.push('what are my tasks did not read the next in the site\'s order: ' + t);
   s0 = st(); t = ask('Show me my current tasks');
-  if (!/^Now: Water the plants, then Pray \(Our Father; Amen\)/.test(t) || /minute/.test(t) || st() !== s0) out.push('current tasks were not the next in order with their descriptions: ' + t);
+  if (!/^Next: Water the plants, then Pray \(Our Father; Amen\)/.test(t) || /minute/.test(t) || st() !== s0) out.push('current tasks were not the next in order with their descriptions: ' + t);
   if (/how long/i.test(ask('Sing me a song'))) out.push('help still offers a length (no length totals, owner 22 Dec)');
   t = ask('Add Buy milk.');
   const mk = cell().find(x => x.title === 'Buy milk');

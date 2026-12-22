@@ -143,7 +143,7 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
   if (r.act === 'current') {
     if (!next.length) return out(text_('dk-say-over', { name: 'Docket' }));
     const desc = x => S(x.title).split('\n').slice(1).concat(S(x.notes).split('\n')).map(w => S(w).trim()).filter(Boolean).join('; ');
-    return out(text_('dk-say-current', { list: next.slice(0, 3).map(x => desc(x) ? text_('dk-say-described', { title: nm(x), desc: desc(x) }) : nm(x)).join(text_('dk-say-then')) }));
+    return out(text_('dk-say-next', { list: next.slice(0, 3).map(x => desc(x) ? text_('dk-say-described', { title: nm(x), desc: desc(x) }) : nm(x)).join(text_('dk-say-then')) }));
   }
   if (r.act === 'show') {
     if (!next.length) return out(text_('dk-say-over', { name: 'Docket' }));

@@ -110,9 +110,7 @@ function videosAll_() {
 
 /* INACTIVE FILMS (owner, 22 Dec: a film no topic uses is made inactive, not deleted; access-job-filmsInactive22Dec.gs made them): each a row
    of the Ledger tab videos_inactive (its Drive file id first); its file untouched; deleting the row brings it back. */
-const VIDEOS_INACTIVE_TAB_ = 'videos_inactive', VIDEOS_INACTIVE_HEAD_ = ['file_id', 'title', 'made_inactive'];
-/* THE FILES A TOPIC USES (a topic that needs a film names its Drive file id here, or the web carries it): none yet. */
-const FILM_TOPIC_USES_ = [];
+const VIDEOS_INACTIVE_TAB_ = 'videos_inactive';
 /* THE INACTIVE FILE IDS, as the tab holds them (no tab, none). */
 function videosInactive_() {
   try { const sh = tabSheet_(VIDEOS_INACTIVE_TAB_); if (!sh || sh.getLastRow() < 2) return new Set();
