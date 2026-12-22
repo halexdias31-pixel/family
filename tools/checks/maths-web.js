@@ -50,7 +50,7 @@ function faults(read, plant) {
       const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       const pq = s => { const [n, dd] = String(s).split('/').map(Number); return D.Q(n, dd || 1); }, want = x.kind === 'point' && (x.rule !== 'write' || d.unknown === 2) ? D.dec(pq(ans)) : ans;
-      if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
+      if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
       else if (['factorise', 'ratio', 'law'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
         if (!new RegExp('(^|[^\\d])' + ans + '([^\\d]|$)').test(String(q.key).split('|')[0])) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans); }
       else if (x.rule === 'collect' || (x.rule === 'expand' && x.double)) { /* an expression: its worked-out number is the coefficient of its x */
@@ -66,6 +66,8 @@ function faults(read, plant) {
       if (f && d.simplest && mark(X, eq) === true) out.push(id + ': ' + eq + ' scores where its simplest form is asked');
     }); });
   ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
+  /* EVERY LEVEL HAS ITS OWN ROW: a set's key stage is its level's, never a fallback (Multiplying powers once showed as KS1) */
+  W.nodes.forEach(n => (n.levels || []).forEach(l => { if (!(W.gen.rows || {})[l]) out.push(n.id + ': its level ' + l + ' has no row of its own'); }));
   faults.count = { ideas: ideas.length, questions: W.questions.length };
   return out;
 }

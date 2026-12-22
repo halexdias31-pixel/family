@@ -55,6 +55,9 @@ function signAnswer_(typed, box) {
   if (SIGN.busy) return; /* one send at a time; the typed text stays in the box, never dropped */
   if (box) box.value = '';
   SIGN.at = 'item'; /* what the site says next is said on this task (Change PIN says its own on one's own card) */
+  /* A NAMED PARENT ACCEPTS (owner, 22 Dec): `accept @child` on this same card (backend post-signin.gs postParentAccept_). tools/checks/parent-confirm.js. */
+  const acc = USER && /^accept\s+(@?\S+)$/i.exec(v);
+  if (acc) { signSend_({ action: 'task', door: 'save', what: 'parent', personId: USER.personId || USER.person_id || '', child: acc[1] }, () => { SIGN.accepted = (SIGN.accepted || []).concat(acc[1].replace(/^@+/, '')); SIGN.said = { w: 'parent-accepted' }; paint(); }); return; }
   if (USER) { if (/^sign\s*out$/i.test(v)) { pathGo_({ t: 'signout' }); return; } SIGN.said = { w: 'sign-out-how' }; paint(); return; }
   /* ANYONE SIGNS UP, ONE WAY FOR EVERYONE (owner, 22 Dec): `new <first name> <PIN> [birthday] [@parent ...]` on this same card makes the
      account and signs it in (backend post-signin.gs postSignUp_); a child names each parent's @handle. tools/checks/sign-up.js. */
@@ -79,6 +82,7 @@ function signAnswer_(typed, box) {
 /* AN ORDINARY CARD (owner, 13 Dec card spec): its picture tag a key, its name tag, its one text tag (how to sign in, or what the site said), the one pill. */
 const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
+  (a => USER && a.length ? pill_('line', { text: { w: 'parent-asks', vars: { who: a.map(h => '@' + h).join(', ') } } }) : null)((DATA.parentAsks || []).filter(h => (SIGN.accepted || []).indexOf(h) === -1)),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
   pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
   [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],

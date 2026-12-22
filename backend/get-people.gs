@@ -136,7 +136,8 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
     const fam = familyOf_(meAsked);
     payload.familyFor = fam.familyFor;
     payload.family = fam.family;
-  } catch (err) { payload.familyFor = meAsked ? pidOf_(meAsked) : ''; payload.family = []; } /* a slip building the family never says "not yours" (js/store.js payloadNotMine_ would end the session) */
+    payload.parentAsks = parentAsks_(meAsked);
+  } catch (err) { payload.familyFor = meAsked ? pidOf_(meAsked) : ''; payload.family = []; payload.parentAsks = []; } /* a slip building the family never says "not yours" (js/store.js payloadNotMine_ would end the session) */
 
   // --- venues -------------------------------------------------------------------------------
   placesTab.forEach((r, i) => {
