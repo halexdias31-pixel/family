@@ -16,7 +16,7 @@
 const PATH_PT_SRC = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/; /* one M or L point of an SVG path */
 const NOT_LINE_PATH = /[^MLZ\s\d.eE+-]/; /* anything but straight lines in a path */
 const MARK_ANY_RE = /\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g;
-const MARK_KIND_RE = /⟦([fvmbpqrsd]):([^⟦⟧]*)⟧/g;
+const MARK_KIND_RE = /⟦([fvmbpqrsda]):([^⟦⟧]*)⟧/g;
 const NON_ALNUM = /[^0-9A-Za-z]/;
 const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/ssot-audit.js) */
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
@@ -90,7 +90,10 @@ function vectors(rows, bars) {
             for (let k = r; k <= b; k++) { const g = segs[k - r]; rows[k] = rows[k].slice(0, g.from) + (k === r + 1 ? said : ' '.repeat(g.to - g.from)) + rows[k].slice(g.to); }
             c--; continue; } }
         /* each entry one term ("−4", "2a", "0.5"): a bracket holding a sum or an equation is not rebuilt (its pieces become Unicode pieces) */
-        if (!entries.length || entries.some(e => !/^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0]{1,8}$/.test(e))) { c--; continue; }
+        /* (or each a short sum of terms, "2 + 3λ", "1−μ": a line's or plane's column vector, 22 Dec: AQA 7367's scheme; never a row of several
+           entries, which a matrix sets apart) */
+        const term = e => /^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0\u03bb\u03bc]{1,8}$/.test(e), sum = e => /^[\u2212\-+]?[0-9A-Za-z.\u03bb\u03bc]{1,6}(?: ?[+\u2212] ?[0-9A-Za-z.\u03bb\u03bc]{1,6}){1,2}$/.test(e);
+        if (!entries.length || entries.some(e => !term(e) && !sum(e))) { c--; continue; }
         /* written where its middle sits; the other rows' pieces become blanks */
         const host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0), kind = /[\uf8eb\uf0e6]/.test(L[0]) ? 'v' : /[\uf8ee\uf0e9]/.test(L[0]) ? 'm' : 'b';
         /* a column is printed top to bottom: its first entry on the top piece's row and its last on the bottom's. A tall bracket whose words sit
@@ -421,8 +424,8 @@ function fontGlyphs(text, pieces, only) {
    draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
 const FONT_MAPS = [
   /* (and its over-arrow, drawn as pieces: 0x75 the shaft, repeated, 0x72 the head at its right end; read off the glyphs, 22 Dec: Pearson's
-     schemes print a vector DQ so; the shaft no letter, the head an arrow) */
-  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ', '\uf075': '', '\uf072': '→' } },
+     schemes print a vector DQ so; the shaft a line extension, the head an arrow; page() sets the whole arrow over the letters under it) */
+  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ', '\uf075': '\u23af', '\uf072': '→' } },
   /* MathType's Euclid Math Two: its slanted less-or-equal at 0x84 (read off the glyph, 22 Dec: Pearson's cumulative frequency tables, "200 < w ⩽ 250") */
   { family: /EuclidMathTwo/i, map: { '\uf084': '≤' } },
   /* Advent 3B2's maths fonts: a subset numbers its codes afresh in each paper and its ToUnicode repeats the code, so the glyph is known by
@@ -542,9 +545,15 @@ function page(text, words, segs) {
   if (words && words.length) rows = applyInline(rows, inlinePowers(words, barWords), d && d.rowAt);
   if (words && words.length) rows = applySubs(rows, inlineSubs(words, barWords), d && d.rowAt);
   rows = rows.map(sideBySide).join('\n').split('\n');
+  /* A VECTOR'S ARROW OVER ITS LETTERS (22 Dec: Pearson's DQ with its arrow on the row above): a row of arrows alone ("⎯⎯⎯→") over a row whose
+     letters lie under one of them is those letters' arrow */
+  for (let r = 0; r + 1 < rows.length; r++) { if (!/^[\s\u23af\u2192]*\u2192[\s\u23af\u2192]*$/.test(rows[r])) continue;
+    let k = r + 1; while (k < rows.length - 1 && !rows[k].trim()) k++;
+    for (const m of [...rows[r].matchAll(/\u23af*\u2192/g)].reverse()) { const a = m.index, b = a + m[0].length, below = [...rows[k].matchAll(/[A-Za-z]{1,3}/g)].find(x => x.index < b + 1 && x.index + x[0].length > a - 1);
+      if (!below) continue; rows[k] = rows[k].slice(0, below.index) + mark('a', [below[0]]) + rows[k].slice(below.index + below[0].length); rows[r] = rows[r].slice(0, a) + ' '.repeat(b - a) + rows[r].slice(b); } }
   /* a barcode's font read as text (a run of backspaces and replacement marks) is page furniture; a control code no font's map read is dropped */
   /* a mean's bar a mark scheme sets before its letter (read ahead of x) goes after it: a combining mark follows its base. (A vector's
-     arrow is drawn over a pair of letters on a row of its own, so where it belongs is not read from the text; it is left.) */
+     arrow drawn over its letters on a row of its own is set over them above, by column.) */
   /* (a stretched accent comes as its pieces: one mark is one) */
   /* MT Extra's empty glyph (its .notdef, a box on the page too) set against a bracketed column, after a column or a space, is where the
      scalar product's dot belongs */
@@ -565,6 +574,7 @@ function toHtml1(s) {
   return String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
     if (k === 'f') return '<span class="m-frac" style="' + STACK + '"><span style="border-bottom:1px solid currentColor;padding:0 .2em">' + p[0] + '</span><span style="padding:0 .2em">' + p[1] + '</span></span>';
     if (k === 'p') return '<sup>' + p[0] + '</sup>';
+    if (k === 'a') return '<span class="m-vec" style="display:inline-flex;flex-direction:column;line-height:1;vertical-align:bottom"><span style="font-size:.7em;text-align:center">\u2192</span><span>' + p[0] + '</span></span>';
     if (k === 'd') return '<sub>' + p[0] + '</sub>';
     if (k === 'q') return '<sup><span class="m-frac" style="' + STACK + ';font-size:.85em"><span style="border-bottom:1px solid currentColor;padding:0 .1em">' + p[0] + '</span><span style="padding:0 .1em">' + p[1] + '</span></span></sup>';
     if (k === 's') return '\u221a<span style="border-top:1px solid currentColor">' + p[0] + '</span>';
@@ -574,6 +584,6 @@ function toHtml1(s) {
 }
 /* the same markers as plain words (an answer compared as text): a fraction "3/64", a vector "(−2, 3)", a power "^2", a root "3√64" */
 const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
-  return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
+  return k === 'f' ? p[0] + '/' + p[1] : k === 'a' ? p[0] + '\u20d7' : k === 'p' ? '^' + p[0] : k === 'd' ? '_' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
 module.exports = { fontGlyphs, DING_RE, inlinePowers, applyInline, inlineSubs, applySubs, sideBySide, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
