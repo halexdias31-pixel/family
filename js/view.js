@@ -236,13 +236,13 @@ function nextStepsLib_(items, path, n) {
   const src = new Array(items.length), other = [];
   const now = typeof tickNow_ === 'function' ? tickNow_() : '', L = typeof tickListed_ === 'function'; /* whether a library row is a listed task, kept with the row for the minute and viewer (a tap asked it of every record) */
   for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r) return null;
-    if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) return null; }
+    if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) { src[i] = PAYLOAD_ROW_; other.push(r); continue; } } /* A LISTED TASK (the person's own Docket) IS KNOWN BY WHAT IT SAYS too, with its ticks, held entries and the minute in the key below */
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
   const decl = STEPS_SAID_.steps === TASK_KINDS.steps && STEPS_SAID_.ends === TASK_KINDS.ends && STEPS_SAID_.n === (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length ? STEPS_SAID_.s : (STEPS_SAID_ = { steps: TASK_KINDS.steps, ends: TASK_KINDS.ends, n: (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length, s: JSON.stringify([TASK_KINDS.steps || [], TASK_KINDS.ends || []]) }).s; /* the details as declared, said once while they are the same objects */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER]) + decl; /* and the details as declared */ } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, typeof TICK_HOLD === 'object' ? TICK_HOLD : null, typeof ENTRY_HOLD === 'object' ? ENTRY_HOLD : null, now, typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof ANS_V_ === 'number' ? ANS_V_ : '']) + decl; /* a tick held, an entry held, the minute (a due time said as how soon), any data written and any answer move it */ /* and the details as declared */ } catch (e) { return null; }
   if (other.length > MEASURE_.keepMax) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };
 }
