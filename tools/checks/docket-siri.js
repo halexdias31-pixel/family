@@ -9,7 +9,7 @@
    one tidy; done writes the site's tick; read says a task's notes; the address a signed-in person is shown (postDocketAddressOf_) is their own.
    Planted: a lesson keyed by its rule, not today's occurrence; two of one name, the first taken; one token opening
    the owner's Docket for anyone. SIRI'S THREE (owner, 13 Dec): read is the next three in the site's order (tickSiteOrder_, which
-   js/learn.js listRows_ draws by) and how long what is due now takes; a POST `do=tick` ticks the top one by postSubmitAnswer_ (the site's
+   js/learn.js listRows_ draws by) (no length totals, owner 22 Dec); a POST `do=tick` ticks the top one by postSubmitAnswer_ (the site's
    done path) and it is then no longer next; `do=add&words=` saves a one-off made by and shared with its person; an open (GET) that asks to
    write, or a wrong token, changes nothing. Planted: stored order, a tick beside the done path, a GET that writes, the site sorting apart. because: should.once+persons */
 'use strict';
@@ -92,10 +92,10 @@ function whole(plant) {
   if (!/Book one/.test(t) || !/Book two/.test(t)) out.push("read did not say a reading task's notes: " + t);
   t = post({ docket: 'p77-token', do: 'done', what: 'fly the kite' });
   if (B.$('__ticks.join("|")') !== 'P077 habit:docket:kite@once') out.push('done did not write the site\'s tick for its own person: ' + B.$('__ticks.join("|")') + ' ' + t);
-  /* SIRI'S THREE (owner, 13 Dec): read is the site's order (tickSiteOrder_, listRows_'s), the next three and how long what is due now takes */
-  const want = 'Next: Water the plants, then Pay the cleaner, then Post the parcel. All 3 due now take about 35 minutes.';
+  /* SIRI'S THREE (owner, 13 Dec): read is the site's order (tickSiteOrder_, listRows_'s), the next three, no length total (owner, 22 Dec) */
+  const want = 'Next: Water the plants, then Pay the cleaner, then Post the parcel.'; /* no length totals (owner, 22 Dec) */
   t = get({ docket: 'p88-token' });
-  if (t !== want) out.push('read is not the next three in the site\'s order with their length: ' + t);
+  if (t !== want) out.push('read is not the next three in the site\'s order: ' + t);
   const site = B.$('JSON.stringify(tickSiteOrder_(' + JSON.stringify(SIRI) + ', "2026-12-12T10:00"))');
   if (site !== '[3,2,0,4,1]') out.push('the site\'s own order is not today, then later, then undated: ' + site);
   const n0 = B.$('__ticks.length'), c0 = JSON.stringify(cellOf('P088'));

@@ -661,7 +661,7 @@ function postDocketAgain_(body, action, began) {
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
-   Siri Shortcuts, ChatGPT or Gemini: the next three in the site's order and how long what is due now takes (docketSayNext_);
+   Siri Shortcuts, ChatGPT or Gemini: the next three in the site's order (docketSayNext_);
    `&do=read[&what=<name>]` says its words (owner, 7 Dec). WRITES ONLY BY POST (owner, 13 Dec): a form body `do=tick` ticks the top one,
    `do=add&words=<words>` adds an undated one-off (no tick: owner, 1 Dec), `do=done&what=<name>` (or `id=`) ticks what is due now or today
    as the site does. The token lives in Script Properties only, never in the
@@ -708,16 +708,11 @@ function docketTickKey_(x, now, tried) {
   const iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, at = whenRead_(x).dates.length ? tickOccur_(x, lo, lo + TICK_DAY_MIN)[0] : null;
   return tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, tried || [], true, at == null ? null : at);
 }
-/* A LENGTH SAID ("1 hour and 20 minutes"), words.json dk-len-*. */
-const docketLen_ = n => { const h = Math.floor(n / 60), m = Math.round(n % 60), w = (k, v) => text_(v === 1 ? k + '1' : k, { n: v });
-  return [h ? w('dk-len-h', h) : '', m ? w('dk-len-m', m) : ''].filter(Boolean).join(' ' + text_('and') + ' '); };
-/* WHAT SIRI SAYS ON A READ: the next three by name, then how long all that is due now takes (the sum of their known lengths, taskLen_). */
+/* WHAT SIRI SAYS ON A READ: the next three by name; NO LENGTH TOTALS (owner, 22 Dec). */
 function docketSayNext_(tasks, now, tried) {
   const due = docketNext_(tasks, now, tried), name = x => S(tickTitle_(x, now, tasks)).split('\n')[0];
   if (!due.length) return text_('dk-say-over', { name: 'Docket' });
-  const len = due.reduce((a, x) => a + Math.max(0, +taskLen_(x) || 0), 0);
-  const wave = len > 0 ? ' ' + (due.length > 1 ? text_('dk-say-wave', { n: due.length, len: docketLen_(len) }) : text_('dk-say-wave-one', { len: docketLen_(len) })) : '';
-  return text_('dk-say-next', { list: due.slice(0, 3).map(name).join(text_('dk-say-then')) }) + wave;
+  return text_('dk-say-next', { list: due.slice(0, 3).map(name).join(text_('dk-say-then')) });
 }
 /* WHAT A NAME IS LOOKED FOR AMONG (done, read, docket-ask.gs): due now or later today (tickSort_), none deleted. */
 function docketDue_(tasks, now, leaves) {
