@@ -58,7 +58,7 @@ function checkValue(M, spec, v, field, out) {
       if (!(M.idRe.test(v) || /^\$[a-z]+$/.test(v))) bad('pattern'); return;
     case 'word': {
       if (typeof v !== 'string' || !v.trim()) return bad('type');
-      const L = spec.from ? M.lists[spec.from] : spec.values ? new Set(spec.values) : null;
+      const L = spec.from ? M.lists[spec.from] : spec.values ? new Set(namedValues_(spec.values)) : null;
       if (L && !L.has(v.toLowerCase())) bad('allowed'); return; }
     case 'list':
       if (!Array.isArray(v)) return bad('type');
@@ -184,11 +184,13 @@ function canInto(j, S) {
    max, step, or a word's `values`) is laid on as the kind's declared field ({ label, options, def, chars, min, max, step, say }), the shape
    the generic save (items.gs taskSave_), askProps_, travelModeDetail_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
 const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
+/* A WORD'S VALUES NAMED BY A LIST, NOT COPIED (owner, 22 Dec): "languages" is English and every language settings.json words.languages has. */
+const namedValues_ = v => v === 'languages' ? ['en'].concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).words.value.languages || []) : v;
 function fieldsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
   Object.keys(SK).forEach(k => { const own = SK[k].details || {}, K = (j.kinds || {})[k]; if (!K) return;
-    Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(v.values)))) return;
-      const o = {}; Object.keys(v).filter(p => p !== 'type' && p !== 'show').forEach(p => { o[p === 'values' ? 'options' : p] = v[p]; });
+    Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(namedValues_(v.values))))) return;
+      const o = {}; Object.keys(v).filter(p => p !== 'type' && p !== 'show').forEach(p => { o[p === 'values' ? 'options' : p] = p === 'values' ? namedValues_(v[p]) : v[p]; });
       K.details = Object.assign(K.details || {}, { [f]: o }); }); });
   return j;
 }
