@@ -255,6 +255,27 @@ function fixed(t, D) {
   for (let s = 1; out.length < SET_SIZE && s <= SET_SIZE * 20; s++) { const q = generate(t, s, D); if (!seen.has(q.id)) { seen.add(q.id); out.push(q); } }
   return out;
 }
+/* A TOPIC'S LADDER (owner, 22 Dec: "a topic's set is a ladder: every kind of question the topic has, simplest to hardest, then more practice"):
+   its kinds (the distinct templates its node is bound to, [{ b, d }] with d the premise depth) in order, derived, never written: the kind worth
+   fewer marks first (an exam's own measure of how much a question asks), then the one standing on fewer premises (tools/lib/premise-uses.js
+   depth: what it rests on), then the one with fewer worked steps (its `let` values), the country file's order between equals. */
+const steps = t => Object.keys(t.let || {}).length;
+const ladder = L => L.map((x, i) => Object.assign({ i }, x)).sort((a, b) => (+a.b.marks || 0) - (+b.b.marks || 0) || a.d - b.d || steps(a.b) - steps(b.b) || a.i - b.i).map(x => x.b);
+/* A LADDER'S SET: one question of each kind in ladder order, then round again with each kind's next numbers, so the question number walks the
+   ladder and a set is never ten of one kind unless its topic has one kind (tools/checks/ladder.js). [{ t, q }] */
+function rungs(list, D, shown) {
+  const said = q => String(q.text).replace(/\s+/g, ' ').trim(); /* the words as shown: one already shown under the set's name is left out first, so the rungs stay in step */
+  const sets = list.map(t => fixed(t, D).filter(q => !(shown && shown.has(said(q))))), out = [], most = Math.max(0, ...sets.map(x => x.length));
+  for (let j = 0; j < most; j++) list.forEach((t, k) => { if (sets[k][j]) out.push({ t, q: sets[k][j] }); });
+  return out;
+}
+/* EVERY NODE'S LADDER: [{ e, node, kinds: [bound template] }] in emit's order (tools/checks/ladder.js, the report of how many topics have one). */
+function ladders(T, E) {
+  const groups = [], at = new Map();
+  bindings(T || table(), E || CU().entries()).filter(x => x.b).forEach(x => { const k = x.e.file + '|' + x.node;
+    if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); } at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) }); });
+  return groups.map(g => ({ e: g.e, node: g.node, kinds: ladder(g.list) }));
+}
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
 function emit(T, E, rows0) {
@@ -271,8 +292,7 @@ function emit(T, E, rows0) {
      a set of that name has already shown is not made again. tools/checks/list-unique.js */
   const count = new Map(), shown = new Map();
   groups.forEach(({ e, node, list: L }) => {
-    /* A SET'S QUESTIONS IN THE WEB'S ORDER (owner 29 Nov): the template standing on fewer premises first (tools/lib/premise-uses.js depth), file order between equals */
-    const list = L.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.b);
+    const list = ladder(L);
     const c = cfg(e), D = e.T, pid = setOf(node, e), n = nodeOf({ _node: node }, D);
     if (!ideas.has(e)) ideas.set(e, ideaOfNode(D));
     const idea = ideas.get(e);
@@ -282,7 +302,7 @@ function emit(T, E, rows0) {
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
       trackable: 'True', printable: 'False', active: 'True' }, said.objective ? { objective: said.objective } : {}));
     const seen = shown.get(said.name) || shown.set(said.name, new Set()).get(said.name);
-    list.forEach(t => fixed(t, D).forEach((q, j) => {
+    rungs(list, D, seen).forEach(({ t, q }) => {
       const said1 = String(q.text).replace(/\s+/g, ' ').trim(); if (seen.has(said1)) return; seen.add(said1); /* the words as shown */
       count.set(said.name, (count.get(said.name) || 0) + 1);
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(count.get(said.name)), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
@@ -294,7 +314,7 @@ function emit(T, E, rows0) {
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
       words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
       /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
-    }));
+    });
   });
   return { rows, words };
 }
@@ -330,5 +350,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };
