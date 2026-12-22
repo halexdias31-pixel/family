@@ -293,7 +293,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -431,6 +431,18 @@ function ideas(S) {
      mode (the one counted most), the range (the largest less the smallest) */
   if (div && ord && div.gen + 1 <= G) ['mean', 'median', 'mode', 'range'].forEach(st => add({ id: div.id + '.' + st, rule: 'stat', st, from: st === 'mean' ? div.id : st === 'range' ? minus.id : ord.id, arity: 5,
     run: t => { if (t.length !== 5 || !t.every(natural)) return null; const v = t.map(q => q[0]), r = statOf(st, v); return r == null ? null : r; }, fast: t => statOf(st, t.map(q => q[0])) }, div.gen + 1));
+  /* PROBABILITY BEYOND ONE DRAW: all outcomes together are certain (1), so not happening is 1 less the chance; two independent things
+     both happen in that share of that share (multiplying); in n tries a chance p is expected p × n times. THE MEAN FROM A FREQUENCY TABLE:
+     each value times how often, added, shared by how many in all. */
+  const ch0 = all.find(x => x.rule === 'chance'), wr0 = all.find(x => x.rule === 'write');
+  if (ch0 && wr0 && mul && ch0.gen + 1 <= G) {
+    add({ id: ch0.id + '-not', rule: 'chance2', what: 'not', from: ch0.id, arity: 1, kind: 'point', run: ([p]) => (p && natural(p) && p[0] > 0 && p[0] < 100 && p[0] % 10 ? Q(100 - p[0], 100) : null), fast: ([p]) => Q(100 - p[0], 100) }, ch0.gen + 1);
+    add({ id: ch0.id + '-and', rule: 'chance2', what: 'and', from: ch0.id, arity: 2, kind: 'point', run: ([p, q]) => (q && natural(p) && natural(q) && p[0] > 0 && p[0] < 10 && q[0] > 0 && q[0] < 10 ? Q(p[0] * q[0], 100) : null), fast: ([p, q]) => Q(p[0] * q[0], 100) }, ch0.gen + 1);
+    add({ id: ch0.id + '-expected', rule: 'chance2', what: 'expected', from: ch0.id, arity: 2, run: ([p, k]) => (k && natural(p) && natural(k) && p[0] > 0 && p[0] < 10 && k[0] > 0 ? Q(p[0] * k[0], 10) : null), fast: ([p, k]) => Q(p[0] * k[0], 10) }, ch0.gen + 1); }
+  const mean0 = all.find(x => x.rule === 'stat' && x.st === 'mean');
+  if (mean0 && mean0.gen + 1 <= G) add({ id: mean0.id + '-table', rule: 'stat', st: 'table', from: mean0.id, arity: 4, kind: 'point',
+    run: t => { if (t.length !== 4 || !t.every(natural)) return null; const f = t.map(v => v[0]), n = f.reduce((a, b) => a + b, 0), s1 = f[1] + 2 * f[2] + 3 * f[3]; const m = Q(s1, n); return n && placesOf(m) != null && placesOf(m) <= 1 ? m : null; },
+    fast: t => { const f = t.map(v => v[0]); return Q(f[1] + 2 * f[2] + 3 * f[3], f.reduce((a, b) => a + b, 0)); } }, mean0.gen + 1);
   /* π, DERIVED (Archimedes): a square in a circle of radius r has side² = 2r² (Pythagoras on two radii); halving each side again and again
      (the new side² = 2r² − r·√(4r² − side²), Pythagoras with the derived roots) gives polygons of 8, 16, 32, ... sides whose perimeter over
      the diameter closes on π; it is taken once two polygons agree to the place asked. CIRCLES from it: the circumference (π times the
@@ -474,6 +486,8 @@ function nameOf(x, byId, W) {
   if (x.rule === 'graph') return x.what === 'gradient' ? 'Gradient of a straight line' : 'The equation of a straight line';
   if (x.rule === 'simul') return 'Simultaneous equations, finding ' + x.want;
   if (x.rule === 'quad') return x.what === 'factorise' ? 'Factorising quadratics' : 'Solving quadratics';
+  if (x.rule === 'chance2') return { not: 'The probability of not happening', and: 'The probability of both', expected: 'Expected outcomes' }[x.what];
+  if (x.rule === 'stat' && x.st === 'table') return 'The mean from a frequency table';
   if (x.rule === 'circle') return { pi: 'Pi', circumference: 'The circumference of a circle', area: 'The area of a circle' }[x.what];
   if (x.rule === 'inequality') return 'Inequalities';
   if (x.rule === 'chance') return 'Probability';
@@ -507,6 +521,8 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'shape' && x.measure === 'triangle-any') return 'A triangle on grid points is the rectangle round it, less the right triangles (and any corner rectangle) between them.';
   if (x.rule === 'graph' && x.what === 'gradient') return 'A straight line\'s gradient is how far it goes up for each one across: the difference up divided by the difference across.';
   if (x.rule === 'graph') return 'A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).';
+  if (x.rule === 'chance2') return { not: 'All the outcomes together are certain (1), so the probability of something not happening is 1 less the probability that it does.', and: 'Two independent events both happen in that share of that share: their probabilities multiplied.', expected: 'In n tries, an event of probability p is expected p × n times.' }[x.what];
+  if (x.rule === 'stat' && x.st === 'table') return 'The mean from a frequency table: each value times how often it occurs, all added, shared by how many there are in all.';
   if (x.rule === 'circle' && x.what === 'pi') return 'π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.';
   if (x.rule === 'circle') return x.what === 'area' ? 'A circle\'s area is π times its radius squared.' : 'A circle\'s circumference is π times its diameter (2πr).';
   if (x.rule === 'quad' && x.what === 'factorise') return 'A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).';
@@ -557,6 +573,7 @@ function kindsOf(x, W) {
   if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
   if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
   if (['quad', 'inequality', 'chance', 'stat'].includes(x.rule)) return [{ unknown: x.arity, shown: 'symbols' }];
+  if (x.rule === 'chance2') return [{ unknown: x.arity, shown: 'words' }];
   if (x.rule === 'circle') return x.what === 'pi' ? [{ unknown: 1, shown: 'symbols' }] : [{ unknown: 2, shown: 'symbols' }, { unknown: 2, shown: 'words' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
@@ -591,6 +608,7 @@ function numbersOf(x, k) {
     if (x.solveKind === 'bracket') t[2] = t[0] * (t[1] + t[2]);   /* the right side made from the answer, so x is whole */
     const T = t.map(v => Q(v)), r = x.run(T); if (r && !(x.rule === 'hcf' && (r[0] < 2 || r[0] >= Math.min(T[0][0], T[1][0])))) return { args: T, result: r }; } return null; }
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
+  if (x.rule === 'chance2') { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = x.what === 'not' ? [Q(1 + h % 99)] : x.what === 'and' ? [Q(1 + h % 9), Q(1 + (h >>> 4) % 9)] : [Q(1 + h % 9), Q(10 * (1 + (h >>> 4) % 20))]; const r = x.run(T); if (r && !IDS.has(show(r))) return { args: T, result: r }; } return null; }
   if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
@@ -723,6 +741,14 @@ function questionOf(x, k, byId, W) {
     const [a, b, c, d] = vals.map(v => v[0]), m = ans[0], cc = b - m * a, e = 'y = ' + (m === 1 ? '' : m === -1 ? '-' : m) + 'x' + (cc ? (cc > 0 ? ' + ' + cc : ' - ' + -cc) : '');
     text = 'Find the equation of the straight line through (' + a + ', ' + b + ') and (' + c + ', ' + d + '). Write it as y = mx + c.';
     return { text, key: e + ' | rule: eqn ' + e, typed: [e], wrong: 'y = ' + m + 'x + ' + b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'chance2') {
+    if (x.what === 'not') { const p = vals[0][0]; text = 'The probability that a bus is late is ' + dec(Q(p, 100)) + '. What is the probability that it is not late?'; nm.slip = Q(p, 100); }
+    else if (x.what === 'and') { const [p, q] = vals.map(v => v[0]); text = 'The probability that Sam wins a game is ' + dec(Q(p, 10)) + '. The probability that Ali wins a different game is ' + dec(Q(q, 10)) + '. The games are independent. Work out the probability that both win.'; nm.slip = Q(p + q, 10); }
+    else { const [p, n] = vals.map(v => v[0]); text = 'The probability that a spinner lands on red is ' + dec(Q(p, 10)) + '. It is spun ' + n + ' times. How many times would you expect it to land on red?'; nm.slip = Q(p * n);
+      if (!whole(ans)) return null; nm.slip = Q(ans[0] + p); }
+  } else if (x.rule === 'stat' && x.st === 'table') {
+    const [f, g, h, k2] = vals.map(v => v[0]); text = 'A frequency table shows the number of pets owned by some children: ' + f + ' own 0 pets, ' + g + ' own 1 pet, ' + h + ' own 2 pets and ' + k2 + ' own 3 pets. Work out the mean number of pets per child.';
+    nm.slip = Q(g + 2 * h + 3 * k2, 4);   /* the slip: shared by the rows, not the children */
   } else if (x.rule === 'circle' && x.what === 'pi') {
     text = 'Work out π to ' + vals[0][0] + ' decimal places, as the perimeters of polygons in a circle close on it.'; nm.slip = Q(22, 7);
   } else if (x.rule === 'circle') {
@@ -1032,6 +1058,15 @@ function retired(hand, S) {
       /* averages and spread */
       const mn = /^Work out the mean of (\d+), (\d+), (\d+), (\d+) and (\d+)\.$/.exec(tx), mr = /^Here are five numbers: (\d+), (\d+), (\d+), (\d+), (\d+)\. Work out the (median|range)\.$/.exec(tx);
       if (mn || mr) { const v = (mn || mr).slice(1, 6).map(Number), st = mn ? 'mean' : mr[6], S3 = idea('stat', y => y.st === st), r = S3 && statOf(st, v); if (!r || key0 !== show(r)) return false; by.add(S3.id); return true; }
+      /* probability beyond one draw, and the mean from a frequency table: the numbers read with their point, worked by the web's own ideas */
+      const dq = w => { const k = (String(w).split('.')[1] || '').length; return Q(Math.round(+w * 10 ** k), 10 ** k); }, D2 = '(\\d+(?:\\.\\d+)?)';
+      const pn = new RegExp('^The probability that a bus is late is ' + D2 + '\\. What is the probability that it is not late\\?$').exec(tx);
+      const pa = new RegExp('^The probability that Sam wins a game is ' + D2 + '\\. The probability that Ali wins a different game is ' + D2 + '\\. The games are independent\\. Work out the probability that both win\\.$').exec(tx);
+      const pe = new RegExp('^The probability that a spinner lands on red is ' + D2 + '\\. It is spun (\\d+) times\\. How many times would you expect it to land on red\\?$').exec(tx);
+      const fm = /^A frequency table shows the number of pets owned by some children: (\d+) own 0 pets, (\d+) own 1 pet, (\d+) own 2 pets and (\d+) own 3 pets\. Work out the mean number of pets per child\.$/.exec(tx);
+      if (pn || pa || pe || fm) { const C2 = fm ? idea('stat', y => y.st === 'table') : idea('chance2', y => y.what === (pn ? 'not' : pa ? 'and' : 'expected')); if (!C2) return false;
+        const v = pn ? qadd(Q(1), [-dq(pn[1])[0], dq(pn[1])[1]]) : pa ? qmul(dq(pa[1]), dq(pa[2])) : pe ? qmul(dq(pe[1]), Q(+pe[2])) : Q(+fm[2] + 2 * +fm[3] + 3 * +fm[4], +fm[1] + +fm[2] + +fm[3] + +fm[4]);
+        const kv = new RegExp('^' + D2 + '$').test(key0) ? dq(key0) : null; if (!kv || !same(kv, v)) return false; by.add(C2.id); return true; }
       /* expanding a bracket (Expand 3(2x - 5)) */
       const ex = /^Expand (\d+)\((\d*)x ([+−]) (\d+)\)$/.exec(tx);
       if (ex) { const e = all.find(y => y.rule === 'expand'); if (!e) return false; const a = +ex[1], b = +(ex[2] || 1), c = +ex[4];
@@ -1071,6 +1106,8 @@ function lineValue(src, all, W) {
    it); none of those either, the view of the idea it came from. */
 /* A NAME'S WORDS AS A STATEMENT IS MATCHED BY THEM: words of four letters or more, each by its first seven (fractions meets fraction,
    factorising never meets factors) */
+/* a text's word roots, its words' first three letters: the name's words of four letters or more (min = 4), a statement's of three or more (add) */
+const ukRoots = (t, min = 4) => [...new Set((String(t || '').toLowerCase().match(new RegExp('[a-z]{' + min + ',}', 'g')) || []).map(w => w.slice(0, 3)))];
 const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 7)))];
 function ukView(all, byId, S, W) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
@@ -1091,7 +1128,11 @@ function ukView(all, byId, S, W) {
   const named = x => { const want = stems(nameOf(x, byId, W)); if (!want.length) return [];
     return UKS.filter(u => want.every(w => u.st.has(w))).map(u => u.n.id); };
   /* THE STATEMENTS AN IDEA IS MATCHED TO (kept on its node as `views`), and its key stage the earliest of theirs */
-  const views = x => [...new Set([...(own.get(x.id) || [])].concat(named(x)))].sort();
+  /* a statement bound by a retired template counts only where it also speaks of the idea: every word of the idea's name among its words, by
+     their first three letters (adding meets add); one that binds the template but is about something else (naming circle parts, for the
+     area of a circle) does not */
+  const speaks = (x, id) => { const want = ukRoots(nameOf(x, byId, W)), have = new Set(ukRoots(byNode.get(id).name, 3)); return want.length > 0 && want.every(w => have.has(w)); };
+  const views = x => [...new Set([...(own.get(x.id) || [])].filter(id => speaks(x, id)).concat(named(x)))].sort();
   const byNode = new Map((U.nodes || []).map(n => [n.id, n]));
   const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
   const of = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1))));
@@ -1099,4 +1140,4 @@ function ukView(all, byId, S, W) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { piTo, ukStems, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { piTo, ukStems, ukRoots, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };

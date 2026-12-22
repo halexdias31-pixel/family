@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry', 'least', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle', 'chance2'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -53,7 +53,7 @@ function faults(read, plant) {
       if (x.rule === 'nth') { const e = x.seq === 'square' ? D.nthSq(+vals[0]) : x.seq === 'times' ? D.nthGeo(+vals[0], +vals[1]) : D.nthOf(vals[0] ? +vals[0] : 0, +vals[1]); if (String(q.key).split('|')[0].trim() !== e) out.push(id + ': its rule ' + q.key + ' is not ' + e); }
       else if (x.rule === 'circle' && x.what !== 'pi') { /* π times the worked-out number: in terms of π, or to 1 place from the derived π */
         const k0 = String(q.key).split('|')[0].trim(); if (!(k0 === ans + 'π' || Math.abs(+k0 - +ans * Math.PI) < 0.06)) out.push(id + ': ' + k0 + ' is not π × ' + ans); }
-      else if (['factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) { /* an expression or ratio: the worked-out number stands in it */
+      else if (['factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule) && x.kind !== 'point') { /* an expression or ratio: the worked-out number stands in it */
         if (!new RegExp('(^|[^\\d])' + ans + '([^\\d]|$)').test(String(q.key).split('|')[0])) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans); }
       else if (x.rule === 'collect' || (x.rule === 'expand' && x.double)) { /* an expression: its worked-out number is the coefficient of its x */
         if (!new RegExp('(^|\\+ )' + ans + 'x( |$)').test(String(q.key).split('|')[0].trim())) out.push(id + ': ' + q.key + ' does not carry the worked-out ' + ans + 'x'); }
@@ -74,8 +74,8 @@ function faults(read, plant) {
   const order = R('./curriculum.js').levelsList(UK);   /* the UK file's levels, earliest first */
   W.nodes.forEach(n => { if (plant === 'borrow' && n.id === W.nodes[0].id) { n.levels = ['KS1']; n.views = []; }
     const vs = (n.views || []).map(v => ukNode.get(v.replace(/^uk:/, ''))).filter(Boolean), want = D.ukStems(n.name);
-    vs.forEach(u => { const binds = Object.entries(ret).some(([t, said]) => said.split(' ').includes(n.id) && [].concat(UK.templates[u.id] || []).includes(t)), names = want.length && want.every(w => D.ukStems(u.name).includes(w));
-      if (!binds && !names) out.push(n.id + ': matched to ' + u.id + ', which neither binds a template it retires nor names it'); });
+    vs.forEach(u => { const roots = D.ukRoots(n.name), binds = Object.entries(ret).some(([t, said]) => said.split(' ').includes(n.id) && [].concat(UK.templates[u.id] || []).includes(t)) && roots.length > 0 && roots.every(w => D.ukRoots(u.name, 3).includes(w)), names = want.length && want.every(w => D.ukStems(u.name).includes(w));
+      if (!binds && !names) out.push(n.id + ': matched to ' + u.id + ', which neither binds a template it retires while speaking of it, nor names it'); });
     const first = vs.flatMap(u => u.levels || []).filter(l => order.includes(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
     if (first !== undefined ? (n.levels || [])[0] !== first : (n.levels || []).some(l => order.includes(l))) out.push(n.id + ': shows ' + ((n.levels || [])[0] || 'no key stage') + ', not the earliest of its matched statements (' + (first || 'none') + ')'); });
   /* EVERY LEVEL HAS ITS OWN ROW: a set's key stage is its level's, never a fallback (Multiplying powers once showed as KS1) */
