@@ -14,7 +14,7 @@ const QG = require('./qgen.js'), PU = require('./premise-uses.js'), CU = () => r
 const esc = s => require('./gen.js').escText(String(s == null ? '' : s));
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 /* THE WEBS: the maths web (the UK maths file the concepts stand for) and the English web. */
-const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }];
+const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }, { country: 'web', subject: 'maths', web: 'derived' }];
 const PREFIX = 'WEB-';
 function concepts() { try { return require('../../data/settings/concepts.json').concepts || []; } catch (e) { return []; } }
 /* THE TEMPLATE THAT BEST MATCHES ITS TOPIC (owner, 21 Dec: "Expanding Brackets" showed an HCF question): a node the web maps its templates to
@@ -50,7 +50,11 @@ function card(t, C, UK) {
   const nodeName = id => { const x = (e.T.nodes || []).find(y => y.id === id); return x ? x.name : id; };
   /* WHAT IT RESTS ON: each need by name, a premise with its own statement (maths: concepts.json; English: englishWeb `premises`) */
   let rests = [], statement = '', views = [];
-  if (maths) {
+  if (n.def) {
+    /* A DERIVED IDEA (tools/lib/maths-derive.js): it rests on the idea it came from (back to the premise), its statement its definition in words */
+    rests = (n.from || []).map(nodeName); if (n.premise) rests = [];
+    statement = n.def;
+  } else if (maths) {
     const c = (C.bySt.get('uk:' + node) || []).slice().sort((a, x) => a.statements.length - x.statements.length)[0];
     if (c) { rests = (c.needs || []).map(x => { const k = C.byId.get(x.concept); return name(x.concept) + (k && k.from === 'premise' && k.statement ? ' (' + k.statement.replace(/\.$/, '') + ')' : ''); });
       views = (c.statements || []).map(s => s.replace(/^uk:/, '')).map(id => UK.maths.get(id) || ''); }
@@ -68,7 +72,7 @@ function card(t, C, UK) {
   const q = b ? QG.generate(b, 0, e.T) : null, key = q ? String(q.key).split('|')[0].trim() : '';
   const parts = [
     '<p><b>Rests on:</b> ' + (rests.length ? rests.map(esc).join('; ') : 'nothing before it: it is where the web starts') + '</p>',
-    statement ? '<p><b>' + (maths ? 'Statement' : 'Rule') + ':</b> ' + esc(statement) + '</p>' : '',
+    statement ? '<p><b>' + (n.def ? 'What it is' : maths ? 'Statement' : 'Rule') + ':</b> ' + esc(statement) + '</p>' : '',
     q ? '<p><b>Worked example:</b></p>' + (q.diagram ? q.diagram.svg || '' : '') + (q.say ? '<p data-say="' + require('./gen.js').escAttr(q.say) + '">' : '<p>') + html(q.text) + '</p>' : '',
     q ? '<p><b>Answer:</b> ' + html(key) + '</p>' : '',
     views.length ? '<p><b>In the curriculum:</b></p><ul>' + views.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : ''];
