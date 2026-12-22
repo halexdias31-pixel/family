@@ -46,7 +46,7 @@
   ]
  },
  "priority": [
-  "The site must be usable: it feels instant. Stay on Google Apps Script and Sheets; hide latency by design (cached data at once, optimistic saves, prefetch, service worker). Cloudflare is built but parked; no paid plan.",
+  "The site must be usable: it feels instant. Stay on Google Apps Script and Sheets; hide latency by design (cached data at once, optimistic saves, prefetch, service worker). Cloudflare: not now (owner, 22 Dec); no paid plan.",
   "Then: refactor until it is super stable."
  ],
  "order": [
@@ -58,7 +58,7 @@
   "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
   "Print and post via Lulu (owner's test keys done, 13 Dec; being wired).",
   "Queued (owner, 13 Dec), bare-bones on the one core, after the refactor items: reels as media tasks; files on tasks (Uploadable built, hidden); tools as tasks (speed reader, Gmail sync off, room organiser, LEGO verifier); games as tasks (Flappy Bird, emulators, 4-player chess, hometown racer); weekly email rebuilt, sending off.",
-  "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
+  "Cloudflare: not moving to it, at least not now (owner, 22 Dec)."
  ],
  "decisions": {
   "Model and tasks": [
@@ -76,7 +76,7 @@
    "No tasks inside tasks; every group comes from Finder steps (settled).",
    "Kept forever, deleted never shown (owner, 9 and 13 Dec): items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Attempts, done marks and messages are never purged (tools/checks/kept-forever.js). Nothing is deleted on the site (no Delete). A deleted thing (shared ones included) is never shown again, to anyone: no Deleted choice, no restore on the site; its record stays until the 30-day purge.",
    "Settings are tasks (owner, 11 Dec): site settings now in code or settings files (prices, fasting rules, prayer lists and the like) become tasks visible only to the owner, with their values in the tasks' notes. Claude's notes live in the store like every other kind (owner, 15 Dec): the claude_notes tab is moved into the store by a backed-up owner job, its counts proven, then its tab no longer read.",
-   "Money (owner, 11 and 13 Dec; replaces 10 Dec \"booking money is open on the booking\"): money totals are just the Finder summing the price detail over whatever is selected; no special money code. A task's money details (price, tutor pay, profit, venue cost, card fees) are seen by its maker alone: \"the client and the tutor should not see the price\" (data/settings/schema.json sees.maker; nobody is hidden from for being a child). No payments or invoices. One price formula for every lesson (js/core-price.js): per-tutor subject and level multipliers, the discount off the teaching, each extra seat the tutor's own share, bank holidays by formula, never a list (Nov).",
+   "Money (owner, 22 Dec; replaces 13 Dec \"seen by its maker alone\"): a task's money details (price, tutor pay, profit, venue cost, card fees) are seen by everybody on the task. Money totals are just the Finder summing the price detail over whatever is selected; no special money code. No payments or invoices. One price formula for every lesson (js/core-price.js): per-tutor subject and level multipliers, the discount off the teaching, each extra seat the tutor's own share, bank holidays by formula, never a list (Nov).",
    "Lessons and bookings (owner, 9, 10 and 15 Dec): a booking is a task with activity booking (a time, a place and a price); booking a lesson is adding a task; no lesson requests. A club is a task shared by many. Who sees whom on a lesson comes from its task, not the log (\"everyone on the lesson task can see each other\"): a booking task's maker, people and shared_with all see each other, each one's teaching seat from their own account; the event log's Book and Cancel rows are no longer read for it (backend booking.gs participantsOf, people.gs seesWhom_; tools/checks/signin-reads.js).",
    "Names as their source wrote them (owner, 13 Dec): a name is said as its source wrote it, never re-cased; centuries in time's order (BC before AD); an episode is never a movie (it sits under its series)."
   ],
@@ -158,7 +158,7 @@
    "Sharing (owner, 11 Dec): anyone can share any task with any account; sharing is always full access: everyone on a shared task sees it, types in its pill and ticks it for themselves (done on a shared task is per person, final), with no view-only sharing; nobody can remove themselves from it. No sharing a group of tasks: learning resources (questions, papers, cards) are already tasks shared with everyone. Homework is not a feature, just a task the owner makes and shares.",
    "Everything typed is private to its writer (owner, 9, 15 and 19 Dec): every entry in a task's pill (answers, notes, how it went) is seen only by the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging. Each person's answers are visible only to them: no summaries of others' attempts and no progress view; the parents' and tutors' view of children's answers (the answer kind, submissions.kids) is removed (\"the student sees what they see and I see what I see; I don't even want to be able to see their attempts\"; \"only a child can see their stored answers, fine\") (tools/checks/answers-own.js).",
    "People (owner, 11 Dec): a person is just a task that has an account: one kind; \"can sign in\" is a detail of the task. Accounts and profiles are the same thing (an account is a profile that can sign in); a profile is a task about the person, shared like any task; a profile photo is an image on the profile task; your own card is your settings. Places (venues) are accounts no one signs into; lessons are shared with them like with a person.",
-   "Nobody signs up: the owner makes accounts by asking Claude. There is an AI account called Daive, an account like any other.",
+   "Nobody signs up: the owner makes accounts by asking Claude. There is an AI account called Daive, an account like any other; it stays (owner, 22 Dec). It was made to answer questions; with no chat on the site, what it does is worked out in this document.",
    "Open to anyone (owner, 9 and 10 Dec): the whole site, learning content included, is open to anyone: no sign-in page and no Guest button; it opens straight on the Finder, unlocked. A phone remembers a person's tasks one way for everyone (js/store.js dataKeep_), cleared on sign-out.",
    "Signing in (owner, 10 and 11 Dec): the Sign in card under Person is the only way to sign in, taking handle and PIN in its one pill (no small card rule; tools/checks/sign-pill.js); no sign-in button anywhere else. It says what it is doing: \"Signing in…\" on the item at once, then the answer or the error on the card, never silence. One handle per account (no old-handle list). A device stays signed in until Sign out, with no expiry or timeouts, on any number of devices at once. No wrong-PIN limit or lockout. No forgotten-PIN feature: the person asks the owner, who asks Claude to reset it.",
    "Price is just a detail on a task; there is no hiding by age (see Model and tasks: Money for who sees money). People under 18 keep showing by first name only, for now (owner, 10 Dec).",
@@ -590,7 +590,7 @@
    "area": "Later",
    "status": "parked",
    "name": "Cloudflare backend",
-   "say": "Workers and D1, phase 1 built beside the old one; phase 2 waits on the owner (account, token, paid plan). Future, not now (owner, 13 Dec).",
+   "say": "Workers and D1, phase 1 built beside the old one; not moving to it, at least not now (owner, 22 Dec).",
    "where": "docs/cloudflare-plan.md"
   },
   {
@@ -754,9 +754,6 @@
   "LEGO trade-in: replaced by the LEGO verifier tool (owner, 13 Dec)."
  ],
  "open": [
-  "Corbett handwriting marking.",
-  "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Daive (the AI account): undecided (owner, 10 Dec): does it do tasks?",
-  "Cloudflare (10 Dec, docs/cloudflare-plan.md): move the backend code to a Worker with Sheets kept as the Ledger (ends the 200-version cap; about 2.6 s to under 0.6 s a call, estimated) needs Workers Paid at $5/month, against the no-paid-plan order; or stay on Apps Script; or try to fit the Free plan first."
+  "Daive (the AI account): stays; it was made to answer questions, but the site has no chat. What should it do? (owner, 22 Dec)"
  ]
 }
