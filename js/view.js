@@ -227,18 +227,22 @@ function nextSteps(items) {
 const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in the key */
 const NEXT_STEPS_LIB_ = new Map(); /* by path, the last 12 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const LISTED_SRC_ = new WeakMap(); let STEPS_SAID_ = {};
 function nextStepsLib_(items, path, n) {
   if (typeof learnRows_ !== 'function' || typeof recSrc_ !== 'function') return null;
   const rows = learnRows_(); if (!rows.length || !items.length) return null;
   const mine = nextStepsLib_.rows === rows ? nextStepsLib_.set : (nextStepsLib_.set = new Set(rows));
   nextStepsLib_.rows = rows;
   const src = new Array(items.length), other = [];
-  for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
+  const now = typeof tickNow_ === 'function' ? tickNow_() : '', L = typeof tickListed_ === 'function'; /* whether a library row is a listed task, kept with the row for the minute and viewer (a tap asked it of every record) */
+  for (let i = 0; i < items.length; i++) { const x = items[i], r = recSrc_(x); if (!r) return null;
+    if (L) { let t = r && typeof r === 'object' ? LISTED_SRC_.get(r) : null; if (!t || t.now !== now || t.u !== USER || t.x !== x) { t = { now, u: USER, x, v: tickListed_(x) }; if (r && typeof r === 'object') LISTED_SRC_.set(r, t); } if (t.v) return null; }
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, TASK_KINDS.steps || [], TASK_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
+  const decl = STEPS_SAID_.steps === TASK_KINDS.steps && STEPS_SAID_.ends === TASK_KINDS.ends && STEPS_SAID_.n === (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length ? STEPS_SAID_.s : (STEPS_SAID_ = { steps: TASK_KINDS.steps, ends: TASK_KINDS.ends, n: (TASK_KINDS.steps || []).length + ':' + (TASK_KINDS.ends || []).length, s: JSON.stringify([TASK_KINDS.steps || [], TASK_KINDS.ends || []]) }).s; /* the details as declared, said once while they are the same objects */
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER]) + decl; /* and the details as declared */ } catch (e) { return null; }
   if (other.length > MEASURE_.keepMax) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / MEASURE_.keepMs)] };
 }
@@ -349,8 +353,10 @@ const detailNames_ = () => detailNames__ || (detailNames__ = new Set(Object.valu
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
 const label_ = (k, p) => { /* no exceptions (owner, 21 Dec): every label is the detail's own name in words; a name that reads badly is renamed */
+  /* worked out once a kind, detail and language, kept on the function (a paint said a kind's label for every record: kindSay_) */
+  const M = label_.once || (label_.once = new Map()), key = (typeof lang_ === 'function' ? lang_() : '') + '\u0000' + k + '\u0000' + p, had = M.get(key); if (had !== undefined) return had;
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  return capFirst_(sayWords_(s)); }; /* in the person's language (sayWords_). because: persons */
+  const v = (() => { return capFirst_(sayWords_(s)); })(); M.set(key, v); return v; }; /* in the person's language (sayWords_). because: persons */
 const detailWords_ = (k, p, v) => {
   if (detailUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   if (detailUnit_(k, p) === SHARED_SETTINGS.currency && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) }); /* a price in pounds (owner, 11 Dec: one task standard) */
