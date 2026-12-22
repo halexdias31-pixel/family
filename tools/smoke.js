@@ -71,7 +71,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
       return null; } });
   const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
   const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };
-  /* NOBODY SIGNS UP (owner.json, People): no Create account choice; an account the owner made signs in through People › Sign in. */
+  /* ANYONE SIGNS UP (owner, 22 Dec): on the Sign in card itself (new <name> <PIN>), never a separate Create account choice. */
   if (await mk.evaluate(() => !!document.querySelector('[data-do="sign-create"]'))) bad.push('sign-up: a Create account choice is drawn');
   await SB.signInItem(mk, NA.handle, NA.pin, { home: true });
   {

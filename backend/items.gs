@@ -15,7 +15,9 @@ function taskKind_(kind) {
    (accepted links, carer to child only: a child is not in the set of a carer's own tasks), and, on first need, those they teach. */
 function taskViewer_(row) {
   if (!row) return { row: null, id: '', site: false, family: [], children: null, reach: null };
-  const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
+  /* A CHILD'S PARENTS (owner, 22 Dec): the children who named this account as a parent at sign-up (post-signin.gs postSignUp_; `family` rows).
+     The link's only effect is the sharing in taskSharedWith_. */
+  const id = pidOf_(row), cares = id ? read(TAB.family).rows.filter(r => parentIdOf_(r) === S(id) && childIdOf_(r)).map(childIdOf_) : [];
   return { row, id, site: holdsSite_(row), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names: every account is the same (owner, 9 Dec), so a guest or a member. */
@@ -67,7 +69,9 @@ function taskWriters_(kind, spec, data) {
   return out;
 }
 const taskMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && taskWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;
-function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (taskSetWords_(via) && sharedOn_(taskPeople_(spec, data), v.id)); }
+function taskSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (taskSetWords_(via) && sharedOn_(taskPeople_(spec, data), v.id))
+  /* EVERY TASK A CHILD MAKES OR IS GIVEN IS SHARED WITH THEIR PARENTS (owner, 22 Dec): a task whose set holds one of the viewer's children (taskViewer_ family). */
+  || (spec === taskKind_('task') && (v.family || []).some(c => sharedOn_(taskOwners_(spec, data), c) || sharedOn_(taskPeople_(spec, data), c))); }
 
 /* THE DETAILS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
