@@ -174,7 +174,8 @@
   "Waiting (owner, 13 Dec; replaces \"while it loads, the path alone\", 6 Dec, and \"no loading indicator\", 7 Dec): every tap responds in the same frame. The tapped tag fills as chosen at once; anything not ready yet is drawn as a blank tag outline of the same shape, gently pulsing, until the real value arrives (js/view.js pending_, css .pill.pending: the one placeholder, no per-screen or per-kind spinner). Saves show at once, save through the outbox with retry, and a save that finally fails is undone on screen and said with one tag.",
   "One layout on every screen (owner, 14 Dec; replaces the side-by-side cards of #2448): phone and PC look the same, one column of cards a phone's width, centred, the path above; nothing changes with the screen's size but the centring. tools/checks/layout-same.js.",
   "Cards only at a finished branch, no own-card exception (owner, 14 Dec): one's own card waits for its branch like any card; Sign out, Change PIN and the Siri address stay tags on one's own card, reached through Person's steps. No Sign in exception either (owner, 15 Dec): the Sign in card is an ordinary card, reached through Person's steps like any other; live-check, smoke and the checks that sign in walk there (tools/lib/own-card.js SIGN_STEP). tools/checks/leaf-cards.js, tools/lib/own-card.js.",
-  "Tools, not Share (owner, 13 Dec): print and post (Lulu) and the e-ink screen are tools, tasks under Task › Tool like the calculator; Share no longer offers them. Sharing a task with an account: undecided, left as it is."
+  "Tools, not Share (owner, 13 Dec): print and post (Lulu) and the e-ink screen are tools, tasks under Task › Tool like the calculator; Share no longer offers them. Sharing a task with an account: undecided, left as it is.",
+  "A topic's set is a ladder (owner, 22 Dec): every kind of question the topic has, simplest to hardest, then more practice."
  ],
  "features": [
   {

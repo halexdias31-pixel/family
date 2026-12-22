@@ -493,7 +493,20 @@ function markCriteria_(x, given, A, D) {
   /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
   const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
 }
-function markAnswer_(x, given, verdict, A, D) {
+/* A NUMBER AS ANY LANGUAGE WRITES IT (owner, 22 Dec: any country): a typed answer read as typed, then with its numbers read the comma way
+   (1.234,5 and 3,5: a point groups thousands, a comma marks the decimal) and the point way (1,234.5: a comma groups thousands); it is right when
+   any reading is. A wrong verdict still rests on the answer as typed. because: world:cldr */
+function markReadings_(g) {
+  const s = String(g), group = mark => new RegExp('(\\d)\\' + mark + '(?=\\d{3}(?!\\d))', 'g');
+  /* a point groups thousands only beside a decimal comma or as two groups (1.234,5; 1.234.567): 19.435 alone stays nineteen point four three five */
+  const comma = s.replace(/\d[\d.]*\.\d{3}(?:,\d+|\.\d{3})[\d.,]*|\d+,\d+/g, n => n.replace(group('.'), '$1').replace(/(\d),(\d)/, '$1.$2')), point = s.replace(group(','), '$1');
+  return [...new Set([s, comma, point])];
+}
+function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when any reading is (markReadings_), else as typed */
+  const rs = markReadings_(given == null ? '' : given), first = markAnswerAs_(x, rs[0], verdict, A, D);
+  return first === true || rs.slice(1).some(r => markAnswerAs_(x, r, verdict, A, D) === true) ? true : first;
+}
+function markAnswerAs_(x, given, verdict, A, D) {
   /* A STORED "RIGHT" IS MARKED AGAIN TOO (owner, 14 Dec: answers "don't always work out"): it shows right only while the marker today says so;
      one whose words have not come yet stands as stored. tools/checks/answer-path.js */
   if (verdict === 'right') { if (!String(given || '').trim()) return true; verdict = 'sent'; }
@@ -509,7 +522,7 @@ function markAnswer_(x, given, verdict, A, D) {
   if (markNumAmong_(g.split('\n')[0], x[A.key], x[A.accept], A.or)) return null; /* the key's number among others (35 + 1, 35 or 36): can not be marked yet, never a wrong score */
   return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
 }
-if (typeof module !== 'undefined') module.exports = { markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the

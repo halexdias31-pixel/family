@@ -173,7 +173,7 @@ function learnRowsNow_(use) {
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
-  out.forEach(x => Object.assign(x, bare(LEARN.words[learnWire_(x)])));
+  out.forEach(x => Object.assign(x, learnInLang_(bare(LEARN.words[learnWire_(x)]))));
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
@@ -185,6 +185,15 @@ function learnRowsNow_(use) {
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
    in its own words (so nothing that marks reads it); a part with no figure of its own is lent its stem's, else a sibling part's, whenever
    the row names a figure (`figure`) or its words refer to one (learnFigNeed_). Pure, for tools/checks/figure-shown.js. Returns part -> stem row. because: word:shows */
+/* A QUESTION'S WORDS IN THE PERSON'S LANGUAGE (owner, 22 Dec: any language): words that carry `words_lang` (tools/lib/qgen.js: each language's
+   own sentence of the same question) show the person's (lang_), else the English; the answer and its key are one. because: persons */
+function learnInLang_(w) {
+  if (!w || w.words_lang == null) return w;
+  const o = Object.assign({}, w); delete o.words_lang;
+  let L = null; try { L = typeof w.words_lang === 'string' ? JSON.parse(w.words_lang) : w.words_lang; } catch (e) { L = null; }
+  const mine = L && typeof lang_ === 'function' && L[lang_()];
+  return mine ? Object.assign(o, mine) : o;
+}
 function learnStems_(rows, stems, wordsOf, F) {
   const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
   stems.forEach(s => by.set(k(s), s));

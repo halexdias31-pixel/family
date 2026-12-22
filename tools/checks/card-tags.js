@@ -13,14 +13,15 @@ const ROWS = [];
   kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), set: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
-  let code = [grab(sh, /^function pathSteps_\([^)]*\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
+  let code = [grab(sh, /^function pathSteps_\([^)]*\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const valueParts_ = .*\n.*$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const CARD_WORD_GAP_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const CARD_PART_NOT_ = .*$/m), grab(sh, /^const cardParts_v_ = .*$/m), grab(sh, /^const cardDetailWord_ = .*$/m), grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
+  if (plant === 'whole') code = code.replace("const valueParts_ = v => String(v == null ? '' : v)", "const valueParts_ = v => [String(v)]; const unsplit_ = v => String(v == null ? '' : v)");
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.detail)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
   if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && !tickListed_(x) ? ''", "(!x ? ''");
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
-  if (plant === 'combined') code = code.replace("question: v => 'Q' + v", "question: v => 'Paper 1H \\u00b7 Q' + v");
+  if (plant === 'combined') code = code.replace("question: v => valueParts_(v).map((t, i) => (i ? t : 'Q' + t))", "question: v => valueParts_(v).map((t, i) => (i ? t : 'Paper 1H \\u00b7 Q' + t))");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
   if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
@@ -29,11 +30,14 @@ function load(read, plant) {
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffTasksBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
     cardNumber_: x => x.question, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.set + ' Q' + x.question, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
-  vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_;', ctx);
+  vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_; this.parts = valueParts_; this.say = CARD_PILL_SAY_;', ctx);
   return ctx;
 }
 function faults(read, plant) {
   const out = []; let C; try { C = load(read, plant); } catch (e) { return ['js/shell.js cardTags_ does not load: ' + e.message]; }
+  /* A VALUE WITH PARTS IS ONE TAG PER PART (owner, Cards v4: "1(ai)" was one tag): a question number is its parts in order, no brackets. */
+  [['1(ai)', '1 a i'], ['3(c)(ii)', '3 c ii'], ['1b', '1 b'], ['12', '12'], ['Genesis 3:5', 'Genesis 3 5']].forEach(([v, want]) => { const got = C.parts(v).join(' '); if (got !== want) out.push('"' + v + '" is not one tag per part: ' + got); });
+  if (String(C.say.question('2(a)(i)')).split(' \u00b7 ').length !== 3) out.push('the question pill 2(a)(i) is not three tags');
   let seed = 7; const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
   for (let k = 0; k < 40; k++) {
     /* a random path: some facets fixed to a row's value, some Does not matter, the rest not chosen. */
@@ -76,7 +80,7 @@ function faults(read, plant) {
 module.exports = {
   fail: "a card's pills are not the facets its path left open", pass: "for 40 random paths every card's pills are the open facets, each once, each the Finder's own choice; one card, no slot",
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a fixed value said again under another facet (1st Class Maths as the source)', p: 'again' }, { what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
+  breaks: [{ what: 'a question number 1(ai) drawn as one tag', p: 'whole' }, { what: 'a fixed value said again under another facet (1st Class Maths as the source)', p: 'again' }, { what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
 };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');

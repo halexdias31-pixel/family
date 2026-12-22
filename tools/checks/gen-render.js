@@ -76,7 +76,7 @@ function faults(plant) {
   if (!plant) console.log('gen-render: ' + o.n + ' generated templates opened on their cards');
   return o.faults;
 }
-module.exports = {
+module.exports = { RAW,
   fail: 'a generated question is not whole on its card, or its key does not score there',
   pass: 'each generated template with a figure or drawing, and one per subject, whole on its card and its key scoring full marks',
   run: (text, tracked, plant) => faults(plant),
