@@ -30,7 +30,7 @@ const manyAsked_ = h => { const s = String(h || ''), t = s.replace(/<[^>]*>/g, '
 /* MATHS NOTATION FLATTENED (owner, 21 Dec: Iteration read "un + 1 = un/10 + 2"): a lone small letter run straight into its index -- "un + 1", or a
    letter and a figure or n just before an equals sign ("u1 =", "xn =") -- outside <sub>/<sup>: a subscript or power the import read on the
    line ("× 10−2", "f−1(x)" too), or a tall bracket left as its pieces (⎧ ⎩, a stacked bracket the reader did not join), so the question no longer says what the paper prints. The importer writes them as <sub>/<sup> (tools/lib/paper-maths.js inlineSubs). */
-const FLAT_MATHS_ = /[\u239b-\u23ad]|\u00d7 ?10 ?[\u2212\u2013-]\d{1,2}\b|(?<![\w&;#\/.])\d+[a-z]\d\b(?![.,]\d)|\b[fgh] ?[\u2212\u2013-]1 ?\(|(?<![\w&;>#\/.])[a-z](?:n ?[+\u2212-] ?1|n|\d)(?=\s*=(?!=))|(?<![\w&;>#\/.])[a-z]n ?[+\u2212-] ?1\b/;
+const FLAT_MATHS_ = /[\u239b-\u23ad]|\u00d7 ?10 ?[\u2212\u2013-]\d{1,2}\b|(?<![\w&;#\/.])\d+[a-z]\d\b(?![.,]\d)|\b[fgh] ?[\u2212\u2013-]1 ?\(|(?<![\w&;>#\/.])[a-z](?:n ?[+\u2212-] ?1|n|\d)(?=\s*=(?!=))|(?<![\w&;>#\/.-])[a-z]n ?[+\u2212-] ?1\b(?!-)/; /* (never a chemical name's locant, "prop-2-en-1-ol": 22 Dec) */
 const flatMaths_ = h => FLAT_MATHS_.test(String(h || '').replace(/<(sub|sup)>[\s\S]*?<\/\1>/gi, '\u2022').replace(SVG_ALL_, ' ').replace(/<[^>]*>/g, ' '));
 const learnWordsLost_ = x => typeof x.html === 'string' && (LEARN_LOST_MARK_.test(x.html + ' ' + String(x.stem || '')) || flatMaths_(x.html)
   || manyAsked_(x.html) || figNoGrid_(x.html, x.html + String(x.stem || '') + String(x.diagram || ''))
