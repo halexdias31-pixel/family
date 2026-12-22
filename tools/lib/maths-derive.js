@@ -173,6 +173,15 @@ const statOf = (st, v) => { const o = v.slice().sort((a, b) => a - b), c = new M
   if (st === 'mean') { const s = v.reduce((a, b) => a + b, 0); return s % v.length ? null : Q(s / v.length); }
   if (st === 'median') return Q(o[2]); if (st === 'range') return Q(o[4] - o[0]);
   const top = Math.max(...c.values()), modes = [...c].filter(([, n]) => n === top); return top > 1 && modes.length === 1 ? Q(modes[0][0]) : null; };
+/* π TO p PLACES BY ARCHIMEDES' DOUBLING, in whole numbers (BigInt): radius 10^(p+6), the square's side² 2r², each doubling's new side² from
+   Pythagoras; the whole root by search (halving the range). Stops when two polygons agree to p places; that agreement is the answer. */
+const isqrtBig = n => { if (n < 2n) return n; let lo = 1n, hi = n; while (lo < hi) { const m = (lo + hi + 1n) >> 1n; if (m * m <= n) lo = m; else hi = m - 1n; } return lo; };
+const PI_MEMO = new Map();
+const piTo = p => { if (PI_MEMO.has(p)) return PI_MEMO.get(p);
+  const r = 10n ** BigInt(p + 6), r2 = r * r, toP = v => { const u = 10n ** 6n; return (v + u / 2n) / u; };   /* v is π × 10^(p+6); rounded to p places */
+  let n = 4n, s2 = 2n * r2, last = null;
+  for (let i = 0; i < 60; i++) { const est = toP(n * isqrtBig(s2 * r2) / (2n * r)); if (last !== null && est === last) break; last = est; s2 = 2n * r2 - r * isqrtBig(4n * r2 - s2); n *= 2n; }
+  const q = Q(Number(last), 10 ** p); PI_MEMO.set(p, q); return q; };
 const hcfOf = (a, b) => { for (let g = Math.min(a, b); g > 1; g--) if (a % g === 0 && b % g === 0) return g; return 1; };
 const accSay = acc => (acc.places ? ' Give your answer to ' + acc.places + ' decimal place' + (acc.places > 1 ? 's' : '') + '.' : ' Give your answer to ' + acc.sf + ' significant figures.');
 function approx(sl, pr, pw, plus, acc) {
@@ -284,7 +293,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair', 'shape', 'tri', 'slant', 'solve', 'sequence', 'nth', 'expand', 'round', 'collect', 'hcf', 'factorise', 'ratio', 'law', 'graph', 'simul', 'quad', 'inequality', 'chance', 'stat', 'circle'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -422,6 +431,14 @@ function ideas(S) {
      mode (the one counted most), the range (the largest less the smallest) */
   if (div && ord && div.gen + 1 <= G) ['mean', 'median', 'mode', 'range'].forEach(st => add({ id: div.id + '.' + st, rule: 'stat', st, from: st === 'mean' ? div.id : st === 'range' ? minus.id : ord.id, arity: 5,
     run: t => { if (t.length !== 5 || !t.every(natural)) return null; const v = t.map(q => q[0]), r = statOf(st, v); return r == null ? null : r; }, fast: t => statOf(st, t.map(q => q[0])) }, div.gen + 1));
+  /* π, DERIVED (Archimedes): a square in a circle of radius r has side² = 2r² (Pythagoras on two radii); halving each side again and again
+     (the new side² = 2r² − r·√(4r² − side²), Pythagoras with the derived roots) gives polygons of 8, 16, 32, ... sides whose perimeter over
+     the diameter closes on π; it is taken once two polygons agree to the place asked. CIRCLES from it: the circumference (π times the
+     diameter) and the area (π times the radius squared), in terms of π or to a stated accuracy. */
+  const sl0 = all.find(x => x.rule === 'slant');
+  if (sl0 && sl0.gen + 1 <= G) { const pi = { id: sl0.id + '.pi', rule: 'circle', what: 'pi', from: sl0.id, arity: 1, kind: 'point', run: ([p]) => (p && natural(p) && p[0] >= 1 && p[0] <= 4 ? piTo(p[0]) : null), fast: ([p]) => piTo(p[0]) };
+    add(pi, sl0.gen + 1);
+    ['circumference', 'area'].forEach(m => add({ id: pi.id + '.' + m, rule: 'circle', what: m, from: pi.id, arity: 2, run: ([r, g]) => (g && natural(r) && natural(g) && r[0] >= 1 ? Q(m === 'area' ? r[0] * r[0] : 2 * r[0]) : null), fast: ([r]) => Q(m === 'area' ? r[0] * r[0] : 2 * r[0]) }, sl0.gen + 2 <= G ? sl0.gen + 2 : sl0.gen + 1)); }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
   BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
@@ -457,6 +474,7 @@ function nameOf(x, byId, W) {
   if (x.rule === 'graph') return x.what === 'gradient' ? 'Gradient of a straight line' : 'The equation of a straight line';
   if (x.rule === 'simul') return 'Simultaneous equations, finding ' + x.want;
   if (x.rule === 'quad') return x.what === 'factorise' ? 'Factorising quadratics' : 'Solving quadratics';
+  if (x.rule === 'circle') return { pi: 'Pi', circumference: 'The circumference of a circle', area: 'The area of a circle' }[x.what];
   if (x.rule === 'inequality') return 'Inequalities';
   if (x.rule === 'chance') return 'Probability';
   if (x.rule === 'stat') return { mean: 'The mean', median: 'The median', mode: 'The mode', range: 'The range' }[x.st];
@@ -489,6 +507,8 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'shape' && x.measure === 'triangle-any') return 'A triangle on grid points is the rectangle round it, less the right triangles (and any corner rectangle) between them.';
   if (x.rule === 'graph' && x.what === 'gradient') return 'A straight line\'s gradient is how far it goes up for each one across: the difference up divided by the difference across.';
   if (x.rule === 'graph') return 'A straight line through two points is y = mx + c: m its gradient, c where it crosses the up axis (y when x is 0).';
+  if (x.rule === 'circle' && x.what === 'pi') return 'π is the circumference over the diameter of any circle: polygons in it, each with twice the sides of the last (Pythagoras halves each side), have perimeters that close on it.';
+  if (x.rule === 'circle') return x.what === 'area' ? 'A circle\'s area is π times its radius squared.' : 'A circle\'s circumference is π times its diameter (2πr).';
   if (x.rule === 'quad' && x.what === 'factorise') return 'A quadratic x^2 + bx + c factorises as (x + p)(x + q) where p and q add to b and multiply to c (double brackets undone).';
   if (x.rule === 'quad') return 'A product is 0 only when one of its parts is: factorise, then each bracket equal to 0 gives an answer.';
   if (x.rule === 'inequality') return 'An inequality keeps its order when the same number is added to or taken from both sides: undo as in an equation.';
@@ -537,6 +557,7 @@ function kindsOf(x, W) {
   if (x.rule === 'graph') return [{ unknown: 4, shown: 'words' }].concat(x.what === 'gradient' ? [{ unknown: 4, shown: 'grid' }] : []);
   if (x.rule === 'simul') return [{ unknown: 4, shown: 'symbols' }];
   if (['quad', 'inequality', 'chance', 'stat'].includes(x.rule)) return [{ unknown: x.arity, shown: 'symbols' }];
+  if (x.rule === 'circle') return x.what === 'pi' ? [{ unknown: 1, shown: 'symbols' }] : [{ unknown: 2, shown: 'symbols' }, { unknown: 2, shown: 'words' }];
   if (x.rule === 'sequence' || x.rule === 'nth') return [{ unknown: 2, shown: 'symbols' }];
   if (x.rule === 'shape' && /^compound/.test(x.measure)) return [{ unknown: 6, shown: 'grid' }];
   if (x.rule === 'shape' || x.rule === 'slant') return [{ unknown: 4, shown: 'words' }, { unknown: 4, shown: 'grid' }];
@@ -570,6 +591,7 @@ function numbersOf(x, k) {
     if (x.solveKind === 'bracket') t[2] = t[0] * (t[1] + t[2]);   /* the right side made from the answer, so x is whole */
     const T = t.map(v => Q(v)), r = x.run(T); if (r && !(x.rule === 'hcf' && (r[0] < 2 || r[0] >= Math.min(T[0][0], T[1][0])))) return { args: T, result: r }; } return null; }
   if (x.rule === 'solve' && x.solveKind) { for (let j = 0; j < 20000; j++) { const h = hash(x.id + j), n = x.arity, t = Array.from({ length: n }, (_, i) => 1 + ((h >>> (4 * i)) % 15)).map(v => Q(v)), r = x.run(t); if (r) return { args: t, result: r }; } return null; }
+  if (x.rule === 'circle') { const h = hash(x.id + k.shown), T = x.what === 'pi' ? [Q(3)] : [Q(2 + h % 9), Q(k.shown === 'words' ? 1 : 2)]; return { args: T, result: x.run(T) }; }
   if (x.rule === 'collect') { const h = hash(x.id + k.shown), t = x.two ? [2 + h % 6, 2 + (h >>> 3) % 6, 2 + (h >>> 6) % 6, 2 + (h >>> 9) % 6] : [2 + h % (k.shown === 'words' ? 8 : 3)]; const T = t.map(v => Q(v)); return { args: T, result: x.run(T) }; }
   if (x.rule === 'shape' && (x.measure === 'parallelogram' || x.measure === 'trapezium')) { for (let j = 0; j < 2000; j++) { const h = hash(x.id + j), T = [1 + h % 6, 2 + (h >>> 3) % 6, 1 + (h >>> 6) % 4].map(v => Q(v)), r = x.run(T); if (r) return { args: T, result: r }; } return null; }
   if (x.rule === 'expand' && x.double) { const h = hash(x.id), T = [1 + h % 7, 1 + (h >>> 3) % 7].map(v => Q(v)); return { args: T, result: x.run(T) }; }
@@ -701,6 +723,15 @@ function questionOf(x, k, byId, W) {
     const [a, b, c, d] = vals.map(v => v[0]), m = ans[0], cc = b - m * a, e = 'y = ' + (m === 1 ? '' : m === -1 ? '-' : m) + 'x' + (cc ? (cc > 0 ? ' + ' + cc : ' - ' + -cc) : '');
     text = 'Find the equation of the straight line through (' + a + ', ' + b + ') and (' + c + ', ' + d + '). Write it as y = mx + c.';
     return { text, key: e + ' | rule: eqn ' + e, typed: [e], wrong: 'y = ' + m + 'x + ' + b, nums: vals, args: argsOf(x, nm) };
+  } else if (x.rule === 'circle' && x.what === 'pi') {
+    text = 'Work out π to ' + vals[0][0] + ' decimal places, as the perimeters of polygons in a circle close on it.'; nm.slip = Q(22, 7);
+  } else if (x.rule === 'circle') {
+    const r = vals[0][0], exact = k.shown === 'symbols', d = 2 * r, what = x.what === 'area' ? 'area' : 'circumference';
+    /* in terms of π (symbols), or a number to 1 decimal place (words), worked out from the derived π */
+    if (exact) { const e = ans[0] + 'π'; text = 'A circle has a radius of ' + r + ' cm. Work out its ' + what + '. Give your answer in terms of π.';
+      return { text, key: e + ' | ' + ans[0] + 'π cm' + (what === 'area' ? '²' : '') + ' | rule: expr ' + ans[0] + 'π', typed: [e], wrong: (x.what === 'area' ? d : r * r) + 'π', nums: vals, args: argsOf(x, nm) }; }
+    const v = roundTo(qmul(piTo(4), ans), { places: 1 }), dv = dec(v); text = 'A circle has a diameter of ' + d + ' cm. Work out its ' + what + '. Give your answer to 1 decimal place.';
+    return { text, key: dv + ' | ' + dv + ' cm' + (what === 'area' ? '²' : ''), typed: [dv], wrong: dec(roundTo(qmul(piTo(4), Q(x.what === 'area' ? d * d : r)), { places: 1 })), nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'quad' && x.what === 'factorise') {
     const [p, q] = vals.map(v => v[0]), e = '(x + ' + p + ')(x + ' + q + ')'; text = 'Factorise x^2 + ' + (p + q) + 'x + ' + p * q;
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: '(x + ' + (p + q) + ')(x + ' + p * q + ')', nums: vals, args: argsOf(x, nm) };
@@ -981,6 +1012,26 @@ function retired(hand, S) {
       /* a ratio in its simplest form */
       const ra = /^Write the ratio (\d+) : (\d+) in its simplest form\.$/.exec(tx);
       if (ra) { const R0 = idea('ratio'); if (!R0) return false; const g = hcfOf(+ra[1], +ra[2]); if (key0 !== (+ra[1] / g) + ' : ' + (+ra[2] / g)) return false; by.add(R0.id); return true; }
+      const num0 = w => { const m = /^(-?\d+)(?:\/(\d+))?$/.exec(String(w).trim()); return m ? Q(+m[1], +(m[2] || 1)) : null; };
+      /* an inequality (Solve 3x − 4 < 11): undone as an equation, the order kept */
+      const iq = /^Solve (\d+)x ([+−]) (\d+) < (-?\d+)$/.exec(tx);
+      if (iq) { const I = idea('inequality'), S0 = idea('solve', y => !y.solveKind); if (!I || !S0) return false; const xv = Q(+iq[4] - (iq[2] === '+' ? 1 : -1) * +iq[3], +iq[1]);
+        const need = !whole(xv) ? 'share' : xv[0] < 0 ? 'below' : null; if (need && !idea('solve', y => y.solveKind === need)) return false; if (key0 !== 'x < ' + show(xv)) return false; by.add(I.id); return true; }
+      /* a quadratic solved (Solve x² − 7x + 12 = 0): its two roots, the web's factorising undone */
+      const qs2 = /^Solve x² ([+−]) (\d+)x ([+−]) (\d+) = 0$/.exec(tx);
+      if (qs2) { const S2 = idea('quad', y => y.what === 'solve'); if (!S2) return false; const b = (qs2[1] === '+' ? 1 : -1) * +qs2[2], c = (qs2[3] === '+' ? 1 : -1) * +qs2[4];
+        const roots = []; for (let r = -100; r <= 100; r++) if (r * r + b * r + c === 0) roots.push(r); if (roots.length !== 2) return false;
+        const got = key0.replace(/x\s*=\s*/g, '').split(/\s*,\s*/).map(Number).sort((u, v) => u - v); if (got.join() !== roots.join()) return false; by.add(S2.id); return true; }
+      /* a circle in terms of π (radius or diameter given) */
+      const cp = /^A circle has a (radius|diameter) of (\d+) cm\. Work out its (area|circumference)\. Give your answer in terms of π\.$/.exec(tx);
+      if (cp) { const C = idea('circle', y => y.what === cp[3]); if (!C) return false; const r = cp[1] === 'radius' ? +cp[2] : +cp[2] / 2, v = cp[3] === 'area' ? r * r : 2 * r;
+        if (key0.replace(/\s*cm²?$/, '') !== v + 'π') return false; by.add(C.id); return true; }
+      /* a chance from counting (a bag of red and blue counters) */
+      const pb = /^A bag holds (\d+) red counters and (\d+) blue counters only\. One counter is taken at random\. What is the probability that it is red\?$/.exec(tx);
+      if (pb) { const P0 = idea('chance'); if (!P0) return false; const v = num0(key0); if (!v || !same(v, Q(+pb[1], +pb[1] + +pb[2]))) return false; by.add(P0.id); return true; }
+      /* averages and spread */
+      const mn = /^Work out the mean of (\d+), (\d+), (\d+), (\d+) and (\d+)\.$/.exec(tx), mr = /^Here are five numbers: (\d+), (\d+), (\d+), (\d+), (\d+)\. Work out the (median|range)\.$/.exec(tx);
+      if (mn || mr) { const v = (mn || mr).slice(1, 6).map(Number), st = mn ? 'mean' : mr[6], S3 = idea('stat', y => y.st === st), r = S3 && statOf(st, v); if (!r || key0 !== show(r)) return false; by.add(S3.id); return true; }
       /* expanding a bracket (Expand 3(2x - 5)) */
       const ex = /^Expand (\d+)\((\d*)x ([+−]) (\d+)\)$/.exec(tx);
       if (ex) { const e = all.find(y => y.rule === 'expand'); if (!e) return false; const a = +ex[1], b = +(ex[2] || 1), c = +ex[4];
@@ -1048,4 +1099,4 @@ function ukView(all, byId, S, W) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { ukStems, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { piTo, ukStems, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
