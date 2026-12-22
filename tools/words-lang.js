@@ -34,9 +34,18 @@ async function run() {
   for (const lang of WJ.languages || []) {
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');
     const o = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, words = o.words || {}, fl = o.facts || {};
-    all[lang] = words; facts[lang] = fl;
-    const n = Object.keys(WJ.words || {}).length;
-    console.log('words-lang: ' + lang + ' ' + Object.keys(words).length + '/' + n + ' texts (' + (100 * Object.keys(words).length / n).toFixed(1) + '%)');
+    /* EVERY KEY IN EVERY LANGUAGE (owner, 22 Dec: any country, any language): settings.json words.translations gives each key its text;
+       a Wikidata word only fills a key it leaves out, and a key with neither, or a {name} the English has and the translation lacks, stops
+       the build. because: persons */
+    const hand = (WJ.translations || {})[lang] || {}, en = WJ.words || {};
+    for (const k of Object.keys(hand)) if (!(k in en)) throw new Error('words-lang: ' + lang + ' translates ' + k + ', which settings.json words does not have');
+    const joined = Object.assign({}, words, hand), slots = t => (String(t).match(/\{\w+\}/g) || []).sort().join(' ');
+    const none = Object.keys(en).filter(k => typeof joined[k] !== 'string' || !joined[k].trim()), off = Object.keys(en).filter(k => k in hand && slots(en[k]) !== slots(hand[k]));
+    if (none.length) throw new Error('words-lang: ' + lang + ' has no text for ' + none.length + ' key(s): ' + none.slice(0, 20).join(', ') + ' (should: add each to settings.json words.translations.' + lang + ')');
+    if (off.length) throw new Error('words-lang: ' + lang + ' fills other {names} than the English for ' + off.join(', '));
+    all[lang] = joined; facts[lang] = fl;
+    const n = Object.keys(en).length;
+    console.log('words-lang: ' + lang + ' ' + Object.keys(hand).length + '/' + n + ' keys translated, ' + Object.keys(joined).length + ' texts in all');
   }
   writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\n');
   onScreen(facts);
