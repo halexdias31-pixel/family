@@ -48,6 +48,24 @@
    "match": "Q-GEN-WEB-MA-maw-next-repeat-undo-pair-reflect",
    "route": "Maths question generator (qgen / tools/lib/maths-derive.js)",
    "why": "its result grid draws a line to y2=NaN"
+  },
+  {
+   "cls": "no-op-choice",
+   "match": ".",
+   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
+   "why": "a choice moves the address and draws the same screen: Inserts › English › GCSE offers KS1 and KS2, and KS1 draws the same screen with KS1 offered again (GCSE also missing from the path)"
+  },
+  {
+   "cls": "path-lost",
+   "match": ".",
+   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
+   "why": "the path shows fewer choices than the address holds: Practicals › Biology › KS3 draws Task › Practicals and asks Chemistry/Maths/Physics; Inserts › English › GCSE draws Task › Inserts › English"
+  },
+  {
+   "cls": "choice-again",
+   "match": ".",
+   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
+   "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
   }
  ]
 }
