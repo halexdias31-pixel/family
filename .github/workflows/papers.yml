@@ -140,7 +140,7 @@ jobs:
                 const pack=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
                 let d;
                 for (let t=0;t<6;t++) { /* the import lock is held while a person saves: wait and try again */
-                  const r=await fetch(api,{method:"POST",body:JSON.stringify({action:"libImportMachine",ciKey:key,pack}),redirect:"follow"}).catch(e=>({json:async()=>({error:"busy: "+e.message})}));
+                  const r=await fetch(api,{method:"POST",body:JSON.stringify({action:"libImportMachine",ciKey:key,pack}),redirect:"follow",signal:AbortSignal.timeout(420000)}) /* (a call longer than Apps Script ever runs, 6 minutes, is a stuck one: tried again) */.catch(e=>({json:async()=>({error:"busy: "+e.message})}));
                   d=await r.json().catch(()=>({error:"not json ("+r.status+")"}));
                   if (!d.error || !/busy|waiting|\(5\d\d\)/i.test(d.error)) break;
                   await new Promise(ok=>setTimeout(ok,30000*(t+1)));
@@ -191,13 +191,14 @@ jobs:
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
       # THE REVIEW PACK (tools/spot-sample.js; owner, 21 Dec): the oddest questions of the papers this run sent, each as the live card beside its
       # paper's region, an artifact to look at; it never fails the run
+      # (a sample, bounded: the run holds the papers queue while it lasts, and the next run waits behind it; 22 Dec: 40 pages took 40 minutes)
       - name: The review pack
         if: always() && inputs.shape == ''
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 15
         run: |
           npm ci --no-audit --no-fund >/dev/null && timeout 300 npx playwright install --with-deps chromium >/dev/null 2>&1 || true
-          node tools/spot-sample.js --packs "$RUNNER_TEMP/packs" --n 40 --out "$RUNNER_TEMP/review" || true
+          timeout 600 node tools/spot-sample.js --packs "$RUNNER_TEMP/packs" --n 12 --out "$RUNNER_TEMP/review" || true
       - uses: actions/upload-artifact@v4
         if: always() && inputs.shape == ''
         continue-on-error: true
