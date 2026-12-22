@@ -7,8 +7,8 @@ function run(read, tracked, plant) {
   const rd = f => { const t = fs.readFileSync(path.join(R, f), 'utf8'); return plant && plant.file === f ? plant.edit(t) : t; }, src = {}, out = [];
   if (plant) src[plant.file.replace(/^backend\//, '')] = rd(plant.file);
   const B = require('../lib/backend-vm.js').load({ at: true, src });
-  const r = B.$('(() => { let raw = null, ok = 0; for (let i = 0; i < 40; i++) { const c = signUpCapped_(raw, 7, 30); if (!c.over) { ok++; raw = c.next; } } return [ok, signUpCapped_(raw, 8, 30).over]; })()');
-  if (r[0] !== 30) out.push('signUpCapped_ let ' + r[0] + ' sign-ups through in one hour, not 30');
+  const r = B.$('(() => { let raw = null, ok = 0; for (let i = 0; i < 40; i++) { const c = signUpCapped_(raw, 7, AUTH.SIGN_UPS_HOUR); if (!c.over) { ok++; raw = c.next; } } return [ok - AUTH.SIGN_UPS_HOUR, signUpCapped_(raw, 8, AUTH.SIGN_UPS_HOUR).over]; })()');
+  if (r[0] !== 0) out.push('signUpCapped_ let ' + r[0] + ' more or fewer sign-ups through in one hour than the cap');
   if (r[1]) out.push('a new hour does not start the count again');
   if (!/function postSignUp_\(body, action, began\) \{\n  if \(signUpCapHit_\(\)\)/.test(rd('backend/post-signin.gs'))) out.push('postSignUp_ does not ask the cap first');
   return out;
