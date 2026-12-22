@@ -125,14 +125,14 @@ function svgOwn_(svg) {
     if ((a.name === 'href' || a.name === 'xlink:href') && /^#/.test(a.value) && own.has(a.value.slice(1))) n.setAttribute(a.name, a.value + sfx);
     else if (/url\(/.test(a.value)) n.setAttribute(a.name, a.value.replace(re, (m, q, id) => (own.has(id) ? 'url(#' + id + sfx + ')' : m))); }));
 }
-/* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
+/* A RECORD'S OWN MARKUP, made safe (no script, frame or handler) and its maths set as MathML, to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
   t.innerHTML = String(h || '');
   t.content.querySelectorAll('svg').forEach(svgOwn_);
   t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(n => n.remove());
   t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
-  return t.innerHTML;
+  return mathml_(t.innerHTML); /* its maths drawn as maths (js/shared-typeset.js mathml_) */
 }
 /* A PEN STROKE, drawn while the pen moves (the one part made between screens: the person's own mark as they make it). because: should.grow */
 const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };

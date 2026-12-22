@@ -265,3 +265,183 @@ function typesetFracs_(k) {
   }
 }
 
+
+/* `mathml_` — MATHS DRAWN AS MATHS (owner, 22 Dec: "the notations look goofy" — a fraction set with a slash, a root with brackets, the indices
+   awkward, in the body's own type). The site's maths as it is stored (a printed fraction <sup>a</sup>&frasl;<sub>b</sub>, a paper's stacked
+   spans and root bar from tools/lib/paper-maths.js, typeset_'s fraction groups, <i>x</i><sub>n</sub>, √(…), a⁄b) read once into MathML,
+   which every browser draws natively: a fraction stacked (<mfrac>), a root under its bar (<msqrt>/<mroot>), indices set as indices
+   (<msub>/<msup>/<msubsup>), operators spaced as maths spaces them, in the math font (css `math`). Only for the screen: the stored words, and
+   so the marker's canonical text, never change, and each <math> carries its plain reading as `data-say` for Readable. A slash whose reach is
+   not certain (x + 3⁄5, 2x⁄3) stays inline: precedence is never guessed. `whole` reads all of it as maths (an info card's formula).
+   Strings only (no DOM), so the backend and every check read it as the page does. tools/checks/math-render.js. because: should.once+owner */
+const MML_ENT = { thinsp: ' ', ensp: ' ', emsp: ' ', sup2: '²', sup3: '³', sup1: '¹', middot: '·', sdot: '⋅', cdot: '⋅', plusmn: '±', there4: '∴', ne: '≠' };
+const MML_REL = /^[=<>≤≥≠≈→≡∼∝]$/, MML_ADD = /^[+\-−±∓]$/, MML_FN = /^(sin|cos|tan|log|ln|lg|exp|sec|cosec|cot)$/;
+const MML_OPSAY = { '=': 'equals', '+': 'plus', '−': 'minus', '-': 'minus', '×': 'times', '÷': 'divided by', '±': 'plus or minus', '<': 'less than', '>': 'greater than', '≤': 'at most', '≥': 'at least', '≠': 'is not', '≈': 'is about' };
+const mmlEsc_ = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/* THE MARKUP AS A TREE: text, elements (open tag, children, close), and what is kept whole (svg, an existing <math>, a comment, a void tag). */
+function mmlTree_(h) {
+  const root = { kids: [] }, st = [root], re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)\b[^>]*>|[^<]+|</g;
+  for (let m; (m = re.exec(h));) {
+    const top = st[st.length - 1];
+    if (!m[2]) { top.kids.push(m[0][0] === '<' && m[0].length > 1 ? { raw: m[0] } : { t: m[0] }); continue; }
+    const name = m[2].toLowerCase();
+    if (m[1]) { let i = st.length - 1; while (i > 0 && st[i].tag !== name) i--; if (!i) { top.kids.push({ raw: m[0] }); continue; } st.length = i; continue; }
+    if (/^(svg|math|script|style|textarea|pre|code)$/.test(name)) {
+      const r = new RegExp('<(/?)' + name + '\\b[^>]*>', 'gi'); r.lastIndex = re.lastIndex; let d = 1, z = h.length;
+      for (let n; (n = r.exec(h));) { d += n[1] ? -1 : 1; if (!d) { z = n.index + n[0].length; break; } }
+      top.kids.push({ raw: h.slice(m.index, z) }); re.lastIndex = z; continue; }
+    if (/\/>$/.test(m[0]) || /^(br|img|hr|input|wbr|col|area|source|meta|link)$/.test(name)) { top.kids.push({ raw: m[0] }); continue; }
+    const n = { tag: name, open: m[0], kids: [] }; top.kids.push(n); st.push(n);
+  }
+  return root;
+}
+const mmlOut_ = n => n.raw != null ? n.raw : n.t != null ? n.t : n.tag ? n.open + n.kids.map(mmlOut_).join('') + '</' + n.tag + '>' : n.kids.map(mmlOut_).join('');
+const mmlCls_ = n => (/\bclass\s*=\s*"([^"]*)"/.exec(n.open || '') || [])[1] || '';
+const mmlText_ = s => String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1))
+  : MML_ENT[e] != null ? MML_ENT[e] : typeof HTML_ENT !== 'undefined' && HTML_ENT[e] != null ? HTML_ENT[e] : m);
+const mmlPlain_ = n => n.t != null ? mmlText_(n.t) : n.kids ? n.kids.map(mmlPlain_).join('') : '';
+/* AN ELEMENT AS MATHS: an index, a fraction (each way the site writes one), a root's bar, a variable; null when it is words. */
+function mmlKind_(n) {
+  if (!n.tag) return null;
+  const c = mmlCls_(n), els = n.kids.filter(k => k.tag);
+  if (n.tag === 'sup' || n.tag === 'sub') return n.tag;
+  if (/\b(m-frac|frac|frac-ix)\b/.test(c) && els.length >= 2) return 'frac';
+  if (/\bfrac-mixed\b/.test(c)) return 'mixed';
+  if (/\binsh-rad\b/.test(c) || (n.tag === 'span' && /border-top\s*:/.test(n.open))) return 'bar';
+  if ((n.tag === 'i' || n.tag === 'var' || n.tag === 'em') && !els.length) { const t = mmlPlain_(n).trim(); if (t && t.length <= 3 && !/\s/.test(t)) return 'id'; }
+  return null;
+}
+/* A RUN OF NODES AS TOKENS. Words break a run of maths in prose (`whole` off); in maths everything is maths. */
+function mmlTokens_(kids, whole) {
+  const out = [];
+  kids.forEach((n, ix) => {
+    if (n.t == null) {
+      const k = mmlKind_(n);
+      if (k === 'id') return out.push({ k: 'id', v: mmlPlain_(n).trim() });
+      if (k === 'sup' || k === 'sub' || k === 'bar') return out.push({ k, kids: n.kids });
+      if (k === 'frac') { const e = n.kids.filter(x => x.tag && !/\bfrac-s\b/.test(mmlCls_(x))); return out.push({ k: 'frac', n: e[0].kids, d: e[e.length - 1].kids }); }
+      if (k === 'mixed') { out.push(...mmlTokens_(n.kids, true)); return; }
+      return out.push({ k: 'brk', node: n });
+    }
+    const s = mmlText_(n.t), next = kids[ix + 1], re = /(\d+(?:\.\d+)?)|([A-Za-z]+)|([\u0370-\u03ff])|(\s+)|([=+\-−×÷±∓<>≤≥≠≈→≡∼∝·⋅°%′″∞])|([(\[{])|([)\]}])|(\u2044|\/)|(\u221a)|([²³¹])|([\s\S])/gu;
+    for (let m; (m = re.exec(s));) {
+      if (m[1]) out.push({ k: 'num', v: m[1] });
+      else if (m[2]) {
+        const w = m[2], at = re.lastIndex, glued = at === s.length && next && /^(sup|sub)$/.test(next.tag || '');
+        if (MML_FN.test(w)) out.push({ k: 'fn', v: w });
+        else if (whole) [...w].forEach(v => out.push({ k: 'id', v })); /* in a formula, letters side by side are a product (2as, mgh) */
+        else if (w.length === 1 && (glued || /(?:\d|[+\-−×÷=<>≤≥(^\/\u2044]\s*)$/.test(s.slice(0, m.index)) || /^(?:[\d)^\/\u2044²³]|\s*[+\-−×÷=<>≤≥])/.test(s.slice(at)))) out.push({ k: 'id', v: w });
+        else out.push({ k: 'word', v: w });
+      }
+      else if (m[3]) out.push({ k: 'id', v: m[3] });
+      else if (m[4]) out.push({ k: 'sp', v: m[4] });
+      else if (m[5]) out.push({ k: 'op', v: m[5] === '-' ? '−' : m[5] });
+      else if (m[6]) out.push({ k: 'open', v: m[6] });
+      else if (m[7]) out.push({ k: 'close', v: m[7] });
+      else if (m[8]) out.push({ k: 'sl', v: m[8] });
+      else if (m[9]) out.push({ k: 'rad' });
+      else if (m[10]) out.push({ k: 'sup', v: { '²': '2', '³': '3', '¹': '1' }[m[10]] });
+      else out.push({ k: whole && /[.,;:!?]/.test(m[11]) ? 'op' : 'pc', v: m[11] });
+    }
+  });
+  return out;
+}
+const mmlSayScript_ = (k, c) => k === 'sup' ? (c.say === '2' ? ' squared' : c.say === '3' ? ' cubed' : ' to the power ' + c.say) : ' ' + c.say;
+/* TOKENS TO MATHML: brackets grouped, a printed fraction joined, indices on their base, roots over what they hold, then each sure slash stacked. */
+function mmlParse_(toks) {
+  let it = [];
+  const atom = (k, ml, say, more) => Object.assign({ k, ml, say }, more || {});
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.k === 'sp') continue;
+    if (t.k === 'open') {
+      const shut = { '(': ')', '[': ']', '{': '}' }[t.v]; let d = 0, j = i;
+      for (; j < toks.length; j++) { if (toks[j].k === 'open') d++; else if (toks[j].k === 'close' && --d === 0) break; }
+      if (j < toks.length && toks[j].v === shut) { const inner = mmlParse_(toks.slice(i + 1, j));
+        it.push(atom('grp', '<mrow><mo>' + mmlEsc_(t.v) + '</mo>' + inner.ml + '<mo>' + mmlEsc_(shut) + '</mo></mrow>', '(' + inner.say + ')', { inner })); i = j; continue; }
+      it.push(atom('mo', '<mo>' + mmlEsc_(t.v) + '</mo>', '', { v: t.v })); continue;
+    }
+    if (t.k === 'num') it.push(atom('num', '<mn>' + t.v + '</mn>', t.v));
+    else if (t.k === 'id') it.push(atom('id', '<mi>' + mmlEsc_(t.v) + '</mi>', t.v));
+    else if (t.k === 'fn') it.push(atom('fn', '<mi>' + t.v + '</mi>', t.v));
+    else if (t.k === 'txt' || t.k === 'word') it.push(atom('txt', '<mtext>' + mmlEsc_(t.v) + '</mtext>', t.v));
+    else if (t.k === 'sup' || t.k === 'sub' || t.k === 'bar') it.push(atom(t.k, '', '', { c: t.v != null ? mmlParse_([{ k: 'num', v: t.v }]) : mmlParse_(mmlTokens_(t.kids, true)) }));
+    else if (t.k === 'frac') { const n = mmlParse_(mmlTokens_(t.n, true)), d = mmlParse_(mmlTokens_(t.d, true));
+      it.push(atom('frac', '<mfrac>' + n.ml + d.ml + '</mfrac>', n.say + ' over ' + d.say)); }
+    else if (t.k === 'sl') it.push(atom('sl', '<mo>' + t.v + '</mo>', 'over', { v: t.v }));
+    else if (t.k === 'rad') it.push(atom('rad', '<mo>√</mo>', 'root'));
+    else if (t.k === 'brk') it.push(atom('txt', '<mtext>' + mmlOut_(t.node) + '</mtext>', mmlPlain_(t.node)));
+    else it.push(atom('mo', '<mo>' + mmlEsc_(t.v) + '</mo>', MML_OPSAY[t.v] || t.v, { v: t.v }));
+  }
+  /* a printed fraction (<sup>a</sup>⁄<sub>b</sub>), and an index before a root (³√) */
+  for (let i = 0; i < it.length; i++) {
+    if (it[i].k === 'sup' && it[i + 1] && it[i + 1].k === 'sl' && it[i + 1].v === '\u2044' && it[i + 2] && it[i + 2].k === 'sub') {
+      const n = it[i].c, d = it[i + 2].c; it.splice(i, 3, atom('frac', '<mfrac>' + n.ml + d.ml + '</mfrac>', n.say + ' over ' + d.say)); }
+    else if (it[i].k === 'sup' && it[i + 1] && it[i + 1].k === 'rad') { it[i + 1].idx = it[i].c; it.splice(i, 1); }
+  }
+  /* indices on their base */
+  const BASE = /^(num|id|fn|grp|frac|scr|txt)$/;
+  for (let i = 0; i < it.length; i++) {
+    const s = it[i]; if (s.k !== 'sup' && s.k !== 'sub') continue;
+    const b = i > 0 && BASE.test(it[i - 1].k) ? it[i - 1] : null;
+    if (b && b.k === 'scr' && b.sub && !b.sup && s.k === 'sup') { it.splice(i - 1, 2, atom('scr', '<msubsup>' + b.base.ml + b.sub.ml + s.c.ml + '</msubsup>', b.say + mmlSayScript_('sup', s.c), { base: b.base, sub: b.sub, sup: s.c })); i--; continue; }
+    const base = b || atom('mo', '<mrow></mrow>', ''), tag = s.k === 'sup' ? 'msup' : 'msub';
+    const sc = atom('scr', '<' + tag + '>' + base.ml + s.c.ml + '</' + tag + '>', base.say + mmlSayScript_(s.k, s.c), { base, [s.k]: s.c });
+    if (b) { it.splice(i - 1, 2, sc); i--; } else it.splice(i, 1, sc);
+  }
+  /* a root over its bar, its bracket or the term it touches */
+  for (let i = it.length - 1; i >= 0; i--) {
+    const r = it[i], a = it[i + 1]; if (r.k !== 'rad' || !a) continue;
+    const c = a.k === 'bar' ? a.c : a.k === 'grp' ? a.inner : /^(num|id|scr|frac)$/.test(a.k) ? a : null;
+    if (!c) continue;
+    it.splice(i, 2, atom('sqrt', r.idx ? '<mroot>' + '<mrow>' + c.ml + '</mrow>' + r.idx.ml + '</mroot>' : '<msqrt>' + c.ml + '</msqrt>', (r.idx ? 'root ' + r.idx.say + ' of ' : 'root of ') + c.say));
+  }
+  it = it.map(x => (x.k === 'bar' ? atom('grp', '<mover>' + x.c.ml + '<mo>‾</mo></mover>', x.c.say) : x));
+  /* a slash stacked only where both its sides are certain: a term each side, and nothing else multiplying or added on before it */
+  const TERM = /^(num|id|grp|scr|frac|sqrt)$/;
+  for (let i = 1; i < it.length - 1; i++) {
+    const s = it[i]; if (s.k !== 'sl') continue;
+    const L = it[i - 1], R = it[i + 1], pre = it[i - 2], post = it[i + 2];
+    if (!TERM.test(L.k) || !TERM.test(R.k)) continue;
+    if (s.v === '/' && !(L.k === 'num' && R.k === 'num')) continue;
+    if (pre && !(pre.k === 'mo' && (MML_REL.test(pre.v) || pre.v === ','))) continue;
+    if (post && !(post.k === 'mo' && (MML_REL.test(post.v) || MML_ADD.test(post.v) || post.v === ','))) continue;
+    const top = L.k === 'grp' && L.inner ? L.inner : L, bot = R.k === 'grp' && R.inner ? R.inner : R;
+    it.splice(i - 1, 3, atom('frac', '<mfrac><mrow>' + top.ml + '</mrow><mrow>' + bot.ml + '</mrow></mfrac>', L.say + ' over ' + R.say)); i--;
+  }
+  return { ml: it.length === 1 ? it[0].ml : '<mrow>' + it.map(x => x.ml).join('') + '</mrow>', say: it.map(x => x.say).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() };
+}
+const MML_SHAPE = /^(id|sup|sub|frac|bar|rad|fn)$/;
+/* ONE ELEMENT'S CHILDREN: each run of maths among its words made one <math>; an element that is words itself is read the same way, inside. */
+function mmlKids_(n, whole) {
+  if (whole) { const t = mmlTokens_(n.kids, true); if (!t.some(x => MML_SHAPE.test(x.k) || x.k === 'sl')) return false;
+    const p = mmlParse_(t); n.kids = [{ raw: '<math display="inline" data-say="' + mmlEsc_(p.say) + '">' + p.ml + '</math>' }]; return true; }
+  let did = false;
+  n.kids.forEach(k => { if (k.tag && !mmlKind_(k) && mmlKids_(k)) did = true; });
+  const toks = mmlTokens_(n.kids), out = [];
+  /* each token's source: tokens of one text node share it, so a run that is not maths is put back as its words */
+  const runs = []; let cur = null;
+  toks.forEach(t => { const m = !/^(word|pc|brk)$/.test(t.k) && !(t.k === 'txt'); if (m) { (cur = cur || []).push(t); } else { if (cur) runs.push(cur); cur = null; runs.push(t); } });
+  if (cur) runs.push(cur);
+  const back = t => t.k === 'brk' ? mmlOut_(t.node) : mmlEsc_(t.v == null ? '' : t.v);
+  const said = t => t.k === 'sp' ? t.v : t.k === 'num' || t.k === 'id' || t.k === 'op' || t.k === 'open' || t.k === 'close' || t.k === 'sl' || t.k === 'fn' ? mmlEsc_(t.v) : t.k === 'rad' ? '√' : null;
+  runs.forEach(r => {
+    if (!Array.isArray(r)) return out.push(back(r));
+    let a = 0, z = r.length; while (a < z && r[a].k === 'sp') a++; while (z > a && r[z - 1].k === 'sp') z--;
+    const lead = r.slice(0, a).map(t => t.v).join(''), tail = r.slice(z).map(t => t.v).join(''), body = r.slice(a, z);
+    if (!body.some(x => MML_SHAPE.test(x.k) || (x.k === 'sl' && x.v === '\u2044'))) {
+      const plain = body.map(said); if (plain.every(x => x != null)) return out.push(mmlEsc_(lead) + plain.join('') + mmlEsc_(tail));
+    }
+    if (!body.length) return out.push(mmlEsc_(lead + tail));
+    did = true; const p = mmlParse_(body);
+    out.push(mmlEsc_(lead) + '<math display="inline" data-say="' + mmlEsc_(p.say) + '">' + p.ml + '</math>' + mmlEsc_(tail));
+  });
+  if (did) n.kids = [{ raw: out.join('') }];
+  return did;
+}
+function mathml_(html, whole) {
+  const s = String(html == null ? '' : html);
+  /* NOTHING TO DO IS THE COMMON CASE (prose): no index, variable, fraction or root, the string is returned as it came */
+  if (!/<su[pb]\b|<i>|<var>|&frasl;|\u2044|&radic;|\u221a|&#8730;|&#8260;|frac|insh-rad|border-top|[²³]/.test(s) && !(whole && /[A-Za-z0-9]/.test(s))) return s;
+  try { const T = mmlTree_(s); return mmlKids_(T, !!whole) ? mmlOut_(T) : s; } catch (e) { return s; }
+}

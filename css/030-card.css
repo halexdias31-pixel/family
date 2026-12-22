@@ -32,6 +32,7 @@ button:active, a[href]:active { transform: scale(var(--press)); }
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
 .words > .head { font-size: var(--fs-text); margin: 0; } /* the one body's heading (view.js textBody_) */
 .words > * { margin: 0; } /* A TEXT TAG'S PARAGRAPHS (owner, 14 Dec): no margins; the line gap from the token (--pill-line) alone */
+math { font-family: var(--font-math); math-style: normal; color: inherit; } /* maths as MathML (js/shared-typeset.js mathml_): a fraction full size as on the paper, in the math face */
 .frac, .vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: var(--lh-tight); } /* a fraction over its line, a column vector (js/shared-typeset.js) */
 .frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
