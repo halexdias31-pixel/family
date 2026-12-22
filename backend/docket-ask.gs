@@ -13,14 +13,15 @@ const DOCKET_ASK_ = { reading: ['reading', 'part', 'skip', 'back', 'tick'] };
 const DOCKET_ASK_RULES_ = [
   ['add', /^(?:add|new task|remind me to)\s+(.+)$/i],
   ['share', /^share\s+(.+?)\s+with\s+(.+)$/i],
-  ['delete', /^(?:delete|remove)\s+(?:the\s+)?(?:task\s+)?(.+)$/i],
+  ['delete', /^(?:delete|remove)\s+(?:the\s+)?(?:task\s+)?(?:(?:about|called|named|for)\s+)?(.+)$/i],
   ['exercise', /\b(push|pull|legs?|core)\s+exercise\b/i],
-  ['skip', /^(?:skip|skip it|i already did (?:this|that|it)|already did it)$/i],
+  ['skip', /^(?:skip|skip it|i already did (?:this|that|it)|already did it)(?:\s+(?:so\s+)?(?:give me|read me|what'?s) (?:the )?next(?: one)?)?$/i],
   ['back', /^(?:go back|back one|previous)$/i],
   ['tick', /^(?:done|tick it|tick|i'?m done|finished)$/i],
   ['done', /^(?:mark|tick off|tick)\s+(.+?)(?:\s+as)?(?:\s+done)?$/i],
   ['done', /^(.+?)\s+(?:is\s+)?done$/i],
   ['reading', /\b(?:next reading|my reading|bible|fathers|writings)\b/i],
+  ['current', /\bcurrent\b|\bwith (?:the |their )?descriptions?\b|\bdescribe\b/i],
   ['show', /^(?:show|open)\b/i],
   ['left', /\b(?:left|remaining)\b/i],
   ['oneoffs', /\bone[\s-]?offs?\b|\bundated\b/i],
@@ -116,7 +117,11 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
       return out(text_('dk-say-read-done', { part: p.label }), { notes: [note(o, DOCKET_PLACE_, p)], done: { key: keyOf(o.x), label: nm(o.x) } }); }
     if (r.act === 'skip' && latest) { const o = latest, i = o.st.given >= 0 ? o.st.given : o.st.place + 1;
       if (i >= o.parts.length) return out(text_('dk-say-read-end', { what: nm(o.x) }));
-      return out(text_('dk-say-read-skip', { part: o.parts[i].label }), { notes: [note(o, DOCKET_PLACE_, o.parts[i])] }); }
+      const sk = text_('dk-say-read-skip', { part: o.parts[i].label }), placed = note(o, DOCKET_PLACE_, o.parts[i]);
+      /* "I already did that, give me the next one": the place moved, then the part after it given (its own note), in one answer */
+      if (!/\bnext\b/i.test(r.words) || i + 1 >= o.parts.length) return out(sk, { notes: [placed] });
+      const g = give(o, i + 1), lines = S(g.say).split('\n'), link = lines.length > 1 ? lines[0] + '\n' : '';
+      return out(link + sk + ' ' + lines[lines.length - 1], { notes: [placed].concat(g.notes) }); }
     if (r.act === 'back' && latest) { const o = latest;
       if (o.st.place < 0) return out(text_('dk-say-read-start', { what: nm(o.x) }));
       return out(o.st.place === 0 ? text_('dk-say-read-start', { what: nm(o.x) }) : text_('dk-say-read-back', { part: o.parts[o.st.place - 1].label }),
@@ -132,6 +137,14 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
     return pass({ do: 'done', id: S(hit[0].id) });
   }
   const next = docketNext_(docketAskLive_(tasks), now, C.tried);
+  /* "THIS TASK" (share this task with …, delete this task): the top one, the one show opens. */
+  if (/^(?:this|that|it|this one|that one|(?:this|that|the) (?:task|one))$/i.test(r.a) && next.length) r.a = nm(next[0]);
+  /* MY CURRENT TASKS, WITH THEIR DESCRIPTIONS: the next three in the site's order, each with its own words (its title's further lines and notes). */
+  if (r.act === 'current') {
+    if (!next.length) return out(text_('dk-say-over', { name: 'Docket' }));
+    const desc = x => S(x.title).split('\n').slice(1).concat(S(x.notes).split('\n')).map(w => S(w).trim()).filter(Boolean).join('; ');
+    return out(text_('dk-say-next', { list: next.slice(0, 3).map(x => desc(x) ? text_('dk-say-described', { title: nm(x), desc: desc(x) }) : nm(x)).join(text_('dk-say-then')) }));
+  }
   if (r.act === 'show') {
     if (!next.length) return out(text_('dk-say-over', { name: 'Docket' }));
     return out(docketCardLink_(nm(next[0])) + '\n' + text_('dk-say-show', { title: nm(next[0]) }));
