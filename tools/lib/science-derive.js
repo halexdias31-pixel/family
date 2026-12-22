@@ -65,7 +65,7 @@ function ideas(S) {
      Every way of reaching it must agree, else it is not derived. */
   const all = base.concat(kinds), seen = new Map(all.map(r => [keyOf(r), r])), found = [];
   let front = all.map(r => Object.assign({}, r, { path: [r], depth: 0 }));
-  for (let d = 1; d <= 3; d++) {
+  for (let d = 1; d <= 4; d++) {
     const next = [];
     front.forEach(R => Object.keys(R.p).forEach(X => { if (X === R.head) return;
       all.forEach(R2 => { if (R.path.includes(R2) || !(X in R2.p)) return;
@@ -103,8 +103,8 @@ function solveNum(x, n, vals) { let v = x.k[0] / x.k[1]; Object.entries(x.p).for
 /* the quantity alone on its side of the relation (q for times, a for per, energy for E = m c ΔT): worked out from the others' values */
 const alone = x => { const ns = Object.keys(x.p), pos = ns.filter(n => x.p[n] > 0), neg = ns.filter(n => x.p[n] < 0);
   return pos.length === 1 && x.p[pos[0]] === 1 ? pos[0] : neg.length === 1 && x.p[neg[0]] === -1 ? neg[0] : null; };
-/* a part of a whole: a per of two quantities with the same unit, shown as a percentage (the maths web's per hundred) */
-const partOf = (x, U) => x.op === 'per' && !U[x.q] && U[x.a] && U[x.a] === U[x.b];
+/* a part of a whole: a per measured in % (the maths web's per hundred) */
+const partOf = (x, U) => x.op === 'per' && U[x.q] === '%';
 
 /* ONE QUESTION OF A KIND: which quantity is unknown; numbers drawn by a hash so every value is whole and none is 1 */
 const hash = s => require('./qgen.js').hash(s);
@@ -114,7 +114,7 @@ function questionOf(x, unknown, V) {
     const m = (t[0] + t[1] + t[2]) / 3; return { text: 'A time was measured three times: ' + t[0] + ' s, ' + t[1] + ' s and ' + t[2] + ' s. Calculate the mean time.', key: m + ' s | ' + m, typed: [String(m)], wrong: String(t[0] + t[1] + t[2]), nums: t, order: [] }; }
   const order = Object.keys(x.p), w = alone(x), pc = partOf(x, U);
   /* a quantity's unit: as measured, else made from its relation's */
-  const u = n => U[n] != null && U[n] !== '' ? U[n] : n === x.q && x.op && !pc ? (U[x.a] || '') + (x.op === 'per' ? '/' : ' ') + [].concat(x.b).map(y => U[y] || '').join(' ') : '';
+  const u = n => n in U ? (U[n] === '%' ? '' : U[n]) : n === x.q && x.op && !pc ? (U[x.a] || '') + (x.op === 'per' ? '/' : ' ') + [].concat(x.b).map(y => U[y] || '').join(' ') : '';
   if (!w) return null;
   for (let j = 0; j < 500; j++) {
     const h = hash(x.id + '|' + unknown + '|' + j), vals = {}; let i = 0;
@@ -174,7 +174,6 @@ function web(S) {
       : x.rule === 'composed' ? cap(x.q) + ' is the ' + x.is + ' worked out by putting ' + x.parts.map(id => nameOf(all.find(y => y.id === id)).toLowerCase()).join(', ') + ' together: ' + formula(x) + '.'
       : nameOf(x) + ' is ' + x.a + ' ' + (x.op === 'per' ? 'divided by' : 'times') + ' ' + [].concat(x.b).join(' times ') + (x.rule === 'observation' ? ': a law found by measuring.' : ': its definition.');
     const practical = x.rule === 'observation' ? practicalOf(x, all, V) : null;
-    if (practical) def += ' To see it yourself: ' + practical.map((t, i) => (i + 1) + ') ' + t).join(' ');
     nodes.push({ id: STEM + x.id, name: nameOf(x), parent: x.from ? STEM + x.from : '', rule: x.rule, from: x.rule === 'composed' ? x.parts.map(id => STEM + id) : x.from ? [STEM + x.from] : [], def, steps: x.steps, levels: ['Level ' + x.steps], practical });
     if (x.rule === 'premise') return;
     const ids = [], kinds = x.rule === 'repeats' ? [0] : Object.keys(x.p).map((n, i) => i);
@@ -199,23 +198,34 @@ function web(S) {
    any arrangement; "as a percentage" a hundred times the part), or "the mean" of its numbers. */
 function retired(hand, S) {
   S = S || settings(); const all = ideas(S), QG = require('./qgen.js'), out = {}, V = S.scienceWeb.value, U = V.quantities;
+  /* A UNIT READ: its base units and how many of them (a prefix a power of ten, scienceWeb `prefixes`; cm³ = (1/100)³ m³); null if not a unit */
+  const PF = V.prefixes || {}, bases = new Set([].concat(...Object.values(U).map(x => String(x).split(/[\/ ]/))).map(x => x.replace(/[²³]$/, '')).filter(Boolean));
+  [...bases].forEach(b => { if (PF[b.charAt(0)] && bases.has(b.slice(1))) bases.delete(b); });   /* mm, dm, kg: a prefix on a unit */
+  const part = t => { const e = /³$/.test(t) ? 3 : /²$/.test(t) ? 2 : 1, b = t.replace(/[²³]$/, ''); if (bases.has(b)) return [b + e, 1]; const p = b.charAt(0), r = b.slice(1);
+    return PF[p] && bases.has(r) ? [r + e, PF[p] ** e] : null; };
+  const unit = t => { if (!t) return null; const sides = String(t).split('/'); let base = [], f = 1;
+    for (let i = 0; i < sides.length; i++) for (const w of sides[i].split(' ').filter(Boolean)) { const r = part(w); if (!r) return null; base.push((i ? '/' : '') + r[0]); f = i ? f / r[1] : f * r[1]; }
+    return { base: base.join(','), f }; };
+  /* a number written with a unit, in the units of quantity n: scaled, or null where the units are of another kind */
+  const conv = (v, t, n, un) => { un = un || U[n]; if (t && (un === t || String(un).startsWith(t + ' '))) return v; const a = unit(t), b = unit(un); if (!a) return v; if (!b || a.base !== b.base) return null; return v * a.f / b.f; };
   const rel = all.filter(x => x.p), hasMean = all.some(x => x.rule === 'repeats');
   const names = [...new Set(rel.flatMap(x => Object.keys(x.p)))].sort((a, b) => b.length - a.length);
   const perms = (xs, n) => (n === 0 ? [[]] : xs.flatMap((v, i) => perms(xs.slice(0, i).concat(xs.slice(i + 1)), n - 1).map(r => [v].concat(r))));
   (hand || []).filter(t => /^sc-/.test(t.id)).forEach(t => {
     let qs; try { qs = QG.fixed(Object.assign({}, t, { _node: '' }), { nodes: [] }); } catch (e) { return; }
     const by = new Set();
-    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph = (/Calculate (?:the|its) ([^.]*?)\.?$/i.exec(tx) || [])[1]; if (!ph) return false;
+    const ok = qs.length && qs.every(q => { const tx = String(q.text), ph = (/Calculate (?:the|its) (.*?)(?:\.\s|\.?$)/i.exec(tx) || [])[1]; if (!ph) return false;
       /* the quantity asked: the longest the web names inside what is asked to calculate ("the resultant force", "the mean rate of reaction") */
       const askedName = /\bmean time\b/i.test(ph) ? 'mean time' : (names.find(n => new RegExp('\\b' + n + '\\b', 'i').test(ph)) || '');
       if (!askedName) return false;
-      const nums = QG.numbersIn(tx), k0 = parseFloat(String(q.key).split('|')[0]); if (!isFinite(k0)) return false;
+      const nums = QG.numbersIn(tx), toks = [...tx.matchAll(/(\d+(?:\.\d+)?)\s*([^\s.,;:()]*)/g)].map(m => [+m[1], m[2]]);
+      const ks = String(q.key).split('|')[0].trim(), km = /(-?\d+(?:\.\d+)?)\s*(.*)$/.exec(ks), k0 = km ? +km[1] : NaN; if (!isFinite(k0)) return false;
       if (askedName === 'mean time') { if (!hasMean || !nums.length) return false; const v = nums.reduce((a, b) => a + b, 0) / nums.length; if (Math.abs(v - k0) > 1e-9) return false; by.add('mean-of-repeats'); return true; }
-      const pct = /\bpercentage\b/i.test(ph), k = pct ? k0 / 100 : k0;
-      const says = n => new RegExp('\\b' + n + '\\b', 'i').test(tx) || (U[n] && tx.indexOf(' ' + U[n]) !== -1) || (U[n] && U[n].length > 1 && tx.indexOf(U[n]) !== -1);
+      const pct = /\bpercentage\b/i.test(ph) || U[askedName.toLowerCase()] === '%', kraw = pct ? k0 / 100 : k0;
+      const says = n => new RegExp('\\b' + n + '\\b', 'i').test(tx) || (U[n] && tx.indexOf(' ' + U[n]) !== -1) || (U[n] && U[n].length > 1 && tx.indexOf(U[n]) !== -1) || (unit(U[n]) && toks.some(([, t]) => unit(t) && unit(t).base === unit(U[n]).base));
       const asked = askedName.toLowerCase(), hit = rel.find(x => { const ns = Object.keys(x.p); if (!ns.includes(asked) || (x.rule === 'rest' && !/\brest\b/i.test(tx))) return false;   /* a condition (from rest) the question must say */ const others = ns.filter(n => n !== asked);
-        if (!others.every(says) || nums.length < others.length) return false;
-        return perms(nums, others.length).some(vs => { const vals = Object.fromEntries(others.map((n, i) => [n, vs[i]])), r = solve(x, asked, vals); return r && Math.abs(r[0] / r[1] - k) < 1e-9 * Math.max(1, Math.abs(k)); }); });
+        const uq = n => (n in U ? U[n] : n === x.q && x.op ? U[x.a] + '/' + [].concat(x.b).map(y => U[y]).join(' ') : ''), k = pct ? kraw : conv(kraw, km[2], asked, uq(asked)); if (k == null || !others.every(says) || toks.length < others.length) return false;
+        return perms(toks, others.length).some(vs => { const vals = Object.fromEntries(others.map((n, i) => [n, conv(vs[i][0], vs[i][1], n, uq(n))])); if (Object.values(vals).some(v => v == null)) return false; const r = solveNum(x, asked, vals); return isFinite(r) && Math.abs(r - k) < 1e-9 * Math.max(1, Math.abs(k)); }); });
       if (!hit) return false; by.add(hit.id); return true; });
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => STEM + id).join(' ');
   });
