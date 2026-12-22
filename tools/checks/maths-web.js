@@ -28,7 +28,7 @@ function faults(read, plant) {
   if (premises.length !== 1) out.push(premises.length + ' premises: maths has exactly one');
   const at = new Map(ideas.map((x, i) => [x.id, i]));
   ideas.forEach((x, i) => {
-    if (!['premise', 'repeat', 'undo', 'extend', 'compare'].includes(x.rule)) out.push(x.id + ': made by no rule');
+    if (!['premise', 'repeat', 'undo', 'extend', 'compare', 'carry'].includes(x.rule)) out.push(x.id + ': made by no rule');
     if (x.rule !== 'premise' && !(at.has(x.from) && at.get(x.from) < i)) out.push(x.id + ': does not come from an earlier idea (' + x.from + ')');
     let p = x, n = 0; while (p && p.from && n++ < 100) p = byId.get(p.from) || ideas.find(y => y.id === p.from);
     if (!p || p.rule !== 'premise') out.push(x.id + ': does not trace back to the premise');
@@ -47,7 +47,7 @@ function faults(read, plant) {
     (W.templates[n.id] || []).forEach(id => { const q = Q.get(id); if (!q) { out.push(n.id + ': template ' + id + ' is not made'); return; }
       const d = q.derived, x = byId.get(d.idea), k = d.unknown + '|' + d.shown;
       if (kinds.has(k)) out.push(id + ': a second question of one kind'); kinds.add(k);
-      const vals = q.derived.nums, ans = vals[d.unknown], args = Object.values(q.vars).map(v => D.Q(v[0])), again = x.run(args);
+      const vals = q.derived.nums, ans = vals[d.unknown], flat = Object.values(q.vars).map(v => v[0]), args = x.rule === 'carry' ? [D.Q(flat[0], flat[1]), D.Q(flat[2], flat[3])] : flat.map(v => D.Q(v)), again = x.run(args);
       if (!again || D.show(again) !== vals[x.arity]) out.push(id + ': its result ' + vals[x.arity] + ' is not what the idea works out (' + (again && D.show(again)) + ')');
       if (x.rule !== 'compare' && String(q.key).split('|')[0].trim() !== ans) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + ans);
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1)) out.push(id + ': ' + q.marks + ' marks, not its steps');
