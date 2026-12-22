@@ -329,6 +329,8 @@ function markExprKey_(x, D) {
   if (!(D && D.rows || []).some(r => r.kind === 'compute' && r.op === 'expression' && new RegExp(r.pattern, 'i').test(t))) return null;
   const k = markAlgText_(String(x.answer).split(/&mdash;|—/)[0]); if (!k || /[a-z]{2}/i.test(k.replace(/\s+/g, ''))) return null;
   const e = algParse_(k); if (!e) return null; const vs = [...algVars_(e)]; if (!vs.length || vs.some(v => /[gmslphij]/.test(v) && !new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(t))) return null;
+  /* a question that does not ask to simplify takes any equal answer (owner, 22 Dec: an equal answer is never left unmarked); one that asks, the simplest */
+  if (!/simplif/i.test(t)) return 'rule: equiv ' + k;
   const R = markAlgebra_('simplest', 'tidy ' + k, k, 1); return R && R.marks === 1 ? 'rule: simplest tidy ' + k : null;
 }
 /* AN EQUAL ANSWER TO AN ALGEBRA KEY GETS THE MARK (owner, 14 Dec: 2(x + 1) for 2x + 2; no AI; never a wrong score): where a question has a

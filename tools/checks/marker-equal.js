@@ -2,17 +2,17 @@
    not be marked yet"; a letter in the power, 3 × 2^(n − 1), was not marked at all). For every nth-term question of the derived maths web
    (tools/lib/maths-derive.js), the same rule written the other ways its own definition gives (the step taken from the first term: d(n − 1) + a;
    the square of the moved-on place: (n + k)^2; the step's power counted from 0: (a/r) × r^n) must score through the site's one marker
-   (tools/checks/key-self.js marker: js/shared-marking.js, js/mark-levels.js, js/learn.js), and the rule one step off must not. Planted: the
-   tidy form back to "can not be marked"; whole-number values not tried for a letter in a power. because: owner */
+   (tools/checks/key-self.js marker: js/shared-marking.js, js/mark-levels.js, js/learn.js), and the rule one step off must not. Planted: an
+   expression question that asks no simplifying held to the simplest form again; whole-number values not tried for a letter in a power. because: owner */
 'use strict';
 const path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const PLANTS = {
-  tidy: t => t.replace("return form === 'tidy' ? { marks: of, of, met: ['equal to ' + m[2].trim()], missed: [] } : null;", 'return null;'),
-  power: t => t.replace('if (exact === null && vs.length) {', 'if (false) {'),
+  tidy: { 'js/mark-levels.js': t => t.replace("if (!/simplif/i.test(t)) return 'rule: equiv ' + k;", '') },
+  power: { 'js/shared-marking.js': t => t.replace('if (exact === null && vs.length) {', 'if (false) {') },
 };
 function faults(read, plant) {
   const R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'maths-derive.js')), D = R('./maths-derive.js');
-  const rd = plant ? f => (f === 'js/shared-marking.js' ? PLANTS[plant](read(f)) : read(f)) : read;
+  const rd = plant ? f => (PLANTS[plant][f] ? PLANTS[plant][f](read(f)) : read(f)) : read;
   let mark; try { mark = R('../checks/key-self.js').marker(rd, null); } catch (e) { return ['the marker does not load: ' + e.message]; }
   const W = D.build(), out = []; let n = 0;
   const nth = new Set(D.ideas().filter(x => x.rule === 'nth').map(x => x.id));

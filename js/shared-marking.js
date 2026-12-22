@@ -461,8 +461,7 @@ function markAlgebra_(type, body, given, of) {
   const same = algSame_(G, String(m[2]).trim()); if (same === null) return null;
   if (!same) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };
   if (!form) return { marks: of, of, met: ['equal to ' + m[2].trim()], missed: [] };
-  /* `tidy` asks no form: an equal answer is right however it is written (owner, 22 Dec: an equal answer never gets no mark) */
-  let T = G; while (T.t === 'br') T = T.a; const f = ALG_FORM[form](T); if (f === 'unsure') return form === 'tidy' ? { marks: of, of, met: ['equal to ' + m[2].trim()], missed: [] } : null;
+  let T = G; while (T.t === 'br') T = T.a; const f = ALG_FORM[form](T); if (f === 'unsure') return null;
   return f === 'yes' ? { marks: of, of, met: ['equal to ' + m[2].trim(), form], missed: [] } : { marks: 0, of, met: ['equal to ' + m[2].trim()], missed: [form] };
 }
 /* THE FORM ASKED, PRINTED: a polynomial collected, highest power first; a ratio's top and bottom in brackets */
