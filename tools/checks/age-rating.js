@@ -22,8 +22,8 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a record with an age rating reaches a person under that age, or a child is hidden something unrated', pass: 'an age rating hides a record from a person under it, by their birthday; nothing else',
-  breaks: [{ what: 'backend gate gone', file: 'backend/items.gs', edit: t => t.replace('if (!v.site && ageRatedOut_(', 'if (false && ageRatedOut_(') },
+  breaks: [{ what: 'backend gate gone', file: 'backend/items.gs', edit: t => t.replace('if (!v.site && typeof ageRatedOut_', 'if (false && typeof ageRatedOut_') },
     { what: 'site gate gone', file: 'js/access.js', edit: t => t.replace(/  if \(!\(u && u\.site\) && ageRatedOut_[^\n]*\n/, '') },
-    { what: 'a day late', file: 'js/shared-age.js', edit: t => t.replace('n.getDate() < D', 'n.getDate() <= D') }] };
+    { what: 'a day late', file: 'js/shared-age.js', edit: t => t.replace('n.getDate() < b.getDate()', 'n.getDate() <= b.getDate()') }] };
 if (require.main === module) { const o = run(); o.forEach(x => console.error('age-rating: ' + x)); const caught = module.exports.breaks.map(b => [b.what, run(null, null, b).length]);
   console.log('age-rating: ' + (o.length ? 'FAIL' : module.exports.pass), JSON.stringify(caught)); process.exit(o.length || caught.some(c => !c[1]) ? 1 : 0); }

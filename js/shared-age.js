@@ -6,9 +6,9 @@
 const AGE_RATING_F = 'age_rating';
 /* PURE: a person's whole years on `now` from their birthday's year, month and day (numbers or text); null when any is missing. */
 function ageFromParts_(y, m, d, now) {
-  const Y = +y, M = +m, D = +d; if (!(Y > 0 && M >= 1 && M <= 12 && D >= 1 && D <= 31)) return null;
-  const n = now || new Date(), a = n.getFullYear() - Y;
-  return n.getMonth() + 1 < M || (n.getMonth() + 1 === M && n.getDate() < D) ? a - 1 : a;
+  const b = new Date(+y, +m - 1, +d); if (!(+y > 0) || isNaN(b.getTime()) || b.getDate() !== +d) return null; /* a real day of a real month */
+  const n = now || new Date(), a = n.getFullYear() - b.getFullYear();
+  return n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate()) ? a - 1 : a;
 }
 /* PURE: is this record hidden from a person of this age (whole years, or null when not known)? */
 function ageRatedOut_(x, age) {
