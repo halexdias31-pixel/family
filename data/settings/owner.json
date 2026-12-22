@@ -68,6 +68,9 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "The Finder is the only way through the learning web (owner, 22 Dec): the student chooses what to do by navigating it; no automatic next topic, no mastery state, no scheduled review, no moving on after answering.",
+  "A question's state is only its own mark (owner, 22 Dec): unanswered, answered (not yet markable), correct (all marks) or incorrect; the Finder offers it as a step like any other detail, derived from the person's own answers.",
+  "The learning web covers every subject from the fewest premises (owner, 22 Dec): each subject starts from the simplest presuppositions (maths: a series of numbers) and works out every next topic logically from earlier ones; fewest sources of truth, everything else derived.",
   "Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (monospace: Menlo on Apple, Consolas on Windows), from the one font token.",
   "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place, lesson stop having their own settings and code; a task's own details decide what it shows.",
   "Info cards are derived from the learning web (owner, 21 Dec), never hand-written; hand textbook chapters are hidden as the web covers them.",
