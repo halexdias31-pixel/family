@@ -845,11 +845,11 @@ function web(S) {
   const all = ideas(S), byId = new Map(all.map(x => [x.id, x]));
   const kids = id => all.filter(y => y.from === id).length;
   const heading = x => { for (let p = byId.get(x.from); p; p = byId.get(p.from)) if (kids(p.id) > 1) return p; return null; };
-  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S);
+  const nodes = [], templates = {}, questions = [], shapes = new Set(), VIEW = ukView(all, byId, S, W);
   all.forEach(x => {
     const h = heading(x), steps = stepsOf(x, byId);
     const node = { id: nodeId(x), name: nameOf(x, byId, W), parent: h ? nodeId(h) : '', rule: x.rule, from: x.from ? [nodeId(byId.get(x.from))] : [],
-      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: VIEW.of(x) ? [VIEW.of(x)] : [] };
+      premise: x.rule === 'premise' ? P.id : undefined, def: defOf(x, byId, W, P), steps, levels: [VIEW.of(x) || 'Level ' + steps], views: VIEW.views ? VIEW.views(x).map(id => 'uk:' + id) : [] };
     if (node.premise === undefined) delete node.premise;
     nodes.push(node);
     const ids = [];
@@ -866,10 +866,13 @@ function web(S) {
     });
     if (ids.length) templates[node.id] = ids;
   });
+  /* AN IDEA NO UK STATEMENT TEACHES: no key stage; its level only its own, its steps from the premise ("Level 4") */
+  const rowsAll = Object.assign({}, VIEW.rows), levelsAll = VIEW.levels.slice();
+  nodes.forEach(n => { const l = n.levels[0]; if (!rowsAll[l]) rowsAll[l] = { key_stage: '', band_type: 'level', band_value: l, level: l }; if (!levelsAll.includes(l)) levelsAll.push(l); });
   return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
-    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[0]] || {} },
+    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: levelsAll, rows: rowsAll, row: { key_stage: '', band_type: '', band_value: '', level: '' } },
     nodes, templates, questions };
 }
 /* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
@@ -968,7 +971,10 @@ function lineValue(src, all, W) {
 /* THE UK VIEW OF AN IDEA (owner, 21 Dec: curricula are only views mapped onto the web afterwards): the earliest UK level of any UK node bound
    to a hand template the idea retires; an idea retiring none, the earliest of the ideas built on it (what rests on it is not learnt before
    it); none of those either, the view of the idea it came from. */
-function ukView(all, byId, S) {
+/* A NAME'S WORDS AS A STATEMENT IS MATCHED BY THEM: words of four letters or more, each by its first seven (fractions meets fraction,
+   factorising never meets factors) */
+const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 7)))];
+function ukView(all, byId, S, W) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
   /* EACH LEVEL'S ROW: the UK file's own, else the generator's default row for a level beyond them (GCSE: KS4), less its tier (no tier on
@@ -979,13 +985,20 @@ function ukView(all, byId, S) {
   const ret = retired((S.qgen || {}).value ? S.qgen.value.templates : [], S), own = new Map();
   Object.entries(ret).forEach(([tid, said]) => said.replace(/^derived: /, '').split(' ').forEach(nid => {
     Object.entries(U.templates || {}).filter(([, l]) => [].concat(l).includes(tid)).forEach(([n]) => { const nd = (U.nodes || []).find(y => y.id === n);
-      ((nd && nd.levels) || []).forEach(l => { if (rank(l) !== -1) { const k = nid.slice(STEM.length); if (!own.has(k) || rank(l) < rank(own.get(k))) own.set(k, l); } }); }); }));
+      const k = nid.slice(STEM.length); if (nd && (nd.levels || []).some(l => rank(l) !== -1)) (own.get(k) || own.set(k, new Set()).get(k)).add(nd.id); }); }));
+  /* AND THE UK STATEMENTS THAT NAME IT: a statement whose words hold every word of the idea's name (each by its first four letters, words of
+     four letters or more, so "fractions" meets "fraction"). An idea matched by neither shows no key stage, never one borrowed from another idea. */
+  const stems = ukStems;
+  const UKS = (U.nodes || []).filter(n => (n.levels || []).length).map(n => ({ n, st: new Set(stems(n.name)) }));
+  const named = x => { const want = stems(nameOf(x, byId, W)); if (!want.length) return [];
+    return UKS.filter(u => want.every(w => u.st.has(w))).map(u => u.n.id); };
+  /* THE STATEMENTS AN IDEA IS MATCHED TO (kept on its node as `views`), and its key stage the earliest of theirs */
+  const views = x => [...new Set([...(own.get(x.id) || [])].concat(named(x)))].sort();
+  const byNode = new Map((U.nodes || []).map(n => [n.id, n]));
   const earliest = ls => ls.filter(Boolean).sort((a, b) => rank(a) - rank(b))[0] || null;
-  const down = new Map(), below = x => { if (down.has(x.id)) return down.get(x.id); down.set(x.id, null);
-    const v = earliest([own.get(x.id)].concat(all.filter(y => y.from === x.id).map(below))); down.set(x.id, v); return v; };
-  const of = x => below(x) || (x.from ? of(byId.get(x.from)) : null);
-  return { of, levels: order.slice().reverse(), rows };
+  const of = x => earliest([].concat(...views(x).map(id => (byNode.get(id).levels || []).filter(l => rank(l) !== -1))));
+  return { of, views, levels: order.slice().reverse(), rows, stems };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { ukStems, nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };

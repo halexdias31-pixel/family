@@ -66,6 +66,16 @@ function faults(read, plant) {
       if (f && d.simplest && mark(X, eq) === true) out.push(id + ': ' + eq + ' scores where its simplest form is asked');
     }); });
   ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
+  /* THE UK VIEW IS MATCHED, NEVER BORROWED: an idea's key stage is the earliest among the UK statements it is matched to (`views`: each
+     binds a hand template the idea retires, or names every word of the idea's name); no match, no key stage */
+  const UK = JSON.parse(read('data/settings/curriculum/uk/maths.json')), ukNode = new Map(UK.nodes.map(n => [n.id, n])), ret = D.retired(S.qgen.value.templates, S);
+  const order = R('./curriculum.js').levelsList(UK);   /* the UK file's levels, earliest first */
+  W.nodes.forEach(n => { if (plant === 'borrow' && n.id === W.nodes[0].id) { n.levels = ['KS1']; n.views = []; }
+    const vs = (n.views || []).map(v => ukNode.get(v.replace(/^uk:/, ''))).filter(Boolean), want = D.ukStems(n.name);
+    vs.forEach(u => { const binds = Object.entries(ret).some(([t, said]) => said.split(' ').includes(n.id) && [].concat(UK.templates[u.id] || []).includes(t)), names = want.length && want.every(w => D.ukStems(u.name).includes(w));
+      if (!binds && !names) out.push(n.id + ': matched to ' + u.id + ', which neither binds a template it retires nor names it'); });
+    const first = vs.flatMap(u => u.levels || []).filter(l => order.includes(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
+    if (first !== undefined ? (n.levels || [])[0] !== first : (n.levels || []).some(l => order.includes(l))) out.push(n.id + ': shows ' + ((n.levels || [])[0] || 'no key stage') + ', not the earliest of its matched statements (' + (first || 'none') + ')'); });
   /* EVERY LEVEL HAS ITS OWN ROW: a set's key stage is its level's, never a fallback (Multiplying powers once showed as KS1) */
   W.nodes.forEach(n => (n.levels || []).forEach(l => { if (!(W.gen.rows || {})[l]) out.push(n.id + ': its level ' + l + ' has no row of its own'); }));
   faults.count = { ideas: ideas.length, questions: W.questions.length };
@@ -74,5 +84,5 @@ function faults(read, plant) {
 module.exports = {
   fail: 'the maths web is not wholly derived', pass: 'the maths web: one premise, every idea, answer and mark worked out from it, every key marked right and every wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }],
+  breaks: [{ what: 'a question typed into mathsWeb', p: 'typed' }, { what: 'a fast path that disagrees with its definition', p: 'fast' }, { what: 'an idea from nowhere', p: 'orphan' }, { what: 'the marker taking any answer', p: 'any' }, { what: 'a key stage borrowed with no matched statement', p: 'borrow' }],
 };
