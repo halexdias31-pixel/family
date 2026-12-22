@@ -24,6 +24,11 @@ let RET = null;
 const mathsWeb = () => { if (!all().mathsWeb) return {}; const D = require('./maths-derive.js'), hand = (read('table') || {}).templates || [];
   const k = JSON.stringify(hand.map(t => t.id)) + cache.m; if (!RET || RET.k !== k) { RET = { k, r: {} }; RET.r = D.retired(hand); } /* RET set first: retired() reads the table again */
   return { templates: D.web().questions, retired: RET.r }; };
+/* the science web's templates and the hand science templates it covers, derived the same way (tools/lib/science-derive.js) */
+let SRET = null;
+const scienceWeb = () => { if (!all().scienceWeb) return {}; const D = require('./science-derive.js'), hand = (read('table') || {}).templates || [];
+  const k = JSON.stringify(hand.map(t => t.id)) + cache.m; if (!SRET || SRET.k !== k) { SRET = { k, r: {} }; SRET.r = D.retired(hand); }
+  return { templates: D.web().questions, retired: SRET.r }; };
 const englishRead = () => (all().englishPhonics ? { templates: require('./english-derive.js').web().questions } : {});   /* tools/lib/english-derive.js */
-const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb(), englishRead()]);
+const made = () => ['derived', 'english', 'facts', 'ranges', 'web'].map(p => read(p) || {}).concat([mathsWeb(), englishRead(), scienceWeb()]);
 module.exports = { read, write, made, target, KEYS, BUILT };

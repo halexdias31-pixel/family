@@ -185,7 +185,7 @@ function generate(t, seed, D) {
     if (!meets(t, env)) continue;
     const q = make(t, nums, D);
     /* every number the question shows or answers (its words and its key), within its level's largest */
-    if (t._largest !== Infinity && ((String(q.text) + ' ' + String(q.key)).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []).some(v => +v > t._largest)) { over = over || q; continue; }
+    if (t._largest !== Infinity && (numbersIn((String(q.text) + ' ' + String(q.key)).replace(/(\d),(?=\d{3})/g, '$1'))).some(v => +v > t._largest)) { over = over || q; continue; }
     return q;
   }
   /* A TEMPLATE THAT CANNOT FIT ITS LEVEL at all is bound to the wrong level: its own numbers, and named (OVER_LEVEL). */
@@ -390,5 +390,7 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { hash, sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+/* every number written in a text, in order (the one reader of numbers out of words) */
+function numbersIn(s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
+module.exports = { numbersIn, hash, sansNumbers, ladder, rungs, ladders, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem, html, setName };
