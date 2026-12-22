@@ -112,6 +112,22 @@ function extend(u) {
 }
 /* THE SIMPLEST WRITING (from equality: a/b = c/d when a × d = b × c): new numbers that are shares can be written many ways; the simplest
    is the equal writing with the smallest bottom, found by search. Its question gives a writing and asks for that one. */
+/* SPACE FROM NUMBERS (one premise still): a point is a pair of numbers in order (across, up). Two points on one line across are as far
+   apart as the difference of their first numbers, by subtracting the smaller from the larger. Its question gives the two points. */
+function pair(sub) {
+  return { id: sub.id + '.pair', rule: 'pair', from: sub.id, arity: 3, kind: 'point2',
+    run: ([a, b, y]) => (natural(a) && natural(b) && natural(y) && a[0] !== b[0] ? sub.run(a[0] < b[0] ? [a, b] : [b, a]) : null),
+    fast: ([a, b]) => Q(Math.abs(b[0] - a[0])) };
+}
+/* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
+   right (3482: the 4 is worth 4 × 10^2 = 400). The question gives a number of DIGITS-ish size (four places, its digits all different, so a
+   digit names one place) and a place, and asks what that digit is worth. */
+function place(pw) {
+  const digitAt = (n, k) => Math.floor(n / DIGITS ** k) % DIGITS;
+  return { id: pw.id + '.place', rule: 'place', from: pw.id, arity: 2,
+    run: ([n, k]) => (natural(n) && natural(k) && n[0] >= DIGITS ** k[0] && n[0] < DIGITS ** 4 && n[0] >= DIGITS ** 3 && new Set(String(n[0])).size === 4 && digitAt(n[0], k[0]) > 1 ? Q(digitAt(n[0], k[0]) * DIGITS ** k[0]) : null),
+    fast: ([n, k]) => Q(digitAt(n[0], k[0]) * DIGITS ** k[0]) };
+}
 /* WRITING WITH A POINT (place value): a share whose bottom is DIGITS, DIGITS × DIGITS, ... is written by places after a point (345/100 is
    3.45). Its question gives a share over a power of DIGITS and asks for the pointed writing, or the other way. Its new writings are the
    pointed numbers below DIGITS with one or two places. */
@@ -128,13 +144,16 @@ function least(x) {
       for (let d = 1; d <= b[0]; d++) for (let n = 0; n <= a[0]; n++) if (n * b[0] === a[0] * d) return d === b[0] || d === 1 ? null : Q(n, d); return null; },
     fast: ([a, b]) => Q(a[0], b[0]) };
 }
+/* side: 0 a f (b g c), 1 (a g b) f c — the repeat first, no brackets needed; 2 (a f b) g c, 3 a g (b f c) — the idea first, so bracketed */
+const COMPOSED = [(f, g, t) => f.fast([t[0], g.fast([t[1], t[2]])]), (f, g, t) => f.fast([g.fast([t[0], t[1]]), t[2]]),
+  (f, g, t) => g.fast([f.fast([t[0], t[1]]), t[2]]), (f, g, t) => g.fast([t[0], f.fast([t[1], t[2]])])];
 function compose(f, gx, side) {
-  const ok = t => t.length === 3 && t.every(natural);
-  return { id: f.id + '.then-' + gx.id.split('.').pop() + '-' + (side ? 'left' : 'right'), rule: 'compose', from: gx.id, arity: 3, f, g: gx, side,
-    run: t => (ok(t) ? (side ? f.fast([gx.fast([t[0], t[1]]), t[2]]) : f.fast([t[0], gx.fast([t[1], t[2]])])) : null),
-    /* the slip it guards against: done in the order written, left to right */
-    slip: t => (side ? null : gx.fast([f.fast([t[0], t[1]]), t[2]])),
-    fast: t => (side ? f.fast([gx.fast([t[0], t[1]]), t[2]]) : f.fast([t[0], gx.fast([t[1], t[2]])])) };
+  const ok = t => t.length === 3 && t.every(natural), v = t => COMPOSED[side](f, gx, t);
+  return { id: f.id + '.then-' + gx.id.split('.').pop() + '-' + ['right', 'left', 'brackets-left', 'brackets-right'][side], rule: 'compose', from: gx.id, arity: 3, f, g: gx, side,
+    run: t => (ok(t) ? v(t) : null),
+    /* the slip it guards against: without brackets, done left to right; with them, the brackets left out */
+    slip: t => [() => gx.fast([f.fast([t[0], t[1]]), t[2]]), () => null, () => COMPOSED[0](f, gx, t), () => COMPOSED[1](f, gx, t)][side](),
+    fast: t => v(t) };
 }
 /* CARRY AN IDEA TO NEW NUMBERS: once an undo has made new numbers, every two-number idea before them (adding, subtracting, multiplying,
    dividing) works on them too, by its exact path: a question of it has at least one new number in it (adding fractions, subtracting into
@@ -175,7 +194,7 @@ function ideas(S) {
     return true; };
   const all = [], byId = new Map(), add = (x, gen) => { if (!x || byId.has(x.id)) return;
     if (x.rule === 'extend') { if (kinds.has(x.kind)) return; kinds.add(x.kind); }
-    else if (x.rule === 'carry' || x.rule === 'compose' || x.rule === 'write') { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
+    else if (['carry', 'compose', 'write', 'place', 'pair'].includes(x.rule)) { /* the same idea on the new numbers: new by what it carries and to which numbers */ }
     else { if (!doesSomething(x)) return; const s1 = x.arity + ':' + sig(x), s2 = x.arity + ':' + sig(x, true);
       if (seenSig.has(s1) || seenSig.has(s2)) return; seenSig.add(s1); }
     x.gen = gen;
@@ -187,6 +206,8 @@ function ideas(S) {
       if (x.rule === 'extend') { add(least(x), g); add(write(x), g); return; }
       if (x.rule === 'compare' || x.rule === 'carry') return;
       repeat(x).forEach(y => add(y, g));
+      if (x.rule === 'repeat' && x.base === 1) add(place(x), g);
+      if (x.rule === 'undo' && x.over.rule === 'repeat' && x.over.base == null) add(pair(x), g + 1 <= G ? g + 1 : g);
       if (x.rule !== 'undo' && !x.counts) undo(x).forEach(u => { add(u, g); if (g < G) add(extend(u), g + 1); });
       add(compare(x), g);
     });
@@ -194,13 +215,14 @@ function ideas(S) {
        idea, so it is one number to it: written without brackets, a + b × c is a + (b × c)) */
     all.filter(gx => gx.rule === 'repeat' && gx.arity === 2 && gx.base != null).forEach(gx => { const fx = byId.get(gx.from);
       /* only where both are written with a sign: two ideas in one written line */
-      if (fx && fx.rule === 'repeat' && fx.arity === 2 && (W.signs || {})[fx.id] && (W.signs || {})[gx.id] && Math.max(fx.gen, gx.gen) === g - 1) [0, 1].forEach(side => add(compose(fx, gx, side), g)); });
+      if (fx && fx.rule === 'repeat' && fx.arity === 2 && (W.signs || {})[fx.id] && (W.signs || {})[gx.id] && Math.max(fx.gen, gx.gen) === g - 1) [0, 1, 2, 3].filter(sd => sd !== 3 || (W.signs || {})[gx.id] !== '^').forEach(side => add(compose(fx, gx, side), g)); });
     /* every idea of two numbers so far, carried to every set of new numbers so far, a generation after the later of the two */
     all.filter(x => x.rule === 'extend' || x.rule === 'write').forEach(x => all.filter(f => f.arity === 2 && (f.rule === 'repeat' || f.rule === 'undo') && Math.max(f.gen, x.gen) === g - 1)
       .forEach(f => add(carry(f, x), g)));
   }
   IDS = new Set(all.filter(x => x.identity != null).map(x => String(x.identity)));
   LEAST = new Set(all.filter(x => x.rule === 'least').map(x => x.from));
+  BELOW = all.some(x => x.rule === 'extend' && x.kind === 'below');
   return all;
 }
 
@@ -209,7 +231,9 @@ const RULE_WORD = { compose: 'Two at once:', repeat: 'Repeat', undo: 'Undo', ext
 function nameOf(x, byId, W) {
   const n = (W.names || {})[x.id]; if (n) return n;
   const f = byId.get(x.from);
-  if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + (x.side ? ', the second first' : '');
+  if (x.rule === 'compose') return nameOf(x.f, byId, W) + ' and ' + nameOf(x.g, byId, W).toLowerCase() + ['', ', the second first', ' in brackets', ' in brackets, after'][x.side];
+  if (x.rule === 'place') return 'Place value';
+  if (x.rule === 'pair') return 'Points and distance';
   if (x.rule === 'least') return 'The simplest form of ' + (f ? nameOf(f, byId, W).toLowerCase() : '');
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : '');   /* Adding fractions */
   return RULE_WORD[x.rule] + ' ' + (f ? nameOf(f, byId, W).toLowerCase() : x.id);
@@ -224,6 +248,8 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'undo') return fn.charAt(0).toUpperCase() + fn.slice(1) + ' asked backwards: given the result' + (x.arity === 1 ? '' : ' and one number') + ', the number that ' + (x.arity === 1 ? '' : 'goes with it to ') + 'give that result.';
   if (x.rule === 'extend') return 'When ' + fn + ' has no answer among the numbers so far, new numbers are made so it always has one: ' + (x.kind === 'share' ? 'parts of a whole, a/b, one of b equal shares taken a times.' : 'numbers before the first number (0).');
   if (x.rule === 'compose') return nameOf(x.g, byId, W) + ' is made of ' + nameOf(x.f, byId, W).toLowerCase() + ', so it is done first wherever it stands: it is one number to ' + nameOf(x.f, byId, W).toLowerCase() + '.';
+  if (x.rule === 'pair') return 'A point is a pair of numbers in order (across, up); two points on one line across are as far apart as their first numbers differ.';
+  if (x.rule === 'place') return 'A whole number is written in digits; each digit is worth itself times ' + DIGITS + ' to the power of its place, counted from the right starting at 0.';
   if (x.rule === 'least') return 'Many writings a/b are the same number (a/b = c/d when a × d = b × c); the simplest is the one with the smallest bottom.';
   if (x.rule === 'carry') return nameOf(x.over, byId, W) + ' works on the new numbers too, done the same way: ' + defOf(x.over, byId, W, P).replace(/^./, c => c.toLowerCase());
   if (x.rule === 'compare') return 'a comes before b when ' + fn + ' some number to a reaches b; a equals b when they are the same number.';
@@ -234,8 +260,12 @@ function defOf(x, byId, W, P) {
 function kindsOf(x, W) {
   const sign = (W.signs || {})[x.id] || (x.rule === 'carry' ? (W.signs || {})[x.over.id] : null), unknowns = [x.arity], sym = x.rule === 'carry' ? x.over.symmetric : x.symmetric;      /* the result first */
   if (x.rule === 'least') return [{ unknown: 2, shown: 'symbols' }];
+  if (x.rule === 'place') return [{ unknown: 2, shown: 'words' }];
+  if (x.rule === 'pair') return [{ unknown: 3, shown: 'words' }];
   if (x.rule === 'write') return [{ unknown: 2, shown: 'symbols' }, { unknown: 0, shown: 'symbols' }];
   if (x.rule === 'compose') return [{ unknown: 3, shown: 'symbols' }];
+  /* a power undone has its own writing: the base asked is a root (√, ∛), the power asked a logarithm (log with the base below) */
+  if (x.rule === 'undo' && x.over.base === 1) return [{ unknown: 2, shown: 'symbols' }];
   /* a share is one of b equal parts taken a times: drawn, it is a bar cut into b, a parts shaded, and the share is read off it */
   const bar = x.rule === 'extend' && x.kind === 'share' ? [{ unknown: x.arity, shown: 'bar' }] : [];
   if (x.rule !== 'compare' && !x.counts) { if (x.arity === 1) unknowns.push(0); else { unknowns.push(0); if (!sym) unknowns.push(1); } }
@@ -252,15 +282,17 @@ const stepsOf = (x, byId) => (x.from ? stepsOf(byId.get(x.from), byId) : 0) + 1;
 /* THE NUMBERS OF ONE KIND: drawn from the small numbers by a hash of the idea and kind (the same every build), the first that makes the idea
    give an answer (for an extension, the first its undo alone cannot answer, so the question needs the new numbers) */
 const hash = s => qgl().hash(s);
-let IDS = new Set(['0', '1']), LEAST = new Set();
+let IDS = new Set(['0', '1']), LEAST = new Set(), BELOW = false;
 function numbersOf(x, k) {
   const tries = [];
+  if (x.rule === 'pair') { const h = hash(x.id), a = 1 + h % 4, b = a + 2 + (h >>> 4) % 5, y = 1 + (h >>> 8) % 8; return { args: [Q(a), Q(b), Q(y)], result: Q(b - a) }; }
+  if (x.rule === 'place') { for (let j = 0; j < 9000; j++) { const n = DIGITS ** 3 + (hash(x.id + j) % (9 * DIGITS ** 3)), kk = 1 + (j % 3), r = x.run([Q(n), Q(kk)]); if (r) return { args: [Q(n), Q(kk)], result: r }; } return null; }
   if (x.rule === 'write') { const [n, p] = x.raw[hash(x.id + '|' + k.unknown) % x.raw.length]; return { args: [Q(n), Q(p)], result: Q(n, 10 ** p) }; }
   if (x.rule === 'compose') {
     const list = []; for (let a = 2; a < DIGITS; a++) for (let b = 2; b < DIGITS; b++) for (let c = 2; c < DIGITS; c++) list.push([a, b, c].map(n => Q(n)));
     const start = hash(x.id) % list.length;
     for (let j = 0; j < list.length; j++) { const t = list[(start + j) % list.length], r = x.run(t), sl = x.slip(t);
-      const gi = x.side ? [0, 1] : [1, 2]; if (x.g.base === 1 && (t[gi[0]][0] > 5 || t[gi[1]][0] > 4)) continue; /* a power kept as the power idea keeps it */ if (r && (!sl || !same(sl, r))) return { args: t, result: r, slip: sl }; }
+      const gi = [[1, 2], [0, 1], [0, 2], [0, 1]][x.side]; if (x.g.base === 1 && (t[gi[0]][0] > 5 || t[gi[1]][0] > 4)) continue; /* a power kept as the power idea keeps it */ if (r && (!sl || !same(sl, r))) return { args: t, result: r, slip: sl }; }
     return null;
   }
   if (x.rule === 'carry') {
@@ -288,6 +320,7 @@ function numbersOf(x, k) {
     if (x.rule === 'extend' && x.over.run(t)) continue;
     if (x.rule === 'compare' && same(t[0], t[1])) continue;
     if (x.base === 1 && (t[0][0] > 5 || t[1][0] > 4)) continue; /* a power kept to numbers a child can work out in its steps */
+    if (x.rule === 'undo' && x.over.base === 1 && x.input === 0 && t[0][0] > 3) continue;   /* a root written with its own sign: square or cube */
     if (x.over && x.over.over && x.over.over.base === 1 && r[0] > 9) continue;
     return { args: t, result: r };
   }
@@ -312,14 +345,24 @@ function questionOf(x, k, byId, W) {
   if (x.counts) {
     const dots = '●'.repeat(vals[0][0]).split('').join(' ');
     text = k.shown === 'picture' ? 'How many dots are there? ' + dots : 'Start at 0 and take ' + vals[0][0] + ' steps on. How many steps is that?';
+  } else if (x.rule === 'undo' && x.over.base === 1 && k.shown === 'symbols') {
+    const [b, c] = [vals[0][0], vals[1][0]], sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+    text = 'Work out ' + (x.input === 0 ? (b === 2 ? '√' : '∛') + c : 'log' + sub(b) + ' ' + c);
   } else if (x.rule === 'compose') {
     const sf = (W.signs || {})[x.f.id], sg = (W.signs || {})[x.g.id], [a, b, c] = vals.map(show);
     const op = (p, sgn, q) => (sgn === '^' ? p + '^' + q : p + ' ' + sgn + ' ' + q);   /* a power written raised, as the typesetter draws ^n */
-    text = 'Work out ' + (x.side ? op(op(a, sg, b), sf, c) : op(a, sf, op(b, sg, c)));
+    const br = e => '(' + e + ')';
+    text = 'Work out ' + [() => op(a, sf, op(b, sg, c)), () => op(op(a, sg, b), sf, c), () => op(br(op(a, sf, b)), sg, c), () => op(a, sg, br(op(b, sf, c)))][x.side]();
   } else if (k.shown === 'bar') {
     const [b, c] = vals.map(v => v[0]);    /* an undo's inputs are [b, c]: c shared into b */
     nm.diagram = { kind: 'fraction-bar', size: { parts: String(b), shaded: String(c) }, label: {} };
     text = 'Each bar is one whole, cut into equal parts. What fraction of a whole is shaded?';
+  } else if (x.rule === 'pair') {
+    text = 'A point is a pair of numbers (across, up). How far apart are the points (' + vals[0][0] + ', ' + vals[2][0] + ') and (' + vals[1][0] + ', ' + vals[2][0] + ')?';
+    nm.slip = Q(vals[0][0] + vals[1][0]);
+  } else if (x.rule === 'place') {
+    const d = Math.floor(vals[0][0] / DIGITS ** vals[1][0]) % DIGITS;
+    text = 'In ' + vals[0][0] + ', what is the ' + d + ' worth?'; nm.slip = Q(d);   /* the slip: the digit, not its worth */
   } else if (x.rule === 'write') {
     const sh = vals[0][0] + '/' + 10 ** vals[1][0], d = dec(vals[2]);
     if (k.unknown === 2) { text = 'Write ' + sh + ' as a decimal.'; key = d; typed = [d]; return { text, key, typed, wrong: dec(Q(vals[2][0], vals[2][1] * 10)), nums: vals, args: argsOf(x, nm) }; }
@@ -351,6 +394,9 @@ function questionOf(x, k, byId, W) {
   if (simplest) { key = show(ans) + ' | rule: lowest, sum ' + show(ans); if (x.rule === 'carry') text += ' Give your answer in its simplest form.'; }
   else if (ans[1] !== 1) key = show(ans) + ' | rule: expr ' + show(ans);
   nm.simplest = simplest;
+  /* MORE THAN ONE ANSWER once numbers below the first exist: a power's base asked (?^2 = 4) is also its negative ((-2)^2 = 4), both right */
+  if (x.base === 1 && k.unknown === 0 && BELOW && ans[1] === 1 && ans[0] > 0 && same(x.fast([Q(-ans[0]), vals[1]]), vals[2])) {
+    key = show(ans) + ' | ' + (-ans[0]); typed = [show(ans), String(-ans[0])]; nm.both = true; }
   if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
   const wrong = nm.slip ? show(nm.slip) : show(Q(ans[0] + ans[1], ans[1]));
   return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
@@ -437,11 +483,11 @@ function retired(hand, S) {
     const by = new Set();
     const num = '(\\d+(?:\\.\\d+)?(?:/\\d+)?)', RE = new RegExp('^Work out ' + num + ' (\\S) ' + num + '(,? giving your answer as a decimal)?\\.?(?: Give your answer (?:as a fraction )?in its simplest form\\.)?$');
     const read = w => { if (/\./.test(w)) { const k = w.split('.')[1].length; return Q(Math.round(+w * 10 ** k), 10 ** k); } const [n, d] = w.split('/').map(Number); return Q(n, d || 1); };
-    const RE3 = /^Work out (\d+) (\S) (\d+) (\S) (\d+)\.?$/;
-    const ok = qs.length && qs.every(q => { const tx = String(q.text).trim().replace(/ - /g, ' − '), m3 = RE3.exec(tx); /* a hyphen between numbers is the minus sign */
-      if (m3) { /* two ideas in one line: a composed idea written with these two signs in this order */
-        const c = all.find(y => y.rule === 'compose' && (W.signs || {})[y.f.id] && (y.side ? (W.signs || {})[y.g.id] === m3[2] && (W.signs || {})[y.f.id] === m3[4] : (W.signs || {})[y.f.id] === m3[2] && (W.signs || {})[y.g.id] === m3[4]));
-        const r = c && c.run([m3[1], m3[3], m3[5]].map(n => Q(+n))); if (!r || String(q.key).split('|')[0].trim() !== show(r)) return false; by.add(c.id); return true; }
+    const ok = qs.length && qs.every(q => { const tx = String(q.text).trim().replace(/ - /g, ' − '); /* a hyphen between numbers is the minus sign */
+      const L = /^Work out (.+?)\.?$/.exec(tx), line = L && lineValue(L[1], all, W);
+      if (line && line.ops > 1) { /* several ideas in one line: read by the web's own binding, and the web joins ideas so (compose) */
+        if (!all.some(y => y.rule === 'compose' && (!line.brackets || y.side >= 2))) return false;
+        if (String(q.key).split('|')[0].trim() !== show(line.value)) return false; line.ideas.forEach(id => by.add(id)); return true; }
       const m = RE.exec(tx); if (!m) return false;
       const x = bySign.get(m[2]); if (!x) return false; const a = read(m[1]), b = read(m[3]), lowest = /simplest form/.test(tx);
       const pointed = /\d\.\d/.test(m[1] + ' ' + m[3]) || !!m[4], shares = a[1] !== 1 || b[1] !== 1, c = shares && (pointed ? pcarried : carried).get(x.id);
@@ -454,6 +500,23 @@ function retired(hand, S) {
     if (ok) out[t.id] = 'derived: ' + [...by].map(id => nodeId(all.find(x => x.id === id))).join(' ');
   });
   return out;
+}
+/* A WRITTEN LINE READ BY THE WEB (several ideas at once): its signs are the ideas' own (settings.json mathsWeb signs), ² and ³ a power, and
+   the binding is derived: an idea binds tighter the more repeats it stands on (adding 1, multiplying 2, powers 3; an undo as its idea), a
+   power to the right; brackets first. Each sign worked by its idea's exact path. { value, ideas, ops, brackets } or null. */
+function lineValue(src, all, W) {
+  const signs = new Map(); all.forEach(x => { const g = (W.signs || {})[x.id]; if (g && (x.rule === 'repeat' || x.rule === 'undo') && !signs.has(g)) signs.set(g, x); });
+  const lvl = x => (x.rule === 'undo' ? lvl(x.over) : x.rule === 'repeat' && x.from ? 1 + lvl(all.find(y => y.id === x.from)) : 0);
+  const toks = String(src).replace(/²/g, '^2').replace(/³/g, '^3').match(/\d+(?:\.\d+)?|[()^]|\S/g) || [];
+  let i = 0, ops = 0, brackets = false; const ideas = new Set();
+  const num = w => { if (/\./.test(w)) { const k = w.split('.')[1].length; return Q(Math.round(+w * 10 ** k), 10 ** k); } return Q(+w); };
+  const atom = () => { const t = toks[i++]; if (t === '(') { brackets = true; const v = expr(0); if (toks[i++] !== ')') throw 0; return v; } if (/^\d/.test(t || '')) return num(t); throw 0; };
+  const ideaOf = t => (t === '^' ? all.find(x => (W.signs || {})[x.id] === '^') : signs.get(t));
+  const expr = min => { let a = atom();
+    for (;;) { const t = toks[i], x = t && ideaOf(t); if (!x) break; const p = lvl(x); if (p < min) break; i++; ops++; ideas.add(x.id);
+      const b = expr(t === '^' ? p : p + 1), r = x.rule === 'undo' ? x.fast([b, a]) : x.fast([a, b]); if (!r) throw 0; a = r; }
+    return a; };
+  try { const value = expr(0); if (i !== toks.length) return null; return { value, ideas, ops, brackets }; } catch (e) { return null; }
 }
 /* THE UK VIEW OF AN IDEA (owner, 21 Dec: curricula are only views mapped onto the web afterwards): the earliest UK level of any UK node bound
    to a hand template the idea retires; an idea retiring none, the earliest of the ideas built on it (what rests on it is not learnt before
@@ -474,4 +537,4 @@ function ukView(all, byId, S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
