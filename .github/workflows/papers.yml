@@ -42,7 +42,7 @@ jobs:
             ~/.cache/huggingface
             ~/.cache/pip
           key: hand-engine-trocr-base-handwritten-1
-      - run: python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu && python3 -m pip install --quiet transformers pillow numpy
+      - run: python3 -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu && python3 -m pip install --quiet transformers pillow numpy pymupdf
       # Restore and save apart: the save runs even when the job fails or stops, so PDFs, OCR and the packs already sent are kept for the next run
       # (a cache saved only on success was never saved, so every run downloaded and read everything again, past its time limit).
       - uses: actions/cache/restore@v4
