@@ -322,6 +322,14 @@ const algFloat_ = (e, v) => { switch (e.t) {
   case 'root': return Math.sqrt(algFloat_(e.a, v)); case 'add': return e.a.reduce((s, p) => s + p[0] * algFloat_(p[1], v), 0);
   case 'mul': return algFloat_(e.a[0], v) * algFloat_(e.a[1], v); case 'div': return algFloat_(e.a, v) / algFloat_(e.b, v); case 'pow': return Math.pow(algFloat_(e.a, v), algFloat_(e.e, v)); } return NaN; };
 const ALG_PTS = MARKING_.algProbes;
+/* AN EXPRESSION'S EXACT VALUE AT WHOLE NUMBERS (owner, 22 Dec: a letter in the power, 3 × 2^(n − 1), is marked, not left): every letter a
+   whole number, every power then whole, the value a fraction worked exactly; throws where it is not one (a root, π, a power not whole) */
+const algAt_ = (e, v) => { switch (e.t) {
+  case 'n': return algQ_(e.v[0], e.v[1]); case 'v': return algQ_(v[e.n], 1); case 'br': return algAt_(e.a, v); case 'neg': { const q = algAt_(e.a, v); return [-q[0], q[1]]; }
+  case 'add': return e.a.reduce((s, p) => { if (!Number.isInteger(p[0])) ALG_NO(); return algQadd_(s, algQmul_(algQ_(p[0], 1), algAt_(p[1], v))); }, [0, 1]);
+  case 'mul': return algQmul_(algAt_(e.a[0], v), algAt_(e.a[1], v)); case 'div': { const d = algAt_(e.b, v); if (!d[0]) ALG_NO(); return algQmul_(algAt_(e.a, v), [d[1], d[0]]); }
+  case 'pow': { const b = algAt_(e.a, v), k = algAt_(e.e, v); if (k[1] !== 1 || Math.abs(k[0]) > Math.log2(Number.MAX_SAFE_INTEGER + 1)) ALG_NO(); /* beyond it no whole base above 1 stays exact */ let r = [1, 1]; for (let i = 0; i < Math.abs(k[0]); i++) r = algQmul_(r, b); if (k[0] < 0) { if (!r[0]) ALG_NO(); r = [r[1], r[0]]; } return algQ_(r[0], r[1]); } }
+  ALG_NO(); };
 /* TWO EXPRESSIONS THE SAME: true, false, or null (can not be decided: the exact form and the values disagree, or either is not to be had) */
 function algSame_(a, b) {
   const A = typeof a === 'string' ? algParse_(a) : a, B = typeof b === 'string' ? algParse_(b) : b; if (!A || !B) return null;
@@ -331,6 +339,10 @@ function algSame_(a, b) {
     const u = algFloat_(A, v), w = algFloat_(B, v); if (!isFinite(u) || !isFinite(w)) continue; n++;
     if (Math.abs(u - w) > 1e-9 * Math.max(1, Math.abs(u), Math.abs(w))) near = false; }
   const value = n >= 5 ? near : null;
+  /* no exact form (a letter in a power): the exact values at whole numbers decide, each letter 1 to 10, with the values agreeing too */
+  if (exact === null && vs.length) { let k = 0, all = true; for (let t = 1; t <= 10; t++) { const w = {}; vs.forEach((x, j) => { w[x] = t + j; });
+    try { const p = algAt_(A, w), q = algAt_(B, w); k++; if (p[0] !== q[0] || p[1] !== q[1]) all = false; } catch (e) { /* not at this point */ } }
+    if (k >= 8) exact = all; }
   return exact === null || value === null || exact !== value ? null : exact;
 }
 /* THE SHAPE AS WRITTEN: the top terms, each a monomial (numbers, letters and whole powers multiplied, over at most numbers) or not */
@@ -435,7 +447,14 @@ function algUniGcd_(a, b) {
 }
 const algUniPoly_ = (a, v) => a.reduce((P, c, k) => algPut_(P, k ? { [v]: k } : {}, c), new Map());
 /* tidy: a key's own expression in any simplified form is full; equal but not plainly simplified can not be marked (a scheme's oe may or may not take it) */
-const ALG_FORM = { tidy: e => algSimplified_(e) === 'yes' ? 'yes' : 'unsure', simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };
+/* TIDY (owner, 22 Dec: an equal answer never gets no mark when it is written simply): simplified, or fully factorised, or a whole power of a
+   tidy part ((n + 2)^2, 3(x + 1)^2): each is a simplest writing of one value */
+const algTidy_ = e => { while (e.t === 'br') e = e.a; if (e.t === 'n' || e.t === 'v') return 'yes'; if (algSimplified_(e) === 'yes' || algFactorised_(e) === 'yes') return 'yes';
+  if (e.t === 'pow' && e.e && e.e.t === 'n' && !e.e.dec && e.e.v[1] === 1 && e.e.v[0] > 1) return algTidy_(e.a);
+  if (e.t === 'pow' && e.e && e.e.t !== 'n') return algTidy_(e.a) === 'yes' && algTidy_(e.e) === 'yes' ? 'yes' : 'unsure'; /* a power to a letter: its base and its power each tidy (6^(n − 1)) */
+  if (e.t === 'mul') return e.a.filter(f => f.t === 'n').length <= 1 && e.a.every(f => f.t === 'n' || algTidy_(f) === 'yes') ? 'yes' : 'unsure';
+  return 'unsure'; };
+const ALG_FORM = { tidy: algTidy_, simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };
 /* `rule: equiv E` / `rule: simplest <form> E` against a typed answer: { marks, of, met, missed }, or null where it can not be marked */
 function markAlgebra_(type, body, given, of) {
   const m = type === 'simplest' ? /^\s*(simplify|expand|factori[sz]e|tidy)\s+(.+)$/i.exec(body) : [null, '', body]; if (!m || !String(given || '').trim()) return null;

@@ -199,6 +199,7 @@ function slant(pr, pw, rt, plus) {
     fast: t => { const w = pr.fast([t[0], t[2]]), h = pr.fast([t[1], t[3]]); return rt.fast([Q(2), plus.fast([pw.fast([w, Q(2)]), pw.fast([h, Q(2)])])]); } };
 }
 /* THE NTH TERM: n times the step, and what is left to reach the first term (4n - 1 for 3, 7, 11, ...) */
+const nthGeo = (a, d) => (a === 1 ? '' : a + ' × ') + d + '^(n - 1)';
 const nthSq = a => { const k = a - 1; return 'n^2 + ' + 2 * k + 'n + ' + k * k; };
 const nthOf = (a, d) => { const c = a - d; return d + 'n' + (c ? (c > 0 ? ' + ' + c : ' - ' + -c) : ''); };
 /* PLACE VALUE (from powers): a whole number is written in digits, each worth itself times DIGITS to the power of its place counted from the
@@ -380,6 +381,8 @@ function ideas(S) {
   /* the square sequence's nth term: its place number moved on to its first term's root, squared, expanded ((n + k)^2 = n^2 + 2kn + k^2) */
   if (pw && pw.gen + 2 <= G) add({ id: pw.id + '.sequence.nth', rule: 'nth', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) && a[0] >= 2 ? Q(2 * (a[0] - 1)) : null), fast: ([a]) => Q(2 * (a[0] - 1)) }, pw.gen + 2);
   if (pw && pw.gen + 1 <= G) add({ id: pw.id + '.sequence', rule: 'sequence', seq: 'square', from: pw.id, arity: 2, run: ([a]) => (natural(a) ? Q((a[0] + 4) ** 2) : null), fast: ([a]) => Q((a[0] + 4) ** 2) }, pw.gen + 1);
+  /* the multiplying sequence's nth term: the first term times the step to the power of the places before it, a × r^(n − 1) */
+  if (mul && mul.gen + 3 <= G) add({ id: mul.id + '.sequence.nth', rule: 'nth', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (d && natural(a) && natural(d) && d[0] > 1 && a[0] >= 1 ? Q(d[0]) : null), fast: ([a, d]) => Q(d[0]) }, mul.gen + 3);
   if (mul && mul.gen + 2 <= G) add({ id: mul.id + '.sequence', rule: 'sequence', seq: 'times', from: mul.id, arity: 2, run: ([a, d]) => (natural(a) && natural(d) && d[0] > 1 ? Q(a[0] * d[0] ** 4) : null), fast: ([a, d]) => Q(a[0] * d[0] ** 4) }, mul.gen + 2);
   /* ROUNDING ANY WORKED-OUT NUMBER: a share that place value cannot write exactly (7 ÷ 3), to 1 place after the point, the nearer tenth */
   if (share && all.find(x => x.rule === 'write') && share.gen + 2 <= G) ACCS.forEach(acc => add({ id: share.id + '.round' + (acc.id === 'tenth' ? '' : '-' + acc.id), rule: 'round', acc, from: share.id, arity: 2, kind: 'point',
@@ -410,7 +413,7 @@ function nameOf(x, byId, W) {
   if (x.rule === 'round') return 'Rounding to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures');
   if (x.rule === 'sequence' && x.seq) return x.seq === 'square' ? 'Square number sequences' : 'Multiplying sequences';
   if (x.rule === 'sequence') return 'Sequences';
-  if (x.rule === 'nth') return x.seq === 'square' ? 'The nth term of a square sequence' : 'The nth term of a sequence';
+  if (x.rule === 'nth') return x.seq === 'square' ? 'The nth term of a square sequence' : x.seq === 'times' ? 'The nth term of a multiplying sequence' : 'The nth term of a sequence';
   if (x.rule === 'tri') return 'Three in one line: ' + nameOf(x.c, byId, W).toLowerCase() + ' and ' + nameOf(x.h, byId, W).toLowerCase() + ' last';
   if (x.rule === 'slant') return x.approx ? 'Distance in a straight line, to ' + (x.acc.places ? x.acc.places + ' decimal place' + (x.acc.places > 1 ? 's' : '') : x.acc.sf + ' significant figures') : 'Distance in a straight line';
   if (x.rule === 'shape' && x.measure === 'triangle-perimeter' && x.approx) return 'Perimeter of a right triangle, to 1 decimal place';
@@ -447,6 +450,7 @@ function defOf(x, byId, W, P) {
   if (x.rule === 'sequence' && x.seq === 'times') return 'A sequence that multiplies by the same number each time; the next term is the last one times that number.';
   if (x.rule === 'solve') return 'An equation is a line with a letter for a number not yet known; undo its ideas in turn, the last done first undone first, to find it.';
   if (x.rule === 'sequence') return 'A sequence adds the same number again and again from a first term; the next term is the last one with the step added.';
+  if (x.rule === 'nth' && x.seq === 'times') return 'A sequence that multiplies by r each time from a has nth term a × r^(n − 1): r taken once for each place before the nth.';
   if (x.rule === 'nth' && x.seq === 'square') return 'A square sequence starting at a squared has nth term (n + a − 1) squared: n^2 + 2(a − 1)n + (a − 1)^2.';
   if (x.rule === 'nth') return 'The nth term of such a sequence is n times the step, and what is left to reach the first term.';
   if (x.rule === 'tri') return 'Several ideas in one line are done by their binding: brackets first, then the idea that stands on more repeats, then left to right.';
@@ -653,6 +657,9 @@ function questionOf(x, k, byId, W) {
     const [a, d] = vals.map(v => v[0]); text = 'Each term is the last one multiplied by the same number. What is the next term: ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', …?'; nm.slip = Q(2 * a * d ** 3 - a * d ** 2);
   } else if (x.rule === 'sequence') {
     const [a, d] = vals.map(v => v[0]); text = 'What is the next term: ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', …?'; nm.slip = Q(a + 3 * d + 1);
+  } else if (x.rule === 'nth' && x.seq === 'times') {
+    const [a, d] = vals.map(v => v[0]), e = nthGeo(a, d); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => a * d ** i).join(', ') + ', … Write its nth term.';
+    return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: a + ' × ' + d + '^n', nums: vals, args: argsOf(x, nm) };
   } else if (x.rule === 'nth' && x.seq === 'square') {
     const a = vals[0][0], e = nthSq(a); text = 'A sequence starts ' + [0, 1, 2, 3].map(i => (a + i) ** 2).join(', ') + ', … Write its nth term.';
     return { text, key: e + ' | rule: expr ' + e, typed: [e], wrong: 'n^2 + ' + (a * a - 1), nums: vals, args: argsOf(x, nm) };
@@ -806,7 +813,7 @@ function web(S) {
   return { about: 'THE MATHS WEB, DERIVED (tools/lib/maths-derive.js): built every time from the one premise, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
     /* its level is its steps from the premise (web_level, tools/lib/qgen.js); its key stage only the UK view (VIEW) */
-    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[VIEW.levels.length - 1]] || {} },
+    gen: { set_prefix: 'P-FAM-GEN-WEB-MA-', row_prefix: 'Q-GEN-WEB-MA-', strip: STEM, key: 'node', level: VIEW.levels, rows: VIEW.rows, row: VIEW.rows[VIEW.levels[0]] || {} },
     nodes, templates, questions };
 }
 /* THE HAND TEMPLATES THE WEB REPLACES (owner, 22 Dec: hand-written templates are a stopgap only where the derivation cannot yet produce them):
@@ -908,7 +915,11 @@ function lineValue(src, all, W) {
 function ukView(all, byId, S) {
   let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
-  const order = [].concat((U.gen || {}).level || []).reverse(), rank = l => order.indexOf(l);   /* earliest first */
+  /* EACH LEVEL'S ROW: the UK file's own, else the generator's default row for a level beyond them (GCSE: KS4), less its tier (no tier on
+     @family content); EARLIEST FIRST by key stage, then the UK file's own order within one (Foundation before Higher) */
+  const L0 = [].concat((U.gen || {}).level || []), base = Object.assign({}, qgl().cfg({ country: 'uk', T: { nodes: [] } }).row); delete base.tier;
+  const rows = Object.fromEntries(L0.map(l => [l, ((U.gen || {}).rows || {})[l] || base]));
+  const stage = l => +(String(rows[l].key_stage).match(/\d+/) || [9])[0], order = L0.slice().sort((a, b) => stage(a) - stage(b) || L0.indexOf(a) - L0.indexOf(b)), rank = l => order.indexOf(l);
   const ret = retired((S.qgen || {}).value ? S.qgen.value.templates : [], S), own = new Map();
   Object.entries(ret).forEach(([tid, said]) => said.replace(/^derived: /, '').split(' ').forEach(nid => {
     Object.entries(U.templates || {}).filter(([, l]) => [].concat(l).includes(tid)).forEach(([n]) => { const nd = (U.nodes || []).find(y => y.id === n);
@@ -917,8 +928,8 @@ function ukView(all, byId, S) {
   const down = new Map(), below = x => { if (down.has(x.id)) return down.get(x.id); down.set(x.id, null);
     const v = earliest([own.get(x.id)].concat(all.filter(y => y.from === x.id).map(below))); down.set(x.id, v); return v; };
   const of = x => below(x) || (x.from ? of(byId.get(x.from)) : null);
-  return { of, levels: order.slice().reverse(), rows: (U.gen || {}).rows || {} };
+  return { of, levels: order.slice().reverse(), rows };
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: web() }; return memo.w; }
-module.exports = { nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
+module.exports = { nthGeo, nthSq, nthOf, lineValue, dec, retired, ideas, web: cached, build: web, Q, show, same, natural, kindsOf, numbersOf, questionOf, STEM };
