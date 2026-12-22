@@ -26,7 +26,7 @@ async function walk(plant) {
     if (r.chosen.indexOf('set') !== -1) break;
     const i = left.findIndex(v => r.say.indexOf(v) !== -1 || r.v.indexOf(v) !== -1);
     if (i !== -1) { await tap(left.splice(i, 1)[0]); continue; }
-    if (left.length) break;
+    if (left.length) { if (r.f[0] === 'set' || r.v.indexOf('∗') === -1) break; await tap('∗', r.f[0]); continue; } /* a step before the next one walked (a set with no key stage makes the derived level general): Does not matter */
     if (r.f[0] === 'set') { label = await pg.evaluate(() => (typeof label_ === 'function' ? label_('task', 'set') : null)); const first = r.v.find(v => v !== '∗'); await tap(first, 'set'); continue; }
     if (r.f[0] === 'topic' || r.f[0] === 'subTopic') { { const want = ['Geometry and measures', 'Mensuration and calculation'].find(v => r.v.indexOf(v) !== -1); await tap(want || r.v.find(v => v !== '∗'), r.f[0]); } continue; } /* a real topic with sub-topics (geometry's: vectors, mensuration, properties), so they are asked */
     await tap('∗', r.f[0]); }
