@@ -5,14 +5,14 @@
    includes tidying, bins and laundry. Through the one Docket write, by position; every other task kept in its place. Backup first.
    Proof: no 8-hourly task left, the three twice-daily, the two gone, Clean up noted. because: should.once+should.safe */
 const DAILY_TWICE_ = ['floss', 'brush teeth', 'feed butter'];
-const DAILY_GONE_ = ['tidy and trash', 'laundry'];
+const DAILY_GONE_ = ['tidy and trash', 'laundry', 'water', 'clean up', 'shower'];
 /* Moved from Google Tasks (owner, 22 Dec): three one-offs added when missing; Raspberry pi and Maintenance dropped by the owner. */
 const DAILY_ADD_ = [{ title: 'Go home and see Butter', when: '2026-12-22' }, { title: 'Address alopecia', when: '2026-12-22' },
   { title: 'Tuna', when: '2026-12-23', repeat: { every: 24, unit: 'hour' }, notes: 'One tin a day.' },
   { title: 'Learner benchmark', when: '2027-01-04', notes: 'Benchmark first, then a 6-week ILP review every 6 weeks, then an exit report at the end of the programme.' }];
 const dailyMissing_ = tasks => DAILY_ADD_.filter(a => !tasks.some(x => x && titleKey_(x.title) === titleKey_(a.title)));
 const DAILY_CLEAN_ = 'Includes tidying, emptying the bins and laundry.';
-const dailyIs8h_ = x => !!x && !/shake/i.test(S(x.title)) && x.repeat && Number(x.repeat.every) === 8 && S(x.repeat.unit) === 'hour';
+const dailyIs8h_ = x => !!x && x.repeat && Number(x.repeat.every) === 8 && S(x.repeat.unit) === 'hour';
 function dailyPure_(it) {
   if (!it || typeof it !== 'object') return it;
   const k = titleKey_(it.title), o = Object.assign({}, it);
