@@ -114,14 +114,16 @@ const KINDS = {
     for (let i = 0; i <= w; i++) body += '<line x1="' + r1(X(i)) + '" y1="' + r1(Y(0)) + '" x2="' + r1(X(i)) + '" y2="' + r1(Y(h)) + '" stroke="currentColor" stroke-opacity="0.3"/>';
     for (let j = 0; j <= h; j++) body += '<line x1="' + r1(X(0)) + '" y1="' + r1(Y(j)) + '" x2="' + r1(X(w)) + '" y2="' + r1(Y(j)) + '" stroke="currentColor" stroke-opacity="0.3"/>';
     if (+s.rect && P.length >= 4) { const [a, b, c, d] = P; body += '<rect x="' + r1(X(Math.min(a, c))) + '" y="' + r1(Y(Math.max(b, d))) + '" width="' + r1(Math.abs(c - a) * sq) + '" height="' + r1(Math.abs(d - b) * sq) + '" fill="none" stroke="currentColor" stroke-width="2"/>'; }
-    if (+s.poly) body += '<polygon points="' + Array.from({ length: +s.poly > 1 ? +s.poly : P.length / 2 }, (_, i) => r1(X(P[2 * i])) + ',' + r1(Y(P[2 * i + 1]))).join(' ') + '" fill="none" stroke="currentColor" stroke-width="2"/>';
+    /* `poly`: 1 the shape through every point; a count (3) through the first so many; counts (3,3) one shape after another */
+    if (s.poly && s.poly !== '0') { const C = String(s.poly) === '1' ? [P.length / 2] : String(s.poly).split(',').map(Number); let at = 0;
+      C.forEach((c, n) => { body += '<polygon points="' + Array.from({ length: c }, (_, i) => r1(X(P[2 * (at + i)])) + ',' + r1(Y(P[2 * (at + i) + 1]))).join(' ') + '" fill="' + (n ? 'currentColor' : 'none') + '" fill-opacity="' + (n ? '0.15' : '0') + '" stroke="currentColor" stroke-width="2"' + (n ? ' stroke-dasharray="5 3"' : '') + '/>'; at += c; }); }
     if (+s.seg && P.length >= 4) body += line([X(P[0]), Y(P[1])], [X(P[2]), Y(P[3])], true);
     /* with `axes` the grid's lines numbered from 0 (coordinates are read, not counted); with `mirror` (x1, y1, x2, y2) a mirror line, dashed */
     if (+s.axes) { for (let i = 0; i <= w; i++) body += text(X(i), Y(0) + 12, String(i)); for (let j = 1; j <= h; j++) body += text(X(0) - 8, Y(j) + 4, String(j)); }
     if (s.mirror) { const M = [].concat(s.mirror).map(Number); body += line([X(M[0]), Y(M[1])], [X(M[2]), Y(M[3])], true); }
     const names = String(l.names || '').split('');
     for (let i = 0; i + 1 < P.length; i += 2) body += '<circle cx="' + r1(X(P[i])) + '" cy="' + r1(Y(P[i + 1])) + '" r="3" fill="currentColor" stroke="none"/>' + text(X(P[i]) + 9, Y(P[i + 1]) - 6, names[i / 2] || '', 'start');
-    return { body, say: 'Squared grid with ' + P.length / 2 + ' points' + (+s.rect ? ' and a rectangle' : '') + (+s.poly > 1 ? ', a shape through the first ' + s.poly : '') + (s.mirror ? ' and a mirror line' : '') + (+s.axes ? ', its lines numbered' : '') };
+    return { body, say: 'Squared grid with ' + P.length / 2 + ' points' + (+s.rect ? ' and a rectangle' : '') + (String(s.poly || '').indexOf(',') !== -1 ? ', a shape and its image' : +s.poly > 1 ? ', a shape through the first ' + s.poly : '') + (s.mirror ? ' and a mirror line' : '') + (+s.axes ? ', its lines numbered' : '') };
   },
   /* SHARES OF A WHOLE (tools/lib/maths-derive.js): `bars` bars each cut into `parts` equal parts, the first `shaded` parts shaded in order */
   'fraction-bar'(s, l) {
