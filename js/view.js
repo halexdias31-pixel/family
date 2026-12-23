@@ -157,12 +157,15 @@ const endAt_ = x => { const ends = TASK_KINDS.ends || [], E = TASK_KINDS.endOf |
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(tasks, step, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(step)) return ENDS_NOW_.get(step);
-  const at = new Map(); let covered = 0;
+  const at = new Map(), held = new Map(); let covered = 0;
   const A = detailAnswers_(tasks, step);
   tasks.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
-    l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
-  if (ENDS_NOW_) ENDS_NOW_.set(step, { at, covered });
-  return { at, covered };
+    new Set(l.map(spellKey_)).forEach(k => { held.set(k, (held.get(k) || 0) + 1); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
+  /* AN ANSWER EVERY CARD IN VIEW HOLDS NARROWS NOTHING (sweep, 23 Dec: Info cards › any › KS5 offered GCSE, which every card there also holds;
+     choosing it drew the same screen and fell off the path): such an answer is no choice. because: site.form (only what narrows) */
+  const every = new Set([...held].filter(([, n]) => n === tasks.length).map(([k]) => k));
+  if (ENDS_NOW_) ENDS_NOW_.set(step, { at, covered, every });
+  return { at, covered, every };
 }
 /* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextStepsLib_), so the warm-up (shell.js nextWarm_) can work them
    out one detail a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
@@ -285,12 +288,12 @@ function nextStepsNow_(tasks) {
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
-    const { at, covered } = answerEnds_(tasks, step, endAt);
+    const { at: at0, covered, every } = answerEnds_(tasks, step, endAt), at = every && every.size ? new Map([...at0].filter(([k]) => !every.has(k))) : at0;
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
     if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
-    const vals = detailValues(tasks, step); if (!vals.length) return;
+    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)))); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
   });
