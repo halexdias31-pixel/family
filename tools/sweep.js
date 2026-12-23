@@ -32,7 +32,7 @@ const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w =>
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
 const ANY = +arg('--any', 1), anyIn = at => (decodeURIComponent(at).match(/=∗/g) || []).length;
 const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
-const FROM = (arg('--from', '') || '').split('|').filter(Boolean); /* --from a|b: the walk starts at these addresses */
+const FROM = (arg('--from', '') || '').split('|').filter(Boolean).map(a => new URLSearchParams(a.replace(/^#/, '')).toString()); /* --from a|b: the walk starts at these addresses, spelt as the page spells an address (a typed ∗ read a fresh load's %E2%88%97 as back-lost) */
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
