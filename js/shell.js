@@ -240,8 +240,10 @@ const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filt
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
-  const st = [...new Set(all.filter(v => schoolSense_(v) === 'stage').concat(...exams.map(examStages_)))];
-  return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };
+  /* A STAGE THE RECORD STATES IS ITS OWN, whatever exam is chosen; only the stages worked out from its exams narrow to the chosen exam's
+     (sweep, 22 Dec: Info cards › any › KS4 offered A-Level, and choosing it turned a card's stated KS4 into KS5 alone, so the screen emptied) */
+  const stated = all.filter(v => schoolSense_(v) === 'stage'), from = (chosen.length ? chosen : exams).map(examStages_);
+  return [...new Set(stated.concat(...from))]; };
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
