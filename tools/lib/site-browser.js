@@ -310,4 +310,4 @@ async function ownCard(pg) {
   for (let i = 0; i < STEPS; i++) { r = await pg.evaluate(OWN_STEP); if (r === 'there') return ''; if (!/^chose /.test(r)) return r; await settled(pg).catch(() => {}); }
   return 'not there after ' + STEPS + ' steps (' + r + ')';
 }
-module.exports = { NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };
+module.exports = { NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */
