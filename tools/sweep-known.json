@@ -18,30 +18,6 @@
    "match": "Made-up",
    "route": "library practicals words (importer)",
    "why": "sweep 23 Dec: a made-up card note or choice list shows a raw <p> (Practicals notes, DVSA choices)"
-  },
-  {
-   "cls": "tag-same",
-   "match": "questionNumber=",
-   "route": "Finder (js/view.js cardSplit_)",
-   "why": "sweep 23 Dec: two English Literature cards both say questionNumber=2"
-  },
-  {
-   "cls": "no-op-choice",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
-  },
-  {
-   "cls": "path-lost",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
-  },
-  {
-   "cls": "choice-again",
-   "match": ".",
-   "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
   }
  ]
 }
