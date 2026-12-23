@@ -25,7 +25,7 @@ function figsJoin_(json, have) {
 function figsRefs_(json) { const out = []; String(json).replace(FIGS_REF_RE, (m, t, h) => { if (out.indexOf(h) === -1) out.push(h); return m; }); return out; }
 
 /* THE BOOK AND ITS TAB: made once, the id kept as a Script Property */
-let FIGS_SHEET_ = null, FIGS_AT_ = null;
+let FIGS_SHEET_ = null, FIGS_AT_ = null, FIGS_MEM_ = {}; /* (the book's tab, its index, and the figures this run wrote or read) */
 function figsSheet_(make) {
   if (FIGS_SHEET_) return FIGS_SHEET_;
   const props = PropertiesService.getScriptProperties(); let ss = null;
@@ -52,24 +52,26 @@ function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Num
 
 /* THE WORDS AS STORED: each picture written to the book (once by its hash) and read back whole before its reference replaces it; a picture
    the book could not take stays in the words as it was (never a reference without its figure) */
-function figsOut_(json) {
-  const s = String(json); if (s.indexOf('data:image/') === -1) return s;
-  const split = figsSplit_(s, figsHash_), hs = Object.keys(split.figs); if (!hs.length) return s;
-  const sh = figsSheet_(true), at = figsIndex_(sh), add = hs.filter(h => !at[h]).map(h => split.figs[h]).filter(f => Math.ceil(f.b64.length / LIB_CELL) <= FIGS_.maxPieces);
+function figsOut_(json) { return figsOutMany_([json])[0]; }
+/* (many texts at once: their new pictures written to the book in one write and read back in one read, held in memory for the run) */
+function figsOutMany_(list) {
+  const texts = list.map(String), splits = texts.map(t => (t.indexOf('data:image/') === -1 ? null : figsSplit_(t, figsHash_)));
+  const all = {}; splits.forEach(sp => { if (sp) Object.keys(sp.figs).forEach(h => { all[h] = sp.figs[h]; }); });
+  const hs = Object.keys(all); if (!hs.length) return texts;
+  const sh = figsSheet_(true), at = figsIndex_(sh), add = hs.filter(h => !at[h]).map(h => all[h]).filter(f => Math.ceil(f.b64.length / LIB_CELL) <= FIGS_.maxPieces);
   if (add.length) {
     const width = 3 + FIGS_.maxPieces, from = sh.getLastRow() + 1, rows = add.map(f => { const r = figsRowOut_(f); while (r.length < width) r.push(''); return r; });
     sh.getRange(from, 1, rows.length, width).setValues(rows); SpreadsheetApp.flush();
-    sh.getRange(from, 1, rows.length, width).getValues().forEach((c, i) => { const f = figsRowIn_(c); if (f.hash === add[i].hash && f.b64 === add[i].b64) at[f.hash] = from + i; });
+    sh.getRange(from, 1, rows.length, width).getValues().forEach((c, i) => { const f = figsRowIn_(c); if (f.hash === add[i].hash && f.b64 === add[i].b64) { at[f.hash] = from + i; FIGS_MEM_[f.hash] = { type: f.type, b64: f.b64 }; } });
   }
   /* only the pictures held whole become references */
-  const held = {}; hs.forEach(h => { if (at[h]) held[h] = true; });
-  return s.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return held[h] ? 'fig:' + type + ':' + h : m; });
+  return texts.map(t => (t.indexOf('data:image/') === -1 ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })));
 }
 /* THE WORDS AS SERVED: each reference put back, from the script cache or the book */
 function figsIn_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
   const have = {}, cache = CacheService.getScriptCache(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
-  hs.forEach(h => { const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
+  hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
   const need = hs.filter(h => !have[h]);
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
