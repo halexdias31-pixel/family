@@ -15,21 +15,21 @@
   },
   {
    "cls": "path-lost",
-   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "match": "subject=∗&keyStage=",
    "route": "Finder (js/view.js schoolOwn_)",
-   "why": "sweep 23 Dec: Practicals › any subject › KS1 offers exam=GCSE, which the stated KS1 then drops; the Finder owns it"
+   "why": "sweep 23 Dec: any subject › a stated key stage (Practicals KS1, Info cards KS5) offers an exam of another stage (GCSE), which the stated stage then drops; the Finder owns it"
   },
   {
    "cls": "no-op-choice",
-   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "match": "subject=∗&keyStage=",
    "route": "Finder (js/view.js schoolOwn_)",
-   "why": "the same Practicals › KS1 › GCSE offer"
+   "why": "the same any-subject › stated stage › other-stage exam offer"
   },
   {
    "cls": "choice-again",
-   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "match": "subject=∗&keyStage=",
    "route": "Finder (js/view.js schoolOwn_)",
-   "why": "the same Practicals › KS1 › GCSE offer"
+   "why": "the same any-subject › stated stage › other-stage exam offer"
   },
   {
    "cls": "raw-markup",
