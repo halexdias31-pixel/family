@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
+  { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
+    what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',
+    change: () => mrOutJob_() },
   /* DAILY ROUTINE (owner, 22 Dec): 8-hourly tasks daily, teeth and feed Butter twice a day, Tidy and trash and Laundry folded into Clean up (backup first). */
   { id: 'daily-routine-22dec', proof: () => proofDailyRoutine_(), backups: ['backup_daily_routine_22dec'], retry: true,
     what: "the owner's 8-hourly tasks repeat daily (floss, brush teeth and feed Butter every 12 hours); Tidy and trash and Laundry go into Clean up (his whole Docket in the backup first)",
