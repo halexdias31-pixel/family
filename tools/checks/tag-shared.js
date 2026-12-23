@@ -16,7 +16,7 @@ const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PL
 function faults(plant) {
   const g = got(plant); if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   if (g.length < 2) return ['the Hamlet set drew ' + g.length + ' card(s), not its two parts'];
-  const out = [], all = g.map(t => new Set(t));
+  const out = [], all = g.map(t => { const nth = {}; return new Set(t.map(k => { const f = k.split('=')[0]; nth[f] = (nth[f] || 0) + 1; return nth[f] > 1 ? k.replace('=', '#' + nth[f] + '=') : k; })); }); /* a number's parts by their place (tools/sweep.js) */
   [...all[0]].filter(k => all.every(s => s.has(k))).forEach(k => out.push('every one of ' + g.length + ' cards says ' + k));
   if (g.some(t => !t.some(k => /^questionNumber=/.test(k)))) out.push('a card no longer says its own part');
   return out;

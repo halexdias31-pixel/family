@@ -8,10 +8,16 @@
    "why": "a Finder tap whose first paint took over 300 ms on a loaded machine; the Finder speed work owns it"
   },
   {
-   "cls": "raw-markup",
-   "match": "Made-up",
-   "route": "library practicals words (importer)",
-   "why": "sweep 23 Dec: a made-up card note or choice list shows a raw <p> (Practicals notes, DVSA choices)"
+   "cls": "never-settled",
+   "match": "after question=",
+   "route": "library slices (js/learn.js), unverified",
+   "why": "live 23 Dec: Bengali and Ancient History mark schemes once did not settle within 20 s after a question tap; not reproduced in three live runs from the same addresses (likely the network or a loaded runner)"
+  },
+  {
+   "cls": "dead-tap",
+   "match": "^question=.*not clickable",
+   "route": "library slices (js/learn.js), unverified",
+   "why": "the same moment as the never-settled above: the next question tag not clickable for 5 s on a page still busy; not reproduced in three live runs"
   }
  ]
 }
