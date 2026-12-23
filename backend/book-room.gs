@@ -15,19 +15,18 @@ function bookBytes_(id) {
   if (hit != null) return Number(hit);
   let n = -1;
   try {
-    const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=size',
-      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) n = Number(JSON.parse(res.getContentText()).size) || 0;
+    const res = urlFetch_(DRIVE_FILES_API + '/' + encodeURIComponent(id) + '?fields=size', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+    n = Number(JSON.parse(res.getContentText()).size) || 0;
   } catch (err) { n = -1; }
   if (n >= 0) cache.put(key, String(n), BOOK_ROOM_.cacheS);
   return n;
 }
 /* '' when every book named has room, else why not (a book whose size cannot be read is let through: Google's own refusal still stands) */
 function bookRoom_(books) {
-  const cap = SHARED_SETTINGS.storeLimits.bookBytes, mb = b => Math.round(b / 1048576);
+  const cap = SHARED_SETTINGS.storeLimits.bookBytes;
   for (const name of Object.keys(books)) {
     const n = bookBytes_(books[name]);
-    if (n > cap) return 'the ' + name + ' book is ' + mb(n) + ' MB, over the ' + mb(cap) + ' MB it may grow to - nothing written';
+    if (n > cap) return 'the ' + name + ' book is ' + n + ' bytes, over the ' + cap + ' it may grow to (storeLimits.bookBytes) - nothing written';
   }
   return '';
 }
@@ -39,10 +38,10 @@ function bookIds_() {
   if (f) out.Figures = f;
   return out;
 }
-/* every book's size, for the nightly report: "Ledger 12 MB, Questions 40 MB, ..." */
+/* every book's size, for the nightly report, as a share of what it may grow to: "Ledger 69%, Questions 64%, ..." */
 function bookSizes_() {
-  const ids = bookIds_();
-  return Object.keys(ids).map(k => { const n = bookBytes_(ids[k]); return k + ' ' + (n < 0 ? '?' : Math.round(n / 1048576) + ' MB'); }).join(', ');
+  const ids = bookIds_(), cap = SHARED_SETTINGS.storeLimits.bookBytes;
+  return Object.keys(ids).map(k => { const n = bookBytes_(ids[k]); return k + ' ' + (n < 0 ? '?' : Math.round(n / cap * 100) + '%'); }).join(', ');
 }
 
 /* THE ROW BACKUPS' FOLDER, made once (its id a Script Property) */

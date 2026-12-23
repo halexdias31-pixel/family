@@ -22,7 +22,7 @@ function requestFresh_() {
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
-  NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {};
+  NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
 }
 
@@ -80,9 +80,6 @@ function tabSheet_(name, head) {
   if (sh && head && head.length && !sh.getLastRow()) tabPut_(sh, 1, 1, [head]);
   return sh;
 }
-/* THE SAME, FROM A FRESH OPEN OF THE LEDGER (a tab deleted since this run first opened it is found or made again by its name, never by the
-   handle held: library-machine.gs libMachineTab_). */
-function tabSheetFresh_(name, head) { delete _open[ledgerId_()]; return tabSheet_(name, head); }
 /* A NEW TAB IN A BOOK, its header the first row (setup). */
 function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); return sh; }
 /* A TAB GONE (an expired backup). */
