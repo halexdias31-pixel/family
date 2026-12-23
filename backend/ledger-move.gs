@@ -7,9 +7,13 @@
    (`?ledger=status`, counts only), and switched only when the copy is done and checked, with the new book's id's last characters as its
    confirmation (`?ledger=switch&key=…&confirm=…`): LEDGER_ID becomes the new book, LEDGER_ID_OLD keeps the old, so setting it back undoes it.
    The ids live in Script Properties only. tools/checks/ledger-move.js. because: owner+should.safe */
-const LM_ = { prop: 'LEDGER_MOVE', fn: 'ledgerMoveStep', name: '@family. Ledger', rows: 200, libRows: 40, ms: 270000, afterMs: 60000, confirm: 6, empty: ['backup_machine_rows', 'backup_machine_answers'] };
-function lmState_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_.prop) || 'null'); } catch (err) { return null; } }
-function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_.prop, JSON.stringify(st)); }
+const LM_ = { fn: 'ledgerMoveStep', rows: 200, libRows: 60, ms: 270000, afterMs: 60000, confirm: 6, empty: ['backup_machine_rows', 'backup_machine_answers'] };
+/* PHASE 2 (22 Dec): lib_questions alone, from the book it is read from into a questions book of its own, its pictures to the Figures book;
+   its own state, beside phase 1's */
+const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', name: '@family. Questions' } };
+const lmPhase_ = p => (S(p) === '2' ? 2 : 1);
+function lmState_(ph) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_PHASE_[ph || 1].prop) || 'null'); } catch (err) { return null; } }
+function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_PHASE_[st.phase === 2 ? 2 : 1].prop, JSON.stringify(st)); }
 function lmKeyOk_(key) {
   const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
   const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(key || ''), Utilities.Charset.UTF_8).map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
@@ -26,23 +30,26 @@ function lmStatus_(st) {
 }
 /* the door (doget.gs): move, status, switch */
 function ledgerMoveDoor_(p) {
-  const what = S(p.ledger), st = lmState_();
+  const what = S(p.ledger), ph = lmPhase_(p.phase), st = lmState_(ph);
   if (what === 'status') return lmStatus_(st);
   if (!lmKeyOk_(p.key)) return { error: 'refused' };
   if (what === 'move') {
     if (st && st.switched) return lmStatus_(st);
-    if (!st) { const old = SpreadsheetApp.openById(ledgerId_());
+    if (!st && ph === 2) { const old = SpreadsheetApp.openById(libBookId_());
+      lmSave_({ oldId: old.getId(), newId: '', tabs: [LIB_FILES.questions.tab], phase: 2, tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
+    if (!st && ph === 1) { const old = SpreadsheetApp.openById(ledgerId_());
       /* PHASE 1 (owner, 22 Dec: his tasks saving first): every tab but lib_questions and the backups, which stay in the old book (lib_questions
          read there, read-only, through LIB_QUESTIONS_ID, until phase 2 gives it a book of its own) */
       const tabs = old.getSheets().map(sh => sh.getName()).filter(n => n !== LIB_FILES.questions.tab && !/^backup_/.test(n));
       lmSave_({ oldId: old.getId(), newId: '', tabs: tabs, phase: 1, tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
-    lmBook_(); return lmStatus_(lmState_());
+    lmBook_(); return lmStatus_(lmState_(ph));
   }
   if (what === 'switch') {
     if (!st || !st.done || !st.newId) return { error: 'the copy is not done and checked' };
     if (S(p.confirm) !== st.newId.slice(-LM_.confirm)) return { error: 'confirm with the new book\'s last ' + LM_.confirm + ' characters' };
     const props = PropertiesService.getScriptProperties();
-    props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = '';
+    if (st.phase === 2) { props.setProperty('LIB_QUESTIONS_ID_OLD', st.oldId); props.setProperty('LIB_QUESTIONS_ID', st.newId); }
+    else { props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = ''; }
     st.switched = new Date().toISOString(); lmSave_(st); return lmStatus_(st);
   }
   return { error: 'ledger=move|status|switch' };
@@ -50,12 +57,12 @@ function ledgerMoveDoor_(p) {
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {
   requestFresh_();
-  const st = lmState_(); if (!st || st.done) return;
+  const s2 = lmState_(2), st = s2 && !s2.done ? s2 : lmState_(1); if (!st || st.done) return;
   const t0 = Date.now(); st.error = '';
   try {
     const old = SpreadsheetApp.openById(st.oldId);
     let nu = st.newId ? SpreadsheetApp.openById(st.newId) : null;
-    if (!nu) { nu = SpreadsheetApp.create(LM_.name + ' ' + Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd')); st.newId = nu.getId(); lmSave_(st); }
+    if (!nu) { nu = SpreadsheetApp.create(LM_PHASE_[st.phase === 2 ? 2 : 1].name + ' ' + Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd')); st.newId = nu.getId(); lmSave_(st); }
     while (st.tab < st.tabs.length && Date.now() - t0 < LM_.ms) {
       const name = st.tabs[st.tab], src = old.getSheets().find(sh => sh.getName() === name);
       let dst = nu.getSheets().find(sh => sh.getName() === name);
@@ -65,7 +72,8 @@ function ledgerMoveStep() {
       if (st.row === 1 && src) dst.setFrozenRows(src.getFrozenRows());
       while (st.row <= stop && Date.now() - t0 < LM_.ms) {
         const n = Math.min(name === LIB_FILES.questions.tab ? LM_.libRows : LM_.rows, stop - st.row + 1), g = src.getRange(st.row, 1, n, w), vals = g.getValues(), fmts = g.getNumberFormats();
-        if (name === LIB_FILES.questions.tab) vals.forEach((cells, i) => { if (st.row + i === 1) return; const out = lmLibRow_(cells); if (out.moved) st.figRows++; if (out.inline) st.inline++; });
+        if (name === LIB_FILES.questions.tab) { const rs = vals.map((cells, i) => (st.row + i === 1 ? null : libRowIn_(cells))), outs = figsOutMany_(rs.map(r => (r ? r.json : '')));
+          vals.forEach((cells, i) => { if (!rs[i]) return; const out = lmLibRow_(cells, rs[i], outs[i]); if (out.moved) st.figRows++; if (out.inline) st.inline++; }); }
         if (dst.getMaxRows() < st.row + n - 1) dst.insertRowsAfter(dst.getMaxRows(), st.row + n - 1 - dst.getMaxRows());
         /* (a text cell is written as text: "=2" or "1/2" in a note stays the words it was, never a formula or a date made of it) */
         vals.forEach((r, i) => r.forEach((v, j) => { if (typeof v === 'string' && v !== '') fmts[i][j] = '@'; }));
@@ -87,9 +95,9 @@ function ledgerMoveStep() {
 /* a date as its time, so two reads compare */
 const lmPlain_ = rows => rows.map(r => r.map(v => (v instanceof Date ? v.getTime() : v)));
 /* A LIB_QUESTIONS ROW IN PLACE: its pictures to the Figures book, kept as it was unless it serves back exactly */
-function lmLibRow_(cells) {
-  const have = libRowIn_(cells); if (!have.id || have.json.indexOf('data:image/') === -1) return {};
-  const json = figsOut_(have.json); if (json === have.json) return { inline: true };
+function lmLibRow_(cells, have, json) {
+  if (!have.id || have.json.indexOf('data:image/') === -1) return {};
+  if (json === have.json) return { inline: true };
   if (figsIn_(json) !== have.json) return { inline: true };
   let row; try { row = libRowOut_({ id: have.id, json: json, sum: libSum_(json) }); } catch (err) { return { inline: true }; }
   for (let i = 0; i < row.length; i++) cells[i] = row[i];

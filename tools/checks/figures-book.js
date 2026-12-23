@@ -11,13 +11,13 @@ function pure(src) { return new Function(src + '\nreturn { figsSplit_, figsJoin_
 function faults(plant) {
   const out = []; let figs = B('library-figs.gs'), drive = B('library-drive.gs'), lib = B('library.gs');
   if (plant === 'store') drive = drive.replace('const json = figsOut_(JSON.stringify(next));', 'const json = JSON.stringify(next);');
-  if (plant === 'ref') figs = figs.replace('if (f.hash === add[i].hash && f.b64 === add[i].b64) at[f.hash] = from + i;', 'at[f.hash] = from + i;');
+  if (plant === 'ref') figs = figs.replace('if (f.hash === add[i].hash && f.b64 === add[i].b64) { at[f.hash] = from + i;', '{ at[f.hash] = from + i;');
   if (plant === 'serve') lib = lib.replace('JSON.parse(figsIn_(have.json)) : null', 'JSON.parse(have.json) : null');
   if (plant === 'join') figs = figs.replace("'data:image/' + have[h].type + ';base64,' + have[h].b64", "'data:image/' + have[h].type + ',' + have[h].b64");
   /* (1) */
   if (!/const json = figsOut_\(JSON\.stringify\(next\)\);\s*\n\s*try \{ libCells_\(json\); \}/.test(drive)) out.push('the import stores a row\'s words with their pictures in lib_questions (backend/library-drive.gs: figsOut_ before libCells_)');
   /* (2) */
-  if (!/if \(f\.hash === add\[i\]\.hash && f\.b64 === add\[i\]\.b64\) at\[f\.hash\] = from \+ i;/.test(figs)) out.push('a reference may be written for a figure the book did not read back whole (figsOut_)');
+  if (!/if \(f\.hash === add\[i\]\.hash && f\.b64 === add\[i\]\.b64\) \{ at\[f\.hash\] = from \+ i;/.test(figs)) out.push('a reference may be written for a figure the book did not read back whole (figsOut_)');
   if (!/if \(figsIn_\(json\) !== have\.json\) return/.test(figs)) out.push('the migration may write a row that does not serve back as it was (figsMoveRow_)');
   /* (3) */
   if (!/tasks\[t\] = JSON\.parse\(figsIn_\(text\)\)/.test(lib)) out.push('a cached row is served with references, not its pictures (libContent_ cache)');
