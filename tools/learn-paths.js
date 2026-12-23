@@ -48,7 +48,7 @@ async function walk() {
   const base0 = look1(false), ctx = [];
   LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '', given: '', ok: true, v: 'right', at: 1 }, doneScore_('right') || {}) /* a stored right as the next visit has it before its words come: right (a typed one is marked again) */]).filter(e => e[0]));
   ctx.push(look1(false)); LEARN.tried = {};
-  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ detail: 'exam', value: e }]; ctx.push(look1(false)); }); STUFF.filters = was;
+  const was = STUFF.filters; facets.filter(f => f.school).forEach(f => (sets[f.detail] || []).forEach(e => { STUFF.filters = [{ detail: f.detail, value: e }]; ctx.push(look1(false)); })); STUFF.filters = was; /* each school word chosen in turn (an exam narrows a record's stages, a stage its exams: shell.js schoolOwn_) */
   const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.detail] !== base0.per[f.detail])).map(f => f.detail);
   /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
   const tried = facets.filter(f => !f.money && ctx[0].per[f.detail] !== base0.per[f.detail] && ctx.slice(1).every(c => c.per[f.detail] === base0.per[f.detail])).map(f => f.detail);

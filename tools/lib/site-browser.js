@@ -38,8 +38,11 @@ function libWords(ids) {
   const L = require('./lib-full.js'), D = L.defs();
   if (!WORDS_) { WORDS_ = new Map(); L.NAMES().forEach(n => { const d = D.files[n]; let rs = null;
     try { rs = L.ABSENT ? null : L.rows(n); } catch (e) { rs = null; } if (!rs) try { rs = JSON.parse(fs.readFileSync(path.join(ROOT, d.file), 'utf8')); } catch (e) { rs = []; }
-    (Array.isArray(rs) ? rs : []).forEach(r => { const id = L.idOf(d, r); if (!id) return; const w = {};
-      (r.lib_has != null ? String(r.lib_has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : '<p>Made-up ' + f + '</p>'; });
+    /* the served copy's lib_has (data/q/, written by the build): a row whose words are newer than this clone (lib_pending) names them there,
+       so the stand-in answers made-up words for it as the Ledger answers the real ones, never an empty answer that hides it */
+    let served = new Map(); try { const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/q', path.basename(d.file)), 'utf8')); (Array.isArray(q) ? q : []).forEach(r => { const id = L.idOf(d, r); if (id && r.lib_has != null) served.set(id, r.lib_has); }); } catch (e) { served = new Map(); }
+    (Array.isArray(rs) ? rs : []).forEach(r => { const id = L.idOf(d, r); if (!id) return; const w = {}, has = r.lib_has != null ? r.lib_has : served.get(id);
+      (has != null ? String(has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : '<p>Made-up ' + f + '</p>'; });
       WORDS_.set(d.prefix + ':' + id, w); }); }); }
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
