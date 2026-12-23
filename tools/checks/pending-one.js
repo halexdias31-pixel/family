@@ -4,12 +4,12 @@
       skeleton or loading look exists anywhere (js, css).
    2. Run (jsdom, tools/lib/site-browser.js, a guest at Questions › Maths › @family, whose key stages' slices come later): the first real choice is tapped and the screen read in the same
       frame: the tapped value is on the path, the body under the path is never blank, and while what it needs is still coming (a slice of
-      the library on its way) the pending outline is drawn.
+      the library on its way) the old choices stay dimmed (owner, 23 Dec), or on a first open the pending outline is drawn.
    Planted: the pending outline not drawn while content comes; a second placeholder style. because: should.now+site.form */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;") };
+const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;").replace("if (s) s.setAttribute('data-waiting', '');", "") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths&madeBy=%40family', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
@@ -18,7 +18,7 @@ async function page(plant) {
     const v = b.textContent.trim(); b.click(); const s = document.getElementById('s-stuff'), path = s.querySelector('p.chips');
     const coming = !!(typeof LEARN === 'object' && Object.values(LEARN.slices || {}).some(x => x && x.coming)) || s.hasAttribute('aria-busy');
     const below = [...s.children].slice(1).filter(e => e.textContent.trim() || e.querySelector('.pill, button, img, input')).length;
-    return { v, onPath: !!path && path.textContent.indexOf(v) !== -1, below, coming, pending: s.querySelectorAll('.pill.pending').length }; });
+    return { v, onPath: !!path && path.textContent.indexOf(v) !== -1, below, coming, pending: s.querySelectorAll('.pill.pending').length, waiting: s.hasAttribute('data-waiting') && s.children.length > 1 }; });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const PAGE_PLANTS = ['', 'none'];
@@ -41,7 +41,7 @@ function faults(read, plant) {
   if (g.none) return out.concat(['no choice to tap at Questions › Maths']);
   if (!g.onPath) out.push('the tapped value "' + g.v + '" is not on the path in the same frame');
   if (!g.below) out.push('after tapping "' + g.v + '", the body under the path is blank');
-  if (g.coming && !g.pending) out.push('after tapping "' + g.v + '", what it needs is coming and no pending outline is drawn');
+  if (g.coming && !g.pending && !g.waiting) out.push('after tapping "' + g.v + '", what it needs is coming and neither the old choices (dimmed) nor the pending outline is drawn');
   if (!g.coming && plant !== 'none') out.push('the tap needed nothing coming, so the pending outline was not tried (choose a step whose files come later)');
   return out;
 }

@@ -3,6 +3,8 @@
 *, *::before, *::after { box-sizing: border-box; transition: none; animation: none; }
 * { margin: 0; font: inherit; text-align: start; }
 [hidden] { display: none !important; }
+/* THE PAGE ZOOMS ONLY WHEN PINCHED (owner, 23 Dec): no double-tap zoom on any tap, and a typed box large enough that focusing it never zooms (--type-fs). tools/checks/tap-still.js. because: persons */
+html { touch-action: manipulation; }
 pre { white-space: pre-wrap; }
 html { font-size: var(--fs-text); background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
@@ -36,12 +38,13 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   min-width: 0;
   padding: var(--tag-pad-y) var(--tag-pad-x);
   line-height: var(--pill-line);
-  font-size: var(--tag-fs);
+  font-size: var(--box-fs, var(--tag-fs)); /* a typed box its own (--box-fs) */
   position: relative;
   font-variant-numeric: tabular-nums; /* one width per figure. (pills) because: site.form */
   border: var(--tag-edge) solid var(--act); border-radius: var(--pill); background: none; color: var(--ink); font-weight: var(--weight);
   text-decoration: none;
 }
+input, textarea, select { --box-fs: var(--type-fs); } /* never under 16 px, so focusing it never zooms the page (--type-fs). because: world:standards */
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; }
 /* A FINGERTIP'S HIT AREA, NOT A BIGGER LOOK (owner, 13 Dec dense tags): a tappable tag's tap reaches --tap tall, centred on it. */
 button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach) 0; }

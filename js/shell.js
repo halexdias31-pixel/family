@@ -891,14 +891,20 @@ function paintPath_() {
   /* AND A BODY STILL EMPTY WHILE ITS FILES COME (owner, 13 Dec: a guest's first open drew the path, then nothing for a second while the
      library's own files came): nothing yet under the path and a file on its way (store.js STORE.flying) is the same pending row. */
   const filesComing = !said && typeof STORE === 'object' && STORE.flying > 0;
-  if ((busy || coming || filesComing) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_());
+  /* AFTER A TAP, THE OLD CHOICES STAY WHILE THE NEXT COME (owner, 23 Dec: "nothing moves except the tap"; "old choices stay, dimmed"): the tap
+     marked the screen waiting (tapSeen_); while what it needs is still coming, only the path is redrawn (the tapped tag joins it) and the
+     choices under it stay in place, dimmed and untappable (css [data-waiting]), then swap in one go. No pending row, no fade, no re-layout.
+     tools/checks/tap-still.js. because: persons */
+  const failed = !!(USER && window.LOAD_FAILED), keepOld = !failed && (busy || coming || filesComing) && s.hasAttribute('data-waiting') && s.children.length > 1;
+  if (!keepOld && (busy || coming || filesComing) && !failed && typeof pending_ === 'function') parts.push(pending_());
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a entry) does not move. because: persons */
   /* A NEW ADDRESS IS DRAWN WHOLE (its short fade); A REPAINT AT THE SAME ADDRESS CHANGES ONLY WHAT CHANGED (owner, 21 Dec: "intuitive, not
      clanky"; a whole redraw on every answer and tick lost the focus in Write…, jumped the scroll and redrew every card under the finger):
      screenMorph_ keeps each node whose place and tag are the same, so the box being typed in, the scroll and a drawing stay. tools/checks/feel.js */
-  if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) { s.setAttribute('data-enter', ''); s.dataset.addr = location.hash || '#'; s.innerHTML = html; }
-    else { s.removeAttribute('data-enter'); screenMorph_(s, html); } } /* only when the screen differs. (pills) because: site.form */
+  /* EVERY SCREEN IS A MORPH, a new address too (owner, 23 Dec: no fade, nothing re-laid but what changed). */
+  if (keepOld) { const t = document.createElement(s.tagName); t.innerHTML = html; if (t.firstElementChild && s.firstElementChild) screenMorphKids_(s.firstElementChild, t.firstElementChild); }
+  else { s.removeAttribute('data-waiting'); if (s.innerHTML !== html) screenMorph_(s, html); } /* only when the screen differs. (pills) because: site.form */
   if (busy) s.setAttribute('aria-busy', 'true'); else s.removeAttribute('aria-busy'); /* the path alone, its body on its way. because: persons */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
@@ -977,9 +983,9 @@ const DO_ = {
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE ENTRY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; tapSeen_(el, () => asked_(() => DO_[el.dataset.do](el))); } });
-/* EVERY TAP IS SEEN AT ONCE (owner, 20 Dec: taps felt dead): the tag tapped shows chosen and the one pending row (view.js pending_) stands under its
-   row, the browser paints, and only then does the work start. One rule for every tap. because: should.now+persons */
-const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const row = el.closest('.row') || el.parentNode; if (row && row.parentNode && typeof pending_ === 'function' && !(row.nextElementSibling && row.nextElementSibling.querySelector && row.nextElementSibling.querySelector('.pending'))) row.insertAdjacentHTML('afterend', pending_()); } catch (_) { /* the work still runs */ }
+/* EVERY TAP IS SEEN AT ONCE (owner, 20 Dec: taps felt dead; 23 Dec: nothing else moves): the tag tapped shows chosen and the screen is marked
+   waiting (its other choices dim in place, paint keeps them until the next are ready), the browser paints, and only then does the work start. One rule for every tap. because: should.now+persons */
+const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const s = el.closest && el.closest('#s-stuff'); if (s) s.setAttribute('data-waiting', ''); } catch (_) { /* the work still runs */ }
   TAPS_.push(go); const later = () => setTimeout(tapsNow_, 0); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(later); else later(); };
 /* THE TAPS WAITING FOR THEIR FRAME, run in order: by the frame, by a next tap (so quick taps keep their order), or by a test that has tapped (the one helper). */
 const TAPS_ = [];
