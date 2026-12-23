@@ -1,0 +1,80 @@
+# THE WHOLE SWEEP AFTER EACH DEPLOY (owner, 22 Dec: correctness before scope; tools/sweep.js): every reachable Finder path and every card,
+# on the live site as a guest (read only: no sign-in, every write refused before it leaves), at 390 and 1280 px, then the same on this
+# commit's build as a guest and the made-up child. Red on a fault not written down in tools/sweep-known.json, and the owner is told as for
+# any red deploy. ITS OWN WORKFLOW (23 Dec): inside Pages it held the pages concurrency group, so the next deploy waited on it; here a newer
+# deploy cancels an older sweep instead.
+name: Sweep
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sweep
+  cancel-in-progress: true
+jobs:
+  live:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: What this Pages run put live
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs?per_page=100" --jq '[.jobs[] | select(.name == "deploy" and .conclusion == "success")] | length')
+          [ "$d" -ge 1 ] || { echo "that run deployed nothing; no sweep"; exit 0; }
+          sha=$(curl -sSfL "https://$(gh api "repos/${{ github.repository }}/contents/CNAME" --jq .content | base64 -d | tr -d '[:space:]')/commit.txt?t=$(date +%s)")
+          echo "sweeping live ${sha:0:7}"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  sweep:
+    needs: live
+    if: needs.live.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.live.outputs.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ steps.pw.outputs.v }}
+      - name: Chromium
+        timeout-minutes: 3
+        run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Sweep the live site, every path
+        timeout-minutes: 55
+        run: node tools/sweep.js --live --full --workers 3 --budget 3000 --json live-sweep.json
+      - name: Build this commit
+        if: always()
+        env: { GEN_KEEP: '1' }
+        run: |
+          mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
+          node tools/build.js --fast
+      - name: Sweep the build, every path
+        if: always()
+        timeout-minutes: 55
+        run: node tools/sweep.js --full --workers 3 --budget 3000 --json build-sweep.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep
+          path: '*-sweep.json'
+          retention-days: 14
+      - name: A red run on main tells the owner
+        if: failure() && github.ref == 'refs/heads/main'
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
