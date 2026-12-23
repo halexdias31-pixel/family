@@ -86,7 +86,7 @@ jobs:
     name: checks sweep
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     env:
       LIB_PRIVATE: absent
     steps:
@@ -116,6 +116,9 @@ jobs:
       - name: Sweep a sample
         timeout-minutes: 4
         run: node tools/sweep.js --seed commit --sample 2 --max 25 --depth 14 --card-tools 6 --budget 150
+      - name: A tap moves nothing but itself
+        timeout-minutes: 3
+        run: node tools/tap-still.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep]

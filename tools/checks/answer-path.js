@@ -93,6 +93,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
       if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
       for (let w = 0; w < 400 && JSON.stringify(STUFF.filters) === was; w++) await wait(50);
+      for (let w = 0; w < 400 && document.querySelector('#s-stuff[data-waiting]'); w++) await wait(50); /* the old choices, dimmed, are not the next screen (shell.js paint keepOld) */
       for (let w = 0; w < 400 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])'); w++) await wait(50); } /* bounded: a leaf with no box is a card not reached, never a hang */
     const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
     const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
