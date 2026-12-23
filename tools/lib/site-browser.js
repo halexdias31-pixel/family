@@ -39,7 +39,7 @@ function libWords(ids) {
   if (!WORDS_) { WORDS_ = new Map(); L.NAMES().forEach(n => { const d = D.files[n]; let rs = null;
     try { rs = L.ABSENT ? null : L.rows(n); } catch (e) { rs = null; } if (!rs) try { rs = JSON.parse(fs.readFileSync(path.join(ROOT, d.file), 'utf8')); } catch (e) { rs = []; }
     (Array.isArray(rs) ? rs : []).forEach(r => { const id = L.idOf(d, r); if (!id) return; const w = {};
-      (r.lib_has != null ? String(r.lib_has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : f === 'choices' || d.kind === 'practical' ? 'Made-up ' + f : '<p>Made-up ' + f + '</p>'; }); /* (made-up words in the shape the field holds: a list of choices and a practical's notes are plain text, 23 Dec: the sweep read a fixture's own <p> in a Practicals note and a DVSA choice list as a fault) */
+      (r.lib_has != null ? String(r.lib_has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : '<p>Made-up ' + f + '</p>'; });
       WORDS_.set(d.prefix + ':' + id, w); }); }); }
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
