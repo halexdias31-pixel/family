@@ -238,6 +238,13 @@ const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
 const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.detail] == null ? [] : x[f.detail]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+  /* AN EXAM ANSWERS UNDER A CHOSEN STAGE ONLY WHERE THE RECORD STILL ANSWERS THAT STAGE WITH IT CHOSEN (build sweep, 23 Dec: Practicals › any ›
+     KS4 offered A-Level, held by two GCSE+A-Level records whose stages come only from their exams; choosing it left them at KS5 alone, the
+     screen emptied and the path stepped back): a stage the record states keeps every exam it holds (stage-stays); else only the exams that
+     end a chosen stage (an exam the school years give no stage stays). The same rule the stage step reads below, so offer and keep agree. */
+  if (f.school === 'exam') { const st = STUFF.filters.map(c => c.value).filter(v => schoolSense_(v) === 'stage');
+    if (!st.length || all.some(v => schoolSense_(v) === 'stage' && st.indexOf(v) !== -1)) return exams;
+    return exams.filter(e => { const s = examStages_(e); return !s.length || s.some(x => st.indexOf(x) !== -1); }); }
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
   /* A STAGE THE RECORD STATES IS ITS OWN, whatever exam is chosen; only the stages worked out from its exams narrow to the chosen exam's
@@ -270,13 +277,16 @@ const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn'
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
+/* A SCHOOL DETAIL IS STILL WHILE NOTHING IT READS IS CHOSEN (schoolOwn_: a record's stages narrow only by a chosen exam, its exams only by a
+   chosen stage, its qualifications by nothing): its answer then reads only the record, so it is kept with the row as a steady detail's is, and asked afresh only once one is chosen. */
+const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
 const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x || typeof x !== 'object' || Object.isFrozen(x))) return detailOwnNow_(f, x); /* a record already holding its kept answers is not frozen: asked once, not each call */
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
   let s = s0;
   if (!s) { s = { at: '', v: [], pat: -1, p: [], src: undefined }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own); its row read once with it, not a WeakMap's lookup a detail */
-  const src = (pure || detailSteady_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
+  const src = (pure || detailSteady_(f) || schoolStill_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
   if (src && (pure || s.lib === src || ((LIB_ROW_.has(src) || SLICE_ROW_.has(src)) && (s.lib = src)))) { /* a library row once known stays one: asked once a record, not each detail */ let p = src[DETAIL_PURE_SRC_]; if (!p || p.u !== USER) { p = Object.assign([], { u: USER }); if (Object.isExtensible(src)) Object.defineProperty(src, DETAIL_PURE_SRC_, { value: p, writable: true, configurable: true, enumerable: false }); } const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
