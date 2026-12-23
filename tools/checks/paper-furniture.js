@@ -29,6 +29,9 @@ function faults(plant) {
   { const BP = require('../lib/board-papers.js'), lay = require('../lib/sources.js').load().byId('OCR'), h = '<span>2024 - June series</span><a href="/Images/1-question-paper-x.pdf">Question paper - X</a> <span class="unit-code">J384/03</span><a href="/Images/2-question-paper-x-resource-booklet.pdf">Question paper - X resource booklet</a> <span class="unit-code">J384/03</span>';
     const f = plant === 'edge' ? [] : BP.files(lay, h, 'https://www.ocr.org.uk/a/');
     if (!f.some(x => x.role === 'insert' && /resource-booklet/.test(x.url)) || !f.some(x => x.role === 'qp' && /1-question-paper-x\.pdf/.test(x.url))) out.push('a board\'s resource booklet listed as a question paper is not read as the paper\'s insert'); }
+  { const bp = plant === 'edge' ? q => q : P.boxParts, t = 'A farmer is packing eggs.\nHow many boxes can the farmer fill?\n        full boxes\n                                        1 mark\nHow many eggs will be left over?\n        left over\n                                        1 mark';
+    const got = bp([{ q: '7', part: '', id: 'Q-X-7', text: t }, { q: '8', part: '', id: 'Q-X-8', text: 'Work out 35% of 400\n        1 mark' }]);
+    if (got.map(x => x.id).join() !== 'Q-X-7a,Q-X-7b,Q-X-8' || !/left over/.test(got[1].text) || /left over/.test(got[0].text)) out.push('an STA question of two answer boxes, each its own mark, is not read as parts a and b'); }
   if (!fig('The diagram shows a prism with volume 24 cm3')) out.push('"The diagram shows" no longer read as a figure');
   if (plant !== 'ask' && L.flatMaths_('<p>Prop-2-en-1-ol forms a polymer.</p>')) out.push('a chemical name\'s locant ("en-1-ol") read as flattened maths');
   if (!['Physics', 'Chemistry', 'Biology', 'Combined Science'].every(x => P.MATHS_SUBJECTS.test(x))) out.push('a science paper is not read with its maths (powers and subscripts flattened)');
