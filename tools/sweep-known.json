@@ -17,7 +17,7 @@
    "cls": "no-op-choice",
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "a choice moves the address and draws the same screen: Inserts › English › GCSE offers KS1 and KS2, and KS1 draws the same screen with KS1 offered again (GCSE also missing from the path)"
+   "why": "a choice moves the address and draws the same screen: Inserts › English › GCSE offers GCSE from OCR English inserts that are withheld once their words are asked (js/learn.js learnShort_: words that came lacking source_text; on a site without the library's private words every one of them), so the screen empties and the Finder steps back; Info cards › any subject › KS4 offers A-Level, whose stage then leaves KS4 (js/shell.js schoolOwn_)"
   },
   {
    "cls": "path-lost",
@@ -30,6 +30,12 @@
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
    "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
+  },
+  {
+   "cls": "tag-same",
+   "match": "set=",
+   "route": "card tags (js/shell.js cardSplit_ cardAlike_)",
+   "why": "Portuguese › KS1 › Mark scheme › Nível de leitura 29 › any set: every one of 7 cards says the same set (cardAlike_ does not drop it there); not yet traced"
   }
  ]
 }

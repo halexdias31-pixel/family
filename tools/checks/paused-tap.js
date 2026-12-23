@@ -8,7 +8,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 /* THE LIMIT IS THE LOCAL BUILD'S (owner: under 100 ms there); a slower machine (CI, several checks at once) is measured by one fixed piece of the
    page's own work (stepOrder_ and every step's said form, BENCH_N times), against what it takes on the machine the limit was set on (BENCH_MS),
    and the limit scaled by it, never below 100 ms */
-const BENCH_N = 4000, BENCH_MS = 55; /* measured 22 Dec on the build machine (55, 55 ms) */
+const BENCH_N = 4000, BENCH_MS = 55, LOADED = 1.2, LOADED_ROOM = 1.5; /* measured 22 Dec on the build machine (55, 55 ms) */
 const LIMIT_MS = 100, PAGE_MS = 170000, TAPS = [{ w: 'doesnt-matter' }, 'Task']; /* Does not matter by its word (words.json), and the Task shelf */
 const PLANTS = { warm: t => t.replace('NEXT_WARM_NOT_ = false;\n', 'NEXT_WARM_NOT_ = tasks.some(tickListed_);\n'),
   lists: t => t.replace("was = lib && (fits(NEXT_STEPS_LIB_.get(path)) ? NEXT_STEPS_LIB_.get(path) : fits(alt) ? alt : null);", "was = lib && (fits(NEXT_STEPS_LIB_.get(path)) ? NEXT_STEPS_LIB_.get(path) : null);") };
@@ -35,7 +35,7 @@ function faults(plant) {
   try { fs.unlinkSync(file); } catch (e) { /* gone */ }
   if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s'];
   let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  const g = s.got || {}, limit = Math.round(LIMIT_MS * Math.max(1, (s.bench || 0) / BENCH_MS));
+  const f = Math.max(1, (s.bench || 0) / BENCH_MS), g = s.got || {}, limit = Math.round(LIMIT_MS * f * (f > LOADED ? LOADED_ROOM : 1)); /* a loaded machine (several checks at once) varies more than one fixed piece of work shows: room for it there, never on a quiet one */
   if (!plant) console.log('paused-tap: ' + Object.keys(g).map(t => t + ' ' + (g[t] || []).join('/') + ' ms').join(', ') + ' (limit ' + limit + ' ms; the fixed work took ' + Math.round(s.bench) + ' ms here, ' + BENCH_MS + ' where 100 ms was set)');
   return Object.keys(g).filter(t => median(g[t] || []) > limit).map(t => 'a paused owner\'s "' + t + '" tap took ' + median(g[t] || []) + ' ms (median), over ' + limit + ' ms');
 }

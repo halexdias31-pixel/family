@@ -660,8 +660,8 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
     const r = new SR(); r.lang = el.dataset.lang || 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); };   /* the answer's one send (js/learn.js), as Enter does */
-    r.onend = r.onerror = () => { CARD_LISTEN_ = null; toolOff_(); }; CARD_LISTEN_ = r; CARD_TOOL_[k] = t; paint(); r.start(); return; }
+    r.onresult = e => { box.value = String(e.results[0][0].transcript || '').trim().replace(/[.!?]+$/, '').toLowerCase(); box.dispatchEvent(new Event('input', { bubbles: true })); learnSubmit_(box); toolOff_(); };   /* the answer's one send (js/learn.js), as Enter does */
+    r.onend = () => { CARD_LISTEN_ = null; }; /* pressed until tapped again, or an answer heard (a listening that fails keeps it, as Read aloud) */ CARD_LISTEN_ = r; CARD_TOOL_[k] = t; paint(); r.start(); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a task a person sent (waiting, saved, refused, not
