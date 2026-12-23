@@ -885,7 +885,8 @@ function paintPath_() {
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
   /* NO EMPTY DOOR (owner, 10 Dec: "Nothing here yet" must not exist): a step with nothing behind it for this viewer (a guest at a saved
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
-  if (!busy && !coming && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
+  const offline = typeof offlineNow_ === 'function' && offlineNow_(); /* no signal: what it needs could not come yet, so nothing is taken back (store.js backOnline_ retries) */
+  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
@@ -897,7 +898,7 @@ function paintPath_() {
      marked the screen waiting (tapSeen_); while what it needs is still coming, only the path is redrawn (the tapped tag joins it) and the
      choices under it stay in place, dimmed and untappable (css [data-waiting]), then swap in one go. No pending row, no fade, no re-layout.
      tools/checks/tap-still.js. because: persons */
-  const failed = !!(USER && window.LOAD_FAILED), keepOld = !failed && (busy || coming || filesComing) && s.hasAttribute('data-waiting') && s.children.length > 1;
+  const failed = !!(USER && window.LOAD_FAILED), keepOld = !failed && (busy || coming || filesComing || offline) && s.hasAttribute('data-waiting') && s.children.length > 1;
   if (!keepOld && (busy || coming || filesComing) && !failed && typeof pending_ === 'function') parts.push(pending_());
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a entry) does not move. because: persons */

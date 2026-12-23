@@ -236,7 +236,7 @@ function learnScheme_(x) {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
+const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnSlicesAt_() {
   const ix = LEARN.index;
@@ -277,6 +277,7 @@ const learnNextFiles_ = tasks => { const ix = LEARN.index; if (!ix || !ix.slices
   if ((tasks || []).length <= 60) [...new Set(tasks.map(x => (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]).filter(Boolean))].slice(0, 8).forEach(g => learnGet_(g)); };
 function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
+  if (typeof offlineNow_ === 'function' && offlineNow_()) return; /* with no signal nothing is asked; the one retry asks once back */
   const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
