@@ -234,7 +234,11 @@ function learnScheme_(x) {
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
+/* A ROW WHOSE WORDS ARE STILL ON THEIR WAY TO THE LEDGER (lib_pending; live, 23 Dec: Astronomy › Space Physics offered the textbook's chapters,
+   the Ledger answered no words, they were withheld and the path stepped back): one that asks nothing stays a card with what it has (its title,
+   its summary), as the library itself keeps it (tools/lib/lib-full.js); a question still waits for its words. */
 const learnShort_ = x => { const t = learnWire_(x);
+  if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */

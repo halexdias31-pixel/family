@@ -117,7 +117,7 @@ function look(o) {
   const place = f => { try { return typeof cardRank_ === 'function' ? Math.round(cardRank_(f) * 1000) : 0; } catch (e) { return 0; } };
   cards.forEach(c => { const fs = tagsOf(c).map(t => t.f).filter(f => f in order), ix = fs.map(f => place(f) * 1e6 + order[f]);
     for (let k = 1; k < ix.length; k++) if (ix[k] < ix[k - 1]) { say('tag-order', cid(c) + ': ' + fs.join(' > ')); break; } });
-  if (cards.length > 1) { const all = cards.map(c => new Set(tagsOf(c).map(t => t.f + '=' + t.v))), first = [...all[0]];
+  if (cards.length > 1) { const all = cards.map(c => { const nth = {}; return new Set(tagsOf(c).map(t => { nth[t.f] = (nth[t.f] || 0) + 1; return t.f + (nth[t.f] > 1 ? '#' + nth[t.f] : '') + '=' + t.v; })); }) /* a number's parts by their place (1(8) and 2(1) share no part: live, 23 Dec) */, first = [...all[0]];
     first.filter(k => all.every(s => s.has(k))).forEach(k => say('tag-same', 'every one of ' + cards.length + ' cards says ' + k)); }
   /* LAYOUT */
   const de = document.documentElement; if (de.scrollWidth > W + 1) say('overflow', 'the page is ' + de.scrollWidth + ' px wide at ' + W);
