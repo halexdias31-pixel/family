@@ -20,7 +20,7 @@ function mrOutMake_() {
   const same = (a, b) => a.length === b.length && a.every((x, i) => x.id === b[i].id && x.when === b[i].when && x.row === b[i].row);
   let kept = 0;
   for (let k = 0; k < parts; k++) {
-    const from = 2 + k * MR_OUT_.rows, rows = mrOutRows_(sh.getRange(from, 1, Math.min(MR_OUT_.rows, last - from + 1), w).getValues());
+    const from = 2 + k * MR_OUT_.rows, rows = mrOutRows_(tabRows_(sh, from, Math.min(MR_OUT_.rows, last - from + 1), w));
     const held = mrOutHeld_(folder, k);
     if (!(held && same(held, rows))) {
       if (Date.now() - start > MR_OUT_.ms) return kept + ' more part(s) kept; ' + (parts - k) + ' left for the next run';
@@ -32,7 +32,7 @@ function mrOutMake_() {
   /* every part held whole: the count once more, then the tab goes */
   let total = 0; for (let k = 0; k < parts; k++) { const h = mrOutHeld_(folder, k); total += h ? h.length : 0; }
   if (total !== n || sh.getLastRow() !== last) return 'the files hold ' + total + ' rows, the tab ' + (sh.getLastRow() - 1) + ' - the tab kept';
-  withWriteLock_(() => { ss.deleteSheet(sh); }, { block: true });
+  withWriteLock_(() => { tabDrop_(ss, MR_OUT_.tab); }, { block: true });
   return '';
 }
 function mrOutJob_() {
