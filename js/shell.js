@@ -238,6 +238,13 @@ const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
 const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.detail] == null ? [] : x[f.detail]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+  /* AN EXAM ANSWERS UNDER A CHOSEN STAGE ONLY WHERE THE RECORD STILL ANSWERS THAT STAGE WITH IT CHOSEN (build sweep, 23 Dec: Practicals › any ›
+     KS4 offered A-Level, held by two GCSE+A-Level records whose stages come only from their exams; choosing it left them at KS5 alone, the
+     screen emptied and the path stepped back): a stage the record states keeps every exam it holds (stage-stays); else only the exams that
+     end a chosen stage (an exam the school years give no stage stays). The same rule the stage step reads below, so offer and keep agree. */
+  if (f.school === 'exam') { const st = STUFF.filters.map(c => c.value).filter(v => schoolSense_(v) === 'stage');
+    if (!st.length || all.some(v => schoolSense_(v) === 'stage' && st.indexOf(v) !== -1)) return exams;
+    return exams.filter(e => { const s = examStages_(e); return !s.length || s.some(x => st.indexOf(x) !== -1); }); }
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
   /* A STAGE THE RECORD STATES IS ITS OWN, whatever exam is chosen; only the stages worked out from its exams narrow to the chosen exam's

@@ -26,7 +26,7 @@ const SAY_SEP_ = '|';
 /* A NAME IS SAID AS ITS SOURCE WROTE IT (owner, 13 Dec: "investigating small Business", "health and Performance"): never recased at display. tools/checks/no-recase.js */
 /* A SOURCE'S PUBLISHED NAME (js/shared.js SOURCE_NAMES, tools/source-names.js) is said exactly as it publishes it: never recased, its "&" kept. because: should.word */
 const sayPublished_ = s => typeof SOURCE_NAMES === 'object' && Object.values(SOURCE_NAMES).indexOf(String(s)) !== -1;
-const sayTidy_ = s => sayPublished_(s) ? String(s) : (String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
+const sayTidy_ = s => sayPublished_(s) ? String(s) : (String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, m => (typeof SCHOOL_STAGES !== 'undefined' && SCHOOL_STAGES.indexOf(m.trim()) !== -1 ? m : '')) /* a key stage is a word, never a code (build sweep, 23 Dec: KS1 Maths and KS2 Maths both said Maths) */.replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
   .replace(/\s*&\s*(?!#?\w+;)/g, ' and ') /* an entity (&#x27;) is never a word */.replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
 /* A LIST DETAIL AS ITS LINES: each task one formatted line (newlines and the separator both end a task). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);

@@ -8,12 +8,6 @@
    "why": "a Finder tap whose first paint took over 300 ms on a loaded machine; the Finder speed work owns it"
   },
   {
-   "cls": "never-settled",
-   "match": "after question=",
-   "route": "library slices (js/learn.js), unverified",
-   "why": "live, 22 Dec (an older deploy): Task › Bengali › Mark scheme › June › 2023 › question=4 did not settle within 20 s; one time in 4,000 screens, not yet reproduced, may be the network"
-  },
-  {
    "cls": "raw-markup",
    "match": "Made-up",
    "route": "library practicals words (importer)",

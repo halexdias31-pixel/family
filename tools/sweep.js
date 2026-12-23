@@ -56,7 +56,7 @@ const fault = (cls, where, what) => { const kn = knownOf(cls, what); if (kn) { k
 /* AMERICAN SPELLINGS (the site writes British English): whole words only, as seen. */
 const US = ['color', 'colors', 'colored', 'favorite', 'favorites', 'center', 'centers', 'centered', 'organize', 'organized', 'realize', 'realized', 'recognize',
   'analyze', 'analyzed', 'behavior', 'behaviors', 'neighbor', 'neighbors', 'labeled', 'traveled', 'canceled', 'catalog', 'gray', 'meter', 'meters', 'liter', 'liters',
-  'fiber', 'theater', 'defense', 'license', 'practicing', 'program', 'programs', 'judgment', 'aluminum', 'math', 'mom', 'fall term', 'zip code', 'apologize', 'summarize',
+  'fiber', 'theater', 'defense', 'license', 'practicing', /* program(s): British English for a computer's (Oxford), so no fault */ 'judgment', 'aluminum', 'math', 'mom', 'fall term', 'zip code', 'apologize', 'summarize',
   'memorize', 'practiced', 'favor', 'honor', 'humor', 'labor', 'rumor', 'tumor', 'vapor', 'harbor', 'flavor', 'odor', 'savior', 'armor'];
 const US_RE = new RegExp('\\b(' + US.map(w => w.replace(/ /g, '\\s')).join('|') + ')\\b', 'i');
 
