@@ -52,7 +52,19 @@ function ledgerMoveDoor_(p) {
     else { props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = ''; }
     st.switched = new Date().toISOString(); lmSave_(st); return lmStatus_(st);
   }
-  return { error: 'ledger=move|status|switch' };
+  /* AN INDEPENDENT CHECK BEFORE A SWITCH (`?ledger=compare&phase=2&from=…&n=…`): rows [from, from+n) of lib_questions read from both books, the new
+     one's words served as the site serves them (figsIn_), compared byte for byte with the old one's; counts and the ids that differ, never words */
+  if (what === 'compare') {
+    if (!st || !st.done || !st.newId) return { error: 'the copy is not done and checked' };
+    const tab = LIB_FILES.questions.tab, a = SpreadsheetApp.openById(st.oldId).getSheets().find(sh => sh.getName() === tab), b = SpreadsheetApp.openById(st.newId).getSheets().find(sh => sh.getName() === tab);
+    const from = Math.max(2, Number(p.from) || 2), last = a.getLastRow(), n = Math.max(0, Math.min(Number(p.n) || LM_.rows, last - from + 1)), out = { from: from, n: n, same: 0, figs: 0, differ: [] };
+    if (!n || b.getLastRow() !== last) return Object.assign(out, { error: n ? 'the books hold different row counts' : 'nothing to compare' });
+    const A = a.getRange(from, 1, n, 3 + LIB_PARTS).getValues(), B = b.getRange(from, 1, n, 3 + LIB_PARTS).getValues();
+    A.forEach((c, i) => { const x = libRowIn_(c), y = libRowIn_(B[i]); if (figsRefs_(y.json).length) out.figs++;
+      if (x.id === y.id && figsIn_(y.json) === x.json) out.same++; else if (out.differ.length < LM_.rows) out.differ.push(x.id || 'row ' + (from + i)); });
+    return out;
+  }
+  return { error: 'ledger=move|status|switch|compare' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {

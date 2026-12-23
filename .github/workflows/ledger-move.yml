@@ -6,14 +6,15 @@ name: ledger-move
 on:
   workflow_dispatch:
     inputs:
-      action: { description: 'move | status | switch', required: true, default: 'status' }
+      action: { description: 'move | status | switch | compare', required: true, default: 'status' }
       confirm: { description: 'switch only: the new book id last 6 characters', required: false, default: '' }
+      from: { description: 'compare only: the first row (2 up), then n rows; all when empty', required: false, default: '' }
       phase: { description: '1: every tab but the questions; 2: the questions into their own book', required: false, default: '2' }
 permissions: { contents: read }
 jobs:
   ledger:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Ask the backend
@@ -22,8 +23,21 @@ jobs:
           ACTION: ${{ inputs.action }}
           CONFIRM: ${{ inputs.confirm }}
           PHASE: ${{ inputs.phase }}
+          FROM: ${{ inputs.from }}
         run: |
-          case "$ACTION" in move|status|switch) ;; *) echo "::error::action is move, status or switch"; exit 1;; esac
+          case "$ACTION" in move|status|switch|compare) ;; *) echo "::error::action is move, status, switch or compare"; exit 1;; esac
           api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)
           key=$(node -e 'process.stdout.write(require("crypto").createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex"))')
-          curl -sSL --max-time 120 -G "$api" --data-urlencode "ledger=$ACTION" --data-urlencode "key=$key" --data-urlencode "confirm=$CONFIRM" --data-urlencode "phase=$PHASE"; echo
+          if [ "$ACTION" = compare ]; then
+            # every row of the questions tab, a chunk a call: counts and differing ids only (no words)
+            from=${FROM:-2}; same=0; total=0; figs=0
+            while :; do
+              r=$(curl -sSL --max-time 330 -G "$api" --data-urlencode "ledger=compare" --data-urlencode "key=$key" --data-urlencode "phase=$PHASE" --data-urlencode "from=$from" --data-urlencode "n=1500")
+              n=$(echo "$r" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);if(j.error&&!j.n){console.error(j.error);process.exit(1)}if(j.differ&&j.differ.length)console.error("differ at "+j.from+": "+j.differ.join(" "));console.log([j.n,j.same,j.figs].join(" "))})') || break
+              set -- $n; [ "$1" = 0 ] && break; total=$((total+$1)); same=$((same+$2)); figs=$((figs+$3)); from=$((from+$1))
+              [ -n "$FROM" ] && break
+            done
+            echo "compared $total rows: $same served back byte for byte, $figs of them with pictures in the Figures book"; [ "$same" = "$total" ]
+          else
+            curl -sSL --max-time 120 -G "$api" --data-urlencode "ledger=$ACTION" --data-urlencode "key=$key" --data-urlencode "confirm=$CONFIRM" --data-urlencode "phase=$PHASE"; echo
+          fi
