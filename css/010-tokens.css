@@ -19,8 +19,6 @@
   /* THE PILL: a one-line pill as tall as a fingertip, its ends round at every width. because: site.form */
   /* DENSE TAGS (owner approved, 13 Dec): the one tag look everywhere, small and close; a tappable tag keeps a fingertip's hit area (--tap) without a bigger look. */
   --tag-fs: calc(var(--fs-text) * .875); /* 14 px at the reader's 16 */
-  --type-fs: max(16px, var(--tag-fs)); /* a typed box is never under 16 px: a phone zooms the whole page into a smaller one (owner, 23 Dec: the page zooms only when pinched). because: world:standards (iOS Safari focus zoom) */
-  --dim: .5; /* the old choices while the next come (owner, 23 Dec: "old choices stay, dimmed") */
   --tag-pad-y: var(--hair);
   --tag-pad-x: calc(var(--space) * .875);
   --tag-gap: calc(var(--space) * .375);

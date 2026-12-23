@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;").replace("if (s) s.setAttribute('data-waiting', '');", "") };
+const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;").replace("if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', '');", "") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths&madeBy=%40family', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });

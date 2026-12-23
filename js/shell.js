@@ -985,8 +985,10 @@ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === '
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE ENTRY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; tapSeen_(el, () => asked_(() => DO_[el.dataset.do](el))); } });
 /* EVERY TAP IS SEEN AT ONCE (owner, 20 Dec: taps felt dead; 23 Dec: nothing else moves): the tag tapped shows chosen and the screen is marked
    waiting (its other choices dim in place, paint keeps them until the next are ready), the browser paints, and only then does the work start. One rule for every tap. because: should.now+persons */
-const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const s = el.closest && el.closest('#s-stuff'); if (s) s.setAttribute('data-waiting', ''); } catch (_) { /* the work still runs */ }
+const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const s = el.closest && el.closest('#s-stuff'); if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', ''); } catch (_) { /* the work still runs */ }
   TAPS_.push(go); const later = () => setTimeout(tapsNow_, 0); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(later); else later(); };
+/* THE TAPS THAT MOVE THE PATH (a choice, a step back): only these wait on a next screen; an answer, a tool or a tick repaints in place and never dims. */
+const TAP_MOVES_ = { filter: 1, unfilter: 1 };
 /* THE TAPS WAITING FOR THEIR FRAME, run in order: by the frame, by a next tap (so quick taps keep their order), or by a test that has tapped (the one helper). */
 const TAPS_ = [];
 const tapsNow_ = () => { while (TAPS_.length) TAPS_.shift()(); };

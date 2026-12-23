@@ -15,7 +15,7 @@ const PLANTS = {
   fade: { css: '\n#s-stuff > :not(:first-child) { animation: plantfade 400ms ease-out !important; } @keyframes plantfade { from { opacity: 0; } }',
     js: t => t.replace('if (s.innerHTML !== html) screenMorph_(s, html); }', 'if (s.innerHTML !== html) s.innerHTML = html; }') }, /* the old whole redraw with its fade */
   shift: { css: '\n#s-stuff[data-waiting] > :first-child { transform: translateX(24px); }' },
-  blank: { js: t => t.replace("if (s) s.setAttribute('data-waiting', '');", '').replace('parts.push(pending_());', 'void 0;'), slow: true },
+  blank: { js: t => t.replace("if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', '');", '').replace('parts.push(pending_());', 'void 0;'), slow: true },
   pinch: { html: t => t.replace('name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"', 'name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"') }
 };
 
