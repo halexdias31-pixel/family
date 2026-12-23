@@ -41,7 +41,7 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   const era = v => { const m = /^(\d+)(?:st|nd|rd|th)\b(.*)$/i.exec(String(v)); return m ? (/\bBC\b/i.test(m[2]) ? -Number(m[1]) : Number(m[1])) : null; };
   /* A QUESTION IN ITS PAPER'S ORDER (owner, 14 Dec: 9(a) and 9(b) before 1): by its number, then its part (cardNumber_), never by its words. */
   const qn = v => { const L = v && typeof v === 'object' && cardLines_(v), m = L && /^(\d+)(.*)$/.exec(cardNumber_(v, L)); return m ? [Number(m[1]), m[2]] : null; };
-  const byQn = (a, b) => { const p = qn(a), q = qn(b); return p && q ? p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0) : 0; };
+  const byQn = (a, b) => { const p = qn(a), q = qn(b); return p && q ? p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0) || (a.same_as ? 1 : 0) - (b.same_as ? 1 : 0) : 0; }; /* a question's other side (its mark scheme, `same_as` it) right after it, never by what an answer changed (23 Dec: answering one flipped every pair; owner.json "How the site moves"). tools/checks/card-marked.js */
   return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || byQn(a, b) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only so much at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
@@ -594,7 +594,8 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
        every card at one reading level): of a value said in parts, a part every sibling's value of this detail holds too is not said */
     const shared = t => !f.attempt && parts.length > 1 && view && view.length > 1 && view.every(y => detailOwn_(f, y).some(w => String(w).split(split).map(u => u.trim()).indexOf(t) !== -1));
     parts.filter(t => !shared(t)).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
-  return { title: cardOwnName_(x), pills: cardAtoms_(pills, STUFF.filters.filter(c => c.value !== ANY_ && c.value != null && !/^\d+$/.test(String(c.value))).map(c => String(c.value))).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
+  const nm = cardOwnName_(x); /* ITS NAME IS NOT SAID WHERE THE PATH SAID IT (owner, 23 Dec: what the Finder path chose is never repeated; a mark scheme card said its set's name) tools/checks/card-marked.js */
+  return { title: STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(nm)) ? '' : nm, pills: cardAtoms_(pills, STUFF.filters.filter(c => c.value !== ANY_ && c.value != null && !/^\d+$/.test(String(c.value))).map(c => String(c.value))).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */
 const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'taskName' : '');
@@ -690,11 +691,9 @@ const cardPillHere_ = () => true; /* EVERY CARD HAS THE ONE WRITABLE TAG (owner,
 /* NO HEADINGS (owner, 13 Dec; supersedes 7 and 12 Dec): a list is one flat list in the one order (overdue and now first, then by time, the
    undated last: learn.js listRows_); each card's date and time tags say when. A detail kinds.json marks `heading` orders the list, never a step
    nor a card pill, and never a heading row. tools/checks/list-order.js. because: site.form+word:time */
-/* WHERE YOU LEFT OFF, IN ITS PLACE (owner, 6 Dec: no separate box): in a paper with something answered, the first question after the last one
-   answered that is not yet answered says "Carry on" as the first pill of its own card in the list; nothing answered, or all of it, none. because: should.now */
-const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
-  const last = L ? shown.map(tried).lastIndexOf(true) : -1, x = last === -1 ? null : shown.slice(last + 1).concat(shown.slice(0, last)).find(y => !tried(y) && learnAsk_(y));
-  return x ? { x, tag: { w: 'learn-carry-on', vars: { done: shown.filter(tried).length, all: shown.length } } } : null; };
+/* NO "CARRY ON" TAG (owner, 23 Dec, "Tags on a question card": when marked, only the marks-you-have tag changes; nothing else appears. It
+   supersedes 6 Dec's Carry on pill, which appeared on the next card at each answer). Where you left off is the kept path (owner, 21 Dec). tools/checks/card-marked.js § */
+const leftOff_ = () => null;
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    details its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */

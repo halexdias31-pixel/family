@@ -379,7 +379,7 @@ function learnFill_(t) {
   if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && DATA.entries) || {}).for) return;
   askOnce_('entry:' + t);
   askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && (r.tasks || r.items)) || {};
-      keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
+      keys.forEach(k => { const g = got[k]; if (!g) { ENTRY_FILL[k] = ENTRY_FILL[k] || []; return; } /* none sent back (a guest, a key it does not keep): asked, so never asked again this visit, or every paint asks and paints again for ever (23 Dec, 5,000 changes in 3 s after a guest's answer). tools/checks/card-marked.js */ ENTRY_FILL[k] = g.entries || [];
         const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
           Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
       paint(); }, () => keys.forEach(k => askDone_('entry:' + k))));
