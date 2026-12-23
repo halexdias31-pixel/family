@@ -18,7 +18,8 @@ const STORE = { said: null, flying: 0 };
 /* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
 const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.flying++; return getNow_(u, o).finally(() => { if (n) STORE.flying--; }); };
 const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
-  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
+  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
+  if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a task. */
 /* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
    every save and every entry, so the records built from it (shell.js stuffTasksBuild_) are built once a version. because: should.now */
@@ -50,7 +51,6 @@ const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolv
    and every failure again once the device is back online) and the tag itself, tapped, retries now. tools/checks/fail-look.js. because: site.form */
 const failTag_ = (go, text) => pill_('row', { html: [pill_('choice', { do: go, text })] });
 const waitPill_ = () => SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('said', { text: STORE.said }) : '';
-if (typeof window === 'object' && window.addEventListener) window.addEventListener('online', () => { try { if (SAVE.again) SAVE.again(); else if (STORE.said) { STORE.said = null; waitPaint_(); } if (window.LOAD_FAILED) location.reload(); } catch (e) { /* the tag still retries on a tap */ } });
 /* UNDO AT THE BOTTOM (point 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
 const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { html: [pill_('choice', { do: 'undo', text: { w: 'done-undo' } })] }) : '');
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
@@ -61,7 +61,15 @@ const SAVE = { again: null, undo: null, until: 0 };
 /* THE STORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): how long an undo is offered (`undoMs`), the
    pause before an outbox reload (`reloadMs`) and before a wait is said (`waitMs`), how much of a failure is kept (`failSaid`), and the
    base a queued id is written in (`idBase`). */
-const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500 };
+const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500, retryMs: 5000 };
+/* WITH NO SIGNAL, EVERYTHING SHOWN STAYS AND IT RETRIES BY ITSELF (owner, 23 Dec: "keep showing, retry quietly"): the one offline tag stands in
+   the path (waitPill_), and once the device says it is back, or every retryMs while the tag stands, the same retry runs: a save sent again,
+   a file asked again by the next paint, a failed load loaded again in place (never a page reload, which would blank the screen). because: persons */
+const offlineNow_ = () => !!((STORE.said && /^no-connection/.test(STORE.said.w || '')) || window.LOAD_FAILED === 'no-connection');
+const backOnline_ = () => { try { if (SAVE.again) SAVE.again(); /* the tag stays until the retry answers (it clears it, or a second failure says it again) */ else if (STORE.said) { STORE.said = null; waitPaint_(); } /* a file: asked again by the paint */
+  if (window.LOAD_FAILED === 'no-connection' && typeof DO_ === 'object' && DO_.reload) DO_.reload(); } catch (e) { /* the tag still retries on a tap */ } };
+if (typeof window === 'object' && window.addEventListener) { window.addEventListener('online', backOnline_);
+  setInterval(() => { if (offlineNow_() && !(typeof navigator === 'object' && navigator.onLine === false)) backOnline_(); }, STORE_.retryMs); }
 const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + STORE_.undoMs; setTimeout(waitPaint_, STORE_.undoMs + STORE_.waitMs / 10); }
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
