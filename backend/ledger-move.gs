@@ -28,6 +28,8 @@ function lmStatus_(st) {
   if (!st) return { move: 'not started' };
   return { move: st.done ? (st.switched ? 'switched' : 'copied and checked') : 'copying', phase: st.phase || 2, write: st.write || '', counts: st.counts || {}, tab: st.tabs[st.tab] || '', tabOf: st.tab + 1 + ' of ' + st.tabs.length, row: st.row, rows: st.copied, pictures: st.figRows, inline: st.inline, error: st.error || '' };
 }
+/* when a book was last written (Drive's own time); 0 when unknown, so an unreadable time never blocks */
+function lmSrcAt_(id) { try { return DriveApp.getFileById(id).getLastUpdated().getTime(); } catch (err) { return 0; } }
 /* the door (doget.gs): move, status, switch */
 function ledgerMoveDoor_(p) {
   const what = S(p.ledger), ph = lmPhase_(p.phase), st = lmState_(ph);
@@ -35,6 +37,8 @@ function ledgerMoveDoor_(p) {
   if (!lmKeyOk_(p.key)) return { error: 'refused' };
   if (what === 'move') {
     if (st && st.switched) return lmStatus_(st);
+    if (st && st.done && lmSrcAt_(st.oldId) > Date.parse(st.at)) {   /* written to since: copied again, over the same new book */
+      Object.assign(st, { tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, write: '', counts: {}, error: '', at: new Date().toISOString() }); lmSave_(st); }
     if (!st && ph === 2) { const old = SpreadsheetApp.openById(libBookId_());
       lmSave_({ oldId: old.getId(), newId: '', tabs: [LIB_FILES.questions.tab], phase: 2, tab: 0, row: 1, copied: 0, figRows: 0, inline: 0, done: false, at: new Date().toISOString() }); }
     if (!st && ph === 1) { const old = SpreadsheetApp.openById(ledgerId_());
@@ -47,6 +51,9 @@ function ledgerMoveDoor_(p) {
   if (what === 'switch') {
     if (!st || !st.done || !st.newId) return { error: 'the copy is not done and checked' };
     if (S(p.confirm) !== st.newId.slice(-LM_.confirm)) return { error: 'confirm with the new book\'s last ' + LM_.confirm + ' characters' };
+    /* NO WRITE LEFT BEHIND (23 Dec: papers imported into the old book after the copy, and the switch left them there): a source written to since
+       the copy began is refused; `move` then copies it again */
+    if (lmSrcAt_(st.oldId) > Date.parse(st.at)) return { error: 'the old book changed after the copy began: run move again, then compare' };
     const props = PropertiesService.getScriptProperties();
     if (st.phase === 2) { props.setProperty('LIB_QUESTIONS_ID_OLD', st.oldId); props.setProperty('LIB_QUESTIONS_ID', st.newId); }
     else { props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = ''; }
