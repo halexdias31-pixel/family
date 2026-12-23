@@ -10,15 +10,18 @@ function faults(plant) {
   let setup = fs.readFileSync(path.join(B, 'setup.gs'), 'utf8'), lib = fs.readFileSync(path.join(B, 'library-machine.gs'), 'utf8');
   const core = fs.readFileSync(path.join(B, 'core.gs'), 'utf8'), out = [];
   if (plant === 'live') setup = setup.replace(', LIB_MACHINE_ROWS_BACKUP]', ']');
-  if (plant === 'handle') lib = lib.replace("libMachineTab_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads, bk => {", 'bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads); (bk => {');
+  if (plant === 'handle') lib = lib.replace("backupFile_('machine-rows', out)", "tabSheet_(LIB_MACHINE_ROWS_BACKUP, ['id']).appendRow(out)");
   const live = (/live = \[([^\]]*)\]/.exec(setup) || [])[1] || '';
   const tabs = [...lib.matchAll(/const (LIB_MACHINE_(?:ROWS_)?BACKUP) = '/g)].map(m => m[1]);
   if (!tabs.length) out.push('the machine door names no backup tab (backend/library-machine.gs)');
-  tabs.forEach(t => { if (live.split(/[\s,]+/).indexOf(t) < 0) out.push('the backup pruner may delete ' + t + ' as a tab no job names (backend/setup.gs live list)');
-    if (!new RegExp('libMachineTab_\\(' + t + '\\b').test(lib)) out.push(t + ' is written on a held handle, not found again by its name (libMachineTab_)'); });
-  if (!/function tabSheetFresh_\(name, head\) \{ delete _open\[ledgerId_\(\)\]/.test(core)) out.push('no fresh by-name lookup of a tab (backend/core.gs tabSheetFresh_)');
-  if (plant === 'grow') lib = lib.replace('write(libMachineTrim_(tabSheet_(name, head)))', 'write(tabSheet_(name, head))');
-  if (!/write\(libMachineTrim_\(tabSheet_\(name, head\)\)\)/.test(lib) || !/backupKeepDays \* DAY_MS_/.test(lib)) out.push('the machine door\'s backups are never trimmed: kept live, they grow the Ledger without end');
+  tabs.forEach(t => { if (live.split(/[\s,]+/).indexOf(t) < 0) out.push('the backup pruner may delete ' + t + ' as a tab no job names (backend/setup.gs live list)'); });
+  /* 23 Dec: kept as Ledger rows, the backups grew the Ledger 40 MB in a day; each is a Drive file now (backend/book-room.gs backupFile_) */
+  ['machine-rows', 'machine-answers'].forEach(k => { if (lib.indexOf("backupFile_('" + k + "'") < 0) out.push('the ' + k + ' backup is not a Drive file (backupFile_): kept in a book it grows the book without end'); });
+  if (/tabSheet_\(LIB_MACHINE_(ROWS_)?BACKUP/.test(lib)) out.push('a machine-door backup is written into the Ledger');
+  const room = fs.readFileSync(path.join(B, 'book-room.gs'), 'utf8');
+  if (plant === 'grow') lib = lib.replace('const full = bookRoom_(books); if (full) return { error: full };', '');
+  if (!/const full = bookRoom_\(books\); if \(full\) return \{ error: full \};/.test(lib)) out.push('a papers pack is written without measuring the books first (bookRoom_): a book can grow past Google\'s limit and lock');
+  if (!/backupKeepDays \* DAY_MS_/.test(room) || !/setTrashed\(true\)/.test(room)) out.push('the backup files never expire');
   /* and no one call or sample holds the papers queue (22 Dec: the next run waited 40 minutes behind a review pack): each import call is bounded,
      and the review pack too */
   let wf = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8'); if (plant === 'queue') wf = wf.replace('signal:AbortSignal.timeout(', 'x:(');
@@ -27,5 +30,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a machine-door backup tab can be pruned mid-import or written on a stale handle', pass: 'the machine door\'s backups are live and written by name',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'backups never trimmed', p: 'grow' }, { what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a pack written with no size check', p: 'grow' }, { what: 'an import call with no time limit', p: 'queue' }, { what: 'a backup out of the live list', p: 'live' }, { what: 'a backup written on a handle', p: 'handle' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('machine-backups: ' + x)); console.log('machine-backups: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

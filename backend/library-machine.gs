@@ -36,6 +36,9 @@ function postLibImportMachine_(body) {
     const worse = libMachineWorse_(rows); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
+    /* NO BOOK PAST ITS SIZE (backend/book-room.gs): a pack is refused while a book it writes to is over storeLimits.bookBytes */
+    const books = bookIds_(); delete books.Figures; /* (no figure is written to the book now: figsFileOut_) */
+    const full = bookRoom_(books); if (full) return { error: full };
     const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };
     if (saved.error) return { error: saved.error };
     const dropped = rows.length ? libMachineDrops_(rows) : { kept: 0 };
@@ -61,27 +64,8 @@ function libMachineWorse_(rows) {
 /* A HELD ANSWER DROPPED ONLY WHERE IT IS NO KEY (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys): a row sent with `answer: null`
    (its cell read, no sure key: tools/gen/paper-pdfs.js rowOf) drops the answer it holds only where that answer is not firm (js/shared-marking.js
    markKeyFirm_: a scheme page, never a short key a person or an older read gave); a firm one, or none, is kept as it is (the null taken off).
-   Each answer dropped is kept whole in the backup tab first (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
-/* The two backup tabs' headers. § */
-const LIB_MACHINE_ = { answerHeads: ['id', 'when', 'answer'], rowHeads: ['id', 'when', 'row'] };
-/* A BACKUP TAB WRITTEN BY ITS NAME, looked up afresh (22 Dec: a tab deleted while a pack was read left its handle pointing at nothing, "Sheet
-   1654258354 not found", and the pack was refused): write(sheet) runs on the tab as it is now, and once more, on the tab found or made again by
-   name from a fresh open of the Ledger, if the first sheet was gone */
-function libMachineTab_(name, head, write) {
-  try { return write(libMachineTrim_(tabSheet_(name, head))); } catch (err) {
-    if (!/sheet\b.*\bnot found/i.test(S(err && err.message || err))) throw err;
-    return write(libMachineTrim_(tabSheetFresh_(name, head))); }
-}
-/* ITS OLD ROWS GO BY THEMSELVES (22 Dec: kept live, the backups would grow the Ledger without end; "The document cannot be modified. Perhaps it
-   has grown too large?"): a row older than safety.backupKeepDays (its `when`, column 2, rows in the order written) is deleted before more are
-   written, so a backup lasts as long as every other backup and no longer */
-function libMachineTrim_(sh) {
-  const last = sh.getLastRow(); if (last < 2) return sh;
-  const cut = Date.now() - SHARED_SETTINGS.safety.backupKeepDays * DAY_MS_, when = sh.getRange(2, 2, last - 1, 1).getValues();
-  let n = 0; while (n < when.length && new Date(when[n][0]).getTime() < cut) n++;
-  if (n) sh.deleteRows(2, n);
-  return sh;
-}
+   Each answer dropped is kept whole in a backup file first (backend/book-room.gs) (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
+/* (The two backups' old tab names: kept only so the backup pruner, backend/setup.gs, leaves the tabs written before 23 Dec alone.) */
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
@@ -92,34 +76,22 @@ function libMachineDrops_(rows) {
     if (!a.trim() || markKeyFirm_(a, held.accept)) { delete r.answer; return; }
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
   if (!out.length) return { kept: 0 };
-  try {
-    const width = Math.max.apply(null, out.map(o => o.cells.length)), vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill('')));
-    libMachineTab_(LIB_MACHINE_BACKUP, LIB_MACHINE_.answerHeads, bk => { const from = bk.getLastRow() + 1;
-      if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
-      bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
-      const back = bk.getRange(from, 1, vals.length, width).getValues();
-      if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back'); });
-  } catch (err) { out.forEach(o => { delete o.r.answer; }); return { kept: 0, error: 'no answer dropped: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
+  /* kept as a Drive file, never Ledger rows (backend/book-room.gs) */
+  try { backupFile_('machine-answers', out.map(o => ({ id: o.cells[0], when: o.cells[1], answer: o.cells.slice(2).join('') }))); }
+  catch (err) { out.forEach(o => { delete o.r.answer; }); return { kept: 0, error: 'no answer dropped: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
 }
 
-/* THE HELD ROWS A PACK REPLACES, KEPT WHOLE (id, when, the row's stored text in pieces) in their own backup tab and read back before
-   anything is written; nothing held, nothing kept. */
+/* THE HELD ROWS A PACK REPLACES, KEPT WHOLE (id, when, the row's stored text) as one Drive file, read back before anything is written
+   (23 Dec: kept as Ledger rows they grew the Ledger 40 MB in a day; backend/book-room.gs); a row the pack leaves as it was is not kept twice
+   in a day's files only because its file expires with the rest; nothing held, nothing kept. */
 const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
 function libMachineBackup_(rows) {
   const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
   rows.forEach(r => { const row = r && at[String(r.id)]; if (!row) return;
-    const j = String(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json || ''), cells = [String(r.id), when];
-    for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE()) cells.push(j.slice(i, i + LIB_MACHINE_PIECE())); out.push(cells); });
+    out.push({ id: String(r.id), when: when, row: String(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json || '') }); });
   if (!out.length) return { kept: 0 };
-  try {
-    const width = Math.max.apply(null, out.map(c => c.length)), vals = out.map(c => c.concat(new Array(width - c.length).fill('')));
-    libMachineTab_(LIB_MACHINE_ROWS_BACKUP, LIB_MACHINE_.rowHeads, bk => { const from = bk.getLastRow() + 1;
-      if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
-      bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
-      const back = bk.getRange(from, 1, vals.length, width).getValues();
-      if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back'); });
-  } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
+  try { backupFile_('machine-rows', out); } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
 }
 

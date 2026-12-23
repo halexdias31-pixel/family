@@ -5,7 +5,7 @@
    reference where the picture was, "fig:png:<hash>", and every door that serves the words puts the picture back, the same bytes as before
    (libContent_, libExport_), so the site, the marker and the withholding rule see what they always saw. A reference is written only after its
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
-const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600 };
+const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
 /* a picture written inside the words, and the reference that stands for it */
 const FIGS_DATA_RE = /data:image\/([a-z0-9.+-]{2,12});base64,([A-Za-z0-9+\/]+={0,2})/g, FIGS_REF_RE = /fig:([a-z0-9.+-]{2,12}):([A-Za-z0-9]{32})/g;
 
@@ -47,7 +47,6 @@ function figsIndex_(sh) {
 }
 /* (its SHA-256 written in letters and figures only: base64 without its signs) */
 const figsHash_ = b64 => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b64, Utilities.Charset.UTF_8)).replace(/[+\/=]/g, '').slice(0, FIGS_.hashLen);
-function figsRowOut_(f) { const parts = []; for (let i = 0; i < f.b64.length; i += LIB_CELL) parts.push(f.b64.slice(i, i + LIB_CELL)); return [f.hash, f.type, parts.length].concat(parts); }
 function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Number(cells[2]) || 0)); let b64 = ''; for (let i = 0; i < n; i++) b64 += String(cells[3 + i] || ''); return { hash: String(cells[0]), type: String(cells[1]), b64: b64 }; }
 
 /* THE WORDS AS STORED: each picture written to the book (once by its hash) and read back whole before its reference replaces it; a picture
@@ -58,12 +57,9 @@ function figsOutMany_(list) {
   const texts = list.map(String), splits = texts.map(t => (t.indexOf('data:image/') === -1 ? null : figsSplit_(t, figsHash_)));
   const all = {}; splits.forEach(sp => { if (sp) Object.keys(sp.figs).forEach(h => { all[h] = sp.figs[h]; }); });
   const hs = Object.keys(all); if (!hs.length) return texts;
-  const sh = figsSheet_(true), at = figsIndex_(sh), add = hs.filter(h => !at[h]).map(h => all[h]).filter(f => Math.ceil(f.b64.length / LIB_CELL) <= FIGS_.maxPieces);
-  if (add.length) {
-    const width = 3 + FIGS_.maxPieces, from = sh.getLastRow() + 1, rows = add.map(f => { const r = figsRowOut_(f); while (r.length < width) r.push(''); return r; });
-    sh.getRange(from, 1, rows.length, width).setValues(rows); SpreadsheetApp.flush();
-    sh.getRange(from, 1, rows.length, width).getValues().forEach((c, i) => { const f = figsRowIn_(c); if (f.hash === add[i].hash && f.b64 === add[i].b64) { at[f.hash] = from + i; FIGS_MEM_[f.hash] = { type: f.type, b64: f.b64 }; } });
-  }
+  /* 23 Dec: the Figures book refused writes at 95 MB; a new figure is a Drive file of its own now (figsFileOut_), the book only read for the old */
+  const sh = figsSheet_(false), at = sh ? Object.assign({}, figsIndex_(sh)) : {};
+  hs.filter(h => !at[h]).forEach(h => { if (figsFileOut_(all[h])) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
   /* only the pictures held whole become references */
   return texts.map(t => (t.indexOf('data:image/') === -1 ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })));
 }
@@ -76,7 +72,36 @@ function figsIn_(json) {
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);
     need.forEach(h => { if (!at[h]) return; const f = figsRowIn_(sh.getRange(at[h], 1, 1, 3 + FIGS_.maxPieces).getValues()[0]); if (f.hash !== h) return;
       have[h] = { type: f.type, b64: f.b64 }; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache: read again next time */ } }); } }
+  need.filter(h => !have[h]).forEach(h => { const f = figsFileIn_(h); if (!f) return; have[h] = f; try { cache.put('fg:' + h, f.type + ':' + f.b64, FIGS_.cacheS); } catch (err) { /* too big to cache */ } });
   return figsJoin_(s, have);
+}
+
+/* ---------- EACH FIGURE A DRIVE FILE (23 Dec, backend/book-room.gs: no picture is cell text in one book) ---------- */
+/* the folder, made once (its id a Script Property); a file a figure, named by its hash, holding "<type>:<base64>" */
+let FIGS_FOLDER_ = null;
+function figsFolder_(make) {
+  if (FIGS_FOLDER_) return FIGS_FOLDER_;
+  const props = PropertiesService.getScriptProperties(); let folder = null;
+  try { folder = DriveApp.getFolderById(S(props.getProperty(FIGS_.folderProp))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
+  if (!folder) { if (!make) return null; folder = DriveApp.createFolder(FIGS_.folderName); props.setProperty(FIGS_.folderProp, folder.getId()); }
+  return (FIGS_FOLDER_ = folder);
+}
+/* a figure by its hash, from its file: { type, b64 } or null */
+function figsFileIn_(h) {
+  const folder = figsFolder_(false); if (!folder) return null;
+  const it = folder.getFilesByName(h); if (!it.hasNext()) return null;
+  const v = it.next().getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) return null;
+  const f = { type: v.slice(0, k), b64: v.slice(k + 1) };
+  return figsHash_(f.b64) === h ? f : null;
+}
+/* a figure kept as its file (once: a file already held whole is kept), read back whole; true when it is held */
+function figsFileOut_(f) {
+  try {
+    const have = figsFileIn_(f.hash); if (have && have.b64 === f.b64) return true;
+    const file = figsFolder_(true).createFile(f.hash, f.type + ':' + f.b64, 'text/plain'), back = figsFileIn_(f.hash);
+    if (back && back.b64 === f.b64) return true;
+    file.setTrashed(true); return false;
+  } catch (err) { return false; }
 }
 
 /* ---------- THE ROWS ALREADY HELD (job figs-out-22dec, backend/access-job-figsOut22Dec.gs) ---------- */

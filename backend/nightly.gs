@@ -98,7 +98,9 @@ function ledgerBackup_() {
     if (props.getProperty('FIGS_COPIED') !== n) { const fname = 'Figures ' + day; if (!folder.getFilesByName(fname).hasNext()) DriveApp.getFileById(fid).makeCopy(fname, folder); props.setProperty('FIGS_COPIED', n); figs = fname; }
     const fl = [], fit = folder.getFiles(); while (fit.hasNext()) { const f = fit.next(); if (/^Figures \d{4}-\d{2}-\d{2}$/.test(f.getName())) fl.push(f); }
     fl.sort((a2, b2) => b2.getName() < a2.getName() ? -1 : 1); fl.slice(SHARED_SETTINGS.safety.keepDays).forEach(f => f.setTrashed(true)); } } catch (err) { figs = 'the Figures book was not copied (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')'; }
-  return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length, figs: figs };
+  /* and every book's size (backend/book-room.gs), so one nearing its limit is seen before it locks */
+  let books = ''; try { books = bookSizes_(); } catch (err) { books = 'the books were not measured'; }
+  return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length, figs: figs, books: books };
 }
 
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */

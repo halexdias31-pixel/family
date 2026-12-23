@@ -43,9 +43,14 @@ function faults(read, p) {
 }
 /* the door on a book(): a scheme page dropped (backup first, whole), a firm key and an empty row kept */
 function door(p) {
-  const V = require('../lib/backend-vm.js'), out = [], bk = V.book();
+  const V = require('../lib/backend-vm.js'), out = [], bk = V.book(), files = {};
+  /* (the backups are Drive files since 23 Dec, backend/book-room.gs: a folder that keeps them in memory) */
+  const file = (id, name, text) => ({ getId: () => id, getName: () => name, getBlob: () => ({ getDataAsString: () => text }), setTrashed() { delete files[id]; } });
+  const folder = { isTrashed: () => false, getId: () => 'F', getFiles: () => { const l = Object.keys(files).map(k => files[k]); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; },
+    createFile: (name, text) => { const id = 'f' + Object.keys(files).length; files[id] = file(id, name, text); return files[id]; } };
   const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss, flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {} }) },
+    DriveApp: { getFolderById: () => folder, createFolder: () => folder, getFileById: id => files[id] },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
@@ -63,8 +68,8 @@ function door(p) {
   if (!('answer' in by('Q-X-1')) || by('Q-X-1').answer !== null) out.push('a held scheme page is kept when the read gave no sure key');
   if ('answer' in by('Q-X-2')) out.push('a firm held key ("C") would be dropped');
   if ('answer' in by('Q-X-3')) out.push('a row with no answer is sent a null');
-  const b = bk.tabs.backup_machine_answers;
-  if (r.d.kept && (!b || !b.v.some(x => String(x[0]) === 'Q-X-1' && x.slice(2).join('') === PAGE))) out.push('a dropped page is not kept whole in the backup first');
+  const kept = [].concat.apply([], Object.keys(files).filter(k => /^machine-answers /.test(files[k].getName())).map(k => JSON.parse(files[k].getBlob().getDataAsString())));
+  if (!r.d.kept || !kept.some(x => x.id === 'Q-X-1' && x.answer === PAGE)) out.push('a dropped page is not kept whole in the backup first');
   return out;
 }
 module.exports = { fail: 'an AQA 8525 key must be sure, and a scheme page held as a key dropped (backup first)',
