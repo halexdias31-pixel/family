@@ -12,6 +12,36 @@
    "match": "after question=",
    "route": "library slices (js/learn.js), unverified",
    "why": "live, 22 Dec (an older deploy): Task › Bengali › Mark scheme › June › 2023 › question=4 did not settle within 20 s; one time in 4,000 screens, not yet reproduced, may be the network"
+  },
+  {
+   "cls": "path-lost",
+   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "route": "Finder (js/view.js schoolOwn_)",
+   "why": "sweep 23 Dec: Practicals › any subject › KS1 offers exam=GCSE, which the stated KS1 then drops; the Finder owns it"
+  },
+  {
+   "cls": "no-op-choice",
+   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "route": "Finder (js/view.js schoolOwn_)",
+   "why": "the same Practicals › KS1 › GCSE offer"
+  },
+  {
+   "cls": "choice-again",
+   "match": "category=Practicals&subject=∗&keyStage=KS1",
+   "route": "Finder (js/view.js schoolOwn_)",
+   "why": "the same Practicals › KS1 › GCSE offer"
+  },
+  {
+   "cls": "raw-markup",
+   "match": "Made-up notes",
+   "route": "library practicals words (importer)",
+   "why": "sweep 23 Dec: a Practicals card note shows a raw <p>"
+  },
+  {
+   "cls": "tag-same",
+   "match": "questionNumber=",
+   "route": "Finder (js/view.js cardSplit_)",
+   "why": "sweep 23 Dec: two English Literature cards both say questionNumber=2"
   }
  ]
 }
