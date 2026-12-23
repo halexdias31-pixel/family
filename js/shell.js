@@ -579,7 +579,11 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
-    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
+    const parts = String(say).split(split).map(t => t.trim()).filter(Boolean);
+    /* A PART EVERY CARD IN VIEW SHARES TELLS NONE APART (sweep, 22 Dec: "As letras “am” fazem /ɐ̃/ · palavras e frases" and "… · sons e letras" on
+       every card at one reading level): of a value said in parts, a part every sibling's value of this detail holds too is not said */
+    const shared = t => !f.attempt && parts.length > 1 && view && view.length > 1 && view.every(y => detailOwn_(f, y).some(w => String(w).split(split).map(u => u.trim()).indexOf(t) !== -1));
+    parts.filter(t => !shared(t)).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
   return { title: cardOwnName_(x), pills: cardAtoms_(pills, STUFF.filters.filter(c => c.value !== ANY_ && c.value != null && !/^\d+$/.test(String(c.value))).map(c => String(c.value))).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */

@@ -30,12 +30,6 @@
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
    "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
-  },
-  {
-   "cls": "tag-same",
-   "match": "set=",
-   "route": "card tags (js/shell.js cardSplit_ cardAlike_)",
-   "why": "Portuguese › KS1 › Mark scheme › Nível de leitura 29 › any set: every one of 7 cards says the same set (cardAlike_ does not drop it there); not yet traced"
   }
  ]
 }
