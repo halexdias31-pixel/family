@@ -56,6 +56,15 @@ function split(rows, status, tax) {
     const t = String(r.active) === 'True' && (r.topics || [])[0];
     if (t && cards.has(r.paper_id)) (tops[r.paper_id] = tops[r.paper_id] || new Set()).add(t);
   });
+  /* A PAPER'S CARD STANDS FOR ITS QUESTIONS (sweep seed 249045: Edexcel A-Level › Paper 3 › 2017 was offered by the Sample paper's questions,
+     whose year is their own, the paper having none; the card, holding no year, was put out at 2017 (js/learn.js learnSlicesAt_), its slice
+     never came and the screen stepped back): a joined detail the card lacks and every one of its active questions holds the same is the card's
+     too, so whatever its questions answer, the card answers before its slice is fetched. */
+  const J = require('./lib/lib-full.js').defs().files.questions.joined, own = {};
+  rows.forEach(r => { if (!r || r.kind !== 'question' || String(r.active) !== 'True' || !cards.has(r.paper_id)) return; const c = cards.get(r.paper_id), o = own[r.paper_id] || (own[r.paper_id] = {});
+    (J && J.details || []).forEach(f => { if (c[f] != null && c[f] !== '') return; const v = r[f] == null || r[f] === '' ? '' : JSON.stringify(r[f]); (o[f] = o[f] || new Set()).add(v); }); });
+  Object.keys(own).forEach(id => { const add = {}; Object.keys(own[id]).forEach(f => { const vs = [...own[id][f]]; if (vs.length === 1 && vs[0] !== '') add[f] = JSON.parse(vs[0]); });
+    if (Object.keys(add).length) cards.set(id, Object.assign({}, cards.get(id), add)); });
   const topics = [...new Set([].concat(...Object.values(tops).map(x => [...x])))].sort();
   cards.forEach((c, id) => { if (tops[id]) cards.set(id, Object.assign({}, c, { tops: [...tops[id]].map(t => topics.indexOf(t)) })); });
   return { cards: [...cards.values()], held: [...held].sort(), slices, topics };
