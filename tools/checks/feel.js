@@ -6,7 +6,7 @@
    are the same elements (nothing above the tapped card moved), and the mark is shown. Planted: the whole redraw back. because: persons */
 'use strict';
 const { spawnSync } = require('child_process');
-const PLANTS = { whole: t => t.replace('else { s.removeAttribute(\'data-enter\'); screenMorph_(s, html); }', 'else { s.removeAttribute(\'data-enter\'); s.innerHTML = html; }') };
+const PLANTS = { whole: t => t.replace("else { s.removeAttribute('data-waiting'); if (s.innerHTML !== html) screenMorph_(s, html); }", "else { s.removeAttribute('data-waiting'); if (s.innerHTML !== html) s.innerHTML = html; }") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   /* FIRST, A GENERATED QUESTION AND ITS SET'S ADDRESS, from the whole library (a page of its own, as tools/checks/gen-render.js) */
