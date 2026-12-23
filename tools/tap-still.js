@@ -72,7 +72,7 @@ async function one(br, base, plant) {
     if (o && o.offline) await ctx.setOffline(true);
     await pg.tap('[data-still-pick]');
     if (o && o.offline) { await pg.waitForTimeout(3000); await ctx.setOffline(false); }
-    try { await pg.waitForFunction(was => { const s = document.getElementById('s-stuff'); return JSON.stringify(STUFF.filters) !== was && !s.hasAttribute('data-waiting') && !s.hasAttribute('aria-busy') && !(STORE.said && /^no-connection/.test(STORE.said.w || '')); }, before.was, { timeout: o && o.offline ? 30000 : 20000 }); }
+    try { await pg.waitForFunction(was => { const s = document.getElementById('s-stuff'); return JSON.stringify(STUFF.filters) !== was && !s.hasAttribute('data-waiting') && !s.hasAttribute('aria-busy') && !offlineNow_(); }, before.was, { timeout: o && o.offline ? 30000 : 20000 }); }
     catch (e) { out.push(where + ': the next screen never came' + (o && o.offline ? ' once the signal was back (no retry by itself)' : '')); }
     await pg.waitForTimeout(300);
     const st = await pg.evaluate(() => { window.__still.done = true; return window.__still; });

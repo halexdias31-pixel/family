@@ -18,7 +18,7 @@ const STORE = { said: null, flying: 0 };
 /* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
 const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.flying++; return getNow_(u, o).finally(() => { if (n) STORE.flying--; }); };
 const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
-  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); });
+  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a task. */
 /* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
@@ -66,7 +66,7 @@ const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase
    the path (waitPill_), and once the device says it is back, or every retryMs while the tag stands, the same retry runs: a save sent again,
    a file asked again by the next paint, a failed load loaded again in place (never a page reload, which would blank the screen). because: persons */
 const offlineNow_ = () => !!((STORE.said && /^no-connection/.test(STORE.said.w || '')) || window.LOAD_FAILED === 'no-connection');
-const backOnline_ = () => { try { const again = SAVE.again; STORE.said = null; SAVE.again = null; if (again) again(); waitPaint_(); /* asked again; a second failure says the tag again */
+const backOnline_ = () => { try { if (SAVE.again) SAVE.again(); /* the tag stays until the retry answers (it clears it, or a second failure says it again) */ else if (STORE.said) { STORE.said = null; waitPaint_(); } /* a file: asked again by the paint */
   if (window.LOAD_FAILED === 'no-connection' && typeof DO_ === 'object' && DO_.reload) DO_.reload(); } catch (e) { /* the tag still retries on a tap */ } };
 if (typeof window === 'object' && window.addEventListener) { window.addEventListener('online', backOnline_);
   setInterval(() => { if (offlineNow_() && !(typeof navigator === 'object' && navigator.onLine === false)) backOnline_(); }, STORE_.retryMs); }
