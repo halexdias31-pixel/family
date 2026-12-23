@@ -14,22 +14,34 @@
    "why": "live, 22 Dec (an older deploy): Task › Bengali › Mark scheme › June › 2023 › question=4 did not settle within 20 s; one time in 4,000 screens, not yet reproduced, may be the network"
   },
   {
+   "cls": "raw-markup",
+   "match": "Made-up",
+   "route": "library practicals words (importer)",
+   "why": "sweep 23 Dec: a made-up card note or choice list shows a raw <p> (Practicals notes, DVSA choices)"
+  },
+  {
+   "cls": "tag-same",
+   "match": "questionNumber=",
+   "route": "Finder (js/view.js cardSplit_)",
+   "why": "sweep 23 Dec: two English Literature cards both say questionNumber=2"
+  },
+  {
    "cls": "no-op-choice",
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "a choice moves the address and draws the same screen: Inserts › English › GCSE offers GCSE from OCR English inserts that are withheld once their words are asked (js/learn.js learnShort_: words that came lacking source_text; on a site without the library's private words every one of them), so the screen empties and the Finder steps back; Info cards › any subject › KS4 offers A-Level, whose stage then leaves KS4 (js/shell.js schoolOwn_)"
+   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
   },
   {
    "cls": "path-lost",
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "the path shows fewer choices than the address holds: Practicals › Biology › KS3 draws Task › Practicals and asks Chemistry/Maths/Physics; Inserts › English › GCSE draws Task › Inserts › English"
+   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
   },
   {
    "cls": "choice-again",
    "match": ".",
    "route": "Finder steps (js/view.js nextStep, js/shell.js pathSteps_/addrRead_)",
-   "why": "the loop above, as an address: keyStage=KS1&keyStage=KS1…, subject=Chemistry&subject=Chemistry…, exam=A-Level&exam=A-Level…"
+   "why": "any subject › a stated key stage offers an exam of another stage (Info cards › any › KS5 › GCSE, Practicals › any › KS1 › GCSE) and English › any key stage › webLevel Does not matter; choosing changes nothing and falls off the path. Narrowing exams by the chosen stage conflicts with stage-stays (a stated stage stays with any exam held), so the fix is in which choices are offered (sweep 23 Dec)"
   }
  ]
 }
