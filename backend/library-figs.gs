@@ -47,7 +47,6 @@ function figsIndex_(sh) {
 }
 /* (its SHA-256 written in letters and figures only: base64 without its signs) */
 const figsHash_ = b64 => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b64, Utilities.Charset.UTF_8)).replace(/[+\/=]/g, '').slice(0, FIGS_.hashLen);
-function figsRowOut_(f) { const parts = []; for (let i = 0; i < f.b64.length; i += LIB_CELL) parts.push(f.b64.slice(i, i + LIB_CELL)); return [f.hash, f.type, parts.length].concat(parts); }
 function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Number(cells[2]) || 0)); let b64 = ''; for (let i = 0; i < n; i++) b64 += String(cells[3 + i] || ''); return { hash: String(cells[0]), type: String(cells[1]), b64: b64 }; }
 
 /* THE WORDS AS STORED: each picture written to the book (once by its hash) and read back whole before its reference replaces it; a picture
