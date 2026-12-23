@@ -13,12 +13,11 @@ article.card { line-height: normal; padding: var(--card-pad); border-color: var(
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--hover-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink); font-size: var(--tag-fs); }
 
 /* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
-   is a pointer, a quick press, and a new screen fading in when the address changes (shell.js paint sets data-enter). because: persons */
+   is a pointer, a quick press; a new screen never fades in (owner, 23 Dec), the old choices only dim while the next come (shell.js paint keepOld). because: persons */
 button, a[href], [data-do] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick); }
 @media (hover: hover) { button:not([aria-pressed="true"]):hover, a[href]:hover { background: var(--hover-fill); } }
 button:active, a[href]:active { transform: scale(var(--press)); }
-#s-stuff[data-enter] > :not(:first-child) { animation: enter var(--quick) ease-out; }
-@keyframes enter { from { opacity: 0; transform: translateY(var(--space)); } }
+#s-stuff[data-waiting] > :not(:first-child) { opacity: calc(var(--one) / 2); pointer-events: none; } /* the old choices, dimmed and untappable while the next come (shell.js paint keepOld) */
 /* WHERE YOU ARE: the path's last pill, the screen you are on, ringed. because: persons (hard to know what's going on) */
 #s-stuff > p.chips:first-child > :last-child { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold

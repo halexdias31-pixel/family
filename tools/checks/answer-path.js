@@ -36,8 +36,11 @@ async function inPage(O) { const STRIDE = O.stride; const gen_ = x => !!((LEARN.
     const ix = LEARN.index || {}, gens = {}; all.forEach(x => { const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; if (g) (gens[g] = gens[g] || []).push(x); });
     out.genFiles = Object.keys(gens).length; for (const g of Object.keys(gens)) { const w = await learnGet_(g); gens[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.same_as || x.row_id] || {}; }); }
     const isGen = new Set([].concat(...Object.values(gens)).map(learnWire_));
-    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000), d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }); part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && (d.tasks || d.items) || {})[t] || {}; }); }
+    for (let i = 0; i < ids.length; i += 5000) { const part = ids.slice(i, i + 5000); let d = null; /* THE WORDS WAITED FOR, NOT TIMED (CI, 23 Dec: an answer lost under load left every question wordless, "0 answered, 519 that no code can mark"): asked until they come; the page's own limit ends a page that never answers */ while (!(d && (d.tasks || d.items))) { d = await api({ action: 'task', door: 'get', ids: part, kind: 'question' }).catch(() => null); if (!(d && (d.tasks || d.items))) await new Promise(r => setTimeout(r, 200)); } part.forEach(t => { if (!isGen.has(t)) LEARN.words[t] = (d && (d.tasks || d.items) || {})[t] || {}; }); }
   }
+  /* THE RECORDS MADE AGAIN WITH THEIR WORDS (CI, 23 Dec: "0 answered, 519 that no code can mark"): a record is made once a build of the screen's
+     list (js/shell.js recOf_, REC_V_), so one made before the words came is made again, as the page's next paint does; never a race with that paint */
+  stuffTasksBuild_();
   const rows = learnRows_().filter(x => picked.has(learnWire_(x))); out.rows = rows.length; out.types = Object.keys(per).length;
   for (const r of rows) { const x = recOf_(r, r.kind); if (!x || !learnAsk_(x)) continue;
     if (!learnMarkable_(x)) { const k = learnKeyOf_(x); if (!k) continue; out.unm = (out.unm || 0) + 1; box.dataset.k = k; box.value = 'zzqx 987654321'; LEARN.strokes[k] = []; try { const g = learnGiven_({ dataset: { k } }, x); LEARN.tried[k] = g; const c = cardScore_(x); delete LEARN.tried[k];
@@ -90,6 +93,7 @@ async function onCards(O) { const PER = O.per, MAXN = O.max;
       if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click();
       /* no clock: the next screen is waited for (its path moved, then its choices or the card drawn), however busy the machine */
       for (let w = 0; w < 400 && JSON.stringify(STUFF.filters) === was; w++) await wait(50);
+      for (let w = 0; w < 400 && document.querySelector('#s-stuff[data-waiting]'); w++) await wait(50); /* the old choices, dimmed, are not the next screen (shell.js paint keepOld) */
       for (let w = 0; w < 400 && !document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]') && !document.querySelector('#s-stuff [data-do="filter"]:not([data-any])'); w++) await wait(50); } /* bounded: a leaf with no box is a card not reached, never a hang */
     const box = document.querySelector('.ans-box[data-k="' + CSS.escape(k) + '"]'); if (!box) { bad('card not reached', id, k); continue; }
     const x = stuffTasksBuild_().find(y => learnKeyOf_(y) === k) || x0, A = learnAsk_(x), F = learnForm_(x), drawn = !!x[F.drawn], markable = learnMarkable_(x); out.n++;
