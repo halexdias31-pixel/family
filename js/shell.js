@@ -348,7 +348,7 @@ function detailAnswersOf_(tasks, f) {
   const steady = detailSteady_(f), a = new Array(tasks.length);
   /* NO LIBRARY CARD ANSWERS IT (learn.js learnCounts_ `sets`: every card's and book's answers, counted at build; one no answer moves): a card or
      book is not asked it (15 Dec: a Docket detail, a lesson's place or length, was asked of ~8,000 paper cards on the first tap). */
-  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.detail] || []).length, live = !!L && (L.live || []).indexOf(f.detail) !== -1, books = live && booksSet_(); /* a live facet (too many values to list: topic) is never "answered by no book": a book (an info card) holds its own topics (path-files-backed: Info cards › Astronomy › topic kept nothing); a paper's card is asked its questions, as before */
+  const L = steady && learnCounts_(), libNone = !!L && !!L.sets && !(L.sets[f.detail] || []).length, live = !!L && (L.live || []).indexOf(f.detail) !== -1, books = live && booksSet_(); /* a live detail (too many values to list: topic) is never "answered by no book": a book (an info card) holds its own topics (path-files-backed: Info cards › Astronomy › topic kept nothing); a paper's card is asked its questions, as before */
   for (let i = 0; i < tasks.length; i++) { const sl = steady && c.slots[i];
     if (sl && !learnSliceMv_(sl[0]).has(f.detail)) { const k = sl[0].cols[f.detail], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; }
     else if (libNone && LIB_ROW_.has(recSrc_(tasks[i]) || tasks[i]) && !(books && books.has(recSrc_(tasks[i]) || tasks[i]))) a[i] = SLICE_NONE_;
