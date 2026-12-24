@@ -493,11 +493,11 @@ function actsPart_(x) {
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
+  const sh = T.filter(may).findIndex(t => t.tap === 'share'), sch = schemeTag_(x, k, on);
+  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Share, Share last */
   /* A QUESTION'S MARK SCHEME IS READ ON ITS OWN CARD (owner, 24 Dec): one Mark scheme tag where the question has one (learn.js learnSchemeOf_),
-     tapped to open its scheme under the card as every tool opens, tapped again closed. tools/checks/scheme-card.js */
-  const sch = schemeTag_(x, k, on);
-  return row.replace(/<\/([a-z]+)>$/, sch + '</$1>') + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
+     tapped to open its scheme under the card as every tool opens, tapped again closed (schemeTag_, in the row above). tools/checks/scheme-card.js */
+  return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const schemeTag_ = (x, k, on) => { const m = typeof learnSchemeOf_ === 'function' ? learnSchemeOf_(x) : null, S = m && ((defOf_(x) || {}).answer || {}).side;
   return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }, on: on === 'scheme', text: S.scheme }) : ''; };
