@@ -15,7 +15,7 @@ const WORK_TITLES_ = new Set();
 let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -243,9 +243,13 @@ const LEARN_SCHEME_BY_ = new Map(); /* a question's words key -> its mark scheme
 const learnSchemeOf_ = x => { const t = x && learnWire_(x); return (t && LEARN_SCHEME_BY_.get(t)) || null; };
 /* A ROW WHOSE WORDS ARE STILL ON THEIR WAY TO THE LEDGER (lib_pending; live, 23 Dec: Astronomy › Space Physics offered the textbook's chapters,
    the Ledger answered no words, they were withheld and the path stepped back): one that asks nothing stays a card with what it has (its title,
-   its summary), as the library itself keeps it (tools/lib/lib-full.js); a question still waits for its words. */
+   its summary), as the library itself keeps it (tools/lib/lib-full.js); a question still waits for its words.
+   SO DOES ONE WHOSE WORDS NEVER CAME (sweep run 51494072052, 24 Dec: the backend unreached twice, Info cards › GCSE English Language ›
+   Sentence Structure was taken as empty, hidden, and the path stepped back under an address that kept the topic): a failed fetch says nothing
+   about the words (LEARN.unheard), so the Finder keeps the choice it offered. tools/checks/words-unheard.js */
 const learnShort_ = x => { const t = learnWire_(x);
   if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;
+  if (LEARN.unheard.has(t) && !learnAsk_(x)) return false;
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
@@ -319,7 +323,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
@@ -327,7 +331,7 @@ function learnWords_(shown) {
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.tasks || d.items || {} : null)).catch(() => got(ids, null));
+    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
