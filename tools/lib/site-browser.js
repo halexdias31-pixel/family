@@ -34,15 +34,23 @@ function shaped(body, user) {
    with the whole payload, so every practical a walk drew came back with no words, was hidden for the visit, and a fresh load offered it
    again): the words this machine has (data-private, joined: no lib_has left), else made-up words for each field its lib_has names (CI has none). */
 let WORDS_ = null;
+/* THE STAND-IN'S WORDS FROM ROWS (pure; tools/checks/stand-in-words.js): rows of one library file in, id -> words out. */
+function wordsFrom(d, rs, idOf, into) {
+  const out = into || new Map();
+  /* A ROW THE CLONE HOLDS NO WORDS FOR (a textbook's chapters, lib_pending: their words newer than the pinned commit) is answered with no
+     words, as the Ledger answers one whose words were never pushed (live 23 Dec, Astronomy): every check meets that case (js/learn.js learnShort_) */
+  (Array.isArray(rs) ? rs : []).forEach(r => { const id = idOf(d, r); if (!id) return; const w = {}, has = r.lib_has;
+    (has != null ? String(has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : f === 'html' ? '<p>Made-up ' + f + '</p>' : 'Made-up ' + f; /* markup only where the field is markup (raw-markup: a notes field drew "<p>") */ });
+    /* A DRAWING ROW SHARES ITS CHAPTER'S ID (anim, no lib_has): its fields join the chapter's words, never replace them with none (a GCSE
+       English chapter's words lost so, the card dropped, its topic gone from the path: sweep 51531215812, path-lost) */
+    const k = d.prefix + ':' + id; out.set(k, Object.assign(out.get(k) || {}, w)); });
+  return out;
+}
 function libWords(ids) {
   const L = require('./lib-full.js'), D = L.defs();
   if (!WORDS_) { WORDS_ = new Map(); L.NAMES().forEach(n => { const d = D.files[n]; let rs = null;
     try { rs = L.ABSENT ? null : L.rows(n); } catch (e) { rs = null; } if (!rs) try { rs = JSON.parse(fs.readFileSync(path.join(ROOT, d.file), 'utf8')); } catch (e) { rs = []; }
-    /* A ROW THE CLONE HOLDS NO WORDS FOR (a textbook's chapters, lib_pending: their words newer than the pinned commit) is answered with no
-       words, as the Ledger answers one whose words were never pushed (live 23 Dec, Astronomy): every check meets that case (js/learn.js learnShort_) */
-    (Array.isArray(rs) ? rs : []).forEach(r => { const id = L.idOf(d, r); if (!id) return; const w = {}, has = r.lib_has;
-      (has != null ? String(has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : f === 'html' ? '<p>Made-up ' + f + '</p>' : 'Made-up ' + f; /* markup only where the field is markup (raw-markup: a notes field drew "<p>") */ });
-      WORDS_.set(d.prefix + ':' + id, w); }); }); }
+    wordsFrom(d, rs, L.idOf, WORDS_); }); }
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
 /* A FULLER DOCKET (SITE_DOCKET=full; tools/path-dump.js): timed, placed, shared and repeating tasks, so the Finder's task details all split. */
@@ -312,4 +320,4 @@ async function ownCard(pg) {
   for (let i = 0; i < STEPS; i++) { r = await pg.evaluate(OWN_STEP); if (r === 'there') return ''; if (!/^chose /.test(r)) return r; await settled(pg).catch(() => {}); }
   return 'not there after ' + STEPS + ' steps (' + r + ')';
 }
-module.exports = { NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */
+module.exports = { wordsFrom, NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */
