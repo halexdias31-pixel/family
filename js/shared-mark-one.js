@@ -2,16 +2,16 @@
    answer and gets back the mark, so no card needs its answer on the phone and every card's words load the same way"). This file is the one
    mark: the backend runs it (backend/files.json copies js/shared*.js in at deploy, never by hand; backend/post-marks.gs), the phone never marks.
    markOne_ is what js/learn.js learnMarkOf_, learnGot_ and learnCriteria_ were, joined: the verdict and the marks got of the paper's.
-   markPublic_ is a question's words as they may leave the server: every field that answers or marks taken out (markKeyFields_), and in their
+   markPublic_ is a question's words as they may leave the server: every detail that answers or marks taken out (markKeyParts_), and in their
    place what the phone needs of them, worked out here (`asks`: the number keypad, the drawing pad, "Can not be marked yet").
    tools/checks/server-marks.js. because: owner */
-/* EVERY FIELD THAT ANSWERS OR MARKS A QUESTION (schema.json activities.question.answer): its key, accept, what is never shown, the drawn key,
-   and the fields it names `hidden`. */
-function markKeyFields_(A) {
+/* EVERY PARTS THAT ANSWERS OR MARKS A QUESTION (schema.json activities.question.answer): its key, accept, what is never shown, the drawn key,
+   and the details it names `hidden`. */
+function markKeyParts_(A) {
   if (!A) return [];
   return [A.key, A.accept].concat(A.unseen || [], (A.form || {}).drawn || [], A.hidden || []).filter(Boolean);
 }
-/* A MARK SCHEME ITEM (answer.side): read, never asked; its words are the scheme's own. */
+/* A MARK SCHEME CARD (answer.side): read, never asked; its words are the scheme's own. */
 function markIsScheme_(x, A) { return !!(A && A.side && x && x[A.side.detail] === A.side.scheme); }
 /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec): "Can not be marked yet", the question still shown. */
 function markKeyLost_(x, A) { return !!(A && A.key && x && LOST_GLYPH_.test(String(x[A.key] == null ? '' : x[A.key]))); }
@@ -24,16 +24,16 @@ function markAsks_(x, A) {
   if (markKeyLost_(x, A)) o.unmarked = 1;
   return Object.keys(o).length ? o : null;
 }
-/* A QUESTION'S WORDS AS THEY LEAVE THE SERVER: a copy without one field that answers or marks; a mark scheme item keeps its body (answer.side
+/* A QUESTION'S WORDS AS THEY LEAVE THE SERVER: a copy without one detail that answers or marks; a mark scheme card keeps its body (answer.side
    shows: the boards' own scheme, read as its own card). */
 function markPublic_(x, A) {
   if (!x || typeof x !== 'object' || !A || markIsScheme_(x, A)) return x;
-  const o = {}, drop = markKeyFields_(A), asks = markAsks_(x, A);
+  const o = {}, drop = markKeyParts_(A), asks = markAsks_(x, A);
   Object.keys(x).forEach(f => { if (drop.indexOf(f) === -1) o[f] = x[f]; });
   if (asks) o.asks = asks;
   return o;
 }
-/* A MARK SCHEME'S WORDS: only the fields it shows (answer.side shows), from the question's row. */
+/* A MARK SCHEME'S WORDS: only the details it shows (answer.side shows), from the question's row. */
 function markSchemeWords_(x, A) {
   if (!x || typeof x !== 'object' || !A || !A.side) return {};
   const o = {}; (A.side.shows || []).forEach(f => { if (x[f] != null && x[f] !== '') o[f] = x[f]; });
@@ -48,6 +48,8 @@ function markDrawnOf_(x, given, F) {
   const L = String(given || '').split('\n'), ink = L[L.length - 1];
   return { sound: true, C: markDrawn_(/^\d+,\d+/.test(ink) ? ink : '', raw, x[F.figure], x.marks) };
 }
+/* A STORED VERDICT IS MARKED AGAIN (owner, 14 Dec): right or wrong as stored, else sent; the phone keys its asked marks by it as the server does. */
+const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? String(v) : 'sent');
 /* THE ONE MARK: `x` the question (its row and its words, the key among them), `given` what was typed then any strokes (`typed\nink`),
    `verdict` what was stored ('sent', 'right', 'wrong': a stored one is marked again by the marker as it is now), `A` the question's answer
    definition, `D` the marking data (rows and word frequencies). { ok: true | false | null, got, of } — got/of absent where no marks apply;
@@ -73,4 +75,4 @@ function markOne_(x, given, verdict, A, D) {
   else if (ok != null && of) G = { got: ok ? of : 0, of };
   return G ? { ok, got: G.got, of: G.of } : { ok };
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markKeyFields_, markIsScheme_, markAsks_, markPublic_, markSchemeWords_, markOne_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markVerdict_, markKeyParts_, markIsScheme_, markAsks_, markPublic_, markSchemeWords_, markOne_ });

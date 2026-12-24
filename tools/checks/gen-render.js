@@ -56,8 +56,10 @@ async function page(plant) {
         if (w.diagram && !card.querySelector('svg')) out.bad.push('its figure is not drawn');
         const box = card.querySelector('.ans-box');
         if (!box && !card.querySelector('.ans-pad')) { out.bad.push('its card has no answer box'); return out; }
-        if (!box || w.draw_answer || w.scheme_points) return out; /* a drawing or a task: proved by one-draw and the scheme marker */
-        const key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
+        /* its key from the stand-in's test-only door (tools/lib/site-browser.js `keys`): the phone holds none (owner, 24 Dec: marked on the server) */
+        const kd = await api({ action: 'task', door: 'keys', ids: [id] }).catch(() => null), K = (kd && kd.tasks && kd.tasks[id]) || {};
+        if (!box || K.draw_answer || K.scheme_points) return out; /* a drawing or a task: proved by one-draw and the scheme marker */
+        const key = String(K.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
         if (!key) return out;
         box.value = key; box.focus(); box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         for (let i = 0; i < 40; i++) { const g = document.querySelector('#s-stuff [data-k="' + id + '"]'); const c = g && g.closest('.card'), got = c && c.querySelector('[data-f="got"]');

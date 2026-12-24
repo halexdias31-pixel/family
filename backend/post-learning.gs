@@ -5,8 +5,6 @@
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
-  /* EACH QUESTION'S VERDICT IS THE SERVER'S (owner, 24 Dec; post-marks.gs), marked before the lock is taken. */
-  if (Array.isArray(body.items)) body = Object.assign({}, body, { items: marksVerdicts_(body.items) });
   return answersLocked_(body, text_('msg-no-answer'), pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
@@ -28,7 +26,8 @@ function postSubmitAnswer_(body, action, began) {
 function answersLocked_(body, none, write) {
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-sign-in-first', 'not-signed-in');
-  const tasks = (Array.isArray(body.items) ? body.items : []);
+  /* EACH QUESTION'S VERDICT IS THE SERVER'S (owner, 24 Dec; post-marks.gs), marked before the lock is taken. */
+  const tasks = marksVerdicts_(Array.isArray(body.items) ? body.items : []);
   if (!tasks.length) return jsonOut({ error: none });
   let out = {};
   const busy = withWriteLock_(() => { clearCache(); out = write(pidOf_(me)); },
@@ -55,7 +54,7 @@ function libTasksEntry_(body) {
   if (ids.length > LIB_PER_CALL) return { error: text_('msg-at-most-items-at-a-time', { v1: LIB_PER_CALL }) };
   if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
   /* NO KEY LEAVES THE SERVER (owner, 24 Dec; post-marks.gs): a question's words without what answers it, a mark scheme's (asked by its own id) only its own. */
-  const got = libContent_(marksBaseIds_(ids)), tasks = marksPublicTasks_(ids, got.tasks);
+  const got = libContent_(marksBaseIds_(ids)), tasks = marksPublicTasks_(ids, marksGenTasks_(ids, got.tasks, body.papers));
   return { success: true, tasks: tasks, missing: ids.filter(t => !Object.prototype.hasOwnProperty.call(tasks, t)), gen: libGen_() };
 }
 
@@ -110,7 +109,7 @@ function postReadTasks_(body, action, began, verb) {
   const pre = readTasksLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
-  const out = libTasksEntry_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
+  const out = libTasksEntry_({ personId: body.personId, ids: asked, papers: body.papers, guest: me ? '' : S(body.device) || 'unknown' });
   out.kind = kind;
   return jsonOut(out);
 }

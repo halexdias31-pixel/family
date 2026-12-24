@@ -237,8 +237,13 @@ function learnScheme_(x) {
   Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
-  return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
+  Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
+  /* ITS WORDS COME BY ITS OWN ID (owner, 24 Dec: the question's words hold no key; backend/post-marks.gs markSchemeWords_), asked when it is opened (view.js schemePart_) */
+  const w = LEARN.words[learnWire_(m)]; if (w) Object.assign(m, learnInLang_(w));
+  return m;
 }
+/* AN OPENED MARK SCHEME'S WORDS: asked once, by its own id, the first time it is opened. */
+const learnSchemeAsk_ = m => { if (m && !LEARN.words[learnWire_(m)]) learnWords_([m]); };
 /* A QUESTION'S MARK SCHEME, made once its words came (learnRows_); none, null. */
 const LEARN_SCHEME_BY_ = new Map(); /* a question's words key -> its mark scheme: the card is drawn from a copy of the row, found by its key */
 const learnSchemeOf_ = x => { const t = x && learnWire_(x); return (t && LEARN_SCHEME_BY_.get(t)) || null; };
@@ -253,8 +258,8 @@ const learnShort_ = x => { const t = learnWire_(x);
   if (LEARN.unheard.has(t) && !learnAsk_(x)) return false;
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && learnShown_(x).some(f => x[f] == null || x[f] === ''); };
 /* THE WORDS A RECORD'S `lib_has` NAMES THAT COME TO THE PHONE: all but what marks a question, which stays on the server (owner, 24 Dec;
-   js/shared-mark-one.js markKeyFields_); a mark scheme's are its own body, all of them. */
-const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !markIsScheme_(x, A) ? markKeyFields_(A) : [];
+   js/shared-mark-one.js markKeyParts_); a mark scheme's are its own body, all of them. */
+const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !markIsScheme_(x, A) ? markKeyParts_(A) : [];
   return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
@@ -329,14 +334,16 @@ function learnWords_(shown) {
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
   const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
-  const ask = [], gen = {};
+  const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
-    if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
+    const Sd = ((defOf_(x) || {}).answer || {}).side, scheme = Sd && x.same_as && x[Sd.detail] === Sd.scheme; /* a mark scheme's words are the server's (its key is never on the site): asked by its id, with its paper */
+    if (scheme) { ask.push(t); if (g) papers[t] = x.paper_id; }
+    else if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
+    api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
   });
   /* THE PUBLIC WORDS COME WITH THE SITE (tools/public-words.js, data/q/w): an info card's words are read from its group's file, never waited for
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
@@ -510,11 +517,13 @@ function learnAnswerPart_(x) {
    one offline tag stands and the ask is made again when it is back (store.js backOnline_). The phone never marks. tools/checks/server-marks.js */
 const LEARN_MARKS = {};
 /* WHAT THE SERVER IS TOLD OF THE ROW: its own public details (marks, answer type, paper side), short values only; its words it has. */
-const learnRowOf_ = x => { const o = {}, drop = markKeyFields_(learnAsk_(x)).concat('asks');
+const learnRowOf_ = x => { const o = {}, drop = markKeyParts_(learnAsk_(x)).concat('asks');
   Object.keys(x || {}).forEach(f => { const v = x[f]; if (drop.indexOf(f) === -1 && (v == null || typeof v !== 'object') && String(v).length <= LEARN_.rowCell) o[f] = v; }); return o; };
 function learnMark_(x, given, verdict) {
-  const t = learnWire_(x), v = /^(right|wrong)$/.test(verdict) ? verdict : 'sent', g = v + '\u0001' + String(given == null ? '' : given), have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
+  const t = learnWire_(x), v = markVerdict_(verdict), g = v + '\u0001' + String(given == null ? '' : given), have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
   if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
+  /* a question whose words name no key (lib_has) or say none can mark it (asks.unmarked) is not asked: can not be marked yet */
+  const A = learnAsk_(x); if (A && (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1 || (x.asks || {}).unmarked)) return { ok: null };
   if (!t || (typeof offlineNow_ === 'function' && offlineNow_()) || !askOnce_('mark:' + t + '\u0001' + g)) return undefined;
   askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x)], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
     for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
@@ -522,7 +531,7 @@ function learnMark_(x, given, verdict) {
       const m = d && d.success !== false && d.marks;
       list.forEach(([id, answer, vd]) => { const a = vd + '\u0001' + answer; askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
-      if (!m) STORE.said = { w: 'no-connection-retry' }; /* no reply: the offline tag, and the ask again once back */
+      if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
       paint(); }); }
   }, Infinity);
   return undefined;

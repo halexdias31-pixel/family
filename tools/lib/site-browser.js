@@ -79,7 +79,7 @@ const server = () => SERVER_ || (SERVER_ = (() => { const quiet = { log() {}, wa
 function serverMarks(tasks) { const c = server(), list = (Array.isArray(tasks) ? tasks : []).filter(t => t && c.marksDefOf_(t.id)), m = JSON.parse(JSON.stringify(c.marksOf_(list))), marks = {};
   list.forEach(t => { const a = c.marksVerdictOf_(t.verdict) + '\u0001' + String(t.answer == null ? '' : t.answer), k = String(t.id) + '\u0001' + a; if (m[k]) (marks[t.id] = marks[t.id] || {})[a] = m[k]; }); return { success: true, marks }; }
 function fixtureAnswer(q, user) {
-  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) { const c = server(); return { success: true, tasks: JSON.parse(JSON.stringify(c.marksPublicTasks_(q.ids, libWords(c.marksBaseIds_(q.ids))))) }; }
+  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) { const c = server(); return { success: true, tasks: JSON.parse(JSON.stringify(c.marksPublicTasks_(q.ids, c.marksGenTasks_(q.ids, libWords(c.marksBaseIds_(q.ids)), q.papers)))) }; }
   if (q.action === 'task' && q.door === 'mark') return serverMarks(q.tasks);
   /* THE KEYS, FOR A CHECK ALONE (no real door: the live backend never sends one): what to type to prove a key scores, never put on a card. */
   if (q.action === 'task' && q.door === 'keys' && Array.isArray(q.ids)) { const w = libWords(q.ids), rows = q.rows || {}, c = server(), markable = {}, G = require('./site-data.js').genWords();

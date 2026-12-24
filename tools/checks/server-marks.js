@@ -40,18 +40,13 @@ function faults(read, tracked, plant) {
   const out = [], p = plant && plant.p, R = f => (plant && plant.files && plant.files[f] != null ? plant.files[f] : read(f));
   /* THE PHONE NEVER MARKS */
   tracked.filter(f => /^js\/[\w-]+\.js$/.test(f) && MARKER.indexOf(f) === -1).forEach(f => {
-    if (CALLS.test(R(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''))) out.push(f + ' marks an answer itself (the server marks: backend/post-marks.gs)'); });
-  if (!/door: 'mark'/.test(R('js/learn.js'))) out.push("js/learn.js no longer asks the server's `mark` door for a mark");
+    if (CALLS.test(require('../lib/gen.js').bare(R(f), { comments: 'js' }))) out.push(f + ' marks an answer itself (the server marks: backend/post-marks.gs)'); });
   /* THE BACKEND RUNS THE ONE MARK */
-  const files = JSON.parse(R('backend/files.json'));
-  ['../js/shared*.js', '../js/mark-levels.js', '../js/mark-words.js', '../js/mark-draw.js'].forEach(f => { if (files.indexOf(f) === -1) out.push('backend/files.json no longer copies ' + f.slice(3) + ' into the backend'); });
-  if (!/door === 'mark'\) return postMarkTasks_\(body\)/.test(R('backend/items.gs'))) out.push('backend/items.gs no longer opens the `mark` door');
-  const pl = R('backend/post-learning.gs');
-  if (!/tasks = marksPublicTasks_\(ids, got\.tasks\)/.test(pl)) out.push("backend/post-learning.gs libTasksEntry_ sends a question's words without taking its key out (marksPublicTasks_)");
-  if (!/items: marksVerdicts_\(body\.items\)/.test(pl)) out.push("backend/post-learning.gs postSubmitAnswer_ keeps the phone's verdict (marksVerdicts_)");
   /* NO ANSWER FIELD IN A DOOR'S REPLY: made-up words holding every field that answers, asked as a guest's phone asks */
   const ANS = P.answerFields(), made = { html: '<p>What is 2 + 3?</p>', diagram: '<svg></svg>' }; ANS.forEach(f => { made[f] = f === 'answer' ? '5' : f === 'accept' ? 'five' : 'Made-up ' + f; });
-  let c; try { c = backend({ 'q:MADE-1': made, 'q:MADE-2': Object.assign({}, made, { answer: '\ue001' }), 'q:MADE-3': { html: '<p>What is 2 + 3?</p>', answer: '5', accept: 'five' } }, p === 'key in the reply' ? { 'post-marks.gs': read('backend/post-marks.gs').replace("b ? markSchemeWords_(x, A) : markPublic_(x, A)", 'x') } : null); } catch (e) { return out.concat(['the backend does not load: ' + e.message]); }
+  let c; try { c = backend({ 'q:MADE-1': made, 'q:MADE-2': Object.assign({}, made, { answer: '\ue001' }), 'q:MADE-3': { html: '<p>What is 2 + 3?</p>', answer: '5', accept: 'five' } }, p === 'no generated scheme' ? { 'post-marks.gs': read('backend/post-marks.gs').replace('if (x) out[b] = x;', '') } : p === 'key in the reply' ? { 'post-marks.gs': read('backend/post-marks.gs').replace("b ? markSchemeWords_(x, A) : markPublic_(x, A)", 'x') } : null); } catch (e) { return out.concat(['the backend does not load: ' + e.message]); }
+  /* the backend as Apps Script runs it (backend/files.json) holds the whole marker: typed, written, drawn, and the one mark */
+  ['markOne_', 'markAnswer_', 'markWordsMark_', 'markDrawnSound_'].forEach(n => { let t; try { t = c.$('typeof ' + n); } catch (e) { t = 'none'; } if (t !== 'function') out.push('the backend does not run ' + n + ' (backend/files.json no longer copies its file in)'); });
   let got; try { got = JSON.parse(c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:MADE-1', 'q:MADE-1|Mark scheme', 'q:MADE-2'], device: 'check' }).getContent()")); } catch (e) { got = { error: e.message }; }
   if (!got || !got.tasks || !got.tasks['q:MADE-1']) out.push("the `get` door did not answer a guest's question: " + JSON.stringify(got).slice(0, 160));
   else { P.answersIn({ q: got.tasks['q:MADE-1'], lost: got.tasks['q:MADE-2'] }, ANS, 'get').forEach(x => out.push('the `get` door sends a field that answers: ' + x));
@@ -59,12 +54,18 @@ function faults(read, tracked, plant) {
     if (!(got.tasks['q:MADE-1'].asks || {}).keypad) out.push("the `get` door does not say a number key's keypad (asks)");
     if (!(got.tasks['q:MADE-2'].asks || {}).unmarked) out.push('the `get` door does not say a lost key can not be marked (asks)');
     if ((got.tasks['q:MADE-1|Mark scheme'] || {}).answer !== '5') out.push("a mark scheme card no longer gets its scheme (asked by its own id)"); }
+  /* A GENERATED QUESTION'S MARK SCHEME comes from the server with its key (data/gen/keys), asked by its id and its paper */
+  { const kd = path.join(ROOT, 'data/gen/keys'), f = fs.existsSync(kd) ? fs.readdirSync(kd).find(n => /\.json$/.test(n)) : '', pid = f ? f.replace(/\.json$/, '') : '';
+    const K = pid ? JSON.parse(fs.readFileSync(path.join(kd, f), 'utf8')) : {}, q = Object.keys(K).find(id => K[id] && K[id].answer), sid = q ? 'q:' + q + '|Mark scheme' : '';
+    let gs; try { gs = sid ? JSON.parse(c.$('postTask_(' + JSON.stringify({ door: 'get', activity: 'question', ids: [sid], papers: { [sid]: pid }, device: 'check' }) + ').getContent()')) : null; } catch (e) { gs = { error: e.message }; }
+    if (sid && !((gs && gs.tasks && gs.tasks[sid]) || {}).answer) out.push("a generated question's mark scheme does not come from the server (" + sid + '): ' + JSON.stringify(gs).slice(0, 160)); }
   let mk; try { mk = JSON.parse(c.$("postTask_({ door: 'mark', what: 'question', tasks: [{ id: 'q:MADE-3', answer: '5', verdict: 'sent', row: { marks: '2' } }, { id: 'q:MADE-3', answer: '6', row: { marks: '2', answer: 'six', accept: '6' } }], device: 'check' }).getContent()")); } catch (e) { mk = { error: e.message }; }
   const M = (mk && mk.marks && mk.marks['q:MADE-3']) || {};
   if (!M['sent\u00015'] || M['sent\u00015'].ok !== true || M['sent\u00015'].got !== 2 || !M['sent\u00016'] || M['sent\u00016'].ok !== false) out.push('the `mark` door does not mark a right and a wrong answer (or trusts a key the phone sends): ' + JSON.stringify(mk).slice(0, 200));
   Object.keys(M).forEach(k => Object.keys(M[k] || {}).forEach(f => { if (['ok', 'got', 'of'].indexOf(f) === -1) out.push('the `mark` door sends more than the mark: ' + f); }));
   /* AN ATTEMPT'S VERDICT IS THE SERVER'S */
-  let v; try { v = JSON.parse(JSON.stringify(c.$("marksVerdicts_([{ id: 's1', key: 'q:MADE-3', answer: '5', verdict: 'wrong', row: { marks: '1' } }, { id: 's2', key: 'q:MADE-3', answer: '7', verdict: 'right' }, { id: 's3', key: 'habit:x', answer: 'done', verdict: 'right' }])"))); } catch (e) { v = []; }
+  /* sent as a signed-in child sends an attempt (answersLocked_, every answer's way in), the entries as the lock would write them */
+  let v; try { c.$("findPerson = () => ({ person_id: 'p' }); withWriteLock_ = () => null;"); v = JSON.parse(JSON.stringify(c.$("(B => { answersLocked_(B, 'none', () => ({})); return B.items; })({ personId: 'p', items: [{ id: 's1', key: 'q:MADE-3', answer: '5', verdict: 'wrong', row: { marks: '1' } }, { id: 's2', key: 'q:MADE-3', answer: '7', verdict: 'right' }, { id: 's3', key: 'habit:x', answer: 'done', verdict: 'right' }] })"))); } catch (e) { v = [String(e.message)]; }
   if (p === 'the phone\'s verdict') v = [{ verdict: 'wrong' }, { verdict: 'right' }, { verdict: 'right' }];
   if (!(v[0] && v[0].verdict === 'right' && v[1] && v[1].verdict === 'wrong' && v[2] && v[2].verdict === 'right' && !('row' in v[0]))) out.push("an attempt saved keeps the phone's verdict, not the server's: " + JSON.stringify(v).slice(0, 160));
   /* NO KEY IN A SERVED FILE A PHONE LOADS: data/q/** and each generated set's words (its keys are data/gen/keys, the backend's) */
@@ -79,7 +80,7 @@ function faults(read, tracked, plant) {
   const gen = require('../lib/site-data.js').genWords(), held = (!require('../lib/lib-full.js').ABSENT && json('data-private/questions.json')) || {}, words = {}, asked = [];
   Object.keys(held).forEach(id => { if (rows[id]) words['q:' + id] = held[id]; });
   Object.keys(gen).concat(Object.keys(held)).forEach(id => { const r = rows[id], w = gen[id] || held[id]; if (!r || !w || (w.answer == null && w.accept == null) || w.draw_answer) return;
-    const key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s)) || String(w.answer).replace(/<[^>]*>/g, ' ').trim();
+    const key = String(w.accept || '').split('|').map(a => a.trim()).find(a => a && !/^rule:/i.test(a)) || String(w.answer).replace(/<[^>]*>/g, ' ').trim();
     const row = {}; Object.keys(r).forEach(f => { if (r[f] == null || typeof r[f] !== 'object') row[f] = r[f]; });
     [key, 'zzqx 987654321'].forEach(g => asked.push({ id: 'q:' + id, answer: g, verdict: 'sent', row, x: Object.assign({}, row, w) })); });
   if (asked.length < 1000) out.push('too few questions held with their keys to compare (' + asked.length + ')');
@@ -98,6 +99,7 @@ module.exports = { fail: 'the phone may mark, or a key may reach it', pass: 'mar
   run: (read, tracked, plant) => faults(read, tracked, plant),
   breaks: [{ what: 'the phone marking again', files: { 'js/shell.js': 'const ok = markAnswer_(x, given, "sent", A, D);' } },
     { what: "the door's words with their key", p: 'key in the reply' }, { what: "the server marking without the row's marks", p: 'marked without the row' },
-    { what: 'a served file with a key', p: 'a key served' }, { what: "the attempt's verdict the phone's", p: "the phone's verdict" }] };
+    { what: 'a served file with a key', p: 'a key served' }, { what: "the attempt's verdict the phone's", p: "the phone's verdict" },
+    { what: "a generated question's scheme not read from its set", p: 'no generated scheme' }] };
 if (require.main === module) { const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), tracked = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);
   const f = faults(read, tracked, null); f.forEach(x => console.error('server-marks: ' + x)); console.log('server-marks: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
