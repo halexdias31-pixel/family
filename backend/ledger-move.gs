@@ -71,7 +71,24 @@ function ledgerMoveDoor_(p) {
       if (x.id === y.id && figsIn_(y.json) === x.json) out.same++; else if (out.differ.length < LM_.rows) out.differ.push(x.id || 'row ' + (from + i)); });
     return out;
   }
-  return { error: 'ledger=move|status|switch|compare' };
+  /* BY ID, AFTER A SWITCH (24 Dec: papers written to the old questions book after its copy were left there): `?ledger=byid&from=…&n=…` reads the
+     ids and sums of both books (LIB_QUESTIONS_ID_OLD, only read, and LIB_QUESTIONS_ID); an id the new book lacks is missing; an id whose sum
+     differs has rows [from, from+n) of that list read whole from both and compared as the site serves them. Ids and counts, never words */
+  if (what === 'byid') {
+    const props = PropertiesService.getScriptProperties(), oldId = props.getProperty('LIB_QUESTIONS_ID_OLD'), newId = props.getProperty('LIB_QUESTIONS_ID');
+    if (!oldId || !newId || oldId === newId) return { error: 'no old questions book beside the new one' };
+    const tab = LIB_FILES.questions.tab, sheetOf = id => SpreadsheetApp.openById(id).getSheets().find(sh => sh.getName() === tab);
+    const sa = sheetOf(oldId), sb = sheetOf(newId), heads = sh => (sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues());
+    const HA = heads(sa), HB = heads(sb), inB = new Map(); HB.forEach((c, i) => inB.set(libCellIn_(c[0]), { row: i + 2, sum: libCellIn_(c[1]) }));
+    const inA = new Map(); HA.forEach((c, i) => { const id = libCellIn_(c[0]); if (id) inA.set(id, { row: i + 2, sum: libCellIn_(c[1]) }); });
+    const missing = [], maybe = [];
+    inA.forEach((x, id) => { const y = inB.get(id); if (!y) missing.push(id); else if (y.sum !== x.sum) maybe.push([id, x.row, y.row]); });
+    const from = Math.max(0, Number(p.from) || 0), n = Math.max(0, Math.min(Number(p.n) || LM_.rows, maybe.length - from)), differ = []; let same = 0;
+    maybe.slice(from, from + n).forEach(([id, ra, rb]) => { const x = libRowIn_(sa.getRange(ra, 1, 1, 3 + LIB_PARTS).getValues()[0]), y = libRowIn_(sb.getRange(rb, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+      if (figsIn_(y.json) === x.json) same++; else differ.push(id); });
+    return { old: inA.size, new: inB.size, missing: missing, sumsDiffer: maybe.length, from: from, n: n, same: same, differ: differ };
+  }
+  return { error: 'ledger=move|status|switch|compare|byid' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {
