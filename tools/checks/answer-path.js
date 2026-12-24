@@ -177,7 +177,7 @@ function faults(plant) {
   return one(g, 'every question').concat(one(c, 'on the cards'));
 }
 module.exports = { fail: 'an answer does not work out', pass: 'every question with a key: its key scores full marks, a wrong answer 0 or unmarked, pill and card agree',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a wrong answer let through', p: 'wrong' }, { what: 'the card out of step with the pill', p: 'card' }, { what: 'a key no code can mark said wrong', p: 'unmarked' }, { what: 'Enter sends nothing', p: 'send' }, { what: 'a stored right kept though wrong now', p: 'stale' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'a wrong answer let through', p: 'wrong' }, { what: 'the card out of step with the pill', p: 'card' }, { what: 'Enter sends nothing', p: 'send' }, { what: 'a stored right kept though wrong now', p: 'stale' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('answer-path: ' + x));

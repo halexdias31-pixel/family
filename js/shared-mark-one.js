@@ -20,7 +20,10 @@ function markAsks_(x, A) {
   if (!A || !x || markIsScheme_(x, A)) return null;
   const o = {}, k = A.key && x[A.key] != null ? markBare_(String(x[A.key]).replace(/<[^>]*>/g, ' ')) : '', drawn = (A.form || {}).drawn;
   if (/^[-+]?\d[\d,]*(\.\d+)?$/.test(k)) o.keypad = 'decimal';
-  if (drawn && x[drawn]) o.pad = 1;
+  if (drawn && x[drawn]) { o.pad = 1;
+    /* THE GRID A DRAWING SNAPS TO, and the figure drawn on where the key alone makes it (js/mark-draw.js padSnapGrid_, padFigOf_): worked out here, so the phone needs no key */
+    if (typeof padSnapGrid_ === 'function') { const F = A.form || {}, own = F.figure && x[F.figure], fig = own || padFigOf_(x[drawn]), g = fig ? padSnapGrid_(fig, x[drawn]) : null;
+      if (g) o.snap = g; if (!own && fig) o.fig = fig; } }
   if (markKeyLost_(x, A)) o.unmarked = 1;
   return Object.keys(o).length ? o : null;
 }

@@ -33,7 +33,7 @@ function writeSets(rows, words) {
      (backend/post-marks.gs); data/gen/<set>.json, the words a phone loads, holds none. tools/checks/server-marks.js */
   const KEYS = require('./lib/public-words.js').answerFields(), KEY_DIR = path.join(GEN_DIR, 'keys');
   /* in the key's place, what the phone needs of it (js/shared-mark-one.js markAsks_, the server's own code): the keypad, the pad, can not be marked yet */
-  const box = { module: undefined, WORDS_FILE: {} }; require('vm').runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n') + '\nthis.asks = markAsks_;', box);
+  const box = { module: undefined, WORDS_FILE: {} }; require('vm').runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n') + '\nthis.asks = markAsks_;', box);
   const QA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/schema.json'), 'utf8')).activities.question.answer;
   const by = {}, keys = {};
   rows.filter(r => r.kind === 'question').forEach(r => { const w = words[r.row_id] || {}, pub = {}, key = {};
@@ -73,4 +73,4 @@ function run() {
 main(module, run);
 module.exports = { run, merged, mine };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/settings.json#qgenDerived", "data/settings/settings.json#qgenFacts", "data/settings/settings.json#qgenRanges", "data/settings/qgen-english.json", "data/settings/settings.json#englishWeb", "data/settings/curriculum/*/*.json"], "writes": ["data/questions.json#gen", "data/gen/*.json", "data/gen/keys/*.json", "data-private/questions.json#gen"]};
+module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/settings.json#qgenDerived", "data/settings/settings.json#qgenFacts", "data/settings/settings.json#qgenRanges", "data/settings/qgen-english.json", "data/settings/settings.json#englishWeb", "data/settings/curriculum/*/*.json", "js/shared-lost.js", "js/shared-marking.js", "js/mark-draw.js", "js/shared-mark-one.js"], "writes": ["data/questions.json#gen", "data/gen/*.json", "data/gen/keys/*.json", "data-private/questions.json#gen"]};

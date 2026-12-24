@@ -44,7 +44,7 @@ function faults(read, tracked, plant) {
   /* THE BACKEND RUNS THE ONE MARK */
   /* NO ANSWER FIELD IN A DOOR'S REPLY: made-up words holding every field that answers, asked as a guest's phone asks */
   const ANS = P.answerFields(), made = { html: '<p>What is 2 + 3?</p>', diagram: '<svg></svg>' }; ANS.forEach(f => { made[f] = f === 'answer' ? '5' : f === 'accept' ? 'five' : 'Made-up ' + f; });
-  let c; try { c = backend({ 'q:MADE-1': made, 'q:MADE-2': Object.assign({}, made, { answer: '\ue001' }), 'q:MADE-3': { html: '<p>What is 2 + 3?</p>', answer: '5', accept: 'five' } }, p === 'no generated scheme' ? { 'post-marks.gs': read('backend/post-marks.gs').replace('if (x) out[b] = x;', '') } : p === 'key in the reply' ? { 'post-marks.gs': read('backend/post-marks.gs').replace("b ? markSchemeWords_(x, A) : markPublic_(x, A)", 'x') } : null); } catch (e) { return out.concat(['the backend does not load: ' + e.message]); }
+  let c; try { c = backend({ 'q:MADE-1': made, 'q:MADE-2': Object.assign({}, made, { answer: '\ue001' }), 'q:MADE-3': { html: '<p>What is 2 + 3?</p>', answer: '5', accept: 'five' } }, p === 'a lost key marked' ? { '../js/shared-mark-one.js': read('js/shared-mark-one.js').replace('|| markKeyLost_(x, A)) return { ok: null };', ') return { ok: null }; if (markKeyLost_(x, A)) return { ok: false };') } : p === 'no generated scheme' ? { 'post-marks.gs': read('backend/post-marks.gs').replace('if (x) out[b] = x;', '') } : p === 'key in the reply' ? { 'post-marks.gs': read('backend/post-marks.gs').replace("b ? markSchemeWords_(x, A) : markPublic_(x, A)", 'x') } : null); } catch (e) { return out.concat(['the backend does not load: ' + e.message]); }
   /* the backend as Apps Script runs it (backend/files.json) holds the whole marker: typed, written, drawn, and the one mark */
   ['markOne_', 'markAnswer_', 'markWordsMark_', 'markDrawnSound_'].forEach(n => { let t; try { t = c.$('typeof ' + n); } catch (e) { t = 'none'; } if (t !== 'function') out.push('the backend does not run ' + n + ' (backend/files.json no longer copies its file in)'); });
   let got; try { got = JSON.parse(c.$("postTask_({ door: 'get', activity: 'question', ids: ['q:MADE-1', 'q:MADE-1|Mark scheme', 'q:MADE-2'], device: 'check' }).getContent()")); } catch (e) { got = { error: e.message }; }
@@ -59,6 +59,10 @@ function faults(read, tracked, plant) {
     const K = pid ? JSON.parse(fs.readFileSync(path.join(kd, f), 'utf8')) : {}, q = Object.keys(K).find(id => K[id] && K[id].answer), sid = q ? 'q:' + q + '|Mark scheme' : '';
     let gs; try { gs = sid ? JSON.parse(c.$('postTask_(' + JSON.stringify({ door: 'get', activity: 'question', ids: [sid], papers: { [sid]: pid }, device: 'check' }) + ').getContent()')) : null; } catch (e) { gs = { error: e.message }; }
     if (sid && !((gs && gs.tasks && gs.tasks[sid]) || {}).answer) out.push("a generated question's mark scheme does not come from the server (" + sid + '): ' + JSON.stringify(gs).slice(0, 160)); }
+  /* A KEY NO CODE CAN MARK (its words lost: a glyph no font draws) is never said wrong: can not be marked yet */
+  { let lk; try { lk = JSON.parse(c.$("postTask_({ door: 'mark', what: 'question', tasks: [{ id: 'q:MADE-2', answer: 'zzqx 987654321', verdict: 'sent', row: { marks: '1' } }], device: 'check' }).getContent()")); } catch (e) { lk = { error: e.message }; }
+    const L = ((lk && lk.marks && lk.marks['q:MADE-2']) || {})['sent\u0001zzqx 987654321'];
+    if (!L || L.ok != null || L.got != null) out.push('a key no code can mark is marked (not "can not be marked yet"): ' + JSON.stringify(lk).slice(0, 160)); }
   let mk; try { mk = JSON.parse(c.$("postTask_({ door: 'mark', what: 'question', tasks: [{ id: 'q:MADE-3', answer: '5', verdict: 'sent', row: { marks: '2' } }, { id: 'q:MADE-3', answer: '6', row: { marks: '2', answer: 'six', accept: '6' } }], device: 'check' }).getContent()")); } catch (e) { mk = { error: e.message }; }
   const M = (mk && mk.marks && mk.marks['q:MADE-3']) || {};
   if (!M['sent\u00015'] || M['sent\u00015'].ok !== true || M['sent\u00015'].got !== 2 || !M['sent\u00016'] || M['sent\u00016'].ok !== false) out.push('the `mark` door does not mark a right and a wrong answer (or trusts a key the phone sends): ' + JSON.stringify(mk).slice(0, 200));
@@ -100,6 +104,6 @@ module.exports = { fail: 'the phone may mark, or a key may reach it', pass: 'mar
   breaks: [{ what: 'the phone marking again', files: { 'js/shell.js': 'const ok = markAnswer_(x, given, "sent", A, D);' } },
     { what: "the door's words with their key", p: 'key in the reply' }, { what: "the server marking without the row's marks", p: 'marked without the row' },
     { what: 'a served file with a key', p: 'a key served' }, { what: "the attempt's verdict the phone's", p: "the phone's verdict" },
-    { what: "a generated question's scheme not read from its set", p: 'no generated scheme' }] };
+    { what: "a generated question's scheme not read from its set", p: 'no generated scheme' }, { what: 'a key no code can mark said wrong', p: 'a lost key marked' }] };
 if (require.main === module) { const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), tracked = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);
   const f = faults(read, tracked, null); f.forEach(x => console.error('server-marks: ' + x)); console.log('server-marks: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
