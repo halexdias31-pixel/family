@@ -84,8 +84,12 @@ function ledgerMoveDoor_(p) {
     const missing = [], maybe = [];
     inA.forEach((x, id) => { const y = inB.get(id); if (!y) missing.push(id); else if (y.sum !== x.sum) maybe.push([id, x.row, y.row]); });
     const from = Math.max(0, Number(p.from) || 0), n = Math.max(0, Math.min(Number(p.n) || LM_.rows, maybe.length - from)), differ = []; let same = 0;
-    maybe.slice(from, from + n).forEach(([id, ra, rb]) => { const x = libRowIn_(sa.getRange(ra, 1, 1, 3 + LIB_PARTS).getValues()[0]), y = libRowIn_(sb.getRange(rb, 1, 1, 3 + LIB_PARTS).getValues()[0]);
-      if (figsIn_(y.json) === x.json) same++; else differ.push(id); });
+    /* (each book's rows read as one block where they lie together, as a copy leaves them; else one by one) */
+    const part = maybe.slice(from, from + n), block = (sh, k) => { const rs = part.map(x => x[k]), lo = Math.min.apply(null, rs), hi = Math.max.apply(null, rs);
+      if (hi - lo < LM_.rows * LIB_PARTS) { const V = sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues(); return rs.map(r => V[r - lo]); }
+      return rs.map(r => sh.getRange(r, 1, 1, 3 + LIB_PARTS).getValues()[0]); };
+    const VA = n ? block(sa, 1) : [], VB = n ? block(sb, 2) : [];
+    part.forEach(([id], i) => { const x = libRowIn_(VA[i]), y = libRowIn_(VB[i]); if (figsIn_(y.json) === x.json) same++; else differ.push(id); });
     return { old: inA.size, new: inB.size, missing: missing, sumsDiffer: maybe.length, from: from, n: n, same: same, differ: differ };
   }
   return { error: 'ledger=move|status|switch|compare|byid' };
