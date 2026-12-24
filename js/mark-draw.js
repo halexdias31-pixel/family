@@ -41,7 +41,7 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360, gridSnap: 0.4, dupTol: 0.3, graphRun: 0.3, pointEx: 0.7, sharedTol: 0.1, lineEx: 0.4, dotMax: 0.6, sectorRay: 0.18, sectorEx: 1.1, wholeTol: 0.15, topGap: 0.4, curveMin: 0.8, curveEx: 0.3, longShare: 0.25, spanMin: 0.8 };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360, gridSnap: 0.4, dupTol: 0.3, graphRun: 0.3, pointEx: 0.7, sharedTol: 0.1, lineEx: 0.4, dotMax: 0.6, sectorRay: 0.18, sectorEx: 1.1, wholeTol: 0.15, topGap: 0.4, curveMin: 0.8, curveEx: 0.3, longShare: 0.25, spanMin: 0.8, shadeFill: 0.7, shadeIn: 0.9, shadeReach: 0.4, figPad: 1, figMin: 6, figPx: 300 };
 const FULL_TURN = MARK_DRAW_.fullTurn, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4; /* a whole turn in degrees */
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
@@ -570,7 +570,9 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
   };
 }
 function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, samples, lsq } = g;
-  return {
+  /* EVERY POINT OF THE INK, a little apart (a polyline's corners and what lies between them) */
+  const dense = (ink, step) => [].concat(...ink.map(s => s.pl.length < 2 ? s.pl : [].concat(...s.pl.slice(1).map((q, i) => samples(s.pl[i], q, step)))));
+  const K = {
     /* AREA: the closed shapes drawn inside a box, their areas added (a pictogram's symbols) */
     area(it, ink, F) {
       const box = it.in.map(F.v), inBox = p => p[0] >= Math.min(box[0][0], box[1][0]) && p[0] <= Math.max(box[0][0], box[1][0]) && p[1] >= Math.min(box[0][1], box[1][1]) && p[1] <= Math.max(box[0][1], box[1][1]);
@@ -654,7 +656,49 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
       const band = Math.max(A[3] - A[1], B[3] - B[1]) / 2;
       return { ok: ok, ex: q => inB(q, A) || inB(q, B) || dSeg(q, ca, cb) <= band };
     },
+    /* A CURVE THROUGH GIVEN POINTS (`thru`; owner, 24 Dec, owner.json "One shape for every question": a curve drawn with a finger, marked by what
+       can be checked exactly): ink within the one tolerance of every point in `at` (figure units), running across `span` of their x-range;
+       `test`, the sketch's own shape tests besides (rising, above the axis...). Ink between the points' x-range, within a square of their
+       heights, is the curve; the rest is stray. */
+    thru(it, ink, F, tol) {
+      const P = it.at.map(F.v), pts = dense(ink, tol / 2), X = it.at.map(p => p[0]), Y = it.at.map(p => p[1]);
+      const x0 = Math.min(...X), x1 = Math.max(...X), w = x1 - x0 || 1, tx = tol / Math.abs(F.u[0]), ty = F.sq / Math.abs(F.u[1]);
+      const lo = Math.min(...Y) - ty, hi = Math.max(...Y) + ty, fx = pts.map(q => F.f(q)[0]).filter(x => x >= x0 - tx && x <= x1 + tx);
+      const cov = fx.length ? (Math.max(...fx) - Math.min(...fx)) / w : 0;
+      const ok = P.every(c => pts.some(q => near(q, c) <= tol)) && cov >= (it.span || MARK_DRAW_.spanMin) && (!it.test || K.sketch(it, ink, F, tol).ok);
+      return { ok: ok, ex: q => { const f = F.f(q); return f[0] >= x0 - tx && f[0] <= x1 + tx && f[1] >= lo && f[1] <= hi; } };
+    },
+    /* A REGION SHADED, BOUNDED BY LINES (`shade`): the part of the box `box` ([x0, y0, x1, y1], figure units) where every `by` [a, b, c] holds
+       a x + b y <= c. Shaded is: ink reaches within a square of every point along each bounding line's edge, ink lies within `shadeReach` of a square of
+       most of the region's inside (`shadeFill` of the points half a square apart), and nearly all of it (`shadeIn`) is inside, within the tolerance. */
+    shade(it, ink, F, tol) {
+      const P = drawRegion_(it).map(F.v), ring = P.concat(P.slice(0, 1)), pts = dense(ink, tol / 2);
+      if (P.length < 3 || !pts.length) return { ok: false, ex: q => P.length > 2 && inside(q, P) };
+      const inR = q => inside(q, P) || dPoly(q, ring) <= tol, reach = q => pts.some(p => near(p, q) <= F.sq);
+      const edges = drawRegion_(it, true).map(e => e.map(F.v)), xs = P.map(p => p[0]), ys = P.map(p => p[1]), mid = [];
+      for (let x = Math.min(...xs) + F.sq / 4; x < Math.max(...xs); x += F.sq / 2) for (let y = Math.min(...ys) + F.sq / 4; y < Math.max(...ys); y += F.sq / 2) if (inside([x, y], P)) mid.push([x, y]);
+      const edged = edges.every(e => samples(e[0], e[1], F.sq).slice(1, -1).every(reach));
+      const filled = !mid.length || mid.filter(q => pts.some(p => near(p, q) <= F.sq * MARK_DRAW_.shadeReach)).length >= mid.length * MARK_DRAW_.shadeFill;
+      const ok = edged && filled && pts.filter(inR).length >= pts.length * MARK_DRAW_.shadeIn;
+      return { ok: ok, ex: inR };
+    },
   };
+  return K;
+}
+/* A SHADED REGION'S OUTLINE (`shade`: its box cut by each half-plane a x + b y <= c, figure units), or with `edges` only the sides that lie on a
+   `by` line (the box's own sides bound nothing the child drew to). */
+function drawRegion_(it, edges) {
+  const b = it.box || [0, 0, 10, 10];
+  let P = [[b[0], b[1], -1], [b[2], b[1], -1], [b[2], b[3], -1], [b[0], b[3], -1]]; /* a corner's third number: the `by` line of the side it begins, -1 the box's */
+  (it.by || []).forEach((h, k) => {
+    const f = p => h[0] * p[0] + h[1] * p[1] - h[2], out = [];
+    P.forEach((p, i) => { const q = P[(i + 1) % P.length], fp = f(p), fq = f(q);
+      if (fp <= 1e-9) out.push(p);
+      if ((fp < -1e-9 && fq > 1e-9) || (fp > 1e-9 && fq < -1e-9)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, fp < 0 ? k : p[2]]); } });
+    P = out;
+  });
+  if (!edges) return P.map(p => [p[0], p[1]]);
+  return P.map((p, i) => [p, P[(i + 1) % P.length]]).filter(e => e[0][2] >= 0).map(e => [[e[0][0], e[0][1]], [e[1][0], e[1][1]]]);
 }
 function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
   /* A RIGHT DRAWING OF THE ANSWER, as strokes the pen would store: the row's own `eg` (figure units) or one made from its tasks. The checks mark it full and a near miss less. */
@@ -742,6 +786,18 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         it.sect.slice(0, -1).forEach(d => { g += d; put([c, at(c, g, r)]); });
       }
       if (it.k === 'inside') zig(it.poly.map(F.v));
+      /* a curve through its points: the points joined in order of x, finely */
+      if (it.k === 'thru') put(it.at.slice().sort((a, b) => a[0] - b[0]).map(F.v));
+      /* a region shaded: one stroke to and fro across it, half a square apart, each pass from edge to edge */
+      if (it.k === 'shade') {
+        const P = drawRegion_(it).map(F.v); if (P.length < 3) return;
+        const ys = P.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), pl = [];
+        for (let y = y0 + q / 4, n = 0; y < y1; y += q / 2, n++) {
+          const xs = []; P.forEach((p, i) => { const r = P[(i + 1) % P.length]; if ((p[1] - y) * (r[1] - y) < 0) xs.push(p[0] + (r[0] - p[0]) * (y - p[1]) / (r[1] - p[1])); });
+          if (xs.length < 2) continue; const a = Math.min(...xs) + q / 10, b = Math.max(...xs) - q / 10; pl.push(...(n % 2 ? [[b, y], [a, y]] : [[a, y], [b, y]]));
+        }
+        if (pl.length) put(pl);
+      }
     };
     spec.items.forEach(one);
     return out;
@@ -760,8 +816,8 @@ const DRAW_ONE = {
   pts: ['point', ''], segs: ['line', ''], line: ['line', 'through'], radius: ['line', 'radius'], dir: ['line', 'direction'],
   pair: ['line', 'pair'], angle: ['line', 'angle'], join: ['line', 'join'], interval: ['line', 'interval'], box: ['line', 'box'],
   clock: ['line', 'hands'], dial: ['line', 'pointer'], scale: ['line', 'scale'], pie: ['line', 'sectors'],
-  fit: ['curve', ''], curves: ['curve', 'arcs'], centred: ['curve', 'centred'], sketch: ['curve', 'sketch'],
-  inside: ['region', ''], cells: ['region', 'cells'], polygon: ['region', 'shape'], area: ['region', 'area'], hist: ['region', 'bars'], cuboid: ['region', 'cuboid'],
+  thru: ['curve', 'through'], fit: ['curve', ''], curves: ['curve', 'arcs'], centred: ['curve', 'centred'], sketch: ['curve', 'sketch'],
+  inside: ['region', ''], shade: ['region', 'bounded'], cells: ['region', 'cells'], polygon: ['region', 'shape'], area: ['region', 'area'], hist: ['region', 'bars'], cuboid: ['region', 'cuboid'],
 };
 const DRAW_ANGLE = { hands: 1, pointer: 1, sectors: 1 }, DRAW_LINE = { interval: 1, box: 1, scale: 1 };
 /* AN OLD KEY (`{ frame?, tol?, sq?, items: [{ k, ... }] }`) IN THE ONE FORM; the one form unchanged. Pure: the importer runs it too. */
@@ -949,6 +1005,7 @@ function padGrid_(svg) {
 /* THE PAD'S STROKES (`x,y x,y;…` in thousandths of the pad, js/learn.js learnInk_) marked against a drawn key: { marks, of, each } or null
    where the key gives nothing the marker reads (a sketch, an unknown piece): "Can not be marked yet". because: owner */
 function markDrawn_(ink, key, svg, marks) {
+  svg = svg || padFigOf_(key);
   const one = drawOne_(key); if (!one || !one.pieces.length) return null;
   const known = p => { const it = drawTaskOf_(p); return !!it && it.k !== 'sketch' && (it.k !== 'any' || (p.any || []).every(known)) && (!p.or || known(p.or)); };
   if (!one.pieces.every(known)) return null;
@@ -960,6 +1017,7 @@ function markDrawn_(ink, key, svg, marks) {
    tolerance (a square and a half, or three tolerances, across, up and both diagonals) or stretched by 1.4 about its middle (a shape that may
    stand anywhere). A key failing either says "Can not be marked yet". because: owner */
 function markDrawnSound_(key, svg, marks) {
+  svg = svg || padFigOf_(key);
   if (!markDrawn_('', key, svg, marks)) return false;
   const K = drawOne_(key), fig = drawFig_(svg), S = DRAW_MARK.example(K, fig); if (!S.length) return false;
   const full = DRAW_MARK.mark(S, K, fig, marks); if (!full || full.got < full.of) return false;
@@ -978,7 +1036,8 @@ const PAD_SNAP_ = { simplify: MARK_DRAW_.stepTol, tap: 0.5, cross: MARK_DRAW_.cr
 const padOnPoints_ = K => { const flat = v => (Array.isArray(v) ? [].concat(...v.map(flat)) : [v]), fit = p => (p.is === 'point' || (p.is === 'line' && !p.as)) && Array.isArray(p.at) && p.at.length && !p.or && !p.any;
   return !!K && ((K.frame || {}).is || 'grid') === 'grid' && Array.isArray(K.pieces) && K.pieces.length > 0 && K.pieces.every(p => fit(p) && flat(p.at).every(v => typeof v === 'number' && Math.abs(v - Math.round(v)) < 1e-6)); };
 function padSnapGrid_(svg, key) {
-  const G = padGrid_(svg); let K = null; try { K = typeof key === 'string' ? JSON.parse(key) : key; } catch (e) { K = null; }
+  svg = svg || padFigOf_(key);
+  const G = padGrid_(svg); const K = drawOne_(key);
   if (!G || !padOnPoints_(K)) return null;
   const vb = G.vb, X = G.xs.map(v => (v - vb[0]) / vb[2] * 1000), Y = G.ys.map(v => (v - vb[1]) / vb[3] * 1000);
   return { x0: X[0], y0: Y[0], sx: (X[X.length - 1] - X[0]) / (X.length - 1), sy: (Y[Y.length - 1] - Y[0]) / (Y.length - 1), nx: X.length - 1, ny: Y.length - 1 };
@@ -1011,4 +1070,29 @@ function padSnap_(s, S, have) {
   const V = C.map(c => c.p).filter((p, i, A) => !i || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]);
   return V.length < 2 ? cross(V[0]) : [V.map(back)];
 }
-if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };
+/* A GRID WORKED OUT FROM THE ANSWER (owner, 24 Dec: an exam question keeps its own figure; an @family question with none is answered on a grid
+   made from its answer's coordinates): every number pair the key holds (points, lines, a curve's points, a region's box) and the origin, a
+   square (`figPad`) round them, at least `figMin` squares a side; ruled, its axes drawn, every line numbered so the marker reads its scale from
+   the labels as from any figure (drawFig_). A key in squares from the bottom-left (`frame` "grid") with a negative number gets none, as does a
+   key in a frame of its own (a number line, a dial). Pure: the same key, the same grid. */
+function padFigOf_(key) {
+  const K = drawOne_(key); if (!K || !K.pieces.length || ((K.frame || {}).is || 'grid') !== 'grid') return '';
+  const P = [[0, 0]], walk = v => { if (!Array.isArray(v)) return; if (v.length === 2 && v.every(n => typeof n === 'number' && isFinite(n))) P.push(v); else if (v.length === 4 && v.every(n => typeof n === 'number')) P.push(v.slice(0, 2), v.slice(2)); else v.forEach(walk); };
+  const each = p => { ['at', 'ring', 'path', 'box', 'c'].forEach(f => walk(p[f])); (p.any || []).forEach(each); if (p.or) each(p.or); };
+  K.pieces.forEach(each);
+  const X = P.map(p => p[0]), Y = P.map(p => p[1]), m = MARK_DRAW_.figPad, own = (K.frame || {}).at === 'grid';
+  if (own && (Math.min(...X) < 0 || Math.min(...Y) < 0)) return '';
+  const fl = (v, d) => Math.floor(Math.min(...v)) - (own ? 0 : d), ce = (v, d) => Math.ceil(Math.max(...v)) + d;
+  let x0 = fl(X, m), x1 = ce(X, m), y0 = fl(Y, m), y1 = ce(Y, m);
+  while (x1 - x0 < MARK_DRAW_.figMin) { x1++; if (x1 - x0 < MARK_DRAW_.figMin && !own) x0--; }
+  while (y1 - y0 < MARK_DRAW_.figMin) { y1++; if (y1 - y0 < MARK_DRAW_.figMin && !own) y0--; }
+  const sq = Math.round(MARK_DRAW_.figPx / Math.max(x1 - x0, y1 - y0) * 10) / 10, mg = sq * 1.2, W = (x1 - x0) * sq + 2 * mg, H = (y1 - y0) * sq + 2 * mg;
+  const px = x => Math.round((mg + (x - x0) * sq) * 10) / 10, py = y => Math.round((mg + (y1 - y) * sq) * 10) / 10, o = [];
+  const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1), fs = Math.round(Math.min(12, sq * 0.45) * 10) / 10;
+  for (let x = x0; x <= x1; x++) o.push('<line x1="' + px(x) + '" y1="' + py(y0) + '" x2="' + px(x) + '" y2="' + py(y1) + '" stroke="#ccc" stroke-width="' + (x === ax ? 1.6 : 0.6) + '"' + (x === ax ? ' class="ax"' : '') + '/>');
+  for (let y = y0; y <= y1; y++) o.push('<line x1="' + px(x0) + '" y1="' + py(y) + '" x2="' + px(x1) + '" y2="' + py(y) + '" stroke="#ccc" stroke-width="' + (y === ay ? 1.6 : 0.6) + '"' + (y === ay ? ' class="ax"' : '') + '/>');
+  for (let x = x0; x <= x1; x++) if (x !== ax) o.push('<text x="' + px(x) + '" y="' + Math.round((py(ay) + fs * 1.2) * 10) / 10 + '" font-size="' + fs + '" text-anchor="middle">' + x + '</text>');
+  for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * 0.5) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '">' + o.join('') + '</svg>';
+}
+if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };
