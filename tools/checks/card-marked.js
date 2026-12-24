@@ -5,9 +5,10 @@
       can be tapped: anything with a tap on a card is a card tool (Readable, Drawable, Speakable, Shareable) or a file; a description tag never;
    3. answered: only the got tag changes (0 -> 1), nothing else appears, no card moves (23 Dec: answering flipped every question and its mark
       scheme), and the page is still (23 Dec: a guest's answer asked for its entries, got none, and asked again on every paint for ever);
-   4. answered again: the box is still there, the got tag follows the latest try, and every try is kept.
+   4. answered again: the box is still there, the got tag follows the latest try, and every try is kept;
+   5. every card is a question: no mark scheme is its own card (owner, 24 Dec: it is read on its question's card, tools/checks/scheme-card.js).
    (An answered card leaving a filtered view is tools/checks/finder-mark.js.)
-   Planted: the got tag made tappable; a word put on a card once marked; the endless re-ask; the pair order left to the name; the set's name said.
+   Planted: the got tag made tappable; a word put on a card once marked; the endless re-ask; mark schemes drawn as their own cards.
    because: should.once+should.now+persons */
 'use strict';
 const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1';
@@ -16,8 +17,7 @@ const PLANTS = {
   tap: t => t.replace("pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })", "pill_('said', { do: 'filter', data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })"),
   word: t => t.replace("return c.of ? pill_('pair', { join: ''", "return c.of ? (c.got && c.got !== '0' ? '<p class=\"plant\">Well done</p>' : '') + pill_('pair', { join: ''"),
   loop: t => t.replace("if (!g) { ENTRY_FILL[k] = ENTRY_FILL[k] || []; return; }", "if (!g) { askDone_('entry:' + k); return; }"),
-  order: t => t.replace("|| (a.same_as ? 1 : 0) - (b.same_as ? 1 : 0) : 0; };", ": 0; };"),
-  name: t => t.replace("return { title: STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(nm)) ? '' : nm, pills:", "return { title: nm, pills:")
+  scheme: t => t.replace('return out.filter(x => !learnShort_(x)', 'return out.flatMap(x => [x, (LEARN_SCHEME_.get(x) || {}).m]).filter(Boolean).filter(x => !learnShort_(x)')
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -64,6 +64,7 @@ function faults(plant) {
     if (c.taps.length) out.push('a card has a tap that is no action tag: ' + c.taps.join(', '));
     if (c.q && (!c.of || c.got === '')) out.push('a question card lacks its two marks tags (' + (c.num || c.k) + ')');
     if (c.q && c.places !== 1) out.push('a question card has ' + c.places + ' answer places (one card per part)'); });
+  if (B.some(c => !c.q)) out.push('a mark scheme drew its own card (' + B.filter(c => !c.q).length + ')');
   const nums = B.filter(c => c.q && c.num).map(c => c.num); if (new Set(nums).size !== nums.length) out.push('two question cards share a number (a part not its own card)');
   const a = A.find(c => c.k === s.k), b = B.find(c => c.k === s.k);
   if (!a) out.push('the answered card left an unfiltered view');

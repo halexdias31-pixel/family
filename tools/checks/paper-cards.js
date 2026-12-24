@@ -5,7 +5,7 @@
    - its words: there, with no raw notation (an import's ⟦…⟧ marker, a placeholder, a font's private glyph, LaTeX, a slot, NaN, undefined);
    - a figure its words name (a diagram, "Not drawn accurately", "the grid"): drawn on its card;
    - its number: a part card's words do not open with another part's tag (card 3(a) opening "(b)");
-   - its mark scheme card: words with nothing raw;
+   - its mark scheme (read on its card, learn.js learnSchemeOf_): words with nothing raw;
    - where its key is a marked one (learnMarkOf_ gives a verdict): the key scores, and a wrong answer (the key's number plus one, or
      nonsense) does not.
    The words are private (data-private/questions.json): where this machine holds none (CI), there is nothing to read and it says so.
@@ -30,11 +30,11 @@ async function page() {
     /* the words as the page would have them once asked: each row's under its words' id (learnWire_: its twin's, same_as), or none (then the
        site waits, unseen, as it does) */
     let unread = 0; learnRows_().filter(paper).forEach(x => { const t = learnWire_(x); if (!t) return; const w = W[t.slice(t.indexOf(':') + 1)] || W[x.row_id]; if (!w && String(x.lib_has || '').trim() && !x.same_as) unread++; LEARN.words[t] = w || {}; });
-    LR_MEMO_ = null;
-    const shown = learnRows_().filter(paper), out = { unread, n: 0, schemes: 0, keys: 0, wrongs: 0, cards: 0, bad: {} }, box = document.createElement('div'), F = learnForm_({ kind: 'question' }).figure || 'diagram';
+    LR_MEMO_ = [];
+    const SCH = new Set(), shown = [].concat(...learnRows_().filter(paper).map(x => { const m = learnSchemeOf_(x); if (m) SCH.add(m); return m ? [x, m] : [x]; })), out = { unread, n: 0, schemes: 0, keys: 0, wrongs: 0, cards: 0, bad: {} }, box = document.createElement('div'), F = learnForm_({ kind: 'question' }).figure || 'diagram';
     const bad = (k, x, eg) => { (out.bad[k] = out.bad[k] || { n: 0, eg: [] }).n++; if (out.bad[k].eg.length < 4) out.bad[k].eg.push(x.row_id + (eg ? ' — ' + eg : '')); };
     const seen = new Set();
-    shown.forEach(x => { const scheme = !!x.same_as; scheme ? out.schemes++ : out.n++;
+    shown.forEach(x => { const scheme = SCH.has(x); scheme ? out.schemes++ : out.n++;
       /* a mark scheme card shows the details it holds (its lib_has: the answer, the scheme), a question card its words */
       const html = scheme ? String(x.lib_has || '').split(/\s+/).filter(f => f && f !== 'html' && typeof x[f] === 'string').map(f => x[f]).join(' ') : String(x.html || ''); box.innerHTML = safeHtml_(html); const text = box.textContent.replace(/\s+/g, ' ').trim();
       if (!text && !LEARN_PIC_.test(html)) { bad(scheme ? 'a mark scheme card with no words' : 'a card with no words', x); return; }

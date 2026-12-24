@@ -494,9 +494,16 @@ function actsPart_(x) {
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
-  return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
+  /* A QUESTION'S MARK SCHEME IS READ ON ITS OWN CARD (owner, 24 Dec): one Mark scheme tag where the question has one (learn.js learnSchemeOf_),
+     tapped to open its scheme under the card as every tool opens, tapped again closed. tools/checks/scheme-card.js */
+  const sch = schemeTag_(x, k, on);
+  return row.replace(/<\/([a-z]+)>$/, sch + '</$1>') + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
-const cardToolPart_ = (x, k, on) => /^says:/.test(on) ? (m => pill_('said', { text: cardSays_(m[1], m[2]) }))(/^says:([^:]+):(.*)$/.exec(on)) /* a tag's own longer words (shell.js cardSays_) */ : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
+const schemeTag_ = (x, k, on) => { const m = typeof learnSchemeOf_ === 'function' ? learnSchemeOf_(x) : null, S = m && ((defOf_(x) || {}).answer || {}).side;
+  return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }, on: on === 'scheme', text: S.scheme }) : ''; };
+/* ITS MARK SCHEME OPENED: the scheme's own parts (its key, its accepts, its points), read, never asked: no answer place. */
+const schemePart_ = x => { const m = learnSchemeOf_(x); if (!m) return ''; const w = cardParts_(m, cardPics_(m)).words; return w.length ? pill_('reading', { join: '', html: w }) : ''; };
+const cardToolPart_ = (x, k, on) => on === 'scheme' ? schemePart_(x) : /^says:/.test(on) ? (m => pill_('said', { text: cardSays_(m[1], m[2]) }))(/^says:([^:]+):(.*)$/.exec(on)) /* a tag's own longer words (shell.js cardSays_) */ : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
   : on === 'upload' ? uploadPart_(x) : on === 'share' ? taskPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
 /* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
 const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
