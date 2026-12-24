@@ -70,7 +70,9 @@ function marker(read, plant) {
   const P2 = { points: ['if (hit) { got += weight;', 'if (true) { got += weight;'], count: ["ok = ok && nums.length === +m[1];", ''], at: ['ok = ok && fit(0, new Set());', ''],
     method: ['const met = pts.filter(p => p.calcs.some(shows))', 'const met = pts'], quote: ['return { marks: Math.min(n, sig.quote)', 'return { marks: n'], length: ['b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi)', 'b = bands[bands.length - 1]'],
     accuracy: ['const met = C.filter(c => sig[c[1]] >= +c[2])', 'const met = C'], levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
-    ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
+    ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'],
+    steps: ['const met = pts.filter(p => p.calcs.some(shows));\n  return { marks: met.length', 'const met = pts;\n  return { marks: met.length'], split: ["codes.some(c => !/^[MPA]/.test(c))", 'false'],
+    chain: ['const MARK_STEP_CALC = /(?<![\\d.]|[+×÷*\\/-]\\s*)', 'const MARK_STEP_CALC = /(?<![\\d.])'] };
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'points0') lv = lv.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
@@ -85,8 +87,8 @@ function marker(read, plant) {
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).map(mo).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
-    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
-  box.mark.rule = box.rule; box.mark.method = box.method; box.mark.of = box.markOf; return box.mark;
+    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.steps = (k, g, of) => markSteps_(k, g, of); this.crit = (x, g) => learnCriteria_(x, g); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+  box.mark.rule = box.rule; box.mark.method = box.method; box.mark.steps = box.steps; box.mark.crit = box.crit; box.mark.of = box.markOf; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
 const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s => s.trim()).filter(Boolean)
@@ -99,6 +101,14 @@ function faults(read, plant, library) {
   /* METHOD MARKS from the scheme's own M1 notes: the working shown earns them, never the accuracy mark */
   [['28 + 10 = 38, 38 ÷ 2 = 18', 1], ['38 ÷ 2 = 19', 0], ['10 + 28 = 38 so 19', 1]].forEach(([g, want]) => { const r = mark.method('<b>19</b> &mdash; M1 for 28 + 10 (= 38), A1 for 19', g, 2);
     if (!r || r.marks !== want) out.push('method: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ', not ' + want); });
+  /* EACH MARK ONE STEP (owner.json: "a 3-mark question has 3 steps"): a scheme of method and accuracy codes whose worked solution writes one
+     calculation per method mark is split; a wrong answer earns the steps its working shows; a scheme with a B or C code, or a chained sum, is not split */
+  const STEP = '<b>70</b> &mdash; P1 P1 P1 A1. The bag holds 24 &divide; 0.16 = 150, leaving 150 &minus; 24 = 126, so 126 &divide; 9 = 14 a part and 5 &times; 14 = <b>70</b>.';
+  [['24 ÷ 0.16 = 150, 150 - 24 = 126, 126 ÷ 9 = 13, 13 × 5 = 65', 3], ['150 - 24 = 126 then 126/9 = 14 so 56', 2], ['65', 0], ['24/0.16=150', 1]].forEach(([g, want]) => {
+    const r = mark.steps(STEP, g, 4); if (!r || r.marks !== want || r.of !== 4) out.push('steps: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of ' + (r && r.of) + ', not ' + want + ' of 4'); });
+  { const r = mark.crit({ marks: 4, answer: STEP, lib_has: 'answer' }, '24 ÷ 0.16 = 150 and 150 - 24 = 126 so 60'); if (!r || r.marks !== 2) out.push('steps: the one marker does not give a wrong answer its shown steps (got ' + (r && r.marks) + ', not 2)'); }
+  if (mark.steps(STEP.replace('P1 P1 P1 A1', 'P1 P1 B1 A1'), '24 ÷ 0.16 = 150', 4)) out.push('steps: a scheme with a B mark split into steps');
+  if (mark.steps('<b>18</b> &mdash; P1 P1 A1. 4 + 4 + 1 = 9 and 4 + 4 + 4 = 12, so 60 &minus; 42 = <b>18</b>.', '4 + 1 = 9', 3)) out.push('steps: a chained sum read as a two-number step');
   ENGLISH.forEach(([r, g, want]) => { const m = mark.rule(r, g); if (!m || m.marks !== want) out.push(r + ': ' + JSON.stringify(g.slice(0, 30)) + ' got ' + (m && m.marks) + ', not ' + want); });
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
@@ -117,7 +127,7 @@ module.exports = {
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
-      ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
+      ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 module.exports.marker = marker; /* the site's one marker, loaded alone (tools/checks/english-web.js) */
 if (require.main === module) {
