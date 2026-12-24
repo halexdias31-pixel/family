@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
 const box = { module: undefined, WORDS_FILE: {}, TASK_KINDS: { answers: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).qengine.answers.details } };
-vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_; this.ST = markStepsOf_;', box);
+vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_; this.ST = markStepsOf_; this.W = markWordsMark_; this.F = markKeyFirm_;', box);
 const D = { rows: require('./lib/marking-rows.js')(f => fs.readFileSync(path.join(ROOT, f), 'utf8')), freq: new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.map((w, i) => [w, i])) };
 /* LEVELS AND PEEL mark an essay, not a key: one is markable when its type's rule set is held (its own scheme text is no essay to score). */
 const ESSAY = { levels: 1, peel: 1 };
@@ -52,5 +52,14 @@ try { const ex = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || RO
     const src = (ins['INS-AQA-8700-' + e.row.replace(/^Q-/, 'P-').replace(/-[^-]+$/, '')] || {}).source_text || '', m = box.R(r, e.text, x, '|', D, src); if (!m) return;
     n++; const L = m.each[0].level; if (L === e.level) same++; if (Math.abs(L - e.level) <= 1) near++; });
   console.log('  essay levels against ' + n + ' examiner-marked exemplars: ' + same + ' the same level, ' + near + ' within one');
+  /* THE WRITTEN MARKER (js/mark-words.js) against the same examiners: its level, and its mark against the exemplar's where one is held */
+  let wn = 0, wsame = 0, wnear = 0, mn = 0, mnear = 0;
+  ex.forEach(e => { const x = lib[e.row]; if (!x || x.answer == null) return; const r = box.W(x.answer, e.text, Number(x.marks) || 0); if (!r) return;
+    if (r.level && e.level != null) { wn++; if (r.level === e.level) wsame++; if (Math.abs(r.level - e.level) <= 1) wnear++; }
+    if (e.marks != null) { mn++; if (Math.abs(r.marks - e.marks) <= Math.max(1, r.of / 10)) mnear++; } });
+  console.log('  written marker against the exemplars: ' + wn + ' levelled, ' + wsame + ' the same level, ' + wnear + ' within one; ' + mn + ' with marks, ' + mnear + ' within a tenth of the marks (at least one)');
 } catch (e) { /* no exemplars held */ }
+/* THE WRITTEN MARKER'S REACH: questions whose key is a written scheme (not firm: js/shared-marking.js markKeyFirm_), how many it reads into checkable points */
+{ let n = 0, read = 0; Object.keys(lib).forEach(id => { const x = lib[id]; if (x.answer == null || box.F(x.answer, x.accept, '|')) return; n++; if (box.W(x.answer, 'An answer.', Number(x.marks) || 0)) read++; });
+  console.log('  written   ' + n + ' questions keyed by a written scheme: ' + read + ' read into checkable points by js/mark-words.js, ' + (n - read) + ' still "Can not be marked yet"'); }
 if (process.argv[2]) (miss[process.argv[2]] || []).slice(0, 40).forEach(l => console.log('    ' + l));

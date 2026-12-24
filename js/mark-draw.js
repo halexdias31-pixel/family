@@ -622,9 +622,10 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
           return !ink.some(st => st.pl.map(p => F.f(p)).some((p, i, L) => i && (L[i - 1][0] - a) * (p[0] - a) < 0))
           && pts.some(p => p[0] < a && p[0] > a - 8 * w && p[1] > 3 * yt) && pts.some(p => p[0] > a && p[0] < a + 8 * w && p[1] < -3 * yt); });
         if (t === 'steepright') { const L = pts.slice(-Math.max(2, pts.length >> 3)); return L[L.length - 1][1] - L[0][1] > 4 * yt; }
+        if (t === 'below') return pts.every(p => p[1] < yt);
         return false;
       });
-      return { ok: ok, ex: () => true };
+      return { ok: ok && drawSketchShape_(it, pts, tol / Math.abs(F.u[0]), yt), ex: () => true };
     },
     inside(it, ink, F) {
       const P = it.poly.map(F.v);
@@ -1008,10 +1009,48 @@ function padGrid_(svg) {
 function markDrawn_(ink, key, svg, marks) {
   svg = svg || padFigOf_(key);
   const one = drawOne_(key); if (!one || !one.pieces.length) return null;
-  const known = p => { const it = drawTaskOf_(p); return !!it && it.k !== 'sketch' && (it.k !== 'any' || (p.any || []).every(known)) && (!p.or || known(p.or)); };
+  const known = p => { const it = drawTaskOf_(p); return !!it && (it.k !== 'sketch' && !!it.k || drawSketchReads_(it)) && (it.k !== 'any' || (p.any || []).every(known)) && (!p.or || known(p.or)); };
   if (!one.pieces.every(known)) return null;
   const strokes = String(ink || '').split(';').filter(Boolean).map(s => [].concat(...s.trim().split(/\s+/).map(p => p.split(',').map(n => +n * MARK_DRAW_.inkScale))));
   const r = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks); return r && { marks: r.got, of: r.of, each: r.each, met: [], missed: [] };
+}
+/* A SKETCH MARKED BY ITS MEASURABLE SHAPE (owner, 24 Dec, owner.json: rough sketches too, from their measurable shape): a sketch piece is read
+   where its key names something to measure -- its `test`s (inc, dec, above, below, crossy, flatleft, steepright, asym), its turning points
+   `turns` ([[x, y]…]: as many, each within the tolerance across and a square up), its x-axis crossings `cross` ([x…]: as many, each within the
+   tolerance), its `region` ([x0, y0, x1, y1]: all the ink inside, a square's leeway). A sketch naming none says "Can not be marked yet". */
+const SKETCH_TESTS_ = ['inc', 'dec', 'above', 'below', 'crossy', 'flatleft', 'steepright', 'asym'];
+const drawSketchReads_ = it => !!it && it.k === 'sketch' && ((it.test || []).length > 0 && it.test.every(t => SKETCH_TESTS_.includes(t)) || (it.turns || []).length > 0 || (it.cross || []).length > 0 || (Array.isArray(it.region) && it.region.length === 4));
+/* THE INK'S SHAPE: pts in figure units sorted by x; xt, yt the tolerance across and up. Turning points: the heights in bins across the ink,
+   an extreme wherever the height turns by more than two tolerances; crossings: where consecutive heights change sign. */
+function drawSketchShape_(it, pts, xt, yt) {
+  if ((it.region || []).length === 4) { const [a, b, c, d] = it.region, lx = Math.min(a, c), hx = Math.max(a, c), ly = Math.min(b, d), hy = Math.max(b, d);
+    if (!pts.every(p => p[0] >= lx - xt && p[0] <= hx + xt && p[1] >= ly - yt * 2 && p[1] <= hy + yt * 2)) return false; }
+  const n = Math.max(4, Math.min(40, pts.length >> 1)), x0 = pts[0][0], w = (pts[pts.length - 1][0] - x0) || 1, bins = [];
+  pts.forEach(p => { const k = Math.min(n - 1, Math.floor((p[0] - x0) / w * n)); (bins[k] = bins[k] || []).push(p); });
+  const H = bins.filter(Boolean).map(b => [b.reduce((s, p) => s + p[0], 0) / b.length, b.map(p => p[1]).sort((u, v) => u - v)[b.length >> 1]]);
+  if (it.turns) { const T = [], band = 2 * yt; let dir = 0, ext = H[0];
+    H.forEach(h => { if (dir >= 0 && h[1] > ext[1]) { ext = h; if (!dir && h[1] - H[0][1] > band) dir = 1; } else if (dir <= 0 && h[1] < ext[1]) { ext = h; if (!dir && H[0][1] - h[1] > band) dir = -1; }
+      if (dir === 1 && ext[1] - h[1] > band) { T.push(ext); dir = -1; ext = h; } else if (dir === -1 && h[1] - ext[1] > band) { T.push(ext); dir = 1; ext = h; }
+      else if (!dir) { if (h[1] - H[0][1] > band) { dir = 1; ext = h; } else if (H[0][1] - h[1] > band) { dir = -1; ext = h; } } });
+    if (T.length !== it.turns.length || !it.turns.every(t => T.some(q => Math.abs(q[0] - t[0]) <= xt * 2 && Math.abs(q[1] - t[1]) <= Math.max(yt * 2, 1)))) return false; }
+  if (it.cross) { const C = [];
+    H.forEach((h, i) => { if (!i) return; const a = H[i - 1]; if ((a[1] > yt / 2 && h[1] < -yt / 2) || (a[1] < -yt / 2 && h[1] > yt / 2) || (Math.abs(h[1]) <= yt / 2 && Math.abs(a[1]) > yt / 2)) C.push(a[0] + (h[0] - a[0]) * (a[1] / ((a[1] - h[1]) || 1))); });
+    const X = C.filter((c, i) => !i || c - C[i - 1] > xt * 2);
+    if (X.length !== it.cross.length || !it.cross.every(c => X.some(q => Math.abs(q - c) <= xt * 2))) return false; }
+  return true;
+}
+/* A SKETCH'S OWN RIGHT DRAWING, in figure units: through its turning points and crossings (each end carried a step on, away from its
+   neighbour), else a line or curve meeting its tests: the drawings to try, the first scoring full its example. */
+function drawSketchEg_(it) {
+  const P = (it.turns || []).map(t => [t[0], t[1]]).concat((it.cross || []).map(c => [c, 0])).sort((a, b) => a[0] - b[0]), T = it.test || [];
+  const R = it.region, lift = T.includes('above') ? 1 : T.includes('below') ? -1 : 0;
+  if (P.length >= 1) { const step = P.length > 1 ? (P[P.length - 1][0] - P[0][0]) / (P.length - 1) / 2 : 2;
+    /* each end a step on, the height turning away from its neighbour (or, alone, both ways tried: a peak or a trough) */
+    return [1, -1].map(s => { const end = (a, b, k) => [a[0] + k * step, b ? a[1] + (a[1] - b[1]) : a[1] - s * step];
+      return [end(P[0], P[1], -1)].concat(P, [end(P[P.length - 1], P[P.length - 2], 1)]); }); }
+  const x0 = R ? Math.min(R[0], R[2]) + 0.5 : 0.5, x1 = R ? Math.max(R[0], R[2]) - 0.5 : 8, mid = R ? (R[1] + R[3]) / 2 : lift * 4, h = R ? Math.abs(R[3] - R[1]) / 3 : 2;
+  const y = T.includes('inc') ? u => mid - h + 2 * h * u : T.includes('dec') ? u => mid + h - 2 * h * u : () => mid;
+  return [[0, 0.25, 0.5, 0.75, 1].map(u => [x0 + (x1 - x0) * u, y(u)])];
 }
 /* A DRAWN KEY TESTS ITSELF BEFORE IT MARKS (owner, 7 Dec): a right drawing made from the key's own geometry (its worked example `eg`, else
    one drawn from its pieces, DRAW_MARK.example) must score full marks, and a near miss must score less: the same drawing moved beyond the
@@ -1020,7 +1059,15 @@ function markDrawn_(ink, key, svg, marks) {
 function markDrawnSound_(key, svg, marks) {
   svg = svg || padFigOf_(key);
   if (!markDrawn_('', key, svg, marks)) return false;
-  const K = drawOne_(key), fig = drawFig_(svg), S = DRAW_MARK.example(K, fig); if (!S.length) return false;
+  const K = drawOne_(key), fig = drawFig_(svg);
+  /* A SKETCH-ONLY KEY: its own drawing full, the same drawing turned upside down (its shape reversed) less */
+  if (!K.eg && K.pieces.every(p => (drawTaskOf_(p) || {}).k === 'sketch')) { const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), vb = F.vb;
+    const pen = pl => [].concat(...pl.map(F.v).map(p => [(p[0] - vb[0]) / vb[2] * MARK_DRAW_.vb, (p[1] - vb[1]) / vb[3] * MARK_DRAW_.vb]));
+    const thick0 = pl => { const o = []; pl.forEach((p, i) => { if (i) for (let u = 0.125; u <= 1; u += 0.125) o.push([pl[i - 1][0] + (p[0] - pl[i - 1][0]) * u, pl[i - 1][1] + (p[1] - pl[i - 1][1]) * u]); else o.push(p); }); return o; };
+    const eg = drawSketchEg_(drawTaskOf_(K.pieces[0])).find(e => { const r = DRAW_MARK.mark([pen(thick0(e))], K, fig, marks); return r && r.got >= r.of; }); if (!eg) return false;
+    const good = DRAW_MARK.mark([pen(thick0(eg))], K, fig, marks), flip = DRAW_MARK.mark([pen(thick0(eg.map(p => [p[0], -p[1]])))], K, fig, marks);
+    return !!good && good.got >= good.of && !!flip && flip.got < flip.of; }
+  const S = DRAW_MARK.example(K, fig); if (!S.length) return false;
   const full = DRAW_MARK.mark(S, K, fig, marks); if (!full || full.got < full.of) return false;
   const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), d = Math.max(MARK_DRAW_.sameSq * F.sq, 3 * drawTol_(K, F)) / fig.vb[2] * MARK_DRAW_.vb, all = [].concat(...S);
   const mid = k => all.filter((v, i) => i % 2 === k).reduce((a, b) => a + b, 0) / (all.length / 2), cx = mid(0), cy = mid(1);

@@ -460,6 +460,10 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
 function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or, x.html); } /* the question's words: is a letter on a number algebra or a unit */
+/* EVERY ANSWER MARKED BY CODE (owner, 24 Dec, owner.json): where nothing above is sure, the scheme's own words mark it (js/mark-words.js
+   markWordsMark_: its points' key terms, numbers, quotes; level bands by measured form), capped at the question's marks; null only where the
+   scheme gives nothing to check or that module is not loaded. `D.lex` an open lexicon (word -> synonyms), where held. because: owner */
+const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_([x[A.key], x.scheme_points, x.mark_words].filter(s => typeof s === 'string' && s.trim()).join('\n'), typed, Number(x.marks) || 0, D && D.lex) || null; /* the key with the scheme's points and mark words, where held */
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA: undefined for a key marked by matching; null where nothing sure marks it; else the marks and the points met. */
 function markCriteria_(x, given, A, D) {
   const key = x[A.key];
@@ -470,7 +474,7 @@ function markCriteria_(x, given, A, D) {
      stands, and what the key or an accept names is full marks. because: owner */
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
   const held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
-  if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
+  if (rules.length && !sound.length && D) return markWordsOr_(x, A, typed, D); /* no rule scores its own key: the scheme's words mark it (js/mark-words.js) */
   const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
   /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
      never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
@@ -480,11 +484,11 @@ function markCriteria_(x, given, A, D) {
   const asKey = !unequal && typed.trim() && key != null && markCheck_(plain, typed.split('\n')[0], A);
   if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
   /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
-  if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return null;
+  if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return markWordsOr_(x, A, typed, D);
   if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
-  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
+  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return markWordsOr_(x, A, typed, D);
     /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
     const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? [markSteps_(key, typed, of), markMethod_(key, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null; /* each mark one step where the scheme splits (markSteps_) */
     return M && M.marks > 0 ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
@@ -492,7 +496,7 @@ function markCriteria_(x, given, A, D) {
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
   if (!unequal && typed.trim() && markCheck_(x, typed.split('\n')[0], A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
   /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
-  const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
+  const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : markWordsOr_(x, A, typed, D);
 }
 /* A NUMBER AS ANY LANGUAGE WRITES IT (owner, 22 Dec: any country): a typed answer read as typed, then with its numbers read the comma way
    (1.234,5 and 3,5: a point groups thousands, a comma marks the decimal) and the point way (1,234.5: a comma groups thousands); it is right when
@@ -521,7 +525,8 @@ function markAnswerAs_(x, given, verdict, A, D) {
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
   if (markCheck_(x, g.split('\n')[0], A)) return true;
   if (markNumAmong_(g.split('\n')[0], x[A.key], x[A.accept], A.or)) return null; /* the key's number among others (35 + 1, 35 or 36): can not be marked yet, never a wrong score */
-  return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
+  if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
+  const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */
 }
 if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
