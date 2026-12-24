@@ -18,8 +18,8 @@ function faults(plant) {
     P.answersIn(j, rule.answers, f).slice(0, 3).forEach(x => out.push('a public file holds an answer: ' + x)); });
   const made = { 'ct:TB-X#1': { words: 'Bearing — an angle' } }; if (w === 'an answer in a public file') made['ct:TB-X#1'].answer = '045';
   P.answersIn(made, rule.answers, 'made-up').forEach(x => out.push('a public file holds an answer: ' + x));
-  let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy drops the public words') pages = pages.replace('node tools/public-words.js', '');
-  if (!/node tools\/public-words\.js/.test(pages)) out.push('pages.yml no longer writes the public words (tools/public-words.js)');
+  let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy drops the public words') pages = pages.replace('node tools/public-words.js --fetch', '');
+  if (!/node tools\/public-words\.js --fetch/.test(pages)) out.push('pages.yml no longer writes the public words (tools/public-words.js)');
   if (!/node tools\/checks\/public-words\.js/.test(pages)) out.push('pages.yml no longer checks the public words before serving them');
   let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
   if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');

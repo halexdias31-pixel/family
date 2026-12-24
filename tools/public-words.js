@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+/* @step fast — data/q/w/index.json, empty, where the deploy has not fetched the public words yet (so no read of it ever fails) */
 /* @family. — tools/public-words.js THE PUBLIC WORDS, FETCHED ONCE AT DEPLOY (owner, 23 Dec "How the site moves"; Sweep, 24 Dec: Info cards and
-   Synonyms taps never settled while each waited 4.5–15 s on Apps Script): run by pages.yml after the build. Every row tools/lib/public-words.js
+   Synonyms taps never settled while each waited 4.5–15 s on Apps Script): run by pages.yml after the build (`--fetch`). Every row tools/lib/public-words.js
    finds public (an info card, nothing that answers or marks) is asked of the backend's guest door, as any guest's phone asks it, a batch at a
    time, and its words written to data/q/w/<group>.json with data/q/w/index.json naming the files; js/learn.js reads them before it asks the
    backend. Only the fields the row's own `lib_has` names are kept, and a file holding any answer field is never written. A deploy that cannot
@@ -8,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), P = require('./lib/public-words.js');
 const ROOT = path.join(__dirname, '..'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-const API = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+const API = (/^const API = '([^']+)'/m.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[1]; /* the backend's one address (js/store.js) */
 const S = J('data/settings/schema.json'), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = 10;
 /* WHAT TO ASK: per activity, its public rows by wire id, each with its group and the fields it holds. */
 function wanted() {
@@ -43,5 +44,7 @@ async function main() {
   console.log('public-words: ' + n + ' of ' + want.length + ' public rows in ' + Object.keys(index).length + ' files, ' + jobs.length + ' calls (' + failed + ' failed), ' + Math.round((Date.now() - t0) / 1000) + ' s');
   if (bad) process.exit(1);
 }
-if (require.main === module) main();
-module.exports = { wanted };
+/* THE BUILD'S STEP: an empty index where none was fetched, so js/learn.js always finds one (an empty one sends every card to the backend). */
+function run() { const f = path.join(ROOT, P.DIR, 'index.json'); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{}'); } }
+if (require.main === module) { if (process.argv.includes('--fetch')) main(); else run(); }
+module.exports = { wanted, run, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };
