@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+/* @family. — tools/paper-cards.js EVERY PAST PAPER OPENS TO ITS QUESTIONS (live, 24 Dec: AQA GCSE Maths 2019 June Higher Paper 1H › Any question
+   on the owner's iPhone stayed dimmed for ever and no card came; every question path did the same). In a real chromium at 390 px, as a guest:
+   a sample of the library's own past papers (question sets, one per board and level first, then by seed), each opened at its "Any question"
+   address, must show question cards (#s-stuff article.card) within LIMIT seconds. The papers are read off the page's own library, never a
+   hand list. `--live` walks the live site with the real backend (reads only; pages.yml after each deploy); without it, the local build with
+   the checks' stand-in backend (checks.yml sweep job). `--plants`: words that never come (no static file, a backend that never answers) must be caught (the first is what the live site did: words asked of a slow backend, cut short, and the card waited for ever).
+   Why the sweep missed it: its stand-in backend answers at once, and the build it walks holds none of the minted papers. because: should.now */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const LIVE = process.argv.includes('--live'), PLANTS = process.argv.includes('--plants');
+const N = +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
+const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
+const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+
+async function main() {
+  const { chromium, devices } = require('playwright');
+  const SB = LIVE ? null : require('./lib/site-browser.js');
+  const base = LIVE ? SITE : await SB.serve();
+  const browser = await chromium.launch();
+  const ctx = async () => browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
+  /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
+  const backend = async (pg, plant) => pg.route('**://script.google.com/**', async r => { const q = r.request(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
+    if (plant === 'silent' && b.door === 'get' && b.ids) return; /* never answered */
+    if (LIVE) { if (q.method() === 'GET' || (b.action === 'task' && (b.door === 'get' || b.door === 'fetch'))) return r.continue(); return r.abort(); }
+    const a = SB.fixtureAnswer ? SB.fixtureAnswer(b, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a || SB.shaped(SB.PAYLOAD(), null)) }); });
+  const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
+  /* WHICH PAPERS: every question set in the library, one per board and level first (seeded order), then the rest by seed */
+  const p0 = await (await ctx()).newPage(); await backend(p0);
+  await p0.goto(base + '#type=Task&category=Questions'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
+  const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
+    const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
+    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || ''))) qs.add(x.paper_id); }));
+    const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
+      const q = ['type=Task', 'category=Questions'], have = {};
+      F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
+      q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); out.push({ id: T.paper_id, at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
+    return out; }, FIELDS);
+  await p0.context().close();
+  if (!papers.length) { console.log('paper-cards: FAIL: no past paper in the library'); return 1; }
+  const order = papers.slice().sort((a, b) => hash(SEED + a.id) - hash(SEED + b.id)), seen = new Set(), pick = [];
+  order.forEach(p => { if (!seen.has(p.group)) { seen.add(p.group); pick.push(p); } });
+  const sample = pick.slice(0, N).concat(order.filter(p => pick.indexOf(p) === -1)).slice(0, Math.max(N, Math.min(N, pick.length)));
+  const must = (process.env.PAPER_CARDS_MUST || '').split(',').filter(Boolean).map(id => papers.find(p => p.id === id)).filter(Boolean);
+  const list = must.concat(sample.filter(p => must.indexOf(p) === -1)).slice(0, N + must.length);
+  /* EACH PAPER, A FRESH PAGE: cards within LIMIT */
+  const open = async (p, plant) => { const c = await ctx(), pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
+    const t = Date.now(); await pg.goto(base + '#' + p.at);
+    /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
+    let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;
+      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: /^\s*Does not matter\s*$/ }).first();
+        if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
+      await pg.waitForTimeout(250); }
+    const ms = Date.now() - t; await c.close(); return { n, ms }; };
+  const faults = [];
+  for (const p of list) { const r = await open(p); console.log('  ' + (r.n ? 'ok  ' : 'FAIL') + ' ' + p.id + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s  #' + p.at);
+    if (!r.n) faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); }
+  if (PLANTS) for (const plant of ['silent']) { const r = await open(list[0], plant);
+    if (r.n) faults.push('plant "' + plant + '" (no words ever come) was not caught: ' + r.n + ' card(s) showed'); else console.log('  plant ' + plant + ': caught'); }
+  await browser.close(); if (SB && SB.closeAll) await SB.closeAll();
+  console.log('paper-cards: ' + (faults.length ? 'FAIL: ' + faults.join('; ') : 'every sampled past paper (' + list.length + ' of ' + papers.length + ') showed its questions'));
+  return faults.length ? 1 : 0;
+}
+if (require.main === module) main().then(c => process.exit(c), e => { console.log('paper-cards: FAIL: ' + (e && e.stack || e)); process.exit(1); });
