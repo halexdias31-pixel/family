@@ -465,10 +465,14 @@ const partSeen_ = (h, before) => { const a = partMarks_(h), b = partMarks_([].co
    the drawn key is wholly on its points (js/mark-draw.js padSnapGrid_), else none and the ink stays as drawn. Worked out once per figure and key. */
 LEARN.snaps = {};
 const LEARN_SNAP_OF_ = new Map();
-const learnSnapOf_ = x => { const F = learnForm_(x), svg = F.figure && x[F.figure], key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
+/* AN @family QUESTION WITH NO FIGURE is answered on a grid worked out from its answer's coordinates (js/mark-draw.js padFigOf_; owner, 24 Dec);
+   an exam question keeps its own figure. The marker works the same grid out by itself, so what is drawn on is what is marked. */
+const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : ''); };
+const learnSnapOf_ = x => { const F = learnForm_(x), svg = learnFigOf_(x), key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
   const k = key + '\u0000' + svg; if (!LEARN_SNAP_OF_.has(k)) LEARN_SNAP_OF_.set(k, padSnapGrid_(svg, key)); return LEARN_SNAP_OF_.get(k); };
 function learnPad_(x, t, done) {
-  const F = learnForm_(x), fig = F.figure && x[F.figure] && !partSeen_(x[F.figure], ((F.parts || {}).before || []).filter(f => f !== F.figure).map(f => x[f])) ? pill_('under', { html: learnHtml_(x[F.figure]) }) : '';
+  const F = learnForm_(x), own = F.figure && x[F.figure], made = own ? '' : learnFigOf_(x);
+  const fig = own && !partSeen_(x[F.figure], ((F.parts || {}).before || []).filter(f => f !== F.figure).map(f => x[f])) ? pill_('under', { html: learnHtml_(x[F.figure]) }) : made ? pill_('under', { html: learnHtml_(made) }) : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */

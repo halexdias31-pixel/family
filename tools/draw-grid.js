@@ -9,45 +9,54 @@
    4. once the finger rests the drawing is sent as an attempt (LEARN.tried, the one answer save) and marked by code: the right drawing full
       marks, the card's marks tag saying so; the near miss less.
    Planted (--plants, each must fail): the stroke never snapped; something below the card moves while drawing; the page scrolls under the
-   finger; the marker gives full marks to anything. Run in the sweep job (.github/workflows/checks.yml), which has the chromium. because: owner */
+   finger; the marker gives full marks to anything; a curve's surface snaps. A curve question (compass arcs) is drawn too: its surface does
+   not snap, its lifted ink keeps its curve, it is marked by code. Run in the sweep job (.github/workflows/checks.yml), which has the chromium. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 const KINDS = require('./checks/draw-snap.js').MUST; /* reflections, translations, plotting: the templates the snap check holds */
+/* A CURVE IS DRAWN AS IT IS (owner, 24 Dec: curves and sketches drawn with a finger, marked by what can be checked exactly): one question whose
+   answer is curves (compass arcs; the snap check's NEVER list) -- its surface does not snap, the lifted ink keeps its curve, it is marked by code */
+const CURVES = require('./checks/draw-snap.js').NEVER.slice(0, 1);
 const PLANTS = {
   raw: { js: [/\/js\/mark-draw\.js/, t => t.replace('if (!S || !s || !s.length) return s ? [s] : [];', 'return [s];')] },
   move: { css: '\nbody:has(.ans-pad polyline) #s-stuff > :first-child { transform: translateY(12px); }' },
   scroll: { css: '\n.ans-pad { touch-action: auto !important; }', js: [/\/js\/learn\.js/, t => t.replace("document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;\n  e.preventDefault();", "document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;\n  void 0;").replace("document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });", "document.addEventListener('pointermove', e => { if (learnPen_) { learnPenAt_(e); } }, { passive: false });")] },
+  snapall: { js: [/\/js\/mark-draw\.js/, t => t.replace('if (!G || !padOnPoints_(K)) return null;', 'if (!G) return null;')] },
   full: { js: [/\/js\/mark-draw\.js/, t => t.replace('const r = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks); return r &&', 'const r0 = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks), r = r0 && Object.assign({}, r0, { got: r0.of }); return r &&')] }
 };
 /* ONE QUESTION OF EACH KIND, from the built library: its address (key stage, level, topic, number) and its numbers, so the drawing is made
    from its own geometry (tools/lib/qgen.js make: the right drawing `eg`, the near miss). */
 function questions() {
-  const G = require('./lib/qgen.js'), T = G.table().templates, out = [], dir = path.join(ROOT, 'data/q/maths');
+  const KEY_STAGES = require('./lib/library-schema.js').KEY_STAGES, G = require('./lib/qgen.js'), T = G.table().templates, out = [], dir = path.join(ROOT, 'data/q/maths');
   for (const ks of fs.readdirSync(dir)) { const f = path.join(dir, ks, 'family.json'); if (!fs.existsSync(f)) continue;
     for (const r of JSON.parse(fs.readFileSync(f, 'utf8')).rows || []) {
       const m = /^Q-GEN-(.+)-[0-9a-f]{8}-((?:m?\d+-?)+)$/.exec(r.row_id || ''), id = m && m[1];
-      if (!id || KINDS.indexOf(id) === -1 || out.some(o => o.id === id)) continue;
+      if (!id || (KINDS.indexOf(id) === -1 && CURVES.indexOf(id) === -1) || out.some(o => o.id === id)) continue;
       const t = T.find(x => x.id === id); if (!t) continue;
       const q = G.make(Object.assign({ _node: 'x' }, t), m[2].split('-').map(n => (n[0] === 'm' ? -n.slice(1) : +n)));
-      const at = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=' + encodeURIComponent(ks.toUpperCase()) + '&webLevel=' + encodeURIComponent(r.web_level) + '&topic=' + encodeURIComponent(r.topic) + '&question=' + encodeURIComponent(r.question);
-      out.push({ id, at, eg: q.draw.eg, miss: q.miss, h: t.draw.grid[1] });
+      const at = '#type=Task&category=Questions&subject=Maths&madeBy=%40family' + (KEY_STAGES.indexOf(ks.toUpperCase()) !== -1 ? '&keyStage=' + encodeURIComponent(ks.toUpperCase()) : '') + '&webLevel=' + encodeURIComponent(r.web_level) + '&topic=' + encodeURIComponent(r.topic) + (r.sub_topic ? '&subTopic=' + encodeURIComponent(r.sub_topic) : '') + '&question=' + encodeURIComponent(r.question) + (CURVES.indexOf(id) !== -1 && (r.topics || [])[0] ? '&set=' + encodeURIComponent(r.topics[0]) : '');
+      out.push({ id, at, eg: q.draw.eg, miss: q.miss, h: t.draw.grid[1], curve: CURVES.indexOf(id) !== -1 });
     } }
   return out;
 }
 async function draw(ctx, pg, Q, polys, plant) {
   const out = [], where = Q.id + (polys === Q.miss ? ' (near miss)' : '');
   const look = await pg.evaluate(() => { const p = document.querySelector('.ans-pad[data-k]'); if (!p) return null; const c = p.closest('.card'), r = p.getBoundingClientRect(), cr = c ? c.getBoundingClientRect() : null;
+    /* the grid the card draws on, read as the snap reads it (js/mark-draw.js padGrid_): for a curve, which does not snap, where to draw */
+    const x = stuffTasksBuild_().find(r => learnWire_(r) === p.dataset.k), g = x && padGrid_(learnFigOf_(x)), X = g && g.xs.map(v => (v - g.vb[0]) / g.vb[2] * 1000), Y = g && g.ys.map(v => (v - g.vb[1]) / g.vb[3] * 1000);
+    const S0 = g && { x0: X[0], y0: Y[0], sx: (X[X.length - 1] - X[0]) / (X.length - 1), sy: (Y[Y.length - 1] - Y[0]) / (Y.length - 1), nx: X.length - 1, ny: Y.length - 1 };
     const S = LEARN.snaps[p.dataset.k] || null, others = [...document.querySelectorAll('#s-stuff *')].filter(e => !c || !c.contains(e)).slice(0, 400);
     window.__rects = () => others.map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(','); });
     window.__was = window.__rects();
-    return { k: p.dataset.k, snap: !!p.dataset.snap, S, r: [r.left, r.top, r.width, r.height], inCard: !!cr && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1,
+    return { k: p.dataset.k, snap: !!p.dataset.snap, S, S0, r: [r.left, r.top, r.width, r.height], inCard: !!cr && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1,
       overFig: !!p.parentElement.querySelector('svg:not(.ans-pad) line'), sy: scrollY, w: innerWidth }; });
   if (!look) return [where + ': no drawing surface on the card'];
   if (look.w !== 390) out.push(where + ': the page is ' + look.w + ' px wide, not 390');
   if (!look.inCard) out.push(where + ': the drawing surface is not inside its card');
   if (!look.overFig) out.push(where + ': the drawing surface is not over the question\'s own grid');
-  if (!look.snap || !look.S) return out.concat(where + ': the grid is not the answering space (the surface does not snap)');
-  const S = look.S, px = p => [look.r[0] + (S.x0 + p[0] * S.sx) / 1000 * look.r[2], look.r[1] + (S.y0 + (S.ny - p[1]) * S.sy) / 1000 * look.r[3]];
+  if (Q.curve ? look.snap : !look.snap || !look.S) return out.concat(where + (Q.curve ? ': a curve\'s surface snaps (its arcs would be made straight)' : ': the grid is not the answering space (the surface does not snap)'));
+  const S = look.S || look.S0; if (!S) return out.concat(where + ': no grid read from the figure');
+  const px = p => [look.r[0] + (S.x0 + p[0] * S.sx) / 1000 * look.r[2], look.r[1] + (S.y0 + (S.ny - p[1]) * S.sy) / 1000 * look.r[3]];
   let seed = 7; const wob = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff - 0.5) * 0.24; };
   const cdp = await ctx.newCDPSession(pg), touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1], id: 1, radiusX: 6, radiusY: 6, force: 1 }] : [] });
   for (const pl of polys) {
@@ -64,12 +73,13 @@ async function draw(ctx, pg, Q, polys, plant) {
   const lifted = await pg.evaluate(k => (LEARN.strokes[k] || []).map(s => s.slice()), look.k);
   if (!lifted.length) out.push(where + ': the finger left no stroke');
   const off = lifted.filter(s => s.length > 2 || polys.every(pl => pl.length > 2)).some(s => s.some(p => { const u = (p[0] - S.x0) / S.sx, v = (p[1] - S.y0) / S.sy; return Math.abs(u - Math.round(u)) > 0.03 || Math.abs(v - Math.round(v)) > 0.03; }));
-  if (off) out.push(where + ': a lifted stroke has a corner off the grid\'s points (it did not snap)');
+  if (off && !Q.curve) out.push(where + ': a lifted stroke has a corner off the grid\'s points (it did not snap)');
+  if (Q.curve && !lifted.some(s => s.length > 6)) out.push(where + ': a curve, lifted, lost its curve (' + lifted.map(s => s.length).join(',') + ' points a stroke)');
   if (polys.every(pl => pl.length === 2) && lifted.length !== 2 * new Set(polys.map(pl => pl[0].map((v, i) => Math.round((v + pl[1][i]) / 2)).join(','))).size) out.push(where + ': a tap did not become a cross on its grid point');
   const lines = await pg.evaluate(k => document.querySelectorAll('.ans-pad[data-k="' + CSS.escape(k) + '"] polyline').length, look.k);
   if (lines !== lifted.length) out.push(where + ': the surface shows ' + lines + ' strokes but ' + lifted.length + ' are kept');
   /* sent by itself once the finger rests (js/learn.js inkRestMs), as an attempt, and marked by code */
-  try { await pg.waitForFunction(k => !!LEARN.tried[k] && !!LEARN.tried[k].ink, look.k, { timeout: 8000 }); } catch (e) { return out.concat(where + ': the drawing was never sent as an attempt'); }
+  try { await pg.waitForFunction(k => !!LEARN.tried[k] && !!LEARN.tried[k].ink && LEARN.tried[k].ink.split(';').filter(Boolean).length === (LEARN.strokes[k] || []).length, look.k, { timeout: 8000 }); } /* every stroke in it, the last too */ catch (e) { return out.concat(where + ': the drawing was never sent as an attempt'); }
   const got = await pg.evaluate(k => { const x = stuffTasksBuild_().find(r => learnWire_(r) === k), tr = LEARN.tried[k], s = x && learnScore_(x, tr); return { full: !!(s && s.full), g: s && s.G, ink: tr.ink }; }, look.k);
   if (polys === Q.miss ? got.full : !got.full) out.push(where + ': marked ' + JSON.stringify(got.g) + (polys === Q.miss ? ', full marks for a near miss' : ', not full marks for the right drawing'));
   /* the card's marks tag says the score (shell.js cardScore_), drawn again in place */
@@ -104,16 +114,16 @@ async function main() {
   const { chromium } = require('playwright'), SB = require('./lib/site-browser.js');
   const Qs = questions(), base = (await SB.serve()).replace(/\/$/, ''), br = await chromium.launch();
   let bad = 0;
-  const miss = KINDS.filter(k => !Qs.some(q => q.id === k));
+  const miss = KINDS.concat(CURVES).filter(k => !Qs.some(q => q.id === k));
   const f = (miss.length ? ['no built question of ' + miss.join(', ')] : []).concat(await one(br, base, Qs, ''));
   f.forEach(x => console.error('draw-grid: ' + x)); if (f.length) bad++;
   console.log('draw-grid: ' + (f.length ? 'FAIL' : 'grid questions answered by drawing on their grid at 390 px by touch: snapped on lift, nothing else moves, sent as an attempt, marked by code'));
   if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) {
-    const g = await one(br, base, Qs.filter(q => q.id === 'draw-reflect'), p);
+    const g = await one(br, base, Qs.filter(q => q.id === (p === 'snapall' ? CURVES[0] : 'draw-reflect')), p);
     if (!g.length) { bad++; console.error('draw-grid: planted "' + p + '" was not caught'); } else console.log('draw-grid: planted "' + p + '" caught (' + g[0] + ')');
   }
   await br.close(); SB.closeAll && SB.closeAll();
   process.exit(bad ? 1 : 0);
 }
 if (require.main === module) main().catch(e => { console.error(e && e.stack || e); process.exit(1); });
-module.exports = { PLANTS };
+module.exports = { PLANTS, questions };
