@@ -248,7 +248,8 @@ const learnSchemeOf_ = x => { const t = x && learnWire_(x); return (t && LEARN_S
    Sentence Structure was taken as empty, hidden, and the path stepped back under an address that kept the topic): a failed fetch says nothing
    about the words (LEARN.unheard), so the Finder keeps the choice it offered. tools/checks/words-unheard.js */
 const learnShort_ = x => { const t = learnWire_(x);
-  if ((/^true$/i.test(String(x.lib_pending || '')) || LEARN.unheard.has(t)) && !learnAsk_(x)) return false;
+  if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;
+  if (LEARN.unheard.has(t) && !learnAsk_(x)) return false;
   return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
