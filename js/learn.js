@@ -461,11 +461,18 @@ const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]
   return { pics, words }; };
 const partSeen_ = (h, before) => { const a = partMarks_(h), b = partMarks_([].concat(before).join(' '));
   return a.pics.length ? a.pics.every(p => b.pics.indexOf(p) !== -1) : a.words.every(w => b.words.indexOf(w) !== -1); };
+/* THE GRID A DRAWING SNAPS TO (owner, 24 Dec: you draw with a finger; it snaps to the grid when you lift it): the figure's own ruled grid where
+   the drawn key is wholly on its points (js/mark-draw.js padSnapGrid_), else none and the ink stays as drawn. Worked out once per figure and key. */
+LEARN.snaps = {};
+const LEARN_SNAP_OF_ = new Map();
+const learnSnapOf_ = x => { const F = learnForm_(x), svg = F.figure && x[F.figure], key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
+  const k = key + '\u0000' + svg; if (!LEARN_SNAP_OF_.has(k)) LEARN_SNAP_OF_.set(k, padSnapGrid_(svg, key)); return LEARN_SNAP_OF_.get(k); };
 function learnPad_(x, t, done) {
   const F = learnForm_(x), fig = F.figure && x[F.figure] && !partSeen_(x[F.figure], ((F.parts || {}).before || []).filter(f => f !== F.figure).map(f => x[f])) ? pill_('under', { html: learnHtml_(x[F.figure]) }) : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
-  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t }, join: '', html: lines })] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
+  const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
+  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines })] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     ;
 }
 /* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating task occurrence in hand (the last begun of its rrule,
@@ -582,7 +589,13 @@ const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) 
   P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* each pen point kept in thousandths of the pad. because: should.grow (a person answers by drawing) */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const t = learnPen_.pad.dataset.k; learnPen_ = null; learnInkSoon_(t); } })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null; learnSnapLift_(P, t); learnInkSoon_(t); } }));
+/* THE STROKE LIFTED, SNAPPED (js/mark-draw.js padSnap_): on a pad that snaps, the stroke just ended becomes its exact lines on the grid's points
+   (a tap a cross; a cross already there adds nothing), drawn in its place; the strokes kept are the snapped ones, so what is sent is what shows. */
+function learnSnapLift_(P, t) {
+  const S = P.pad.dataset.snap && LEARN.snaps[t], all = LEARN.strokes[t] || [], i = all.indexOf(P.s); if (!S || i < 0 || typeof padSnap_ !== 'function') return;
+  const out = padSnap_(P.s, S, all.filter(s => s !== P.s)); all.splice(i, 1, ...out); P.line.remove();
+  out.forEach(s => pillStroke_(P.pad).setAttribute('points', learnLine_(s))); } /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their entries (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
 function learnKeep_(t, x, o) {

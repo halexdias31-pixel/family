@@ -119,15 +119,51 @@ jobs:
       - name: A tap moves nothing but itself
         timeout-minutes: 3
         run: node tools/tap-still.js --plants
+  # A GRID QUESTION ANSWERED BY DRAWING (owner, 24 Dec, owner.json "One shape for every question"): tools/draw-grid.js, in a real chromium
+  # as an iPhone with touch: drawn on the question's own grid, snapped on lift, nothing else moves, sent as an attempt, marked by code; planted breaks.
+  draw:
+    name: checks draw
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ steps.pw.outputs.v }}
+      - name: Chromium
+        timeout-minutes: 2
+        run: timeout 100 npx playwright install chromium-headless-shell || timeout 100 npx playwright install chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+      - name: Unpack the build
+        run: tar -xzf built.tgz && rm built.tgz
+      - name: A grid question answered by drawing on its grid, by touch at 390 px
+        timeout-minutes: 4
+        run: node tools/draw-grid.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
-    needs: [build, shard, sweep]
+    needs: [build, shard, sweep, draw]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Every shard green
-        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success && test "${{ needs.sweep.result }}" = success
+        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success && test "${{ needs.sweep.result }}" = success && test "${{ needs.draw.result }}" = success
       - uses: actions/checkout@v5
         if: failure() && github.ref == 'refs/heads/main'
       - name: A red run on main tells the owner

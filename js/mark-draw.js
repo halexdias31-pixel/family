@@ -969,4 +969,35 @@ function markDrawnSound_(key, svg, marks) {
     .concat([S.map(s => s.map((v, i) => i % 2 ? cy + (v - cy) * MARK_DRAW_.stretch : cx + (v - cx) * MARK_DRAW_.stretch))]);
   return misses.some(M => { const r = DRAW_MARK.mark(M, K, fig, marks); return !!r && r.got < r.of; });
 }
-if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK };
+/* WHAT YOU DRAW SNAPS TO THE GRID WHEN YOU LIFT (owner, 24 Dec, owner.json "One shape for every question"): where the answer is on the grid's
+   points, the grid is the answering space and a stroke lifted is made exact. Derived from the answer, nothing per question: the figure has a
+   ruled grid (padGrid_), the key is read in grid squares, and every piece of it is a point or a line between points (`at`) wholly on grid
+   points; a curve, a line at a measured angle or one only through two points is left as drawn. padSnapGrid_ gives the grid in the pad's
+   thousandths, or null. */
+const PAD_SNAP_ = { simplify: 0.35, tap: 0.5, cross: 0.2 }; /* in squares: how far a hand's wobble is smoothed, a stroke smaller than this is a tap (a point, drawn as a cross), the cross's arm */
+const padOnPoints_ = K => { const flat = v => (Array.isArray(v) ? [].concat(...v.map(flat)) : [v]), fit = p => (p.is === 'point' || (p.is === 'line' && !p.as)) && Array.isArray(p.at) && p.at.length && !p.or && !p.any;
+  return !!K && ((K.frame || {}).is || 'grid') === 'grid' && Array.isArray(K.pieces) && K.pieces.length > 0 && K.pieces.every(p => fit(p) && flat(p.at).every(v => typeof v === 'number' && Math.abs(v - Math.round(v)) < 1e-6)); };
+function padSnapGrid_(svg, key) {
+  const G = padGrid_(svg); let K = null; try { K = typeof key === 'string' ? JSON.parse(key) : key; } catch (e) { K = null; }
+  if (!G || !padOnPoints_(K)) return null;
+  const vb = G.vb, X = G.xs.map(v => (v - vb[0]) / vb[2] * 1000), Y = G.ys.map(v => (v - vb[1]) / vb[3] * 1000);
+  return { x0: X[0], y0: Y[0], sx: (X[X.length - 1] - X[0]) / (X.length - 1), sy: (Y[Y.length - 1] - Y[0]) / (Y.length - 1), nx: X.length - 1, ny: Y.length - 1 };
+}
+/* ONE STROKE LIFTED, SNAPPED: its corners (the hand's wobble smoothed away) moved to the nearest grid points; a tap, or a stroke that shrinks to
+   one point, is that point's cross. Returns the strokes it becomes ([[x, y], …] in thousandths): none for a cross already there (`have`). */
+function padSnap_(s, S, have) {
+  if (!S || !s || !s.length) return s ? [s] : [];
+  const rd = (a, n) => Math.min(n, Math.max(0, Math.round(a))), at = p => [(p[0] - S.x0) / S.sx, (p[1] - S.y0) / S.sy], U = s.map(at);
+  const node = p => [rd(p[0], S.nx), rd(p[1], S.ny)], back = p => [Math.round(S.x0 + p[0] * S.sx), Math.round(S.y0 + p[1] * S.sy)];
+  const xs = U.map(p => p[0]), ys = U.map(p => p[1]);
+  const cross = c => { const a = PAD_SNAP_.cross, same = t => { const m = node(at([(t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2])); return m[0] === c[0] && m[1] === c[1]; };
+    if ((have || []).some(t => t.length === 2 && same(t))) return [];
+    return [[back([c[0] - a, c[1] - a]), back([c[0] + a, c[1] + a])], [back([c[0] + a, c[1] - a]), back([c[0] - a, c[1] + a])]]; };
+  if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < PAD_SNAP_.tap) return cross(node([xs.reduce((a, b) => a + b, 0) / xs.length, ys.reduce((a, b) => a + b, 0) / ys.length]));
+  const rdp = (P, e) => { if (P.length < 3) return P; const a = P[0], b = P[P.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = -1, k = 0;
+    P.forEach((p, i) => { const d = L ? Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L : Math.hypot(p[0] - a[0], p[1] - a[1]); if (d > m) { m = d; k = i; } });
+    return m <= e ? [a, b] : rdp(P.slice(0, k + 1), e).slice(0, -1).concat(rdp(P.slice(k), e)); };
+  const V = rdp(U, PAD_SNAP_.simplify).map(node).filter((p, i, A) => !i || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]);
+  return V.length < 2 ? cross(V[0]) : [V.map(back)];
+}
+if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };
