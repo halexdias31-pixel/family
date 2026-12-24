@@ -8,7 +8,7 @@ const BOOK = 'TB-AQA-8461'; /* GCSE Biology, point by point */
 const PLANTS = { withheld: t => t.replace("if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;", '') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: AT, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 120000 });
+  const pg = await SB.open({ as: 'none', at: AT, js: PLANTS[plant], answer: q => q.action === 'task' && q.door === 'get' ? { success: true, tasks: {} } : null /* the Ledger answers no words, as live did */, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 120000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => ({ path: STUFF.filters.map(c => c.detail + '=' + c.value), cards: document.querySelectorAll('#s-stuff .card').length }));
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
