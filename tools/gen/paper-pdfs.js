@@ -68,9 +68,15 @@ const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4
 /* A PAGE AS ITS QUESTIONS SIT ON IT: a control code the text layer keeps (Pearson's papers set a backspace after a number: "9\t\b") is a
    space, and a page whose every line is pushed right (a margin note set upright down its edge, "DO NOT WRITE IN THIS AREA") is brought
    back to its own left edge, so a number at that edge is read where it is printed */
+const TEMPLATE_RE = /^\s*KS\d item(?:Page|\s+\w+\s+template)\b|^\s*(?:\w+\s+)?\d{0,2}\s*version \d\.\d\b|^\s*template(?:\s+[A-Z][A-Z0-9]{7,})?\s*$/;
+/* (and its item stamp, "M004803 – 17 October 2017 3:07 PM – Version 4", with the item's code and working name before it, "3C3 3C2 Using Inverses") */
+const STAMP_RE = /\s*\bM\d{6} \u2013 \d{1,2} [A-Z][a-z]+ \d{4} \d{1,2}:\d\d [AP]M \u2013 Version \d+\s*$/;
+const unstamp = l => (TEMPLATE_RE.test(l) ? '' : STAMP_RE.test(l) ? (l = l.replace(STAMP_RE, ''), /^\s*(?:\d[A-Z]\d+[a-z]?\b|$)/.test(l) ? '' : l) : l);
 function pageLeft(text) {
   return String(text).replace(new RegExp(require('../lib/patterns.js').CONTROL_CHARS.source, 'g'), ' ').split('\f').map(pg => {
-    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !NOT_WRITE_RE.test(l));
+    /* a typesetter's footer left in the print (STA 2018: "KS2 itemPage 4 oftemplate", "KS2 item arithmetic template version 2.1 (2017)") is
+       no one's words, and set at the margin it hid every number set in from it on that page */
+    const L = pg.split('\n').map(unstamp), lines = L.filter(l => l.trim() && !NOT_WRITE_RE.test(l));
     const ind = lines.length ? Math.min(...lines.map(l => l.search(/\S/))) : 0;
     /* a page's own number, a bare figure set in from the margin as its last line of print (before its barcode), is no question's number
        (a number at the margin may be a question's, set apart from its words) */
@@ -128,6 +134,10 @@ function parts(text, paperId, loose, dotted) {
         const fr = /^\s*\u27e6[fq]:([\d\u2212]{1,3})\u241f(\d{1,3})\u27e7\s*\n$/.exec(above);
         if (fr && /\d(?=\s*(?:\[\d{1,2} marks?\]|\(\d{1,2}\))?\s*$)/.test(cur.text)) { cur.text = cur.text.replace(/(\d)(?=\s*(?:\[\d{1,2} marks?\]|\(\d{1,2}\))?\s*$)/, '$1\u27e6q:' + fr[1] + '\u241f' + fr[2] + '\u27e7'); above = ''; }
         if (above) cur.text = above.replace(/^/gm, '') + cur.text;
+        /* A FRACTION ACROSS THE LABEL (STA 2018 "3/4 of 1,000 =": its 3 on the line above, its 4 on the label's line, alone): the numerator, with
+           the words after it, comes down from the part above to sit over its denominator */
+        { const prev = out[out.length - 1], P = prev ? prev.text.split('\n') : [], d = /^\s*(\d{1,3})\s*$/.exec(cur.text), t = P.length ? /^(\s+)(\d{1,3})(\s+\S.*)$/.exec(P[P.length - 1]) : null;
+          if (d && t && t[1].length > m[0].trimEnd().length) { prev.text = P.slice(0, -1).join('\n'); cur.text = ' \u27e6f:' + t[2] + '\u241f' + d[1] + '\u27e7' + t[3]; } }
         out.push(cur); return;
       }
     }
