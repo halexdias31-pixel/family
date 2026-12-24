@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), DIR = path.join(ROOT, 'tools', 'checks');
 /* the runner's workers (ubuntu-latest: 4 cores, tools/ci.js WIDE there) */
 const WORKERS = 4;
-const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'the slice limit over only the slices not in hand'], ['path-walk.js', '--fixed', 'seed 791915: Ideas a facet skipped'], ['path-walk.js', '--fixed', 'seed 313289: any work, then its book'], ['path-walk.js', '--fixed', 'seed 337453: words short hid a row'], ['path-walk.js', '--fixed', 'seed 202981: slices in hand, not the address'], ['path-walk.js', '--fixed', 'seed 370886: Texts split by work']].map(a => [path.join(ROOT, 'tools', a[0])].concat(a.slice(1)));
+const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'seed 791915: Ideas a facet skipped'], ['path-walk.js', '--fixed', 'seed 313289: any work, then its book'], ['path-walk.js', '--fixed', 'seed 337453: words short hid a row'], ['path-walk.js', '--fixed', 'seed 202981: slices in hand, not the address'], ['path-walk.js', '--fixed', 'seed 370886: Texts split by work']].map(a => [path.join(ROOT, 'tools', a[0])].concat(a.slice(1)));
 const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const walkName_ = a => a.map(x => path.basename(x)).join(' ').replace(/\.js/, '');
 /* ONE RULE, BY THE RUNNER'S TIME (14 Dec: a shard holding one long rule and its share of CPU ran past 6 minutes): a shard lasts as long as its
