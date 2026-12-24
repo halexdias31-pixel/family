@@ -747,13 +747,14 @@ function newRows(pid, got, cards, sheet) {
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
    reading booklets; the minted papers' count is returned (the run deploys when any went) */
-function packs(packDir, made_rows, paperOf, booklets) {
+function packs(packDir, made_rows, paperOf, booklets, asked) {
   let minted = 0; fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
     /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
     const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
     const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
     const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
-    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
+    /* (a paper asked for by name is sent again though sent unchanged: 24 Dec, rows written to a questions book since replaced) */
+    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h || (asked && asked.has(pid)));
     /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
     todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
@@ -892,7 +893,7 @@ async function words_main(argv) {
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
-  if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
+  if (packDir) minted = packs(packDir, made_rows, paperOf, booklets, args.length ? new Set(pids) : null);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
   if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
   if (keyer.figs) console.log('paper-parse --words: questions given their sheet\'s figures: ' + keyer.figs.length);
