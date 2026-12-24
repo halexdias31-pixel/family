@@ -110,6 +110,7 @@ jobs:
         with:
           path: data/q/w
           key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
+          restore-keys: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}-
       - name: The public words, built with the site
         id: words
         run: |
@@ -122,6 +123,13 @@ jobs:
         with:
           path: data/q/w
           key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
+      # A PART FETCHED (the fetch has five minutes a deploy): kept under its run, so the next deploy asks only for the rest
+      - name: The public words fetched so far, for the next deploy
+        if: steps.words.outputs.fresh != 'true' && steps.wordscache.outputs.cache-hit != 'true' && steps.libgen.outputs.gen != 'none'
+        uses: actions/cache/save@v4
+        with:
+          path: data/q/w
+          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}-${{ github.run_id }}
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |
