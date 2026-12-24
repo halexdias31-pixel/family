@@ -81,7 +81,7 @@ function marker(read, plant) {
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   /* THE ONE MARK AS THE SERVER RUNS IT (js/shared-mark-one.js markOne_; owner, 24 Dec): its verdict, its criteria, the scheme's forms */
-  vm.runInNewContext(read('js/shared-lost.js') + '\n' + mk + '\n' + lv + '\n' + read('js/mark-words.js') + '\n' + read('js/shared-mark-one.js') + '\nconst A_ = ' + JSON.stringify(A) + ';\n' +
+  vm.runInNewContext(read('js/shared-lost.js') + '\n' + mk + '\n' + lv + '\n' + '\n' + read('js/shared-mark-one.js') + '\nconst A_ = ' + JSON.stringify(A) + ';\n' +
     'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     'const learnCheck_ = (x, g) => markCheck_(x, g, A_); const learnMarkOf_ = (x, g, v) => markOne_(x, g, v, A_, learnMarkData_()).ok; const learnCriteria_ = (x, g) => markCriteria_(x, g, A_, learnMarkData_());\n' +
     '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.steps = (k, g, of) => markSteps_(k, g, of); this.crit = (x, g) => learnCriteria_(x, g); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
