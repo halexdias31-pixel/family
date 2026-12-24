@@ -486,7 +486,7 @@ function markCriteria_(x, given, A, D) {
   MARK_LEVEL.lastIndex = 0;
   if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
     /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
-    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? markMethod_(key, typed, of) : null;
+    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? [markSteps_(key, typed, of), markMethod_(key, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null; /* each mark one step where the scheme splits (markSteps_) */
     return M && M.marks > 0 ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
@@ -524,6 +524,14 @@ function markAnswerAs_(x, given, verdict, A, D) {
   return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
 }
 if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+/* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
+function markShows_(typed) {
+  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
+  const esc = n => String(n).replace('.', '\\.');
+  return k => { const sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';
+    const one = (a, b) => new RegExp('(^|[^\\d.])' + esc(a) + sym + esc(b) + '(?![\\d.])').test(g);
+    return one(k.a, k.b) || ((k.op === '+' || k.op === '×') && one(k.b, k.a)) || (k.r != null && new RegExp('=' + esc(k.r) + '(?![\\d.])').test(g)); };
+}
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the
@@ -536,11 +544,35 @@ function markMethod_(scheme, typed, of) {
     while ((c = MARK_CALC.exec(m[2]))) calcs.push({ a: +c[1], op: c[2] === 'x' || c[2] === '*' ? '×' : c[2] === '/' ? '÷' : c[2], b: +c[3], r: c[4] != null ? +c[4] : null });
     if (calcs.length) pts.push({ m: +m[1], calcs, says: m[2].trim().slice(0, LEVELS_.saysMax) }); }
   if (!pts.length) return null;
-  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
-  const shows = k => { const esc = n => String(n).replace('.', '\\.'), sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';
-    const one = (a, b) => new RegExp('(^|[^\\d.])' + esc(a) + sym + esc(b) + '(?![\\d.])').test(g);
-    return one(k.a, k.b) || ((k.op === '+' || k.op === '×') && one(k.b, k.a)) || (k.r != null && new RegExp('=' + esc(k.r) + '(?![\\d.])').test(g)); };
-  const met = pts.filter(p => p.calcs.some(shows)), got = met.reduce((s, p) => s + p.m, 0);
+  const shows = markShows_(typed), met = pts.filter(p => p.calcs.some(shows)), got = met.reduce((s, p) => s + p.m, 0);
   return { marks: Math.min(Math.max(0, of - 1), got), of, level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
 }
 if (typeof module !== 'undefined') module.exports.markMethod_ = markMethod_;
+/* EACH MARK ONE CHECKABLE STEP (owner, data/settings/owner.json: "a 3-mark question has 3 steps; borrowed mark schemes are split into steps
+   the same way"): a scheme whose codes are method and accuracy marks only (`M1 A1`, `P1 P1 P1 A1`) and whose worked solution writes out one
+   calculation per mark (`24 ÷ 0.16 = 150`), the last giving the key, is split mechanically: each method mark is the calculation in its place,
+   met when the typed working shows it (its numbers and operation, either order where the operation allows) or its result as `= r`; the
+   accuracy marks are the key's. A scheme with any other code (B, C), or whose calculations do not number one per mark, is not split: it stays
+   whole-answer marked. Partial marks fall out: a wrong final answer earns the steps its working shows. because: owner */
+const MARK_STEP_CALC = /(?<![\d.]|[+×÷*\/-]\s*)(-?\d+(?:\.\d+)?)\s*([+×÷*\/-]|−)\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|\s*[+×÷*\/⁄-]\s*\d)/g; /* a whole two-number calculation: no chain either side, no fraction after */
+function markStepsOf_(scheme, of) {
+  const text = markLines_(scheme).replace(/&minus;|−/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&mdash;/g, '—').replace(/&frasl;/g, '⁄').replace(HTML_ENTITY_RE, ' '), parts = text.split(/\s—\s/);
+  const head = parts.length > 1 ? parts[1].split(/\.\s/)[0] : '', codes = head.match(/\b[A-Z]\d\b/g) || [];
+  if (!codes.length || codes.some(c => !/^[MPA]/.test(c))) return null;
+  const n = codes.reduce((s, c) => s + +c[1], 0), method = codes.filter(c => c[0] !== 'A').reduce((s, c) => s + +c[1], 0);
+  if (n !== Number(of) || n < 2 || !method || method === n) return null;
+  const calcs = []; let c; MARK_STEP_CALC.lastIndex = 0;
+  const body = parts.slice(1).join(' — ').slice(head.length);
+  while ((c = MARK_STEP_CALC.exec(body))) calcs.push({ a: +c[1], op: c[2] === '*' ? '×' : c[2] === '/' ? '÷' : c[2], b: +c[3], r: +c[4] });
+  const key = markNums_(markLines_(String(scheme).split(/&mdash;|—/)[0]));
+  /* one calculation per method mark, then the key's; or one per method mark, the last giving the key (its result is then the accuracy mark's, not the step's) */
+  const last = calcs.length && key.indexOf(calcs[calcs.length - 1].r) >= 0, steps = calcs.length === method + 1 ? calcs.slice(0, method) : calcs.length === method ? calcs.map((k, i) => i === method - 1 ? Object.assign({}, k, { r: null }) : k) : null;
+  if (!last || !steps) return null;
+  return steps.map(k => ({ m: 1, calcs: [k], says: k.a + ' ' + k.op + ' ' + k.b + (k.r == null ? '' : ' = ' + k.r) }));
+}
+function markSteps_(scheme, typed, of) {
+  const pts = markStepsOf_(scheme, of); if (!pts) return null;
+  const shows = markShows_(typed); const met = pts.filter(p => p.calcs.some(shows));
+  return { marks: met.length, of: Number(of), level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, markStepsOf_ });
