@@ -86,7 +86,7 @@ function ledgerMoveDoor_(p) {
     const from = Math.max(0, Number(p.from) || 0), n = Math.max(0, Math.min(Number(p.n) || LM_.rows, maybe.length - from)), differ = []; let same = 0;
     /* (each book's rows read as one block where they lie together, as a copy leaves them; else one by one) */
     const part = maybe.slice(from, from + n), block = (sh, k) => { const rs = part.map(x => x[k]), lo = Math.min.apply(null, rs), hi = Math.max.apply(null, rs);
-      if (hi - lo < 4 * n + 50) { const V = sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues(); return rs.map(r => V[r - lo]); }
+      if (hi - lo < LM_.rows * LIB_PARTS) { const V = sh.getRange(lo, 1, hi - lo + 1, 3 + LIB_PARTS).getValues(); return rs.map(r => V[r - lo]); }
       return rs.map(r => sh.getRange(r, 1, 1, 3 + LIB_PARTS).getValues()[0]); };
     const VA = n ? block(sa, 1) : [], VB = n ? block(sb, 2) : [];
     part.forEach(([id], i) => { const x = libRowIn_(VA[i]), y = libRowIn_(VB[i]); if (figsIn_(y.json) === x.json) same++; else differ.push(id); });
