@@ -7369,7 +7369,9 @@
    "isosceles"
   ],
   "dfe.ma.g.s8": [
-   "reflect-axis"
+   "reflect-axis",
+   "draw-reflect",
+   "draw-translate"
   ],
   "dfe.ma.g.s9": [
    "similar",
@@ -8012,22 +8014,30 @@
    "turn-face"
   ],
   "dfe.ma.x.geometry-position-and-direction.s4": [
-   "coord-move"
+   "coord-move",
+   "draw-plot",
+   "draw-translate"
   ],
   "dfe.ma.x.geometry-position-and-direction.s5": [
-   "coord-move"
+   "coord-move",
+   "draw-plot",
+   "draw-translate"
   ],
   "dfe.ma.x.geometry-position-and-direction.s6": [
    "rect-vertex"
   ],
   "dfe.ma.x.geometry-position-and-direction.s7": [
-   "coord-move"
+   "coord-move",
+   "draw-plot",
+   "draw-translate"
   ],
   "dfe.ma.x.geometry-position-and-direction.s8": [
    "coord-move-4"
   ],
   "dfe.ma.x.geometry-position-and-direction.s9": [
-   "reflect-axis"
+   "reflect-axis",
+   "draw-reflect",
+   "draw-translate"
   ],
   "dfe.ma.x.number-addition-subtraction-mult.s1": [
    "long-mul"
