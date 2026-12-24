@@ -18,6 +18,7 @@ function run(read, tracked, b) {
   if (!reply) return ['js/learn.js: what learnWords_ makes of the backend\'s reply was not found'];
   const read1 = new Function('d', 'return ' + reply[1] + ';');
   if (read1({}) !== null) out0.push('no reply at all ({}) is read as words that came back empty');
+  if (read1({ error: 'At most 50 tasks at a time.' }) !== null) out0.push('a refused ask ({error}) is read as words that came back empty (live, 24 Dec: a 100-question paper drew nothing)');
   if (read1({ success: false }) !== null) out0.push('a refused reply is read as words');
   if (!read1({ success: true, tasks: { 'ct:X#1': { body: 'b' } } })) out0.push('a reply with words is not read');
   const card = { id: 'ct:X#1', lib_has: 'body' }, out = out0;
