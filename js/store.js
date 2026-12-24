@@ -21,7 +21,7 @@ const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.
    24 Dec: a tap waited on Apps Script and never settled): a read (a file, or a backend door that only reads, `get`/`list`) not answered within
    STORE_.readMs is given up and taken as no signal, so the offline tag stands and backOnline_ retries by itself. A write is never cut short
    (the backend may already have kept it; the outbox owns its retries). */
-const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(o.body))) && typeof AbortSignal === 'function' && AbortSignal.timeout ? Object.assign({}, o, { signal: AbortSignal.timeout(STORE_.readMs) }) : o;
+const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(o.body))) && typeof AbortSignal === 'function' && AbortSignal.timeout ? Object.assign({}, o, { signal: AbortSignal.timeout(o && o.body ? STORE_.askMs : STORE_.readMs) }) : o; /* a backend read is given longer (live, 24 Dec: a paper's question words took 14–30 s from a cold Apps Script, every ask was cut at 20 s and no card ever came) */
 const getNow_ = (u, o) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });
@@ -66,7 +66,7 @@ const SAVE = { again: null, undo: null, until: 0 };
 /* THE STORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): how long an undo is offered (`undoMs`), the
    pause before an outbox reload (`reloadMs`) and before a wait is said (`waitMs`), how much of a failure is kept (`failSaid`), and the
    base a queued id is written in (`idBase`). */
-const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500, retryMs: 5000, readMs: 20000 };
+const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36, outboxTries: 6, outboxWaitMs: [1000, 2000, 4000, 8000, 16000, 30000], loadWaitMs: 20000, loadGraceMs: 500, retryMs: 5000, readMs: 20000, askMs: 60000 };
 /* WITH NO SIGNAL, EVERYTHING SHOWN STAYS AND IT RETRIES BY ITSELF (owner, 23 Dec: "keep showing, retry quietly"): the one offline tag stands in
    the path (waitPill_), and once the device says it is back, or every retryMs while the tag stands, the same retry runs: a save sent again,
    a file asked again by the next paint, a failed load loaded again in place (never a page reload, which would blank the screen). because: persons */

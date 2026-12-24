@@ -56,6 +56,11 @@ jobs:
       - name: Chromium
         timeout-minutes: 3
         run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      # EVERY PAST PAPER OPENS TO ITS QUESTIONS (live, 24 Dec: every "Any question" path stuck dimmed, no card): a sample of real papers across
+      # boards, each opened on the live site with the real backend, must show question cards within 20 s (tools/paper-cards.js).
+      - name: Past papers show their questions, live
+        timeout-minutes: 6
+        run: node tools/paper-cards.js --live --sample 8
       - name: Sweep the live site, every path
         timeout-minutes: 55
         run: node tools/sweep.js --live --full --workers 3 --budget 3000 --json live-sweep.json

@@ -333,7 +333,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
   const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
@@ -356,6 +356,9 @@ function learnWords_(shown) {
       if (have.length) got(have, Object.fromEntries(have.map(t => [t, w[t]]))); askApi(ids.filter(t => !(w && w[t]))); })); });
 }
 const LEARN_PUBLIC_ = 'data/q/w/index.json';
+/* WORDS NEVER HEARD ARE ASKED AGAIN, NEVER GIVEN UP (live, 24 Dec: every question path stuck dimmed, no card ever came, once two asks went unanswered):
+   a question waits for its words (learnShort_), so a card whose fetch failed is forgotten after a pause and asked again by the next paint. */
+const learnHearAgain_ = t => setTimeout(() => { if (!LEARN.unheard.has(t)) return; LEARN.unheard.delete(t); LEARN.again.delete(t); delete LEARN.words[t]; if (typeof paint === 'function') paint(); }, STORE_.retryMs);
 /* a card's group, as tools/lib/public-words.js `group` names it: its prefix, then its paper, else its first key. */
 const learnPublicGroup_ = x => { if (!x) return ''; const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + '|' + String(x.paper_id != null && x.paper_id !== '' ? x.paper_id : x[[].concat(L.key || [])[0]]); };

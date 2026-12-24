@@ -27,7 +27,7 @@ function faults(plant) {
   let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
   if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');
   let store = R('js/store.js'); if (w === 'reads with no timeout') store = store.replace('fetch(u, readCut_(o))', 'fetch(u, o)');
-  if (!/fetch\(u, readCut_\(o\)\)/.test(store) || !/AbortSignal\.timeout\(STORE_\.readMs\)/.test(store)) out.push('js/store.js reads with no timeout: a tap can wait forever');
+  if (!/fetch\(u, readCut_\(o\)\)/.test(store) || !/AbortSignal\.timeout\([^)]*STORE_\.readMs\)/.test(store)) out.push('js/store.js reads with no timeout: a tap can wait forever');
   return out;
 }
 module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',

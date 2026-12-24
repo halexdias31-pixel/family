@@ -119,6 +119,9 @@ jobs:
       - name: A tap moves nothing but itself
         timeout-minutes: 3
         run: node tools/tap-still.js --plants
+      - name: Past papers show their questions
+        timeout-minutes: 3
+        run: node tools/paper-cards.js --sample 4 --plants
   # A GRID QUESTION ANSWERED BY DRAWING (owner, 24 Dec, owner.json "One shape for every question"): tools/draw-grid.js, in a real chromium
   # as an iPhone with touch: drawn on the question's own grid, snapped on lift, nothing else moves, sent as an attempt, marked by code; planted breaks.
   draw:
