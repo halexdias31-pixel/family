@@ -4,6 +4,7 @@
    the topic stays on the path and its chapters are drawn. Planted: such a row withheld like a question without its words. because: should.now */
 'use strict';
 const AT = '#type=Task&category=Info+cards&subject=Biology&book=GCSE+Biology,+point+by+point&topic=Cell+Biology';
+const BOOK = 'TB-AQA-8461'; /* GCSE Biology, point by point */
 const PLANTS = { withheld: t => t.replace("if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;", '') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -19,6 +20,9 @@ function faults(plant) {
   const out = [];
   if (g.path.indexOf('topic=Cell Biology') === -1) out.push('the topic fell off the path (' + g.path.join(' › ') + ')');
   if (!g.cards) out.push('no chapter drawn at the topic');
+  /* EVERY PENDING ROW DRAWN, not the topic alone (a chapter with words held the topic on the path while the pending ones were withheld) */
+  const tb = require('../../data/textbooks.json'), pend = (tb.rows || tb).filter(x => x.book_id === BOOK && /(^|,\s*)Cell Biology(\s*,|$)/.test(x.topics || '') && /^true$/i.test(String(x.lib_pending || '').trim())).length;
+  if (g.cards < pend) out.push(g.cards + ' cards drawn at the topic, which holds ' + pend + ' pending rows');
   return out;
 }
 module.exports = { fail: 'a row whose words have not reached the Ledger is withheld', pass: 'a row whose words are still on their way stays a card, and its topic on the path', run: (r, t, p) => faults(p && p.p), breaks: [{ what: 'a pending row withheld like a question without its words', p: 'withheld' }] };

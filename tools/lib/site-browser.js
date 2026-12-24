@@ -39,7 +39,7 @@ function wordsFrom(d, rs, idOf, into) {
   const out = into || new Map();
   /* A ROW THE CLONE HOLDS NO WORDS FOR (a textbook's chapters, lib_pending: their words newer than the pinned commit) is answered with no
      words, as the Ledger answers one whose words were never pushed (live 23 Dec, Astronomy): every check meets that case (js/learn.js learnShort_) */
-  (Array.isArray(rs) ? rs : []).forEach(r => { const id = idOf(d, r); if (!id) return; const w = {}, has = r.lib_has;
+  (Array.isArray(rs) ? rs : []).forEach(r => { const id = idOf(d, r); if (!id) return; const w = {}, has = /^true$/i.test(String(r.lib_pending || '').trim()) ? '' : r.lib_has;
     (has != null ? String(has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : f === 'html' ? '<p>Made-up ' + f + '</p>' : 'Made-up ' + f; /* markup only where the field is markup (raw-markup: a notes field drew "<p>") */ });
     /* A DRAWING ROW SHARES ITS CHAPTER'S ID (anim, no lib_has): its fields join the chapter's words, never replace them with none (a GCSE
        English chapter's words lost so, the card dropped, its topic gone from the path: sweep 51531215812, path-lost) */
