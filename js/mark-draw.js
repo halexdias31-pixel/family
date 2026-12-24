@@ -974,7 +974,7 @@ function markDrawnSound_(key, svg, marks) {
    ruled grid (padGrid_), the key is read in grid squares, and every piece of it is a point or a line between points (`at`) wholly on grid
    points; a curve, a line at a measured angle or one only through two points is left as drawn. padSnapGrid_ gives the grid in the pad's
    thousandths, or null. */
-const PAD_SNAP_ = { simplify: 0.35, tap: 0.5, cross: 0.2 }; /* in squares: how far a hand's wobble is smoothed, a stroke smaller than this is a tap (a point, drawn as a cross), the cross's arm */
+const PAD_SNAP_ = { simplify: MARK_DRAW_.stepTol, tap: 0.5, cross: MARK_DRAW_.cross }; /* in squares: a hand's wobble within the marker's own tolerance is smoothed away; a stroke smaller than half a square is a tap (a point, drawn as the marker's cross) */
 const padOnPoints_ = K => { const flat = v => (Array.isArray(v) ? [].concat(...v.map(flat)) : [v]), fit = p => (p.is === 'point' || (p.is === 'line' && !p.as)) && Array.isArray(p.at) && p.at.length && !p.or && !p.any;
   return !!K && ((K.frame || {}).is || 'grid') === 'grid' && Array.isArray(K.pieces) && K.pieces.length > 0 && K.pieces.every(p => fit(p) && flat(p.at).every(v => typeof v === 'number' && Math.abs(v - Math.round(v)) < 1e-6)); };
 function padSnapGrid_(svg, key) {
@@ -994,10 +994,21 @@ function padSnap_(s, S, have) {
     if ((have || []).some(t => t.length === 2 && same(t))) return [];
     return [[back([c[0] - a, c[1] - a]), back([c[0] + a, c[1] + a])], [back([c[0] + a, c[1] - a]), back([c[0] - a, c[1] + a])]]; };
   if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < PAD_SNAP_.tap) return cross(node([xs.reduce((a, b) => a + b, 0) / xs.length, ys.reduce((a, b) => a + b, 0) / ys.length]));
-  const rdp = (P, e) => { if (P.length < 3) return P; const a = P[0], b = P[P.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = -1, k = 0;
-    P.forEach((p, i) => { const d = L ? Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L : Math.hypot(p[0] - a[0], p[1] - a[1]); if (d > m) { m = d; k = i; } });
-    return m <= e ? [a, b] : rdp(P.slice(0, k + 1), e).slice(0, -1).concat(rdp(P.slice(k), e)); };
-  const V = rdp(U, PAD_SNAP_.simplify).map(node).filter((p, i, A) => !i || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]);
+  /* the corners kept: the hand's wobble smoothed (rdp, by index), each moved to its grid point; then a snapped corner the stroke does not
+     really turn at (every point between its neighbours within half a square of the line joining them) is no corner and goes */
+  const dl = (p, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (L * L))) : 0;
+    return Math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1])); };
+  const rdp = (i, j, e) => { let m = -1, k = i; for (let n = i + 1; n < j; n++) { const d = U[i][0] === U[j][0] && U[i][1] === U[j][1] ? Math.hypot(U[n][0] - U[i][0], U[n][1] - U[i][1]) : dl(U[n], U[i], U[j]); if (d > m) { m = d; k = n; } }
+    return m <= e ? [i, j] : rdp(i, k, e).slice(0, -1).concat(rdp(k, j, e)); };
+  let C = rdp(0, U.length - 1, PAD_SNAP_.simplify).map(n => ({ n, p: node(U[n]) }));
+  /* each corner the grid point (of those around it) its two sides fit the stroke best by: a wobble near a gentle corner can round to the next point */
+  const fit = (a, p, b) => U.slice(a.n, b.n + 1).reduce((t, q) => { const d = Math.min(dl(q, a.p, p), dl(q, p, b.p)); return t + d * d; }, 0);
+  for (let i = 1; i < C.length - 1; i++) { let best = C[i].p, bf = fit(C[i - 1], best, C[i + 1]);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const p = node([C[i].p[0] + dx, C[i].p[1] + dy]), f = fit(C[i - 1], p, C[i + 1]); if (f < bf) { bf = f; best = p; } }
+    C[i].p = best; }
+  for (let i = C.length - 2; i > 0; i--) { const a = C[i - 1], b = C[i + 1];
+    if (U.slice(a.n, b.n + 1).every(q => dl(q, a.p, b.p) < PAD_SNAP_.tap)) C.splice(i, 1); }
+  const V = C.map(c => c.p).filter((p, i, A) => !i || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]);
   return V.length < 2 ? cross(V[0]) : [V.map(back)];
 }
 if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };

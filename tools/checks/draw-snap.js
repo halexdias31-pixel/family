@@ -46,6 +46,6 @@ function faults(read, plant) {
   NEVER.forEach(id => { if (snapped.has(id)) out.push(id + ': a curve or measured angle was snapped to grid points'); });
   return out.slice(0, 12);
 }
-module.exports = { fail: 'a drawing does not snap to the grid or is not marked by code', pass: 'drawings snap to the grid when lifted, derived from the answer, and are marked by code',
+module.exports = { MUST, fail: 'a drawing does not snap to the grid or is not marked by code', pass: 'drawings snap to the grid when lifted, derived from the answer, and are marked by code',
   run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the stroke never snapped', p: 'raw' }, { what: 'a curve\'s key snapped', p: 'curve' }, { what: 'a corner rounded the wrong way', p: 'floor' }] };
 if (require.main === module) { const fs = require('fs'); const f = faults(p => fs.readFileSync(path.join(ROOT, p), 'utf8'), null); f.forEach(x => console.error('draw-snap: ' + x)); console.log('draw-snap: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

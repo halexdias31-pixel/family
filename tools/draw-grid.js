@@ -12,7 +12,7 @@
    finger; the marker gives full marks to anything. Run in the sweep job (.github/workflows/checks.yml), which has the chromium. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
-const KINDS = ['draw-reflect', 'draw-translate', 'draw-plot'];
+const KINDS = require('./checks/draw-snap.js').MUST; /* reflections, translations, plotting: the templates the snap check holds */
 const PLANTS = {
   raw: { js: [/\/js\/mark-draw\.js/, t => t.replace('if (!S || !s || !s.length) return s ? [s] : [];', 'return [s];')] },
   move: { css: '\nbody:has(.ans-pad polyline) #s-stuff > :first-child { transform: translateY(12px); }' },
@@ -89,7 +89,7 @@ async function one(br, base, Qs, plant) {
     await pg.route('**://script.google.com/**', async r => { let q = {}; try { q = JSON.parse(r.request().postData() || '{}'); } catch (e) { /* a GET */ }
       const a = SB.fixtureAnswer ? SB.fixtureAnswer(q, null) : null; r.fulfill({ status: 200, contentType: 'application/json', body: a ? JSON.stringify(a) : body }); });
     if (P.js) await pg.route(P.js[0], async r => { const res = await r.fetch(); r.fulfill({ response: res, body: P.js[1](await res.text()) }); });
-    if (P.css) await pg.route(/\/style\.css/, async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + P.css }); });
+    if (P.css) await pg.route(u => u.pathname.endsWith('/style.css'), async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + P.css }); });
     await pg.goto(base + '/?nobundle' + Q.at);
     try { await pg.waitForFunction(() => !!document.querySelector('.ans-pad[data-k]') && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }); await pg.waitForTimeout(500);
       await pg.evaluate(() => { const s = document.createElement('div'); s.style.height = '2000px'; document.body.appendChild(s); }); /* room below, so a page that scrolled under the finger could */
