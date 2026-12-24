@@ -47,7 +47,8 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   row: ['p', { class: 'chips' }], pair: ['span', { class: 'pair' }], /* tags that read as one (a mark and its "of N"): never apart, css .pair */ card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
-  draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
+  draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'],
+  fig: ['svg', { class: 'room-fig', role: 'img', xmlns: 'http://www.w3.org/2000/svg' }], rect: ['rect'], 'svg-text': ['text'] }; /* a room's front view (roomFig_) */ /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
@@ -519,7 +520,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, legoSayMax: 30 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -560,7 +561,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
    how many, "3001 x4"); the counted pieces said as got of the set's own total (data/lego-sets.json `pieces`), in the mark's two tags.
    tools/checks/tool-tasks.js */
 function legoPad_(x) {
-  return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') } }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') } }),
+  return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: ' ' }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') }, hint: { w: 'lego-parts-hint' } }),
     pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' }), pill_('body', { attrs: { class: 'lego-list' } })] });
 }
 /* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
@@ -570,9 +571,9 @@ const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
   const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
   legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
-    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; if (b.classList.contains('lego-set')) legoList_(f, String(set).trim()); }); });
+    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; const nm = f.querySelector('.lego-name'), t = String(set).trim(); if (nm) nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); if (b.classList.contains('lego-set')) legoList_(f, t, !!s); }); });
 /* THE SET'S CHECKLIST (owner, 21 Dec): a set with an inventory (data/lego/<set>.json, Rebrickable's parts list fetched once, spares left out)
-   is shown part by part in tags: the part and colour, how many it needs, how many found (typed, Write…), then what is missing (Done when
+   is shown part by part in tags: the part and colour, how many it needs, how many found (typed, Write…), then what is missing, first (how many, and which once few are left; Done when
    none is) and, where the parts have weights, the expected weight beside the weighed one. What was found is kept per person in their own Docket cell (`lego`), by the
    one Docket save; a guest's stays on this page. No AI: counting only. */
 const LEGO_INV_ = {};
@@ -582,17 +583,17 @@ const legoKey_ = p => p.part + '/' + p.colour;
 const legoFound_ = set => { if (!LEGO_FOUND_[set]) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; LEGO_FOUND_[set] = Object.assign({}, (c.lego || {})[set] || {}); } return LEGO_FOUND_[set]; };
 const legoHas_ = (F, p) => Number(F[legoKey_(p)]) || 0;
 const legoSums_ = (f, set, I) => { const F = legoFound_(set), left = I.parts.filter(p => legoHas_(F, p) < p.qty), m = f.querySelector('.lego-missing'), w = f.querySelector('.lego-expect');
-  if (m) m.textContent = left.length ? left.map(p => (p.qty - legoHas_(F, p)) + ' \u00d7 ' + p.name + ' (' + p.colour + ')').join('; ') : sayRaw_({ w: 'done' });
+  if (m) m.textContent = left.length ? sayRaw_({ w: 'lego-missing', vars: { n: left.reduce((n, p) => n + p.qty - legoHas_(F, p), 0) } }) + (left.length <= MEASURE_.legoSayMax ? ': ' + left.map(p => (p.qty - legoHas_(F, p)) + ' \u00d7 ' + p.name + ' (' + p.colour + ')').join('; ') : '') : sayRaw_({ w: 'done' });
   const g = I.parts.every(p => Number(p.weight_g) > 0) ? I.parts.reduce((s, p) => s + p.qty * Number(p.weight_g), 0) : 0;
   if (w) w.textContent = g ? '\u2248 ' + sayRaw_({ num: Math.round(g), unit: 'gram' }) : '\u00a0'; };
-function legoList_(f, set) { const at = f.querySelector('.lego-list'); if (!at) return;
+function legoList_(f, set, known) { const at = f.querySelector('.lego-list'); if (!at) return; if (!known) { at.innerHTML = ''; return; }
   legoInv_(set).then(I => { if (!at.isConnected || ((f.querySelector('.lego-set') || {}).value || '').trim() !== set) return;
-    if (!I || !Array.isArray(I.parts)) { at.innerHTML = ''; return; }
+    if (!I || !Array.isArray(I.parts)) { at.innerHTML = pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: { w: 'lego-no-list' } }) }); return; }
     const F = legoFound_(set);
-    at.innerHTML = I.parts.map(p => pill_('row', { html: [pill_('said', { text: p.name + ' \u00b7 ' + p.colour }), pill_('said', { text: '#' + p.part }), pill_('said', { text: { w: 'of-n', vars: { n: p.qty } } }),
-      pill_('typed', { attrs: { class: 'lego-found', inputmode: 'numeric', value: F[legoKey_(p)] != null ? String(F[legoKey_(p)]) : '' }, data: { set, k: legoKey_(p) }, label: { w: 'write' }, hint: { w: 'write' } })] })).join('')
-      + pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: ' ' })] })
-      + pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: ' ' })] });
+    at.innerHTML = pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: '\u00a0' })] })
+      + (I.parts.every(p => Number(p.weight_g) > 0) ? pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'lego-weighed' }, hint: { w: 'lego-weighed' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: '\u00a0' })] }) : '')
+      + I.parts.map(p => pill_('row', { html: [pill_('said', { text: p.name + ' \u00b7 ' + p.colour }), pill_('said', { text: '#' + p.part }), pill_('said', { text: { w: 'of-n', vars: { n: p.qty } } }),
+      pill_('typed', { attrs: { class: 'lego-found', inputmode: 'numeric', value: F[legoKey_(p)] != null ? String(F[legoKey_(p)]) : '' }, data: { set, k: legoKey_(p) }, label: { w: 'write' }, hint: { w: 'write' } })] })).join('');
     legoSums_(f, set, I); }); }
 let LEGO_SAVE_T_ = 0;
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-found')) return;
@@ -635,16 +636,64 @@ function roomBest_(R) {
       its.forEach((jt, j) => { if (j <= i || at[i] === at[j]) return; [at[i], at[j]] = [at[j], at[i]]; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else [at[i], at[j]] = [at[j], at[i]]; }); }); }
   return { at, score: now, lay: roomLay_(R, P, at) };
 }
-const roomHtml_ = R => { const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))];
-  return [R.placeholder ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-placeholder'] }, text: R.placeholderSay || '' }) }) : ''].concat(...stacks.map(u =>
-    [pill_('head', { text: u })].concat(L.filter(l => l.p.stack === u).reverse().map(l => pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'room-shelf'] },
+/* THE ROOM AS LINES (owner, 21 Dec: photos/measurements in, no AI): a person writes their own room, one thing a line, in cm; data/room.json is
+   the example it starts from (its rules, weights and words kept). "shelves NAME: N x W x D, H tall[, from B][, holds K kg]" is a stack of N
+   adjustable shelves; "surface NAME: W x D at TOP[, C clear][, holds K kg]" a desk, a floor patch; "NAME: W x D x H WEIGHT USE [GROUP]" a thing
+   (WEIGHT one of R.kg, USE one of R.uses). A line not understood is said by its number, never guessed. Pure. tools/checks/room-organiser.js */
+const ROOM_N_ = '(\\d+(?:\\.\\d+)?)', ROOM_X_ = '\\s*[x\u00d7*]\\s*', ROOM_HOLDS_ = '(?:\\s*,\\s*holds\\s*' + ROOM_N_ + '\\s*kg)?';
+const ROOM_SHELVES_ = new RegExp('^shelves\\s+(.+?)\\s*:\\s*(\\d+)' + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s*,\\s*' + ROOM_N_ + '\\s*tall(?:\\s*,\\s*from\\s*' + ROOM_N_ + ')?' + ROOM_HOLDS_ + '$', 'i');
+const ROOM_SURFACE_ = new RegExp('^surface\\s+(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+at\\s+' + ROOM_N_ + '(?:\\s*,\\s*' + ROOM_N_ + '\\s*clear)?' + ROOM_HOLDS_ + '$', 'i');
+const ROOM_THING_ = new RegExp('^(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+(\\w+)\\s+(\\w+)(?:\\s+(.+))?$', 'i');
+function roomParse_(text, R) {
+  const out = Object.assign({}, R, { units: [], surfaces: [], objects: [], placeholder: false }), bad = [], D = R.defaults || {};
+  String(text || '').split('\n').forEach((raw, i) => { const l = raw.trim(); if (!l || l[0] === '#') return; let m;
+    if ((m = ROOM_SHELVES_.exec(l))) { const n = Math.min(Number(m[2]), 20), base = m[6] != null ? +m[6] : (D.base || 0), h = +m[5];
+      if (n < 1 || h <= base) { bad.push(i + 1); return; }
+      out.units.push({ name: m[1], base, height: h, shelves: Array.from({ length: n }, () => ({ w: +m[3], d: +m[4], gap: (h - base) / n, adjustable: true, maxKg: m[7] != null ? +m[7] : D.shelfKg })) }); return; }
+    if ((m = ROOM_SURFACE_.exec(l))) { out.surfaces.push({ name: m[1], w: +m[2], d: +m[3], top: +m[4], gap: m[5] != null ? +m[5] : D.clear, maxKg: m[6] != null ? +m[6] : D.surfaceKg }); return; }
+    if ((m = ROOM_THING_.exec(l)) && (R.kg || {})[m[5].toLowerCase()] != null && (R.uses || {})[m[6].toLowerCase()] != null) {
+      out.objects.push({ name: m[1], w: +m[2], d: +m[3], h: +m[4], weight: m[5].toLowerCase(), use: m[6].toLowerCase(), group: (m[7] || m[1]).trim().toLowerCase() }); return; }
+    bad.push(i + 1); });
+  return { R: out, bad };
+}
+/* the example room as those lines (the box's first words): roomParse_(roomText_(R)) arranges as R does */
+const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null && k !== d ? ', holds ' + k + ' kg' : '');
+  return [].concat((R.units || []).map(u => { const s = (u.shelves || [])[0] || {}; return 'shelves ' + u.name + ': ' + (u.shelves || []).length + ' x ' + s.w + ' x ' + s.d + ', ' + u.height + ' tall' + ((u.base || 0) !== (D.base || 0) ? ', from ' + u.base : '') + kg(s.maxKg, D.shelfKg); }),
+    (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
+    (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
+/* EACH STACK DRAWN TO SCALE (a front view, cm): its frame, each shelf where the arrangement puts it, each thing on it at its size and name */
+const ROOM_FIG_ = { pad: 4, font: 4, char: 0.6 };
+const roomFig_ = (L, stack) => { const ls = L.filter(l => l.p.stack === stack), F = ROOM_FIG_, w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide))), top = Math.max(...ls.map(l => l.top + l.gap)),
+    W = w + 2 * F.pad, H = top + 2 * F.pad, y = v => H - F.pad - v, fit = (s, cm) => { const n = Math.max(1, Math.floor(cm / (F.font * F.char))); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; };
+  const parts = [pill_('rect', { attrs: { x: F.pad, y: y(top), width: w, height: top, class: 'room-frame' } })];
+  ls.forEach(l => { parts.push(pill_('rect', { attrs: { x: F.pad, y: y(l.top), width: l.p.w, height: 1, class: 'room-board' } }));
+    let x = F.pad; l.objs.forEach(it => { parts.push(pill_('rect', { attrs: { x, y: y(l.top + it.h), width: it.w, height: it.h, class: 'room-thing' } }),
+      pill_('svg-text', { attrs: { x: x + it.w / 2, y: y(l.top + Math.min(it.h / 2, it.h - 1)) + F.font / 3, style: 'font-size:' + F.font + 'px', 'text-anchor': 'middle' }, text: fit(it.name, it.w) })); x += it.w; }); });
+  return pill_('fig', { attrs: { viewBox: '0 0 ' + Math.round(W) + ' ' + Math.round(H), style: 'max-width:' + Math.round(W * 3) + 'px', 'aria-label': stack }, html: parts.join('') }); };
+const roomHtml_ = (R, bad, example) => { if (!roomPlaces_(R).length || !(R.objects || []).length) return [example ? '' : '', bad.length ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-bad', vars: { n: bad.join(', ') } } }) }) : '', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-empty' } }) })].join('');
+  const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))], left = (R.objects || []).filter((it, i) => b.at[i] == null);
+  const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
+  return [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : '',
+    ].concat(...stacks.map(u =>
+    [pill_('head', { text: u }), roomFig_(L, u)].concat(L.filter(l => l.p.stack === u).reverse().map(l => pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'room-shelf'] },
       text: Math.round(l.top) + (l.p.adjustable || !l.p.fixedTop ? '–' + Math.round(l.top + l.gap) : '') + ' cm' })].concat(l.objs.map(it => pill_('said', { text: it.name }))) }))))).join(''); };
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
+/* one's own room's lines: kept in one's own Docket cell (`room`, the one Docket save) when signed in; a guest's stay on this page */
+let ROOM_TEXT_ = null;
+const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; if (typeof c.room === 'string' && c.room.trim()) ROOM_TEXT_ = c.room; } return ROOM_TEXT_; };
+const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
+  const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
+  const p = roomParse_(box.value, R); o.innerHTML = roomHtml_(p.R, p.bad, box.value.trim() === roomText_(R).trim()); };
 function roomPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  roomRoom_().then(R => { if (R) document.querySelectorAll('.room-out').forEach(o => { if (!o.firstChild) o.innerHTML = roomHtml_(R); }); });
-  return pill_('body', { attrs: { class: 'room-out', 'aria-label': String((x && x.title) || '') } });
+  roomRoom_().then(R => { if (R) document.querySelectorAll('form .room-out').forEach(o => { if (!o.firstChild) roomDraw_(o.closest('form'), R); }); });
+  return pill_('form', { html: [pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-how'] }, text: { w: 'room-how' } }) }),
+    pill_('long-box', { attrs: { class: 'room-text', rows: '8', 'aria-label': String((x && x.title) || '') }, hint: { w: 'room-how' } }), pill_('body', { attrs: { class: 'room-out' } })] });
 }
+let ROOM_T_ = 0, ROOM_SAVE_T_ = 0;
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('room-text')) return; const f = b.closest('form');
+  ROOM_TEXT_ = b.value; clearTimeout(ROOM_T_); ROOM_T_ = setTimeout(() => roomRoom_().then(R => { if (R && f && f.isConnected) roomDraw_(f, R); }), MEASURE_.roomMs);
+  if (!USER) return; clearTimeout(ROOM_SAVE_T_); ROOM_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.room = b.value; return c; }), MEASURE_.legoSaveMs); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);

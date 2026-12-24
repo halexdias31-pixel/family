@@ -158,17 +158,17 @@
         "only": {"id": "speed-reader"},
         "as": {"id": "speed-reader", "title": "{name}", "activity": "speedReader", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number and a written parts list (one line each, a part and its count) counted against the set's pieces in data/lego-sets.json, said as got of the set's total (js/view.js legoPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number gives the set's name and its parts checklist (data/lego/<set>.json, tools/lego-inventories.js from Rebrickable's public downloads), what is missing said first; a written parts list (one line each, a part and its count) is counted against the set's pieces in data/lego-sets.json (js/view.js legoPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "lego-verifier"},
         "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec): the owner's own; one room in plain numbers (data/room.json, a placeholder until the photos) arranged by weighted rules and drawn shelf by shelf (js/view.js roomPad_). Its name is its idea's (owner.json).",
+        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec; 24 Dec: anyone's own room, as the owner's 22 Dec rule keeps a tool that acts on a person's own things): a person writes their room in plain numbers (cm), one line each, over the example in data/room.json; it is arranged by weighted rules and drawn to scale shelf by shelf (js/view.js roomPad_). Proven by tools/checks/room-organiser.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "room-organiser"},
-        "as": {"id": "room-organiser", "title": "{name}", "activity": "roomOrganiser", "madeBy": "$site"}
+        "as": {"id": "room-organiser", "title": "{name}", "activity": "roomOrganiser", "sharedWith": ["$guest"]}
        }, {
         "say": "GMAIL SYNC IS A TOOL, BUILT SWITCHED OFF (owner, 13 Dec): listed only while settings.json gmailSync.on is true (off); it reads no mail yet. Proven by tools/checks/tool-tasks.js.",
         "from": "data/settings/settings.json",
