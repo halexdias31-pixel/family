@@ -763,8 +763,10 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
     const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
     const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
-    /* (a paper asked for by name is sent again though sent unchanged: 24 Dec, rows written to a questions book since replaced) */
-    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h || (asked && asked.has(pid)));
+    /* A PAPER ASKED FOR BY NAME IS SENT AGAIN though sent unchanged (24 Dec, rows written to a questions book since replaced): its record of
+       being sent is forgotten, kept so, so a pack left for the next run, or a paper the budget left unread, still goes */
+    if (asked && asked.size) { asked.forEach(pid => delete sent[pid]); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF); }
+    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
     /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
     todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
