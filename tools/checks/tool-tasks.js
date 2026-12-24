@@ -3,7 +3,7 @@
    legoPad_); text typed into the speed reader is shown one word at a time; a parts list for set 42213 is counted and said as got of the set's
    pieces (data/lego-sets.json); set 42213 is named and its checklist (data/lego/42213.json) drawn part by part, what is missing said first, Done once
    every part is found; an unknown set is said so. The Room organiser (24 Dec: anyone's room) arranges a room written as lines: a line not understood
-   is named by its number, the heavy books go on the lowest shelf, each thing is drawn to scale. Gmail sync (settings.json gmailSync.on, off) is not shown.
+   is named by its number, the heavy books go on the lowest shelf, each object is drawn to scale. Gmail sync (settings.json gmailSync.on, off) is not shown.
    Planted: the reader shows the whole text at once; the parts counted as lines; Gmail sync switched on; no checklist; heavy-low rule gone; bad lines ignored. because: should.once */
 'use strict';
 const PLANTS = {
@@ -38,7 +38,7 @@ async function page(plant) {
     fire(q('.room-text'), lines);
     await wait(() => /Bookcase/.test(tx('.room-out')) && !/example/i.test(tx('.room-out')));
     const shelves = [...document.querySelectorAll('#s-stuff .room-out .chips')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
-    return { ids, html, seen: [...seen], got, of, name, rows, before, after, unknown, unknownRows, example: example.slice(0, 200), room: tx('.room-out').slice(0, 300), shelves, things: document.querySelectorAll('#s-stuff .room-fig .room-thing').length };
+    return { ids, html, seen: [...seen], got, of, name, rows, before, after, unknown, unknownRows, example: example.slice(0, 200), room: tx('.room-out').slice(0, 300), shelves, objects: document.querySelectorAll('#s-stuff .room-fig .room-object').length };
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
@@ -65,7 +65,7 @@ function faults(read, plant) {
   if (!/not understood: 2(?!\d)/.test(g.room)) out.push('a room line not understood is not named: ' + g.room);
   const low = (g.shelves || []).filter(r => /^\d+–\d+ cm/.test(r)).pop() || '';
   if (!/^10–/.test(low) || !/Books/.test(low)) out.push('the heavy books are not on the lowest shelf: ' + JSON.stringify(g.shelves));
-  if (g.things !== 2) out.push('the room is not drawn thing by thing (' + g.things + ' of 2)');
+  if (g.objects !== 2) out.push('the room is not drawn object by object (' + g.objects + ' of 2)');
   return out;
 }
 module.exports = {

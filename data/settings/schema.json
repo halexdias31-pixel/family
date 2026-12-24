@@ -164,7 +164,7 @@
         "only": {"id": "lego-verifier"},
         "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec; 24 Dec: anyone's own room, as the owner's 22 Dec rule keeps a tool that acts on a person's own things): a person writes their room in plain numbers (cm), one line each, over the example in data/room.json; it is arranged by weighted rules and drawn to scale shelf by shelf (js/view.js roomPad_). Proven by tools/checks/room-organiser.js. Its name is its idea's (owner.json).",
+        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec; 24 Dec: anyone's own room, as the owner's 22 Dec rule keeps a tool that acts on a person's own belongings): a person writes their room in plain numbers (cm), one line each, over the example in data/room.json; it is arranged by weighted rules and drawn to scale shelf by shelf (js/view.js roomPad_). Proven by tools/checks/room-organiser.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "room-organiser"},

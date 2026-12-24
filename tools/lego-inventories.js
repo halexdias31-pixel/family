@@ -3,7 +3,7 @@
 /* @family. — tools/lego-inventories.js THE LEGO VERIFIER'S CHECKLISTS (owner, 13 Dec / 21 Dec): every set held in data/lego-sets.json gets its
    inventory, made mechanically from Rebrickable's public CSV downloads (cdn.rebrickable.com/media/downloads, no key): the set's first
    inventory version, its parts with their minifigures' parts folded in, spares left out, merged by part and colour. A set whose file already
-   exists is left as it is (GEN_KEEP=1 or no network: nothing fetched); `--all` remakes every one. js/view.js legoList_ reads them;
+   exists is left as it is (GEN_KEEP=1 or no network: none fetched); `--all` remakes every one. js/view.js legoList_ reads them;
    tools/checks/lego-inventories.js fails a set with no file. No AI: a lookup. because: word:derive */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), https = require('https');

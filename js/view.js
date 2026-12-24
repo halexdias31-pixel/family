@@ -48,7 +48,7 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'],
-  fig: ['svg', { class: 'room-fig', role: 'img', xmlns: 'http://www.w3.org/2000/svg' }], rect: ['rect'], 'svg-text': ['text'] }; /* a room's front view (roomFig_) */ /* the pills. because: site.form */
+  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], 'svg-text': ['text'] }; /* a room's front view (roomFig_) */ /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
@@ -520,7 +520,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, legoSayMax: 30 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, legoSayMax: 30, roomShelvesMax: 20 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -591,7 +591,7 @@ function legoList_(f, set, known) { const at = f.querySelector('.lego-list'); if
     if (!I || !Array.isArray(I.parts)) { at.innerHTML = pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: { w: 'lego-no-list' } }) }); return; }
     const F = legoFound_(set);
     at.innerHTML = pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: '\u00a0' })] })
-      + (I.parts.every(p => Number(p.weight_g) > 0) ? pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'lego-weighed' }, hint: { w: 'lego-weighed' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: '\u00a0' })] }) : '')
+      + (I.parts.every(p => Number(p.weight_g) > 0) ? pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: '\u00a0' })] }) : '')
       + I.parts.map(p => pill_('row', { html: [pill_('said', { text: p.name + ' \u00b7 ' + p.colour }), pill_('said', { text: '#' + p.part }), pill_('said', { text: { w: 'of-n', vars: { n: p.qty } } }),
       pill_('typed', { attrs: { class: 'lego-found', inputmode: 'numeric', value: F[legoKey_(p)] != null ? String(F[legoKey_(p)]) : '' }, data: { set, k: legoKey_(p) }, label: { w: 'write' }, hint: { w: 'write' } })] })).join('');
     legoSums_(f, set, I); }); }
@@ -636,22 +636,22 @@ function roomBest_(R) {
       its.forEach((jt, j) => { if (j <= i || at[i] === at[j]) return; [at[i], at[j]] = [at[j], at[i]]; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else [at[i], at[j]] = [at[j], at[i]]; }); }); }
   return { at, score: now, lay: roomLay_(R, P, at) };
 }
-/* THE ROOM AS LINES (owner, 21 Dec: photos/measurements in, no AI): a person writes their own room, one thing a line, in cm; data/room.json is
+/* THE ROOM AS LINES (owner, 21 Dec: photos/measurements in, no AI): a person writes their own room, one object a line, in cm; data/room.json is
    the example it starts from (its rules, weights and words kept). "shelves NAME: N x W x D, H tall[, from B][, holds K kg]" is a stack of N
-   adjustable shelves; "surface NAME: W x D at TOP[, C clear][, holds K kg]" a desk, a floor patch; "NAME: W x D x H WEIGHT USE [GROUP]" a thing
+   adjustable shelves; "surface NAME: W x D at TOP[, C clear][, holds K kg]" a desk, a floor patch; "NAME: W x D x H WEIGHT USE [GROUP]" an object
    (WEIGHT one of R.kg, USE one of R.uses). A line not understood is said by its number, never guessed. Pure. tools/checks/room-organiser.js */
 const ROOM_N_ = '(\\d+(?:\\.\\d+)?)', ROOM_X_ = '\\s*[x\u00d7*]\\s*', ROOM_HOLDS_ = '(?:\\s*,\\s*holds\\s*' + ROOM_N_ + '\\s*kg)?';
 const ROOM_SHELVES_ = new RegExp('^shelves\\s+(.+?)\\s*:\\s*(\\d+)' + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s*,\\s*' + ROOM_N_ + '\\s*tall(?:\\s*,\\s*from\\s*' + ROOM_N_ + ')?' + ROOM_HOLDS_ + '$', 'i');
 const ROOM_SURFACE_ = new RegExp('^surface\\s+(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+at\\s+' + ROOM_N_ + '(?:\\s*,\\s*' + ROOM_N_ + '\\s*clear)?' + ROOM_HOLDS_ + '$', 'i');
-const ROOM_THING_ = new RegExp('^(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+(\\w+)\\s+(\\w+)(?:\\s+(.+))?$', 'i');
+const ROOM_OBJECT_ = new RegExp('^(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+(\\w+)\\s+(\\w+)(?:\\s+(.+))?$', 'i');
 function roomParse_(text, R) {
   const out = Object.assign({}, R, { units: [], surfaces: [], objects: [], placeholder: false }), bad = [], D = R.defaults || {};
   String(text || '').split('\n').forEach((raw, i) => { const l = raw.trim(); if (!l || l[0] === '#') return; let m;
-    if ((m = ROOM_SHELVES_.exec(l))) { const n = Math.min(Number(m[2]), 20), base = m[6] != null ? +m[6] : (D.base || 0), h = +m[5];
+    if ((m = ROOM_SHELVES_.exec(l))) { const n = Math.min(Number(m[2]), MEASURE_.roomShelvesMax), base = m[6] != null ? +m[6] : (D.base || 0), h = +m[5];
       if (n < 1 || h <= base) { bad.push(i + 1); return; }
       out.units.push({ name: m[1], base, height: h, shelves: Array.from({ length: n }, () => ({ w: +m[3], d: +m[4], gap: (h - base) / n, adjustable: true, maxKg: m[7] != null ? +m[7] : D.shelfKg })) }); return; }
     if ((m = ROOM_SURFACE_.exec(l))) { out.surfaces.push({ name: m[1], w: +m[2], d: +m[3], top: +m[4], gap: m[5] != null ? +m[5] : D.clear, maxKg: m[6] != null ? +m[6] : D.surfaceKg }); return; }
-    if ((m = ROOM_THING_.exec(l)) && (R.kg || {})[m[5].toLowerCase()] != null && (R.uses || {})[m[6].toLowerCase()] != null) {
+    if ((m = ROOM_OBJECT_.exec(l)) && (R.kg || {})[m[5].toLowerCase()] != null && (R.uses || {})[m[6].toLowerCase()] != null) {
       out.objects.push({ name: m[1], w: +m[2], d: +m[3], h: +m[4], weight: m[5].toLowerCase(), use: m[6].toLowerCase(), group: (m[7] || m[1]).trim().toLowerCase() }); return; }
     bad.push(i + 1); });
   return { R: out, bad };
@@ -661,14 +661,14 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
   return [].concat((R.units || []).map(u => { const s = (u.shelves || [])[0] || {}; return 'shelves ' + u.name + ': ' + (u.shelves || []).length + ' x ' + s.w + ' x ' + s.d + ', ' + u.height + ' tall' + ((u.base || 0) !== (D.base || 0) ? ', from ' + u.base : '') + kg(s.maxKg, D.shelfKg); }),
     (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
     (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
-/* EACH STACK DRAWN TO SCALE (a front view, cm): its frame, each shelf where the arrangement puts it, each thing on it at its size and name */
+/* EACH STACK DRAWN TO SCALE (a front view, cm): its frame, each shelf where the arrangement puts it, each object on it at its size and name */
 const ROOM_FIG_ = { pad: 4, font: 4, char: 0.6 };
 const roomFig_ = (L, stack) => { const ls = L.filter(l => l.p.stack === stack), F = ROOM_FIG_, w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide))), top = Math.max(...ls.map(l => l.top + l.gap)),
     W = w + 2 * F.pad, H = top + 2 * F.pad, y = v => H - F.pad - v, fit = (s, cm) => { const n = Math.max(1, Math.floor(cm / (F.font * F.char))); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; };
   const parts = [pill_('rect', { attrs: { x: F.pad, y: y(top), width: w, height: top, class: 'room-frame' } })];
-  ls.forEach(l => { parts.push(pill_('rect', { attrs: { x: F.pad, y: y(l.top), width: l.p.w, height: 1, class: 'room-board' } }));
-    let x = F.pad; l.objs.forEach(it => { parts.push(pill_('rect', { attrs: { x, y: y(l.top + it.h), width: it.w, height: it.h, class: 'room-thing' } }),
-      pill_('svg-text', { attrs: { x: x + it.w / 2, y: y(l.top + Math.min(it.h / 2, it.h - 1)) + F.font / 3, style: 'font-size:' + F.font + 'px', 'text-anchor': 'middle' }, text: fit(it.name, it.w) })); x += it.w; }); });
+  ls.forEach(l => { parts.push(pill_('rect', { attrs: { x: F.pad, y: y(l.top), width: l.p.w, height: 1, class: 'room-board', fill: 'currentColor' } }));
+    let x = F.pad; l.objs.forEach(it => { parts.push(pill_('rect', { attrs: { x, y: y(l.top + it.h), width: it.w, height: it.h, class: 'room-object' } }),
+      pill_('svg-text', { attrs: { x: x + it.w / 2, y: y(l.top + Math.min(it.h / 2, it.h - 1)) + F.font / 3, style: 'font-size:' + F.font + 'px', 'text-anchor': 'middle', fill: 'currentColor', stroke: 'none' }, text: fit(it.name, it.w) })); x += it.w; }); });
   return pill_('fig', { attrs: { viewBox: '0 0 ' + Math.round(W) + ' ' + Math.round(H), style: 'max-width:' + Math.round(W * 3) + 'px', 'aria-label': stack }, html: parts.join('') }); };
 const roomHtml_ = (R, bad, example) => { if (!roomPlaces_(R).length || !(R.objects || []).length) return [example ? '' : '', bad.length ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-bad', vars: { n: bad.join(', ') } } }) }) : '', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-empty' } }) })].join('');
   const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))], left = (R.objects || []).filter((it, i) => b.at[i] == null);
