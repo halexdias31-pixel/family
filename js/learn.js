@@ -342,8 +342,9 @@ function learnWords_(shown) {
     else if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
-    const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
+    const all = ask.filter(t => t.split(':')[0] === pre), per = SHARED_SETTINGS.storeLimits.libPerCall; /* AT MOST libPerCall A CALL, the backend's own limit (live, 24 Dec: OCR Chemistry 2019 Paper 02's 100 questions asked at once were refused, "At most 50 tasks at a time", and drew nothing) */
+    for (let i = 0; i < all.length; i += per) { const ids = all.slice(i, i + per), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
+    api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && !d.error && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null)); }
   });
   /* THE PUBLIC WORDS COME WITH THE SITE (tools/public-words.js, data/q/w): an info card's words are read from its group's file, never waited for
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
