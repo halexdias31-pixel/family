@@ -97,6 +97,12 @@ jobs:
           node tools/build.js --fast
           # WHICH COMMIT THIS IS, served beside stamp.txt (which stays the content hash phones compare): tools/live-check.js reads both.
           git rev-parse HEAD > commit.txt
+      # THE PUBLIC WORDS (tools/public-words.js): every info card's words fetched once from the guest door into data/q/w, so a tap never waits on
+      # the backend for them; checked to hold no answer before anything is served. A backend that cannot be reached leaves none (the site asks as before).
+      - name: The public words, built with the site
+        run: |
+          node tools/public-words.js || { rm -rf data/q/w; echo "::warning::the public words were not written"; }
+          node tools/checks/public-words.js
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |
