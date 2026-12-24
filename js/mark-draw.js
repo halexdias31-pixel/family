@@ -40,8 +40,9 @@ function drawFig_(svg) {
    `coverFrom` and `coverTo` of the way along; `same` how near two values are the same (a fraction of the larger); `sides` how near a shape's shortest and longest sides are to count as equal; `cross` a cross's arm (times the square);
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
-   unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360, gridSnap: 0.4, dupTol: 0.3, graphRun: 0.3, pointEx: 0.7, sharedTol: 0.1, lineEx: 0.4, dotMax: 0.6, sectorRay: 0.18, sectorEx: 1.1, wholeTol: 0.15, topGap: 0.4, curveMin: 0.8, curveEx: 0.3, longShare: 0.25, spanMin: 0.8, shadeFill: 0.7, shadeIn: 0.9, shadeReach: 0.4, figPad: 1, figMin: 6, figPx: 300 };
+   unnumbered axis is fitted at (times its own height); `shade*` a shaded region's fill, share inside and reach (squares); `fig*` the grid
+   worked out from an answer (padFigOf_): its margin in squares, least side, width, and its rules', labels' and margin's sizes. */
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9, own: ['marks', 'loose', 'eg'], shadeInset: 0.85, shadeDrawn: 0.6, handRay: [0.3, 0.2], pointerRay: [0.35, 0.3], inkScale: 0.34, fillY: 0.7, fillX: 0.85, barY: 0.35, barH: 0.8, labelGap: 0.75, acuteBelow: 87, notAcuteFrom: 88, perpFrom: 86, notPerpBelow: 84, radiusAt: 60, curveSteps: 40, sqDefault: 20, labelLift: 3.5, axisFit: 0.04, nlRing: 0.9, nlNear: 1.5, nlSize: 2.5, nlFilled: 1.2, nlRun: 2.5, shadeLen: 1.2, fitBand: 1.5, strayMax: 0.12, sameSq: 1.5, fillCross: 0.8, fillRing: 0.75, headNear: 1.2, headOff: 0.4, headEx: 1.4, fullTurn: 360, gridSnap: 0.4, dupTol: 0.3, graphRun: 0.3, pointEx: 0.7, sharedTol: 0.1, lineEx: 0.4, dotMax: 0.6, sectorRay: 0.18, sectorEx: 1.1, wholeTol: 0.15, topGap: 0.4, curveMin: 0.8, curveEx: 0.3, longShare: 0.25, spanMin: 0.8, shadeFill: 0.7, shadeIn: 0.9, shadeReach: 0.4, figPad: 1, figMin: 6, figPx: 300, figMargin: 1.2, figFont: 0.45, figAxis: 1.6, figRule: 0.6, figFade: 0.25, figGap: 1.2, figBack: 0.5 };
 const FULL_TURN = MARK_DRAW_.fullTurn, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4; /* a whole turn in degrees */
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
@@ -1078,7 +1079,7 @@ function padSnap_(s, S, have) {
 function padFigOf_(key) {
   const K = drawOne_(key); if (!K || !K.pieces.length || ((K.frame || {}).is || 'grid') !== 'grid') return '';
   const P = [[0, 0]], walk = v => { if (!Array.isArray(v)) return; if (v.length === 2 && v.every(n => typeof n === 'number' && isFinite(n))) P.push(v); else if (v.length === 4 && v.every(n => typeof n === 'number')) P.push(v.slice(0, 2), v.slice(2)); else v.forEach(walk); };
-  const each = p => { ['at', 'ring', 'path', 'box', 'c'].forEach(f => walk(p[f])); (p.any || []).forEach(each); if (p.or) each(p.or); };
+  const each = p => { Object.keys(p).forEach(f => (f === 'any' ? p.any.forEach(each) : f === 'or' ? each(p.or) : walk(p[f]))); };
   K.pieces.forEach(each);
   const X = P.map(p => p[0]), Y = P.map(p => p[1]), m = MARK_DRAW_.figPad, own = (K.frame || {}).at === 'grid';
   if (own && (Math.min(...X) < 0 || Math.min(...Y) < 0)) return '';
@@ -1086,13 +1087,13 @@ function padFigOf_(key) {
   let x0 = fl(X, m), x1 = ce(X, m), y0 = fl(Y, m), y1 = ce(Y, m);
   while (x1 - x0 < MARK_DRAW_.figMin) { x1++; if (x1 - x0 < MARK_DRAW_.figMin && !own) x0--; }
   while (y1 - y0 < MARK_DRAW_.figMin) { y1++; if (y1 - y0 < MARK_DRAW_.figMin && !own) y0--; }
-  const sq = Math.round(MARK_DRAW_.figPx / Math.max(x1 - x0, y1 - y0) * 10) / 10, mg = sq * 1.2, W = (x1 - x0) * sq + 2 * mg, H = (y1 - y0) * sq + 2 * mg;
+  const sq = Math.round(MARK_DRAW_.figPx / Math.max(x1 - x0, y1 - y0) * 10) / 10, mg = sq * MARK_DRAW_.figMargin, W = (x1 - x0) * sq + 2 * mg, H = (y1 - y0) * sq + 2 * mg;
   const px = x => Math.round((mg + (x - x0) * sq) * 10) / 10, py = y => Math.round((mg + (y1 - y) * sq) * 10) / 10, o = [];
-  const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1), fs = Math.round(Math.min(12, sq * 0.45) * 10) / 10;
-  for (let x = x0; x <= x1; x++) o.push('<line x1="' + px(x) + '" y1="' + py(y0) + '" x2="' + px(x) + '" y2="' + py(y1) + '" stroke="#ccc" stroke-width="' + (x === ax ? 1.6 : 0.6) + '"' + (x === ax ? ' class="ax"' : '') + '/>');
-  for (let y = y0; y <= y1; y++) o.push('<line x1="' + px(x0) + '" y1="' + py(y) + '" x2="' + px(x1) + '" y2="' + py(y) + '" stroke="#ccc" stroke-width="' + (y === ay ? 1.6 : 0.6) + '"' + (y === ay ? ' class="ax"' : '') + '/>');
-  for (let x = x0; x <= x1; x++) if (x !== ax) o.push('<text x="' + px(x) + '" y="' + Math.round((py(ay) + fs * 1.2) * 10) / 10 + '" font-size="' + fs + '" text-anchor="middle">' + x + '</text>');
-  for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * 0.5) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
+  const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1), fs = Math.round(sq * MARK_DRAW_.figFont * 10) / 10, rule = k => '" stroke="currentColor" stroke-opacity="' + MARK_DRAW_.figFade + '" stroke-width="' + (k ? MARK_DRAW_.figAxis : MARK_DRAW_.figRule) + '"';
+  for (let x = x0; x <= x1; x++) o.push('<line x1="' + px(x) + '" y1="' + py(y0) + '" x2="' + px(x) + '" y2="' + py(y1) + rule(x === ax) + (x === ax ? ' class="ax"' : '') + '/>');
+  for (let y = y0; y <= y1; y++) o.push('<line x1="' + px(x0) + '" y1="' + py(y) + '" x2="' + px(x1) + '" y2="' + py(y) + rule(y === ay) + (y === ay ? ' class="ax"' : '') + '/>');
+  for (let x = x0; x <= x1; x++) if (x !== ax) o.push('<text x="' + px(x) + '" y="' + Math.round((py(ay) + fs * MARK_DRAW_.figGap) * 10) / 10 + '" font-size="' + fs + '" text-anchor="middle">' + x + '</text>');
+  for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * MARK_DRAW_.figBack) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '">' + o.join('') + '</svg>';
 }
 if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };
