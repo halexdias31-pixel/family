@@ -18,6 +18,7 @@ button, a[href], [data-do] { cursor: pointer; -webkit-tap-highlight-color: trans
 @media (hover: hover) { button:not([aria-pressed="true"]):hover, a[href]:hover { background: var(--hover-fill); } }
 button:active, a[href]:active { transform: scale(var(--press)); }
 #s-stuff[data-waiting] > :not(:first-child) { opacity: calc(var(--one) / 2); pointer-events: none; } /* the old choices, dimmed and untappable while the next come (shell.js paint keepOld) */
+[data-wait] { opacity: calc(var(--one) / 2); } /* a mark the server is still working out: the one it had, dimmed, until it comes (js/learn.js learnMark_; owner, 24 Dec) */
 /* WHERE YOU ARE: the path's last pill, the screen you are on, ringed. because: persons (hard to know what's going on) */
 #s-stuff > p.chips:first-child > :last-child { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold

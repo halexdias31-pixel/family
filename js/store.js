@@ -21,7 +21,7 @@ const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.
    24 Dec: a tap waited on Apps Script and never settled): a read (a file, or a backend door that only reads, `get`/`list`) not answered within
    STORE_.readMs is given up and taken as no signal, so the offline tag stands and backOnline_ retries by itself. A write is never cut short
    (the backend may already have kept it; the outbox owns its retries). */
-const readCut_ = o => (!(o && o.body) || /"door":"(get|list)"/.test(String(o.body))) && typeof AbortSignal === 'function' && AbortSignal.timeout ? Object.assign({}, o, { signal: AbortSignal.timeout(STORE_.readMs) }) : o;
+const readCut_ = o => (!(o && o.body) || /"door":"(get|list|mark)"/.test(String(o.body))) && typeof AbortSignal === 'function' && AbortSignal.timeout ? Object.assign({}, o, { signal: AbortSignal.timeout(STORE_.readMs) }) : o;
 const getNow_ = (u, o) => fetch(u, readCut_(o)).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d) { STORE.said = null; SAVE.again = null; if (typeof paint === 'function') paint(); } });
   if (typeof waitPaint_ === 'function') waitPaint_(); /* the offline tag at once, everything else as it was */ return null; });

@@ -1,0 +1,86 @@
+/* post-marks.gs: MARKING HAPPENS IN ONE PLACE, ON THE SERVER (owner, 24 Dec, data/settings/owner.json). The phone sends what was answered and
+   gets back the mark; no question's key ever leaves here. The mark itself is js/shared-mark-one.js markOne_ (copied in at deploy by
+   backend/files.json, the same file the site serves, so there is one marker). Three places use it:
+   - the `mark` door (postTask_, items.gs): { door: 'mark', what: 'question', tasks: [{ id, answer, verdict, row }] } → { marks: { id: { ok, got, of } } },
+     anyone as the `get` door, nothing stored;
+   - an attempt saved (postSubmitAnswer_): each question's verdict is this marker's, never the phone's;
+   - the `get` door's reply (libTasksEntry_): a question's words with every answering field out (markPublic_), a mark scheme's only its own.
+   tools/checks/server-marks.js. because: owner */
+
+/* THE ANSWER DEFINITION OF A LIBRARY ID'S KIND (kinds.json question `answer`), or null where its kind answers nothing. */
+function marksDefOf_(id) {
+  const pre = S(id).split(':')[0], f = Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(d => d.prefix === pre);
+  const K = (typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {};
+  return f && K[f.kind] && K[f.kind].answer ? K[f.kind].answer : null;
+}
+/* THE ROW THE PHONE KNOWS (its public details: marks, answer type, paper side), never a field that answers: those are the server's own. */
+function marksRowOf_(row, A) {
+  const o = {}, drop = markKeyFields_(A);
+  if (row && typeof row === 'object') Object.keys(row).forEach(f => { const v = row[f]; if (drop.indexOf(f) === -1 && /^[a-z_]{1,40}$/.test(f) && (v == null || typeof v !== 'object')) o[f] = v; });
+  return o;
+}
+/* A STORED VERDICT IS MARKED AGAIN (owner, 14 Dec): right or wrong as stored, else sent. */
+function marksVerdictOf_(v) { return /^(right|wrong)$/.test(S(v)) ? S(v) : 'sent'; }
+/* EACH ASKED ANSWER MARKED, by id, verdict and answer: `tasks` [{ id, answer, verdict, row }]; the words and the key read once for all of them (libContent_). */
+function marksOf_(tasks) {
+  const want = [];
+  tasks.forEach(t => { const id = S(t && t.id); if (marksDefOf_(id) && want.indexOf(id) === -1) want.push(id); });
+  if (!want.length) return {};
+  const got = libContent_(want).tasks || {}, D = sheetMarkData_(), out = {};
+  /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
+  const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row.paper_id); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
+  Object.keys(gen).forEach(pid => { const set = marksGenSet_(pid); gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
+  tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
+    const x = Object.assign(marksRowOf_(t.row, A), c), given = S(t.answer), v = marksVerdictOf_(t.verdict);
+    let m; try { m = markOne_(x, given, v, A, D); } catch (err) { m = { ok: null }; }
+    out[id + '\u0001' + v + '\u0001' + given] = m; });
+  return out;
+}
+/* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and data/gen/keys/<set>.json, read
+   here alone), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
+function marksGenSet_(pid) {
+  const p = S(pid).replace(/[^A-Za-z0-9_.-]/g, ''); if (!p) return {};
+  const cache = CacheService.getScriptCache(), k = 'mg1:' + p;
+  try { const hit = cache.get(k); if (hit) return JSON.parse(hit); } catch (err) { /* read again */ }
+  const read = f => fetchSiteThenRaw_(f, t => { const j = JSON.parse(t); return j && typeof j === 'object' ? j : null; }).got || {};
+  const words = read('data/gen/' + p + '.json'), keys = read('data/gen/keys/' + p + '.json'), out = {};
+  Object.keys(words).forEach(id => { out[id] = Object.assign({}, words[id], keys[id] || {}); });
+  try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }
+  return out;
+}
+const MARKS_GEN_KEEP_S = 600; /* a set kept ten minutes: a deploy's new keys are read within that */
+/* THE `mark` DOOR: anyone, a guest too (kinds.json `see.who: anyone`, as the `get` door reads questions); a dead token is signed out. Nothing stored. */
+function postMarkTasks_(body) {
+  const who = S(body.token) ? authWhoIs_(body.token) : null;
+  if (S(body.token) && !who) return refuse_('err-sign-in-again', 'signed-out');
+  const tasks = (Array.isArray(body.tasks) ? body.tasks : []).filter(t => t && marksDefOf_(t.id)).slice(0, LIB_PER_CALL);
+  if (!tasks.length) return jsonOut({ error: text_('msg-which-items-nothing-was-asked-for') });
+  if (!libReady_()) return jsonOut({ error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' });
+  const m = marksOf_(tasks), marks = {};
+  tasks.forEach(t => { const a = marksVerdictOf_(t.verdict) + '\u0001' + S(t.answer), k = S(t.id) + '\u0001' + a; if (m[k]) (marks[S(t.id)] = marks[S(t.id)] || {})[a] = m[k]; });
+  return jsonOut({ success: true, marks: marks });
+}
+/* AN ATTEMPT'S VERDICT IS THE SERVER'S: each question among `items` marked here, its verdict right, wrong, or sent (can not be marked yet). */
+function marksVerdicts_(items) {
+  const qs = items.filter(it => it && marksDefOf_(it.key) && !/^(back|said|forgot)$/.test(S(it.verdict)));
+  if (!qs.length) return items;
+  let m = {}; try { m = marksOf_(qs.map(it => ({ id: S(it.key), answer: S(it.answer), row: it.row }))); } catch (err) { m = {}; }
+  return items.map(it => { const o = Object.assign({}, it); delete o.row; if (qs.indexOf(it) === -1) return o;
+    const r = m[S(it.key) + '\u0001sent\u0001' + S(it.answer)]; if (r) o.verdict = r.ok === true ? 'right' : r.ok === false ? 'wrong' : 'sent';
+    return o; });
+}
+/* A MARK SCHEME IS ASKED BY ITS OWN ID (js/learn.js learnWire_: the question's, then `|` and the scheme's word, answer.side scheme): its words
+   are read from the question's row; `schemeBase_` gives that row's id, or '' for any other id. */
+function marksSchemeBase_(id) {
+  const A = marksDefOf_(id), tail = A && A.side ? '|' + A.side.scheme : '';
+  return tail && S(id).slice(-tail.length) === tail ? S(id).slice(0, -tail.length) : '';
+}
+/* THE IDS TO READ for those asked: a mark scheme's question in its place, each once. */
+function marksBaseIds_(ids) { const out = []; ids.forEach(id => { const b = marksSchemeBase_(id) || id; if (out.indexOf(b) === -1) out.push(b); }); return out; }
+/* THE `get` DOOR'S WORDS, by the ids asked: a question's without what answers it; a mark scheme's only the scheme's own. */
+function marksPublicTasks_(ids, tasks) {
+  const out = {};
+  ids.forEach(id => { const b = marksSchemeBase_(id), A = marksDefOf_(id), x = (tasks || {})[b || id]; if (x == null) return;
+    out[id] = !A ? x : b ? markSchemeWords_(x, A) : markPublic_(x, A); });
+  return out;
+}

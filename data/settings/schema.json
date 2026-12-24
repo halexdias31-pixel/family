@@ -614,6 +614,8 @@
     "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields (what is shown) carry a private-use glyph is not shown (js/learn.js lostGlyphs_); a key carrying one marks nothing (learnAsk_, owner 20 Dec).",
     "accept": "accept",
     "or": "|",
+    "hidden": ["choice_right", "scheme_points"],
+    "hiddenSay": "WHAT ANSWERS IT BEYOND KEY, ACCEPT AND UNSEEN (owner, 24 Dec: marking happens on the server): never sent to the phone (js/shared-mark-one.js markKeyFields_).",
     "unseen": [
      "mark_words",
      "examiner_note",

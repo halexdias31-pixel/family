@@ -1,11 +1,11 @@
 /* @family. — tools/checks/marker-entry.js THE MARKER'S ENTRY POINTS (owner, 9 Dec: one marker entry point; no AI in marking): the engine's
    scoring functions are called only inside the marker (js/shared-marking.js, js/mark-levels.js) and from its two entries: the site's
-   learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js), both through the one entry markAnswer_ (js/mark-levels.js).
+   markOne_ (js/shared-mark-one.js, run on the server: owner, 24 Dec) and the emailed sheet's sheetMarkPure_ (js/shared-print.js), both through the one entry markAnswer_ (js/mark-levels.js).
    A third caller is a second marker. Planted: a card that scores an answer by itself. because: owner */
 'use strict';
 const ENGINE = /\b(?:markTyped_|markRule_|markByScheme_|markLevels_|markScheme_)\(/, OK = ['js/shared-marking.js', 'js/mark-levels.js'];
-/* ONE ENTRY: markAnswer_ (js/mark-levels.js), called by the site's learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js) */
-const ENTRY = { 'js/learn.js': /return markAnswer_\(x, given, verdict, A, learnMarkData_\(\)\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/,
+/* ONE ENTRY: markAnswer_ (js/mark-levels.js), called by the server's one mark markOne_ (js/shared-mark-one.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js) */
+const ENTRY = { 'js/shared-mark-one.js': /ok = markAnswer_\(x, g, verdict, A, D\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/,
   /* the emailed sheet marks with the site's data (markRows, word-freq.json), so levels and PEEL rules mark as on the site */
   'backend/email-sheet.gs': /D = sheetMarkData_\(\)[\s\S]*sheetMarkPure_\([^;]*, null, D\)/ };
 function run(read, tracked, plant) {

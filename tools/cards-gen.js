@@ -106,7 +106,9 @@ function letterParts() {
   /* AND A RECORD'S (a booking's) `tags` and `record` (owner 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): `cardSiteParts_` reads the parts and their order off them. */
   Object.keys(kinds).forEach(k => { const c = kinds[k].card; if (c && c.letter) out[k] = { card: Object.assign({ letter: c.letter }, c.question && c.question.parts ? { question: { parts: c.question.parts } } : {},
     c.record ? { record: c.record, tags: c.tags || [] } : {}) }; });
-  return '/* from data/settings/kinds.json card.letter, card.question.parts, card.record and card.tags */\nconst TASK_KINDS = ' + JSON.stringify({ kinds: out }) + ';';
+  /* AND EACH KIND'S `answer` (owner, 24 Dec: marking happens on the server): backend/post-marks.gs marks by it, as the site once did. */
+  Object.keys(kinds).forEach(k => { if (kinds[k].answer) out[k] = Object.assign(out[k] || {}, { answer: kinds[k].answer }); });
+  return '/* from data/settings/kinds.json card.letter, card.question.parts, card.record and card.tags, and each kind\'s answer */\nconst TASK_KINDS = ' + JSON.stringify({ kinds: out }) + ';';
 }
 /* EVERY FIELD'S PROPERTIES (kinds.json \`fields\`: bounds, longest text): the server's \`askProps_\`, the same object form.js reads. */
 /* EACH KIND'S PROFILE PAGES AND FIELD GROUPS (kinds/<kind>.json `pages`, `groups`): the backend's PROFILE_GROUPS, PRICING_FIELDS, ... come from here. */

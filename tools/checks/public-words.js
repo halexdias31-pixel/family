@@ -1,6 +1,6 @@
 /* @family. — tools/checks/public-words.js THE PUBLIC WORDS HOLD NO ANSWER, AND A TAP NEVER WAITS FOREVER (owner, 23 Dec "How the site moves";
    Sweep, 24 Dec). Fails when: a served public-words file (data/q/w, written at deploy by tools/public-words.js) holds any field that answers or
-   marks (tools/lib/public-words.js answerFields, read off the schema); a row that names one counts as public; the deploy no longer writes or
+   marks (tools/lib/public-words.js answerFields, read off the schema); a field that answers would be kept, or a question's words are not public; the deploy no longer writes or
    checks the files; js/learn.js no longer reads them before asking the backend; or js/store.js reads with no timeout. Run again by pages.yml on
    the real files before they are served. because: word:law+should.now */
 'use strict';
@@ -9,8 +9,11 @@ const ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.joi
 function faults(plant) {
   const out = [], rule = P.rule(), w = plant && plant.what;
   ['answer', 'accept', 'choice_right'].forEach(f => { if (!rule.answers.has(f)) out.push('the schema no longer names `' + f + '` as answering (tools/lib/public-words.js answerFields)'); });
-  const row = { lib_has: w === 'a question counted public' ? 'html' : 'html answer accept' };
-  if (rule.qualifies(row)) out.push('a row naming an answer field counts as public');
+  /* A QUESTION'S WORDS ARE PUBLIC, ITS KEY NEVER (owner, 24 Dec: marking happens on the server): kept are its shown fields alone */
+  const row = { lib_has: 'html answer accept' }, keep = rule.keep(row).concat(w === 'an answer kept' ? ['answer'] : []);
+  if (keep.some(f => rule.answers.has(f))) out.push('a public file would keep a field that answers (tools/lib/public-words.js keep)');
+  if (!rule.qualifies(row)) out.push("a question's words do not count as public (every card's words load the same way)");
+  if (rule.qualifies({ lib_has: 'answer accept' })) out.push('a row with nothing to show counts as public');
   if (!rule.qualifies({ lib_has: 'idea words points' })) out.push('an info card does not count as public');
   /* the served files, and one made-up file the plant puts an answer in */
   const dir = path.join(ROOT, P.DIR), files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
@@ -28,5 +31,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',
-  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'a question counted public', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'an answer kept', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('public-words: ' + x)); console.log('public-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

@@ -5,6 +5,8 @@
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
+  /* EACH QUESTION'S VERDICT IS THE SERVER'S (owner, 24 Dec; post-marks.gs), marked before the lock is taken. */
+  if (Array.isArray(body.items)) body = Object.assign({}, body, { items: marksVerdicts_(body.items) });
   return answersLocked_(body, text_('msg-no-answer'), pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
@@ -52,8 +54,9 @@ function libTasksEntry_(body) {
   if (!ids.length) return { error: text_('msg-which-items-nothing-was-asked-for') };
   if (ids.length > LIB_PER_CALL) return { error: text_('msg-at-most-items-at-a-time', { v1: LIB_PER_CALL }) };
   if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
-  const got = libContent_(ids);
-  return { success: true, tasks: got.tasks, missing: got.missing, gen: libGen_() };
+  /* NO KEY LEAVES THE SERVER (owner, 24 Dec; post-marks.gs): a question's words without what answers it, a mark scheme's (asked by its own id) only its own. */
+  const got = libContent_(marksBaseIds_(ids)), tasks = marksPublicTasks_(ids, got.tasks);
+  return { success: true, tasks: tasks, missing: ids.filter(t => !Object.prototype.hasOwnProperty.call(tasks, t)), gen: libGen_() };
 }
 
 /* THE OWNER ALONE (owner, 9 Dec: no roles): each owner-only handler asks this first, of the row the token resolved to; null lets them through. */

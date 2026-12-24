@@ -28,17 +28,23 @@ function merged(rows, made) {
 const path = require('path');
 const GEN_DIR = path.join(__dirname, '..', 'data', 'gen');
 function writeSets(rows, words) {
-  const by = {};
-  rows.filter(r => r.kind === 'question').forEach(r => { (by[r.paper_id] = by[r.paper_id] || {})[r.row_id] = words[r.row_id]; });
-  if (!fs.existsSync(GEN_DIR)) fs.mkdirSync(GEN_DIR, { recursive: true });
-  const old = {};
-  fs.readdirSync(GEN_DIR).filter(f => f.endsWith('.json')).forEach(f => { try { Object.assign(old, JSON.parse(fs.readFileSync(path.join(GEN_DIR, f), 'utf8'))); } catch (e) { /* a broken file is rewritten */ } });
+  /* WHAT MARKS A QUESTION GOES APART (owner, 24 Dec: marking happens on the server, no card needs its answer on the phone): each set's key
+     fields (tools/lib/public-words.js answerFields, read off the schema) are written to data/gen/keys/<set>.json, which only the backend reads
+     (backend/post-marks.gs); data/gen/<set>.json, the words a phone loads, holds none. tools/checks/server-marks.js */
+  const KEYS = require('./lib/public-words.js').answerFields(), KEY_DIR = path.join(GEN_DIR, 'keys');
+  /* in the key's place, what the phone needs of it (js/shared-mark-one.js markAsks_, the server's own code): the keypad, the pad, can not be marked yet */
+  const box = { module: undefined, WORDS_FILE: {} }; require('vm').runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n') + '\nthis.asks = markAsks_;', box);
+  const QA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/schema.json'), 'utf8')).activities.question.answer;
+  const by = {}, keys = {};
+  rows.filter(r => r.kind === 'question').forEach(r => { const w = words[r.row_id] || {}, pub = {}, key = {};
+    Object.keys(w).forEach(f => { (KEYS.has(f) ? key : pub)[f] = w[f]; }); const asks = box.asks(w, QA); if (asks) pub.asks = asks;
+    (by[r.paper_id] = by[r.paper_id] || {})[r.row_id] = pub; if (Object.keys(key).length) (keys[r.paper_id] = keys[r.paper_id] || {})[r.row_id] = key; });
+  [GEN_DIR, KEY_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
+  const old = require('./lib/site-data.js').genWords();
   let n = 0;
-  Object.keys(by).forEach(pid => {
-    const f = path.join(GEN_DIR, pid + '.json'), txt = JSON.stringify(by[pid]) + '\n';
-    if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== txt) { fs.writeFileSync(f, txt); n++; }
-  });
-  fs.readdirSync(GEN_DIR).filter(f => f.endsWith('.json') && !by[f.slice(0, -5)]).forEach(f => { fs.unlinkSync(path.join(GEN_DIR, f)); n++; });
+  const put = (f, o) => { const txt = JSON.stringify(o) + '\n'; if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== txt) { fs.writeFileSync(f, txt); n++; } };
+  Object.keys(by).forEach(pid => { put(path.join(GEN_DIR, pid + '.json'), by[pid]); put(path.join(KEY_DIR, pid + '.json'), keys[pid] || {}); });
+  [GEN_DIR, KEY_DIR].forEach(d => fs.readdirSync(d).filter(f => f.endsWith('.json') && !by[f.slice(0, -5)]).forEach(f => { fs.unlinkSync(path.join(d, f)); n++; }));
   const left = {}; Object.keys(old).filter(id => !(id in words)).forEach(id => { left[id] = old[id]; });
   return { n, left };
 }
@@ -67,4 +73,4 @@ function run() {
 main(module, run);
 module.exports = { run, merged, mine };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/settings.json#qgenDerived", "data/settings/settings.json#qgenFacts", "data/settings/settings.json#qgenRanges", "data/settings/qgen-english.json", "data/settings/settings.json#englishWeb", "data/settings/curriculum/*/*.json"], "writes": ["data/questions.json#gen", "data/gen/*.json", "data-private/questions.json#gen"]};
+module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/settings.json#qgenDerived", "data/settings/settings.json#qgenFacts", "data/settings/settings.json#qgenRanges", "data/settings/qgen-english.json", "data/settings/settings.json#englishWeb", "data/settings/curriculum/*/*.json"], "writes": ["data/questions.json#gen", "data/gen/*.json", "data/gen/keys/*.json", "data-private/questions.json#gen"]};

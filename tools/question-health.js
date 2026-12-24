@@ -31,7 +31,7 @@ function audit(read) {
   read = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   const all = J('data/questions.json'), R = Array.isArray(all) ? all : all.rows || [];
   let held = {}; try { held = J('data-private/questions.json'); } catch (e) { held = null; }
-  const gen = {}; const gd = path.join(ROOT, 'data/gen'); if (fs.existsSync(gd)) fs.readdirSync(gd).filter(f => /\.json$/.test(f)).forEach(f => { try { Object.assign(gen, JSON.parse(fs.readFileSync(path.join(gd, f), 'utf8'))); } catch (e) { /* not a words file */ } });
+  let gen = {}; try { gen = require('./lib/site-data.js').genWords(); } catch (e) { gen = {}; } /* each set's words with its key (data/gen, data/gen/keys) */
   const on = R.filter(r => r && String(r.active) !== 'False'), words = id => (held && held[id]) || gen[id] || null;
   const qs = on.filter(r => r.kind === 'question').map(r => { const w = words(r.row_id); return Object.assign({}, r, w || {}, { _words: !!w }); });
   const L = learnBox(read); L.stems(qs, on.filter(r => r.kind === 'preamble'), s => words(s.row_id), 'diagram');

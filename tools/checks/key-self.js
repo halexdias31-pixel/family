@@ -1,6 +1,6 @@
 /* @family. — tools/checks/key-self.js A KEY SCORES ITSELF (owner, 7 Dec: Edexcel June 2024 1H Q1 was thought marked wrong): every form a question's
    key declares typed (each accept that is not a rule, and the expression of each `rule: expr`/`rule: eqn`) is put through the site's own marker
-   (js/shared-marking.js, js/mark-levels.js, js/learn.js learnCheck_/learnCriteria_) and must get full marks. Made-up rows always: equivalent forms
+   (js/shared-marking.js, js/mark-levels.js, and js/shared-mark-one.js markOne_, the server's one mark: owner, 24 Dec) and must get full marks. Made-up rows always: equivalent forms
    of 4n - 3 score, 4n + 1 and n = 4n - 3 do not, a worked answer's bullets never take marks from its own accept. Where the private words are held
    (data-private/questions.json, never in CI), every held question too. Planted: the expr rule blind, the bullets overriding the accept, the
    spoiled n = 4n - 3 let through. And each rule type of the one marker (js/mark-levels.js markRule_: points, count, lowest, mixed, standard,
@@ -60,10 +60,7 @@ const ENGLISH = [['rule: quote 2', 'He says "the dark sea" and "a cold wind" her
   ['rule: accuracy spell 0.95, demarc 0.9, punct 2', 'teh sea wsa drak the wnid wsa clod', 0]];
 const ESSAYS = [[P1Q2, STRONG, 3, 4], [P1Q2, 'The hyena is ugly and I do not like it.', 0, 1]];
 function marker(read, plant) {
-  const L = read('js/learn.js');
-  const grab = n => { const i = L.search(new RegExp('^(const ' + n + ' =|function ' + n + '\\()', 'm')); if (i < 0) return '';
-    let j = L.indexOf('\n', i); while (j !== -1 && !/^(const |function |\/\*|let |document\.|\[)/.test(L.slice(j + 1, j + 12))) j = L.indexOf('\n', j + 1); return L.slice(i, j); };
-  let mk = read('js/shared-marking.js'), crit = grab('learnCriteria_');
+  let mk = read('js/shared-marking.js');
   if (plant === 'blind') mk = mk.replace('function markExprSame_(given, rule) {', 'function markExprSame_(given, rule) { return false;');
   if (plant === 'loose') mk = mk.replace('if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false;', '');
   let lv = read('js/mark-levels.js');
@@ -76,7 +73,6 @@ function marker(read, plant) {
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'points0') lv = lv.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
-  const mo = s => plant === 'stored' ? s.replace("if (verdict === 'right' && !String(given || '').trim()) return true;", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';") : s;
   if (plant === 'zero') lv = lv.replace('return P && P.marks > 0 ? P : markWordsOr_(x, A, typed, D);', 'return P;');
   if (plant === 'gap') lv = lv.replace("if (rules.length && !sound.length && D) return markWordsOr_(x, A, typed, D);", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
@@ -84,9 +80,10 @@ function marker(read, plant) {
   if (plant === 'stored') lv = lv.replace("verdict = 'sent'; }\n  /* A STORED", "verdict = 'sent'; }\n  if (verdict === 'wrong') return false;\n  /* A STORED");
   if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
-  vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
+  /* THE ONE MARK AS THE SERVER RUNS IT (js/shared-mark-one.js markOne_; owner, 24 Dec): its verdict, its criteria, the scheme's forms */
+  vm.runInNewContext(read('js/shared-lost.js') + '\n' + mk + '\n' + lv + '\n' + read('js/mark-words.js') + '\n' + read('js/shared-mark-one.js') + '\nconst A_ = ' + JSON.stringify(A) + ';\n' +
     'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
-    ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).map(mo).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
+    'const learnCheck_ = (x, g) => markCheck_(x, g, A_); const learnMarkOf_ = (x, g, v) => markOne_(x, g, v, A_, learnMarkData_()).ok; const learnCriteria_ = (x, g) => markCriteria_(x, g, A_, learnMarkData_());\n' +
     '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.steps = (k, g, of) => markSteps_(k, g, of); this.crit = (x, g) => learnCriteria_(x, g); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
   box.mark.rule = box.rule; box.mark.method = box.method; box.mark.steps = box.steps; box.mark.crit = box.crit; box.mark.of = box.markOf; return box.mark;
 }

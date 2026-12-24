@@ -178,7 +178,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!whole.box) bad.push('Learn: the question card has no typed answer pill');
   /* NO SIGN PILLS, NO CLEAR PILL (owner, 5 Dec); a question whose key is a number opens inputmode="decimal". */
   const aid = await kid.evaluate(() => { const x = learnRows_().find(x => learnAsk_(x) && /math/i.test(x.subject || ''));
-    const num = x ? learnMathsAid_(Object.assign({}, x, { [learnAsk_(x).key]: '12.5' })).attrs.inputmode : ''; return { extra: !!document.querySelector('#s-stuff [data-do="ins"], #s-stuff [data-do="answer-clear"]'), num }; });
+    const num = x ? learnMathsAid_(Object.assign({}, x, markPublic_(Object.assign({}, x, { [learnAsk_(x).key]: '12.5' }), learnAsk_(x)))) /* the server's words of a number key (js/shared-mark-one.js markPublic_) */.attrs.inputmode : ''; return { extra: !!document.querySelector('#s-stuff [data-do="ins"], #s-stuff [data-do="answer-clear"]'), num }; });
   if (aid.extra) bad.push('Learn: a sign or clear pill is still drawn under a question');
   if (aid.num !== 'decimal') bad.push('Learn: a number answer does not open the decimal keypad: ' + JSON.stringify(aid.num));
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
