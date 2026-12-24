@@ -1,28 +1,44 @@
-/* @family. — tools/checks/scheme-card.js A MARK SCHEME OPENS (owner, 13 Dec, live: Maths › @family › Mark scheme › KS1 › a worksheet › 1
-   drew no card and dropped the 1): a generated set's mark-scheme item asks its words under its question's own row (js/learn.js learnWords_,
-   `same_as`), so once its number is chosen its card is drawn. On a made-up page (tools/lib/site-browser.js) the guest opens that address
-   with a question chosen and a card must be drawn, on the Question side and the Mark scheme side alike. Its break asks the words under the
-   mark scheme's own id again. A rule of tools/ci.js. */
+/* @family. — tools/checks/scheme-card.js A MARK SCHEME IS READ ON ITS QUESTION'S CARD (owner, 24 Dec, owner.json "One shape for every question":
+   a mark scheme is not a separate card, it is the question's own marking data, read on the same card through a Mark scheme action tag). On a
+   made-up page (tools/lib/site-browser.js) the guest opens a generated worksheet's question 1: its card has the one Mark scheme tag, tapping it
+   opens the scheme inside that card (more of the card read, no new card, no answer box), tapping again closes it; and an address asking the Mark scheme side
+   draws no card under that choice (the path lets it go: no scheme card anywhere). Planted: scheme rows put back into the list (js/learn.js learnRows_); the tag
+   never drawn (js/view.js schemeTag_). A rule of tools/ci.js. */
 'use strict';
 const BASE = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS1&set=Counting&question=1&paperSide=';
 const SIDES = ['Question', 'Mark+scheme'];
+const PLANT = {
+  card: t => t.replace('return out.filter(x => !learnShort_(x)', 'return out.flatMap(x => [x, (LEARN_SCHEME_.get(x) || {}).m]).filter(Boolean).filter(x => !learnShort_(x)'),
+  tag: t => t.replace("return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }", "return false ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }")
+};
 async function page(o) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: BASE + o.side, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000,
-    js: o.plant ? t => t.replace('.push([t, x.same_as || x.row_id])', '.push([t, x.row_id])') : undefined });
+    js: o.plant ? PLANT[o.plant] : undefined });
   await SB.settled(pg, { timeout: 60000 }).catch(() => {});
-  const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#s-stuff .card').length, chosen: STUFF.filters.some(f => f.detail === 'question') }));
-  await pg.close(); return r;
+  const look = () => pg.evaluate(() => { const cs = [...document.querySelectorAll('#s-stuff .card')], c = cs[0];
+    return { cards: cs.length, tags: c ? c.querySelectorAll('[data-do="card-tool"][data-t="scheme"]').length : 0, len: c ? c.textContent.length : 0,
+      boxes: c ? c.querySelectorAll('input:not([type=hidden]), textarea').length : 0 }; });
+  const a = await look(); a.side = await pg.evaluate(() => STUFF.filters.filter(f => /side/i.test(f.detail)).map(f => f.value).join()); let b = a, z = a;
+  if (a.tags === 1) { await pg.evaluate(() => document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="scheme"]').click()); await SB.settled(pg).catch(() => {}); await new Promise(r => setTimeout(r, 800)); b = await look();
+    await pg.evaluate(() => document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="scheme"]').click()); await SB.settled(pg).catch(() => {}); await new Promise(r => setTimeout(r, 800)); z = await look(); }
+  await pg.close(); return { a, b, z };
 }
 function run(text, tracked, plant) {
-  const SB = require('../lib/site-browser.js'), got = SB.pages(__filename, SIDES.map(side => ({ side, plant: !!(plant && plant.scheme) }))), out = [];
-  got.forEach((g, i) => { const w = SIDES[i].replace('+', ' ') + ' side';
-    if (g.error) out.push(w + ': the page did not open: ' + g.error);
-    else if (!g.chosen || !g.cards) out.push(w + ': question 1 of the worksheet ' + (g.chosen ? 'drew no card' : 'was dropped from the path')); });
+  const SB = require('../lib/site-browser.js'), p = plant && plant.p, got = SB.pages(__filename, SIDES.map(side => ({ side, plant: p || '' }))), out = [];
+  const q = got[0], m = got[1];
+  if (q.error) out.push('Question side: the page did not open: ' + q.error);
+  else if (!q.a.cards) out.push('Question side: question 1 drew no card');
+  else if (q.a.tags !== 1) out.push('Question side: the card has ' + q.a.tags + ' Mark scheme tags, not one');
+  else { if (!(q.b.cards === q.a.cards && q.b.len > q.a.len)) out.push('Question side: tapping Mark scheme opened nothing inside the card');
+    if (q.b.boxes > q.a.boxes) out.push('Question side: the opened mark scheme has an answer box');
+    if (q.z.len !== q.a.len) out.push('Question side: tapping Mark scheme again did not close it'); }
+  if (m.error) out.push('Mark scheme side: the page did not open: ' + m.error);
+  else if (/Mark scheme/.test(m.a.side) && m.a.cards) out.push('Mark scheme side: a mark scheme drew its own card (' + m.a.cards + ')');
   return out;
 }
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s)).then(o => process.stdout.write(JSON.stringify(o), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }));
 }
-module.exports = { run, breaks: [{ what: 'a mark scheme asking its words under its own id', scheme: true }],
-  fail: 'a chosen question draws no card on one side: a mark scheme asks its words under its question', pass: 'a worksheet question opens on the Question and Mark scheme sides' };
+module.exports = { run, breaks: [{ what: 'mark schemes drawn as their own cards', p: 'card' }, { what: 'no Mark scheme tag on the question card', p: 'tag' }],
+  fail: 'a mark scheme is its own card, or a question card cannot open its mark scheme', pass: 'each question card opens its own mark scheme; no mark scheme card is drawn' };

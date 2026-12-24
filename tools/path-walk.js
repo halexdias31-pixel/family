@@ -15,8 +15,7 @@ const PLANTS = {
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:question|part|subPart|marks)"/.test(h));').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F) || !!F.web; });', ': false; });').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'); /* and no stepping back from the empty step it leaves (no-empty-door) */
-/* SEED 482109 (A-Level › AQA › off showed Mark scheme | Question where the boards had been): the slice limit over only what is not in hand. */
-PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum = need.reduce(', 'sum = want.reduce(');
+/* SEED 482109 (the slice limit over only what is not in hand): retired 24 Dec, its only sign was the Mark scheme | Question step, and a mark scheme is no longer a row (owner, 24 Dec) § */
 /* SEED 202981: the rows held every slice in hand, not only those the address admits. */
 PLANTS['rows from every slice in hand'] = t => t.replace('.filter(i => use.has(i)).forEach(', '.forEach(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
@@ -41,8 +40,7 @@ const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&su
   /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2&paperSide=Question&topic=%E2%88%97&subTopic=%E2%88%97&topicPart=%E2%88%97&webLevel=%E2%88%97,choose=Electricity,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
-  'rows from every slice in hand': 'at=type=Task&category=Questions&paperSide=Question,choose=English Literature,off=English Literature',
-  'the slice limit over only the slices not in hand': 'at=type=Task&category=%E2%88%97&exam=A-Level&tier=%E2%88%97&subject=%E2%88%97&set=%E2%88%97&keyStage=%E2%88%97,choose=AQA,off' }; /* 22 Dec: any set too, since question or mark scheme is asked after the set now (owner) */ /* 14 Dec: fewer groups first (owner, option a) asks the board here again, as the pinned order once did; the same narrow-then-off walk */
+  'rows from every slice in hand': 'at=type=Task&category=Questions&paperSide=Question,choose=English Literature,off=English Literature' }; /* the slice-limit walk retired 24 Dec (above) */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
