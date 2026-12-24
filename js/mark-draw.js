@@ -1018,14 +1018,15 @@ function markDrawn_(ink, key, svg, marks) {
    where its key names something to measure -- its `test`s (inc, dec, above, below, crossy, flatleft, steepright, asym), its turning points
    `turns` ([[x, y]…]: as many, each within the tolerance across and a square up), its x-axis crossings `cross` ([x…]: as many, each within the
    tolerance), its `region` ([x0, y0, x1, y1]: all the ink inside, a square's leeway). A sketch naming none says "Can not be marked yet". */
-const SKETCH_TESTS_ = ['inc', 'dec', 'above', 'below', 'crossy', 'flatleft', 'steepright', 'asym'];
-const drawSketchReads_ = it => !!it && it.k === 'sketch' && ((it.test || []).length > 0 && it.test.every(t => SKETCH_TESTS_.includes(t)) || (it.turns || []).length > 0 || (it.cross || []).length > 0 || (Array.isArray(it.region) && it.region.length === 4));
+/* the sketch tests read; the most height bins; a drawn example's steps */
+const SKETCH_ = { tests: ['inc', 'dec', 'above', 'below', 'crossy', 'flatleft', 'steepright', 'asym'], bins: 40, eighth: 0.125, eg: [0, 0.25, 0.5, 0.75, 1] };
+const drawSketchReads_ = it => !!it && it.k === 'sketch' && ((it.test || []).length > 0 && it.test.every(t => SKETCH_.tests.includes(t)) || (it.turns || []).length > 0 || (it.cross || []).length > 0 || (Array.isArray(it.region) && it.region.length === 4));
 /* THE INK'S SHAPE: pts in figure units sorted by x; xt, yt the tolerance across and up. Turning points: the heights in bins across the ink,
    an extreme wherever the height turns by more than two tolerances; crossings: where consecutive heights change sign. */
 function drawSketchShape_(it, pts, xt, yt) {
   if ((it.region || []).length === 4) { const [a, b, c, d] = it.region, lx = Math.min(a, c), hx = Math.max(a, c), ly = Math.min(b, d), hy = Math.max(b, d);
     if (!pts.every(p => p[0] >= lx - xt && p[0] <= hx + xt && p[1] >= ly - yt * 2 && p[1] <= hy + yt * 2)) return false; }
-  const n = Math.max(4, Math.min(40, pts.length >> 1)), x0 = pts[0][0], w = (pts[pts.length - 1][0] - x0) || 1, bins = [];
+  const n = Math.max(4, Math.min(SKETCH_.bins, pts.length >> 1)), x0 = pts[0][0], w = (pts[pts.length - 1][0] - x0) || 1, bins = [];
   pts.forEach(p => { const k = Math.min(n - 1, Math.floor((p[0] - x0) / w * n)); (bins[k] = bins[k] || []).push(p); });
   const H = bins.filter(Boolean).map(b => [b.reduce((s, p) => s + p[0], 0) / b.length, b.map(p => p[1]).sort((u, v) => u - v)[b.length >> 1]]);
   if (it.turns) { const T = [], band = 2 * yt; let dir = 0, ext = H[0];
@@ -1050,7 +1051,7 @@ function drawSketchEg_(it) {
       return [end(P[0], P[1], -1)].concat(P, [end(P[P.length - 1], P[P.length - 2], 1)]); }); }
   const x0 = R ? Math.min(R[0], R[2]) + 0.5 : 0.5, x1 = R ? Math.max(R[0], R[2]) - 0.5 : 8, mid = R ? (R[1] + R[3]) / 2 : lift * 4, h = R ? Math.abs(R[3] - R[1]) / 3 : 2;
   const y = T.includes('inc') ? u => mid - h + 2 * h * u : T.includes('dec') ? u => mid + h - 2 * h * u : () => mid;
-  return [[0, 0.25, 0.5, 0.75, 1].map(u => [x0 + (x1 - x0) * u, y(u)])];
+  return [SKETCH_.eg.map(u => [x0 + (x1 - x0) * u, y(u)])];
 }
 /* A DRAWN KEY TESTS ITSELF BEFORE IT MARKS (owner, 7 Dec): a right drawing made from the key's own geometry (its worked example `eg`, else
    one drawn from its pieces, DRAW_MARK.example) must score full marks, and a near miss must score less: the same drawing moved beyond the
@@ -1063,7 +1064,7 @@ function markDrawnSound_(key, svg, marks) {
   /* A SKETCH-ONLY KEY: its own drawing full, the same drawing turned upside down (its shape reversed) less */
   if (!K.eg && K.pieces.every(p => (drawTaskOf_(p) || {}).k === 'sketch')) { const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), vb = F.vb;
     const pen = pl => [].concat(...pl.map(F.v).map(p => [(p[0] - vb[0]) / vb[2] * MARK_DRAW_.vb, (p[1] - vb[1]) / vb[3] * MARK_DRAW_.vb]));
-    const thick0 = pl => { const o = []; pl.forEach((p, i) => { if (i) for (let u = 0.125; u <= 1; u += 0.125) o.push([pl[i - 1][0] + (p[0] - pl[i - 1][0]) * u, pl[i - 1][1] + (p[1] - pl[i - 1][1]) * u]); else o.push(p); }); return o; };
+    const thick0 = pl => { const o = []; pl.forEach((p, i) => { if (i) for (let u = SKETCH_.eighth; u <= 1; u += SKETCH_.eighth) o.push([pl[i - 1][0] + (p[0] - pl[i - 1][0]) * u, pl[i - 1][1] + (p[1] - pl[i - 1][1]) * u]); else o.push(p); }); return o; };
     const eg = drawSketchEg_(drawTaskOf_(K.pieces[0])).find(e => { const r = DRAW_MARK.mark([pen(thick0(e))], K, fig, marks); return r && r.got >= r.of; }); if (!eg) return false;
     const good = DRAW_MARK.mark([pen(thick0(eg))], K, fig, marks), flip = DRAW_MARK.mark([pen(thick0(eg.map(p => [p[0], -p[1]])))], K, fig, marks);
     return !!good && good.got >= good.of && !!flip && flip.got < flip.of; }

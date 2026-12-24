@@ -6,18 +6,12 @@
    connectives (because, therefore, however...), its evidence (quotes, numbers, named examples) and its paragraphs. Marks are capped at the
    question's. Not 100% accurate, accepted; the weights in MW_ are refined against real marked examples (tools/checks/mark-words.js keeps a
    calibration table, tools/mark-coverage.js measures against held examiner exemplars). because: owner */
-const MW_ = {
-  share: 0.6,       /* of a point's key terms an answer must say */
-  allUpTo: 3,       /* a point of this many terms or fewer: all of them */
-  quoteShare: 0.75, /* of a required quote's words an answer must give */
-  numTol: 0.01,     /* a number said within 1% of the scheme's */
-  prefix: 5,        /* a term met by a word sharing its first five letters (photosynthesis / photosynthesise) */
-  wordsPerMark: 12, /* a level answer's words for each of the question's marks: at that length, length counts in full */
-  /* the level score's parts (sum 1) */
-  wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15,
-  linksFull: 4, evidenceFull: 3, parasFull: 3,
-  floor: 0.08       /* a level score under this is no level: 0 marks */
-};
+/* THE WRITTEN MARKER'S OWN NUMBERS, ONE TABLE: `share` of a point's key terms an answer must say, all of them up to `allUpTo` terms;
+   `quoteShare` of a required quote's words; a number within `numTol` (1%); a term met by a word sharing its first `prefix` letters; a level
+   answer's words per mark at which length counts in full (`wordsPerMark`); the level score's parts (`wPoints`, `wLength`, `wLinks`,
+   `wEvidence`, sum 1) and the counts at which each is full; a score under `floor` is no level, nor a short answer (`shortShare` of full
+   length) meeting no point; a point said in `saysMax` letters. */
+const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5 };
 const MW_STOP = new Set(('a an the of to in on at for with by from and or but nor as is are was were be been being it its this that these those he she they his her hers '
   + 'their theirs him them i we you me my our your there here has have had do does did done will would can could may might must should shall so because which who whom '
   + 'whose when while then than also very just not no into out up down over under about all some any more most less if what where why how such each other own same too '
@@ -32,7 +26,7 @@ const MW_LINKS = /\b(?:because|therefore|thus|hence|so that|as a result|conseque
 const MW_LEVEL = /\b(?:level|band|lvl)\s*(\d)\b\s*[:(\-–—]?\s*\(?\s*(\d+)\s*[-–—]\s*(\d+)/gi;
 const MW_ENT = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', apos: "'", rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', ndash: '–', mdash: '—', minus: '-', times: '×', divide: '÷', deg: '°', pound: '£', hellip: '...' };
 /* PLAIN TEXT: tags to line breaks or spaces, entities decoded, curly quotes straight */
-const mwText_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(?:br|\/p|\/li|\/div|\/tr|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
+const mwText_ = h => String(h == null ? '' : h).replace(/<li\b[^>]*>/gi, '\n• ').replace(/<\s*(?:br|\/p|\/li|\/div|\/tr|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
   .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&([a-z]+);/gi, (m, n) => MW_ENT[n.toLowerCase()] != null ? MW_ENT[n.toLowerCase()] : ' ')
   .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/−/g, '-');
 const mwWords_ = s => String(s).toLowerCase().replace(/'s\b/g, '').match(/[a-z][a-z'-]*[a-z]|[a-z]/g) || [];
@@ -41,7 +35,7 @@ const mwStem_ = w => { let s = String(w).toLowerCase().replace(/[^a-z]/g, '');
   if (s.length <= 3) return s;
   s = s.replace(/(?:ational|ations?|isations?|izations?|ments?|nesses|ness|ingly|ings?|ively|ive|ions?|ies|ied|ers?|edly|ed|ly|es|s|al|ic|ity)$/, m => s.length - m.length >= 4 ? '' : m);
   return s.replace(/(.)\1$/, '$1').replace(/e$/, ''); };
-const mwNums_ = s => (String(s).replace(/(\d),(?=\d{3}\b)/g, '$1').match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+const mwNums_ = s => (String(s).replace(/(\d),(?=\d{3}\b)/g, '$1').match(/-?\d*\.?\d+/g) || []).map(Number);
 /* A REQUIRED QUOTE: words the scheme prints between quotation marks, two words or more */
 const mwQuotes_ = s => [...String(s).matchAll(/"([^"]{3,160})"|(?:^|[\s(])'([^']{3,160})'(?=[\s.,;:)!?]|$)/g)].map(m => m[1] || m[2]).filter(q => mwWords_(q).length >= 2);
 const mwTerms_ = s => [...new Set(mwWords_(String(s).replace(/"[^"]*"/g, ' ')).filter(w => w.length > 1 && !MW_STOP.has(w) && !MW_MARKING.has(w)).map(mwStem_).filter(t => t.length > 1))];
@@ -67,7 +61,7 @@ function mwScheme_(scheme, of) {
     const body = (acc ? acc[1] : l).replace(/\((\d)\)\s*$|\[(\d)\]\s*$|\(?\b\d\s*marks?\)?/gi, ' ').replace(/^.*?\b(?:such as|e\.g\.?|for example)\s*:?/i, s => /^(?:such as|e\.g|for example)/i.test(s.trim()) ? '' : s);
     const alts = mwAlts_(body); if (!alts.length) return;
     if (acc && points.length) points[points.length - 1].alts.push(...alts); /* "accept X": another way to meet the point before */
-    else points.push({ says: l.slice(0, 80), weight, alts });
+    else points.push({ says: l.slice(0, MW_.saysMax), weight, alts });
   });
   /* the same point twice is one */
   const seen = new Set(), uniq = points.filter(p => { const k = p.alts.map(a => a.terms.join(' ') + a.nums.join(' ')).join('|'); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -91,7 +85,7 @@ function mwMeets_(alt, A) {
 /* WHAT CAN BE MEASURED OF A LONG ANSWER, each 0..1 */
 function mwFeatures_(A, raw, of) {
   const links = (A.low.match(MW_LINKS) || []).length, quotes = (String(raw).match(/"[^"]{3,}"|'[^']{6,}'/g) || []).length;
-  const named = (String(mwText_(raw)).match(/(?<![.!?]\s|^)\b[A-Z][a-z]{2,}/g) || []).length, paras = String(raw).split(/\n\s*\n|\n(?=\s*\S)/).filter(p => mwWords_(p).length >= 8).length;
+  const named = (String(mwText_(raw)).match(/(?<![.!?]\s|^)\b[A-Z][a-z]{2,}/g) || []).length, paras = String(raw).split(/\n+/).filter(p => mwWords_(p).length >= 8).length;
   return { length: Math.min(1, A.words.length / (MW_.wordsPerMark * Math.max(1, of))), links: Math.min(1, links / MW_.linksFull),
     evidence: Math.min(1, (quotes + A.nums.length + Math.min(named, 3)) / MW_.evidenceFull), paras: Math.min(1, paras / MW_.parasFull) };
 }
@@ -105,8 +99,8 @@ function markWordsMark_(scheme, answer, of, lex) {
   if (!S.levels.length) return { marks: Math.min(S.of, got), of: S.of, level: 0, met, missed };
   /* LEVELS: the share of points met (as many as the top level's marks need, at most every point), then the measured form */
   const need = Math.max(1, Math.min(S.points.length, Math.ceil(S.of / 2))), F = mwFeatures_(A, answer, S.of);
-  const score = MW_.wPoints * Math.min(1, got / need) + MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * 0.5) + MW_.wEvidence * F.evidence;
-  if (score < MW_.floor || !got && F.length < 0.25) return { marks: 0, of: S.of, level: 0, met, missed };
+  const score = MW_.wPoints * Math.min(1, got / need) + MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * MW_.parasHalf) + MW_.wEvidence * F.evidence;
+  if (score < MW_.floor || !got && F.length < MW_.shortShare) return { marks: 0, of: S.of, level: 0, met, missed };
   const L = S.levels, at = Math.min(L.length - 1, Math.floor(score * L.length - 1e-9)), band = L[at], into = score * L.length - at;
   const marks = Math.min(S.of, band.lo + Math.round((band.hi - band.lo) * Math.max(0, Math.min(1, into))));
   return { marks, of: S.of, level: band.n, met, missed };
