@@ -21,7 +21,8 @@ const PLANTS = {
   raw: { js: [/\/js\/mark-draw\.js/, t => t.replace('if (!S || !s || !s.length) return s ? [s] : [];', 'return [s];')] },
   move: { css: '\nbody:has(.ans-pad polyline) #s-stuff > :first-child { transform: translateY(12px); }' },
   scroll: { css: '\n.ans-pad { touch-action: auto !important; }', js: [/\/js\/learn\.js/, t => t.replace("document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;\n  e.preventDefault();", "document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;\n  void 0;").replace("document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });", "document.addEventListener('pointermove', e => { if (learnPen_) { learnPenAt_(e); } }, { passive: false });")] },
-  snapall: { js: [/\/js\/mark-draw\.js/, t => t.replace('if (!G || !padOnPoints_(K)) return null;', 'if (!G) return null;')] },
+  /* the grid a drawing snaps to is the server's (js/shared-mark-one.js markAsks_ `snap`): every surface given one, curves too */
+  snapall: { js: [/\/js\/learn\.js/, t => t.replace('const learnSnapOf_ = x => {', 'const learnSnapOf_ = x => { if (learnForm_(x).drawn) return { x0: 0, y0: 0, sx: 100, sy: 100, nx: 10, ny: 10 };')] },
   full: { js: [/\/js\/mark-draw\.js/, t => t.replace('const r = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks); return r &&', 'const r0 = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks), r = r0 && Object.assign({}, r0, { got: r0.of }); return r &&')] }
 };
 /* ONE QUESTION OF EACH KIND, from the built library: its address (key stage, level, topic, number) and its numbers, so the drawing is made
@@ -80,6 +81,8 @@ async function draw(ctx, pg, Q, polys, plant) {
   if (lines !== lifted.length) out.push(where + ': the surface shows ' + lines + ' strokes but ' + lifted.length + ' are kept');
   /* sent by itself once the finger rests (js/learn.js inkRestMs), as an attempt, and marked by code */
   try { await pg.waitForFunction(k => !!LEARN.tried[k] && !!LEARN.tried[k].ink && LEARN.tried[k].ink.split(';').filter(Boolean).length === (LEARN.strokes[k] || []).length, look.k, { timeout: 8000 }); } /* every stroke in it, the last too */ catch (e) { return out.concat(where + ': the drawing was never sent as an attempt'); }
+  /* the mark comes back from the server (owner, 24 Dec: marked in one place; js/learn.js learnMark_): read once it has */
+  await pg.waitForFunction(k => { const x = stuffTasksBuild_().find(r => learnWire_(r) === k), tr = LEARN.tried[k]; return !!x && !!tr && !learnWait_(x, tr); }, look.k, { timeout: 8000 }).catch(() => {});
   const got = await pg.evaluate(k => { const x = stuffTasksBuild_().find(r => learnWire_(r) === k), tr = LEARN.tried[k], s = x && learnScore_(x, tr); return { full: !!(s && s.full), g: s && s.G, ink: tr.ink }; }, look.k);
   if (polys === Q.miss ? got.full : !got.full) out.push(where + ': marked ' + JSON.stringify(got.g) + (polys === Q.miss ? ', full marks for a near miss' : ', not full marks for the right drawing'));
   /* the card's marks tag says the score (shell.js cardScore_), drawn again in place */
@@ -91,6 +94,7 @@ async function draw(ctx, pg, Q, polys, plant) {
 }
 async function one(br, base, Qs, plant) {
   const { devices } = require('playwright'), SB = require('./lib/site-browser.js'), P = PLANTS[plant] || {}, out = [];
+  SB.serverJs(P.js ? t => P.js[1](t) : null); /* a marker's break is the server's too: it marks (owner, 24 Dec) */
   for (const Q of Qs) for (const polys of [Q.eg, Q.miss]) {
     const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', e => errs.push(e.message));

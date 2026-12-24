@@ -8,7 +8,7 @@
    ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
    (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
    before it is read (`inkRestMs`). */
-const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
+const LEARN_ = { rowCell: 200, hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -137,7 +137,8 @@ const learnStubs_ = () => { const J = libOf_('question').joined || {};
    paper's name, so whatever is kept per card (the Drawable pad's ink, a tool turned on) belongs to that one card. */
 const learnOwnId_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return ''; const k = [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#'); return k.replace(/#/g, '') ? L.prefix + ':' + k : ''; };
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
-  return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
+  const S = ((defOf_(x) || {}).answer || {}).side, scheme = S && x.same_as && x[S.detail] === S.scheme ? '|' + S.scheme : ''; /* A MARK SCHEME IS ASKED BY ITS OWN ID (owner, 24 Dec: no key on the question's words; backend/post-marks.gs reads its question's row) */
+  return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')) + scheme; };
 /* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined detail the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
   const J = libOf_('question').joined || {}, o = Object.assign({}, r);
@@ -236,8 +237,13 @@ function learnScheme_(x) {
   Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
-  return Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
+  Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
+  /* ITS WORDS COME BY ITS OWN ID (owner, 24 Dec: the question's words hold no key; backend/post-marks.gs markSchemeWords_), asked when it is opened (view.js schemePart_) */
+  const w = LEARN.words[learnWire_(m)]; if (w) Object.assign(m, learnInLang_(w));
+  return m;
 }
+/* AN OPENED MARK SCHEME'S WORDS: asked once, by its own id, the first time it is opened. */
+const learnSchemeAsk_ = m => { if (m && !LEARN.words[learnWire_(m)]) learnWords_([m]); };
 /* A QUESTION'S MARK SCHEME, made once its words came (learnRows_); none, null. */
 const LEARN_SCHEME_BY_ = new Map(); /* a question's words key -> its mark scheme: the card is drawn from a copy of the row, found by its key */
 const learnSchemeOf_ = x => { const t = x && learnWire_(x); return (t && LEARN_SCHEME_BY_.get(t)) || null; };
@@ -250,7 +256,11 @@ const learnSchemeOf_ = x => { const t = x && learnWire_(x); return (t && LEARN_S
 const learnShort_ = x => { const t = learnWire_(x);
   if (/^true$/i.test(String(x.lib_pending || '')) && !learnAsk_(x)) return false;
   if (LEARN.unheard.has(t) && !learnAsk_(x)) return false;
-  return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
+  return !!t && !!LEARN.words[t] && !asking_('words:' + t) && learnShown_(x).some(f => x[f] == null || x[f] === ''); };
+/* THE WORDS A RECORD'S `lib_has` NAMES THAT COME TO THE PHONE: all but what marks a question, which stays on the server (owner, 24 Dec;
+   js/shared-mark-one.js markKeyParts_); a mark scheme's are its own body, all of them. */
+const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !markIsScheme_(x, A) ? markKeyParts_(A) : [];
+  return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnSlicesAt_() {
@@ -324,14 +334,16 @@ function learnWords_(shown) {
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
   const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
-  const ask = [], gen = {};
+  const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
-    if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
+    const Sd = ((defOf_(x) || {}).answer || {}).side, scheme = Sd && x.same_as && x[Sd.detail] === Sd.scheme; /* a mark scheme's words are the server's (its key is never on the site): asked by its id, with its paper */
+    if (scheme) { ask.push(t); if (g) papers[t] = x.paper_id; }
+    else if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
+    api(Object.assign({ action: 'task', door: 'get', ids }, ids.some(t => papers[t]) ? { papers: Object.fromEntries(ids.filter(t => papers[t]).map(t => [t, papers[t]])) } : {}, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
   });
   /* THE PUBLIC WORDS COME WITH THE SITE (tools/public-words.js, data/q/w): an info card's words are read from its group's file, never waited for
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
@@ -354,13 +366,8 @@ const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
 const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
-  return markLeadIn_(x.row_id, x, learnHas_(x)) || (!!A.key && LOST_GLYPH_.test(String(x[A.key] == null ? '' : x[A.key]))) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet". */
+  return markLeadIn_(x.row_id, x, learnHas_(x)) || !!(x.asks && x.asks.unmarked) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet"; the server says so (`asks`, js/shared-mark-one.js markAsks_), the key never comes. */
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
-/* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
-function learnCheck_(x, given) {
-  const A = learnAsk_(x);
-  return markCheck_(x, given, A); /* the scheme's forms, units aside (js/mark-levels.js markCheck_). because: owner */
-}
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
    is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
@@ -435,25 +442,8 @@ const learnLine_ = s => s.map(p => p.join(',')).join(' ');
 /* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, as short as one answer needs (settings `limits.cellMax`). because: persons */
 const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(0, SHARED_SETTINGS.limits.cellMax);
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
-/* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: should.grow (the key a drawing is marked against, so a person knows if it is right) */
-const learnDrawKey_ = x => { const f = learnForm_(x).drawn; try { return f && x[f] ? JSON.parse(x[f]) : null; } catch (_) { return null; } };
-/* A DRAWN ANSWER MARKED (js/mark-draw.js markDrawn_, the one geometric marker): the strokes against the drawn key on the figure, part marks a
-   piece; null where the key gives nothing the marker reads, or fails its self-test (markDrawnSound_: a perfect drawing full, a near miss less): "Can not be marked yet". because: owner */
-const learnDrawn_ = (x, ink) => markDrawn_(ink, x[learnForm_(x).drawn], x[learnForm_(x).figure], x.marks);
-const LEARN_DRAW_SOUND = {};
-function learnDrawSound_(x) {
-  const raw = x[learnForm_(x).drawn]; if (!raw) return false;
-  if (LEARN_DRAW_SOUND[raw] != null) return LEARN_DRAW_SOUND[raw];
-  let ok = false; try { ok = markDrawnSound_(raw, x[learnForm_(x).figure], x.marks); } catch (e) { ok = false; } /* a perfect drawing scores, a near miss less */
-  return (LEARN_DRAW_SOUND[raw] = ok);
-}
-/* CAN THE CODE MARK IT: a drawn key the geometric marker reads and whose own example scores, or else a typed key or the question's type. because: owner */
-function learnMarkable_(x) {
-  const A = learnAsk_(x);
-  if (!A) return false;
-  if (x[learnForm_(x).drawn]) return learnDrawSound_(x);
-  return markKeyed_(x, A, learnMarkData_()); /* the one decision (js/mark-levels.js markKeyed_): a key, a rule its import gave it, or its question type */
-}
+/* THE DRAWING PAD ONLY WHERE THE ANSWER IS DRAWN: the server says a drawn key is there (`asks.pad`, js/shared-mark-one.js markAsks_); the key never comes. because: should.grow */
+const learnDrawKey_ = x => !!(x && x.asks && x.asks.pad);
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
 const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>/gi) || []).concat(s.match(SVG_ALL_) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
@@ -467,8 +457,8 @@ LEARN.snaps = {};
 const LEARN_SNAP_OF_ = new Map();
 /* AN @family QUESTION WITH NO FIGURE is answered on a grid worked out from its answer's coordinates (js/mark-draw.js padFigOf_; owner, 24 Dec);
    an exam question keeps its own figure. The marker works the same grid out by itself, so what is drawn on is what is marked. */
-const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : ''); };
-const learnSnapOf_ = x => { const F = learnForm_(x), svg = learnFigOf_(x), key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
+const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (x.asks || {}).fig || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : ''); };
+const learnSnapOf_ = x => { if ((x.asks || {}).snap) return x.asks.snap; /* the server's, worked out from the key (js/shared-mark-one.js markAsks_) */ const F = learnForm_(x), svg = learnFigOf_(x), key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
   const k = key + '\u0000' + svg; if (!LEARN_SNAP_OF_.has(k)) LEARN_SNAP_OF_.set(k, padSnapGrid_(svg, key)); return LEARN_SNAP_OF_.get(k); };
 function learnPad_(x, t, done) {
   const F = learnForm_(x), own = F.figure && x[F.figure], made = own ? '' : learnFigOf_(x);
@@ -497,8 +487,7 @@ const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || 
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
 function learnMathsAid_(x) {
-  const A = learnAsk_(x), k = A && x[A.key] != null ? markBare_(String(x[A.key]).replace(/<[^>]*>/g, ' ')) : '';
-  return { attrs: /^[-+]?\d[\d,]*(\.\d+)?$/.test(k) ? { inputmode: 'decimal' } : {} };
+  return { attrs: learnAsk_(x) && x.asks && x.asks.keypad ? { inputmode: x.asks.keypad } : {} }; /* the server says the key is a number (js/shared-mark-one.js markAsks_); the key never comes */
 }
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
@@ -512,7 +501,7 @@ function learnAnswerPart_(x) {
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some tasks again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t)] : given(tr)) }); }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (something false shown makes a person know less) */
-  if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
+  if (learnShown_(x).some(f => x[f] == null || x[f] === '')) return ''; /* what marks it stays on the server (owner, 24 Dec) */
   const tr = LEARN.tried[t];
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
@@ -522,10 +511,35 @@ function learnAnswerPart_(x) {
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
-const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
-  /* ONE SCORE, SAID ON THE PAPER'S MARKS (14 Dec: a scheme read as 34 points said "34 of 34" in the answer and "30 of 30" on the card): the points met over
-     the scheme's, on the question's own marks, never rounded up (never a wrong score); tools/checks/answer-path.js */
-  if (C && (C.marks > 0 || ok === false)) return of > 0 && C.of > 0 && C.of !== of ? { got: Math.floor(C.marks * of / C.of + 1e-9), of } : { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+/* MARKED ON THE SERVER (owner, 24 Dec, data/settings/owner.json: "the phone sends the answer and gets back the mark"): each answer given is
+   asked of the backend's `mark` door (backend/post-marks.gs, the one marker js/shared-mark-one.js markOne_), a turn's answers in one call,
+   and its mark kept here for the visit: { ok, got, of }. Until it comes, the card's mark stays as it was, dimmed (`wait`); with no signal the
+   one offline tag stands and the ask is made again when it is back (store.js backOnline_). The phone never marks. tools/checks/server-marks.js */
+const LEARN_MARKS = {};
+/* WHAT THE SERVER IS TOLD OF THE ROW: its own public details (marks, answer type, paper side), short values only; its words it has. */
+const learnRowOf_ = x => { const o = {}, drop = markKeyParts_(learnAsk_(x)).concat('asks');
+  Object.keys(x || {}).forEach(f => { const v = x[f]; if (drop.indexOf(f) === -1 && (v == null || typeof v !== 'object') && String(v).length <= LEARN_.rowCell) o[f] = v; }); return o; };
+function learnMark_(x, given, verdict) {
+  const t = learnWire_(x), v = markVerdict_(verdict), g = v + '\u0001' + String(given == null ? '' : given), have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
+  if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
+  /* a question whose words name no key (lib_has) or say none can mark it (asks.unmarked) is not asked: can not be marked yet */
+  const A = learnAsk_(x); if (A && (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1 || (x.asks || {}).unmarked)) return { ok: null };
+  if (!t || (typeof offlineNow_ === 'function' && offlineNow_()) || !askOnce_('mark:' + t + '\u0001' + g)) return undefined;
+  askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x)], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
+    for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
+    api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row]) => ({ id, answer, verdict: vd, row })) }).then(d => {
+      const m = d && d.success !== false && d.marks;
+      list.forEach(([id, answer, vd]) => { const a = vd + '\u0001' + answer; askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
+        if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
+      if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
+      paint(); }); }
+  }, Infinity);
+  return undefined;
+}
+/* THE MARKS GOT OF THE PAPER'S, from the server's mark; while it comes, the stored verdict's (all or none). */
+const learnGot_ = (x, tr, ok) => { const m = tr.given ? learnMark_(x, tr.given, learnVerdict_(tr)) : undefined, of = Number(x.marks) || 0;
+  if (m && m.of != null) return { got: m.got, of: m.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+const learnVerdict_ = tr => (tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
 /* HOW MUCH OF A TASK IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
    (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
@@ -533,53 +547,26 @@ const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.gi
    reads as done the same way a tick does; one rule for every row. tools/checks/done-row.js */
 const ROW_ENDED_ = /^(done|ended|cancelled|canceled|complete|completed)$/i;
 const rowDone_ = x => !!(x && (x.done === true || /^true$/i.test(String(x.done == null ? '' : x.done)) || ROW_ENDED_.test(String(x.status == null ? '' : x.status).trim())));
-/* AN ANSWER'S VERDICT TODAY (owner, 14 Dec): what was stored, marked again by the marker as it is now (learnMarkOf_); one rule for the card, the
-   pill and how much is done, so a stored verdict never says more than the marker does. tools/checks/answer-path.js */
-const learnOk_ = (x, tr) => learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-/* ONE SCORE OF AN ANSWER (15 Dec: the pill's words, whether it is full, and how much is done were three readings of it): today's verdict
-   (learnOk_), the marks got of the paper's (learnGot_), full when every mark is got (or right where there are no marks), and the words the
-   answer pill says. The card's marks (shell.js cardScore_) and how much is done read the same. */
-const learnScore_ = (x, tr) => { const ok = learnOk_(x, tr), G = learnGot_(x, tr, ok);
-  return { ok, G, full: G ? G.got >= G.of && G.of > 0 : ok === true, say: G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } }; };
-const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; const tr = LEARN.tried[t]; if (!tr) return 0; const ask = learnAsk_(x), S = ask ? learnScore_(x, tr) : { ok: tr.ok, G: null }, ok = S.ok, G = S.G;
+/* AN ANSWER'S VERDICT TODAY (owner, 14 Dec): what was stored, marked again by the server's marker as it is now (learnMark_); one rule for the
+   card, the pill and how much is done. While the mark comes, the verdict stored (a fresh answer: the one it replaced). */
+const learnOk_ = (x, tr) => { const m = tr.given ? learnMark_(x, tr.given, learnVerdict_(tr)) : undefined; return m ? m.ok : tr.ok === undefined ? null : tr.ok; };
+const learnWait_ = (x, tr) => !!(tr && tr.given && learnMark_(x, tr.given, learnVerdict_(tr)) === undefined);
+/* ONE SCORE OF AN ANSWER: today's verdict (learnOk_), the marks got of the paper's (learnGot_), full when every mark is got (or right where
+   there are no marks), the words the answer pill says, and `wait` while the server's mark is coming (the score is the answer's it replaced). */
+const learnScore_ = (x, tr) => { if (learnWait_(x, tr) && tr.was) return Object.assign({}, learnScore_(x, tr.was), { wait: true });
+  const ok = learnOk_(x, tr), G = learnGot_(x, tr, ok);
+  return { ok, G, wait: learnWait_(x, tr), full: G ? G.got >= G.of && G.of > 0 : ok === true, say: G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } }; };
+const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; return learnDoneOf_(x, LEARN.tried[t]); };
+/* HOW MUCH OF ONE ANSWER IS DONE (learnDone_'s, and the card's for the answer a fresh one replaced while the server marks it, shell.js cardScore_). */
+const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; const ask = learnAsk_(x), S = ask ? learnScore_(x, tr) : { ok: tr.ok, G: null }, ok = S.ok, G = S.G;
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
-/* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
+/* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
   if (!typed && !ink) return null;
   const given = [typed, ink].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
-  return { typed, ink, given, ok: learnMarkOf_(x, given, 'sent') }; /* the answer marked as sent. because: should.grow */
-}
-/* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
-   for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: word:shows (something false shown makes a person know less), learn */
-function learnMarkOf_(x, given, verdict) {
-  const A = learnAsk_(x);
-  /* a typed answer: the one marker (js/mark-levels.js markAnswer_), as an emailed sheet's entry is marked. because: owner */
-  if (A && !x[learnForm_(x).drawn]) return markAnswer_(x, given, verdict, A, learnMarkData_());
-  if (verdict === 'right' && !String(given || '').trim()) return true; /* a stored right whose strokes have not come: as stored; else marked again */
-  /* a drawn answer: the geometric marker, where its own example scores */
-  if (!learnMarkable_(x)) return null;
-  const g = String(given || ''), C = learnCriteria_(x, g);
-  if (verdict === 'wrong' && !g.trim()) return false;
-  return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
-}
-/* THE MARKING DATA BY QUESTION TYPE (settings.json markRows: the level rule sets, word lists, PEEL boxes) and the spelling list
-   (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
-let LEARN_MARK_DATA = null;
-function learnMarkData_() {
-  /* through the one loader (store.js get_, learnGet_), never a fetch of its own (tools/checks/one-fetch.js). */
-  if (!LEARN_MARK_DATA && typeof fetch === 'function') { const M = LEARN_MARK_DATA = { rows: null, freq: null };
-    learnGet_('data/mark-rows.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.rows = j; ANS_V_++; } });
-    learnGet_('data/word-freq.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.freq = new Map((j.words || []).map((w, i) => [w, i])); ANS_V_++; } }); }
-  return LEARN_MARK_DATA && LEARN_MARK_DATA.rows && LEARN_MARK_DATA.freq ? LEARN_MARK_DATA : null;
-}
-/* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
-   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
-function learnCriteria_(x, given) {
-  const A = learnAsk_(x);
-  if (A && x[learnForm_(x).drawn]) { const L0 = String(given || '').split('\n'), ink = L0[L0.length - 1]; /* a drawn answer: its strokes, the last line */
-    return learnDrawSound_(x) ? learnDrawn_(x, /^\d+,\d+/.test(ink) ? ink : '') : null; }
-  return A ? markCriteria_(x, given, A, learnMarkData_()) : undefined;
+  learnMark_(x, given, 'sent'); /* asked now, so the mark is on its way as the screen shows the answer */
+  return { typed, ink, given, ok: null, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;

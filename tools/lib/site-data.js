@@ -163,6 +163,9 @@ function textOf() {
 const questions = () => json('data/questions.json') || [];
 const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'questions.json'));
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
-const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
+/* ITS KEY IS APART (owner, 24 Dec: marking happens on the server): data/gen/keys/<set>.json, read by the backend alone (backend/post-marks.gs);
+   the words a phone loads hold none. A tool that marks reads both, joined here. */
+const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => {
+  const w = json('data/gen/' + f) || {}, k = json('data/gen/keys/' + f) || {}; Object.keys(w).forEach(id => { o[id] = Object.assign({}, w[id], k[id] || {}); }); }); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
 module.exports = { isRead, schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };

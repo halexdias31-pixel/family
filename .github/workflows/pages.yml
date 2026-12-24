@@ -99,10 +99,29 @@ jobs:
           git rev-parse HEAD > commit.txt
       # THE PUBLIC WORDS (tools/public-words.js): every info card's words fetched once from the guest door into data/q/w, so a tap never waits on
       # the backend for them; checked to hold no answer before anything is served. A backend that cannot be reached leaves none (the site asks as before).
+      # Kept between deploys by the library's generation and the rule's own files (tools/public-words.js --gen): fetched again only when either changed.
+      - name: The library's generation, for the public words' cache
+        id: libgen
+        run: echo "gen=$(node tools/public-words.js --gen)" >> "$GITHUB_OUTPUT"
+      - name: The public words kept from an earlier deploy
+        id: wordscache
+        if: steps.libgen.outputs.gen != 'none'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/q/w
+          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
       - name: The public words, built with the site
+        id: words
         run: |
-          node tools/public-words.js --fetch || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }
+          if [ "${{ steps.wordscache.outputs.cache-hit }}" = "true" ]; then echo "public-words: kept from an earlier deploy"; else
+            node tools/public-words.js --fetch || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }; fi
           node tools/checks/public-words.js
+      - name: The public words kept for the next deploy
+        if: steps.words.outputs.fresh == 'true' && steps.libgen.outputs.gen != 'none'
+        uses: actions/cache/save@v4
+        with:
+          path: data/q/w
+          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |

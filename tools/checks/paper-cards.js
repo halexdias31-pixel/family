@@ -6,7 +6,7 @@
    - a figure its words name (a diagram, "Not drawn accurately", "the grid"): drawn on its card;
    - its number: a part card's words do not open with another part's tag (card 3(a) opening "(b)");
    - its mark scheme (read on its card, learn.js learnSchemeOf_): words with nothing raw;
-   - where its key is a marked one (learnMarkOf_ gives a verdict): the key scores, and a wrong answer (the key's number plus one, or
+   - where its key is a marked one (the server's `mark` door gives a verdict): the key scores, and a wrong answer (the key's number plus one, or
      nonsense) does not.
    The words are private (data-private/questions.json): where this machine holds none (CI), there is nothing to read and it says so.
    because: owner (never meet an error) */
@@ -29,11 +29,13 @@ async function page() {
     /* the words as the page would have them once asked: each row's own, or none (then the site waits, unseen) */
     /* the words as the page would have them once asked: each row's under its words' id (learnWire_: its twin's, same_as), or none (then the
        site waits, unseen, as it does) */
-    let unread = 0; learnRows_().filter(paper).forEach(x => { const t = learnWire_(x); if (!t) return; const w = W[t.slice(t.indexOf(':') + 1)] || W[x.row_id]; if (!w && String(x.lib_has || '').trim() && !x.same_as) unread++; LEARN.words[t] = w || {}; });
+    let unread = 0; learnRows_().filter(paper).forEach(x => { const t = learnWire_(x); if (!t) return; const w = W[t.slice(t.indexOf(':') + 1)] || W[x.row_id]; if (!w && String(x.lib_has || '').trim() && !x.same_as) unread++;
+      /* as the server sends them (owner, 24 Dec; js/shared-mark-one.js): the question's words without its key, its mark scheme's under its own id */
+      const A = (defOf_(x) || {}).answer; LEARN.words[t] = w ? markPublic_(w, A) : {}; if (w && A && A.side) LEARN.words[t + '|' + A.side.scheme] = markSchemeWords_(w, A); });
     LR_MEMO_ = [];
     const SCH = new Set(), shown = [].concat(...learnRows_().filter(paper).map(x => { const m = learnSchemeOf_(x); if (m) SCH.add(m); return m ? [x, m] : [x]; })), out = { unread, n: 0, schemes: 0, keys: 0, wrongs: 0, cards: 0, bad: {} }, box = document.createElement('div'), F = learnForm_({ kind: 'question' }).figure || 'diagram';
     const bad = (k, x, eg) => { (out.bad[k] = out.bad[k] || { n: 0, eg: [] }).n++; if (out.bad[k].eg.length < 4) out.bad[k].eg.push(x.row_id + (eg ? ' — ' + eg : '')); };
-    const seen = new Set();
+    const seen = new Set(), ASK = [];
     shown.forEach(x => { const scheme = SCH.has(x); scheme ? out.schemes++ : out.n++;
       /* a mark scheme card shows the details it holds (its lib_has: the answer, the scheme), a question card its words */
       const html = scheme ? String(x.lib_has || '').split(/\s+/).filter(f => f && f !== 'html' && typeof x[f] === 'string').map(f => x[f]).join(' ') : String(x.html || ''); box.innerHTML = safeHtml_(html); const text = box.textContent.replace(/\s+/g, ' ').trim();
@@ -49,11 +51,14 @@ async function page() {
         box.innerHTML = card_(x, cardSame_([x]), false, [x], [x], null);
         if (named && !box.querySelector('svg, img, table')) bad('a card names a figure it does not draw', x, text.slice(0, 60)); }
       /* its key, where the site marks it */
-      const key = String(x.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
-      if (!key || learnMarkOf_(x, key, 'sent') == null) return; out.keys++;
-      if (learnMarkOf_(x, key, 'sent') !== true) bad('its key does not score', x, key);
-      const num = key !== '' && Number.isFinite(+key) ? String(+key * 13 + 7) : 'zzqx nonsense';   /* far from the key: a scheme's own range (1968, 1969 accepted) is no wrong answer */
-      out.wrongs++; if (learnMarkOf_(x, num, 'sent') === true) bad('a wrong answer scores', x, num + ' against ' + key); });
+      const t = learnWire_(x), kw = W[t.slice(t.indexOf(':') + 1)] || W[x.row_id] || {}, key = String(kw.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
+      if (!key) return; const num = key !== '' && Number.isFinite(+key) ? String(+key * 13 + 7) : 'zzqx nonsense';   /* far from the key: a scheme's own range (1968, 1969 accepted) is no wrong answer */
+      ASK.push([x, key, num]); });
+    /* MARKED BY THE SERVER (owner, 24 Dec: the `mark` door, the stand-in the backend's own code): where its key is marked at all, the key scores and the wrong answer does not */
+    for (let i = 0; i < ASK.length; i += 25) { const part = ASK.slice(i, i + 25);
+      const d = await api({ action: 'task', door: 'mark', tasks: [].concat(...part.map(([x, key, num]) => [key, num].map(g => ({ id: learnWire_(x), answer: g, verdict: 'sent', row: learnRowOf_(x) })))) }).catch(() => null);
+      part.forEach(([x, key, num]) => { const M = (d && d.marks && d.marks[learnWire_(x)]) || {}, k = M['sent\u0001' + key], w = M['sent\u0001' + num];
+        if (!k || k.ok == null) return; out.keys++; if (k.ok !== true) bad('its key does not score', x, key); out.wrongs++; if (w && w.ok === true) bad('a wrong answer scores', x, num + ' against ' + key); }); }
     return out; }, [W, RAW.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
   return r;

@@ -23,6 +23,7 @@ function requestFresh_() {
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
+  PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
 }
 

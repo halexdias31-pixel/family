@@ -4,7 +4,7 @@
    - its words, set as the card sets them (view.js safeHtml_), are there with no raw notation;
    - a figure it has is drawn, and every number the figure labels is its own (in its words, its answer, or the numbers its id was made from),
      or a numbered scale's;
-   - through the site's own marking (learnMarkOf_): its key scores, its planted wrong answer (the template's `wrong`, filled as the generator
+   - through the server's marking (the `mark` door, js/shared-mark-one.js markOne_; owner, 24 Dec): its key scores, its planted wrong answer (the template's `wrong`, filled as the generator
      filled it: qgen emit `wrongs`) does not, and an equal form of its key scores;
    - and one question of each figure kind and answer type is drawn on its whole card (shell.js card_), whole and with its figure.
    Planted: the marker taking any answer; a figure not drawn. because: owner (never meet an error) */
@@ -53,6 +53,7 @@ function place(f) {
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), E = require('../lib/qgen.js').emit(), wrongs = E.wrongs;
   const placed = Object.keys(E.figs).map(id => { let why; try { why = place(E.figs[id]); } catch (e) { why = 'could not be read: ' + e.message; } return why && id + ': its figure is in the wrong place: ' + why; }).filter(Boolean);
+  if (plant === 'any') SB.serverJs(WQ.SERVER_PLANTS.any); /* the marker's break, in the server's copy */
   const pg = await SB.open({ as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300, js: WQ.PLANTS[plant] });
   const r = await pg.evaluate(async ([WR, RAWS, EQ, SCALES]) => {
     const RAW = new RegExp(RAWS), equal = new Function('return ' + EQ)();
@@ -61,8 +62,12 @@ async function page(plant) {
     const rows = learnRows_().filter(x => /^Q-GEN-/.test(x.row_id || '')), ix = LEARN.index, by = {};
     rows.forEach(x => { const g = (ix.gen || {})[x.paper_id]; (by[g] = by[g] || []).push(x); });
     const gs = Object.keys(by); for (let i = 0; i < gs.length; i += 32) await Promise.all(gs.slice(i, i + 32).map(g => learnGet_(g).then(w => by[g].forEach(x => { LEARN.words[learnWire_(x)] = (w || {})[x.row_id] || {}; }))));
+    /* MARKED BY THE SERVER (owner, 24 Dec; js/shared-mark-one.js markOne_ run by backend/post-marks.gs, the stand-in its own code): the keys to
+       type from the stand-in alone (`keys`, never on a card), every answer asked of the `mark` door at the end, fifty a call, eight calls at once */
+    const KEYS = {}; { const ids = rows.map(learnWire_); for (let i = 0; i < ids.length; i += 5000) { const d = await api({ action: 'task', door: 'keys', ids: ids.slice(i, i + 5000) }).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); } }
+    const ASK = [], markOf = (X, g, want, say) => ASK.push([X, g, want, say]);
     const out = { n: rows.length, figs: 0, wrongs: 0, equals: 0, cards: 0, bad: [] }, box = document.createElement('div'), seenKind = new Set();
-    rows.forEach(x => { const id = x.row_id, w = LEARN.words[learnWire_(x)] || {};
+    rows.forEach(x => { const id = x.row_id, w = Object.assign({}, LEARN.words[learnWire_(x)] || {}, KEYS[learnWire_(x)] || {});
       if (!w.html) { out.bad.push(id + ': no words'); return; }
       if (w.draw_answer || w.scheme_points) return;   /* a drawing or a task: proved by one-draw and the scheme marker */
       box.innerHTML = safeHtml_(w.html); const text = box.textContent;
@@ -74,19 +79,25 @@ async function page(plant) {
           const own = new Set(markNums_(text).concat(markNums_(String(w.accept || '')), (/-[0-9a-f]{8}-(.*)$/.exec(id) || ['', ''])[1].split('-').map(t => +t.replace(/^m/, '-'))).map(String));
           [...svg.querySelectorAll('text')].map(t => t.textContent.trim()).filter(t => /^-?\d+(?:\.\d+)?$/.test(t)).forEach(t => {
             if (!own.has(String(+t)) && !(grid && Number.isInteger(+t))) out.bad.push(id + ': its figure labels ' + t + ', which is not its own'); }); } }
-      const X = Object.assign({}, x, w), key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
+      const X = Object.assign({}, x, LEARN.words[learnWire_(x)] || {}), key = String(w.accept || '').split('|').map(s => s.trim()).find(s => s && !/^rule:/i.test(s));
       if (!key) { if (!/\brule:/.test(String(w.accept || ''))) out.bad.push(id + ': no key'); return; }
-      if (learnMarkOf_(X, key, 'sent') !== true) out.bad.push(id + ': its key "' + key + '" does not score');
-      const wr = WR[id]; if (wr != null && wr.trim() !== key && String(w.accept).split('|').map(s => s.trim()).indexOf(wr.trim()) === -1) { out.wrongs++; if (learnMarkOf_(X, wr, 'sent') !== false) out.bad.push(id + ': its wrong answer "' + wr + '" is not marked wrong'); }
+      markOf(X, key, true, id + ': its key "' + key + '" does not score');
+      const wr = WR[id]; if (wr != null && wr.trim() !== key && String(w.accept).split('|').map(s => s.trim()).indexOf(wr.trim()) === -1) { out.wrongs++; markOf(X, wr, 'not right', id + ': its wrong answer "' + wr + '" scores'); /* never right; "can not be marked yet" where the marker, with its data as the server always has it, is not sure (a simplest-form rule) */ }
       /* an answer picked from the options its words give (Which is greater: 3/8 or 2/5?) is written as given; no other form is asked */
-      const eq = text.indexOf(key) === -1 ? equal(key, text) : null; if (eq != null) { out.equals++; if (learnMarkOf_(X, eq, 'sent') !== true) out.bad.push(id + ': an equal form "' + eq + '" of "' + key + '" does not score'); }
+      const eq = text.indexOf(key) === -1 ? equal(key, text) : null; if (eq != null) { out.equals++; markOf(X, eq, true, id + ': an equal form "' + eq + '" of "' + key + '" does not score'); }
       /* one of each figure kind and answer type on its whole card */
       const kind = (x.figure || '') + '|' + (x.answer_type || ''); if (!seenKind.has(kind) && x.answer_type !== 'spoken') {   /* a question said aloud shows only where the browser listens (card_), never in jsdom */ seenKind.add(kind); out.cards++;
         box.innerHTML = card_(X, cardSame_([X]), false, [X], [X], null); const t = [...box.querySelectorAll('.words')].map(e => e.textContent).join(' ');
         if (!t.trim()) out.bad.push(id + ': its card shows no words'); else if (RAW.test(t)) out.bad.push(id + ': its card shows raw notation');
         if (x.figure && !box.querySelector('svg')) out.bad.push(id + ': its card draws no figure'); } });
+    out.ask = ASK.map(([X, g, want, say]) => [learnWire_(X), g, want, say, learnRowOf_(X)]); /* marked below, by the server's own code (the `mark` door's), all at once */
     return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
+  /* EVERY ANSWER MARKED AS THE `mark` DOOR MARKS IT (tools/lib/site-browser.js serverMarks: backend/post-marks.gs in its vm), in one go: a
+     round trip per fifty through the page outran the shard's minutes (CI, 24 Dec: 217 s) */
+  const ask = r.ask || []; delete r.ask;
+  for (let i = 0; i < ask.length; i += 2000) { const part = ask.slice(i, i + 2000), d = SB.serverMarks(part.map(([id, g, , , row]) => ({ id, answer: g, verdict: 'sent', row })));
+    part.forEach(([id, g, want, say]) => { const m = d && d.marks && (d.marks[id] || {})['sent\u0001' + g]; if (!m || (want === 'not right' ? m.ok === true : m.ok !== want)) r.bad.push(say); }); }
   r.placed = Object.keys(E.figs).length; r.bad = placed.concat(r.bad);
   return r;
 }

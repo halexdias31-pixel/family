@@ -43,7 +43,9 @@ async function page(plant) {
   if (!first) { SB.closeAll(); return { none: true }; }
   await pg.evaluate(() => { if (!window.CSS) window.CSS = {}; if (!CSS.escape) CSS.escape = s => String(s).replace(/["\\]/g, c => '\\' + c); });
   const answer = (k, v) => pg.evaluate(o => { const b = document.querySelector('#s-stuff .ans-box[data-k="' + o.k.replace(/"/g, '\\"') + '"]:not([data-task])'); b.value = o.v; learnSubmit_(b); }, { k, v });
-  const right = await pg.evaluate(k => { const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === k); return x ? String(x.accept || '').split('|')[0] : ''; }, first.k);
+  /* its key from the stand-in's test-only door (tools/lib/site-browser.js `keys`): the phone holds none (owner, 24 Dec: marked on the server) */
+  const right = await pg.evaluate(async k => { const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === k); if (!x) return ''; const t = learnWire_(x);
+    const d = await api({ action: 'task', door: 'keys', ids: [t] }).catch(() => null), w = (d && d.tasks && d.tasks[t]) || {}; return String(w.accept || '').split('|')[0]; }, first.k);
   await answer(first.k, right || 'x'); await SB.settled(pg, { timeout: 8000 }).catch(() => {});
   const still = await pg.evaluate(async () => { let n = 0; const o = new MutationObserver(m => { n += m.length; }); o.observe(document.getElementById('s-stuff'), { subtree: true, childList: true, attributes: true, characterData: true });
     await new Promise(r => setTimeout(r, 1500)); o.disconnect(); return n; });

@@ -484,12 +484,15 @@ const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {})
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   if (typeof rowDone_ === 'function' && rowDone_(x)) return { got: String(n), none: false, of: sayRaw_({ w: 'of-n', vars: { n } }), mark: sayRaw_({ w: 'mark-all' }) }; /* a row said done is done, as a tick is */
-  const unmarked = ask && tr && learnOk_(x, tr) == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
-  const got = tr && !unmarked ? Math.round(learnDone_(x, t) * n) : null;
+  /* WHILE THE SERVER MARKS IT (owner, 24 Dec; learn.js learnMark_): the mark it had stays, dimmed (`wait`), and changes when the mark comes. */
+  const wait = !!(ask && tr && learnWait_(x, tr)), was = wait ? tr.was : tr;
+  if (wait && !was) return { got: '', of: sayRaw_({ w: 'of-n', vars: { n } }), none: true, wait, mark: sayRaw_({ w: 'mark-none' }) /* answered, its mark on its way: no longer Unanswered */ };
+  const unmarked = ask && tr && learnOk_(x, was) == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
+  const got = tr && !unmarked ? Math.round((wait ? learnDoneOf_(x, was) : learnDone_(x, t)) * n) : null;
   /* YOUR MARK (owner, 22 Dec): the viewer's latest attempt against the marks, one word: untried, tried but no key, 0, part, all. Read at
      every paint, so a filter on it applies at once: with Unanswered chosen, a card answered leaves the view. tools/checks/finder-mark.js */
   const mark = sayRaw_({ w: !tr ? 'mark-unanswered' : unmarked ? 'cant-mark-yet' : got === 0 ? 'mark-none' : got >= n ? 'mark-all' : 'mark-some' });
-  return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: got == null ? '' : String(got), none: !tr, mark }; }
+  return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: got == null ? '' : String(got), none: !tr, wait, mark }; }
 /* EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language; content is stored once): the countries whose curriculum teaches a task,
    derived from its nodes (`dfe`) and the views that exist (SHARED_SETTINGS.curricula, built from settings.json curriculumViews and the subject
    trees by tools/cards-gen.js), never a typed list: a tree's own country teaches every node of it, a view's country each node a skill points at.
@@ -530,7 +533,7 @@ const cardRank_ = f => { const O = TASK_KINDS.cardOrder || {}, L = O.order || []
 const tagDetail_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
 const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagDetail_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
-const doneTags_ = x => { const c = cardScore_(x); return c.of ? pill_('pair', { join: '', html: [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })) }) : ''; }; /* the mark and its "of N" one pair, never on two rows (owner, 21 Dec: 1(ai)); tools/checks/mark-pair.js */ /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
+const doneTags_ = x => { const c = cardScore_(x); return c.of ? pill_('pair', { join: '', html: [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })), data: c.wait ? { wait: '1' } : {} }) : ''; }; /* the mark and its "of N" one pair, never on two rows (owner, 21 Dec: 1(ai)); tools/checks/mark-pair.js */ /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
 /* A VALUE SAID BY ITS DETAIL'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
 const detailSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
   : f.count ? (Number(v) > 1 /* a minimum of one is no minimum (owner, 12 Dec: "1+ student 1+ hour" on every card) */ ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);

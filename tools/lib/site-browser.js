@@ -62,8 +62,33 @@ const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
     { title: 'Read a chapter', when: d(0) + 'T20:00', minutes: 15, place: 'home', subject: 'English', every: 1, unit: 'day' },
     { title: 'Practise with Ada', when: d(3) + 'T10:00', minutes: 45, shared_with: ['P002'], subject: 'Maths' },
     { title: 'Tidy desk', when: d(5), place: 'home' }]; };
+/* THE SERVER'S OWN MARKING, STOOD IN BY THE SERVER'S CODE (owner, 24 Dec: marking happens on the server): backend/post-marks.gs run in the
+   backend's vm (tools/lib/backend-vm.js) over the stand-in's words, so a page's `get` comes back with no key (marksPublicTasks_) and its `mark`
+   is the one marker's (marksOf_), as the live backend answers. */
+let SERVER_ = null, SERVER_JS_ = null, GEN_ALL_ = null;
+const genAll_ = () => GEN_ALL_ || (GEN_ALL_ = require('./site-data.js').genWords()); /* every generated question with its key, read once a run */
+/* a check's planted break in the server's marker: `f(text)` over each site file the backend runs (backend/files.json) */
+const serverJs = f => { SERVER_JS_ = f; SERVER_ = null; };
+const server = () => SERVER_ || (SERVER_ = (() => { const quiet = { log() {}, warn() {}, error() {} }, VM = require('./backend-vm.js'), dir = path.join(ROOT, 'backend');
+  const src = SERVER_JS_ ? Object.fromEntries(VM.sharedJs(dir).map(f => [f, SERVER_JS_(fs.readFileSync(path.join(dir, f), 'utf8'))])) : null;
+  const c = VM.load({ console: quiet, src });
+  /* as live: a generated question is not in the library; the server reads its set's files from the site (here, from the disk) */
+  const GEN = new Set(Object.keys(require('./site-data.js').genWords()).map(id => 'q:' + id));
+  c.WORDS_IN_ = ids => ({ tasks: libWords(ids.filter(id => !GEN.has(id))), missing: [] });
+  c.SITE_FILE_ = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } };
+  c.$('libContent_ = ids => WORDS_IN_(ids); libReady_ = () => true; fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; };'); return c; })());
+function serverMarks(tasks) { const c = server(), list = (Array.isArray(tasks) ? tasks : []).filter(t => t && c.marksDefOf_(t.id)), m = JSON.parse(JSON.stringify(c.marksOf_(list))), marks = {};
+  list.forEach(t => { const a = c.marksVerdictOf_(t.verdict) + '\u0001' + String(t.answer == null ? '' : t.answer), k = String(t.id) + '\u0001' + a; if (m[k]) (marks[t.id] = marks[t.id] || {})[a] = m[k]; }); return { success: true, marks }; }
 function fixtureAnswer(q, user) {
-  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, tasks: libWords(q.ids) };
+  if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) { const c = server(); return { success: true, tasks: JSON.parse(JSON.stringify(c.marksPublicTasks_(q.ids, c.marksGenTasks_(q.ids, libWords(c.marksBaseIds_(q.ids)), q.papers)))) }; }
+  if (q.action === 'task' && q.door === 'mark') return serverMarks(q.tasks);
+  /* THE KEYS, FOR A CHECK ALONE (no real door: the live backend never sends one): what to type to prove a key scores, never put on a card. */
+  if (q.action === 'task' && q.door === 'keys' && Array.isArray(q.ids)) { const w = libWords(q.ids), rows = q.rows || {}, c = server(), markable = {}, G = genAll_();
+    q.ids.forEach(id => { const g = G[String(id).slice(String(id).indexOf(':') + 1)]; if (g) w[id] = g; }); /* a generated question's key, as the server reads it (data/gen/keys) */
+    /* and whether the server's marker can mark each at all (its key, a rule, its type; a drawn key whose example scores), by the backend's own code */
+    q.ids.forEach(id => { const A = c.marksDefOf_(id); if (!A || !w[id]) return; const x = Object.assign({}, rows[id] || {}, w[id]), F = A.form || {};
+      try { markable[id] = !!(F.drawn && x[F.drawn] ? c.markDrawnSound_(x[F.drawn], x[F.figure], x.marks) : c.$("markKeyed_")(x, A, c.$("sheetMarkData_()"))); } catch (e) { markable[id] = false; } });
+    return { success: true, tasks: w, markable }; }
   if (!user || user.personId === USERS.admin.personId) return null;
   if (!(q.action === 'task' && q.what + ':' + q.door === 'docket:fetch')) return null;
   /* THE LESSON THEY SHARE IS A TASK (owner, 13 Dec): tomorrow 18:00, made by the site's holder, the tutor, the child and the payer on it; its
@@ -320,4 +345,4 @@ async function ownCard(pg) {
   for (let i = 0; i < STEPS; i++) { r = await pg.evaluate(OWN_STEP); if (r === 'there') return ''; if (!/^chose /.test(r)) return r; await settled(pg).catch(() => {}); }
   return 'not there after ' + STEPS + ' steps (' + r + ')';
 }
-module.exports = { wordsFrom, NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */
+module.exports = { serverMarks, server, serverJs, wordsFrom, NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */

@@ -502,7 +502,7 @@ function actsPart_(x) {
 const schemeTag_ = (x, k, on) => { const m = typeof learnSchemeOf_ === 'function' ? learnSchemeOf_(x) : null, S = m && ((defOf_(x) || {}).answer || {}).side;
   return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }, on: on === 'scheme', text: S.scheme }) : ''; };
 /* ITS MARK SCHEME OPENED: the scheme's own parts (its key, its accepts, its points), read, never asked: no answer place. */
-const schemePart_ = x => { const m = learnSchemeOf_(x); if (!m) return ''; const w = cardParts_(m, cardPics_(m)).words; return w.length ? pill_('reading', { join: '', html: w }) : ''; };
+const schemePart_ = x => { const m = learnSchemeOf_(x); if (!m) return ''; learnSchemeAsk_(m); const w = cardParts_(m, cardPics_(m)).words; return w.length ? pill_('reading', { join: '', html: w }) : ''; };
 const cardToolPart_ = (x, k, on) => on === 'scheme' ? schemePart_(x) : /^says:/.test(on) ? (m => pill_('said', { text: cardSays_(m[1], m[2]) }))(/^says:([^:]+):(.*)$/.exec(on)) /* a tag's own longer words (shell.js cardSays_) */ : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
   : on === 'upload' ? uploadPart_(x) : on === 'share' ? taskPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
 /* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */

@@ -104,7 +104,7 @@ function figProblems(r, row) {
 /* ---------- THE WHOLE SET OF WORDS A STUDENT CAN BE SHOWN ---------- */
 function words() {
   const all = {};
-  fs.readdirSync(path.join(ROOT, 'data/gen')).filter(f => /\.json$/.test(f)).forEach(f => Object.assign(all, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gen', f), 'utf8'))));
+  Object.assign(all, require('./lib/site-data.js').genWords()); /* each set's words with its key (data/gen, data/gen/keys) */
   const priv = path.join(ROOT, 'data-private/questions.json');
   if (fs.existsSync(priv)) { const p = JSON.parse(fs.readFileSync(priv, 'utf8')); Object.keys(p).forEach(k => { if (!all[k]) all[k] = p[k]; }); }
   return all;
@@ -259,4 +259,4 @@ if (require.main === module) {
     .catch(e => { console.error(e); process.exit(1); });
 }
 module.exports = { run, wordProblems, figProblems };
-module.exports.io = { reads: ['data/gen/*.json', 'data-private/questions.json', 'data/questions.json', 'data/question-render-page.json'], writes: ['data/question-render.json'] };
+module.exports.io = { reads: ['data/gen/*.json', 'data/gen/keys/*.json', 'data-private/questions.json', 'data/questions.json', 'data/question-render-page.json'], writes: ['data/question-render.json'] };

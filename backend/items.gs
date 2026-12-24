@@ -668,6 +668,7 @@ function taskAnswer_(body) {
 function postTask_(body, action, began) {
   const door = S(body.door);
   if (door === 'get' || door === 'list') return postReadTasks_(body, 'item', began, door === 'list' ? 'list' : 'read');
+  if (door === 'mark') return postMarkTasks_(body); /* MARKED ON THE SERVER (owner, 24 Dec): what was answered in, the mark out (post-marks.gs) */
   /* ONE DOOR (owner, 9 Dec): save, delete, or any other verb kinds.json `posts` `items` names for this kind (answer:save, lesson:fetch…). */
   if (door === 'save' || door === 'delete' || (/^\w+$/.test(door) && Object.prototype.hasOwnProperty.call(taskDoors_(), S(body.item) + ':' + door))) {
     /* SIGNED IN: the token names the person, never the request. */

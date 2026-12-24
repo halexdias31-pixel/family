@@ -2,6 +2,8 @@
   "appsscript.json",
   "../js/shared*.js",
   "../js/mark-levels.js",
+  "../js/mark-draw.js",
+  "../js/mark-words.js",
   "../js/words-lang.js",
   "../js/cards-render.js",
   "../js/core-price.js",
