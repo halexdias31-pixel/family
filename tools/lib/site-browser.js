@@ -65,7 +65,8 @@ const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
 /* THE SERVER'S OWN MARKING, STOOD IN BY THE SERVER'S CODE (owner, 24 Dec: marking happens on the server): backend/post-marks.gs run in the
    backend's vm (tools/lib/backend-vm.js) over the stand-in's words, so a page's `get` comes back with no key (marksPublicTasks_) and its `mark`
    is the one marker's (marksOf_), as the live backend answers. */
-let SERVER_ = null, SERVER_JS_ = null;
+let SERVER_ = null, SERVER_JS_ = null, GEN_ALL_ = null;
+const genAll_ = () => GEN_ALL_ || (GEN_ALL_ = require('./site-data.js').genWords()); /* every generated question with its key, read once a run */
 /* a check's planted break in the server's marker: `f(text)` over each site file the backend runs (backend/files.json) */
 const serverJs = f => { SERVER_JS_ = f; SERVER_ = null; };
 const server = () => SERVER_ || (SERVER_ = (() => { const quiet = { log() {}, warn() {}, error() {} }, VM = require('./backend-vm.js'), dir = path.join(ROOT, 'backend');
@@ -82,7 +83,7 @@ function fixtureAnswer(q, user) {
   if (q.action === 'task' && q.door === 'get' && Array.isArray(q.ids)) { const c = server(); return { success: true, tasks: JSON.parse(JSON.stringify(c.marksPublicTasks_(q.ids, c.marksGenTasks_(q.ids, libWords(c.marksBaseIds_(q.ids)), q.papers)))) }; }
   if (q.action === 'task' && q.door === 'mark') return serverMarks(q.tasks);
   /* THE KEYS, FOR A CHECK ALONE (no real door: the live backend never sends one): what to type to prove a key scores, never put on a card. */
-  if (q.action === 'task' && q.door === 'keys' && Array.isArray(q.ids)) { const w = libWords(q.ids), rows = q.rows || {}, c = server(), markable = {}, G = require('./site-data.js').genWords();
+  if (q.action === 'task' && q.door === 'keys' && Array.isArray(q.ids)) { const w = libWords(q.ids), rows = q.rows || {}, c = server(), markable = {}, G = genAll_();
     q.ids.forEach(id => { const g = G[String(id).slice(String(id).indexOf(':') + 1)]; if (g) w[id] = g; }); /* a generated question's key, as the server reads it (data/gen/keys) */
     /* and whether the server's marker can mark each at all (its key, a rule, its type; a drawn key whose example scores), by the backend's own code */
     q.ids.forEach(id => { const A = c.marksDefOf_(id); if (!A || !w[id]) return; const x = Object.assign({}, rows[id] || {}, w[id]), F = A.form || {};

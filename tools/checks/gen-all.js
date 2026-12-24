@@ -66,10 +66,6 @@ async function page(plant) {
        type from the stand-in alone (`keys`, never on a card), every answer asked of the `mark` door at the end, fifty a call, eight calls at once */
     const KEYS = {}; { const ids = rows.map(learnWire_); for (let i = 0; i < ids.length; i += 5000) { const d = await api({ action: 'task', door: 'keys', ids: ids.slice(i, i + 5000) }).catch(() => null); Object.assign(KEYS, (d && d.tasks) || {}); } }
     const ASK = [], markOf = (X, g, want, say) => ASK.push([X, g, want, say]);
-    const markAll = async bad => { const parts = []; for (let i = 0; i < ASK.length; i += 50) parts.push(ASK.slice(i, i + 50));
-      let next = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (next < parts.length) { const part = parts[next++];
-        const d = await api({ action: 'task', door: 'mark', tasks: part.map(([X, g]) => ({ id: learnWire_(X), answer: g, verdict: 'sent', row: learnRowOf_(X) })) }).catch(() => null);
-        part.forEach(([X, g, want, say]) => { const m = d && d.marks && (d.marks[learnWire_(X)] || {})['sent\u0001' + g]; if (!m || (want === 'not right' ? m.ok === true : m.ok !== want)) bad.push(say); }); } })); };
     const out = { n: rows.length, figs: 0, wrongs: 0, equals: 0, cards: 0, bad: [] }, box = document.createElement('div'), seenKind = new Set();
     rows.forEach(x => { const id = x.row_id, w = Object.assign({}, LEARN.words[learnWire_(x)] || {}, KEYS[learnWire_(x)] || {});
       if (!w.html) { out.bad.push(id + ': no words'); return; }
@@ -94,9 +90,14 @@ async function page(plant) {
         box.innerHTML = card_(X, cardSame_([X]), false, [X], [X], null); const t = [...box.querySelectorAll('.words')].map(e => e.textContent).join(' ');
         if (!t.trim()) out.bad.push(id + ': its card shows no words'); else if (RAW.test(t)) out.bad.push(id + ': its card shows raw notation');
         if (x.figure && !box.querySelector('svg')) out.bad.push(id + ': its card draws no figure'); } });
-    await markAll(out.bad);
+    out.ask = ASK.map(([X, g, want, say]) => [learnWire_(X), g, want, say, learnRowOf_(X)]); /* marked below, by the server's own code (the `mark` door's), all at once */
     return out; }, [wrongs, WQ.RAW.source, WQ.equal.toString(), WQ.SCALE.source]);
   await pg.close(); SB.closeAll && SB.closeAll();
+  /* EVERY ANSWER MARKED AS THE `mark` DOOR MARKS IT (tools/lib/site-browser.js serverMarks: backend/post-marks.gs in its vm), in one go: a
+     round trip per fifty through the page outran the shard's minutes (CI, 24 Dec: 217 s) */
+  const ask = r.ask || []; delete r.ask;
+  for (let i = 0; i < ask.length; i += 2000) { const part = ask.slice(i, i + 2000), d = SB.serverMarks(part.map(([id, g, , , row]) => ({ id, answer: g, verdict: 'sent', row })));
+    part.forEach(([id, g, want, say]) => { const m = d && d.marks && (d.marks[id] || {})['sent\u0001' + g]; if (!m || (want === 'not right' ? m.ok === true : m.ok !== want)) r.bad.push(say); }); }
   r.placed = Object.keys(E.figs).length; r.bad = placed.concat(r.bad);
   return r;
 }

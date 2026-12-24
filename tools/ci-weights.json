@@ -76,7 +76,7 @@
   "card-spec": 72.5,
   "tag-taps": 65.3,
   "path-walk --fixed seed 337453: words short hid a row": 12.5,
-  "scheme-card": 27,
+  "scheme-card": 30,
   "guest-no-wait": 7,
   "one-detail-step": 3.6,
   "one-what": 0.9,
@@ -285,7 +285,7 @@
   "owner-tap-keys": 26.9,
   "topic-steps": 22.6,
   "ci-headroom": 0.1,
-  "gen-render": 136.2,
+  "gen-render": 175,
   "withheld-never-offered": 13,
   "values-stay": 151.6,
   "feel": 23.9,
@@ -308,7 +308,12 @@
   "pending-shape": 0.1,
   "maths-web": 3.2,
   "weekly-email": 0.3,
-  "paper-furniture": 0.1
+  "paper-furniture": 0.1,
+  "card-marked": 95,
+  "server-marks": 75,
+  "gen-all": 305,
+  "finder-country": 65,
+  "finder-mark": 38
  },
  "wall": {
   "learn-tap": 39.3,
@@ -322,7 +327,7 @@
   "tag-taps": 39.4,
   "path-walk --fixed seed 337453: words short hid a row": 17.1,
   "no-loading": 18.8,
-  "scheme-card": 29.4,
+  "scheme-card": 30,
   "finder-nest": 15.2,
   "price-one": 13.5,
   "key-self": 8.4,
@@ -594,7 +599,7 @@
   "owner-tap-keys": 30.4,
   "topic-steps": 28,
   "ci-headroom": 0,
-  "gen-render": 67.6,
+  "gen-render": 125,
   "withheld-never-offered": 8.2,
   "values-stay": 67.6,
   "feel": 33,
@@ -617,7 +622,12 @@
   "pending-shape": 0,
   "maths-web": 4,
   "weekly-email": 0.5,
-  "paper-furniture": 0
+  "paper-furniture": 0,
+  "card-marked": 124,
+  "server-marks": 70,
+  "gen-all": 110,
+  "finder-country": 87,
+  "finder-mark": 54
  },
  "setup": 31
 }
