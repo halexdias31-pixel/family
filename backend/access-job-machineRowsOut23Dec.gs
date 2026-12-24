@@ -14,24 +14,31 @@ function mrOutHeld_(folder, k) {
   while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(pre) === 0) { try { return JSON.parse(f.getBlob().getDataAsString()); } catch (err) { return null; } } }
   return null;
 }
+/* the part numbers whose file is already in the folder (each was read back and compared row for row when it was written) */
+function mrOutNames_(folder) {
+  const out = {}, it = folder.getFiles(), re = new RegExp('^' + MR_OUT_.kind + ' p(\\d{3}) ');
+  while (it.hasNext()) { const m = it.next().getName().match(re); if (m) out[+m[1]] = true; }
+  return out;
+}
+/* (24 Dec: comparing every held part again on each run outran Apps Script's six minutes, so the tab was never deleted: a part is compared
+   once, as it is written; a later run counts the parts held by name and compares the last one again before the tab goes) */
 function mrOutMake_() {
   const ss = openCached_(ledgerId_()), sh = tabFind_(ss, [MR_OUT_.tab]); if (!sh) return '';
   const last = sh.getLastRow(), n = last - 1, w = sh.getLastColumn(), parts = Math.ceil(n / MR_OUT_.rows), start = Date.now(), folder = bookBackupFolder_();
   const same = (a, b) => a.length === b.length && a.every((x, i) => x.id === b[i].id && x.when === b[i].when && x.row === b[i].row);
-  let kept = 0;
+  const rowsOf = k => { const from = 2 + k * MR_OUT_.rows; return mrOutRows_(tabRows_(sh, from, Math.min(MR_OUT_.rows, last - from + 1), w)); };
+  const have = mrOutNames_(folder); let kept = 0;
   for (let k = 0; k < parts; k++) {
-    const from = 2 + k * MR_OUT_.rows, rows = mrOutRows_(tabRows_(sh, from, Math.min(MR_OUT_.rows, last - from + 1), w));
-    const held = mrOutHeld_(folder, k);
-    if (!(held && same(held, rows))) {
-      if (Date.now() - start > MR_OUT_.ms) return kept + ' more part(s) kept; ' + (parts - k) + ' left for the next run';
-      backupFile_(mrOutKind_(k), rows);
-      const back = mrOutHeld_(folder, k); if (!(back && same(back, rows))) return 'part ' + k + ' did not read back - the tab kept';
-      kept++;
-    }
+    if (have[k]) continue;
+    if (Date.now() - start > MR_OUT_.ms) return kept + ' more part(s) kept; the rest left for the next run';
+    const rows = rowsOf(k); backupFile_(mrOutKind_(k), rows);
+    const back = mrOutHeld_(folder, k); if (!(back && same(back, rows))) return 'part ' + k + ' did not read back - the tab kept';
+    have[k] = true; kept++;
   }
-  /* every part held whole: the count once more, then the tab goes */
-  let total = 0; for (let k = 0; k < parts; k++) { const h = mrOutHeld_(folder, k); total += h ? h.length : 0; }
-  if (total !== n || sh.getLastRow() !== last) return 'the files hold ' + total + ' rows, the tab ' + (sh.getLastRow() - 1) + ' - the tab kept';
+  /* every part held: none beyond them, and the last compared again row for row (the tab has not grown or moved since), then the tab goes */
+  if (have[parts] || sh.getLastRow() !== last) return 'the tab changed while it was kept - the tab kept';
+  const tail = mrOutHeld_(folder, parts - 1), rows = rowsOf(parts - 1);
+  if (!(tail && same(tail, rows)) || (parts - 1) * MR_OUT_.rows + tail.length !== n) return 'the last part does not match the tab - the tab kept';
   withWriteLock_(() => { tabDrop_(ss, MR_OUT_.tab); }, { block: true });
   return '';
 }
