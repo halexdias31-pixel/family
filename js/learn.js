@@ -329,11 +329,24 @@ function learnWords_(shown) {
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
     if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
-  [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
+  const askApi = ask => [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
     api(Object.assign({ action: 'task', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false && Object.keys(d).length ? d.tasks || d.items || {} : null)) /* no reply at all (apiSend_'s {}: a dropped line) is no answer (store.js outboxLost_), never words that came back empty */.catch(() => got(ids, null));
   });
+  /* THE PUBLIC WORDS COME WITH THE SITE (tools/public-words.js, data/q/w): an info card's words are read from its group's file, never waited for
+     from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
+  if (!ask.length) return;
+  const byT = new Map(need.map(x => [learnWire_(x), x]));
+  learnGet_(LEARN_PUBLIC_).then(ix => { const files = {}, rest = [];
+    ask.forEach(t => { const f = ix && ix[learnPublicGroup_(byT.get(t))]; if (f) (files[f] = files[f] || []).push(t); else rest.push(t); });
+    askApi(rest);
+    Object.keys(files).forEach(f => learnGet_(f).then(w => { const ids = files[f], have = ids.filter(t => w && w[t]);
+      if (have.length) got(have, Object.fromEntries(have.map(t => [t, w[t]]))); askApi(ids.filter(t => !(w && w[t]))); })); });
 }
+const LEARN_PUBLIC_ = 'data/q/w/index.json';
+/* a card's group, as tools/lib/public-words.js `group` names it: its prefix, then its paper, else its first key. */
+const learnPublicGroup_ = x => { if (!x) return ''; const L = libOf_(libAct_(x)); if (!L.prefix) return '';
+  return L.prefix + '|' + String(x.paper_id != null && x.paper_id !== '' ? x.paper_id : x[[].concat(L.key || [])[0]]); };
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 /* A MARK SCHEME TASK IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
 /* A LEAD-IN (js/shared-marking.js markLeadIn_): the words before a question's parts, or a 5-a-day's lead line, ask nothing: no answer box. */

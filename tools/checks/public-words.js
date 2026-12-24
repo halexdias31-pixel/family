@@ -1,0 +1,32 @@
+/* @family. — tools/checks/public-words.js THE PUBLIC WORDS HOLD NO ANSWER, AND A TAP NEVER WAITS FOREVER (owner, 23 Dec "How the site moves";
+   Sweep, 24 Dec). Fails when: a served public-words file (data/q/w, written at deploy by tools/public-words.js) holds any field that answers or
+   marks (tools/lib/public-words.js answerFields, read off the schema); a row that names one counts as public; the deploy no longer writes or
+   checks the files; js/learn.js no longer reads them before asking the backend; or js/store.js reads with no timeout. Run again by pages.yml on
+   the real files before they are served. because: word:law+should.now */
+'use strict';
+const fs = require('fs'), path = require('path'), P = require('../lib/public-words.js');
+const ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+function faults(plant) {
+  const out = [], rule = P.rule(), w = plant && plant.what;
+  ['answer', 'accept', 'choice_right'].forEach(f => { if (!rule.answers.has(f)) out.push('the schema no longer names `' + f + '` as answering (tools/lib/public-words.js answerFields)'); });
+  const row = { lib_has: w === 'a question counted public' ? 'html' : 'html answer accept' };
+  if (rule.qualifies(row)) out.push('a row naming an answer field counts as public');
+  if (!rule.qualifies({ lib_has: 'idea words points' })) out.push('an info card does not count as public');
+  /* the served files, and one made-up file the plant puts an answer in */
+  const dir = path.join(ROOT, P.DIR), files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')) : [];
+  files.forEach(f => { let j; try { j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { out.push(P.DIR + '/' + f + ' does not parse'); return; }
+    P.answersIn(j, rule.answers, f).slice(0, 3).forEach(x => out.push('a public file holds an answer: ' + x)); });
+  const made = { 'ct:TB-X#1': { words: 'Bearing — an angle' } }; if (w === 'an answer in a public file') made['ct:TB-X#1'].answer = '045';
+  P.answersIn(made, rule.answers, 'made-up').forEach(x => out.push('a public file holds an answer: ' + x));
+  let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy drops the public words') pages = pages.replace('node tools/public-words.js --fetch', '');
+  if (!/node tools\/public-words\.js --fetch/.test(pages)) out.push('pages.yml no longer writes the public words (tools/public-words.js)');
+  if (!/node tools\/checks\/public-words\.js/.test(pages)) out.push('pages.yml no longer checks the public words before serving them');
+  let learn = R('js/learn.js'); if (w === 'learn asks the backend first') learn = learn.replace('learnGet_(LEARN_PUBLIC_)', 'Promise.resolve(null)');
+  if (!/learnGet_\(LEARN_PUBLIC_\)/.test(learn)) out.push('js/learn.js no longer reads the public words before asking the backend');
+  let store = R('js/store.js'); if (w === 'reads with no timeout') store = store.replace('fetch(u, readCut_(o))', 'fetch(u, o)');
+  if (!/fetch\(u, readCut_\(o\)\)/.test(store) || !/AbortSignal\.timeout\(STORE_\.readMs\)/.test(store)) out.push('js/store.js reads with no timeout: a tap can wait forever');
+  return out;
+}
+module.exports = { fail: 'public words may hold an answer, or a tap may wait forever', pass: 'public words hold no answer; every read has a timeout',
+  run: (t, tr, p) => faults(p), breaks: ['an answer in a public file', 'a question counted public', 'the deploy drops the public words', 'learn asks the backend first', 'reads with no timeout'].map(what => ({ what })) };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('public-words: ' + x)); console.log('public-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
