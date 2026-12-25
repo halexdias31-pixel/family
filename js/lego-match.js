@@ -1,3 +1,4 @@
+// @lazy (loaded with js/lego-check.js when a LEGO check card is first drawn)
 // THE SET FROM ITS PIECES, AND WHAT IS MISSING (LEGO check, owner 25 Dec). Pure, with the data passed in (js/lego-data.js in the page,
 // files in node), so the same code runs in both.
 //   count(batches): each batch photographed several times ("shaken"): a part/colour's count in the batch is its median over the photos,

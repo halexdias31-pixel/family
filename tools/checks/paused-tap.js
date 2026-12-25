@@ -9,7 +9,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
    page's own work (stepOrder_ and every step's said form, BENCH_N times), against what it takes on the machine the limit was set on (BENCH_MS),
    and the limit scaled by it, never below 100 ms */
 const BENCH_N = 4000, BENCH_MS = 55, QUIET = 1.2; /* a moment is quiet when the fixed work timed just before the tap takes at most 1.2x the build machine's */ /* measured 22 Dec on the build machine (55, 55 ms) */
-const LIMIT_MS = 100, PAGE_MS = 170000, TAPS = [{ w: 'doesnt-matter' }, 'Task']; /* Does not matter by its word (words.json), and the Task shelf */
+const LIMIT_MS = 100, PAGE_MS = 170000, TAPS = [{ w: 'any' }, 'Task']; /* Does not matter by its word (words.json), and the Task shelf */
 const PLANTS = { warm: t => t.replace('NEXT_WARM_NOT_ = false;\n', 'NEXT_WARM_NOT_ = tasks.some(tickListed_);\n'),
   lists: t => t.replace("was = lib && (fits(NEXT_STEPS_LIB_.get(path)) ? NEXT_STEPS_LIB_.get(path) : fits(alt) ? alt : null);", "was = lib && (fits(NEXT_STEPS_LIB_.get(path)) ? NEXT_STEPS_LIB_.get(path) : null);") };
 async function page(plant, file) {
