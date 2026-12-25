@@ -1,4 +1,4 @@
-/* @family. — js/chess.js CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec: back, fitted to the one core). The kind `chess` (data/settings/kinds.json)
+/* @family. — js/chess.js @lazy (loaded when a game card is first drawn: tools/files-order.js, js/shell.js lazyJs_) CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec: back, fitted to the one core). The kind `chess` (data/settings/kinds.json)
    is one task in the Finder, drawn by the one card (js/shell.js card_, its `card.draw`); a task that is never done, so no answer pill and no
    Submit (taskAct_ reads it as read). No computer opponent: two people take turns on the same board. The rules engine stands alone (from
    boardgames.js before 1cbc137f): every legal move, en passant, castling, promotion (asked, never assumed), check, mate, stalemate and the
