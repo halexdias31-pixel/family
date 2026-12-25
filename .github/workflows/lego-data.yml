@@ -1,0 +1,29 @@
+# REBRICKABLE'S PUBLIC DATA, KEPT FRESH BY ITSELF (LEGO check, owner 25 Dec). Weekly, tools/lego-data.js derives the public downloads into
+# data/rebrickable/ (every set's pieces, part -> sets) and puts the result on the `rebrickable-data` release as one tarball. Pages unpacks it
+# on deploy, so the site serves it and git never holds it. Rebrickable is asked once a week, not on every deploy.
+name: LEGO data
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lego-data
+  cancel-in-progress: false
+jobs:
+  derive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Derive
+        run: node tools/lego-data.js && tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
+      - name: Publish on the rebrickable-data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view rebrickable-data >/dev/null 2>&1 || gh release create rebrickable-data --title "Rebrickable data (derived, weekly)" --notes "Built by .github/workflows/lego-data.yml from cdn.rebrickable.com public downloads. Not source."
+          gh release upload rebrickable-data rebrickable.tgz --clobber
