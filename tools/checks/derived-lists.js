@@ -14,7 +14,7 @@ function run(read, tracked, plant) {
   if (S.types.money && 'currency' in S.types.money) out.push('schema.json types.money keeps a currency of its own (said once: settings.json currency)');
   if ('days' in ST) out.push('settings.json types the days of the week (should: the build takes them from Intl, tools/lib/derived-lists.js days)');
   const code = String(ST.currency.value), files = (tracked || []).concat(plant && plant.file && !/\.json$/.test(plant.file) ? [plant.file] : []).filter(f => /^(js\/[^/]+\.js|backend\/[^/]+\.gs)$/.test(f));
-  [...new Set(files)].forEach(f => { let s; try { s = t(f); } catch (e) { return; } if (new RegExp("['\"]" + code + "['\"]").test(s.replace(/\/\*[\s\S]*?\*\//g, ''))) out.push(f + ' types the currency code ' + code + ' (should: SHARED_SETTINGS.currency)'); });
+  [...new Set(files)].forEach(f => { let s; try { s = t(f); } catch (e) { return; } if (new RegExp("['\"]" + code + "['\"]").test(require('../ssot-audit.js').stripComments(s))) out.push(f + ' types the currency code ' + code + ' (should: SHARED_SETTINGS.currency)'); });
   const subj = [...new Set(Object.keys(ST.subjectsRegister.value.subjects).map(s => s.split(' ').pop()).filter(w => w.length > 4).concat('Maths'))];
   const named = (t('js/learn.js').match(/\bfunction (\w+)|\bconst (\w+) = /g) || []).map(x => x.replace(/^(function|const) /, '').replace(/ = $/, '')).filter(n => subj.some(w => n.includes(w)));
   if (named.length) out.push('js/learn.js names a subject in ' + named.join(', ') + ' (should: a name for what it does)');
