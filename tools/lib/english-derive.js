@@ -58,7 +58,11 @@ function modernTexts() { if (MX) return MX; const dir = CFG.modern && path.join(
     return { id: f.replace(/\.json$/, ''), title: T.title, modern: true, sents: [].concat(...(T.cards || [])), at: T.at || [] }; });
   return MX; }
 /* EVERY SOURCE OF SENTENCES */
-const sources = () => (modernTexts().length ? modernTexts() : texts()).slice().sort((a, b) => (b.plain || 0) - (a.plain || 0));   /* today's prose only, where the language has it: the books (a century and more old) stay records for the words, never sentences to read */
+/* NO CLAIM ABOUT A LIVING PERSON (owner, 25 Dec: "Trump is a presbyterian." taught capitals): a stored Wikipedia text Wikidata says is about a
+   human gives no sentence, nor does one it never read, and no sentence names a living human (data/living-people.json, tools/living-people.js) */
+const LP = require('../living-people.js');
+const unpersoned = ts => { const L = LP.load(); if (!L) return ts; return ts.filter(t => !/^TX-WIKI-/.test(t.id) || (L.checked.has(t.id) && !L.person.has(t.id))).map(t => Object.assign({}, t, { sents: t.sents.filter(z => typeof z !== 'string' || LP.sentenceOk(L, z)) })); };
+const sources = () => unpersoned(modernTexts().length ? modernTexts() : texts()).slice().sort((a, b) => (b.plain || 0) - (a.plain || 0));   /* today's prose only, where the language has it: the books (a century and more old) stay records for the words, never sentences to read */
 /* A NAME, not a word to decode: one the texts write with a capital more often than without, where no sentence starts (Scrooge, Silas) */
 let NAMES = null;
 function names() {

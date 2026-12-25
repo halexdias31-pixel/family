@@ -31,6 +31,11 @@ const sourceText = (country, file) => fs.readFileSync(path.join(ROOT, DIR, count
 
 /* ---- THE READER ---- */
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
+/* A WORD PRINTED TWICE RUNNING IS SAID ONCE (the DfE GCSE single science prints "distinguish between it and and the term specific latent
+   heat"): exactly twice, a word of two letters or more, in a statement (a formula's letters three times over, "sin sin sin", are left as read). because: world:dfe */
+const once = t => String(t).replace(/(^|\s)([A-Za-z]{2,}) \2(?=$|[\s,.;:])/g, (m, a, w, at, all) => {
+  const before = all.slice(0, at).split(/\s+/).pop(), after = all.slice(at + m.length).trim().split(/[\s,.;:]+/)[0];
+  return before === w || after === w ? m : a + w; });
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '+': '⁺', '-': '⁻' };
 /* Rows -> lines: runs on one page within `tol` of each other's top are one line (their spans kept, in order). */
 function lines(text, L) {
@@ -137,7 +142,7 @@ function read(text, L, levelOrder) {
     h.levels = order([].concat(...ST.filter(s => s.ref === h.ref).map(s => s.levels)), levelOrder);
   });
   const heads = H.map(h => ({ ref: h.ref, text: h.text, depth: h.depth, kind: h.kind, parent: h.parent || '', levels: h.levels }));
-  const stmts = ST.map(s => { const o = { ref: s.ref, text: s.text, levels: s.levels }; if (s.code) o.code = s.code; if (L.levels.bold && s.anyBold && !s.allBold) o.part = L.levels.bold[0]; return o; });
+  const stmts = ST.map(s => { const o = { ref: s.ref, text: once(s.text), levels: s.levels }; if (s.code) o.code = s.code; if (L.levels.bold && s.anyBold && !s.allBold) o.part = L.levels.bold[0]; return o; });
   return { headings: heads, statements: stmts };
 }
 const order = (a, lv) => { const u = [...new Set(a)]; return lv ? lv.filter(x => u.includes(x)).concat(u.filter(x => !lv.includes(x)).sort()) : u.sort(); };
