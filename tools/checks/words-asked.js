@@ -13,16 +13,17 @@ const paperOf = r => /^[PW]-/.test(String(r.paper_id || '')) ? r.paper_id : (req
 function asked(names) { const out = []; String(names || '').replace(/\[p:([^\]]*)\]/g, (m, ids) => { out.push(...ids.split(/\s+/).filter(Boolean)); return m; }); return out; }
 const isAsked = (pid, ids) => ids.some(a => a.endsWith('*') ? pid.startsWith(a.slice(0, -1)) : a === pid);
 /* rows: the questions; none: the wire keys held as {}; wire: a row's key; ids: the asked papers. Out: { paper: [row ids] } not asked */
-function faults(rows, none, wire, ids) {
+function faults(rows, none, wire, ids, plant) {
+  if (plant && plant.what === 'every row taken as asked') ids = ['*'];
   const out = {};
   rows.forEach(r => { if (!r || r.kind !== 'question' || String(r.active) === 'False' || !none.has(wire(r))) return;
     const p = paperOf(r); if (isAsked(p, ids)) return; (out[p] = out[p] || []).push(r.row_id); });
   return out;
 }
-function plants() {
+function plants(plant) {
   const rows = [{ row_id: 'Q-X-1', paper_id: 'P-X', kind: 'question', active: 'True' }, { row_id: 'Q-1MA1-9911-1F-2', paper_id: 'RS1-9', kind: 'question', active: 'True' },
     { row_id: 'Q-Y-1', paper_id: 'P-Y', kind: 'question', active: 'False' }, { row_id: 'Q-Z-1', paper_id: 'P-Z', kind: 'question', active: 'True' }];
-  const none = new Set(rows.map(r => r.row_id)), f = faults(rows, none, r => r.row_id, asked('papers [p:P-Z]')), bad = [];
+  const none = new Set(rows.map(r => r.row_id)), f = faults(rows, none, r => r.row_id, asked('papers [p:P-Z]'), plant), bad = [];
   if (!f['P-X']) bad.push('a wordless active row of a paper no ask names is not reported');
   if (!f['P-1MA1-9911-1F']) bad.push('a wordless row held under a resource id is not reported under the paper its id names');
   if (f['P-Y']) bad.push('a retired row is reported');
@@ -44,4 +45,4 @@ if (require.main === module) {
   if (arg('--body')) fs.writeFileSync(arg('--body'), body);
   console.log('words-asked: ' + (n ? n + ' wordless active rows in ' + papers.length + ' papers no ask names: ' + papers.slice(0, 12).join(' ') : 'every wordless active row is asked for (or none is)'));
 }
-module.exports = { faults, asked, plants, paperOf };
+module.exports = { faults, asked, plants, paperOf, fail: 'a wordless active row may go unreported', pass: 'every wordless active row is asked for or reported (planted breaks caught)', run: (t, tr, p) => plants(p), breaks: [{ what: 'every row taken as asked' }] };
