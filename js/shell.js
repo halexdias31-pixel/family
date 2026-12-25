@@ -688,7 +688,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
-  const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
+  const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : draw ? (lazyJs_(), '') : ''; /* a draw in a file loaded on demand: asked for, the card drawn again once it is in */
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
   const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
   return taskCardOf_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
@@ -1040,3 +1040,10 @@ document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(IN
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
 document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !== SHELL_.enterKey || e.shiftKey || e.defaultPrevented || !t || t.tagName !== 'TEXTAREA' || !t.form) return; /* because: world:standards (Enter is key 13) */
   e.preventDefault(); t.form.requestSubmit ? t.form.requestSubmit() : t.form.submit(); });
+
+/* THE FILES LOADED ON DEMAND (owner, 25 Dec: never raise the first screen's budget; index.html window.LAZY, files marked @lazy, tools/files-order.js):
+   asked for once, when a card first needs one of their draws (card_ above), as one bundle (bundle/lazy.js) or, with ?dev, file by file; then painted again. */
+let LAZY_IN_ = null;
+function lazyJs_() { const L = (typeof LAZY !== 'undefined' && LAZY) || []; if (!L.length) return Promise.resolve();
+  return LAZY_IN_ || (LAZY_IN_ = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).reduce((p, f) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script');
+    e.src = f + '.js?t=' + (window.LOAD || ''); e.async = false; e.onload = ok; e.onerror = no; document.head.appendChild(e); })), Promise.resolve()).then(() => paint(), () => { LAZY_IN_ = null; })); }
