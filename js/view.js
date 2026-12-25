@@ -675,7 +675,7 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    each other are both made smaller about their feet till they fall on none. Each object says its name to a screen reader and, tapped, under the view
    (roomTapped). Pure: `pics` is an object's name -> { hex, svg: its picture's inside, box: the source's viewBox }. */
 const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25 };
-const roomIso_ = (Pl, pics) => { const I = ROOM_ISO_, PIC = pics || {}, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
+const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, LEAST = least || 0, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
   const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
@@ -684,7 +684,7 @@ const roomIso_ = (Pl, pics) => { const I = ROOM_ISO_, PIC = pics || {}, k = I.wi
     const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
     p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, pic: PIC[t.name] || null, key: tx + p.z + 1, x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
   const boxOf = o => { const w = o.w * o.g, d = o.d * o.g; return [o.x + (o.w - w) / 2, (o.d - d) / 2, o.z, w, d, o.t.h * o.g]; };
-  const rectOf = o => { if (o.pic) { const s = Math.min(o.w * I.c, o.t.h) * k * o.g, b = pt(o.x + o.w / 2, o.d / 2, o.z); return { x: b[0] - s / 2, y: b[1] - s, w: s, h: s }; }
+  const rectOf = o => { if (o.pic) { const s2 = Math.max(Math.max(Math.min(o.w * I.c, o.t.h), (o.w + o.d) * I.c / 2) * k, LEAST) * o.g, b = pt(o.x + o.w / 2, o.d / 2, o.z); return { x: b[0] - s2 / 2, y: b[1] - s2, w: s2, h: s2 }; }
     const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
     const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
   const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -701,25 +701,33 @@ const roomIso_ = (Pl, pics) => { const I = ROOM_ISO_, PIC = pics || {}, k = I.wi
   return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
 /* AN OBJECT'S PICTURE, FROM THE SOURCE'S OWN WORDS (owner, 25 Dec; no hand-typed name -> picture table): data/room-icons/index.json (made by
    tools/room-icons.js) holds each OpenMoji picture's English annotation and tags and Unicode CLDR's Portuguese label and tags. A name's words
-   (accents and a plural "s" set aside) are found among a picture's names (annotation, Portuguese label): the whole name 4, one word of a
-   longer name 2 and a little more the shorter it is; a tag that is the word only breaks ties. The best picture named by at least one word;
-   none, null (a plain box). Pure. */
+   (accents and a plural "s" set aside) are looked for in a picture's names (annotation, Portuguese label), whole words only:
+   - a name the object's words cover whole (Printer: "printer"; Cables tub: "cable") scores first, more the more of the object's words it uses;
+   - a longer name of which only some words are the object's (desktop computer) scores less, and only when every word of the object is in it
+     (Gym kit is no "first aid kit") and its other words name nothing else in the source (no other picture's names or tags use "beer", so
+     a Mug is no "beer mug"; "desktop" only the desktop computer's): a word the source uses elsewhere makes it another object's picture;
+   - a tag only breaks ties; a match by tags alone is none.
+   None, null (a plain box). Pure (the source's word counts kept on the index once). */
 const roomWords_ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2);
-const roomIconFind_ = (name, X) => { const forms = roomWords_(name).map(w => [w, w.replace(/s$/, ''), w.replace(/es$/, '')]), same = (t, f) => f.includes(t) || f.includes(t.replace(/s$/, ''));
-  let best = null, top = 0; ((X && X.icons) || []).forEach(e => { let s = 0, named = 0;
-    forms.forEach(f => { [e[1], e[3]].forEach(n => { const ts = roomWords_(n); if (ts.some(t => same(t, f))) { named = 1; s += ts.length === 1 ? ROOM_ISO_.whole : ROOM_ISO_.word + 1 / ts.length; } });
-      [e[2], e[4]].forEach(g => String(g || '').split(',').forEach(p => { const ts = roomWords_(p); if (ts.length === 1 && same(ts[0], f)) s += ROOM_ISO_.tag; })); });
-    if (named && s > top) { top = s; best = e[0]; } }); return best; };
+const roomIconFind_ = (name, X) => { const icons = (X && X.icons) || [], forms = roomWords_(name).map(w => [w, w.replace(/s$/, ''), w.replace(/es$/, '')]), same = (t, f) => f.includes(t) || f.includes(t.replace(/s$/, ''));
+  const uses = X ? X.uses_ || (X.uses_ = icons.reduce((u, e) => { new Set(roomWords_(e.slice(1).join(' '))).forEach(w => { u[w] = (u[w] || 0) + 1; }); return u; }, {})) : {};
+  let best = null, top = 0; icons.forEach(e => { let s = 0;
+    [e[1], e[3]].forEach(n => { const ts = roomWords_(n), hit = forms.filter(f => ts.some(t => same(t, f))); if (!ts.length || !hit.length) return;
+      const extra = ts.filter(t => !forms.some(f => same(t, f)));
+      if (!extra.length) s = Math.max(s, ROOM_ISO_.whole + hit.length / forms.length);
+      else if (hit.length === forms.length && extra.every(w => (uses[w] || 0) <= 1)) s = Math.max(s, ROOM_ISO_.word + 1 / ts.length); });
+    if (!s) return; forms.forEach(f => [e[2], e[4]].forEach(g => String(g || '').split(',').forEach(p => { const ts = roomWords_(p); if (ts.length === 1 && same(ts[0], f)) s += ROOM_ISO_.tag; })));
+    if (s > top) { top = s; best = e[0]; } }); return best; };
 /* the pictures a room needs, fetched when a room is first drawn (the index once, each picture once; noobject in the first bytes): name -> { hex, svg, box } */
 let ROOM_ICONS_ = null; const ROOM_PICS_ = {};
 const roomPics_ = names => (ROOM_ICONS_ || (ROOM_ICONS_ = get_('data/room-icons/index.json').then(X => { if (!X) ROOM_ICONS_ = null; return X; }))).then(X => {
   const hex = {}; names.forEach(n => { const h = roomIconFind_(n, X); if (h) hex[n] = h; });
   return Promise.all(Object.keys(hex).map(n => (ROOM_PICS_[hex[n]] || (ROOM_PICS_[hex[n]] = get_('data/room-icons/' + hex[n] + '.json').then(s => { if (typeof s !== 'string') delete ROOM_PICS_[hex[n]]; return s; })))
     .then(s => [n, typeof s === 'string' ? s : null]))).then(ps => { const o = {}; ps.forEach(([n, s]) => { if (s) o[n] = { hex: hex[n], svg: s, box: X.viewBox }; }); return o; }); });
-const roomHtml_ = (R, bad, example, pics) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
+const roomHtml_ = (R, bad, example, pics, least) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
   const top = [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : ''];
   if (!roomPlaces_(R).length || !(R.objects || []).length) return top.concat(said({ w: 'room-empty' })).join('');
-  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay), pics)).join(''); }; /* the pictures' licence is said in room-how */
+  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay), pics, least)).join(''); }; /* the pictures' licence is said in room-how */
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
 /* one's own room's lines: kept in one's own Docket cell (`room`, the one Docket save) when signed in; a guest's stay on this page */
@@ -728,7 +736,9 @@ const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docke
 const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
   const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
   const p = roomParse_(box.value, R), v = box.value, names = [...new Set((p.R.objects || []).map(x => x.name))];
-  roomPics_(names).catch(() => ({})).then(pics => { if (box.value === v) o.innerHTML = roomHtml_(p.R, p.bad, v.trim() === roomText_(R).trim(), pics); }); };
+  roomPics_(names).catch(() => ({})).then(pics => { if (box.value === v) o.innerHTML = roomHtml_(p.R, p.bad, v.trim() === roomText_(R).trim(), pics, roomLeast_(o)); }); };
+/* the least a picture is drawn: one fingertip (css --target), in the view's own units (it is drawn ROOM_ISO_.width units across the box's width) */
+const roomLeast_ = o => { const t = document.createElement('div'); t.style.width = 'var(--target)'; o.appendChild(t); const px = t.offsetWidth; t.remove(); return o.clientWidth ? px * ROOM_ISO_.width / o.clientWidth : 0; };
 /* an object tapped says its name under the view (the drawing itself carries no words) */
 document.addEventListener('click', e => { const g = e.target && e.target.closest && e.target.closest('.room-out [data-room-name]'); if (!g) return; const o = g.closest('.room-out');
   let at = o.querySelector('.room-tapped'); if (!at) { o.insertAdjacentHTML('beforeend', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-tapped'], 'aria-live': 'polite' }, html: '&nbsp;' }) })); at = o.querySelector('.room-tapped'); }

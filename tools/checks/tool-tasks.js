@@ -22,6 +22,12 @@ const PLANTS = {
   overlap: t => t.replace('for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i)', 'for (let n = 0, hit; n < 0 && (hit = objs.slice(0, i)'),
   text: t => t.replace('keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));', "keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); parts.push(pill_('svg-text', { attrs: { x: 0, y: 0 }, text: 'Printer' }));"),
   dropped: t => t.replace('objs.forEach(o => { const r = o.r, name', 'objs.slice(1).forEach(o => { const r = o.r, name'),
+  cover: t => t.replace('else if (hit.length === forms.length && extra.every', 'else if (extra.every'),
+  elsewhere: t => t.replace('extra.every(w => (uses[w] || 0) <= 1)', 'true'),
+  tagsOnly: t => t.replace('if (!s) return; forms.forEach', 'forms.forEach'),
+  wholeFirst: t => t.replace('s = Math.max(s, ROOM_ISO_.word + 1 / ts.length)', 's = Math.max(s, ROOM_ISO_.whole + 2)'),
+  footprint: t => t.replace('(o.w + o.d) * I.c / 2) * k, LEAST)', '0) * k, LEAST)'),
+  least: t => t.replace('(o.w + o.d) * I.c / 2) * k, LEAST)', '(o.w + o.d) * I.c / 2) * k, 0)'),
   keywords: t => t.replace('const h = roomIconFind_(n, X);', 'const h = X && X.icons[0] && X.icons[0][0];'),
 };
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nsurface Desk: 120 x 60 at 75\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nA very long name for a desk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily\nPrinter: 45 x 35 x 25 heavy weekly\nComputer: 40 x 20 x 40 medium daily\nImpressora: 40 x 30 x 20 medium rarely\nXqzv: 20 x 20 x 20 light rarely';
@@ -54,13 +60,16 @@ async function page(plant) {
     const things = fig ? [...fig.querySelectorAll('[data-room-name]')].map(g => { const p = g.querySelector('svg.room-pic'); return { name: g.getAttribute('data-room-name'), aria: g.getAttribute('aria-label'), hex: g.getAttribute('data-room-pic'),
       box: (g.getAttribute('data-room-box') || '').split(' ').map(Number), pic: p ? ['x', 'y', 'width', 'height'].map(a => +p.getAttribute(a)) : null, drawn: !!(p && p.querySelector('*')), faces: g.querySelectorAll('polygon').length }; }) : [];
     const texts = fig ? fig.querySelectorAll('text, foreignObject').length : -1, label = fig ? fig.getAttribute('aria-label') : '';
+    const X = await get_('data/room-icons/index.json'), finds = {}; ['Chargers box', 'Gym kit', 'Mug', 'Monitor', 'Bed', 'Lamp', 'Computer', 'Plant'].forEach(n => { const h = roomIconFind_(n, X), e = h && X.icons.find(r => r[0] === h); finds[n] = e ? e[1] : null; });
+    const one = (h, least) => { const d = document.createElement('div'); d.innerHTML = roomIso_({ room: { w: 300, d: 120, h: 150 }, places: [{ name: 'Desk', x: 0, z: 75, w: 120, d: 60, holds: [{ name: 'Laptop', w: 35, d: 25, h }] }] }, { Laptop: { hex: '1F4BB', svg: '<g></g>', box: '0 0 72 72' } }, least); return +((d.querySelector('[data-room-box]') || { getAttribute: () => '0 0 0' }).getAttribute('data-room-box').split(' ')[2]); };
+    const sizes = { flat: one(2, 0), tall: one(30, 0), least: one(2, 44) };
     const pr = fig && fig.querySelector('[data-room-name="Printer"]'); if (pr) pr.dispatchEvent(new MouseEvent('click', { bubbles: true })); const tapped = tx('.room-tapped');
     const roomNote = rf ? rf.textContent : '', roomPhotos = !!(rf && rf.querySelector('.task-photos')), polys = fig ? fig.querySelectorAll('polygon').length : 0;
-    return { ids, html: html.slice(0, 4000), seen: [...seen], name, progress, tags, batches, tagsAfter, result, roomNote: roomNote.slice(0, 3000), roomPhotos, polys, vb, things, texts, label, tapped };
+    return { ids, html: html.slice(0, 4000), seen: [...seen], name, progress, tags, batches, tagsAfter, result, roomNote: roomNote.slice(0, 3000), roomPhotos, polys, vb, things, texts, label, tapped, finds, sizes };
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'heavy', 'bad', 'overlap', 'text', 'dropped', 'keywords'];
+const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'heavy', 'bad', 'overlap', 'text', 'dropped', 'keywords', 'cover', 'elsewhere', 'tagsOnly', 'wholeFirst', 'footprint', 'least'];
 function faults(read, plant) {
   const out = [];
   if (JSON.parse(read('data/settings/settings.json')).gmailSync.on !== false) out.push('Gmail sync is not switched off (settings.json gmailSync.on)');
@@ -96,6 +105,14 @@ function faults(read, plant) {
   const hit = T.filter(a => T.some(b => b !== a && a.box[0] < b.box[0] + b.box[2] - 0.2 && b.box[0] < a.box[0] + a.box[2] - 0.2 && a.box[1] < b.box[1] + b.box[3] - 0.2 && b.box[1] < a.box[1] + a.box[3] - 0.2)).map(x => x.name);
   if (hit.length) out.push('things in the room view overlap: ' + JSON.stringify(hit));
   if (T.some(x => x.box[0] < vx - 0.2 || x.box[1] < vy - 0.2 || x.box[0] + x.box[2] > vx + vw + 0.2 || x.box[1] + x.box[3] > vy + vh + 0.2)) out.push('a thing is cut by the view');
+  const F = g.finds || {};
+  [['Chargers box', 'bento box'], ['Gym kit', 'first aid kit'], ['Mug', 'beer mug']].forEach(([n, bad]) => { if (F[n] === bad) out.push(n + ' is drawn as "' + bad + '": a longer name with a word the object does not have, or one the source uses for another thing'); });
+  if (F.Monitor) out.push('Monitor has a picture by tags alone: "' + F.Monitor + '"');
+  if (F.Bed !== 'bed') out.push('a name the object covers whole is not picked first: Bed -> "' + F.Bed + '"');
+  if (F.Computer !== 'desktop computer' || F.Plant !== 'potted plant') out.push('a longer name holding every word of the object is not picked: Computer -> "' + F.Computer + '", Plant -> "' + F.Plant + '"');
+  const Z = g.sizes || {};
+  if (!(Z.flat > 0) || Z.flat < Z.tall * 0.5) out.push('a flat object is drawn by its height, not its footprint: ' + JSON.stringify(Z));
+  if (!(Z.least >= 44 - 0.2)) out.push('a lone picture is drawn smaller than one fingertip: ' + JSON.stringify(Z));
   if (g.tapped !== 'Printer') out.push('a thing tapped does not say its name under the view: "' + g.tapped + '"');
   if (!/OpenMoji \(CC BY-SA 4\.0\)/.test(g.roomNote)) out.push('the pictures\' licence (OpenMoji, CC BY-SA 4.0) is not said under the view');
   if (!/CC BY-SA 4\.0/.test(read('data/room-icons/LICENSE.md'))) out.push('data/room-icons/LICENSE.md does not give the pictures\' licence');
@@ -106,7 +123,7 @@ module.exports = {
   pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser task places the room heavy-low in an isometric view, every thing a picture the source\'s words name (or a plain box), no text, apart, uncut, its name on tap; Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   MORE, /* the LEGO card's "more photos needed", read by tools/checks/lego-check.js too */
-  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'things left overlapping', p: 'overlap' }, { what: 'text drawn over the room', p: 'text' }, { what: 'a thing not drawn', p: 'dropped' }, { what: 'a picture not picked by the source\'s words', p: 'keywords' }],
+  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'things left overlapping', p: 'overlap' }, { what: 'text drawn over the room', p: 'text' }, { what: 'a thing not drawn', p: 'dropped' }, { what: 'a picture not picked by the source\'s words', p: 'keywords' }, { what: 'Gym kit as first aid kit (not every word)', p: 'cover' }, { what: 'Mug as beer mug (a word naming another thing)', p: 'elsewhere' }, { what: 'a picture by tags alone', p: 'tagsOnly' }, { what: 'a longer name before the whole one', p: 'wholeFirst' }, { what: 'sized by height only', p: 'footprint' }, { what: 'no fingertip minimum', p: 'least' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
