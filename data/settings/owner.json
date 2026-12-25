@@ -565,7 +565,7 @@
    "area": "Docket, food and exercise",
    "status": "live",
    "name": "Room organiser",
-   "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
+   "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans. The view is isometric and every thing in it is a picture, never words (owner, 25 Dec: a standard printer for a printer, a standard computer for a computer): one open icon source (OpenMoji, CC BY-SA 4.0) picked by its own words, a plain box where none fits, the name on tap.",
    "where": "Task › Tool › Room organiser (data/room.json)"
   },
   {
