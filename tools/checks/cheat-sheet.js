@@ -7,7 +7,7 @@
 'use strict';
 const PLANTS = {
   drop: t => t.replace("ids.map(id => by.get(id)).filter(Boolean)", "ids.slice(1).map(id => by.get(id)).filter(Boolean)"),
-  nokeep: t => t.replace("u.searchParams.set(CS_.param, CS_PICKS_.join(CS_.sep));", "u.searchParams.delete(CS_.param);"),
+  nokeep: t => t.replace("u.searchParams.set(CS_PARAM_, CS_PICKS_.join(CS_SEP_));", "u.searchParams.delete(CS_PARAM_);"),
   tall: t => t.replace("if (fits(c, hi)) lo = hi; else while", "lo = hi; if (false) while"),
 };
 async function page(plant) {
@@ -19,7 +19,7 @@ async function page(plant) {
     const xs = stuffTasksBuild_().filter(x => x.activity === 'cheatsheet'), x = xs[0];
     if (typeof cheatSheetBoard_ !== 'function') return { n: xs.length, nofn: true };
     const maths = csLines_().filter(l => /MATHS/.test(l.id)).slice(0, 10).map(l => l.id);
-    maths.forEach(id => DO_['cs-pick']({ dataset: { id } }));
+    maths.forEach(csPick_);
     const sheet = csPage_(csPicks_()), onSheet = maths.filter(id => sheet.indexOf('data-id="' + id + '"') !== -1).length;
     const html = x ? card_(x, null, false, xs, xs) : '';
     const inAddr = (new URLSearchParams(location.search).get('cheat') || '').split(',').filter(Boolean);
@@ -28,8 +28,8 @@ async function page(plant) {
     localStorage.removeItem('familyCheat'); CS_PICKS_ = null; const shared = csRead_();
     /* A MADE-UP PAGE: n lines of a width each; a column count fits a size when the widest line fits its column and the lines fit its height. */
     const W = 700, H = 600, n = 30, lw = 12, fits = (c, fs) => (lw * fs * 0.6 <= W / c) && Math.ceil(n / c) * fs * 1.5 <= H;
-    const best = csFitBy_(fits), bigger = [1, 2, 3, 4].some(c => fits(c, best.fs + CS_.font.step * 2));
-    return { n: xs.length, html, picked: maths.length, onSheet, inAddr: inAddr.length, reload: reload.length, kept: kept.length, shared: shared.length, best, fitsBest: fits(best.cols, best.fs), bigger };
+    const best = csFitBy_(fits), bigger = [1, 2, 3, 4].some(c => fits(c, best.fs + CS_().font.step * 2));
+    return { n: xs.length, lazy: (typeof LAZY !== 'undefined' && LAZY || []).indexOf('cheatsheet') !== -1, html, picked: maths.length, onSheet, inAddr: inAddr.length, reload: reload.length, kept: kept.length, shared: shared.length, best, fitsBest: fits(best.cols, best.fs), bigger };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
@@ -40,9 +40,9 @@ function faults(read, plant) {
   const out = [];
   if (g.n !== 1) out.push('no one Cheat sheet task under Task › Tools for a guest (' + g.n + ')');
   if (g.nofn) return out.concat('the cheat sheet\'s code was not loaded when its card was drawn');
-  if (!/@lazy\b/.test(read('js/cheatsheet.js').split('*/')[0])) out.push('the cheat sheet\'s code is in the first bundle (it must be @lazy)');
+  if (!g.lazy) out.push('the cheat sheet\'s code is in the first bundle (it must be @lazy)');
   if (/<(?:i|sup|sub)>/.test(read('js/cheatsheet.js'))) out.push('a formula is written in js/cheatsheet.js (they come from the formula sheets)');
-  if (!/data-do="cs-pick"/.test(g.html)) out.push('the Cheat sheet card offers no lines to pick');
+  if (!/data-cs="pick"/.test(g.html)) out.push('the Cheat sheet card offers no lines to pick');
   if (g.picked !== 10 || g.onSheet !== 10) out.push('of ' + g.picked + ' maths lines picked, ' + g.onSheet + ' are on the sheet');
   if (g.inAddr !== 10 || g.reload !== 10) out.push('the picks are not kept in the address, so a reload or a shared link loses them (' + g.inAddr + ', ' + g.reload + ')');
   if (g.kept !== 10) out.push('the picks are not kept on this device (' + g.kept + ')');
