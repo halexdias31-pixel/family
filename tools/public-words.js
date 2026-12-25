@@ -36,13 +36,19 @@ async function main() {
   const dir = path.join(ROOT, P.DIR), files = {}, wantBy = new Map(want.map(w => [w.wire, w]));
   if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json') && n !== 'index.json' && n !== STATE).forEach(n => { let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { o = {}; }
     Object.keys(o || {}).forEach(t => { const w = wantBy.get(t); if (w) (files[w.group] = files[w.group] || {})[t] = o[t]; }); });
-  const key = keyNow(), gen = await genNow(), st = readState(), at = st.key === key ? st.at : {}; /* each whole group's library generation, under this rule */
+  const key = keyNow(), gen = await genNow(), st = readState(), at = st.key === key ? st.at : {}, had = st.key === key ? st.sums : {}, SUMS = sumsNow(), sums = {}; /* each whole group's library generation, under this rule */
   const whole = g => !!files[g] && byGroup.get(g).every(w => files[g][w.wire] !== undefined), byGroup = new Map();
   want.forEach(w => (byGroup.get(w.group) || byGroup.set(w.group, []).get(w.group)).push(w));
-  const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g)));
+  /* A ROW WHOSE WORDS CHANGED IS FETCHED AGAIN, ALWAYS (live, 25 Dec: AQA 2019 1H re-read into the Ledger still served its old words, and its
+     graph parts vanished, their new `diagram` named but not held): each row's Ledger checksum (data/machine/sums.json, tools/ledger-cards.sh)
+     is kept with its words; a group holding a row whose checksum moved is not whole, so it is fetched first, with the groups never fetched. */
+  const moved = w => SUMS && SUMS[sumId(w.wire)] != null && had[w.wire] !== SUMS[sumId(w.wire)];
+  want.forEach(w => { if (!moved(w) && had[w.wire] != null) sums[w.wire] = had[w.wire]; });
+  const changed = new Set(want.filter(moved).map(w => w.group));
+  const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g) && !changed.has(g)));
   /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
      REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
-  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (!!files[a]) - (!!files[b]));
+  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (changed.has(b) - changed.has(a)) || ((!!files[a]) - (!!files[b]))); /* a changed row's group first: a paper just re-read */
   const empty = g => Object.values(files[g] || {}).some(o => !o || !Object.keys(o).length); /* a row the backend did not hold: the likeliest to have come since */
   const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => (empty(b) - empty(a)) || String(at[a]).localeCompare(String(at[b])));
   const jobs = []; todo.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
@@ -56,7 +62,7 @@ async function main() {
     if (!d || !d.tasks) { failed++; bad_.add(j.g); continue; }
     const fresh_ = {}; j.ws.forEach(w => { const got = d.tasks[w.wire]; const o = {};
       if (got && typeof got === 'object') w.keep.forEach(f => { if (got[f] != null && got[f] !== '' && !R.answers.has(f)) o[f] = got[f]; });
-      fresh_[w.wire] = o; });
+      fresh_[w.wire] = o; if (SUMS && SUMS[sumId(w.wire)] != null) sums[w.wire] = SUMS[sumId(w.wire)]; });
     Object.assign(files[j.g] = files[j.g] || {}, fresh_); } };
   await Promise.all(Array.from({ length: WIDE }, worker));
   const left = jobs.length - next; fs.mkdirSync(dir, { recursive: true });
@@ -68,15 +74,18 @@ async function main() {
     const f = P.DIR + '/' + P.slug(g) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(files[g])); index[g] = f; n += Object.keys(files[g]).length; });
   fs.writeFileSync(path.join(ROOT, P.DIR, 'index.json'), JSON.stringify(index));
   const served = new Set(Object.values(index).map(f => path.basename(f))); fs.readdirSync(dir).forEach(n => { if (n.endsWith('.json') && n !== 'index.json' && n !== STATE && !served.has(n)) fs.unlinkSync(path.join(dir, n)); }); /* a group gone from the library leaves no file */
-  fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
+  fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, sums: Object.fromEntries(Object.keys(sums).filter(t => wantBy.has(t)).sort().map(t => [t, sums[t]])), at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
   const all = done.size === byGroup.size;
-  console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '; ' + changed.size + ' had changed rows), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s');
   if (bad) process.exit(1);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'whole=' + all + '\nheld=' + Object.keys(index).length + '\ngroups=' + byGroup.size + '\n');
 }
 /* THE STATE (data/q/w/state.json): the key the groups were fetched under, and which are whole under it. Served too: it holds no words. */
 const STATE = 'state.json';
-function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, P.DIR, STATE), 'utf8')); return { key: String(s.key || ''), at: s.at && typeof s.at === 'object' ? s.at : {} }; } catch (e) { return { key: '', at: {} }; } }
+function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, P.DIR, STATE), 'utf8')); return { key: String(s.key || ''), at: s.at && typeof s.at === 'object' ? s.at : {}, sums: s.sums && typeof s.sums === 'object' ? s.sums : {} }; } catch (e) { return { key: '', at: {}, sums: {} }; } }
+/* EACH ROW'S LEDGER CHECKSUM by its id ({} read as none: then only the generation refreshes); a wire id is `prefix:id`. */
+function sumsNow() { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/sums.json'), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length ? j : null; } catch (e) { return null; } }
+const sumId = t => String(t).slice(String(t).indexOf(':') + 1);
 /* THE KEY: the rule's own files; a change means every group is fetched again. The library's generation is kept per group (`at`). */
 const RULE_FILES = ['tools/lib/public-words.js']; /* the rule alone: what the backend's door sends changes with the library (`at`, refreshed), and no answer can be kept whatever changed (refused here, and by tools/checks/public-words.js on every file served) */
 function keyNow() { const h = require('crypto').createHash('sha256'); RULE_FILES.forEach(f => { try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update(f); } });

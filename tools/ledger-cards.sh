@@ -8,4 +8,7 @@ curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array
 # and which words each row holds (names only), so a held card's lib_has follows a key an import added
 curl -sSfL "$api?cards=has" -o data/machine/has.json && node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j||Array.isArray(j)||typeof j!=="object")process.exit(1)' data/machine/has.json \
   || { rm -f data/machine/has.json; echo "::warning::the Ledger's word fields could not be read"; }
+# and each row's checksum, so a row whose words changed is fetched again by tools/public-words.js (a re-read paper refreshes on the next deploy)
+curl -sSfL "$api?cards=sums" -o data/machine/sums.json && node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j||Array.isArray(j)||typeof j!=="object"||!Object.keys(j).some(k=>/^Q-/.test(k)))process.exit(1)' data/machine/sums.json \
+  || { rm -f data/machine/sums.json; echo "::warning::the Ledger's row checksums could not be read"; }
 exit 0
