@@ -788,7 +788,7 @@ const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
     : [...new Set(stuffTasksBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
-  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'any' })]) }) /* the pills. because: site.form */
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };

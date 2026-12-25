@@ -50,7 +50,7 @@ const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Questi
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
   'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions&paperSide=Question,choose=Psychology,off=Psychology',
-  /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Set%20texts,choose=Does not matter,choose=1 Corinthians',
+  /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Set%20texts,choose=Any,choose=1 Corinthians',
   /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
