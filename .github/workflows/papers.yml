@@ -15,7 +15,7 @@ on:
     - cron: '41 6 * * 0'
   push:
     branches: [main]
-    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']
+    paths: ['tools/gen/paper-pdfs.js', 'tools/sheet-figures.py', 'tools/pdf_redraw.py', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get install -y poppler-utils tesseract-ocr python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
+      - run: sudo apt-get install -y poppler-utils tesseract-ocr potrace python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
       # THE HANDWRITING ENGINE (tools/hand-read.py: TrOCR, open source, beside tesseract; a read is a key only where the two engines agree),
       # CPU only; its model and wheels kept between runs
       - uses: actions/setup-python@v5

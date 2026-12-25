@@ -25,7 +25,7 @@ function postLibImportMachine_(body) {
     /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
     const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
-      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card') && libMachineRowOk_(r));
+      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r));
     if (!only) return { error: text_('msg-this-door-takes-question-words-id') };
     /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
@@ -102,6 +102,9 @@ function libMachineRowOk_(r) {
   const id = String(r.id), words = typeof r.html === 'string' && r.html && (r.answer == null || (typeof r.answer === 'string' && !!r.answer));
   /* a rule given at import (tools/lib/mark-import.js: "rule: ..." alone, with the question's words) rides as its `accept` */
   if (r.accept != null && !(typeof r.accept === 'string' && /^rule:[^|<>]{1,400}$/i.test(r.accept) && words && /^Q-/.test(id))) return false;
+  /* A GRAPH ON THE PAPER'S OWN GRID (tools/gen/paper-pdfs.js graphKey, owner 25 Dec): its drawn key in the one form and the redrawn grid it is
+     drawn on, the two together or neither, with its words */
+  if ((r.draw_answer != null || r.diagram != null) && !libMachineDrawnOk_(r, id, words)) return false;
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
   try { c = JSON.parse(String(r.card)); } catch (err) { return false; }
@@ -109,6 +112,13 @@ function libMachineRowOk_(r) {
   const priv = LIB_FILES.questions.private;
   if (Object.keys(c).some(k => priv.indexOf(k) !== -1 || (c[k] !== null && typeof c[k] === 'object'))) return false;
   return /^Q-/.test(id) ? !!words : (id === 'D-' + c[colName_('paperId')] && r.html == null && r.answer == null);
+}
+
+function libMachineDrawnOk_(r, id, words) {
+  if (!/^Q-/.test(id) || !words || typeof r.draw_answer !== 'string' || typeof r.diagram !== 'string') return false;
+  if (!/^<svg\b[^>]*>[\s\S]*<\/svg>$/.test(r.diagram) || /<script|\bon\w+\s*=|javascript:/i.test(r.diagram)) return false;
+  let k = null; try { k = JSON.parse(r.draw_answer); } catch (err) { return false; }
+  return !!k && k.one === 1 && Array.isArray(k.pieces) && k.pieces.length > 0;
 }
 
 /* ONE BOOKLET THE DOOR TAKES: an insert's id and its text, nothing else (its public card comes by git, data/inserts.json). */

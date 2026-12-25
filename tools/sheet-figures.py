@@ -11,6 +11,9 @@ whose number (the sheet's text at its left margin) is the last above it.
 import base64, json, re, sys, warnings
 warnings.filterwarnings('ignore')
 import fitz
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pdf_redraw import redraw, trace, struct_lines
 
 SCALE = 2.0  # (the PNG at twice the page's size: sharp on a phone)
 JOIN = 14  # (parts nearer than this, in points, are one figure)
@@ -46,31 +49,37 @@ def parts(page, booklet=False):
         if r.y1 < top or r.y0 > foot: continue
         if r.width < 2 and r.height < 2: continue  # (a dot of a dotted line)
         if boxy(d) and r.width < 0.2 * W and all(re.fullmatch(r'\d{1,3}', w[4]) for w in words if w[0] >= r.x0 - 1 and w[2] <= r.x1 + 1 and w[1] >= r.y0 - 1 and w[3] <= r.y1 + 1): continue  # (an answer box, empty or "/ 5": where the answer goes, so never joined to a figure; a box holding words is a flow chart's)
-        out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d)])
+        out.append([r.x0, r.y0, r.x1, r.y1, False, boxy(d), False])
     # A TABLE RULED ACROSS THE PAGE (owner, 22 Dec: a board's table came cut to its first column): three or more wide rules of one width,
     # stacked near each other, are a table's, kept as one part with what lies between
     wide.sort(key=lambda r: r.y0); run = []
     for r in wide + [None]:
         if r is not None and run and abs(r.x0 - run[-1].x0) < 3 and abs(r.x1 - run[-1].x1) < 3 and r.y0 - run[-1].y1 < 60: run.append(r); continue
-        if len(run) >= 3 and run[0].y0 >= 0.06 * H and run[-1].y1 <= 0.9 * H: out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False])
+        if len(run) >= 3 and run[0].y0 >= 0.06 * H and run[-1].y1 <= 0.9 * H: out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False, False])
         run = [r] if r is not None else []
     # A TABLE TO COMPLETE (22 Dec: OCR's "Complete this stem and leaf diagram", its rows short rules a column rule crosses, read as answer
     # lines): three or more short rules of one width stacked near each other, crossed by an upright rule, are a table's
     thin.sort(key=lambda r: r.y0); run = []
     for r in thin + [None]:
         if r is not None and run and abs(r.x0 - run[-1].x0) < 3 and abs(r.x1 - run[-1].x1) < 3 and r.y0 - run[-1].y1 < 40: run.append(r); continue
-        if len(run) >= 3 and any(run[0].x0 - 2 <= v.x0 <= run[0].x1 + 2 and v.y0 < run[-1].y1 and v.y1 > run[0].y0 for v in vert): out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False])
+        if len(run) >= 3 and any(run[0].x0 - 2 <= v.x0 <= run[0].x1 + 2 and v.y0 < run[-1].y1 and v.y1 > run[0].y0 for v in vert): out.append([run[0].x0, run[0].y0, run[-1].x1, run[-1].y1, False, False, False])
         run = [r] if r is not None else []
     # A PAIR OF AXES (22 Dec: OCR's "Which energy level diagram shows...", four diagrams of an upright and a level rule, read as answer lines):
     # an upright rule whose foot meets a level rule's left end, with no rule across its top, is a diagram's axes, kept with what lies between
     for h in thin:
         for v in vert:
-            if abs(v.x0 - h.x0) < 4 and abs(v.y1 - h.y0) < 4 and not any(abs(t.y0 - v.y0) < 4 and t.x0 < v.x0 + 4 and t.x1 > v.x0 + 10 for t in level): out.append([h.x0, v.y0, h.x1, h.y1, False, False])  # (a box closed at its top is a box, not axes)
+            if abs(v.x0 - h.x0) < 4 and abs(v.y1 - h.y0) < 4 and not any(abs(t.y0 - v.y0) < 4 and t.x0 < v.x0 + 4 and t.x1 > v.x0 + 10 for t in level): out.append([h.x0, v.y0, h.x1, h.y1, False, False, False])  # (a box closed at its top is a box, not axes)
+    # WORDS NOT SET AS PROSE (owner, 25 Dec: AQA's choices side by side read as one run "11 7.5 9 4", its fractions flattened, its tables
+    # merged): columns and stacked words are a region of their own, redrawn as the paper sets them (tools/pdf_redraw.py)
+    for x0, y0, x1, y1, k in struct_lines(page, top, foot, 0.14 * W, 0.92 * W):
+        L = [w for w in words if w[1] < y1 - 2 and w[3] > y0 + 2 and w[0] >= 0.14 * W and w[2] <= 0.92 * W and not re.match(r'^\[\d|^marks?\]$', w[4])]  # (its whole lines: a fraction among words takes its sentence)
+        if L: x0, y0, x1, y1 = min([x0] + [w[0] for w in L]), min([y0] + [w[1] for w in L]), max([x1] + [w[2] for w in L]), max([y1] + [w[3] for w in L])
+        out.append([x0, y0, x1, y1, False, False, True])
     for i in page.get_image_info():
         x0, y0, x1, y1 = i['bbox']
         if y1 < top or y0 > foot or x1 - x0 < 6: continue
         if not booklet and (x0 < 0.02 * W or y1 > 0.97 * H or x1 > 0.98 * W): continue  # (a badge or logo running off the page's edge)
-        out.append([x0, y0, x1, y1, True, False])
+        out.append([x0, y0, x1, y1, True, False, False])
     return out
 
 
@@ -82,7 +91,7 @@ def join(P):
             for j in range(i + 1, len(P)):
                 a, b = P[i], P[j]
                 if a[0] - JOIN <= b[2] and b[0] - JOIN <= a[2] and a[1] - JOIN <= b[3] and b[1] - JOIN <= a[3]:
-                    P[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] and b[4], a[5] and b[5]]; del P[j]; changed = True; break
+                    P[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] and b[4], a[5] and b[5], a[6] or b[6]]; del P[j]; changed = True; break
             if changed: break
     return P
 
@@ -132,6 +141,45 @@ def caption(words, clip, whole=None):
     return ''
 
 
+def part_of(page, W, y, q):
+    """the part a region belongs to: the last part label at the margin above it ("17 (b)"), '' for the question's own words"""
+    got = ''
+    for w in sorted(page.get_text('words'), key=lambda w: w[1]):
+        if w[1] > y + 4: break
+        if re.fullmatch(r'\([a-z]\)', w[4]) and w[0] < 0.2 * W: got = w[4][1]
+        elif re.fullmatch(r'0?\d{1,2}', w[4]) and w[0] < 0.1 * W and int(w[4]) != q: got = ''
+    return got
+
+
+def lines_of(words, clip):
+    """its words line by line, left to right, as the PDF places them (the check compares the redrawing's words with these)"""
+    ws = sorted([w for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1], key=lambda w: ((w[1] + w[3]) / 2, w[0])); L = []
+    for w in ws:
+        m = (w[1] + w[3]) / 2
+        if L and abs(m - L[-1][0]) < 4: L[-1][1].append(w)
+        else: L.append([m, [w]])
+    return [[w[4] for w in sorted(l, key=lambda w: w[0])] for _, l in L]
+
+
+def reading(words, clip):
+    """its words as one reads them, a fraction stacked over a line read in it as (top)/(bottom) where it stands: "n = (60)/(t) for values of t" """
+    ws = [w for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]
+    used = set(); ins = []
+    for a in ws:
+        for b in ws:
+            if a is b or id(a) in used or id(b) in used: continue
+            h = a[3] - a[1]; ca, cb = (a[0] + a[2]) / 2, (b[0] + b[2]) / 2; ma, mb = (a[1] + a[3]) / 2, (b[1] + b[3]) / 2
+            if abs(ca - cb) < 4 and 0.5 * h < mb - ma < 1.7 * h and len(a[4]) <= 4 and len(b[4]) <= 4:
+                mid = (ma + mb) / 2; line = [w for w in ws if w is not a and w is not b and abs((w[1] + w[3]) / 2 - mid) < 4]
+                if line: used.add(id(a)); used.add(id(b)); ins.append((min(a[0], b[0]), mid, '(' + a[4] + ')/(' + b[4] + ')', a[1]))
+    rest = [(w[0], (w[1] + w[3]) / 2, w[4], w[1]) for w in ws if id(w) not in used] + ins
+    rest.sort(key=lambda t: (t[1], t[0])); L = []
+    for t in rest:
+        if L and abs(t[1] - L[-1][0]) < 4: L[-1][1].append(t)
+        else: L.append([t[1], [t]])
+    return ' '.join(' '.join(x[2] for x in sorted(l, key=lambda x: x[0])) for _, l in L)
+
+
 def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
@@ -139,16 +187,16 @@ def main(pdf, booklet=False):
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
         pend = []
-        for x0, y0, x1, y1, pic, box in join(parts(page, booklet)):
-            if (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
+        for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
+            if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
-            eq = len(over) > 0 and (pic or (y1 - y0) < 40)
+            eq = not txt and len(over) > 0 and (pic or (y1 - y0) < 40)
             if eq:  # a sum set as a picture or drawn (a root, a fraction's bar) among words: the words it stands among, on its own lines only
                 ws = [w for w in words if w[1] < y1 + 2 and w[3] > y0 - 2 and w[0] < x1 + 8 and w[2] > x0 - 8 and not re.match(r'^\(?\d\)?$|^\(Total', w[4])]
                 for w in ws: x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
             # its labels: short words beside it (and "Not drawn accurately"); a picture over words keeps to its own box
             at = (x0, y0, x1, y1)
-            if not eq:
+            if not eq and not txt:
                 for _ in range(3):  # (a label taken in may bring the next one near: an axis's name beside its last number)
                     for w in words:
                         # (a short word: a length, an angle, a letter, an axis's or a curve's name, "Costs /", "Quantity", "MR"; owner, 22 Dec: a board's graph lost its axis names)
@@ -162,13 +210,23 @@ def main(pdf, booklet=False):
             near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
             if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
-            above = [n for y, n in nums if y <= at[1] + 4]  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
+            above = [n for y, n in nums if y <= (at[1] + at[3]) / 2 - 2] if txt else [n for y, n in nums if y <= at[1] + 4]  # (words set apart go by their middle: a fraction's top stands above its question's number)  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
             q = above[-1] if above else last
             if q is None and not booklet: continue
             if q is None: q = 0  # (a resource booklet numbers no questions: its figures go by their captions)
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
             if clip.is_empty or clip.width < 10 or clip.height < 8: continue
-            pend.append([q, clip, eq])
+            for w in words:  # (a word the clip cuts is taken in whole: "Not drawn" above a figure)
+                if w[0] < clip.x1 and w[2] > clip.x0 and w[1] < clip.y1 and w[3] > clip.y0: clip |= fitz.Rect(w[:4])
+            if txt:  # (words set apart take in the rules they stand among: a table's rules, a fraction's bar)
+                for _ in range(2):
+                    for d in page.get_drawings():
+                        r = d['rect']
+                        if r.x0 < clip.x1 and r.x1 > clip.x0 and r.y0 <= clip.y1 and r.y1 >= clip.y0 and r.width < 0.9 * W and r.height < 0.3 * H: clip |= fitz.Rect(r.x0 - 2, r.y0 - 2, r.x1 + 2, r.y1 + 2)
+            for im in page.get_image_info():  # (a drawing held as a picture is taken whole: a label at its edge, "Even", is not cut)
+                ib = fitz.Rect(im['bbox'])
+                if not txt and ib.intersects(clip) and ib.width < 0.9 * W and ib.height < 0.8 * H: clip |= ib + (-2, -2, 2, 2)
+            pend.append([q, clip, eq, part_of(page, W, (at[1] + at[3]) / 2 if txt else at[1], q), txt])
         # ONE FIGURE, ONE PICTURE (owner, 22 Dec: a flow chart's boxes, set apart by its arrows' gaps, came as four pictures): drawings of one question
         # on one page lying within GAP of each other are one figure
         merged = True
@@ -177,22 +235,26 @@ def main(pdf, booklet=False):
             for i in range(len(pend)):
                 for k in range(i + 1, len(pend)):
                     a, b = pend[i], pend[k]
-                    if a[0] == b[0] and not a[2] and not b[2] and a[1].x0 - GAP <= b[1].x1 and b[1].x0 - GAP <= a[1].x1 and a[1].y0 - GAP <= b[1].y1 and b[1].y0 - GAP <= a[1].y1:
-                        pend[i] = [a[0], a[1] | b[1], False]; del pend[k]; merged = True; break
+                    if a[0] == b[0] and not a[2] and not b[2] and a[4] == b[4] and a[1].x0 - GAP <= b[1].x1 and b[1].x0 - GAP <= a[1].x1 and a[1].y0 - GAP <= b[1].y1 and b[1].y0 - GAP <= a[1].y1:
+                        pend[i] = [a[0], a[1] | b[1], False, a[3], a[4] and b[4]]; del pend[k]; merged = True; break
                 if merged: break
-        for q, clip, eq in pend:
-            png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
-            if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
-            mime = 'png'
-            for sc in (1.0, 0.75):  # (a map or photograph smaller still before it is left out, 22 Dec: a resource booklet's figures are whole pages)
-                if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('png')
-            for sc in (1.0, 0.75, 0.6):  # (and a photograph or map as a JPEG, as a photograph is kept)
-                if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
-            if len(png) > 30000: continue
+        for q, clip, eq, part, txt in pend:
+            # REDRAWN BY THE SITE where the PDF draws it (tools/pdf_redraw.py: its lines, shapes and words, in the site's look, its grid's
+            # coordinates kept); a picture only where the region holds one (a photograph, scanned art): `kind` says which
+            svg = redraw(page, clip, full=not txt) or trace(page, clip); png = None; mime = 'svg'  # (the PDF's own paths and words, else its line-art picture traced)
+            if svg is None:
+                png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
+                if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
+                mime = 'png'
+                for sc in (1.0, 0.75):  # (a map or photograph smaller still before it is left out, 22 Dec: a resource booklet's figures are whole pages)
+                    if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('png')
+                for sc in (1.0, 0.75, 0.6):  # (and a photograph or map as a JPEG, as a photograph is kept)
+                    if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
+                if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'png': base64.b64encode(png).decode(), 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime})
+            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 5, 'figs': figs}))
+    print(json.dumps({'v': 6, 'figs': figs}))
 
 
 if __name__ == '__main__':

@@ -158,15 +158,31 @@ jobs:
       - name: A grid question answered by drawing on its grid, by touch at 390 px
         timeout-minutes: 4
         run: node tools/draw-grid.js --plants
+  # EVERY PAPER FIGURE REDRAWN BY THE SITE (owner, 25 Dec): tools/paper-redraw.js reads a made-up paper with the one figure reader
+  # (tools/sheet-figures.py, tools/pdf_redraw.py) and holds the redrawing to the PDF: drawings redrawn, grids read with their coordinates,
+  # words where the paper set them (choices apart, fractions stacked, tables in rows); planted breaks.
+  redraw:
+    name: checks redraw
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: sudo apt-get install -y -q potrace tesseract-ocr >/dev/null && python3 -m pip install --quiet --break-system-packages pymupdf numpy pillow
+      - name: Paper figures redrawn, their grids read, their words as the paper sets them
+        timeout-minutes: 4
+        run: node tools/paper-redraw.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
-    needs: [build, shard, sweep, draw]
+    needs: [build, shard, sweep, draw, redraw]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Every shard green
-        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success && test "${{ needs.sweep.result }}" = success && test "${{ needs.draw.result }}" = success
+        run: test "${{ needs.build.result }}" = success && test "${{ needs.shard.result }}" = success && test "${{ needs.sweep.result }}" = success && test "${{ needs.draw.result }}" = success && test "${{ needs.redraw.result }}" = success
       - uses: actions/checkout@v5
         if: failure() && github.ref == 'refs/heads/main'
       - name: A red run on main tells the owner

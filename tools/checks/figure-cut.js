@@ -29,8 +29,8 @@ function faults(plant) {
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
-  if (!/used \+ f\.png\.length <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
-  if (!/inPic\(t\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
+  if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
+  if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
   return out;
 }
 module.exports = { fail: 'the figure cutter lost a rule it learned', pass: 'covers, back pages and formulae sheets skipped; numbers in their run; answer boxes no figures; past papers cut too',
