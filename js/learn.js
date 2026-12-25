@@ -484,34 +484,34 @@ function learnPad_(x, t, done) {
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
   const vb = fig && done == null ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t];
-  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
+  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }
 /* THE RULER-PROTRACTOR (owner, 25 Dec, owner.json "Diagrams and drawing": one tool, a ruler with a protractor on it, opened by a tag on the
    drawing): laid over the figure in the figure's own units (its viewBox), so its centimetres are the paper's (js/mark-draw.js rulerRead_):
    its edge from zero `a` to `b`, marked each centimetre and numbered, a half protractor at its zero marked each ten degrees, and an arm to
-   `c`; the length a to b and the angle b a c said beside its zero. A finger drags its zero, its end or its arm's end; on its body it moves
+   `c`; the length a to b and the angle b a c said above its body; the protractor on the edge's other side from its numbers, so neither covers the other; its centimetres the figure's own scale (rulerScale_). A finger drags its zero, its end or its arm's end; on its body it moves
    whole. The reading is typed as the answer, marked within the scheme's tolerance as any number. */
 LEARN.rulers = {};
 const learnVb_ = svg => { const m = /viewBox\s*=\s*["']([^"']+)["']/i.exec(String(svg || '')), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : []; return v.length === 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0 ? v : null; };
 /* its sizes as shares of the figure's shorter side; `line` the site's 1.5 px, kept at any zoom */
-const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: -Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
+const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
 const learnRulerNew_ = vb => { const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), a = [vb[0] + vb[2] * Q.at[0], vb[1] + vb[3] * Q.at[1]];
   return { a, b: [a[0] + vb[2] * Q.long, a[1]], c: [a[0] + W * Q.arm * Math.cos(Q.armTurn), a[1] + W * Q.arm * Math.sin(Q.armTurn)] }; };
-function learnRuler_(t, vb, R) {
-  const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), h = W * Q.edge, pt = RULER_.ptPerCm, rd = v => Math.round(v * 100) / 100, P = (x, y) => rd(x) + ',' + rd(y);
+function learnRuler_(t, vb, R, cm) {
+  const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), h = W * Q.edge, pt = cm > 0 ? cm : RULER_.ptPerCm, rd = v => Math.round(v * 100) / 100, P = (x, y) => rd(x) + ',' + rd(y);
   const L = Math.hypot(R.b[0] - R.a[0], R.b[1] - R.a[1]) || 1, u = [(R.b[0] - R.a[0]) / L, (R.b[1] - R.a[1]) / L], n = [u[1], -u[0]], at = (s, k) => [R.a[0] + u[0] * s + n[0] * k, R.a[1] + u[1] * s + n[1] * k];
   const ink = grip => ({ 'stroke-width': Q.line, 'vector-effect': 'non-scaling-stroke', 'pointer-events': grip ? 'all' : null }), line = (pts, grip) => pill_('stroke', { attrs: Object.assign({ points: pts.map(p => P(p[0], p[1])).join(' ') }, ink(grip)), data: { grip: grip || null } }), o = [];
   o.push(line([at(0, 0), at(L, 0), at(L, h), at(0, h), at(0, 0)], 'body')); /* the ruler's edge, its body */
   for (let k = 0; k * pt / 2 <= L; k++) { const big = k % 2 === 0, q = at(k * pt / 2, 0); o.push(line([q, at(k * pt / 2, h * (big ? Q.tickLong : Q.tick))]));
     if (big) { const tq = at(k * pt / 2, h * Q.tickLong); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font), 'text-anchor': 'middle', fill: 'currentColor', stroke: 'none' }, text: String(k / 2) })); } }
-  const r0 = h * 2, th0 = Math.atan2(u[1], u[0]); o.push(line(Array.from({ length: Q.ring + 1 }, (_, i) => { const a = th0 - Math.PI * i / Q.ring; return [R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)]; }))); /* the half protractor */
-  for (let g = 0; g <= RULER_.half; g += Q.degStep) { const a = th0 - g * Math.PI / RULER_.half, k = (g % 90 ? Q.tick : Q.tickLong) * h / r0; o.push(line([[R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)], [R.a[0] + r0 * (1 - k) * Math.cos(a), R.a[1] + r0 * (1 - k) * Math.sin(a)]])); }
+  const r0 = h * 2, th0 = Math.atan2(u[1], u[0]); o.push(line(Array.from({ length: Q.ring + 1 }, (_, i) => { const a = th0 + Math.PI * i / Q.ring; return [R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)]; }))); /* the half protractor */
+  for (let g = 0; g <= RULER_.half; g += Q.degStep) { const a = th0 + g * Math.PI / RULER_.half, k = (g % 90 ? Q.tick : Q.tickLong) * h / r0; o.push(line([[R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)], [R.a[0] + r0 * (1 - k) * Math.cos(a), R.a[1] + r0 * (1 - k) * Math.sin(a)]])); }
   o.push(line([R.a, R.c], 'c'));
   const g = W * Q.grip; Object.keys(R).forEach(k => { const p = R[k]; o.push(pill_('rect', { attrs: Object.assign({ x: rd(p[0] - g), y: rd(p[1] - g), width: rd(2 * g), height: rd(2 * g), rx: rd(g) }, ink(k)), data: { grip: k } })); });
-  const m = rulerRead_(R.a, R.b, R.c), nf = (v, unit, dg) => new Intl.NumberFormat(locale_(), { style: 'unit', unit, maximumFractionDigits: dg, minimumFractionDigits: dg }).format(v);
-  const tq = at(0, -h); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font * Q.readFont), fill: 'currentColor', stroke: 'none' }, text: nf(m.cm, 'centimeter', Q.cmDigits) + ' \u00b7 ' + nf(m.deg, 'degree', Q.degDigits) }));
-  return pill_('fig', { attrs: { class: 'ans-ruler', viewBox: vb.join(' '), preserveAspectRatio: 'none', width: '100%', height: '100%', 'pointer-events': 'none', 'touch-action': 'none' }, data: { ruler: t }, join: '', html: o });
+  const m = rulerRead_(R.a, R.b, R.c, pt), nf = (v, unit, dg) => new Intl.NumberFormat(locale_(), { style: 'unit', unit, maximumFractionDigits: dg, minimumFractionDigits: dg }).format(v);
+  const tq = at(0, h * 1.25); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font * Q.readFont), fill: 'currentColor', stroke: 'none' }, text: nf(m.cm, 'centimeter', Q.cmDigits) + ' \u00b7 ' + nf(m.deg, 'degree', Q.degDigits) }));
+  return pill_('fig', { attrs: { class: 'ans-ruler', viewBox: vb.join(' '), preserveAspectRatio: 'none', width: '100%', height: '100%', 'pointer-events': 'none', 'touch-action': 'none' }, data: { ruler: t, cm: rd(pt) }, join: '', html: o });
 }
 /* ITS TAG: a tap lays the ruler over the figure, or takes it away */
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('button[data-ruler]'); if (!el) return; const t = el.dataset.ruler; if (LEARN.rulers[t]) delete LEARN.rulers[t]; else { const pad = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'), fig = pad && pad.parentNode.querySelector('.ans-fig svg'); const vb = fig && learnVb_(fig.outerHTML); if (vb) LEARN.rulers[t] = learnRulerNew_(vb); } paint(); });
@@ -522,7 +522,7 @@ document.addEventListener('pointerdown', e => { const el = e.target.closest && e
   e.preventDefault(); e.stopPropagation(); learnRulerHold_ = { svg, t, grip: el.dataset.grip, p, id: e.pointerId }; try { svg.setPointerCapture(e.pointerId); } catch (_) { /* none */ } }, true);
 document.addEventListener('pointermove', e => { const H = learnRulerHold_; if (!H || e.pointerId !== H.id) return; e.preventDefault(); const p = learnRulerAt_(H.svg, e), R = LEARN.rulers[H.t]; if (!p || !R) return;
   const dx = p[0] - H.p[0], dy = p[1] - H.p[1]; H.p = p; (H.grip === 'body' || H.grip === 'a' ? Object.keys(R) : [H.grip]).forEach(k => { R[k] = [R[k][0] + dx, R[k][1] + dy]; }); /* its zero or body moves it whole; its end or arm's end turns and stretches that side */
-  const vb = learnVb_(H.svg.outerHTML), tmp = document.createElement('template'); tmp.innerHTML = learnRuler_(H.t, vb, R); H.svg.innerHTML = tmp.content.firstChild.innerHTML; }, { passive: false });
+  const vb = learnVb_(H.svg.outerHTML), tmp = document.createElement('template'); tmp.innerHTML = learnRuler_(H.t, vb, R, Number(H.svg.dataset.cm)); H.svg.innerHTML = tmp.content.firstChild.innerHTML; }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, e => { if (learnRulerHold_ && e.pointerId === learnRulerHold_.id) learnRulerHold_ = null; }));
 /* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating task occurrence in hand (the last begun of its rrule,
    else its every-N-parts occurrence, every_) is the question did-you (words.json), answered in the same

@@ -1180,6 +1180,9 @@ function padTidy_(s, ar) {
 const RULER_ = { ptPerCm: 72 / 2.54, half: 180 };
 const rulerRead_ = (a, b, c, ptPerCm) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = Math.atan2(b[1] - a[1], b[0] - a[0]), w = Math.atan2(c[1] - a[1], c[0] - a[0]);
   let g = Math.abs(w - u) * RULER_.half / Math.PI; if (g > RULER_.half) g = 2 * RULER_.half - g; return { cm: L / (ptPerCm || RULER_.ptPerCm), deg: g }; };
+/* A FIGURE'S OWN PAPER SCALE: a figure made by code says how many of its units are a centimetre (`data-cm` on its svg: a grid's square is
+   1 cm, as the paper's); a redrawn exam figure says nothing and keeps PDF points. So every figure's centimetres are the paper's. */
+const rulerScale_ = svg => { const m = /^\s*<svg\b[^>]*\bdata-cm="([\d.]+)"/i.exec(String(svg || '')), v = m ? Number(m[1]) : 0; return v > 0 ? v : RULER_.ptPerCm; };
 /* A GRID WORKED OUT FROM THE ANSWER (owner, 24 Dec: an exam question keeps its own figure; an @family question with none is answered on a grid
    made from its answer's coordinates): every number pair the key holds (points, lines, a curve's points, a region's box) and the origin, a
    square (`figPad`) round them, at least `figMin` squares a side; ruled, its axes drawn, every line numbered so the marker reads its scale from
@@ -1203,6 +1206,6 @@ function padFigOf_(key) {
   for (let y = y0; y <= y1; y++) o.push('<line x1="' + px(x0) + '" y1="' + py(y) + '" x2="' + px(x1) + '" y2="' + py(y) + rule(y === ay) + (y === ay ? ' class="ax"' : '') + '/>');
   for (let x = x0; x <= x1; x++) if (x !== ax) o.push('<text x="' + px(x) + '" y="' + Math.round((py(ay) + fs * MARK_DRAW_.figGap) * 10) / 10 + '" font-size="' + fs + '" text-anchor="middle">' + x + '</text>');
   for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * MARK_DRAW_.figBack) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '">' + o.join('') + '</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '" data-cm="' + sq + '">' + o.join('') + '</svg>';
 }
-if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, RULER_ };
+if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };

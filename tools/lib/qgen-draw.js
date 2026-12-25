@@ -280,7 +280,7 @@ function ofDraw(d, env0, evaluate) {
   Object.keys(d.points || {}).filter(k => !(d.hide || []).includes(k)).forEach(k => { const p = env[k], x = X(p), y = Y(p);
     body += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="2.5" fill="currentColor" stroke="none"/>' + text(x + 8, y - 9, k, 'start'); });
   const W2 = w * SQ + 2 * GM, H2 = h * SQ + 2 * GM;
-  const svg = require('./fig-norm.js').norm('<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Squared grid, one square 1 cm">' + body + '</svg>');
+  const svg = require('./fig-norm.js').norm('<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" data-cm="' + SQ + '" role="img" aria-label="Squared grid, one square 1 cm">' + body + '</svg>');
   const key = { one: 1, frame: { is: 'grid', at: 'grid' }, pieces: val(d.key), marks: 1, eg: poly(d.right) };
   return { svg, key, miss: poly(d.miss) };
 }
