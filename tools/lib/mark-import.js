@@ -14,7 +14,7 @@ function marker() {
 }
 /* THE RULE A ROW GETS AT IMPORT: '' where it has one already or nothing decides one. */
 function ruleAtImport(row) {
-  if (!row || /(^|\|)\s*rule:/i.test(String(row.accept || ''))) return '';
+  if (!row || /(^|\|)\s*rule:(?!\s*ft\b)/i.test(String(row.accept || ''))) return ''; /* (a follow-through rule adds to the type's rule, never stands for it) */
   const m = marker(); return m.T(row, m.D) || '';
 }
 /* CAN THE CODE MARK IT: the site's one decision (js/mark-levels.js markKeyed_), so the importer's count and the card never differ. */

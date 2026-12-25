@@ -263,6 +263,20 @@ function words(text) {
     .filter(l => l && !FURNITURE.test(l) && !FURNITURE_MORE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
+/* FOLLOW-THROUGH KEPT (owner, 25 Dec: "marked using the student's own earlier answer wherever the scheme allows follow-through"): a scheme
+   line that allows ft with a sum over an earlier part ("ft their (a) × 3", "B1 ft (a) ÷ 2") becomes the part's `rule: ft their (a) × 3` (read by
+   js/mark-levels.js markFollow_); only a plain sum of numbers and parts strictly before this one, never a part's own letter or a later one */
+const FT_LINE = /(?<![a-z])ft\b|follow[- ]?through/i, FT_REF = '(?:their\\s*)?\\(\\s*([a-h])\\s*\\)(?:\\s*\\(\\s*(?:i{1,3}|iv|vi{0,3})\\s*\\))?';
+const FT_SUM = new RegExp('(?:[\\d.]+\\s*[×÷*/+\\-−]\\s*)*' + FT_REF + '(?:\\s*[×÷*/+\\-−^]\\s*(?:[\\d.]+|\\(\\s*[\\d.]+\\s*\\)))*', 'gi');
+function ftRules(text, part) {
+  const mine = (/[a-h]/.exec(String(part || '')) || [''])[0], out = [];
+  String(text || '').split('\n').filter(l => FT_LINE.test(l)).forEach(l => (l.match(FT_SUM) || []).forEach(m => {
+    const refs = [...m.matchAll(new RegExp(FT_REF, 'gi'))].map(r => r[1].toLowerCase());
+    if (!refs.length || !/[×÷*/+\-−^]/.test(m.replace(new RegExp(FT_REF, 'gi'), '')) || !mine || refs.some(r => r >= mine)) return;
+    const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/−/g, '-');
+    if (!out.includes(r)) out.push(r); }));
+  return out;
+}
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
@@ -409,6 +423,7 @@ async function read(chain, pid) {
     msLines = lines;
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
+  const schemeText = new Map(a.map(x => [placeOf(x.q, x.part), x.text]));
   /* AN STA PAPER WHOSE NUMBERS ARE DRAWN, NOT PRINTED (KS1 maths: a number in a black box, many questions pictures read aloud): where its own
      numbers read as a few parts, its mark scheme's numbered run is the paper's parts -- each with the marks the scheme gives it ("1m", "2m")
      -- when every one has its marks and they make the test's known total; each part's words are the paper's lines from its number at the
@@ -445,7 +460,7 @@ async function read(chain, pid) {
     cellRead.add(p); if (K && shape) csKey.set(p, K.answer); if (K) { answers.set(p, K.answer); if (K.accept) accepts.set(p, K.accept); } else answers.delete(p); });
   /* A PART THAT HOLDS A LATER QUESTION (owner, 13 Dec: never a wrong score): its marks are unknown, never the sum of what it swallowed; the
      paper is not made, and a held row of it has its marks emptied (judge) */
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: accepts.get(placeOf(x.q, x.part)) || '', read: cellRead.has(placeOf(x.q, x.part)) }));
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: [accepts.get(placeOf(x.q, x.part)) || ''].concat(ftRules(schemeText.get(placeOf(x.q, x.part)) || '', x.part)).filter(Boolean).join(' | '), read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
@@ -1032,4 +1047,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

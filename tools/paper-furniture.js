@@ -14,6 +14,8 @@ const PLANTS = {
   end: s => s.replace("end = all.findIndex(l => PAPER_END.test(l.trim()))", 'end = -1'),
   more: s => s.replace('!FURNITURE_MORE.test(l) &&', ''),
   alevel: s => s.replace('if (gce && a) stage.splice(0, stage.length, a);', ''),
+  ft: s => s.replace("if (!out.includes(r)) out.push(r);", ''),
+  ftlater: s => s.replace("refs.some(r => r >= mine)", 'false'),
   codes: s => s.replace('nfer unique id:?\\s*\\S+|\\d[A-Z]{1,2}\\d{1,2}[a-z]?\\s+[A-Z][\\w ]{2,40}|', '')
 };
 function check(plant) {
@@ -29,6 +31,9 @@ function check(plant) {
   const lv = t => M.cover('9BS0', t).level;
   if (lv('Pearson Edexcel Level 3 GCE\nBusiness\nAdvanced\nPAPER 2') !== 'A-Level') out.push('an A Level cover (Level 3 GCE Business) made as ' + lv('Pearson Edexcel Level 3 GCE\nBusiness\nAdvanced\nPAPER 2'));
   if (lv('Pearson Edexcel Level 1/Level 2 GCSE (9-1)\nBusiness\nPaper 1') !== 'GCSE') out.push('a GCSE cover not made as GCSE');
+  /* a scheme's follow-through over an earlier part kept as the part's rule; never one over itself or a later part */
+  const ft = m.exports.ftRules('M1 ft their (a) × 3\nA1 for 42 or ft\nB1ft (b) ÷ 2 correctly evaluated', 'b');
+  if (JSON.stringify(ft) !== JSON.stringify(['rule: ft their (a) × 3'])) out.push('follow-through rules read ' + JSON.stringify(ft) + ', not ["rule: ft their (a) × 3"]');
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('paper-furniture: ' + b));
