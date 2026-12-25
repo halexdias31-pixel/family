@@ -9,7 +9,7 @@
    Run when the texts change: node tools/living-people.js */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/living-people.json'), EP = 'https://query.wikidata.org/sparql';
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/living-people.json'), EP = require('./gen/science-tables.js').WD;
 const LANGS = { en: { dir: 'data/pdtexts-wiki-en', site: 'https://simple.wikipedia.org/', tag: 'en-simple' }, pt: { dir: 'data/pdtexts-wiki-pt', site: 'https://pt.wikipedia.org/' } };
 const sha = s => crypto.createHash('sha256').update(String(s).toLowerCase()).digest('hex');
 /* the runs a sentence could name a person by: its capitalised words side by side (two or more) */
