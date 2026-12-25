@@ -19,9 +19,9 @@ const PLANTS = {
   fake: t => t.replace("text: { w: 'lego-more-photos' }", "text: '100%'"),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
-  overlap: t => t.replace('for (let n = 0, hit; n < I.tries && (hit = things.slice(0, i)', 'for (let n = 0, hit; n < 0 && (hit = things.slice(0, i)'),
+  overlap: t => t.replace('for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i)', 'for (let n = 0, hit; n < 0 && (hit = objs.slice(0, i)'),
   text: t => t.replace('keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));', "keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); parts.push(pill_('svg-text', { attrs: { x: 0, y: 0 }, text: 'Printer' }));"),
-  dropped: t => t.replace('things.forEach(o => { const r = o.r, name', 'things.slice(1).forEach(o => { const r = o.r, name'),
+  dropped: t => t.replace('objs.forEach(o => { const r = o.r, name', 'objs.slice(1).forEach(o => { const r = o.r, name'),
   keywords: t => t.replace('const h = roomIconFind_(n, X);', 'const h = X && X.icons[0] && X.icons[0][0];'),
 };
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nsurface Desk: 120 x 60 at 75\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nA very long name for a desk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily\nPrinter: 45 x 35 x 25 heavy weekly\nComputer: 40 x 20 x 40 medium daily\nImpressora: 40 x 30 x 20 medium rarely\nXqzv: 20 x 20 x 20 light rarely';
