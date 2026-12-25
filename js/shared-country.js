@@ -208,7 +208,7 @@ function ageRank_(v) {
 }
 function ageOut_(v) {
   const n = ageRank_(v);
-  return n === Infinity ? 'Adults' : (n == null || isNaN(n)) ? '' : n;
+  return n === Infinity ? text_('adults') : (n == null || isNaN(n)) ? '' : n; /* said by its word (tools/checks/ui-words.js) */
 }
 function tutorCardOf_(r) {
   let jobs = [];

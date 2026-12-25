@@ -470,7 +470,7 @@ function tickOption_(it, now) {
 }
 function tickTitle_(it, now, tasks) {
   const o = tickOption_(it, now);
-  return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
+  return (String(it.title || '') || text_('untitled')) + (o ? ' · ' + o : ''); /* said by its word (tools/checks/ui-words.js) */
 }
 /* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
 function tickWhen_(at, now) {
