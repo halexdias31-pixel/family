@@ -753,6 +753,7 @@ function withFigs(w, g, figs, done) {
   placed.reverse().forEach(([f, k]) => out.splice(k, 0, figHtml(f, alt(f))));
   w.html = out.join('');
   (keyer.figs = keyer.figs || []).push(w.id);
+  mine.forEach(f => { const k = keyer.kinds = keyer.kinds || { vector: 0, traced: 0, picture: 0 }; k[!f.svg ? 'picture' : /data-traced/.test(f.svg) ? 'traced' : 'vector']++; });
 }
 /* A GRAPH DRAWN ON THE PAPER'S OWN GRID, ITS KEY WORKED OUT FROM ITS WORDS (owner, 25 Dec: drawing answers go straight onto the paper's
    own grid, marked by code): "draw the graph of y = 2x – 5 for values of x from –2 to 5" names the curve and its run, so its points are
@@ -970,6 +971,7 @@ async function words_main(argv) {
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
   if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
   if (keyer.figs) console.log('paper-parse --words: questions given their sheet\'s figures: ' + keyer.figs.length);
+  if (keyer.kinds) console.log('paper-parse --words: figures redrawn from the PDF\'s paths ' + keyer.kinds.vector + ', traced from line-art pictures ' + keyer.kinds.traced + ', kept as pictures (photographs) ' + keyer.kinds.picture);
   if (keyer.graphs) console.log('paper-parse --words: graphs drawn on the paper\'s own grid, keyed from their words: ' + keyer.graphs.length);
   if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
