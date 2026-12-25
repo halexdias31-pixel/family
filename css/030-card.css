@@ -69,3 +69,10 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content: flex-end; margin: 0; }
 .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tag-gap); }
 .calc-keys > button { justify-content: center; }
+/* THE CHEAT SHEET (js/cheatsheet.js, owner 25 Dec): an A4 page shown scaled to the card, white on the page's own black or as the phone has it; printed alone at its true size. */
+.cs-view { overflow: hidden; }
+.cs-page { box-sizing: border-box; transform-origin: 0 0; color: currentColor; background: var(--bg); }
+.cs-flow { column-fill: auto; overflow: hidden; }
+.cs-item { break-inside: avoid; margin: 0; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+#cs-print { display: none; }
+@media print { @page { size: A4; margin: 0; } html.cs-printing body > :not(#cs-print) { display: none !important; } html.cs-printing body { margin: 0; padding: 0; } html.cs-printing #cs-print { display: block; position: absolute; left: 0; top: 0; } html.cs-printing .cs-page { color: var(--dark); background: var(--light); } }
