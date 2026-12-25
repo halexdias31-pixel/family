@@ -122,6 +122,14 @@ jobs:
           if [ -n "$n" ]; then gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md >/dev/null && echo "updated #$n"
           else gh api "repos/$R/issues" -f title="Active questions with no words, not asked for" -F body=@body.md -f 'labels[]=words-missing' --jq .number || echo "::warning::the words-missing issue was not filed"; fi
           echo "::warning::$(head -c 300 body.md)"
+      # LEGO PUBLIC DATA (.github/workflows/lego-data.yml, weekly): unpacked into data/rebrickable/ (git-ignored, so served below). With no
+      # release yet it is derived here instead; with neither, the site goes live without it (the LEGO check then says the set is unknown).
+      - name: LEGO public data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" 2>/dev/null && tar -xzf rebrickable.tgz -C data && rm rebrickable.tgz \
+            || node tools/lego-data.js || echo "::warning::no LEGO public data this deploy"
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |
