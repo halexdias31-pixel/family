@@ -15,13 +15,14 @@ const { shardOf, DOWNLOADS: BASE } = require('../js/lego-data.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('--out', path.join(__dirname, '..', 'data', 'rebrickable')));
 const SRC = arg('--src', null), LDRAW = arg('--ldraw', null);
-const LEGO_DATA_TOOL_ = { absDensity: 1.05, grams: 100 }; // g/cm³ (ABS 1.04-1.06); grams kept to 1/100
+const LEGO_DATA_TOOL_ = { absDensity: require('../js/lego-data.js').K.absDensity, grams: 100 }; // grams kept to 1/100
 const FILES = ['colors', 'parts', 'sets', 'inventories', 'inventory_parts', 'inventory_minifigs'];
 
 function fetchBuf(url) {
   return new Promise((res, rej) => https.get(url, r => {
-    if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) return fetchBuf(r.headers.location).then(res, rej);
-    if (r.statusCode !== 200) return rej(new Error(url + ' ' + r.statusCode));
+    const cls = Math.floor(r.statusCode / 100);
+    if (cls === 3 && r.headers.location) return fetchBuf(r.headers.location).then(res, rej);
+    if (cls !== 2) return rej(new Error(url + ' ' + r.statusCode));
     const b = []; r.on('data', c => b.push(c)); r.on('end', () => res(Buffer.concat(b)));
   }).on('error', rej));
 }
