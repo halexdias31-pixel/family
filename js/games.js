@@ -80,7 +80,7 @@ function emuOther_(b) {
 const NES_ = { w: 256, h: 240, byte: 255, shifts: [0, 8, 16] };
 /* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep; each side's name (a word), its forward step [rows, files], the row or
    file its pawns start on and the one they are made queens on (its eighth rank), its ink and its rim */
-const C4_BOARD_ = { n: 14, cut: 3, sides: ['white', 'black', 'light-grey', 'dark-grey'], why: { mate: 'chess4-mate', stale: 'chess4-stalemate', king: 'chess4-king' }, fwd: [[-1, 0], [0, 1], [1, 0], [0, -1]], pawn: [12, 1, 1, 12], queen: [6, 7, 7, 6], ink: ['var(--light)', 'var(--dark)', 'color-mix(in srgb, var(--dark) 30%, var(--light))', 'color-mix(in srgb, var(--dark) 65%, var(--light))'], rim: ['dark', 'light', 'dark', 'light'] };
+const C4_BOARD_ = { n: 14, cut: 3, sides: ['white', 'black', 'light-grey', 'dark-grey'], why: { mate: 'chess4-mate', stale: 'chess4-stalemate', taken: 'chess4-king' }, fwd: [[-1, 0], [0, 1], [1, 0], [0, -1]], pawn: [12, 1, 1, 12], queen: [6, 7, 7, 6], ink: ['var(--light)', 'var(--dark)', 'color-mix(in srgb, var(--dark) 30%, var(--light))', 'color-mix(in srgb, var(--dark) 65%, var(--light))'], rim: ['dark', 'light', 'dark', 'light'] };
 const C4_N = C4_BOARD_.n, C4_SIDES = C4_BOARD_.sides, c4Side_ = s => text_('side-' + C4_SIDES[s]); /* each a words key side-<side> (settings.json words, every language; tools/checks/spoken-words.js) */
 const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N), c = C4_BOARD_.cut; return i >= 0 && i < C4_N * C4_N && !((f < c || f >= C4_N - c) && (r < c || r >= C4_N - c)); };
 const c4At_ = (r, f) => (r < 0 || f < 0 || r >= C4_N || f >= C4_N ? -1 : r * C4_N + f);
@@ -120,11 +120,11 @@ function c4Next_(G) { for (let k = 0; k < 4; k++) { const left = [0, 1, 2, 3].fi
    taken puts its side out); anything else lets the pick go. */
 const c4Tap_ = (G, i) => { if (G.win >= 0) return c4New_(); if (!c4On_(i)) return G; const c = G.b[i];
   if (G.pick >= 0 && c4Legal_(G, G.pick).indexOf(i) !== -1) { const took = c; G.said = ''; G.b = c4Play_(G, G.pick, i).b; G.last = { from: G.pick, to: i }; G.pick = -1;
-    if (took && took.p === 'k') c4Out_(G, took.s, 'king'); c4Next_(G); }
+    if (took && took.p === 'k') c4Out_(G, took.s, 'taken'); c4Next_(G); }
   else G.pick = c && c.s === G.turn && i !== G.pick ? i : -1; return G; };
 /* WHAT THE BOARD SAYS: who is out, whose turn, check; or who won */
 const c4Say_ = G => (G.said ? G.said + ' ' : '') + (G.win >= 0 ? text_('chess4-win', { side: c4Side_(G.win) })
-  : text_(c4Checked_(G, G.turn) ? 'chess4-check' : 'chess4-turn', { side: c4Side_(G.turn) }));
+  : text_(c4Checked_(G, G.turn) ? 'chess-check' : 'chess-to-move', { side: c4Side_(G.turn) }));
 /* EACH ARMY ITS OWN INK, BLACK AND WHITE (the site's look): white, black, and two greys mixed from them, each with its rim */
 const C4_INK = s => '--pc: ' + C4_BOARD_.ink[s] + '; --rim: var(--' + C4_BOARD_.rim[s] + ')';
 /* the one board (js/chess.js boardDraw_): the same squares and glyphs as two-player chess; the picked piece's moves, the last move and a king in check marked as there */

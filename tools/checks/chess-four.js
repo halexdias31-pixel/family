@@ -53,7 +53,7 @@ async function page(plant) {
     const squares = document.querySelectorAll('#s-stuff [data-do="chess4-sq"]').length;
     const first = say(); tap(12 * 14 + 5); tap(10 * 14 + 5); const moved = !!(C4_.b[10 * 14 + 5] && C4_.b[10 * 14 + 5].s === 0) && !C4_.b[12 * 14 + 5];
     const then = say(); tap(12 * 14 + 6); const notPicked = C4_.pick === -1;
-    return { html, squares, first, moved, then, notPicked, black: text_('chess4-turn', { side: text_('side-black') }), white: text_('chess4-turn', { side: text_('side-white') }) };
+    return { html, squares, first, moved, then, notPicked, black: text_('chess-to-move', { side: text_('side-black') }), white: text_('chess-to-move', { side: text_('side-white') }) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
