@@ -35,7 +35,7 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 .frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
 /* EVERY CARD A ROW OF TAGS (owner, 13 Dec card spec): its picture tag first, round (a photo, an icon or an initial), then its name tag in bold, then each detail its own tag; text and pictures are wide tags. tools/checks/card-spec.js */
-.face-photo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--pic-h); height: var(--pic-h); min-width: var(--pic-h); padding: 0; background: var(--card-line) center / cover no-repeat; color: var(--ink); font-size: var(--fs-text); font-weight: var(--weight); }
+.face-photo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--pic-h); height: var(--pic-h); min-width: var(--pic-h); padding: 0; background: var(--card-line) var(--pic-face) / cover no-repeat; color: var(--ink); font-size: var(--fs-text); font-weight: var(--weight); }
 
 /* CHESS (owner, 8 Dec; js/chess.js): the board is the card's body, eight by eight, its squares the board's own buttons; every value from the roots. */
 .card .chess, .card .chess-promo { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); width: min(100%, var(--board-max)); margin: var(--space) auto; container-type: inline-size; }
