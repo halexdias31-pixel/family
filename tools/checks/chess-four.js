@@ -19,7 +19,7 @@ function rules(read, plant) {
   const box = { DO_: {}, paint() {}, text_: (k, v) => k + (v ? ' ' + Object.values(v).join(' ') : ''), chOf_: (sd, p) => sd + ' ' + p, CH_NAME: { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' } };
   const a = gm.indexOf('const C4_BOARD_'), b = gm.indexOf("Object.assign(DO_, { 'chess4-sq'");
   if (a < 0 || b < 0) return { error: 'js/games.js has no chess for four' };
-  vm.runInNewContext(ch.match(/const CH_GLYPH = [^\n]*/)[0] + '\n' + ch.match(/function boardDraw_\([\s\S]*?\n\}/)[0] + '\n' + gm.slice(a, b) + '\nthis.A = { c4New_, c4Tap_, c4Legal_, chess4Board_, c4Say_ };', box);
+  vm.runInNewContext(require('../lib/chess-src.js').boardSrc(ch) + gm.slice(a, b) + '\nthis.A = { c4New_, c4Tap_, c4Legal_, chess4Board_, c4Say_ };', box);
   const A = box.A, o = {};
   const empty = turn => { const G = A.c4New_(); G.b = G.b.map(() => null); G.turn = turn; return G; }, put = (G, r, f, p, s) => { G.b[at(r, f)] = { p, s }; };
   let G = A.c4New_(); o.sides = [0, 1, 2, 3].map(s => G.b.filter(c => c && c.s === s).length); o.first = G.turn;

@@ -27,7 +27,7 @@ function run(read, tracked, plant) {
   if (!/\.card \.chess > \*, \.card \.chess-promo > \* \{[^}]*min-width: 0;[^}]*font-size: calc\(var\(--board-fs\) \* 8 \/ var\(--n, 8\)\)/.test(css)) out.push('the board\'s cells do not shrink with the board');
   /* run the four-player board */
   try { const box = { DO_: {}, paint() {}, text_: k => k, chOf_: (s, p) => s + ' ' + p };
-    const src = ch.match(/const CH_GLYPH = [^\n]*/)[0] + '\n' + ch.match(/function boardDraw_\([\s\S]*?\n\}/)[0] + '\n' + gm.slice(gm.indexOf('const C4_BOARD_'), gm.indexOf("Object.assign(DO_, { 'chess4-sq'")) + '\nthis.h = chess4Board_();';
+    const src = require('../lib/chess-src.js').boardSrc(ch) + gm.slice(gm.indexOf('const C4_BOARD_'), gm.indexOf("Object.assign(DO_, { 'chess4-sq'")) + '\nthis.h = chess4Board_();';
     vm.runInNewContext(src, box); const h = box.h;
     if (!/style="--n: 14"/.test(h)) out.push('chess for four is not a 14 × 14 board');
     if ((h.match(/<span class="off">/g) || []).length !== 36 || (h.match(/<button /g) || []).length !== 160) out.push('chess for four\'s corners are not 36 empty squares beside 160 squares');
