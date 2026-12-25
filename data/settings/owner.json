@@ -191,7 +191,8 @@
    "A question answered both by drawing and in words or numbers is drawn on its grid and typed in the same card's one box; both are marked together.",
    "Every question card always shows both marks tags: the score (0 before any answer) and the total (of 3).",
    "Extra words around an answer ('the answer is 12', '12 because…') do not cost marks unless they contradict it; the marker finds the answer within what was typed.",
-   "Giving a choice of answers where one is asked ('12 or 15') scores nothing for that mark, as in exams."
+   "Giving a choice of answers where one is asked ('12 or 15') scores nothing for that mark, as in exams.",
+   "One mechanical marker marks every kind of question (25 Dec): it must handle any question type at any point, without AI, and keeps being refined. English full essays are marked mechanically against their mark scheme's levels and indicative content (never perfect, always improving); multi-mark maths and science questions (2, 3 or more marks) award each mark for its own checkable step as the scheme lists it (method, accuracy, follow-through, independent marks)."
   ],
   "Diagrams and drawing": [
    "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
