@@ -43,7 +43,7 @@ console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
 
 (async () => {
-  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, wrong: [], againRight: 0, againOf: 0 };
+  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0 };
   const loaders = Object.assign(D.readers(f => { try { return JSON.parse(fs.readFileSync(f)); } catch (e) { return null; } }, DATA + '/'), { total: s => total[s] });
   for (const s of test) {
     const pieces = []; inv(s).p.forEach(([part, color, q, sp]) => { if (!sp) for (let k = 0; k < q; k++) pieces.push({ part, color }); });
@@ -69,11 +69,17 @@ const pal = Rec.palette(colours);
           if (!best) return; if (claim.has(best)) { S.split++; return; } claim.set(best, t); S.found++;
           if (best.part === t.part) S.part++; if (best.color === t.color) S.colour++; else if (VERBOSE) conf[colours[t.color][0] + ' -> ' + (colours[best.color] || ['?'])[0]] = (conf[colours[t.color][0] + ' -> ' + (colours[best.color] || ['?'])[0]] || 0) + 1;
           if (best.part === t.part && best.color === t.color) S.both++; else if (VERBOSE && best.part !== t.part) S.wrong.push(t.part + '->' + best.part); });
-        photos.push(got);
+        got.truthKeys = r.truth.map(t => Mat.key(t.part, t.color)); photos.push(got);
       }
       batches.push(photos);
     }
     if (VERBOSE) console.log('  colour mistakes', JSON.stringify(conf));
+    // THE WEIGHT CHECK, per batch: typed grams are the true pieces' estimated grams to 1 g; does `fits` agree with the count being right?
+    batches.forEach((ph, b) => { const c = Mat.count([ph.map(got => Rec.again(got, refs, pal, inv(s)))]), tc = {};
+      ph[0].truthKeys.forEach(k => tc[k] = (tc[k] || 0) + 1);
+      const wOf = p => (getShard('part', p)[p] || {}).w, trueG = Object.keys(tc).reduce((t, k) => t + (wOf(k.split('|')[0]) || 0) * tc[k], 0);
+      const chk = Mat.weigh(c, trueG.toFixed(0), wOf), right = Object.keys(tc).every(k => c[k] === tc[k]) && Object.keys(c).every(k => c[k] === tc[k]);
+      S.wBatches++; if (chk && chk.fits === right) S.wAgree++; if (!right) { S.wWrong++; if (chk && !chk.fits) S.wCaught++; } });
     const counts = Mat.count(batches), ranked = await Mat.match(counts, loaders);
     // the pieces looked at again knowing the set: worked out (what the card shows with no set number) and given (with one)
     const redo = set => Mat.count(batches.map(ph => ph.map(got => Rec.again(got, refs, pal, inv(set)))));
@@ -89,6 +95,7 @@ const pal = Rec.palette(colours);
     `found as a separate piece: ${pc(S.found, S.pieces)} (merged with a neighbour: ${pc(S.split, S.pieces)})`,
     `part right: ${pc(S.part, S.pieces)}; colour right: ${pc(S.colour, S.pieces)}; both right: ${pc(S.both, S.pieces)}`,
     `pieces counted right (part and colour, per batch), set known: ${pc(S.againRight, S.againOf)}`,
+    `weight check (typed to 1 g): agrees with the count being right/wrong in ${S.wAgree}/${S.wBatches} batches; wrong counts caught ${S.wCaught}/${S.wWrong}`,
     `set worked out (top 1 of ${sets.length}): ${S.setRight}/${S.sets}`,
     `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets}`];
   if (VERBOSE) console.log('part mistakes', S.wrong.join(' '));

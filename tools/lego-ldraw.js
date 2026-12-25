@@ -19,17 +19,21 @@ function library(root) {
     if (flat.has(key)) return flat.get(key);
     const f = find(key); if (!f) { flat.set(key, null); return null; }
     flat.set(key, []); // a loop guard
-    const out = [];
+    // WINDING (BFC): triangles are kept counter-clockwise seen from outside, so a closed part's signed volume is its volume (weights).
+    const out = []; let cw = false, invertNext = false;
+    const flip = v => [v[0], v[1], v[2], v[6], v[7], v[8], v[3], v[4], v[5]];
     for (const raw of fs.readFileSync(f, 'latin1').split(/\r?\n/)) {
       const t = raw.trim().split(/\s+/), type = t[0];
+      if (type === '0' && t[1] === 'BFC') { const w = t.slice(2).join(' '); if (/\bCW\b/.test(w)) cw = true; if (/\bCCW\b/.test(w)) cw = false; if (/INVERTNEXT/.test(w)) invertNext = true; continue; }
       if (type === '3' || type === '4') {
         const c = +t[1], v = t.slice(2, type === '3' ? 11 : 14).map(Number);
-        out.push([...v.slice(0, 9), c]);
-        if (type === '4') out.push([v[0], v[1], v[2], v[6], v[7], v[8], v[9], v[10], v[11], c]);
+        const a = v.slice(0, 9), b = type === '4' ? [v[0], v[1], v[2], v[6], v[7], v[8], v[9], v[10], v[11]] : null;
+        out.push([...(cw ? flip(a) : a), c]); if (b) out.push([...(cw ? flip(b) : b), c]);
       } else if (type === '1') {
         const c = +t[1], [x, y, z, a, b, cc, d, e, ff, g, h, i] = t.slice(2, 14).map(Number), sub = tris(t.slice(14).join(' '));
+        const inv = invertNext !== (a * (e * i - ff * h) - b * (d * i - ff * g) + cc * (d * h - e * g) < 0); invertNext = false;
         if (!sub) continue;
-        for (const s of sub) {
+        for (const s0 of sub) { const s = inv ? [...flip(s0), s0[9]] : s0;
           const o = new Array(10);
           for (let k = 0; k < 9; k += 3) {
             const px = s[k], py = s[k + 1], pz = s[k + 2];
@@ -42,6 +46,10 @@ function library(root) {
     }
     flat.set(key, out); return out;
   }
-  return { find, part: num => find(num + '.dat') ? tris(num + '.dat') : null };
+  // volume in cm³ (1 LDU = 0.4 mm), by the divergence theorem over the part's oriented triangles
+  function volume(num) { const t = num && find(num + '.dat') ? tris(num + '.dat') : null; if (!t) return null; let v = 0;
+    for (const [a, b, c, d, e, f, g, h, i] of t) v += (a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)) / 6;
+    return Math.abs(v) * Math.pow(0.4, 3) / 1000; }
+  return { volume, find, part: num => find(num + '.dat') ? tris(num + '.dat') : null };
 }
 module.exports = { library };
