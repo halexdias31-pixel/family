@@ -734,8 +734,7 @@ function markEqualForm_(x, given, A) {
   const g = markStepText_(String(given == null ? '' : given).split('\n')[0]).trim(); if (!g || !x) return false;
   const forms = [markKeyHead_(x[A.key])].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').filter(a => !/^\s*rule:/i.test(a))).map(f => markStepText_(f).trim()).filter(Boolean);
   const near = (p, q) => Math.abs(p - q) <= ALG_STEP_.tol * Math.max(1, Math.abs(q)), gv = markEqValue_(g), gl = gv == null ? markEqLabels_(g) : null;
-  /* where the simplest form is the task (simplify, lowest terms, `rule: lowest`), a fraction left unsimplified is the question back, not an answer */
-  const f = /^-?\s*(\d+)\s*\/\s*(\d+)$/.exec(g); if (f && markGcd_(+f[1], +f[2]) > 1 && (/simplif|simplest|lowest terms/i.test(markPlain_(x.html)) || /rule:\s*lowest\b/i.test(String(x[A.accept] || '')))) return false;
+  /* no exception where a form is asked (simplify, lowest terms): an equal value always counts (owner, 25 Dec) */
   return forms.some(f => { if (gv != null) { const k = markEqValue_(f); return k != null && near(gv, k); }
     const k = gl && markEqLabels_(f); return !!k && Object.keys(k).length === Object.keys(gl).length && Object.keys(k).every(c => c in gl && near(gl[c], k[c])); });
 }

@@ -1003,7 +1003,7 @@ function questionOf(x, k, byId, W) {
     const ng = show(Q(-ans[0], ans[1])); key = show(ans) + ' | ' + ng + (ans[1] !== 1 ? ' | rule: expr ' + show(ans) + ' | rule: expr ' + ng : ''); typed = [show(ans), ng]; nm.both = true; }
   if (x.kind === 'point') { const d = dec(ans); if (!d) return null; key = d; typed = [d]; return { text, key, typed, wrong: nm.slip ? dec(nm.slip) || show(nm.slip) : dec(Q(ans[0] + ans[1], ans[1])) || show(Q(ans[0] + ans[1], ans[1])), nums: vals, args: argsOf(x, nm), simplest: false }; }
   const wrong = nm.slip ? show(nm.slip) : show(Q(ans[0] + ans[1], ans[1]));
-  return { text, key, typed, wrong: simplest && x.rule === 'least' ? vals[0][0] + '/' + vals[1][0] : wrong, nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
+  return { text, key, typed, wrong, /* never the unsimplified fraction: an equal value always counts (owner, 25 Dec) */ nums: vals, args: argsOf(x, nm), diagram: nm.diagram, simplest };
 }
 /* A QUESTION'S NUMBERS AS ITS ID SAYS THEM: whole inputs as they are; a carried idea's inputs as top and bottom each (-1/2 is -1, 2) */
 const argsOf = (x, nm) => (x.rule === 'carry' ? [].concat(...nm.args) : nm.args.map(a => a[0]));
