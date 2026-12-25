@@ -13,7 +13,12 @@ function faults(plant) {
   ['data/pdtexts-wiki-en', 'data/pdtexts-wiki-pt'].forEach(d => { const dir = path.join(ROOT, d); if (!fs.existsSync(dir)) return;
     fs.readdirSync(dir).filter(f => L.person.has(f.replace(/\.json$/, ''))).forEach(f => { const T = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       [].concat(...(T.cards || []).map(c => [].concat(c))).filter(z => typeof z === 'string' && z.split(' ').length >= 3).forEach(z => said.add(z.toLowerCase())); }); });
-  const E = require('../lib/qgen.js').emit(), out = [];
+  const out = [];
+  /* EVERY STORED TEXT HAS ITS VERDICT (owner: no manual steps; .github/workflows/subjects.yml reads them again when the texts change) */
+  ['data/pdtexts-wiki-en', 'data/pdtexts-wiki-pt'].forEach(d => { const dir = path.join(ROOT, d); if (!fs.existsSync(dir)) return;
+    const miss = fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).filter(id => !L.checked.has(id) || plant === 'unread' && id === [...L.checked][0]);
+    if (miss.length) out.push(d + ': ' + miss.length + ' text(s) with no living-people verdict (e.g. ' + miss[0] + '): .github/workflows/subjects.yml reads them'); });
+  const E = require('../lib/qgen.js').emit();
   const qs = E.rows.filter(r => r.kind === 'question').map(r => ({ id: r.row_id, t: String((E.words[r.row_id] || {}).html || '').replace(/<[^>]+>/g, ' ') }));
   if (plant === 'president') { const q = qs.find(x => /-capital-/.test(x.id)); q.t = q.t.replace(/“[^”]*”/, '“Lazarus chakwera is the current president.”'); }
   qs.forEach(q => {
@@ -25,5 +30,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a generated question carries a sentence about a living person', pass: 'no generated question quotes a person source or names a living person',
-  run: (read, tracked, plant) => faults(plant && plant.p), breaks: [{ what: 'a sentence naming a living president in a capital question', p: 'president' }] };
+  run: (read, tracked, plant) => faults(plant && plant.p), breaks: [{ what: 'a sentence naming a living president in a capital question', p: 'president' }, { what: 'a stored text with no verdict', p: 'unread' }] };
 if (require.main === module) { const f = faults(process.argv[2] || null); f.slice(0, 30).forEach(x => console.log('  ' + x)); console.log(f.length ? f.length + ' fault(s)' : 'living-people: ok'); process.exit(f.length ? 1 : 0); }
