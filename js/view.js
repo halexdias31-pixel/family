@@ -662,15 +662,13 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
     (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
     (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
 /* EACH STACK DRAWN TO SCALE (a front view, cm): its frame, each shelf where the arrangement puts it, each object on it at its size and name */
-const ROOM_FIG_ = { pad: 4, font: 4, char: 0.6, line: 1.2, shrink: 0.9, least: 0.8 };
+const ROOM_FIG_ = { pad: 4, font: 4, char: 0.6 };
 const roomFig_ = (L, stack) => { const ls = L.filter(l => l.p.stack === stack), F = ROOM_FIG_, w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide))), top = Math.max(...ls.map(l => l.top + l.gap)),
-    W = w + 2 * F.pad, H = top + 2 * F.pad, y = v => H - F.pad - v, label = (s, cm, hcm) => { /* THE WHOLE NAME, NEVER CUT (owner, 25 Dec: "Sta…", "Desk la…"): wrapped at its words and made smaller until it fits inside its object, clear of the shelf lines. tools/checks/room-labels.js */
-      const ws = String(s).split(/\s+/).filter(Boolean), wrap = f => { const n = Math.max(1, Math.floor((cm - 1) / (f * F.char))), out = []; ws.forEach(w => { const last = out[out.length - 1]; if (last != null && (last + ' ' + w).length <= n) out[out.length - 1] = last + ' ' + w; else out.push(w); }); return out; };
-      let f = F.font, a = wrap(f); while (f > F.least && (a.some(t => t.length * f * F.char > cm - 1) || a.length * f * F.line > hcm - 1)) { f *= F.shrink; a = wrap(f); } a.f = f; return a; };
+    W = w + 2 * F.pad, H = top + 2 * F.pad, y = v => H - F.pad - v, fit = (s, cm) => { const n = Math.max(1, Math.floor(cm / (F.font * F.char))); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; };
   const parts = [pill_('rect', { attrs: { x: F.pad, y: y(top), width: w, height: top, class: 'room-frame' } })];
   ls.forEach(l => { parts.push(pill_('rect', { attrs: { x: F.pad, y: y(l.top), width: l.p.w, height: 1, class: 'room-board', fill: 'currentColor' } }));
     let x = F.pad; l.objs.forEach(it => { parts.push(pill_('rect', { attrs: { x, y: y(l.top + it.h), width: it.w, height: it.h, class: 'room-object' } }),
-      ...label(it.name, it.w, it.h).map((t, i, a) => pill_('svg-text', { attrs: { x: x + it.w / 2, y: y(l.top + it.h / 2) + (i - (a.length - 1) / 2) * a.f * F.line + a.f / 3, style: 'font-size:' + a.f + 'px', 'text-anchor': 'middle', fill: 'currentColor', stroke: 'none' }, text: t }))); x += it.w; }); });
+      pill_('svg-text', { attrs: { x: x + it.w / 2, y: y(l.top + Math.min(it.h / 2, it.h - 1)) + F.font / 3, style: 'font-size:' + F.font + 'px', 'text-anchor': 'middle', fill: 'currentColor', stroke: 'none' }, text: fit(it.name, it.w) })); x += it.w; }); });
   return pill_('fig', { attrs: { viewBox: '0 0 ' + Math.round(W) + ' ' + Math.round(H), style: 'max-width:' + Math.round(W * 3) + 'px', 'aria-label': stack }, html: parts.join('') }); };
 const roomHtml_ = (R, bad, example) => { if (!roomPlaces_(R).length || !(R.objects || []).length) return [example ? '' : '', bad.length ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-bad', vars: { n: bad.join(', ') } } }) }) : '', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-empty' } }) })].join('');
   const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))], left = (R.objects || []).filter((it, i) => b.at[i] == null);
