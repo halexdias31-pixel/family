@@ -13,9 +13,9 @@ function run(read, tracked, plant) {
   if (p === 'flat') view = view.replace("k = (S.makers || {})[m || ''] || {};", "k = (S.makers || {})[''] || {};");
   if (p === 'hand') view = view.replace('const subjectOne_ = (s, m) => {', "const subjectOne_ = (s, m) => { if (s === 'Maths') return 'Mathematics';");
   const g = re => (re.exec(view) || [''])[0];
-  const src = [/^const subjectCase_ = [^\n]*/m, /^const subjectMaker_ = [^\n]*/m, /^const subjectOne_ = [\s\S]*?\n  [^\n]*\n/m, /^function subjectSplit_[\s\S]*?\n  return [^\n]*\n/m].map(g);
+  const src = [/^const subjectCase_ = [^\n]*/m, /^const subjectMakerOn_ = [\s\S]*?\n  [^\n]*\n/m, /^const subjectMaker_ = [^\n]*/m, /^const subjectOne_ = [\s\S]*?\n  [^\n]*\n/m, /^function subjectSplit_[\s\S]*?\n  return [^\n]*\n/m].map(g);
   if (src.some(s => !s)) return ['js/view.js: subjectSplit_, subjectMaker_, subjectOne_ or subjectCase_ not found'];
-  if (/'(Maths|Mathematics|English[^']*)'/.test(src[2])) out.push('js/view.js subjectOne_: a subject name typed by hand (the mapping comes from js/shared-subjects.js)');
+  if (/'(Maths|Mathematics|English[^']*)'/.test(src[3])) out.push('js/view.js subjectOne_: a subject name typed by hand (the mapping comes from js/shared-subjects.js)');
   const W = {}; try { vm.runInNewContext(subs + '\n' + src.join('\n') + '\nthis.say = (s, b) => subjectSplit_({ subject: s, exam_board: b }).subject; this.S = SUBJECTS;', W); } catch (e) { return ['subjectSplit_ does not run: ' + e.message]; }
   const reg = JSON.parse(read('data/settings/settings.json')).subjectsRegister.value, low = s => s.toLowerCase(), dfe = reg.dfe || [];
   const by = { '': new Set(W.S.list) };
@@ -28,6 +28,10 @@ function run(read, tracked, plant) {
     if (!mk) [...said.keys()].forEach(v => { const d = dfe.find(d => low(v) !== low(d) && low(v).startsWith(low(d) + ' ')); if (d) out.push('@family: "' + v + '" is split from "' + d + '" (no arbitrary split under @family)'); });
     else [...by[mk]].forEach(n => { if (reg.subjects[n] && W.say(n, mk) !== n) out.push(who + ': "' + n + '", as the board names it, is said "' + W.say(n, mk) + '"'); });
   });
+  /* WITH NO MAKER ON THE PATH (the subject step before any board): one name per subject, @family's, whatever board made the row */
+  W.STUFF = { filters: [] }; if (W.say('English Language', 'AQA') !== W.say('English', '')) out.push('with no maker chosen, AQA "English Language" is offered apart from "English"');
+  W.STUFF = { filters: [{ detail: 'examBoard', value: 'AQA' }] }; if (W.say('English Language', 'AQA') !== 'English Language') out.push('with AQA chosen, its "English Language" is not said as AQA names it');
+  delete W.STUFF;
   return out;
 }
 module.exports = { run, fail: 'a subject is not said as its maker names it', pass: 'each maker\'s subjects as it names them, once each',

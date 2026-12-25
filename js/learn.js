@@ -941,9 +941,10 @@ function printOwnPills_(x) {
 /* PRINT AND POST IS A TOOL (owner, 13 Dec): its task draws "Ask for a printed copy" for the papers of the last selection chosen. */
 function printPostPad_() { return pill_('row', { html: printPills_().join('') }); }
 function printPills_() {
-  if (!USER) return [];
+  /* WORKS WHEN FIRST OPENED (owner, 25 Dec: the card was blank signed out or with no papers chosen): it says what to do. tools/checks/print-first.js */
+  if (!USER) return [pill_('said', { text: { w: 'print-sign-in' } })];
   const papers = printSel_();
-  if (!papers.length) return [];
+  if (!papers.length) return [pill_('said', { text: { w: 'print-pick' } })];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
