@@ -511,7 +511,7 @@ const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && S
 /* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
    (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one entry pill says how it went.
    tools/checks/task-files.js */
-const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
+const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'upload' }) } })] });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
   const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
   rd.onload = () => entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
