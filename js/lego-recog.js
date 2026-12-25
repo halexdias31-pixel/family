@@ -31,12 +31,14 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     var w = img.w, h = img.h, d = img.data, ch = img.ch || 3, T = opt.delta || K.sheetDelta, minPx = opt.minPx || K.minPx;
     var L = new Float32Array(w * h), A = new Float32Array(w * h), B = new Float32Array(w * h);
     for (var i = 0; i < w * h; i++) { var c = lab(d[i * ch], d[i * ch + 1], d[i * ch + 2]); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }
-    var bl = [], ba = [], bb = [];
-    for (var x = 0; x < w; x += 2) [x, (h - 1) * w + x].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
-    for (var y = 0; y < h; y += 2) [y * w, y * w + w - 1].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
+    var bl = [], ba = [], bb = [], within = opt.within;
+    // ON A SHEET (scaleFromSheet's region): the sheet's own colour is the median inside it, and only it is looked at; the table is not the sheet
+    if (within) { for (i = 0; i < w * h; i += 3) if (within[i]) { bl.push(L[i]); ba.push(A[i]); bb.push(B[i]); } }
+    else for (var x = 0; x < w; x += 2) [x, (h - 1) * w + x].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
+    if (!within) for (var y = 0; y < h; y += 2) [y * w, y * w + w - 1].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
     var sl = median(bl), sa = median(ba), sb = median(bb);
     var fg = new Uint8Array(w * h);
-    for (i = 0; i < w * h; i++) { var dl = L[i] - sl, da = A[i] - sa, db = B[i] - sb; if (Math.sqrt(dl * dl + da * da + db * db) > T) fg[i] = 1; }
+    for (i = 0; i < w * h; i++) { var dl = L[i] - sl, da = A[i] - sa, db = B[i] - sb; if ((!within || within[i]) && Math.sqrt(dl * dl + da * da + db * db) > T) fg[i] = 1; }
     var lab_ = new Int32Array(w * h).fill(-1), regions = [], stack = [];
     for (i = 0; i < w * h; i++) {
       if (!fg[i] || lab_[i] >= 0) continue;
@@ -166,8 +168,8 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
   // A whole photo: every piece with its best part and colour.
   function recognise(img, mmPerPx, refs, pal, opt) {
     opt = opt || {};
-    var seg = segment(img, opt);
-    return seg.regions.map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
+    var seg = segment(img, opt.sheet && opt.sheet.within ? Object.assign({}, opt, { within: opt.sheet.within }) : opt);
+    return seg.regions.filter(function (r) { return !opt.sheet || r.pix.length < opt.sheet.area / 4; }).map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
   }
   // REFERENCES AS DATA (tools/lego-refs.js writes them, the page reads them): sorted into size bins (log length x log width), so a piece
@@ -212,7 +214,11 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     var seg = segment(img, { minPx: 1 }), big = seg.regions.sort(function (x, y) { return y.pix.length - x.pix.length; })[0];
     if (!big || big.pix.length < seg.w * seg.h / 3) return null;
     var m = measure(seg, big, 1);
-    return { mmPerPx: (sheetMm[0] / m.len + sheetMm[1] / m.wid) / 2, sides: [m.len, m.wid] };
+    // the sheet itself (pieces on it included, since they differ from the table too), with its holes filled, for recognise's opt.sheet
+    var within = new Uint8Array(seg.w * seg.h); big.pix.forEach(function (p) { within[p] = 1; });
+    for (var y = big.y0; y <= big.y1; y++) { var a = -1, b = -1; for (var x = big.x0; x <= big.x1; x++) if (within[y * seg.w + x]) { if (a < 0) a = x; b = x; }
+      for (x = a; a >= 0 && x <= b; x++) within[y * seg.w + x] = 1; }
+    return { mmPerPx: (sheetMm[0] / m.len + sheetMm[1] / m.wid) / 2, sides: [m.len, m.wid], within: within, area: big.pix.length };
   }
   var api = { RULERS: RULERS, scaleFromSheet: scaleFromSheet, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;

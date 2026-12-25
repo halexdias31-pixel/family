@@ -13,7 +13,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library(arg('--ldraw')), D = require('../js/lego-data.js');
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
-const VERBOSE = process.argv.includes('-v'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
+const VERBOSE = process.argv.includes('-v'), TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -24,10 +24,14 @@ const drawable = s => { const v = inv(s); return v && v.p.every(r => lib.find(r[
 
 // THE SETS: small-to-middling (30-150 real pieces), every piece drawable.
 const pool = shuffle(sets.filter(s => s[3] >= 30 && s[3] <= 150).map(s => s[0]));
-const test = [], distract = [];
-for (const s of pool) { if (test.length >= +arg('--sets', 6) && distract.length >= +arg('--distract', 40)) break; if (!drawable(s)) continue; (test.length < +arg('--sets', 6) ? test : distract).push(s); }
+// HELD OUT: every set belongs for good to one half, by a hash of its number, never by the seed: --split tune for working on the
+// recogniser, --split test (the default) for reporting, so nothing is tuned and reported on the same sets. Distractors come from either.
+const SPLIT = arg('--split', 'test'), half = s => [...s].reduce((h, c) => h + c.charCodeAt(0), 0) % 2 ? 'test' : 'tune';
+const test = [], distract = [], NSETS = +arg('--sets', 6), NDIS = +arg('--distract', 40);
+for (const s of pool) { if (test.length >= NSETS && distract.length >= NDIS) break; if (!drawable(s)) continue;
+  if (test.length < NSETS && half(s) === SPLIT) test.push(s); else if (distract.length < NDIS) distract.push(s); }
 const libParts = [...new Set([...test, ...distract].flatMap(s => inv(s).p.map(r => r[0])))];
-console.log(`test sets: ${test.join(' ')}; library: ${libParts.length} parts from ${test.length + distract.length} sets`);
+console.log(`${SPLIT} half; test sets: ${test.join(' ')}; library: ${libParts.length} parts from ${test.length + distract.length} sets`);
 
 // THE REFERENCES: made by tools/lego-refs.js, as the site gets them. With --refs <dir> (its built bins) the whole database is the
 // library, packed and unpacked exactly as the page reads it; otherwise only the test and distractor sets' parts.
@@ -40,11 +44,12 @@ console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
 
 (async () => {
-  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [] };
+  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, whole: 0, wholeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [] };
   const loaders = Object.assign(D.readers(f => { try { return JSON.parse(fs.readFileSync(f)); } catch (e) { return null; } }, DATA + '/'), { total: s => total[s] });
   for (const s of test) {
     const pieces = []; inv(s).p.forEach(([part, color, q, sp]) => { if (!sp) for (let k = 0; k < q; k++) pieces.push({ part, color }); });
-    shuffle(pieces); const kept = pieces.slice(REMOVE);
+    // every other test set has nothing missing, so the "complete" verdict is itself tested
+    const whole = test.indexOf(s) % 2 === 1; shuffle(pieces); const kept = pieces.slice(whole ? 0 : REMOVE);
     const truthCounts = {}; kept.forEach(p => { const k = Mat.key(p.part, p.color); truthCounts[k] = (truthCounts[k] || 0) + 1; });
     // BATCHES as the owner makes them: up to BATCH pieces; what does not fit the box in the first photo goes to the next batch, and every
     // shake of a batch holds the same pieces (another seed is tried if a shake cannot fit them all).
@@ -58,7 +63,13 @@ const pal = Rec.palette(colours);
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
         const r = R_.render(pl, colours, opt, seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
-        const got = Rec.recognise({ w: r.w, h: r.h, data: r.rgb, ch: 3 }, r.mmPerPx, refs, pal, { coloursOf: p => (getShard('part', p)[p] || {}).c });
+        // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
+        let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
+        if (TABLE) { const P = Math.round(Math.sqrt(r.h)), tan = Object.values(colours).find(c => c[0] === 'Dark Tan')[1], ldu = r.mmPerPx * opt.scale, W2 = r.w + 2 * P, H2 = r.h + 2 * P, dd = new Uint8Array(W2 * H2 * 3);
+          for (let i = 0; i < W2 * H2; i++) dd.set([0, 2, 4].map(k => Number('0x' + tan.slice(k, k + 2))), i * 3);
+          for (let y = 0; y < r.h; y++) dd.set(r.rgb.subarray(y * r.w * 3, (y + 1) * r.w * 3), ((y + P) * W2 + P) * 3);
+          img = { w: W2, h: H2, data: dd, ch: 3 }; sheet = Rec.scaleFromSheet(img, [opt.boxW * ldu, opt.boxH * ldu]); r.truth.forEach(t => { t.x += P; t.y += P; }); }
+        const got = Rec.recognise(img, r.mmPerPx, refs, pal, { sheet, coloursOf: p => (getShard('part', p)[p] || {}).c });
         // each drawn piece is matched to the found piece nearest its centre (within 6 mm); a found piece claimed twice is two pieces merged
         const claim = new Map();
         r.truth.forEach(t => { S.pieces++; let best = null, bd = 6 / r.mmPerPx;
@@ -83,7 +94,7 @@ const pal = Rec.palette(colours);
     const worked = ranked[0] ? ranked[0].set : null, truth = Mat.progress(truthCounts, inv(s));
     const est = worked ? Mat.progress(redo(worked), inv(worked)) : { percent: 0 }, estKnown = Mat.progress(redo(s), inv(s));
     S.sets++; if (worked === s) S.setRight++; S.marginS.push({ v: LC.margin(ranked), right: worked === s });
-    const again = redo(s); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === truth.complete) S.completeRight++;
+    const again = redo(s); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === truth.complete) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
     console.log(`${s}: worked out ${ranked.slice(0, 3).map(r => r.set + ' ' + r.score.toFixed(2)).join(', ')}; true ${truth.percent.toFixed(1)}% (${truth.missing.length} missing), measured ${estKnown.percent.toFixed(1)}% with the set known, ${est.percent.toFixed(1)}% with the set worked out`);
   }
   const T = { agree: LC.threshold(S.agreeS), margin: LC.threshold(S.marginS) }, fmt = v => v == null ? 'none (never sure)' : v.toFixed(3);
@@ -98,8 +109,8 @@ const pal = Rec.palette(colours);
     `weight check (typed to 1 g): agrees with the count being right/wrong in ${S.wAgree}/${S.wBatches} batches; wrong counts caught ${S.wCaught}/${S.wWrong}`,
     `set worked out (top 1 of ${sets.length}): ${S.setRight}/${S.sets}`,
     `sure gates (lowest value above every wrong answer): agreement ${fmt(T.agree)} (right batches at or above it: ${above(S.agreeS, T.agree)}), set margin ${fmt(T.margin)} (right sets at or above it: ${above(S.marginS, T.margin)})`,
-    `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets}`];
+    `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets} (nothing missing, said complete: ${S.wholeRight}/${S.whole}; pieces missing, said incomplete: ${S.completeRight - S.wholeRight}/${S.sets - S.whole})`];
   if (VERBOSE) console.log('part mistakes', S.wrong.join(' '));
   console.log('\nMEASURED\n' + lines.join('\n'));
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## LEGO recogniser, measured\n\n' + lines.map(l => '- ' + l).join('\n') + '\n');
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## LEGO recogniser, measured (' + SPLIT + ' half, ' + S.sets + ' sets)\n\n' + lines.map(l => '- ' + l).join('\n') + '\n');
 })();
