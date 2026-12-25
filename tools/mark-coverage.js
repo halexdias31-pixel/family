@@ -90,3 +90,27 @@ try { const ex = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || RO
 { let n = 0, read = 0; Object.keys(lib).forEach(id => { const x = lib[id]; if (x.answer == null || box.F(x.answer, x.accept, '|')) return; n++; if (box.W(x.answer, 'An answer.', Number(x.marks) || 0)) read++; });
   console.log('  written   ' + n + ' questions keyed by a written scheme: ' + read + ' read into checkable points by js/mark-words.js, ' + (n - read) + ' still "Can not be marked yet"'); }
 if (process.argv[2]) (miss[process.argv[2]] || []).slice(0, 40).forEach(l => console.log('    ' + l));
+/* BY SUBJECT AND BOARD (owner.json "Questions, answers and marking"): every held question with marks, by how the one mark (js/shared-mark-one.js
+   markOne_) gives them: by level (a levelled scheme, js/mark-words.js), by step (each M/A/B line or worked value its own mark), by point (a
+   written scheme's points), whole answer (a firm key: right is every mark), or not yet ("Can not be marked yet": its own key's words give no
+   mark); English long answers and 2–6 mark maths and science parts apart. */
+{ const pub = {}; JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(q => { pub[q.row_id] = q; });
+  const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8')), byCode = {}; (Array.isArray(specs) ? specs : Object.values(specs)).forEach(s => { byCode[s.code] = s.board + ' ' + s.subject; });
+  const one = {}; vm.runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.M = markOne_; this.K = markCodesOf_; this.WS = mwScheme_;', Object.assign(one, { module: undefined, WORDS_FILE: {} }));
+  const A = { key: 'answer', accept: 'accept', or: '|', form: { drawn: 'draw_answer' } }, rows = {}, eng = { n: 0, level: 0, none: 0 }, mid = { n: 0, step: 0, whole: 0, none: 0 };
+  Object.keys(lib).forEach(id => { const p = pub[id], of = Number(p && p.marks); if (!(of > 0)) return; const x = Object.assign({}, lib[id], { marks: of }), k = x.answer;
+    const code = (/^P-(?:[A-Z]+-)?([0-9A-Z]+?)[A-Z]?-/.exec(p.paper_id || '') || [])[1] || id.split('-')[1], who = byCode[code] || byCode[String(code).replace(/[A-Z]$/, '')] || 'code ' + code;
+    let how; const S = k != null && one.WS(k, of);
+    if (k == null && !x.draw_answer && !box.O(x).length && !box.T(x, D)) how = 'not yet';
+    else if (S && S.levels.length) how = 'level';
+    else if (k != null && of > 1 && (one.K(k, of) || box.ST(k, of) || box.WK(k, of, x.html) || box.MM(k, '', of))) how = 'step';
+    else if (x.draw_answer) how = 'drawn';
+    else if (k != null && !box.F(k, x.accept, '|')) how = 'point';
+    else how = 'whole';
+    if (how !== 'not yet' && how !== 'drawn') { let r; try { r = one.M(x, String(box.F(k, x.accept, '|') ? String(k).split(/&mdash;|—/)[0].replace(/<[^>]+>/g, ' ') : 'An answer.'), 'sent', A, D); } catch (e) { r = { ok: null }; } if (r.ok === null && how === 'whole') how = 'not yet'; }
+    const b = rows[who] = rows[who] || { n: 0, level: 0, step: 0, point: 0, whole: 0, drawn: 0, 'not yet': 0 }; b.n++; b[how]++;
+    if (/English/.test(who) && of >= 4) { eng.n++; if (how === 'level') eng.level++; if (how === 'not yet') eng.none++; }
+    if (/Math|Physics|Chemistry|Biology|Science|code (?:1MA1|1CM|STA|\d{4}$)/.test(who) && of >= 2 && of <= 6) { mid.n++; if (how === 'step' || how === 'level') mid.step++; else if (how === 'not yet') mid.none++; else mid.whole++; } });
+  console.log('  by subject and board (held questions with marks): level / step / point / whole answer / drawn / not yet');
+  Object.keys(rows).sort((a, b) => rows[b].n - rows[a].n).forEach(w => { const r = rows[w]; console.log('    ' + w.padEnd(34) + String(r.n).padStart(5) + ':' + ['level', 'step', 'point', 'whole', 'drawn', 'not yet'].map(h => String(r[h]).padStart(5)).join('')); });
+  console.log('  English long answers (4+ marks): ' + eng.n + ', ' + eng.level + ' by level, ' + eng.none + ' not yet; maths and science 2–6 mark parts: ' + mid.n + ', ' + mid.step + ' by step or level, ' + mid.whole + ' whole-answer or by point, ' + mid.none + ' not yet'); }

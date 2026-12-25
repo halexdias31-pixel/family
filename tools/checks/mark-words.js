@@ -45,7 +45,7 @@ const PLANTS = {
   stop: ["filter(w => w.length > 1 && !MW_STOP.has(w) && !MW_MARKING.has(w))", 'filter(w => w.length > 0)'],
   nums: ['if (!alt.nums.every(', 'if (false && !alt.nums.every('],
   quote: ['if (!alt.quotes.every(', 'if (false && !alt.quotes.every('],
-  form: ['const score = MW_.wPoints * Math.min(1, got / need)', 'const score = 1 || MW_.wPoints * Math.min(1, got / need)']
+  form: ['const score0 = MW_.wPoints * Math.max(share, Math.min(1, rel / MW_.relFull)) + form;', 'const score0 = 1;']
 };
 function table(read, plant) {
   let src = read('js/mark-words.js'); if (PLANTS[plant]) src = src.replace(PLANTS[plant][0], PLANTS[plant][1]);
