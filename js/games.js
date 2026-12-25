@@ -37,21 +37,35 @@ document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Arr
 const EMU_LIB_ = 'https://cdn.jsdelivr.net/npm/jsnes@2.1.0/dist/jsnes.min.js';
 const EMU_KEYS_ = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 1, ShiftLeft: 2, ShiftRight: 2, Enter: 3 };
 let EMU_ = null;
+/* THE OWNER'S OWN GAMES (owner, 25 Dec): for the site's owner alone, the game files in the owner's own Drive, each a choice named by its file
+   (backend/games-drive.gs, which refuses every other account); a tap fetches its bytes into memory and plays it as a chosen file would. */
+let EMU_OWN_ = null;
+const emuOwn_ = () => { if (!may_('site')) return [];
+  if (!EMU_OWN_) { EMU_OWN_ = []; api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_OWN_ = (d && d.success && d.games) || []; paint(); }).catch(() => {}); }
+  return EMU_OWN_; };
 function emulatorBoard_(x) {
-  return pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: EMU_ACCEPT_, 'aria-label': String((x && x.title) || '') } })] })
+  const own = emuOwn_();
+  return (own.length ? pill_('row', { html: own.map((g, i) => pill_('choice', { attrs: { class: 'emu-own' }, data: { i }, text: String(g.name || '') })).join('') }) : '')
+    + pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: EMU_ACCEPT_, 'aria-label': String((x && x.title) || '') } })] })
     + '<canvas class="emu" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas><div class="emu-host"></div>';
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
-document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return;
-  if (emuSys_(b.files[0].name) !== 'nes') { emuOther_(b); return; }
+document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return; emuPlay_(b, b.files[0]); });
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || [])[Number(el.dataset.i)]; if (!g || !may_('site')) return;
+  api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) return;
+    const raw = atob(d.bytes), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
+    emuPlay_(el, new File([u8], String(d.name || g.name))); }).catch(() => {}); });
+/* ONE FILE PLAYED, whether chosen on this device or the owner's own: an .nes file by jsnes, any other by EmulatorJS. */
+function emuPlay_(b, file) {
+  if (emuSys_(file.name) !== 'nes') { emuOther_(b, file); return; }
   const c = b.closest('.card') && b.closest('.card').querySelector('canvas.emu'), rd = new FileReader(); if (!c) return;
   rd.onload = () => emuLib_().then(J => { const x = c.getContext('2d'), img = x.createImageData(NES_.w, NES_.h);
     const nes = new J.NES({ onFrame: buf => { for (let i = 0; i < buf.length; i++) { const p = buf[i]; NES_.shifts.forEach((b, k) => { img.data[i * 4 + k] = (p >> b) & NES_.byte; }); img.data[i * 4 + 3] = NES_.byte; } x.putImageData(img, 0, 0); } });
     nes.loadROM(String(rd.result)); const R = EMU_ = { nes, c }; const go = () => { if (EMU_ !== R || !c.isConnected) return; nes.frame(); requestAnimationFrame(go); }; requestAnimationFrame(go); }).catch(() => {});
-  rd.readAsBinaryString(b.files[0]); });
+  rd.readAsBinaryString(file); }
 /* THE OTHER SYSTEMS (owner, 13 Dec: back as the older site had them): Game Boy and Color, Advance, N64 and DS, by EmulatorJS (GPL-3.0) and its
    cores, pinned, fetched only when such a file is chosen; the file is the person's own, read on this device and never sent. Its own keys play it. */
-const EMU_SYS_ = { nes: 'nes', gb: 'gb', gbc: 'gb', gba: 'gba', z64: 'n64', n64: 'n64', v64: 'n64', nds: 'nds' };
+const EMU_SYS_ = SHARED_SETTINGS.games.systems; /* each file ending's system, said once (settings.json games) */
 const EMU_ACCEPT_ = Object.keys(EMU_SYS_).map(e => '.' + e).join(',');
 const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: 'melonds' };
 const EMU_JS_SRC_ = { ver: '4.2.3', cdn: 'https://cdn.jsdelivr.net/npm/', src: ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'] };
@@ -60,9 +74,9 @@ const emuSys_ = name => EMU_SYS_[String(name || '').toLowerCase().replace(/^.*\.
 const emuScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 let EMU_JS_ = null;
 const emuJs_ = () => EMU_JS_ || (EMU_JS_ = EMU_SRC_.reduce((p, f) => p.then(() => emuScript_(EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f)), Promise.resolve()).catch(e => { EMU_JS_ = null; throw e; }));
-function emuOther_(b) {
-  const card = b.closest('.card'), host = card && card.querySelector('.emu-host'), sys = emuSys_(b.files[0].name), core = EMU_CORE_[sys]; if (!host || !core) return;
-  EMU_ = null; const url = URL.createObjectURL(b.files[0]);
+function emuOther_(b, file) {
+  const card = b.closest('.card'), host = card && card.querySelector('.emu-host'), sys = emuSys_(file.name), core = EMU_CORE_[sys]; if (!host || !core) return;
+  EMU_ = null; const url = URL.createObjectURL(file);
   emuJs_().then(() => { const pkg = EMU_CDN_ + '@emulatorjs/core-' + core + '@' + EMU_VER_ + '/'; host.id = 'emu-host';
     new window.EmulatorJS('#emu-host', { gameUrl: url, system: core, dataPath: EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/', startOnLoad: true, disableLocalStorage: true,
       filePaths: { [core + '.json']: pkg + 'reports/' + core + '.json', [core + '-wasm.data']: pkg + core + '-wasm.data', [core + '-legacy-wasm.data']: pkg + core + '-legacy-wasm.data' } }); }).catch(() => {});

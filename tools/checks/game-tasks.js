@@ -8,7 +8,8 @@ const PLANTS = {
   noflap: t => t.replace('const fbFlap_ = S => { S.vy = FB_.flap; return S; };', 'const fbFlap_ = S => S;'),
   noturn: t => t.replace('let s = G.turn; do { s = (s + 1) % 4; } while (G.out[s]); G.turn = s;', 'let s = G.turn;'),
   grass: t => t.replace('S.v *= on ? RACE_.drag : RACE_.grass;', 'S.v *= RACE_.drag;'),
-  nosys: t => t.replace("gba: 'gba', z64", "z64"),
+  nosys: t => t.replace('const EMU_SYS_ = SHARED_SETTINGS.games.systems;', "const EMU_SYS_ = Object.assign({}, SHARED_SETTINGS.games.systems, { gba: '' });"),
+  owngate: t => t.replace("const emuOwn_ = () => { if (!may_('site')) return [];", 'const emuOwn_ = () => {'),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
 async function page(plant) {
@@ -17,6 +18,7 @@ async function page(plant) {
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffTasksBuild_(), games = xs.filter(x => categorySay_(x).say === 'Games'), by = a => xs.find(x => x.activity === a);
+    EMU_OWN_ = [{ id: 'made-up', name: 'Made-up Game.nes' }]; /* the owner's list as if it were in hand: a guest's card still shows none of it */
     const html = ['flappy', 'emulator', 'chess4'].map(a => (by(a) ? card_(by(a), null, false, xs, xs) : '')).join('\n');
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }
@@ -29,8 +31,29 @@ async function page(plant) {
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys'];
-function faults(read, plant) {
+const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate'];
+/* THE OWNER'S GAMES ARE REFUSED BY THE BACKEND to anyone else (backend/games-drive.gs postGames_ run on stand-ins): a tutor's request and a
+   guest's are refused before Drive is touched; the owner's lists. And no game file is ever in the repository (so never on the Pages site). */
+function ownBackend_(read, plant) {
+  const vm = require('vm'), out = [];
+  let gs = read('backend/games-drive.gs'); if (plant === 'noowner') gs = gs.replace('{ const no = ownerOnly_(body); if (no) return no; }', '');
+  const own = (read('backend/post-learning.gs').match(/^function ownerOnly_\(body\) \{.*\}$/m) || [''])[0], touched = [];
+  const file = { getId: () => 'made-up', getName: () => 'Made-up Game.nes', getOwner: () => ({ getEmail: () => 'me@example.com' }), isTrashed: () => false, getSize: () => 9, getBlob: () => ({ getBytes: () => [1] }) };
+  const C = { SHARED_SETTINGS: JSON.parse(read('data/settings/settings.json')), S: v => (v == null ? '' : String(v)), jsonOut: o => o, jsonTry_: f => f(),
+    refuse_: (w, why) => ({ error: w, why }), findPerson: (a, id) => (id ? { id } : null), holdsSite_: p => !!(p && p.id === 'owner'),
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'me@example.com' }) }, Utilities: { base64Encode: () => 'AQ==' },
+    DriveApp: { searchFiles: () => { touched.push('search'); let n = 1; return { hasNext: () => n-- > 0, next: () => file }; }, getFileById: () => { touched.push('file'); return file; } } };
+  vm.createContext(C); vm.runInContext(own + '\n' + gs + '\nthis.postGames_ = postGames_;', C);
+  [{ personId: 'tutor' }, {}, { personId: 'tutor', file: 'made-up' }].forEach(b => { const r = C.postGames_(b); if (!r || r.success || r.games || r.bytes) out.push('the backend gave the owner\'s games to ' + (b.personId || 'a guest') + ': ' + JSON.stringify(r)); });
+  if (touched.length) out.push('the backend walked Drive for an account that is not the owner\'s');
+  const ok = C.postGames_({ personId: 'owner' }); if (!ok || !ok.games || ok.games.length !== 1) out.push('the owner is not listed the games in their own Drive: ' + JSON.stringify(ok));
+  return out;
+}
+function faults(read, plant, tracked) {
+  const out0 = ownBackend_(read, plant);
+  const exts = Object.keys(JSON.parse(read('data/settings/settings.json')).games.systems), files = (tracked || []).concat(plant === 'romfile' ? ['data/made-up.nes'] : []);
+  files.filter(f => exts.indexOf(String(f).toLowerCase().replace(/^.*\./, '')) !== -1).forEach(f => out0.push('a game file is in the repository (so on the public site): ' + f));
+  if (out0.length || ['noowner', 'romfile'].indexOf(plant) !== -1) return out0;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
@@ -42,6 +65,7 @@ function faults(read, plant) {
   if (/geolocation/.test(read('js/games.js'))) out.push('a game asks where the player is (owner, 13 Dec: public maps only, no location)');
   if (g.sys.join() !== 'gb,gba,n64,nds,nes,') out.push('the console does not know a game file\'s system by its name: ' + g.sys.join());
   if (!/\.gba/.test(g.accept) || !/\.nds/.test(g.accept)) out.push('the console does not take Game Boy Advance or DS files');
+  if (/emu-own/.test(g.html)) out.push('a guest\'s console card shows the owner\'s own games');
   if (g.lib) out.push('the console fetched its engine before a game file was chosen');
   if (!g.fell) out.push('a Flappy Bird round with no flap never ends');
   if (!g.flying) out.push('a Flappy Bird round flapped every 20 frames does not stay up');
@@ -52,14 +76,15 @@ function faults(read, plant) {
 module.exports = {
   fail: 'a game is not its own task under Task › Game',
   pass: 'Flappy Bird, the game console and chess for four are tasks under Task › Game drawn by card_; the bird falls and flaps; four armies, the turn passes',
-  run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'the car never slows off the road', p: 'grass' }, { what: 'Game Boy Advance files not known', p: 'nosys' }],
+  run: (read, tracked, plant) => faults(read, plant && plant.p, tracked),
+  breaks: [{ what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'the car never slows off the road', p: 'grass' }, { what: 'Game Boy Advance files not known', p: 'nosys' }, { what: 'the backend gives the owner\'s games to anyone', p: 'noowner' }, { what: 'a guest\'s card lists the owner\'s games', p: 'owngate' }, { what: 'a game file in the repository', p: 'romfile' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
-  const f = faults(read); f.forEach(x => console.error('game-tasks: ' + x));
-  const caught = module.exports.breaks.every(b => faults(read, b.p).length > 0); if (!caught) console.error('game-tasks: a planted break was not caught');
+  const tracked = require('child_process').execSync('git ls-files', { cwd: path.join(__dirname, '../..') }).toString().split('\n').filter(Boolean);
+  const f = faults(read, '', tracked); f.forEach(x => console.error('game-tasks: ' + x));
+  const caught = module.exports.breaks.every(b => faults(read, b.p, tracked).length > 0); if (!caught) console.error('game-tasks: a planted break was not caught');
   console.log('game-tasks: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0);
 }
