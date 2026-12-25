@@ -39,7 +39,7 @@ function marksOf_(tasks) {
 /* THE EARLIER PARTS' ANSWERS THE PHONE SENT (follow-through, owner 25 Dec): part letters to their first line, words only; null where none. */
 function marksEarlierOf_(e) {
   if (!e || typeof e !== 'object' || Array.isArray(e)) return null; const o = {};
-  Object.keys(e).slice(0, 12).forEach(k => { if (/^[a-h](?:i{1,3}|iv|vi{0,3})?$/.test(k)) o[k] = S(e[k]).split('\n')[0].slice(0, 200); });
+  Object.keys(e).forEach(k => { if (MARK_PART_LABEL_.test(k)) o[k] = S(e[k]).split('\n')[0]; });
   return Object.keys(o).length ? o : null;
 }
 /* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and data/gen/keys/<set>.json, read

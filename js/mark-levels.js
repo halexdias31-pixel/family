@@ -746,7 +746,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { markEqualForm
    Only ever adds marks. tools/checks/mark-follow.js */
 const FT_PART_ = /(?:their\s*)?["“”]?\(\s*([a-h])\s*\)(?:\s*\(\s*(i{1,3}|iv|vi{0,3})\s*\))?["“”]?/gi;
 function markSum_(t) { /* + - × ÷ * / ^ and brackets over plain numbers; null where anything else is there */
-  const s = String(t).replace(/×/g, '*').replace(/÷/g, '/').replace(/[\u2212\u2013]/g, '-').replace(/\s+/g, ''); if (!s || /[^0-9.+\-*/^()]/.test(s)) return null;
+  const s = String(t).replace(/×/g, '*').replace(/÷/g, '/').replace(/\u2212|\u2013/g, '-').replace(/\s+/g, ''); if (!s || /[^0-9.+\-*/^()]/.test(s)) return null;
   let i = 0; const peek = () => s[i], num = () => { const m = /^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0]; };
   const atom = () => { if (peek() === '-') { i++; return -atom(); } if (peek() === '(') { i++; const v = add(); if (s[i++] !== ')') throw 0; return v; } return num(); };
   const pow = () => { const b = atom(); if (peek() === '^') { i++; return Math.pow(b, pow()); } return b; };

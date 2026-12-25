@@ -535,7 +535,7 @@ function learnEarlier_(x, t) {
   const p = String(x && x.part || '').toLowerCase(); if (!p || !t || t.slice(-p.length).toLowerCase() !== p) return null;
   const base = t.slice(0, -p.length), o = {};
   Object.keys(LEARN.tried || {}).forEach(k => { if (k.length <= base.length || k.indexOf(base) !== 0) return; const q = k.slice(base.length).toLowerCase();
-    if (!/^[a-h](?:i{1,3}|iv|vi{0,3})?$/.test(q) || q >= p) return;
+    if (!MARK_PART_LABEL_.test(q) || q >= p) return;
     const tr = LEARN.tried[k], w = tr && String(tr.typed != null && tr.typed !== '' ? tr.typed : tr.given == null ? '' : tr.given).split('\n')[0].trim(); if (w) o[q] = w; });
   return Object.keys(o).length ? o : null;
 }

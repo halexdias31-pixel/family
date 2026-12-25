@@ -30,7 +30,7 @@ function faults(read, tracked, plant) {
   const L = R('js/learn.js'), fn = /function learnEarlier_\([\s\S]*?\n}\n/.exec(L);
   if (!fn) out.push('js/learn.js has no learnEarlier_');
   else { const b = { LEARN: { tried: { 'q:Q-X-1H-2a': { typed: '15', given: '15' }, 'q:Q-X-1H-2b': { given: '45' }, 'q:Q-X-1H-3a': { given: '9' }, 'q:Q-X-1H-2c': { given: '1' } } } };
-    vm.runInNewContext(fn[0] + '\nthis.E = learnEarlier_({ part: "b" }, "q:Q-X-1H-2b");', b);
+    vm.runInNewContext((/const MARK_PART_LABEL_ = [^\n]*/.exec(R('js/shared-marking.js')) || [''])[0] + '\n' + fn[0] + '\nthis.E = learnEarlier_({ part: "b" }, "q:Q-X-1H-2b");', b);
     if (JSON.stringify(b.E) !== '{"a":"15"}') out.push('the phone\'s earlier answers for 2b are ' + JSON.stringify(b.E) + ', not {"a":"15"}'); }
   const lm = /function learnMark_\([\s\S]*?\n}\n/.exec(L);
   if (!lm || !/learnEarlier_\(x, t\)/.test(lm[0]) || !/earlier: ea/.test(lm[0])) out.push('js/learn.js learnMark_ does not send the earlier parts\' answers with the answer');
