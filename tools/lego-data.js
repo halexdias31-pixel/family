@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// REBRICKABLE'S PUBLIC DATA, DERIVED SMALL (LEGO check, owner 25 Dec). Downloads the public CSVs (cdn.rebrickable.com/media/downloads)
+// and writes data/rebrickable/ in the shape the site reads (js/lego-data.js): never the raw files, never committed.
+//   colors.json  {id: [name, rgb hex, trans 0/1]}
+//   sets.json    [[setNum, name, year, real pieces]]          every set, for naming a match
+//   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
+//   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours
+// Real pieces only (owner: stickers, instruction books and boxes ignored): stickers (category 58) and paper/cardboard parts are dropped.
+// Usage: node tools/lego-data.js [--src dir-with-csv.gz] [--out data/rebrickable]
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), https = require('https'), readline = require('readline');
+const { shardOf, DOWNLOADS: BASE } = require('../js/lego-data.js');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const OUT = path.resolve(arg('--out', path.join(__dirname, '..', 'data', 'rebrickable')));
+const SRC = arg('--src', null);
+const FILES = ['colors', 'parts', 'sets', 'inventories', 'inventory_parts', 'inventory_minifigs'];
+
+function fetchBuf(url) {
+  return new Promise((res, rej) => https.get(url, r => {
+    if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) return fetchBuf(r.headers.location).then(res, rej);
+    if (r.statusCode !== 200) return rej(new Error(url + ' ' + r.statusCode));
+    const b = []; r.on('data', c => b.push(c)); r.on('end', () => res(Buffer.concat(b)));
+  }).on('error', rej));
+}
+function splitCsv(line) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur); return out;
+}
+async function rows(name, each) {
+  const buf = SRC ? fs.readFileSync(path.join(SRC, name + '.csv.gz')) : await fetchBuf(BASE + name + '.csv.gz');
+  const text = zlib.gunzipSync(buf).toString('utf8').split(/\r?\n/);
+  const head = splitCsv(text[0]);
+  for (let i = 1; i < text.length; i++) {
+    if (!text[i]) continue;
+    const v = splitCsv(text[i]), o = {};
+    head.forEach((h, j) => o[h] = v[j]);
+    each(o);
+  }
+}
+
+(async () => {
+  const colors = {};
+  await rows('colors', r => { colors[r.id] = [r.name, r.rgb, r.is_trans === 'True' ? 1 : 0]; });
+  const names = {}, notPiece = new Set();
+  await rows('parts', r => { names[r.part_num] = r.name; if (r.part_cat_id === '58' || r.part_material === 'Cardboard/Paper') notPiece.add(r.part_num); });
+  const sets = {};
+  await rows('sets', r => { sets[r.set_num] = [r.set_num, r.name, +r.year]; });
+  // THE FIRST INVENTORY VERSION of each set or minifig (later versions are corrections of rare variants).
+  const invOf = {}, invVer = {};
+  await rows('inventories', r => { const v = +r.version; if (!(r.set_num in invVer) || v < invVer[r.set_num]) { invVer[r.set_num] = v; invOf[r.set_num] = r.id; } });
+  const wanted = new Set(Object.values(invOf));
+  const invParts = {};
+  await rows('inventory_parts', r => {
+    if (!wanted.has(r.inventory_id) || notPiece.has(r.part_num)) return;
+    (invParts[r.inventory_id] = invParts[r.inventory_id] || []).push([r.part_num, +r.color_id, +r.quantity, r.is_spare === 'True' ? 1 : 0]);
+  });
+  const invFigs = {};
+  await rows('inventory_minifigs', r => { (invFigs[r.inventory_id] = invFigs[r.inventory_id] || []).push([r.fig_num, +r.quantity]); });
+
+  const setShards = {}, partShards = {}, list = [];
+  for (const sn of Object.keys(sets)) {
+    const inv = invOf[sn]; if (!inv) continue;
+    const m = new Map();
+    const add = (p, c, q, s) => { const k = p + '|' + c + '|' + s; const e = m.get(k); if (e) e[2] += q; else m.set(k, [p, c, q, s]); };
+    (invParts[inv] || []).forEach(r => add(...r));
+    (invFigs[inv] || []).forEach(([fig, fq]) => { const fi = invOf[fig]; (fi && invParts[fi] || []).forEach(([p, c, q, s]) => add(p, c, q * fq, s)); });
+    const p = [...m.values()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
+    if (!p.length) continue;
+    const real = p.reduce((t, r) => t + (r[3] ? 0 : r[2]), 0);
+    list.push([...sets[sn], real]);
+    const sh = setShards[shardOf(sn)] = setShards[shardOf(sn)] || { _n: {} };
+    sh[sn] = { p };
+    const per = {};
+    p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2];
+      const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: [] }; if (e.c.indexOf(r[1]) < 0) e.c.push(r[1]); });
+    for (const part in per) partShards[shardOf(part)][part].s.push([sn, per[part]]);
+  }
+  // ONLY ITS OWN FOLDER IS REPLACED: one holding anything but this tool's marked .gitignore is refused, never emptied.
+  const mark = path.join(OUT, '.gitignore');
+  if (fs.existsSync(OUT) && fs.readdirSync(OUT).length && !(fs.existsSync(mark) && /lego-data\.js/.test(fs.readFileSync(mark, 'utf8')))) throw new Error(OUT + ' is not lego-data.js\'s own folder; refusing to replace it');
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(path.join(OUT, 'set'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'part'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, '.gitignore'), '# BUILT ON DEPLOY (tools/lego-data.js): never committed.\n*\n!.gitignore\n');
+  fs.writeFileSync(path.join(OUT, 'colors.json'), JSON.stringify(colors));
+  fs.writeFileSync(path.join(OUT, 'sets.json'), JSON.stringify(list.sort((a, b) => a[0] < b[0] ? -1 : 1)));
+  for (const k in setShards) fs.writeFileSync(path.join(OUT, 'set', k + '.json'), JSON.stringify(setShards[k]));
+  for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));
+  console.log(`lego-data: ${list.length} sets, ${Object.keys(colors).length} colours, ${Object.keys(partShards).reduce((t, k) => t + Object.keys(partShards[k]).length, 0)} parts -> ${OUT}`);
+})().catch(e => { console.error(e); process.exit(1); });

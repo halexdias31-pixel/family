@@ -38,7 +38,8 @@ const once = t => String(t).replace(/(^|\s)([A-Za-z]{2,}) \2(?=$|[\s,.;:])/g, (m
   return before === w || after === w ? m : a + w; });
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '+': '⁺', '-': '⁻' };
 /* Rows -> lines: runs on one page within `tol` of each other's top are one line (their spans kept, in order). */
-function lines(text, L) {
+function lines(text, L) { return linesAll(furniture(text), L); }
+function linesAll(text, L) {
   const minSize = L.minSize || 0, tol = L.lineTol == null ? 3 : L.lineTol, out = [];
   let small = null; // a small run waiting for its pair: the two halves of a printed fraction stand one above the other at one left
   text.split('\n').forEach(row => {
@@ -73,6 +74,24 @@ function lines(text, L) {
     l.size = Math.max(...solid.map(s => s.size));
   });
   return out.filter(l => l.text);
+}
+/* A PAGE'S HEADER AND FOOTER ARE NOT ITS TEXT (25 Dec: "… varieties of English – key stage 4 7", the running head and page number read as a
+   statement's tail), found by geometry, not words, on the stored runs of every size: a printed line (the runs of one page at one top) that is
+   first or last on its page, at one top on three pages or more with one text (a bare page number counts as one text), with nothing on any
+   page printed beyond it (above a header, below a footer) but other such lines. Its runs are left out before lines are read. because: world:dfe */
+function furniture(text) {
+  const rows = text.split('\n'), at = new Map();
+  rows.forEach((row, i) => { if (!row) return; const f = row.split('\t'), t = f.slice(5).join('\t').trim(); if (!t) return;
+    const k = f[0] + '|' + Math.round(+f[1]), x = at.get(k) || at.set(k, { p: f[0], top: Math.round(+f[1]), t: [], rows: [] }).get(k); x.t.push(t); x.rows.push(i); });
+  const pages = new Map(); at.forEach(x => { x.text = x.t.join(' '); (pages.get(x.p) || pages.set(x.p, []).get(x.p)).push(x); });
+  const key = x => x.top + '|' + (/^\d+$/.test(x.text) ? '#' : x.text), groups = new Map();
+  pages.forEach(pl => { const tops = pl.map(x => x.top), lo = Math.min(...tops), hi = Math.max(...tops);
+    pl.forEach(x => { if (x.top !== lo && x.top !== hi) return; const k = key(x), g = groups.get(k) || groups.set(k, { top: x.top, head: x.top === lo, xs: [], pages: new Set() }).get(k); g.xs.push(x); g.pages.add(x.p); }); });
+  const drop = new Set(), all = [...at.values()];
+  const many = x => { const g = groups.get(key(x)); return !!g && g.pages.size >= 3; };
+  groups.forEach(g => { if (g.pages.size < 3) return;
+    if (!all.some(x => (g.head ? x.top < g.top : x.top > g.top) && !many(x))) g.xs.forEach(x => x.rows.forEach(i => drop.add(i))); });
+  return drop.size ? rows.filter((r, i) => !drop.has(i)).join('\n') : text;
 }
 /* Does a line meet a rule's `if`: size (a number or [min, max]), bold, left [min, max], text (a pattern). */
 function meets(l, c) {
@@ -181,7 +200,7 @@ function headingsFile(country, R, about) {
 }
 
 function run() { return require('./spec-tree.js').run(); }
-module.exports = { run, read, readAll, lines, headingsFile, countries, manifest, layouts, sourceText, sha, DIR, SRC };
+module.exports = { run, read, readAll, lines, linesAll, furniture, headingsFile, countries, manifest, layouts, sourceText, sha, DIR, SRC };
 main(module, () => {
   const a = process.argv.slice(2);
   if (a[0] === '--dump') { const R = readAll(a[1] || 'uk'); console.log(JSON.stringify(a[2] ? R[a[2]][a[3]] : R, null, 1)); return; }

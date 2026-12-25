@@ -91,7 +91,7 @@ function videoShareSync_(f, row) {
 }
 
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
-function videosAll_() {
+function videosAll_(fresh) {
   /* HIS REELS (owner, 13 Dec): a second folder (config `reels_folder`, private) walked the same way, each file under it as if in a folder
      named `reels`, so the one type rule makes it a Reel (settings.json videos.types) and the one set rule decides who sees it. */
   const cfg = config(), root = S(cfg[VIDEOS_FOLDER_KEY] || '').trim(), reels = S(cfg[REELS_FOLDER_KEY] || '').trim();
@@ -100,7 +100,7 @@ function videosAll_() {
   /* KEPT IN THE ONE CHUNKED CACHE (core.gs cachePut_): a few hundred films are more than one cache value holds (100 KB), and the old
      single put silently kept nothing, so every open walked the whole tree again. */
   const V = SHARED_SETTINGS.videos, key = 'videos:' + roots.map(r => r[0]).join('+');
-  const kept = cacheGet_(key);
+  const kept = fresh ? null : cacheGet_(key); /* fresh: the keep-awake walks it before it lapses, so no sign-in walks Drive (live 25 Dec: video:fetch 3.7 s of a 12 s sign-in) */
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }
   const rows = [].concat(...roots.map(([id, pre]) => videosDriveList_(id).map(e => ({ f: e.f, path: pre.concat(e.path) }))))
     .map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });

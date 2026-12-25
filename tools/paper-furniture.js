@@ -34,6 +34,8 @@ function check(plant) {
   /* a scheme's follow-through over an earlier part kept as the part's rule; never one over itself or a later part */
   const ft = m.exports.ftRules('M1 ft their (a) × 3\nA1 for 42 or ft\nB1ft (b) ÷ 2 correctly evaluated', 'b');
   if (JSON.stringify(ft) !== JSON.stringify(['rule: ft their (a) × 3'])) out.push('follow-through rules read ' + JSON.stringify(ft) + ', not ["rule: ft their (a) × 3"]');
+  const neg = m.exports.ftRules('1FT FT (–their (b) ÷ 10)', 'ci');
+  if (JSON.stringify(neg) !== JSON.stringify(['rule: ft -their (b) ÷ 10'])) out.push('a follow-through with a leading minus read ' + JSON.stringify(neg));
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('paper-furniture: ' + b));

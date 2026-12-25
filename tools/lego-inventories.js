@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), https = require('https');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/lego');
-const URL_ = n => 'https://cdn.rebrickable.com/media/downloads/' + n + '.csv.gz';
+const URL_ = n => require('../js/lego-data.js').DOWNLOADS + n + '.csv.gz';
 const get = u => new Promise((ok, no) => https.get(u, r => { if (r.statusCode !== 200) { r.resume(); return no(new Error(u + ' ' + r.statusCode)); }
   const b = []; r.on('data', c => b.push(c)).on('end', () => ok(zlib.gunzipSync(Buffer.concat(b)).toString('utf8'))).on('error', no); }).on('error', no));
 /* one CSV line's fields (a field may be quoted, with "" for a quote) */

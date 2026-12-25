@@ -41,7 +41,7 @@ function run(read, tracked, plant) {
   if (p === 'lenone') ln = ln.replace("length: tickDur_(len).replace(/ (?=\\d)/g, ' \\u00b7 ')", 'length: tickDur_(len)');
   if (p === 'soonfirst') sh = sh.replace(' + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000;', ';');
   if (p === 'noweekword') ln = ln.replace("x ? tickDayWord_(x, m, t0, d0) : ", '');
-  if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*');
+  if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*').replace('while (i < ts.length && gone(ts[i])) i++; return ts.slice(i).join', 'return ts.filter(t => !gone(t)).join') /* a said unit cut from anywhere */;
   if (p === 'sharefirst') kinds = kinds.replace(', {"word": "shareable", "tap": "share"}]', ']').replace('"value": [{"word": "readable"', '"value": [{"word": "shareable", "tap": "share"}, {"word": "readable"');
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
   const O = (K.details || {}).cardOrder || {};
