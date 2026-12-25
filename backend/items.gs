@@ -645,7 +645,11 @@ function sharedTasksOf_(v) {
   /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (taskMaySee_), not only those shared
      with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
   const rows = taskRows_('task').filter(it => !S(it.data[DELETED_F]) && taskMaySee_(K, it.data, v));
-  return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
+  /* AND EVERY TASK ON A CHILD'S OWN LIST (owner, 22 Dec: the parent link shares every task a child makes or is given; live 25 Dec: a child's
+     New task never reached the parent): each accepted child's list tasks (docketTasksOf_), shared by the link alone, each one's own id. */
+  const kids = (v.family || []).map(c => findPerson('', c)).filter(Boolean)
+    .map(k => docketTasksOf_(k).filter(t => t && S(t.id) && !S(t[DELETED_F])).map(t => sharedRowPure_(pidOf_(k) + ':' + S(t.id), Object.assign({ [colName_('madeBy')]: pidOf_(k) }, t), name, v.id)));
+  return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)).concat(...kids); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* `sharedEntryAdd_`, `taskTasksOf_` AND `taskEntryAdd_` WERE HERE: the Entry button and its store (a task's `replies` detail) folded into the
    one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old entries converted by job replies-entries-9dec. */
