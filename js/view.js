@@ -93,7 +93,7 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
 const sentenceEnd_ = t => { const s = String(t == null ? '' : t), m = /[\s\S]*[.!?\u2026]["'\u201d\u2019)\]]*(?=\s|$)/.exec(s); return m && /[^.!?\u2026"'\u201d\u2019)\]\s]\s*$/.test(s) ? m[0] : s; };
 const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map((b, i) => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: i === blocks.length - 1 ? sentenceEnd_(b.p) : b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
-const taskCardOf_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
+const taskCardOf_ = o => { if (o && o.crossed && o.title) o = Object.assign({}, o, { title: '<s>' + o.title + '</s>' }); /* A TICKED ONE-OFF, CROSSED OUT UNTIL MIDNIGHT (owner, 24 Dec; learn.js listRows_): the page's own strike, no look of its own */ const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
   /* ONE RULE FOR EVERY CARD (owner, 13 Dec card spec, owner.json decisions): one row of tags: its picture tag (o.photo, or the icon given, o.pic; none for none), its name tag (bold), then its tags. tools/checks/card-spec.js */
   const plain = o.title ? String(o.title).replace(/<[^>]*>/g, '').trim() : '', pic = o.photo || (o.pic ? pill_('photo', { text: o.pic }) : '') /* NO INVENTED INITIAL (owner, 13 Dec card v4): no picture detail, no picture tag */, name = o.title ? pill_('name-tag', { html: o.title }) : '';
   const ring = ''; /* NO TICK RING, NO DONE LOOK (owner, 7 Dec): the score pills say it (shell.js cardScore_); the answer pill does it */
@@ -501,7 +501,7 @@ function actsPart_(x) {
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const schemeTag_ = (x, k, on) => { const m = typeof learnSchemeOf_ === 'function' ? learnSchemeOf_(x) : null, S = m && ((defOf_(x) || {}).answer || {}).side;
-  return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }, on: on === 'scheme', text: S.scheme }) : ''; };
+  return S ? pill_('choice', { do: 'card-tool', data: { k, t: 'scheme' }, on: on === 'scheme', text: sayWords_(S.scheme) }) : ''; }; /* said in the person's language (pt-BR walk, 25 Dec) */
 /* ITS MARK SCHEME OPENED: the scheme's own parts (its key, its accepts, its points), read, never asked: no answer place. */
 const schemePart_ = x => { const m = learnSchemeOf_(x); if (!m) return ''; learnSchemeAsk_(m); const w = cardParts_(m, cardPics_(m)).words; return w.length ? pill_('reading', { join: '', html: w }) : ''; };
 const cardToolPart_ = (x, k, on) => on === 'scheme' ? schemePart_(x) : /^says:/.test(on) ? (m => pill_('said', { text: cardSays_(m[1], m[2]) }))(/^says:([^:]+):(.*)$/.exec(on)) /* a tag's own longer words (shell.js cardSays_) */ : /^rec:/.test(on) ? (m => (w => w.length ? pill_('said', { text: w.join(' \u00b7 ') }) : '')(cardRecMore_(((x || {})[m[1]] || [])[+m[2]])))(/^rec:([^:]+):(\d+)$/.exec(on)) /* a record's board and year, on tap (owner, 24 Dec; shell.js cardRecMore_) */ : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
@@ -869,12 +869,18 @@ const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 function boardOf_(x) { const n = k => (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k, l = [].concat(x.exam_board == null ? [] : x.exam_board).map(k => String(k).trim()).filter(Boolean); return { say: l.length > 1 ? l.map(n) : l.length ? n(l[0]) : '' }; }
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
-/* ONE CHOICE PER SUBJECT (owner, model m1: no duplicated source; live 25 Dec: "Maths" beside "Mathematics"): a name is said through the one
-   subject list's own mappings (js/shared-subjects.js, generated: `says`, then the curriculum's short name `short`), never a hand list.
-   tools/checks/subject-once.js. because: should.once */
-const subjectOne_ = s => { const S = typeof SUBJECTS === 'object' && SUBJECTS || {}, a = (S.says || {})[s] || s; return (S.short || {})[a] || a; };
+/* SUBJECTS BELONG TO THEIR MAKER (owner, 25 Dec; one choice per subject, live 25 Dec): a stored name is said as its maker says it, by the one
+   subject list's generated `makers` (js/shared-subjects.js: an exam board's register names, its splits kept; @family's, '' , one per real
+   distinction), else through `says` and the curriculum's short name `short`; never a hand list. tools/checks/subject-once.js. because: should.once */
+/* THE MAKER CHOSEN (owner, 25 Dec: the subject step depends on the chosen maker): a board's own names once a board is on the path before the
+   subject; with none chosen, @family's one name per subject, so the step never offers one subject twice. Pure (no path) where STUFF is absent. */
+const subjectMakerOn_ = () => { if (typeof STUFF !== 'object' || !STUFF || !Array.isArray(STUFF.filters)) return true; const F = STUFF.filters, any = typeof ANY_ === 'undefined' ? undefined : ANY_;
+  const b = F.findIndex(c => c && (c.detail === 'examBoard' || c.detail === 'madeBy') && c.value != null && c.value !== any), s = F.findIndex(c => c && c.detail === 'subject'); return b >= 0 && (s < 0 || b < s); };
+const subjectMaker_ = x => { const b = x && x.exam_board; return subjectMakerOn_() ? String((Array.isArray(b) ? b[0] : b) || '').trim() : ''; };
+const subjectOne_ = (s, m) => { const S = typeof SUBJECTS === 'object' && SUBJECTS || {}, k = (S.makers || {})[m || ''] || {}; if (k[s]) return k[s]; if (m && (S.makers || {})[m]) return s;
+  const a = (S.says || {})[s] || s; return (S.short || {})[a] || a; };
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
-  return { subject: subjectOne_(subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, ''))), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
+  return { subject: subjectOne_(subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), subjectMaker_(x)), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
 const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
 /* A ROW'S DATE, ONE READER (owner, 20 Dec: one function each, everything calls it): its exam year, its month (the stored month, else the month in

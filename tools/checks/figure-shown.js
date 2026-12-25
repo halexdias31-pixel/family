@@ -10,7 +10,7 @@ const vm = require('vm'), fs = require('fs'), path = require('path');
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 function load(ln) {
-  const box = {}; vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + fnSrc(ln, 'learnStems_') + '\nthis.need = learnFigNeed_; this.lost = learnFigLost_; this.stems = learnStems_;', box);
+  const box = {}; vm.runInNewContext('var LEARN_STEM_FIG_ = new Set();\n' + lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + fnSrc(ln, 'learnStems_') + '\nthis.need = learnFigNeed_; this.lost = learnFigLost_; this.stems = learnStems_;', box);
   if (typeof box.lost !== 'function') throw new Error('js/learn.js has no learnFigLost_');
   if (typeof box.stems !== 'function' || typeof box.need !== 'function') throw new Error('js/learn.js has no learnStems_ / learnFigNeed_');
   return box;
@@ -66,7 +66,8 @@ function faults(read, plant) {
     { row_id: 'Q-X-14', paper_id: P, question: '14', html: '<p>Science task. The statement: deduce the formula from a model or diagram. Explain, for this statement.</p>' }];
   const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
   const miss = missing(L, rows, stems, words, 'diagram');
-  rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
+  /* EACH PART ONLY WHAT SITS UNDER IT (owner, 25 Dec): the shared start is its own card above the parts, so a part is lent neither its words nor its figure, and is not withheld for naming the figure that card shows */
+  rows.slice(0, 2).forEach(x => { if (x.diagram === svg) out.push(x.row_id + ' is drawn its shared start\'s figure (it is on the card above)'); if (x.stem != null) out.push(x.row_id + ' is drawn its shared start\'s words (they are on the card above)'); });
   if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-6,Q-X-10,Q-X-11') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
   { const g = got(plant === 'shown' ? 'shown' : ''); if (!g || g.error) out.push('the question leaf did not open: ' + ((g && g.error) || ''));
     else if (!g.before || g.after) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show: ' + JSON.stringify(g)); }

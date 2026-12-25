@@ -173,12 +173,14 @@ function learnRowsNow_(use) {
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
-  const pre = []; /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
+  const pre = []; /* A QUESTION'S SHARED START IS ITS OWN CARD (owner, 25 Dec): the text, diagram or table above 7a and 7b is a card of its own, first among
+     its parts (its number before theirs, shell.js orderOf_), with no answer box and no marks (it holds no key); each part shows only what sits under it. */
+  /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
   /* A QUESTION FOUND BROKEN IS NEVER OFFERED (data/question-status.json `broken`, sent with its slice: a question a student would see wrong, or
      one whose words or figure cannot be shown, tools/question-health.js --status): no step, count or card ever holds it, so nothing offered
      vanishes once its words come (15 Dec: Edexcel 1MA1 June 2024 1H Q22a was offered, then withheld when tapped). tools/checks/withheld-never-offered.js */
   const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') pre.push(Object.assign({}, r, { kind: 'question' })); if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -208,14 +210,16 @@ function learnInLang_(w) {
   const mine = L && typeof lang_ === 'function' && L[lang_()];
   return mine ? Object.assign(o, mine) : o;
 }
+var LEARN_STEM_FIG_ = new Set(); /* the parts whose shared start, on its own card above them, holds a figure */
 function learnStems_(rows, stems, wordsOf, F) {
   const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
   stems.forEach(s => by.set(k(s), s));
   rows.forEach(x => { if (x[F] && x.paper_id) fig.set(k(x), x[F]); });
   rows.forEach(x => { if (!x.paper_id) return; const s = by.get(k(x)); if (!s || x.row_id === s.row_id) return; out.set(x, s);
     const w = wordsOf(s); if (!w) return;
-    if (w.html && x.stem == null) x.stem = String(w.html).replace(/<!--(?:[^-]|-(?!->))*-->/g, '') /* its notes (<!--fig-->) dropped */;
-    if (!x[F] && w[F]) fig.set(k(x), fig.get(k(x)) || w[F]); });
+    /* each part shows only what sits under it (owner, 25 Dec): the shared start's words and figure stay on its own card; a part that names
+       its figure is shown, the figure being on the card above it (`stemFig`, learnFigLost_) */
+    if ((w[F] && /<svg|<img/i.test(String(w[F]))) || learnFigLost_({ html: 'the diagram ' + String(w.html || '') }, '__') === false) LEARN_STEM_FIG_.add(x.row_id); });
   rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
 }
@@ -226,8 +230,9 @@ function learnStems_(rows, stems, wordsOf, F) {
    that keep a placeholder an import left ("[FUNCTION NOT EXTRACTED]"), or say nothing at all once tags and symbols are taken out (a KS1
    "\u2610 \u00d7 \u2610 = \u2610" whose cards are not there), with no picture or table of their own, or ask to tick or circle one of
    options that are not there (no choices, list, picture or table), wait unseen, as a lost figure does. because: word:shows */
-const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
+const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !LEARN_STEM_FIG_.has(x.row_id) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
+const LEARN_PRE_ = new WeakMap(); /* a preamble row -> its own card's row, made once */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
@@ -382,7 +387,7 @@ const learnPublicGroup_ = x => { if (!x) return ''; const L = libOf_(libAct_(x))
 const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
-const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
+const learnAsk_ = x => { if (x && x._stem) return null; /* a shared start asks nothing (owner, 25 Dec) */ const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
   return markLeadIn_(x.row_id, x, learnHas_(x)) || !!(x.asks && x.asks.unmarked) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet"; the server says so (`asks`, js/shared-mark-one.js markAsks_), the key never comes. */
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
@@ -483,7 +488,7 @@ function learnPad_(x, t, done) {
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
-  const vb = fig && done == null ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t];
+  const vb = fig && done == null && (typeof rulerToScale_ !== 'function' || rulerToScale_(own ? x[F.figure] : made, ...Object.values(x).filter(v => typeof v === 'string'))) ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t]; /* no ruler on a figure not drawn to scale (owner, 25 Dec; mark-draw.js rulerToScale_) */
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }
@@ -562,7 +567,7 @@ function learnAnswerPart_(x) {
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(typeof cardScore_ === 'function' && cardScore_(x).got ? [] /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(S.wait || (typeof cardScore_ === 'function' && cardScore_(x).got) ? [] /* WHILE THE SERVER MARKS IT NO WORDS (owner, 25 Dec: nothing else appears when marked but the marks tag changing; the card waits dimmed, shell.js cardScore_ `wait`) */ /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -584,6 +589,7 @@ function learnEarlier_(x, t) {
     const tr = LEARN.tried[k], w = tr && String(tr.typed != null && tr.typed !== '' ? tr.typed : tr.given == null ? '' : tr.given).split('\n')[0].trim(); if (w) o[q] = w; });
   return Object.keys(o).length ? o : null;
 }
+const LEARN_MARK_AGAIN_ = { n: {} }; /* a question the library copy has not reached yet, asked again (settings.json storeLimits) */
 function learnMark_(x, given, verdict) {
   const t = learnWire_(x), v = markVerdict_(verdict), E = learnEarlier_(x, t), e = E ? '\u0001' + JSON.stringify(E) : '', g = v + '\u0001' + String(given == null ? '' : given) + e, have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
   if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
@@ -593,11 +599,17 @@ function learnMark_(x, given, verdict) {
   askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x), E], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
     for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
     api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row, , ea]) => Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})) }).then(d => {
-      const m = d && d.success !== false && d.marks;
-      list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''); askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
+      const m = d && d.success !== false && d.marks, pend = (d && d.pending) || [];
+      /* NOT COPIED YET (live 25 Dec: right after a deploy a changed question read "Can not be marked yet" for minutes): an id the server's
+         library copy does not hold yet (`pending`, backend/post-marks.gs) is asked again a little later, the card waiting dimmed meanwhile,
+         up to storeLimits.markAgainTries times, never said unmarkable while it may still come. */
+      list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''), ak = 'mark:' + id + '\u0001' + a, r = m && m[id] && m[id][a];
+        if (!r && m && pend.indexOf(id) !== -1 && (LEARN_MARK_AGAIN_.n[ak] = (LEARN_MARK_AGAIN_.n[ak] || 0) + 1) <= SHARED_SETTINGS.storeLimits.markAgainTries) { setTimeout(() => { askDone_(ak); paint(); }, SHARED_SETTINGS.storeLimits.markAgainMs); return; }
+        askDone_(ak);
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
-      paint(); }); }
+      paint(); }, () => { /* A CALL THAT FAILED OUTRIGHT (pt-BR walk, 25 Dec: -5 got no reply at all): its answers are asked again, never left waiting forever */
+      list.forEach(([id, answer, vd, , , ea]) => askDone_('mark:' + id + '\u0001' + vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''))); STORE.said = { w: 'no-connection-retry' }; paint(); }); }
   }, Infinity);
   return undefined;
 }
@@ -628,7 +640,8 @@ const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; 
 /* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
-  if (!typed && !ink) return null;
+  /* ENTER ON AN EMPTY BOX IS AN ATTEMPT SCORING 0 (owner, 25 Dec, owner.json PR #2944): kept as answered, nothing given, wrong */
+  if (!typed && !ink) return { typed: '', ink: '', given: '', ok: false, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
   const given = [typed, ink].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
   learnMark_(x, given, 'sent'); /* asked now, so the mark is on its way as the screen shows the answer */
   return { typed, ink, given, ok: null, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
@@ -930,9 +943,10 @@ function printOwnPills_(x) {
 /* PRINT AND POST IS A TOOL (owner, 13 Dec): its task draws "Ask for a printed copy" for the papers of the last selection chosen. */
 function printPostPad_() { return pill_('row', { html: printPills_().join('') }); }
 function printPills_() {
-  if (!USER) return [];
+  /* WORKS WHEN FIRST OPENED (owner, 25 Dec: the card was blank signed out or with no papers chosen): it says what to do. tools/checks/print-first.js */
+  if (!USER) return [pill_('said', { text: { w: 'print-sign-in' } })];
   const papers = printSel_();
-  if (!papers.length) return [];
+  if (!papers.length) return [pill_('said', { text: { w: 'print-pick' } })];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */

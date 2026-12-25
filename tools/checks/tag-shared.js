@@ -2,13 +2,13 @@
    Hamlet set): on a made-up child's page at a set whose questions are 2(a) and 2(b), no tag (a number's part included) is on every card,
    and each card still says its own part. Planted: a number's shared part said (numberAlike_ never true). because: should.now */
 'use strict';
-const AT = '#type=Task&category=%E2%88%97&subject=English+Literature&exam=A-Level&paperSide=Question&set=Paper+1:+Drama+and+poetry+pre-1900&month=November&topic=Hamlet';
+const AT = '#type=Task&category=%E2%88%97&subject=English&exam=A-Level&paperSide=Question&set=Paper+1:+Drama+and+poetry+pre-1900&month=November&topic=Hamlet';
 const PLANTS = { said: t => t.replace('const numberAlike_ = (L, i, n, view) => !!view', 'const numberAlike_ = (L, i, n, view) => false && !!view') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: AT, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card'), timeout: 120000 });
   await SB.settled(pg);
-  const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].map(c => [...c.querySelectorAll('[data-f]')].filter(b => !b.closest('.pair, .ans, [data-toggles]')).map(b => b.dataset.f + '=' + (b.dataset.v != null ? b.dataset.v : b.textContent.trim()))));
+  const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].filter(c => c.querySelector('.pair')) /* the parts, each with its marks; the shared start, its own card, asks nothing (owner, 25 Dec) */.map(c => [...c.querySelectorAll('[data-f]')].filter(b => !b.closest('.pair, .ans, [data-toggles]')).map(b => b.dataset.f + '=' + (b.dataset.v != null ? b.dataset.v : b.textContent.trim()))));
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const PAGE_PLANTS = ['', 'said'];

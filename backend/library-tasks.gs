@@ -27,9 +27,27 @@ function libTaskRowPure_(def, r) {
   return { id: S(r.id).slice(def.prefix.length + 1), json: JSON.stringify(f.content), sum: S(f.sum) };
 }
 /* EVERY TASK OF A FILE IN TASKS, { id: { json, sum, row } } (the image read once a request; clearCache reads it afresh). */
-function libTasks_(def) {
-  const img = libTaskImg_(def), out = {};
-  img.rows.forEach(r => { const it = libTaskRowPure_(def, r); if (it && !out[it.id]) out[it.id] = { json: it.json, sum: it.sum, row: r }; });
+/* `only`, if given, the ids wanted (live 25 Dec: a mark took 15–80 s, every row's JSON parsed to find one): rows of other ids are passed over unread. */
+function libTasks_(def, only) {
+  if (only && only.length) { try { const some = libTasksSome_(def, only); if (some) return some; } catch (err) { /* the whole read below */ } }
+  const img = libTaskImg_(def), out = {}, want = only ? new Set(only.map(i => def.prefix + ':' + i)) : null;
+  img.rows.forEach(r => { if (want && !want.has(S(r && r.id))) return; const it = libTaskRowPure_(def, r); if (it && !out[it.id]) out[it.id] = { json: it.json, sum: it.sum, row: r }; });
+  return out;
+}
+/* ONLY THE ROWS ASKED (live 25 Dec: a mark waited 15–80 s while every library row of its file, content and all, was read to find one): the id
+   column once, then each wanted row alone; each found row kept by id and library generation (CacheService), checked against its id when read
+   again. null where the tab cannot be read so (the whole read then). */
+function libTasksSome_(def, ids) {
+  const sh = (storeTasks_([]) || {}).sheet; if (!sh) return null; /* the store's own tasks sheet (core.gs storeImg_), no tab named here */
+  const lr = sh.getLastRow(), lc = sh.getLastColumn(), H = tabHead_(sh), ic = H.indexOf('id'); if (lr < 2 || ic < 0) return null;
+  const cache = CacheService.getScriptCache(), gk = id => 'lrow' + libGen_() + ':' + def.prefix + ':' + id, out = {}, rowOf = {};
+  let hit = {}; try { hit = cache.getAll(ids.map(gk)) || {}; } catch (err) { hit = {}; }
+  const read = n => { const v = tabRows_(sh, n, 1, lc, 1)[0] || [], r = { _row: n }; H.forEach((h, i) => { r[h] = v[i]; }); return r; };
+  let col = null; const scan = () => col || (col = tabRows_(sh, 2, lr - 1, 1, ic + 1).map(r => S(r[0])));
+  ids.forEach(id => { const full = def.prefix + ':' + id; let n = Number(hit[gk(id)]) || 0, r = n >= 2 && n <= lr ? read(n) : null;
+    if (!r || S(r.id) !== full) { const i = scan().indexOf(full); r = i < 0 ? null : read(i + 2); }
+    const it = r && libTaskRowPure_(def, r); if (!it) return; out[it.id] = { json: it.json, sum: it.sum, row: r }; rowOf[gk(id)] = String(r._row); });
+  try { if (Object.keys(rowOf).length) cache.putAll(rowOf, LIB_CACHE_S); } catch (err) { /* speed only */ }
   return out;
 }
 /* WRITES: each task's row put (its old row replaced in place, else appended), under the caller's lock. '' or why not. */
