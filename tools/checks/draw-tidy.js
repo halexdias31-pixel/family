@@ -29,8 +29,8 @@ function rulerFaults(read, plant, M) {
   try { vm.runInNewContext(code + '\nthis.f = learnRuler_;', box); } catch (e) { return ['js/learn.js learnRuler_ does not load: ' + e.message]; }
   [0, 0.7, 2.4, 4].forEach(t0 => { const a = [200, 200], R = { a, b: [a[0] + 300 * Math.cos(t0), a[1] + 300 * Math.sin(t0)], c: [a[0] + 100, a[1] + 40] }, f = box.f('q', [0, 0, 600, 500], R, 20);
     const u = [Math.cos(t0), Math.sin(t0)], n = [u[1], -u[0]], side = p => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1], ink = f.html.filter(o => o.k === 'stroke' && !(o.data || {}).grip);
-    const texts = f.html.filter(o => o.k === 'svg-text'), nums = texts.filter(o => /^\d+(\.\d+)?$/.test(o.text)).map(o => side([o.attrs.x, o.attrs.y]));
-    const said = texts.filter(o => !/^\d+(\.\d+)?$/.test(o.text)).map(o => ({ k: side([o.attrs.x, o.attrs.y]), fs: +o.attrs['font-size'] })), numFs = +(texts.find(o => /^\d+(\.\d+)?$/.test(o.text)) || { attrs: {} }).attrs['font-size'] || 0;
+    const texts = f.html.filter(o => o.k === 'svg-text'), isNum = o => o.text !== '' && isFinite(Number(o.text)), nums = texts.filter(isNum).map(o => side([o.attrs.x, o.attrs.y]));
+    const said = texts.filter(o => !isNum(o)).map(o => ({ k: side([o.attrs.x, o.attrs.y]), fs: +o.attrs['font-size'] })), numFs = +(texts.find(isNum) || { attrs: {} }).attrs['font-size'] || 0;
     if (!said.length) out.push('the ruler says no reading'); else if (said.some(r => Math.abs(r.k) < Math.max(...nums.map(Math.abs)) + numFs + r.fs * 0.2)) out.push('the ruler\'s reading is written over its centimetre numbers (turned ' + t0 + ')');
     const prot = ink.filter(o => o.attrs.points.split(' ').length === 2).map(o => o.attrs.points.split(' ').map(q => q.split(',').map(Number))).filter(L => Math.abs(side(L[0])) > 0.5).map(L => side(L[1])); /* a ruler tick starts on the edge; a protractor tick on its ring */
     if (!nums.length || !prot.length) return out.push('the ruler drew no numbers or no protractor ticks');
