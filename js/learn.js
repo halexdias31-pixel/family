@@ -286,8 +286,11 @@ function learnSlicesAt_() {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return sum > big ? { use: [], want: [] } : { use: need, want };
+  return sum > big ? { use: [], want: [], over: true } : { use: need, want };
 }
+/* OVER THE LIMIT, THE SETS STAND FOR THEIR QUESTIONS (sweep seed 140541: English › Any key stage › Level 5 drew nothing and fell off the path):
+   where the address would fetch more than one slice's bytes, no question is a row, so its sets are the leaf's cards, each opening to its own. because: site.form */
+const learnOver_ = () => !!learnSlicesAt_().over;
 /* WHAT THE ROWS HOLD IS WHAT THE ADDRESS ADMITS, NOT WHAT IS IN HAND (path-walk seed 202981: English Literature chosen then taken off drew a
    board step from its slices still in hand, where a fresh load at the same address, over the limit, drew none): a slice's questions are rows
    only while the address alone would fetch it (learnAdmit_), so the screen is a function of the address. because: site.form */

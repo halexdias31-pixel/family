@@ -3,7 +3,7 @@
 'use strict';
 function faults(plant) {
   const read = f => require('fs').readFileSync(require('path').join(__dirname, '..', '..', f), 'utf8'), W = require('../jobs-wait.js');
-  let pages = read('.github/workflows/pages.yml'), pending = W.pending;
+  let pages = read('.github/workflows/pages.yml').replace('bash tools/ledger-cards.sh', () => read('tools/ledger-cards.sh')) /* the reading, as the deploy runs it */, pending = W.pending;
   if (plant && plant.after) pages = pages.replace(/( *- name: Wait for the one-off jobs\n.*\n.*\n)([\s\S]*?\?cards=machine.*\n)/, '$2$1');
   if (plant && plant.ignoreFailed) pending = a => W.pending(a && { done: a.done, pending: a.pending });
   let setup = read('backend/setup.gs');

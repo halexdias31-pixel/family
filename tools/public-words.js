@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /* @step fast — data/q/w/index.json, empty, where the deploy has not fetched the public words yet (so no read of it ever fails) */
-/* @family. — tools/public-words.js THE PUBLIC WORDS, FETCHED ONCE AT DEPLOY (owner, 23 Dec "How the site moves"; Sweep, 24 Dec: Info cards and
-   Synonyms taps never settled while each waited 4.5–15 s on Apps Script): run by pages.yml after the build (`--fetch`). Every row tools/lib/public-words.js
-   finds public (an info card or a question's shown parts, nothing that answers or marks) is asked of the backend's guest door, as any guest's phone asks it, a batch at a
-   time, and its words written to data/q/w/<group>.json with data/q/w/index.json naming the files; js/learn.js reads them before it asks the
-   backend. Only the fields the row's own `lib_has` names are kept, and a file holding any answer field is never written. A deploy that cannot
-   reach the backend writes none, and the site asks as before. Never run by the checks (they never wait on the outside world). because: should.now */
+/* @family. — tools/public-words.js THE PUBLIC WORDS, IN THE STATIC FILES (owner, 23 Dec "How the site moves"; live, 24 Dec: past papers took
+   20-25 s while their words waited on Apps Script). Every row tools/lib/public-words.js finds public (an info card or a question's shown parts,
+   nothing that answers or marks) is asked of the backend's guest door, as any guest's phone asks it, a batch at a time, and its words written
+   to data/q/w/<group>.json with data/q/w/index.json naming the files; js/learn.js reads them before it asks the backend. Only the fields the
+   row's own `lib_has` names are kept, and a file holding any answer field is never written. `--fetch [--budget S]`: run by
+   .github/workflows/public-words.yml until whole (kept on the `public-words` branch) and by pages.yml for a short top-up. Never run by the
+   checks (they never wait on the outside world). because: should.now */
 'use strict';
 const fs = require('fs'), path = require('path'), P = require('./lib/public-words.js');
 const ROOT = path.join(__dirname, '..'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const API = (/^const API = '([^']+)'/m.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[1]; /* the backend's one address (js/store.js) */
-const S = J('data/settings/schema.json'), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = 16, BUDGET_S = 300; /* a deploy's share of the fetch: five minutes */
+const S = J('data/settings/schema.json'), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = +(process.env.PUBLIC_WORDS_WIDE || 8), REFRESH_S = 900; /* eight at once leaves the backend room for people's own asks */
+const BUDGET_S = +((a => a > 0 ? process.argv[a + 1] : 0)(process.argv.indexOf('--budget')) || 300); /* seconds of fetching a run: the deploy tops up for a few minutes; public-words.yml fetches until whole */
 /* WHAT TO ASK: per activity, its public rows by wire id, each with its group and the fields it holds. */
 function wanted() {
   const out = [];
@@ -26,36 +28,61 @@ async function main() {
   if (!API) { console.log('public-words: no backend address'); return; }
   const want = wanted(), byAct = {};
   want.forEach(w => { (byAct[w.act] = byAct[w.act] || []).push(w); });
-  /* A FETCH IN PARTS (24 Dec: the first fetch of every question's words ran past the deploy's 30 minutes): the words a deploy before this one
-     already fetched (pages.yml restores its partial files) are kept, only the rest asked, for at most BUDGET_S; what is left is the next deploy's. */
+  /* FETCHED UNTIL WHOLE, OFF THE DEPLOY (live, 24 Dec: five minutes a deploy reached ~460 of ~3,300 groups, so papers waited 20-25 s on the
+     backend): .github/workflows/public-words.yml fetches on its own schedule until every group is held under the current KEY (the library's
+     generation and this rule's own files), keeps the files on the `public-words` branch, and starts a deploy when they changed; a deploy
+     restores them and tops up only what is newer. What the files already hold is kept and served until fetched again under the new key.
+     A row the backend says it does not hold is kept as {} (the backend's own answer), so it is asked once a key, never at every tap. */
   const dir = path.join(ROOT, P.DIR), files = {}, wantBy = new Map(want.map(w => [w.wire, w]));
-  if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json') && n !== 'index.json').forEach(n => { let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { o = {}; }
+  if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json') && n !== 'index.json' && n !== STATE).forEach(n => { let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { o = {}; }
     Object.keys(o || {}).forEach(t => { const w = wantBy.get(t); if (w) (files[w.group] = files[w.group] || {})[t] = o[t]; }); });
-  const held = new Set([].concat(...Object.values(files).map(Object.keys)));
-  const jobs = []; Object.keys(byAct).forEach(act => { const ws = byAct[act].filter(w => !held.has(w.wire)); for (let i = 0; i < ws.length; i += PER) jobs.push({ act, ws: ws.slice(i, i + PER) }); });
-  const t0 = Date.now(); let failed = 0, next = 0;
-  const worker = async () => { while (next < jobs.length && Date.now() - t0 < BUDGET_S * 1000) { const j = jobs[next++];
+  const key = keyNow(), gen = await genNow(), st = readState(), at = st.key === key ? st.at : {}; /* each whole group's library generation, under this rule */
+  const whole = g => !!files[g] && byGroup.get(g).every(w => files[g][w.wire] !== undefined), byGroup = new Map();
+  want.forEach(w => (byGroup.get(w.group) || byGroup.set(w.group, []).get(w.group)).push(w));
+  const done = new Set([...byGroup.keys()].filter(g => at[g] && whole(g)));
+  /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
+     REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
+  const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (!!files[a]) - (!!files[b]));
+  const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => String(at[a]).localeCompare(String(at[b])));
+  const jobs = []; todo.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
+    Object.keys(byA).forEach(act => { for (let i = 0; i < byA[act].length; i += PER) jobs.push({ act, g, ws: byA[act].slice(i, i + PER), old: done.has(g) }); }); });
+  stale.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
+    Object.keys(byA).forEach(act => { for (let i = 0; i < byA[act].length; i += PER) jobs.push({ act, g, ws: byA[act].slice(i, i + PER), old: true }); }); });
+  const t0 = Date.now(); let failed = 0, next = 0, t1 = 0; const bad_ = new Set(), tOld = () => t1 || (t1 = Date.now());
+  const worker = async () => { while (next < jobs.length && Date.now() - t0 < BUDGET_S * 1000 && !(jobs[next].old && Date.now() - tOld() > REFRESH_S * 1000)) { const j = jobs[next++];
     let d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
     if (!d || !d.tasks) d = await post({ action: 'task', door: 'get', activity: j.act, ids: j.ws.map(w => w.wire), device: 'deploy' });
-    if (!d || !d.tasks) { failed++; continue; }
-    j.ws.forEach(w => { const got = d.tasks[w.wire]; if (!got || typeof got !== 'object') return;
-      const o = {}; w.keep.forEach(f => { if (got[f] != null && got[f] !== '' && !R.answers.has(f)) o[f] = got[f]; });
-      if (Object.keys(o).length) (files[w.group] = files[w.group] || {})[w.wire] = o; }); } };
+    if (!d || !d.tasks) { failed++; bad_.add(j.g); continue; }
+    const fresh_ = {}; j.ws.forEach(w => { const got = d.tasks[w.wire]; const o = {};
+      if (got && typeof got === 'object') w.keep.forEach(f => { if (got[f] != null && got[f] !== '' && !R.answers.has(f)) o[f] = got[f]; });
+      fresh_[w.wire] = o; });
+    Object.assign(files[j.g] = files[j.g] || {}, fresh_); } };
   await Promise.all(Array.from({ length: WIDE }, worker));
   const left = jobs.length - next; fs.mkdirSync(dir, { recursive: true });
+  /* a group is fresh once every job of it came back in this run or an earlier one under this key */
+  const ran = new Set(jobs.slice(0, next).map(j => j.g)), unrun = new Set(jobs.slice(next).map(j => j.g));
+  ran.forEach(g => { if (!bad_.has(g) && !unrun.has(g) && whole(g)) { done.add(g); at[g] = gen; } });
   const index = {}; let bad = 0, n = 0;
-  Object.keys(files).sort().forEach(g => { const leak = P.answersIn(files[g], R.answers, g); if (leak.length) { bad++; console.error('public-words: refused ' + g + ': ' + leak.slice(0, 3).join(', ')); return; }
+  Object.keys(files).sort().forEach(g => { if (!byGroup.has(g)) return; const leak = P.answersIn(files[g], R.answers, g); if (leak.length) { bad++; done.delete(g); console.error('public-words: refused ' + g + ': ' + leak.slice(0, 3).join(', ')); delete at[g]; return; }
     const f = P.DIR + '/' + P.slug(g) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(files[g])); index[g] = f; n += Object.keys(files[g]).length; });
   fs.writeFileSync(path.join(ROOT, P.DIR, 'index.json'), JSON.stringify(index));
-  console.log('public-words: ' + n + ' of ' + want.length + ' public rows in ' + Object.keys(index).length + ' files (' + held.size + ' kept), ' + next + ' calls (' + failed + ' failed, ' + left + ' left for the next deploy), ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  const served = new Set(Object.values(index).map(f => path.basename(f))); fs.readdirSync(dir).forEach(n => { if (n.endsWith('.json') && n !== 'index.json' && n !== STATE && !served.has(n)) fs.unlinkSync(path.join(dir, n)); }); /* a group gone from the library leaves no file */
+  fs.writeFileSync(path.join(dir, STATE), JSON.stringify({ key, at: Object.fromEntries([...done].sort().map(g => [g, at[g]])), groups: byGroup.size, held: Object.keys(index).length }));
+  const all = done.size === byGroup.size;
+  console.log('public-words: ' + Object.keys(index).length + ' of ' + byGroup.size + ' groups held (' + done.size + ' whole under ' + key + ', ' + [...done].filter(g => at[g] !== gen).length + ' from an older library than ' + gen + '), ' + n + ' of ' + want.length + ' rows; ' + next + ' calls (' + failed + ' failed, ' + left + ' left), ' + Math.round((Date.now() - t0) / 1000) + ' s');
   if (bad) process.exit(1);
-  if (!failed && !left && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'fresh=true\n'); /* only a whole fetch is kept for the next deploy (pages.yml) */
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'whole=' + all + '\nheld=' + Object.keys(index).length + '\ngroups=' + byGroup.size + '\n');
 }
+/* THE STATE (data/q/w/state.json): the key the groups were fetched under, and which are whole under it. Served too: it holds no words. */
+const STATE = 'state.json';
+function readState() { try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, P.DIR, STATE), 'utf8')); return { key: String(s.key || ''), at: s.at && typeof s.at === 'object' ? s.at : {} }; } catch (e) { return { key: '', at: {} }; } }
+/* THE KEY: the rule's own files; a change means every group is fetched again. The library's generation is kept per group (`at`). */
+const RULE_FILES = ['tools/lib/public-words.js']; /* the rule alone: what the backend's door sends changes with the library (`at`, refreshed), and no answer can be kept whatever changed (refused here, and by tools/checks/public-words.js on every file served) */
+function keyNow() { const h = require('crypto').createHash('sha256'); RULE_FILES.forEach(f => { try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update(f); } });
+  return h.digest('hex').slice(0, 12); }
+async function genNow() { const w = wanted()[0]; if (!API || !w) return 'none';
+  const d = await post({ action: 'task', door: 'get', activity: w.act, ids: [w.wire], device: 'deploy' }); return d && d.gen != null ? String(d.gen).replace(/[^\w.-]/g, '') || 'none' : 'none'; }
 /* THE BUILD'S STEP: an empty index where none was fetched, so js/learn.js always finds one (an empty one sends every card to the backend). */
 function run() { const f = path.join(ROOT, P.DIR, 'index.json'); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{}'); } }
-/* THE LIBRARY'S GENERATION (the guest door's `gen`), printed for pages.yml's cache key: the words are fetched again only when the library or this
-   rule changed (1,100 calls for every question's words is minutes of the backend's time; most deploys change neither). */
-async function gen() { const w = wanted()[0]; if (!API || !w) { console.log('none'); return; }
-  const d = await post({ action: 'task', door: 'get', activity: w.act, ids: [w.wire], device: 'deploy' }); console.log(d && d.gen != null ? String(d.gen).replace(/[^\w.-]/g, '') || 'none' : 'none'); }
-if (require.main === module) { if (process.argv.includes('--fetch')) main(); else if (process.argv.includes('--gen')) gen(); else run(); }
+if (require.main === module) { if (process.argv.includes('--fetch')) main(); else run(); }
 module.exports = { wanted, run, io: { reads: ['data/q/index.json'], writes: ['data/q/w/index.json'] } };

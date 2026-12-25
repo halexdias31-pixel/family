@@ -83,13 +83,7 @@ jobs:
         run: node tools/jobs-wait.js || true
       # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
       - name: The minted cards, from the Ledger
-        run: |
-          api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1); mkdir -p data/machine
-          curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))))process.exit(1)' data/machine/cards.json \
-            || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
-          # and which words each row holds (names only), so a held card's lib_has follows a key an import added
-          curl -sSfL "$api?cards=has" -o data/machine/has.json && node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j||Array.isArray(j)||typeof j!=="object")process.exit(1)' data/machine/has.json \
-            || { rm -f data/machine/has.json; echo "::warning::the Ledger's word fields could not be read"; }
+        run: bash tools/ledger-cards.sh
       - name: Build (generators, bundles, stamp)
         env:
           LIB_PRIVATE: absent
@@ -97,39 +91,15 @@ jobs:
           node tools/build.js --fast
           # WHICH COMMIT THIS IS, served beside stamp.txt (which stays the content hash phones compare): tools/live-check.js reads both.
           git rev-parse HEAD > commit.txt
-      # THE PUBLIC WORDS (tools/public-words.js): every info card's words fetched once from the guest door into data/q/w, so a tap never waits on
-      # the backend for them; checked to hold no answer before anything is served. A backend that cannot be reached leaves none (the site asks as before).
-      # Kept between deploys by the library's generation and the rule's own files (tools/public-words.js --gen): fetched again only when either changed.
-      - name: The library's generation, for the public words' cache
-        id: libgen
-        run: echo "gen=$(node tools/public-words.js --gen)" >> "$GITHUB_OUTPUT"
-      - name: The public words kept from an earlier deploy
-        id: wordscache
-        if: steps.libgen.outputs.gen != 'none'
-        uses: actions/cache/restore@v4
-        with:
-          path: data/q/w
-          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
-          restore-keys: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}-
+      # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
+      # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
+      # paper newer than that branch), then checked to hold no answer before anything is served. None restored: the site asks as before.
       - name: The public words, built with the site
-        id: words
         run: |
-          if [ "${{ steps.wordscache.outputs.cache-hit }}" = "true" ]; then echo "public-words: kept from an earlier deploy"; else
-            node tools/public-words.js --fetch || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }; fi
+          mkdir -p data/q/w
+          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; else echo "::warning::no public-words branch yet"; fi
+          node tools/public-words.js --fetch --budget 120 || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }
           node tools/checks/public-words.js
-      - name: The public words kept for the next deploy
-        if: steps.words.outputs.fresh == 'true' && steps.libgen.outputs.gen != 'none'
-        uses: actions/cache/save@v4
-        with:
-          path: data/q/w
-          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}
-      # A PART FETCHED (the fetch has five minutes a deploy): kept under its run, so the next deploy asks only for the rest
-      - name: The public words fetched so far, for the next deploy
-        if: steps.words.outputs.fresh != 'true' && steps.wordscache.outputs.cache-hit != 'true' && steps.libgen.outputs.gen != 'none'
-        uses: actions/cache/save@v4
-        with:
-          path: data/q/w
-          key: public-words-${{ steps.libgen.outputs.gen }}-${{ hashFiles('tools/public-words.js', 'tools/lib/public-words.js', 'js/shared-mark-one.js', 'backend/post-marks.gs', 'data/settings/schema.json', 'data/questions.json') }}-${{ github.run_id }}
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |
@@ -183,6 +153,15 @@ jobs:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
         run: node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)"
+      # EVERY PAST PAPER OPENS FAST, LIVE (tools/paper-cards.js --live: eight papers of the library, each must show its question cards within
+      # 20 s, a fresh page each, as a guest's phone): red otherwise, so a slow paper is never live unseen (24 Dec: 20-25 s while the words
+      # waited on Apps Script). Runs whatever the walk above said.
+      - name: Live papers open
+        if: success() || failure()
+        timeout-minutes: 15
+        run: |
+          timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium
+          node tools/paper-cards.js --live --sample 8
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

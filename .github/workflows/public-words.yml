@@ -1,0 +1,67 @@
+# THE PUBLIC WORDS, FETCHED UNTIL WHOLE, OFF THE DEPLOY (live, 24 Dec: five minutes a deploy reached ~460 of ~3,300 question groups, so a past
+# paper waited 20-25 s on Apps Script). tools/public-words.js --fetch asks the backend's guest door for every public row's words (never an
+# answer: tools/checks/public-words.js runs before anything is kept) and resumes from what the `public-words` branch already holds, so each
+# run only adds. The branch holds the files alone (data/q/w's contents); pages.yml restores them at every deploy. When they changed, a
+# deploy is started, so live serves them within minutes. Runs every two hours and after each deploy; one at a time, never cancelled.
+name: Public words
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: public-words
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install the build tools
+        run: npm ci --no-audit --no-fund
+      # the rows as the deploy builds them: the Ledger's minted cards too
+      - name: The rows, built as the deploy builds them
+        run: |
+          bash tools/ledger-cards.sh
+          node tools/build.js --fast
+      - name: What the branch already holds
+        id: held
+        run: |
+          mkdir -p data/q/w
+          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; echo "had=1" >> "$GITHUB_OUTPUT"; fi
+      # IN HALF-HOUR PARTS, each kept on the branch at once (a run stopped part-way loses at most one part), and live given each part
+      - name: Fetch until whole, keeping each part
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          keep() { out=$(mktemp -d); cp -r data/q/w/. "$out"/; ( cd "$out"
+            git init -q -b public-words; git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+            git fetch -q --depth=1 origin public-words 2>/dev/null && git reset -q --soft FETCH_HEAD
+            git add --all -- .
+            git diff --cached --quiet && { echo "public-words: nothing new to keep"; exit 0; }
+            words=$(git diff --cached --name-only | grep -cv '^state\.json$' || true)
+            git commit -q -m "public words: $(node -p 'const s=require(process.argv[1]);s.held+" of "+s.groups+" groups held, "+Object.keys(s.at).length+" whole"' "$out/state.json")"
+            git push -q origin HEAD:public-words
+            # a change in the words themselves (not only state.json's bookkeeping) puts them live
+            if [ "$words" -gt 0 ]; then gh api -X POST "repos/${REPO}/actions/workflows/pages.yml/dispatches" -f ref=main && echo "public-words: a deploy started"; fi ); }
+          for part in $(seq 1 10); do
+            node tools/public-words.js --fetch --budget 1800 > ../pw.txt; cat ../pw.txt
+            node tools/checks/public-words.js
+            keep
+            grep -q ' 0 left)' ../pw.txt && break
+          done

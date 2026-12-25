@@ -6,7 +6,7 @@
 'use strict';
 const path = require('path'), Module = require('module');
 function faults(read, plant) {
-  let mc = read('tools/machine-cards.js'), pages = read('.github/workflows/pages.yml');
+  let mc = read('tools/machine-cards.js'), pages = read('.github/workflows/pages.yml').replace('bash tools/ledger-cards.sh', () => read('tools/ledger-cards.sh')); /* the reading, as the deploy runs it */
   if (plant === 'ask') pages = pages.replace(/\n.*\?cards=has.*\n/, '\n');
   if (plant === 'ignore') mc = mc.replace('r.lib_has = h; n++;', 'n++;');
   if (plant === 'every') mc = mc.replace("if (!r || !Object.prototype.hasOwnProperty.call(r, 'lib_has')) return;", 'if (!r) return;');
