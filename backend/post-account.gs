@@ -563,7 +563,7 @@ function postDocketImport_(body, action, began) {
      (none or more than one is said, never guessed), joined by the one sharing set (`people`) the task already holds its maker in. */
   if (S(body.words).trim()) {
     const extra = {}, day = v => (TASK_FORM_.moment.test(S(v)) ? S(v) : '');
-    SHARED_SETTINGS.newTask.value.details.forEach(f => { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
+    (((SHARED_SETTINGS.newTask || {}).value || {}).details || []).forEach(f => /* no boxes before Add (owner, 24 Dec: details are tags after): the setting may be gone (live, 25 Dec: every add failed on it) */ { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
     let names = []; try { names = [].concat(JSON.parse(S(body.people) || '[]')).map(S).filter(Boolean); } catch (e) { names = []; }
     const all = names.length ? readKind_('person').rows : [], pids = [];
     for (const n of names) { const k = key(n), same = all.filter(p => key(firstNameOf_(p)) === k || key(S(p.handle).replace(/^@+/, '')) === key(n.replace(/^@+/, '')));
