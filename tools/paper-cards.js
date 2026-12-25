@@ -23,7 +23,7 @@ async function main() {
   const { chromium, devices } = require('playwright');
   const SB = LIVE ? null : require('./lib/site-browser.js');
   const base = LIVE ? SITE : await SB.serve();
-  const browser = await chromium.launch();
+  let browser = await chromium.launch(); /* relaunched if it dies mid-walk */
   const ctx = async () => browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
   /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
   const backend = async (pg, plant) => pg.route('**://script.google.com/**', async r => { const q = r.request(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
@@ -75,6 +75,9 @@ async function main() {
         if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
       await pg.waitForTimeout(250); }
     const ms = Date.now() - t;
+    /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
+       offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
+    const asking = n ? 0 : await pg.evaluate(() => [...document.querySelectorAll('#s-stuff button')].filter(b => !/^\s*Does not matter\s*$/.test(b.textContent)).length).catch(() => 0);
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
@@ -98,27 +101,33 @@ async function main() {
         for (const t1 = Date.now(); Date.now() - t1 < 15000;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
             return !a ? 'off' : [...a.querySelectorAll('[data-toggles] ~ *')].some(e => /\S/.test(e.textContent)) ? 'shown' : 'wait'; }).catch(() => 'off');
           if (st === 'shown') { words.schemeOpens = true; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
-    if (!slot) await c.close(); return { n, ms, bad, words }; };
+    if (!slot) await c.close(); return { n, ms, bad, words, asking }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
   /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
   const walk = ids.length ? must : list, JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
-  let next = 0, passed = 0, done = 0;
-  const one = async (p, slot) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
-    const f0 = faults.length, mine = [];
-    if (!r.n) { faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards'); cls(r.err ? 'walk-error' : 'no-cards', p.id, r.err); }
-    if (r.bad.length) { faults.push(p.id + ' card shape: ' + r.bad.join('; ')); cls('card-shape', p.id, r.bad[0]); }
+  let next = 0, passed = 0, done = 0; const res = {};
+  const one = async (p, slot, of) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } if (!browser.isConnected()) browser = await chromium.launch(); r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
+    const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
+    if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' : '')); }
+    if (r.bad.length) { F.push(p.id + ' card shape: ' + r.bad.join('; '));c('card-shape', p.id, r.bad[0]); }
     const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks), j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
-      if (e.length) { faults.push(p.id + ': ' + e.length + ' question(s) with no words (Q' + e.map(x => x.q).join(', Q') + ')'); cls('empty-words', p.id, 'Q' + e.map(x => x.q).slice(0, 5).join(', Q')); }
-      if (m.length) { faults.push(p.id + ': ' + m.length + ' question(s) with no marks total'); cls('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
+      if (e.length) { F.push(p.id + ': ' + e.length + ' question(s) with no words (Q' + e.map(x => x.q).join(', Q') + ')');c('empty-words', p.id, 'Q' + e.map(x => x.q).slice(0, 5).join(', Q')); }
+      if (m.length) { F.push(p.id + ': ' + m.length + ' question(s) with no marks total');c('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
       const jk = {}; j.forEach(x => x.junk.forEach(h => { const k = h.split(' ')[0]; (jk[k] = jk[k] || []).push('Q' + x.q + ' ' + h.slice(k.length + 1)); }));
-      Object.keys(jk).forEach(k => { faults.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)'); cls('junk:' + k, p.id, jk[k][0]); });
-      if (!s.length) { faults.push(p.id + ': no Mark scheme on any question'); cls('no-scheme', p.id); }
-      else if (s.length < W.length) { faults.push(p.id + ': Mark scheme missing on ' + (W.length - s.length) + ' of ' + W.length + ' questions'); cls('scheme-partial', p.id, (W.length - s.length) + ' of ' + W.length); }
-      if (s.length && W.schemeOpens === false) { faults.push(p.id + ': its Mark scheme opened to nothing'); cls('scheme-empty', p.id); } }
-    if (faults.length === f0) passed++; done++;
-    console.log('  ' + (faults.length === f0 ? 'ok  ' : 'FAIL') + ' [' + done + '/' + walk.length + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (faults.length > f0 ? ' — ' + faults.slice(f0).map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
-  await Promise.all([...Array(Math.max(1, JOBS)).keys()].map(async () => { const slot = JOBS > 1 ? {} : null; while (next < walk.length) await one(walk[next++], slot); if (slot && slot.c) await slot.c.close().catch(() => {}); }));
+      Object.keys(jk).forEach(k => { F.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)');c('junk:' + k, p.id, jk[k][0]); });
+      if (!s.length) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); }
+      else if (s.length < W.length) { F.push(p.id + ': Mark scheme missing on ' + (W.length - s.length) + ' of ' + W.length + ' questions');c('scheme-partial', p.id, (W.length - s.length) + ' of ' + W.length); }
+      if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing');c('scheme-empty', p.id); } }
+    done++; res[p.id] = { F, C };
+    console.log('  ' + (!F.length ? 'ok  ' : 'FAIL') + ' [' + done + '/' + of + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (F.length ? ' — ' + F.map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
+  const pass = async (W, J) => { next = 0; done = 0; await Promise.all([...Array(Math.max(1, J)).keys()].map(async () => { const slot = J > 1 ? {} : null; while (next < W.length) await one(W[next++], slot, W.length); if (slot && slot.c) await slot.c.close().catch(() => {}); })); };
+  await pass(walk, JOBS);
+  /* A SLOW NIGHT IS NOT A FAULT (live, 25 Dec: 288 "scheme opened to nothing" and 41 "no cards" of one full walk; 46 and 17 walked again):
+     a paper failing only by time is walked once more, by fewer pages at once, and that walk counts. */
+  const slow = walk.filter(p => res[p.id].C.some(x => /^(no-cards|scheme-empty|walk-error)$/.test(x[0])));
+  if (slow.length && walk.length > 1) { console.log('  walked again, fewer at once (failed by time): ' + slow.length); await pass(slow, Math.max(1, JOBS >> 1)); }
+  walk.forEach(p => { const r = res[p.id]; if (!r.F.length) passed++; faults.push(...r.F); r.C.forEach(x => cls(...x)); });
   if (shared.length) shared.forEach(g => cls('shared-address', g[0], g.length + ' papers: ' + g.slice(0, 4).join(', ')));
   /* THE REPORT, BY FAULT CLASS (--report FILE, markdown: the nightly issue's body) */
   const rep = arg('--report', ''); if (rep) { const K = Object.keys(classes).sort((a, b) => classes[b].length - classes[a].length);
