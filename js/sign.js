@@ -20,8 +20,10 @@ const signTaskOf_ = x => !!(x && x._sign);
    draws by signCard_), its one Write… tag; Enter adds an undated one-off to their own tasks through the Siri address's one add (backend
    post-account.gs docketDo_, by the docket:fetch door), made by them; then the tasks are loaded again. */
 const NEW_TASK_ID = '_new', SIGN_ROWS_ = {};
-const newTask_ = (k, idf) => { const at = 'new|' + k + '|' + (idf || '');
-  return SIGN_ROWS_[at] || (SIGN_ROWS_[at] = { kind: k, _sign: 'new', [idf || 'id']: NEW_TASK_ID, title: sayRaw_({ w: 'new-task' }) }); };
+/* MADE BY THEM (live walk, 25 Dec: a new account had no task of its own, so Task › Whose offered no Made by me and the card was out of reach):
+   the card is the viewer's own, so it is found where their own tasks are, even before they have any. */
+const newTask_ = (k, idf) => { const me = (typeof USER === 'object' && USER && (USER.personId || USER.person_id)) || '', at = 'new|' + k + '|' + (idf || '') + '|' + me;
+  return SIGN_ROWS_[at] || (SIGN_ROWS_[at] = { kind: k, _sign: 'new', [idf || 'id']: NEW_TASK_ID, title: sayRaw_({ w: 'new-task' }), made_by: me }); };
 const newTaskOf_ = x => !!(x && x._sign === 'new');
 /* ITS DETAILS (owner, 20 Dec): one typeable box each beside Write…, typed and Enter, then empty, the same as Write…: When (its due) and Deadline
    (its last day, its own detail), read by the one shared date reader (dateOf_) only, a past or unread date said, never guessed; People, a
