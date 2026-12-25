@@ -6,7 +6,7 @@
 //   4. its colour: the median CIELAB of its inner, lit pixels, nearest of the palette (every Rebrickable colour, trans ones as seen on white);
 //   5. its part: the nearest of the reference pieces (measures of known parts, made the same way), size first, then the small picture.
 // Pure functions over an RGB(A) pixel array, the same in the page and in node (tools/lego-accuracy.js measures it).
-const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, srgbKneeSrc: 'IEC 61966-2-1 (sRGB)', srgbLinearSrc: 'IEC 61966-2-1 (sRGB)', srgbOffSrc: 'IEC 61966-2-1 (sRGB)', srgbGammaSrc: 'IEC 61966-2-1 (sRGB)', rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labKneeSrc: 'CIE 1976 L*a*b* (CIE 15)', labSlopeSrc: 'CIE 1976 L*a*b* (CIE 15)', labL: [116, 16], labA: 500, labB: 200, labASrc: 'CIE 1976 L*a*b*', labBSrc: 'CIE 1976 L*a*b*', sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 2, shadeFloor: 3, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16, hexSrc: 'base 16', bin: 0.15, binSrc: 'half the size gate (0.25-0.3): a piece needs its own bin and its neighbours only', levels: 15, levelsSrc: '4 bits a value: 2^4 - 1', sizeDp: 100, shadeWeight: 0.5, nibble: 4, sextet: 6, wallShare: 0.6, wallShareSrc: 'a wall runs most of the box side; pieces in one row cover far less' };
+const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, srgbKneeSrc: 'IEC 61966-2-1 (sRGB)', srgbLinearSrc: 'IEC 61966-2-1 (sRGB)', srgbOffSrc: 'IEC 61966-2-1 (sRGB)', srgbGammaSrc: 'IEC 61966-2-1 (sRGB)', rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labKneeSrc: 'CIE 1976 L*a*b* (CIE 15)', labSlopeSrc: 'CIE 1976 L*a*b* (CIE 15)', labL: [116, 16], labA: 500, labB: 200, labASrc: 'CIE 1976 L*a*b*', labBSrc: 'CIE 1976 L*a*b*', sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 2, shadeFloor: 3, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16, hexSrc: 'base 16', bin: 0.15, binSrc: 'half the size gate (0.25-0.3): a piece needs its own bin and its neighbours only', levels: 15, levelsSrc: '4 bits a value: 2^4 - 1', sizeDp: 100, shadeWeight: 0.5, nibble: 4, sextet: 6, wallShare: 0.6, rub9: [335, 210], rub9Src: 'Really Useful Box 9 L clear (9C): internal 335 x 210 x 140 mm, external 395 x 255 x 155 (Cromwell, Viking listings)', a4: [297, 210], a4Src: 'ISO 216 A4', wallShareSrc: 'a wall runs most of the box side; pieces in one row cover far less' };
 (function (root) {
   'use strict';
   var K = LEGO_RECOG_;
@@ -199,6 +199,18 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     var pw = cx[1] - cx[0], ph = ry[1] - ry[0], big = Math.max(pw, ph), small = Math.min(pw, ph);
     return { mmPerPx: (boxMm[0] / big + boxMm[1] / small) / 2, rect: [cx[0], ry[0], cx[1], ry[1]] };
   }
-  var api = { scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
+  // THE RULERS a photo can carry, inner sizes as published, long side first: the recommended box, and a white A4 sheet as the fallback.
+  var RULERS = { rub9: K.rub9, a4: K.a4 };
+  // THE SCALE FROM A WHITE SHEET on a darker surface: the photo's edge is the surface, so the sheet (pieces and all) is the largest
+  // region that differs from it; its long and short sides along its own axes (a turned sheet still measures) over the sheet's size.
+  // Null when no region spans a third of the photo.
+  function scaleFromSheet(img, sheetMm) {
+    sheetMm = sheetMm || K.a4;
+    var seg = segment(img, { minPx: 1 }), big = seg.regions.sort(function (x, y) { return y.pix.length - x.pix.length; })[0];
+    if (!big || big.pix.length < seg.w * seg.h / 3) return null;
+    var m = measure(seg, big, 1);
+    return { mmPerPx: (sheetMm[0] / m.len + sheetMm[1] / m.wid) / 2, sides: [m.len, m.wid] };
+  }
+  var api = { RULERS: RULERS, scaleFromSheet: scaleFromSheet, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);
