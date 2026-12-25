@@ -680,7 +680,7 @@ function learnKeep_(t, x, o) {
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
-const taskOf_ = x => !!x && !learnAsk_(x) && taskAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js taskAct_) */
+const taskOf_ = x => !!x && !learnAsk_(x) && taskAct_(x) === 'tick' && (typeof cardDoable_ !== 'function' || cardDoable_(x)); /* a tool has no writable tag (owner, 25 Dec) */ /* a `task` kind and a listed task are both 'tick' (view.js taskAct_) */
 const tickAnswer_ = (x, t) => { const v = ''; /* THE WRITABLE TAG IS EMPTY (owner, 13 Dec): what was written is an entry, the mark says done ("1 · of 1") */
   return pill_('answer', { attrs: {} /* the pill a tag in the row, its own length (css --ans-w; owner, 14 Dec: every pill hugs what it holds), once growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };
 /* THE DAY OF THE MONTH AS AN ORDINAL (owner, 13 Dec: "14th", "1st", "22nd", not "14"): the `when` type's day part, one rule for cards and the
@@ -844,7 +844,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* print and post and the e-ink are tools (owner, 13 Dec): printPostPad_, einkPad_ */
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* print and post and the e-ink are action tags of their own (owner, 25 Dec): printPostPad_, einkPad_ */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
@@ -920,18 +920,14 @@ function taskPills_(x) {
   const k = pickKey_(x), set = taskSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'task-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
 }
-/* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
+/* PRINT AND POST, ITS PRINT TAG (owner, 8 Dec: no new buttons; 25 Dec: an action tag; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
    `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
    task (target_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
-const printSel_ = () => printPapersOf_(TOOL_FROM_.sel);
+const printSel_ = () => printPapersOf_(STUFF.sel);
 const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.target_id || '') === 'print:' + key) || null; };
-/* WHAT A TOOL ACTS ON (owner, 13 Dec: print and post and the e-ink are tools, tasks under Task › Tool): the last selection in view that was not
-   the tools' own (shell.js keeps it as each path is drawn), so a selection is chosen in the Finder and then sent from its tool. */
-const TOOL_FROM_ = { sel: [] };
-const toolFrom_ = shown => { if (shown.length && !shown.some(x => x && ((TASK_KINDS.activity || {})[x.activity] || {}).group)) TOOL_FROM_.sel = shown; };
 /* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
 function printOwnPills_(x) {
   if (!USER || !x) return [];
@@ -940,13 +936,14 @@ function printOwnPills_(x) {
     pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
 }
-/* PRINT AND POST IS A TOOL (owner, 13 Dec): its task draws "Ask for a printed copy" for the papers of the last selection chosen. */
-function printPostPad_() { return pill_('row', { html: printPills_().join('') }); }
+/* PRINT AND EINK ARE ACTION TAGS, AS SHAREABLE IS (owner, 25 Dec: no tool cards of their own): each an action of the card's one row
+   (schema.json actions: `when` says where it is offered, `draw` what it opens, js/view.js actsPart_). Print, on every card of a selection that
+   holds papers, for anyone signed in: "Ask for a printed copy" of the whole selection, then its step. tools/checks/print-tags.js */
+function printable_(x) { return !!(USER && x && x.paper_id != null && printSel_().length); } /* functions, not consts: an action's `when` and `draw` are found on the page's global object */
+function printPostPad_(x) { return printable_(x) ? pill_('row', { html: printPills_().join('') }) : ''; }
 function printPills_() {
-  /* WORKS WHEN FIRST OPENED (owner, 25 Dec: the card was blank signed out or with no papers chosen): it says what to do. tools/checks/print-first.js */
-  if (!USER) return [pill_('said', { text: { w: 'print-sign-in' } })];
   const papers = printSel_();
-  if (!papers.length) return [pill_('said', { text: { w: 'print-pick' } })];
+  if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
@@ -1003,11 +1000,11 @@ function sheetTap_(el) {
    the key. because: should.once+owner */
 const EINK = { said: '', key: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
-/* THE E-INK IS A TOOL (owner, 13 Dec): its task (the owner's) shows the one task last opened alone in the Finder on his desk screen. */
-function einkPad_() { const one = TOOL_FROM_.sel.length === 1 ? TOOL_FROM_.sel[0] : null; return pill_('row', { html: (one ? einkPills_(one) : einkPills_(null, true)).join('') }); }
-function einkPills_(x, bare) {
-  if (!USER || !may_('site') || (!x && !bare)) return [];
-  if (!x) return EINK.said ? [pill_('said', { text: EINK.said })] : [pill_('said', { text: sayRaw_({ w: 'eink-choose' }) })];
+/* E-INK IS AN ACTION TAG (owner, 25 Dec: as Shareable, on any card; the owner's alone): opened, "Show on e-ink" sends that card's task to his desk screen. */
+function einkable_(x) { return !!(USER && x && may_('site')); }
+function einkPad_(x) { return einkable_(x) ? pill_('row', { html: einkPills_(x).join('') }) : ''; }
+function einkPills_(x) {
+  if (!einkable_(x)) return [];
   const show = pill_('choice', { do: 'task-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
