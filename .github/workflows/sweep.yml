@@ -63,7 +63,7 @@ jobs:
         run: node tools/paper-cards.js --live --sample 8
       - name: Sweep the live site, every path
         timeout-minutes: 55
-        run: node tools/sweep.js --live --full --workers 3 --budget 3000 --json live-sweep.json
+        run: node tools/sweep.js --live --full --lang en-GB,pt-BR --workers 3 --budget 3000 --json live-sweep.json
       - name: Build this commit
         if: always()
         env: { GEN_KEEP: '1' }
