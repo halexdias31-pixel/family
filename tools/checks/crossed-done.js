@@ -6,7 +6,7 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let sh = read('js/shell.js'), v = read('js/view.js');
   if (p === 'flag') sh = sh.replace("crossed: !asked && !!x._t &&", 'crossed: false && !!x._t &&');
-  if (p === 'strike') v = v.replace("html: o.crossed ? '<s>' + o.title + '</s>' : o.title", 'html: o.title');
+  if (p === 'strike') v = v.replace("if (o && o.crossed && o.title) o =", 'if (false) o =');
   const m = /crossed: ([^\n]*?) \/\* a ticked one-off/.exec(sh), card = (/^const taskCardOf_ = [\s\S]*?ring\] \}\); \};\n/m.exec(v) || [''])[0];
   if (!m || !card) return ['js/shell.js card_ `crossed` or js/view.js taskCardOf_ not found'];
   const C = { pill_: (is, o) => '<' + is + '>' + [].concat((o || {}).html || (o || {}).text || '').join('') + '</' + is + '>', tickRep_: x => !!x.repeat, learnDone_: (x, t) => (x.done ? 1 : 0) };

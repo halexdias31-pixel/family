@@ -387,7 +387,7 @@ const learnPublicGroup_ = x => { if (!x) return ''; const L = libOf_(libAct_(x))
 const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
-const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (x && x._stem) /* a shared start asks nothing (owner, 25 Dec) */ || (A.side && x[A.side.detail] === A.side.scheme)) return null;
+const learnAsk_ = x => { if (x && x._stem) return null; /* a shared start asks nothing (owner, 25 Dec) */ const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
   return markLeadIn_(x.row_id, x, learnHas_(x)) || !!(x.asks && x.asks.unmarked) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet"; the server says so (`asks`, js/shared-mark-one.js markAsks_), the key never comes. */
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
@@ -640,7 +640,8 @@ const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; 
 /* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
-  if (!typed && !ink) return null;
+  /* ENTER ON AN EMPTY BOX IS AN ATTEMPT SCORING 0 (owner, 25 Dec, owner.json PR #2944): kept as answered, nothing given, wrong */
+  if (!typed && !ink) return { typed: '', ink: '', given: '', ok: false, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
   const given = [typed, ink].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
   learnMark_(x, given, 'sent'); /* asked now, so the mark is on its way as the screen shows the answer */
   return { typed, ink, given, ok: null, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
