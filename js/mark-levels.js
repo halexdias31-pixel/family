@@ -470,20 +470,22 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
-/* TYPED FORMS OF MANY-ITEM ANSWERS (owner.json "Questions, answers and marking"): ticked or circled boxes typed in any order; matching typed
+/* TYPED FORMS OF MANY-PART ANSWERS (owner.json "Questions, answers and marking"): ticked or circled boxes typed in any order; matching typed
    as pairs (A-3, B-1) in any order; labels typed with their letters (A nucleus, B membrane) in any order; an ordering typed as a sequence
-   and table cells typed in reading order, where order is the answer. Items are split at commas, semicolons, "and", slashes between words
-   and line breaks; each item compared as plain words (markPlain_), a number by value. The key's head names the items. */
+   and table cells typed in reading order, where order is the answer. Entries are split at commas, semicolons, "and", slashes between words
+   and line breaks; each entry compared as plain words (markPlain_), a number by value. The key's head names the entries. */
 const markItems_ = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').split(/\s*[,;\n]\s*|\s+and\s+|\s+\/\s+/i).map(i => i.trim()).filter(Boolean);
 const markPair_ = i => { const m = /^\(?([a-z]|\d{1,2})\)?\s*(?:[-–—→:=]|\s)\s*(.+)$/i.exec(i) || /^([a-z])(\d{1,2})$/i.exec(String(i).trim()); return m ? m[1].toLowerCase() + '\u0001' + markItemNorm_(m[2]) : null; };
 const markItemNorm_ = i => { const n = markLineNums_(i); return n.length === 1 && /^[-−]?[\d.,\s/]+$/.test(String(i).trim()) ? 'n' + n[0] : markPlain_(i); };
 function markItemsSame_(x, g, A) {
   if (x._ruled || markRulesOf_(x, A).length) return false; /* a rule the scheme gives (ordered, set, count…) marks it */
+  if (/[()[\]{}]/.test(markPlain_(markKeyHead_(x[A.key])) + g)) return false; /* coordinates, vectors, intervals: their own order, marked as typed */
   const K = markItems_(markKeyHead_(x[A.key])), G = markItems_(g); if (K.length < 2 || G.length !== K.length) return false;
   const kp = K.map(markPair_), gp = G.map(markPair_);
   if (kp.every(Boolean) && gp.every(Boolean)) return kp.slice().sort().join('\u0002') === gp.slice().sort().join('\u0002'); /* pairs and labels: any order */
   const k = K.map(markItemNorm_), v = G.map(markItemNorm_);
   if (/\b(?:order|sequence|rank|arrange|complete the table|table)\b/i.test(markPlain_(x.html || ''))) return k.join('\u0002') === v.join('\u0002'); /* an order, or cells in reading order */
+  if (k.some(i => /^n/.test(i))) return k.join('\u0002') === v.join('\u0002'); /* numbers listed keep their order: cells, values in turn */
   return k.slice().sort().join('\u0002') === v.slice().sort().join('\u0002'); /* ticks and circles: any order */
 }
 /* A READ-OFF WITHIN THE SCHEME'S RANGE (owner.json: a value read from a figure accepts the scheme's range): the scheme's own words "accept
