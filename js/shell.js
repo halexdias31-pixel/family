@@ -55,10 +55,10 @@ const shareOf_ = (f, tasks) => { const ends = TASK_KINDS.ends || [];
   /* A PART IN ITS PARENT'S ORDER (details `at`: the column holding its place, a book's in its work). because: site.form */
   if (f.at) { const at = new Map(); tasks.forEach(x => detailOwn_(f, x).forEach(v => { const n = Number(x[f.at]); if (isFinite(n) && !(at.get(v) <= n)) at.set(v, n); }));
     return v => (at.has(v) ? { k: v, at: at.get(v), say: '' } : null); }
-  /* ONE SORT (owner, 4 Dec: Library's subjects were topics first, then A–Z): only a topic detail sorts by its concept's web. because: site.form */
-  const web = !!f.web; /* its values are topics of the learning web (declared `web`) */
-  return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * SHELL_.topicRank + t[1], say: t[2] }; /* because: should.now+persons (a person notices only so much at once) */
-    const m = /^(\d{4})-(0[1-9]|1[0-2])\b/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: sayRaw_({ when: m[0] + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) } : null; }; }; /* because: should.now+persons */
+  /* NATURAL ORDER IN EVERY STEP (owner, 24 Dec; replaces the 4 Dec sort of topics by their concept's web): numbers and years in number
+     order, everything else A–Z, 'Does not matter' first; so a topic is no share of its own, sorted by its name (orderOf_ byName_). Months
+     stay in the calendar's order and centuries BC before AD: those are natural orders. tools/checks/text-order.js */
+  return v => { const m = /^(\d{4})-(0[1-9]|1[0-2])\b/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: sayRaw_({ when: m[0] + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) } : null; }; }; /* because: should.now+persons */
 /* AN END'S NAME: the root's own words for it (TASK_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest parts) */
 const endSay_ = (e, kinds) => sayWords_((TASK_KINDS.endSay || {})[e] || '') || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only so much at once) */
@@ -567,6 +567,9 @@ const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function'
    the name of a detail the record holds (its `account`), is no tag. tools/checks/card-spec.js */
 const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
 const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
+/* WHAT A RECORD'S TAG SAYS ONLY WHEN TAPPED (owner, 24 Dec: a qualification's board and year). */
+const CARD_REC_MORE_ = /^(board|received|completed|institution)$/;
+const cardRecMore_ = v => Object.keys(v || {}).filter(k => CARD_REC_MORE_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
 const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.detail) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
@@ -579,9 +582,11 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
   (typeof cardStepOrder_ === 'function' ? cardStepOrder_() : stepOrder_()).filter(f => ((open.has(f.detail) || f.card) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && (!stepNot_(f) || f.card)).forEach(f => { /* `card`: said on the card though never a step (a country's skill) */
     const inOf = f.within && f.read && f.read.by === 'fn' ? (() => { const ch = STUFF.filters.filter(c => c.detail === f.within && c.value !== ANY_).map(c => spellKey_(String(c.value))), [fn, part] = String(f.read.col).split('.'); if (!ch.length || typeof self[fn] !== 'function') return null; const m = (self[fn](x) || {})[part + 'In'] || {}; return v => ch.indexOf(spellKey_(String(m[v] || ''))) !== -1; })() : null; /* `within`: under a chosen value of that detail, only the values that are its (a UK path shows no BNCC skill) */
     ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.detail])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
-      /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
-         record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
-      if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.detail, v: t, say: t })); return; }
+      /* A RECORD IS ONE TAG (owner, 24 Dec; replaces the 13 Dec split into a subject tag and a level tag): a qualification says its
+         subject, level and grade as one tag ("Maths A-Level B"); its board and year show when it is tapped (view.js cardToolPart_ rec:).
+         Never a kind word or an id; a part the path chose is said once, there. tools/checks/card-spec.js */
+      if (v && typeof v === 'object' && !Array.isArray(v)) { const ps = cardParts_v_(Object.keys(v).filter(k => !CARD_REC_MORE_.test(k)).reduce((o, k) => (o[k] = v[k], o), {})).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t))), i = (x[f.detail] || []).indexOf(v);
+        if (ps.length) pills.push({ f: f.detail, v: ps.join(' '), say: ps.join(' '), more: cardRecMore_(v).length && i !== -1 ? i : null }); return; }
       if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
@@ -598,7 +603,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     const shared = t => !f.attempt && parts.length > 1 && view && view.length > 1 && view.every(y => detailOwn_(f, y).some(w => String(w).split(split).map(u => u.trim()).indexOf(t) !== -1));
     parts.filter(t => !shared(t)).forEach(t => pills.push({ f: f.detail, v, say: t })); }); }); /* one tag per value */
   const nm = cardOwnName_(x); /* ITS NAME IS NOT SAID WHERE THE PATH SAID IT (owner, 23 Dec: what the Finder path chose is never repeated; a mark scheme card said its set's name) tools/checks/card-marked.js */
-  return { title: STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(nm)) ? '' : nm, pills: cardAtoms_(pills, STUFF.filters.filter(c => c.value !== ANY_ && c.value != null && !/^\d+$/.test(String(c.value))).map(c => String(c.value))).map(a => (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
+  return { title: STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(nm)) ? '' : nm, pills: cardAtoms_(pills, STUFF.filters.filter(c => c.value !== ANY_ && c.value != null && !/^\d+$/.test(String(c.value))).map(c => String(c.value))).map(a => a.more != null ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'rec:' + a.f + ':' + a.more }, on: CARD_TOOL_[pickKey_(x)] === 'rec:' + a.f + ':' + a.more, text: a.say }) : (typeof cardSays_ === 'function' && cardSays_(a.f, a.say) ? pill_('choice', { do: 'card-tool', data: { f: a.f, k: pickKey_(x), t: 'says:' + a.f + ':' + a.say }, on: CARD_TOOL_[pickKey_(x)] === 'says:' + a.f + ':' + a.say, text: a.say }) : pill_('said', { data: { f: a.f }, html: esc(a.say) }))) /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); as it is: a name keeps its capitals. tools/checks/tag-taps.js */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two details of one value (a source that is its board) said once */
 /* A TASK'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no detail says it. */
 const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'taskName' : '');
@@ -1023,10 +1028,9 @@ function addrRead_() { const p = new URLSearchParams(String(location.hash || '')
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
-/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): an address with no path opens at the last path this device showed this person (or the guest); a #path is always honoured. because: should.now */
-/* Also run once the person is known (sign.js, after sign-in), if the address is still bare and they have not moved: a home screen app saves no #path. */
-function pathRestore_() { if (location.hash || PATH_MOVED_) return false; const k = keepGet_(pathKey_()), last = String((k && k.a) || '');
-  if (!/^#./.test(last)) return false; try { history.replaceState(null, '', last); } catch (e) { return false; } addrRead_(); return true; }
+/* NO LINK, THE FIRST FINDER STEP (owner, 4, 21 and 24 Dec; replaces reopening where you left off): atfamily.co.uk with no #path opens on the
+   first step only, signed in or not; a #path is always honoured. Kept as a name sign.js asks; it never moves you. tools/sweep.js back-lost */
+function pathRestore_() { return false; }
 document.addEventListener('DOMContentLoaded', () => { pathRestore_(); addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;

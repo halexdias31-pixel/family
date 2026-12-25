@@ -1,0 +1,53 @@
+# THE LIVE SITE WALKED SIGNED IN, NIGHTLY (owner, 24 Dec: nothing is ready unless walked as he would on a phone): tools/sweep.js on
+# https://atfamily.co.uk as the made-up test adult and child (made by the site's own sign-up), read only, at 390 px. Their "handle PIN" live
+# only in the repo's secrets SWEEP_ADULT and SWEEP_CHILD, never in the repo. A red night keeps ONE open issue (label sweep-signed) up to date;
+# a green night closes it.
+name: Sweep signed in
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: sweep-signed
+  cancel-in-progress: true
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Chromium
+        timeout-minutes: 3
+        run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Walk signed in
+        id: walk
+        env:
+          SWEEP_ADULT: ${{ secrets.SWEEP_ADULT }}
+          SWEEP_CHILD: ${{ secrets.SWEEP_CHILD }}
+        run: |
+          [ -n "$SWEEP_ADULT$SWEEP_CHILD" ] || { echo "no test account secrets set; nothing to walk"; exit 1; }
+          set -o pipefail
+          node tools/sweep.js --live --as adult,child --width 390 --workers 2 --budget 2400 --json signed-sweep.json 2>&1 | tee walk.log
+      - name: One issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.walk.outcome }}
+        run: |
+          gh api repos/${{ github.repository }}/labels -f name=sweep-signed -f color=d93f0b >/dev/null 2>&1 || true
+          n=$(gh api "repos/${{ github.repository }}/issues?labels=sweep-signed&state=open" --jq '.[0].number // empty')
+          if [ "$OUTCOME" = success ]; then
+            [ -z "$n" ] || gh api -X PATCH repos/${{ github.repository }}/issues/$n -f state=closed >/dev/null
+            exit 0
+          fi
+          body="$(printf 'The nightly signed-in walk of the live site went red (%s).\n\n```\n%s\n```\n' "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "$(grep -E 'sweep: (FAULT|[0-9]+ fault)|::' walk.log 2>/dev/null | tail -60)")"
+          if [ -z "$n" ]; then gh api repos/${{ github.repository }}/issues -f title="Signed-in live walk: faults" -f body="$body" -f 'labels[]=sweep-signed' >/dev/null
+          else gh api repos/${{ github.repository }}/issues/$n/comments -f body="$body" >/dev/null; fi
