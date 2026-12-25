@@ -1,824 +1,824 @@
 {
-  "_about": "THE OWNER'S ONE DOCUMENT, the website's document (owner, 8 Dec: \"everything that informs you about the website and how you work, centralised in ONE document, so if I repeat myself it's redundant and the document barely changes\"). It holds every wish, standing order and decision, the order of work, what is still open, what was rejected, and every feature or idea, each said once. It describes the final aim, not a first draft (owner, 24 Dec). Read it first in every session. docs/owner.md is drawn from it by the build (tools/owner-doc.js; never edited, never committed). Each feature with status `idea` is also a seedling item in the site (kinds.json `feature`, owner-only, in the Finder's Ideas). New owner words edit this file in the same turn (and are logged in docs/owner-queue.md); a wish said here is never said again in another doc (tools/checks/owner.js). Reorganised by subject on 25 Dec: where two decisions disagreed, the later one is kept.",
-  "statuses": {
-    "live": "on the site",
-    "built": "merged, not live yet or waiting on a step",
-    "progress": "in progress",
-    "waiting": "waiting on the owner",
-    "idea": "not started; a seedling in the site",
-    "parked": "not now; the owner decides when",
-    "built-but-off": "merged, but does nothing until the owner switches it on"
-  },
-  "model": [
-    "Purpose: @family is a web app for students and families, open to anyone; not a marketing site.",
-    "The core rule, above every other (owner, 22 Dec, said more than once): no unnecessary or duplicated source of truth, nothing arbitrary, nothing subjective, nothing hand-written or hard-coded. Everything is derived. Where something seems to need judgement (a level, an order, a count, a name), find the objective measure that decides it; if none exists yet, ask the owner, never pick. Where a choice is open, take the least arbitrary way (owner, 24 Dec: \"it's all got to be objective\").",
-    "Everything is a task, and all tasks are equal: they differ only by their details (kind is just one detail). Any task can carry any detail and hold text, photos and files.",
-    "The Finder is the only way to find anything; the one row and card draw every task; the one save keeps it; nothing is hand-typed that can be derived.",
-    "Done is a mark, given only by answering through the one pill; every attempt is kept, and ticking only marks, never hides.",
-    "What anyone sees comes only from sharing: every account is the same, with no roles and no special powers.",
-    "Content has two sources and one of everything else (owner, 21 Dec). Sources: (1) the extractor reads other publishers' papers and worksheets (past papers; 1st Class Maths and Corbett until their retirement) as faithfully as possible, for now; (2) the learning web starts from a few premises per subject and derives every topic from earlier ones: the long-term and eventually only source. Both feed the one store. One presenter (the one card) shows everything, whichever source it came from: questions, and the info cards the web derives for each topic to read first. Questions are derived from the web too. One marker marks every answer. A fault in any part is fixed in that one part, so it is fixed for every source.",
-    "Correctness first, and ready means walked (owner, 22 and 24 Dec): what matters most is that everything works and looks right without the owner ever testing it or meeting an error (see How we work: Ready means walked)."
+ "_about": "THE OWNER'S ONE DOCUMENT, the website's document (owner, 8 Dec: \"everything that informs you about the website and how you work, centralised in ONE document, so if I repeat myself it's redundant and the document barely changes\"). It holds every wish, standing order and decision, the order of work, what is still open, what was rejected, and every feature or idea, each said once. It describes the final aim, not a first draft (owner, 24 Dec). Read it first in every session. docs/owner.md is drawn from it by the build (tools/owner-doc.js; never edited, never committed). Each feature with status `idea` is also a seedling item in the site (kinds.json `feature`, owner-only, in the Finder's Ideas). New owner words edit this file in the same turn (and are logged in docs/owner-queue.md); a wish said here is never said again in another doc (tools/checks/owner.js). Reorganised by subject on 25 Dec: where two decisions disagreed, the later one is kept.",
+ "statuses": {
+  "live": "on the site",
+  "built": "merged, not live yet or waiting on a step",
+  "progress": "in progress",
+  "waiting": "waiting on the owner",
+  "idea": "not started; a seedling in the site",
+  "parked": "not now; the owner decides when",
+  "built-but-off": "merged, but does nothing until the owner switches it on"
+ },
+ "model": [
+  "Purpose: @family is a web app for students and families, open to anyone; not a marketing site.",
+  "The core rule, above every other (owner, 22 Dec, said more than once): no unnecessary or duplicated source of truth, nothing arbitrary, nothing subjective, nothing hand-written or hard-coded. Everything is derived. Where something seems to need judgement (a level, an order, a count, a name), find the objective measure that decides it; if none exists yet, ask the owner, never pick. Where a choice is open, take the least arbitrary way (owner, 24 Dec: \"it's all got to be objective\").",
+  "Everything is a task, and all tasks are equal: they differ only by their details (kind is just one detail). Any task can carry any detail and hold text, photos and files.",
+  "The Finder is the only way to find anything; the one row and card draw every task; the one save keeps it; nothing is hand-typed that can be derived.",
+  "Done is a mark, given only by answering through the one pill; every attempt is kept, and ticking only marks, never hides.",
+  "What anyone sees comes only from sharing: every account is the same, with no roles and no special powers.",
+  "Content has two sources and one of everything else (owner, 21 Dec). Sources: (1) the extractor reads other publishers' papers and worksheets (past papers; 1st Class Maths and Corbett until their retirement) as faithfully as possible, for now; (2) the learning web starts from a few premises per subject and derives every topic from earlier ones: the long-term and eventually only source. Both feed the one store. One presenter (the one card) shows everything, whichever source it came from: questions, and the info cards the web derives for each topic to read first. Questions are derived from the web too. One marker marks every answer. A fault in any part is fixed in that one part, so it is fixed for every source.",
+  "Correctness first, and ready means walked (owner, 22 and 24 Dec): what matters most is that everything works and looks right without the owner ever testing it or meeting an error (see How we work: Ready means walked)."
+ ],
+ "how": {
+  "Never stop": [
+   "Always keep working (owner, 22 Dec: the owner gives the vision; Claude runs with it): Claude decides the order of work from this document and, when nothing is running, starts the next item from its top, one priority at a time, finishing it before the next. Never sit idle waiting to be told; never ask what to do next or whether to keep going.",
+   "Never idle on an open question (owner, 24 Dec): while a question for the owner is open, Claude keeps working on everything that does not depend on the answer.",
+   "Report results in plain words."
   ],
-  "how": {
-    "Never stop": [
-      "Always keep working (owner, 22 Dec: the owner gives the vision; Claude runs with it): Claude decides the order of work from this document and, when nothing is running, starts the next item from its top, one priority at a time, finishing it before the next. Never sit idle waiting to be told; never ask what to do next or whether to keep going.",
-      "Never idle on an open question (owner, 24 Dec): while a question for the owner is open, Claude keeps working on everything that does not depend on the answer.",
-      "Report results in plain words."
-    ],
-    "When to ask": [
-      "Check this file first and never re-ask a settled decision (owner, 13 Dec). Ask the owner only for: spending money; deleting or changing his own data; privacy and who sees what; emailing anyone but him, or other outward actions on his accounts; new or removed features; the model itself (what a task, person or place is; how the Finder splits); and real choices only he can make.",
-      "Everything else: decide (pick the recommended option) and do it, in particular a change that raises no ratchet (duplicate facts, hand-written steps, kind or owner special cases, settings files, and the rest), adds no special case for one kind, person or screen, deletes something or turns two ways into one, or fixes something clearly broken.",
-      "A change to how the site looks: before and after screenshots go to the owner once it is live; it is always reversible."
-    ],
-    "Ready means walked": [
-      "Correctness before scope (owner, 22 Dec): the errors the owner may meet himself must be about 1 in a million. Every change is checked exhaustively, not by sampling: every question, card and screen it touches is rendered and exercised (its key scores, a wrong answer fails, nothing raw, broken or misplaced shows). A whole-site sweep walks every reachable Finder path and every card, on the built site and on the live site after each deploy, and any fault found becomes a fix in the system plus a permanent check. New scope waits whenever verification is behind.",
-      "The owner never tests anything (owner, 22 Dec): every change is verified by Claude before it is called done (render checks, spot-checks against sources, live looks), and nothing that changes what is seen is done until it has been looked at as rendered. Anything the owner would have had to test counts as a fault in how Claude works.",
-      "Nothing is called ready, done or working unless an automatic check has walked it exactly as the owner would on a phone and passed (owner, 24 Dec, after a 2019 paper opened to no questions): every past paper is opened through the Finder to its question cards, and every tool is used to its result, on every deploy; the sweep's random walk is not enough on its own. Anything not walked is reported as not checked yet.",
-      "Fix the system, never the instance (owner, 20 and 21 Dec): one size fits all, so the same extractor, importer, card, marker and answer display (how answers and worked solutions are shown) serve everything, and every problem is fixed where it comes from, so it is fixed everywhere at once; never fix the same problem twice. Every fault found becomes a permanent automatic check (a render check in CI, an import gate, or the deploy-time broken-question rule), so the owner is never the one who finds it; when one fault is found, look for the class it belongs to and fix the class."
-    ],
-    "Agents and pace": [
-      "Agents never trip over each other (owner, 22 Dec; replaces the earlier cap of up to three agents): Claude decides the order of work and how many agents run. Agents run side by side only on work that touches different files, each owning its own area; work that touches everything (like folding kinds) runs alone; only the main session writes this document; each agent merges main right before it merges.",
-      "Use the whole allowance (owner, 22 Dec): the owner's Claude plan resets every Saturday at 22:00 (UK); aim to have used all of it by then, so the money is fully used. Pace agents to the time left (with N% left and D days to go, about N/D% a day), adding agents only on work that doesn't overlap; never start work that isn't in this document just to spend usage."
-    ],
-    "Capture, don't start": [
-      "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
-      "Write it down at once and keep it tidy (owner, 21 Dec): the owner writes into this document by telling Claude in chat (a message starting \"For the document:\"; 22 Dec). That, and every decision, approval or wish he says, goes into this file in the same turn, and the updated document is sent back to him to check, so nothing is asked twice or forgotten.",
-      "Keep it one cohesive document (owner, 21 and 25 Dec): reword, merge duplicates and reorder so it always reads as one clear picture grouped by subject, with the order of work at the top, never a pile of additions; while doing so keep every rule's full level of detail and state each one outright, examples included, never compressed into a vague summary."
-    ],
-    "Refactor always": [
-      "Goal: the site just works. Normalise for conceptual integrity (owner, 13 Dec): one coherent design, as if one mind made it. Single source of truth: each fact defined in exactly one place, everything else derived, nothing arbitrary; track the count (tools/ssot-audit.js) and make it go down. Parsimony: the fewest parts and rules needed. Orthogonality: each part does one thing and combines freely, no special cases. Coherence: everything fits together consistently. Consolidation: many things merged into one.",
-      "Derive everything: nothing hand-picked that could be worked out from a root; a choice that is not a root is a bug. The roots: outside-world facts (curricula, exam boards' papers and schemes, Wikidata, the calendar, published texts); one premise per web; the owner's personal and business choices (his Docket, prices, places, people, the few style roots).",
-      "Turn examples into rules (owner, 22 Dec): when the owner hands over something arbitrary (a project, a text, a feature he likes), Claude finds the rule that lets it belong, writes the rule rather than the example, and accepts everything else the rule brings in. A thing that fits no rule is not added.",
-      "Work at the level of invariants (owner, 12 Dec): state each rule once, make it impossible to violate in the data (refuse bad data at save and import, not tidy it later), and let the code follow from the model. Above that: question whether a thing should exist at all; deleting a part beats improving it.",
-      "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case. Each feature tidies only what it touches.",
-      "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
-      "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions, and tell or ask him whenever a more unified way to treat questions and tasks (or any refactor) shows itself.",
-      "Have as many checks as you like to keep everything from increasing in arbitrariness and SSOTness (owner, 13 Dec): each hand-picked or repeated thing gets a ratchet check (only down, with planted breaks), e.g. tools/checks/finder-ratchet.js for the Finder."
-    ],
-    "Hard rules": [
-      "No AI in marking: one mechanical marker by question type. Never a wrong score where a sure key exists: Can not be marked yet instead of a guess (see Questions, answers and marking for written answers and sketches). Marking shows only the score, never the answer.",
-      "No real names, addresses, emails or spreadsheet ids in the repository. Never git add -A; never commit build output.",
-      "Merge every PR as soon as checks is green on its head. Never merge red; never empty commits, close/reopen or cancelled runs to kick CI.",
-      "Backups before any Ledger deletion."
-    ]
-  },
-  "priority": [
-    "The site must be usable: it feels instant. Stay on Google Apps Script and Sheets; hide latency by design (cached data at once, optimistic saves, prefetch, service worker). Cloudflare: not moving to it, at least not now (owner, 22 Dec); no paid plan.",
-    "Then: refactor until it is super stable."
+  "When to ask": [
+   "Check this file first and never re-ask a settled decision (owner, 13 Dec). Ask the owner only for: spending money; deleting or changing his own data; privacy and who sees what; emailing anyone but him, or other outward actions on his accounts; new or removed features; the model itself (what a task, person or place is; how the Finder splits); and real choices only he can make.",
+   "Everything else: decide (pick the recommended option) and do it, in particular a change that raises no ratchet (duplicate facts, hand-written steps, kind or owner special cases, settings files, and the rest), adds no special case for one kind, person or screen, deletes something or turns two ways into one, or fixes something clearly broken.",
+   "A change to how the site looks: before and after screenshots go to the owner once it is live; it is always reversible."
   ],
-  "order": [
-    "Refactoring and fewer SSOTs come first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
-    "One schema (owner, 12 Dec): take every count towards zero: the 40 settings files become one schema plus the owner's own values; owner special-case checks (~240) go to zero via sharing; labels come from field names; duplicate facts (25) go to zero; checks made unnecessary because the schema refuses bad data at save and import are deleted. One engine draws every Finder step, card and form from the schema. The next single job after the Finder fixes.",
-    "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
-    "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share and homework as tasks.",
-    "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
-    "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
-    "Print and post via Lulu (owner's test keys done, 13 Dec; being wired).",
-    "Queued (owner, 13 Dec), bare-bones on the one core, after the refactor items, each kept only where Content and the learning web's rule for tools, games and films lets it exist: reels as media tasks; files on tasks (Uploadable built, hidden); tools as tasks (speed reader, Gmail sync off, room organiser, LEGO verifier); games as tasks (Flappy Bird, emulators, 4-player chess, hometown racer). (The weekly email once queued here is deleted, owner 22 Dec.)",
-    "Building waits (owner, 22 Dec): no derivation build work (the derived maths build included) until the document is sharp and the owner says go."
+  "Ready means walked": [
+   "Correctness before scope (owner, 22 Dec): the errors the owner may meet himself must be about 1 in a million. Every change is checked exhaustively, not by sampling: every question, card and screen it touches is rendered and exercised (its key scores, a wrong answer fails, nothing raw, broken or misplaced shows). A whole-site sweep walks every reachable Finder path and every card, on the built site and on the live site after each deploy, and any fault found becomes a fix in the system plus a permanent check. New scope waits whenever verification is behind.",
+   "The owner never tests anything (owner, 22 Dec): every change is verified by Claude before it is called done (render checks, spot-checks against sources, live looks), and nothing that changes what is seen is done until it has been looked at as rendered. Anything the owner would have had to test counts as a fault in how Claude works.",
+   "Nothing is called ready, done or working unless an automatic check has walked it exactly as the owner would on a phone and passed (owner, 24 Dec, after a 2019 paper opened to no questions): every past paper is opened through the Finder to its question cards, and every tool is used to its result, on every deploy; the sweep's random walk is not enough on its own. Anything not walked is reported as not checked yet.",
+   "Fix the system, never the instance (owner, 20 and 21 Dec): one size fits all, so the same extractor, importer, card, marker and answer display (how answers and worked solutions are shown) serve everything, and every problem is fixed where it comes from, so it is fixed everywhere at once; never fix the same problem twice. Every fault found becomes a permanent automatic check (a render check in CI, an import gate, or the deploy-time broken-question rule), so the owner is never the one who finds it; when one fault is found, look for the class it belongs to and fix the class."
   ],
-  "decisions": {
-    "Model and tasks": [
-      "Everything is a task; all tasks are equal and differ only by their details (owner, 9 Dec). Anyone can make any task, a lesson included (owner, 22 Dec). Kind is just a detail, and category and kind are the same single detail; behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind. No tasks inside tasks; every group comes from Finder steps (settled).",
-      "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place and lesson stop having their own settings and code; a task's own details decide what it shows (tools/kind-props.js only down). Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
-      "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.",
-      "Tutor and venue fold into person (owner, 10 Dec): one kind a PR. A tutor's facets (rate, teaches, minHours, qualsParts, listed...) are ordinary person details; the backend's public profiles (payload tutors) are person rows joined by id. Until the top level is derived, a person who `teaches` stands on Tutoring and is open to anyone by one rule keyed on a detail (kinds.json details.door), never a kind. Old things rows stored as kind tutor become kind person by the owner job tutor-person-10dec (backup first). Then venue: its holds, goodFor, locality, focus, minCapacity and bestRate become person details, its ids (PL-...) are kept so a lesson's placeId still resolves, and venue pricing is unchanged.",
-      "Any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. A few are core fields every task can have, each with its own proper handling, not generic free text (owner, 11 Dec): when, length, price, place and people. Made by: every task records and shows who made it, automatically, the same way for everyone (owner, 11 Dec).",
-      "One time per task (owner, 11 and 13 Dec): a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place; it is when he plans to do it, orders the list and makes it overdue. A second date, `deadline`, is the last possible day (as in Google Tasks), shown by the same date rule right after it. Times always show in the device's own time zone, automatically (owner, 11 Dec).",
-      "Length and place: any task has a length and a place; its length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js). The site never totals task lengths (owner, 22 Dec). A task's place points to the venue's own person card, never typed text (owner, 11 Dec).",
-      "One repeat rule (owner, 11 Dec): every repeat is a start time plus an interval; daily is every 24 hours; there are no separate daily/weekly/hourly kinds (every 5 hours from 09:00 gives 09:00, 14:00, 19:00...; with no start chosen, 00:00). Missed repeats don't pile up: a repeating task resets at its next occurrence. Any repeat may end (`end`, the until date): no occurrence after it; past ones stay visible.",
-      "No parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
-      "Files and media (owner, 9, 11 and 24 Dec): any task can hold text, photos and files of any type (this replaces the info dump and the Drive replacement). Photos and files attached to tasks are kept behind the scenes in the site's Google Drive folders, in the owner's Google Drive, the task pointing to them. Media is a task holding a file (image, video, audio); icons are media with an image; mark schemes are a question's own marking data (see Questions, answers and marking); an info card is itself a task.",
-      "Links (owner, 9 and 11 Dec): any task can carry a link: `link` is an ordinary detail on the one add-task form and the one save; a lesson's or place's Meet link is its `link` (no `meet` field). A link and a file look and work the same: a tag you tap to open.",
-      "Titles (owner, 11 Dec): a title never repeats a detail the task already has: a film task is titled \"Leviathan\", not \"Watch: Leviathan\"; its Movie detail says what it is. No area or kind comes from a title prefix.",
-      "Names as their source wrote them (owner, 13 Dec): a name is said as its source wrote it, never re-cased; centuries in time's order (BC before AD); an episode is never a movie (it sits under its series).",
-      "Kept forever, deleted never shown (owner, 9 and 13 Dec): items stay visible forever: past lessons and events stay, and there is no time-based hiding anywhere (tools/checks/past-stays.js); the one exception is the owner's later rule for done one-off tasks in your own task list (see Docket). Attempts, done marks and messages are never purged (tools/checks/kept-forever.js). Nothing is deleted on the site (no Delete). A deleted thing (shared ones included) is never shown again, to anyone: no Deleted choice, no restore on the site; its record stays until the 30-day purge.",
-      "Settings are tasks (owner, 11 Dec): site settings now in code or settings files (prices, fasting rules, prayer lists and the like) become tasks visible only to the owner, with their values in the tasks' notes. Claude's notes live in the store like every other kind (owner, 15 Dec): the claude_notes tab is moved into the store by a backed-up owner job, its counts proven, then its tab no longer read.",
-      "Repeats reset at midnight (owner, 25 Dec): a daily task comes back undone at 00:00 in the person’s own time."
-    ],
-    "Docket": [
-      "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
-      "Docket order (owner, 10, 13 and 22 Dec): one flat list, no heading rows, ordered by due time and nothing else: a missed repeat just rolls to its next due time, so nothing piles up; an overdue one-off stays at the top; then dated tasks earliest first, with their dates; undated items last, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
-      "Done one-offs (owner, 24 Dec; replaces \"done items never drop out\" for your own task list): a one-off task ticked done stays crossed out until the day ends, then leaves your tasks; 'Done' is a Finder filter that still finds it.",
-      "No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
-      "Gemini reads the task list (owner, 22 Dec; Google Tasks dropped): the backend keeps a private Google Doc \"My tasks\" in the owner's Drive, rewritten from the Docket after every change; the Docket stays the one source of truth and the Doc is only a view, never read back. Gemini reads it through its Google Workspace app; ticking and adding stay on the site, Siri or Claude.",
-      "Siri (owner, 7, 12 and 13 Dec): one shortcut, plain words (\"Hey Siri, Family\", then say it); done, read and add, one authenticated call each; each person's own private address under their own card, never an owner special case."
-    ],
-    "Finder": [
-      "The Finder is the only way to find anything: no separate pages, every menu is a Finder facet, and every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight. No saved Finder paths and no typing or search in the Finder.",
-      "The Finder is derived (owner, 9, 10, 11 and 14 Dec): its steps come from whatever details the tasks carry; nothing is typed or fixed and no step order is typed. Every menu runs general to specific: the first screen is the most general stored detail that splits everything in view (today kind: Task | Person | Does not matter), then general before specific by nesting (facet A before B when every value of B falls inside one of A); of details that cover the same cards, the one with fewer groups is asked first (for example subject before level); non-nesting facets follow the learning web's build order. Entropy ordering was rejected. Under Task the steps split on the stored `activity` (questions, practicals, inserts, texts, icons, videos, chess...; Learn, Media, Chess and Tasks as doors are gone). Person holds tutors and places too.",
-      "The home screen (owner, 24 Dec; replaces \"the site reopens where you left off\", 4 and 21 Dec): opening atfamily.co.uk with no link shows the first Finder step only, signed in or not. Signing in or out changes only the data, never where you are (5 Dec). Phone back (or swipe) steps back one Finder step, and the address bar always matches where you are.",
-      "Order of choices within a step (owner, 24 Dec): natural order: numbers and years in number order, everything else alphabetical, 'Does not matter' first.",
-      "Does not matter and skipping (owner, 14 Dec, reversing 13 Dec): Does not matter appears on every step, the first too, first in its row; a step with only one option is skipped automatically. A \"Does not matter\" the person chose stays as a tag on the path at the top (\"Any subject\", \"Any exam board\"), tappable to go back to that step; only chosen steps show it, the next step's choices stay below, never a row of unchosen Any. Opening a paper from the menus, the marks step ('of 1', 'of 2'…) must be answered (or Does not matter picked) before its questions show (owner, 25 Dec: keep as now).",
-      "Topics nest as the learning web nests (owner, 22 Dec): no fixed depth and no level names (topic, subtopic are arbitrary): a layer of the web becomes a Finder step only where it branches into more than one choice; a straight chain collapses; each step is named by what it holds. A set step is called set for every source.",
-      "Learning web in the Finder (owner, 24 Dec, least arbitrary; replaces the one Info cards choice every info card shared, 13 and 21 Dec): an idea's info card and its questions are all items under that idea, ordered by steps to solve (the info card needs none, so it comes first); there is no separate 'info or questions' step.",
-      "Step names come from the data (owner, 9, 10 and 21 Dec): no artificial names or groupings. A step's name is its detail's own field name, said by one rule (fieldWords_; a field that reads badly is renamed, never labelled); the nine hand-written labels in schema.json go. No hand-typed door or shelf names anywhere: no find labels, no details.door, no shelf keys, column, facet or word; no grouping comes from a kind (tools/checks/step-names.js).",
-      "No empty door (owner, 10 Dec: \"Nothing here yet\" must not exist): a door or step is offered only when it has items for that viewer, so an empty screen cannot be reached; an address that lands on one (a signed-out home-screen app at Tasks) steps back until something is there. The empty look and its word are gone (tools/checks/no-empty-door.js).",
-      "The path shows only steps (owner, 10 Dec): the signed-in account's name or handle is never on the Finder; the path is @f. and the Finder's steps, signed in or not (replacing the handle pill of 4 Dec and its tap to sign out) (tools/checks/path-steps.js).",
-      "Cards only at a finished branch (owner, 14 and 15 Dec): no own-card and no Sign in exception: one's own card and the Sign in card are ordinary cards, reached through Person's steps like any other; live-check, smoke and the checks that sign in walk there (tools/lib/own-card.js SIGN_STEP; tools/checks/leaf-cards.js)."
-    ],
-    "Cards and look": [
-      "The one card (owner approved, 13 Dec: card version 4, supersedes the earlier card spec; mock: card version 4): a card is its details, by three rules only: (1) every detail the path has not chosen is a tag; (2) a value with parts is one tag per part (a date: weekday, ordinal day, month, time; people one each; a number keeps its unit; the mark \"0 of 2\" is a \"0\" tag and an \"of 2\" tag); (3) a tag is as big as what it holds (sentences wrap, pictures fill; no wide or picture special style). Everything is derived: where the mock and a derived rule disagree, the rule wins. The title is unique to an item; a question's name is its words, its number a detail.",
-      "One tag order (owner, 13 Dec): one site-wide order, general to specific, the same position on every card: picture, name, when, length, people, place, subject, link, words, done, notes, share.",
-      "What a card never shows (owner, 13 Dec): no history, defaults, codes or ids; no invented initial; no headings on any list (one flat list by due time, overdue and now first, the undated last). A value that is only a field's own name (\"Account\") is no tag. A value tag is the value only (\"home\", never \"Place: home\"). No how-soon tag (it repeated the date): the weekday tag says Today, Tomorrow or Overdue when true.",
-      "Values and parts (owner, 13 Dec): a written string is one value, never split at \"and\" or \"&\"; a value with parts is one tag per part, uniform, never grouped with \"|\". A list of records is read as its records. A text tag ends at a sentence end, or is whole, never mid-word. (A qualification is one tag: see People, sharing and privacy: Person cards.)",
-      "Tags are the only controls (owner, 13 Dec; replaces the earlier tag-tap rule; restated 23 Dec): no buttons, the same everywhere, no per-kind variants. A plain value is a description tag and is not tapped (topic, marks and the like do nothing; attempts stay stored). What a record allows is an action (property) tag named as an adjective and tapped to do it: Shareable, Readable (read aloud), Drawable, Answerable; each only where the record's data allows it. A link opens, a picture shows full size, the notes tag is typed. Notes and share are details (notes typeable, share tappable), and so are a question's own aids (a ruler it needs, from its own data) and its Mark scheme tag, one tappable tag each in the same order, never a separate toolbar or per-kind buttons. Sign out, Change PIN and the Siri address stay tags on one's own card.",
-      "One writable tag (owner, 13 and 24 Dec): every card has one text box, one word everywhere (Write…); every answer on every record is typed there and marked when you press Enter (Go): a task \"done\", an open question, a choice question by its letter or option; no choice buttons, no tap-to-done, no Submit tag. After Enter it is empty again, what was written is kept as an entry, and the mark (\"1\" · \"of 1\") says done.",
-      "What every card wears (owner, 13 Dec): every shared task shows its people (first names, one tag each), and every card its notes, one rule. A record with a picture wears it: a person's photo, a film's or video's Drive file thumbnail (its link); none invented. A row said done (done: true, or ended or cancelled) reads as done the same as a tick.",
-      "Dense tags (owner approved, 13 Dec): one tag look everywhere: padding 1px 7px, 3px between tags, a 1.5px edge, line height 1.3, 14px type; a card 6px inside, 16px round; pictures about 70px tall, 12px round; a tappable tag keeps a 32px hit area, never a bigger look. One look for all; only chosen (filled, in the path) and not chosen (outlined) differ.",
-      "One tag line (owner, 14 Dec): every tag in a row shares the same top edge; one ink and one weight for every tag; every pill hugs what it holds; no colour or size typed in the page's code (one colour set, one tag height); no word said twice across a card's tags.",
-      "Every picture a pill (owner, 10 Dec): every picture the site draws (img, picture, video, canvas, a face photo, a background-image tile) takes one rule in css/020-base.css, border-radius: var(--pill): the pill's one radius, at most half the shorter side, so a small picture reads as a pill and a big one keeps the pill's corners. No per-picture radius anywhere (tools/checks/pictures-pill.js proves it on the guest home, Media and a card). (Redrawn paper diagrams are drawings, not pictures: see Diagrams and drawing.)",
-      "Black and white (owner, 21 Dec): black background, white text, everywhere; no other colours. Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (Menlo on Apple, Consolas on Windows), from the one font token. Sizes come from the style roots by rule.",
-      "One layout on every screen (owner, 14 Dec; replaces the side-by-side cards of #2448): phone and PC look the same, one column of cards a phone's width, centred, the path above; nothing changes with the screen's size but the centring (tools/checks/layout-same.js).",
-      "Dates and numbers (owner, 13 and 14 Dec): a date is four tags (weekday, ordinal day \"14th\", month, time); a list of numbers is said as a list; a question's number is said once (\"1\", not also \"Q1\") and, as a value with parts, is one tag per part: \"1(ai)\" is three tags, \"1\" \"a\" \"i\" (not yet so in the code, 22 Dec).",
-      "Words (owner, 21 Dec): site wording is cut to the minimum: hand-written phrases removed wherever a value or derived word can say it. Words and labels come from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. The bottom-row actions are one data list.",
-      "Files open by a tap, played in Drive itself, never embedded in a frame (owner, 13 Dec, iPhone); a film or video shows its file's own poster.",
-      "Tools and games are tasks, not card buttons (owner, 13 Dec): a general tool is never a card button, a Share option or a door of its own: each tool or game is an ordinary task whose activity is the tool or game, found under Task by its activity's group (Tools, Games; e.g. Task › Tool). Tools: the calculator, print and post (Lulu), the e-ink screen, the speed reader, the LEGO verifier, the room organiser, Gmail sync (built, off). Games: chess (two players on one device), chess for four (a stub), Imposter, Flappy Bird, the console (emulators) and the hometown racer (data/settings/schema.json task items). Which of them may exist is decided by Content and the learning web's rule for tools, games and films."
-    ],
-    "How the site moves": [
-      "One rule for every change (owner, 23 Dec, after a screen recording showed the page zooming, the path re-laying itself and choices fading): one rule for every change from one state to another, unified and stable before it is fancy: if a simpler way is steadier, the simpler way wins, and no screen gets its own kind of motion. Built once for every step and checked in a real browser at phone width.",
-      "Intuitive, not clanky (owner, 20 and 21 Dec): every tap responds in the same frame and is seen at once; a repaint at the same address changes only what changed, and an answer changes only what it changes (questions keep their order; nothing is re-sorted by what an answer changed).",
-      "A tap (owner, 23 Dec): nothing moves except the tapped tag, which joins the path (it fills as chosen at once); everything already there stays exactly where it is, with no zoom, no fade and no re-layout. While the next choices load, the old choices stay where they are, dimmed and untappable, then swap for the new ones (this replaces, for Finder steps, the 13 Dec pulsing blank outlines of the choices to come). Going back follows the same rule: the tag leaves the path, everything else stays put, and the earlier choices return in place.",
-      "Waiting for a value (owner, 13 Dec; replaced \"while it loads, the path alone\", 6 Dec, and \"no loading indicator\", 7 Dec): a value on a card not ready yet is drawn as a blank tag outline of the same shape, gently pulsing, until the real value arrives (js/view.js pending_, css .pill.pending: the one placeholder, no per-screen or per-kind spinner). Saves show at once, save through the outbox with retry, and a save that finally fails is undone on screen and said with one tag.",
-      "No zoom (owner, 23 Dec): the page never zooms by itself (double-tap and input zoom off); only the person pinching zooms.",
-      "Card tools open in place (owner, 23 Dec): a card tool (read aloud, draw) opens inside its own card; cards below simply move down to make room. A card that no longer belongs to a filtered view once answered (e.g. Unanswered) leaves at once after marking.",
-      "Offline and failures (owner, 20, 21 and 23 Dec): one failure look: offline, load failed and save failed are each one plain tag in the normal tag style where the content goes, no banner, box or colour of its own; it retries by itself and on a tap (tools/checks/fail-look.js). With no signal, everything already shown stays, new choices stay dimmed and the site retries by itself, with one small offline tag in the path."
-    ],
-    "Questions, answers and marking": [
-      "One shape for every question (owner, 24 Dec): what is asked (words, and a picture if needed), where you answer (derived from the answer), and how it is marked (code comparing with the answer, within the paper's tolerance); every subject and kind uses the same card. A question with parts (1a, 1b, 1c) is one card per part. A question keeps its paper's order, each number once; a question printed alike by more than one board is one question.",
-      "Questions as items (owner, 23 Dec): a question is an item you can navigate to and answer any time; every attempt is kept and you can always try again; past attempts show only on the question itself. Questions and imported learning items cannot be deleted by anyone. Tutors never make or set questions (owner, 24 Dec): every question already exists in the site's library.",
-      "Tags on a question card (owner, 23 and 24 Dec): what the Finder path already chose is never repeated; the card shows only what is its own (e.g. a part letter or topic), then two marks tags, one for the total marks available and one for the marks you have. When marked, the marks-you-have tag changes (e.g. 0 becomes 2); nothing else appears. When you try again, the marks tag shows your latest attempt. The marks tag is the only sign a card was answered (0 before, your score after); answered or not is a Finder filter. No progress tag (such as \"Carry on, 2 of 20 done\") appears after answering; the owner never asked for one (24 Dec).",
-      "Done is a mark (owner, 9 and 11 Dec): a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything. Answering is the only way to complete, and every item is answerable; lessons are never auto-done: someone ticks them.",
-      "One pill, one store (owner, 9 and 11 Dec): whatever anyone types in a task's pill (answers, notes, outcomes) is kept on the task itself as a list of entries, one per person and occurrence; there is no separate answers store, and no item field says done: done is an entry. On a plain task exactly \"done\" (any case) completes it and anything else is a note (replaces the Reply button); on a question it is marked as the answer. A wrong answer can be retried and stays not done but shows it was tried.",
-      "No attendance feature and no outcome words (owner, 9 Dec; reconciled 11 Dec): \"done\" is the only special word. A late cancellation is done plus a note; anything else typed (\"absent\", \"cancelled\", how it went) is just a note.",
-      "Typing an answer (owner, 24 Dec): it is marked when you press Enter (Go). One text box per card, even for several answers, typed in order (e.g. 'x=3, y=5'), read by code. Gaps in a table or tree are answered in the same one text box, in order (e.g. '0.3, 0.7, 0.6, 0.4'). Maths is typed plainly (3/4, x^2, sqrt(5)) and the card shows it drawn properly as you type. A number answer is typed on the number keys (4 Dec).",
-      "Units (owner, 24 Dec): where the paper prints the unit after the answer space, the unit is shown beside the text box; typing the unit or leaving it out scores the same. A letter the question uses as a variable is no unit (21 Dec).",
-      "Where you answer (owner, 24 Dec): it is derived from the answer itself for @family's own questions: words and numbers in the text box; points, lines, shapes and curves on a grid (the question's own grid, or one worked out from the answer's coordinates). A question copied from an exam keeps the exam's answering space; where a question has a grid or diagram, that grid is also the answering space (see Diagrams and drawing).",
-      "Marking happens in one place, on the server (owner, 24 Dec, chosen for uniformity): the phone sends the answer and gets back the mark, so no card needs its answer on the phone and every card's words (questions, info cards, textbooks) load the same way, built into the site; hiding answers is a side effect, not the reason.",
-      "Marked exactly by type (owner, 7, 8 and 14 Dec): one mechanical marker by question type, no AI marks and no AI feedback. Algebra: an equal answer gets the mark and an unequal one never (2(x + 1) = 2x + 2); a drawn answer is marked by its geometry; a tick is a tick however it is typed (18 Nov).",
-      "Never a wrong score (owner, 7–15 Dec; Hard rules): a key is used only where it is sure and scores itself first; a key whose maths was lost marks nothing; a question whose words cannot be read, or that names a figure it cannot show, is not shown; Can not be marked yet instead of a guess. No more broken questions than today (a ratchet, 14 Dec: \"he keeps finding broken questions\").",
-      "Every answer is marked automatically by code, never AI (owner, 24 Dec): essays, long explanations and describe questions too, from what can be measured against the mark scheme (its points, key terms, required quotes or evidence, structure); rough sketches too, from their measurable shape (rising, falling, turning points, crossings, region). For these the owner accepts that marking is not 100% accurate; it is refined over time against real mark schemes. Reading aloud is marked by speech-to-text in the browser, then the normal marker (never AI judging; 22 Dec).",
-      "Marks are steps (owner, 22 and 24 Dec): each mark is one checkable step, so a 3-mark question has 3 steps (one mark per derivation step needed, each correct step earning one); borrowed mark schemes are split into steps the same way. None/Some/All follow from this.",
-      "A mark scheme is not a separate card (owner, 24 Dec): it is the question's own marking data, read on the same card through a Mark scheme action tag.",
-      "Mark only (owner, 22 Dec): after answering, a card shows only the mark, never the derived working or the answer; the reasoning lives on the topic's info card; one card marks the answer right or wrong.",
-      "Your mark (owner, 22 Dec; replaces \"a question's state is unanswered / answered / correct / incorrect\"): one detail per person, derived from their latest attempt's score against the question's marks: Unanswered, Can't mark yet, None, Some (part marks) or All (full marks); offered in the Finder like any detail. The exact \"N of M\" shows on the card, never as a Finder step. A filter applies at once (owner, 22 Dec): with Unanswered chosen, a question you answer stops being unanswered and leaves the view straight away; the same for every value.",
-      "Maths drawn as maths (owner, 16 Nov, 21 and 22 Dec: \"the notations look goofy\"): notation from any source is typeset as maths (fractions in an index as small stacked fractions, subscripts on their base's row, vectors in brackets), and marked the same way it is drawn.",
-      "Corbett handwritten answers: trying a stronger open-source handwriting reader is approved, trusted only if it is never wrong on a gold set."
-    ],
-    "Diagrams and drawing": [
-      "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
-      "Web diagrams are generated from the definitions (owner, 22 Dec): e.g. a 3-4-5 triangle drawn from its data; no hand-drawn pictures in the web.",
-      "Past-paper diagrams are redrawn (owner, 25 Dec): every line diagram, graph, grid, table, shape and tree is redrawn by the site from the PDF's own positioned lines and text (black and white, site font), mechanically, never by AI; only real photos or scanned art stay pictures. The whole question is rebuilt from positions too: each answer choice a separate choice, fractions stacked, tables with their rows and columns. A redrawn diagram fills the card's width. It is copied exactly as the paper drew it: a 'not drawn accurately' diagram stays inaccurate and keeps its note. A permanent check compares every rebuilt question with its PDF.",
-      "Drawing answers (owner, 24 and 25 Dec): where a question has a grid or diagram, that grid is also the answering space: you draw on it as in an exam, straight onto the paper's own grid (it is the drawing area; no separate pad). You draw with a finger; what you draw snaps to the grid when you lift it.",
-      "Drawings are marked by code (owner, 24 Dec): every drawing, curves and sketches included, is marked mechanically by code from features that can be checked exactly (through these points within the paper's tolerance, bounded by these lines, this region shaded), never by AI."
-    ],
-    "Content and the learning web": [
-      "The summary (owner, 22 Dec): fewest sources of truth; everything derives. The web gives two things, information and questions; marking follows from the question. The document describes the final aim: the whole web, without limit (owner, 24 Dec).",
-      "Everything derives from first principles (owner, 21 and 22 Dec: \"the web teaches itself\"; \"questions, marking, answers, information cards, all of these derive from the first principle\"). The first principles, the premises, are the one hand-written source; everything else traces back to them. The learning web reasons its topics by logical derivation from the fewest premises per subject, each topic from earlier ones like a proof (maths starts from a series of numbers), presents each topic as information to read, and from them derives the information cards, the questions (every kind of variation and difficulty), their answers and how they are marked. Nothing in this chain is hand-written; hand-written question templates are a stopgap only where the derivation cannot yet produce them. A web topic is a Finder choice. The web never reads outside sources: curricula, Wikidata and textbooks are only views mapped onto it afterwards. No limit: the web keeps deriving as far as the reasoning goes (owner, 22 Dec).",
-      "Premise layers for every subject, cut to the fewest, most fundamental presuppositions: keep only what cannot be derived and derive the rest (owner, 22 Dec: English too, cut from its six draft premises to the fewest). The shared roots are logic, collection, equality, sign and before-after; for maths exactly one premise, the series of numbers (every number has a next one; owner, 22 Dec): space and shapes are derived from numbers too (a point is a pair of numbers), never a second premise; anything that can be worked out from these (counting, order, adding, multiplying, place value…) is derived, not a premise. Approved by the owner (21 Dec) to wire into the live site, English first.",
-      "Three kinds of content (owner, 22 Dec): everything is one of three: derived by the web; a record (something that exists and cannot be reasoned out: texts, icons, events, measurements, what a tradition holds); or a person's own task data.",
-      "@family levels are derived from the web (owner, 22 Dec): a topic's level is its depth above the premises; UK tiers and grades are only a curriculum view. Learning is not limited by level: students filter it themselves.",
-      "Names of ideas (owner, 24 Dec): ideas are named only by what derivation gives them (technical, e.g. 'next of next' rather than 'Adding'), never by borrowed everyday or curriculum words (those belong to views). Everyone always sees ideas by their derived names; there is no switch to everyday words or to another language's everyday word. Students are not shown what an idea was derived from. Wording the web produces may read stiffly at first; that is accepted (owner, 22 Dec).",
-      "Subjects emerge (owner, 22 Dec): the web finds the subjects it needs as it derives (e.g. religious studies resting on English); a subject is a cluster of topics, named by what distinguishes it from other clusters, matched to the real-world subject name. Nothing about subjects is hand-set. All subjects matter equally, with no hand-picked subject lists. Subjects are views of the learning web; until a subject has a web, the register's view is its only one.",
-      "A topic's set is a ladder (owner, 22 Dec): one question per genuinely different kind the idea can be asked (only the numbers vary, never the count; it ends by itself), ordered by difficulty, and difficulty is the number of derivation steps needed to answer it, worked out, never set by hand. No chosen count of questions anywhere. A kind is derived from the idea itself: each quantity in the idea's relation can be the unknown (forwards and backwards: 3+4=? and 3+?=7), times each way the web can show it (symbols, words, a diagram); so the kinds come from the idea's own parts, not a hand list.",
-      "Info cards (owner, 13, 21 and 22 Dec): generated automatically from the learning web, never hand-written and never editable; each is an ordinary task with read-only text, found under its idea like everything else, never a separate textbook activity, kind or door (tools/checks/info-cards.js); one way shows read-only text for every info card (js/shell.js cardWords_). One card per idea in the web; where the web branches, each branch is its own card. Like a CGP textbook page broken into subtopics: a topic splits into subtopics wherever there is a real distinction, each subtopic with its own information; length follows the distinctions, with no fixed size, and a topic with no inner distinction is one card.",
-      "A practical is information, not a question (owner, 22 Dec): it is shown like an info card, as steps to follow; only questions derived from it are marked.",
-      "Reading texts (owner, 22 and 24 Dec: like a reading scheme, small phonics first, then growing, from first sounds to long books): reading texts for English are generated by code from the learning web (only sounds and words already derived), never chosen or written by hand. A passage's level is objective, the deepest sound-letter link or word in the English web it needs; a passage sits at level N only if every word in it can be read from links and words at or below N (rule-breaking words count where the web records them). The web writes its own graded passages from what is known so far, and a real book or text is a record placed at the level its words reach, never by judgement.",
-      "Words (owner, 22 Dec; replaces \"English is the source for words\"): meanings sit underneath, shared by every language; each language (English, Brazilian Portuguese, …) is its own web of sounds, roots and words pointing at those shared meanings; no language is the master copy, and the web must work for every language. Words are derived from roots where the language follows its rules; words that break the rules (most root words and irregulars) are recorded, as few as possible, like observations. Word problems and every sentence the web produces draw their words from these webs, never from a hand list. Don't over-invest in deriving words.",
-      "Real-world facts are observations (owner, 22 Dec): prices, distances, boiling points live in the web as recorded observations, under science's \"what happens can be seen or measured\"; each is a source of truth like a premise, as few as possible.",
-      "Texts and history are observations (owner, 22 Dec): the Bible, the Church Fathers, novels and events enter the web as recorded observations, things that were written or happened, which cannot be reasoned out; information and questions are derived from them like anything else.",
-      "Theology and ethics as a secular study (owner, 22 Dec): the web records what each tradition or thinker holds (\"Orthodoxy teaches X\") as observations, never asserting the claim itself; every tradition can sit side by side.",
-      "Records live in the web and exist only because a derived topic needs them (owner, 22 Dec; that is the only reason): icons, books and writings (the Bible, the Church Fathers, set texts, textbooks) are records inside the learning web, under the topics that need them, found through the Finder like anything else, never separate sections. A person's own task pointing at something does not justify a record: personal content stays inside that person's own task. None is added just because it is wanted; records join as the web reaches topics that need them, so the selection grows from the web, not from a hand-picked list.",
-      "Tools, games and films follow the same rule (owner, 22 Dec): a tool or game (calculator, LEGO verifier, room organiser, Imposter, print and post) exists only because a derived topic uses it (the calculator from arithmetic, Imposter from word meaning), or because it acts on a person's own things (widened, 22 Dec: the room organiser on your room, the LEGO verifier on your builds), so those stay. A film, video or reel is a record and stays only if a topic needs it; anything with no topic needing it goes, and films no topic uses are made inactive, not deleted. Chess: played games are recorded events under a chess topic the web derives from the rules of chess (moves, check, mate); until that topic exists, chess stays as it is.",
-      "Order of growth is measured, never picked (owner, 22 Dec): languages are added most-spoken first (by speakers worldwide); countries' curricula and past papers largest first (by number of students)."
-    ],
-    "Sources and records": [
-      "Imports: one machine for every paper in every country (owner, 9 and 22 Dec): past papers and worksheets from any publisher, board or country go through the same reader, presenter and marker. It is slow to make it good on the first source (UK papers), but every source after that costs little, because each fault fixed teaches the machine for all. Every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository; no code names a source: how its papers read (`read`), its spec codes (`spec_code`) and its own sets are properties of its entry (tools/checks/source-ratchet.js, allowlist tools/source-ratchet.json, only shrinks). Made by for imported items is the source or company, recorded per item. Paper sources are not items.",
-      "Chains of authority (owner, 22 Dec): each source sits in a chain of authorities derived from the data, e.g. publisher (1st Class Maths) → exam board (AQA) → national authority (UK government or its regulator) → any body above it, up to the international standard at the top of every chain, UNESCO's ISCED (International Standard Classification of Education), so levels and subjects from any country map onto one universal scale, as a view; the chain is recorded per source, never hand-guessed.",
-      "Past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths, until its retirement).",
-      "Real exam past papers stay as practice (owner, 22 Dec): they are what real exams look like. Their answers are worked out by the site from the question, the same way as the web's; a borrowed or handwritten answer sheet is only a cross-check, and no answer key is transcribed.",
-      "Company worksheets retire now (owner, 22 Dec; replaces retiring them topic by topic as the web covers each): all company worksheets (1st Class Maths, Corbett and other unstandardised publishers) are made inactive, not deleted.",
-      "Borrowed info cards and textbook pages retire (owner, 24 Dec; replaces folding textbook chapters into info cards and hiding them as the web covers them, 13 Dec): exam boards' own info cards and textbook pages retire; there is one way, derived; @family's derived cards replace them.",
-      "Year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected. People and places are items like everything else."
-    ],
-    "Languages and countries": [
-      "Any country, any language (owner, 22 Dec): content is stored once, language-free where possible (concepts, numbers, maths), and every language and every country's curriculum is only a view over it. English and Brazilian Portuguese first; the UK and Brazil (BNCC) curricula first; adding a language or a country never means rebuilding content.",
-      "Portuguese means Brazilian Portuguese (owner, 22 Dec): Brazilian pronunciations and spellings only; words and sentences labelled Portugal-only are left out; a European Portuguese view can be added later the same way.",
-      "Universal (owner, 22 Dec): the site is usable anywhere in the world; every country's levels and subjects are a view mapped onto ISCED. The basic subjects come first.",
-      "Which language the site shows (owner, 25 Dec): always the phone’s language setting; there is no language choice on the site, for anyone."
-    ],
-    "People, sharing and privacy": [
-      "What anyone sees comes only from sharing (owner, 9 and 11 Dec): every account is the same, with no special powers at all; no roles and no relationships (family, teaches) control anything (tools/checks/per-task.js); the parent link works only by automatic sharing (below). The owner's powers come from the site's settings tasks being shared with him, never from checking his email.",
-      "People (owner, 11 Dec): a person is just a task that has an account: one kind; \"can sign in\" is a detail of the task. Accounts and profiles are the same thing (an account is a profile that can sign in); a profile is a task about the person, shared like any task; a profile photo is an image on the profile task; your own card is your settings. Places (venues) are accounts no one signs into; lessons are shared with them like with a person.",
-      "Person cards (owner, 24 Dec; replaces splitting a qualification into a subject tag and a degree tag, 13 Dec): each qualification is one tag (e.g. 'Maths A-Level B'); its board and year show when you tap it; everyone sees everyone's qualifications and grades. People under 18 keep showing by first name only, for now (owner, 10 Dec).",
-      "Open to anyone (owner, 9 and 10 Dec): the whole site, learning content included, is open to anyone: no sign-in page and no Guest button; it opens straight on the Finder, unlocked. A phone remembers a person's tasks one way for everyone (js/store.js dataKeep_), cleared on sign-out.",
-      "Anyone signs up (owner, 22 Dec; replaces \"nobody signs up\"): everyone makes their own account, one way for everyone, and a child's account is then linked to its parents. The named parent must confirm before the link takes effect; a child who signs up and names a parent can use the site fully at once, and only the parent link waits for the parent to confirm (owner, 24 Dec). Young Giants learners get accounts like everyone else (one rule for all); anything they shouldn't be opted into is simply unticked (24 Dec). There is no AI account: Daive is deleted (owner, 22 Dec: it was made to answer questions, and the site has no chat).",
-      "The parent link (owner, 22 and 24 Dec): its only effect is automatic sharing: every task a child makes or is given is also shared with their parents, so \"only sharing decides what anyone sees\" stays true. A parent sees everything their child sees: tasks, lessons, answers and marks. A parent sees their child's week as a Finder view (that person, answered, this week); there is no weekly email (deleted, 22 Dec).",
-      "Signing in (owner, 10 and 11 Dec): the Sign in card under Person is the only way to sign in, taking handle and PIN in its one pill (no small card rule; tools/checks/sign-pill.js); no sign-in button anywhere else. It says what it is doing: \"Signing in…\" on the item at once, then the answer or the error on the card, never silence. One handle per account (no old-handle list). A device stays signed in until Sign out, with no expiry or timeouts, on any number of devices at once.",
-      "Forgotten PIN (owner, 24 Dec; replaces \"the person asks the owner, who asks Claude to reset it\"): a forgotten PIN is reset by a parent (for a child) or by the owner; no email reset and no forgotten-PIN email.",
-      "Sharing (owner, 11 Dec): anyone can share any task with any account; sharing is always full access: everyone on a shared task sees it, types in its pill and ticks it for themselves (done on a shared task is per person, final), with no view-only sharing; nobody can remove themselves from it. No sharing a group of tasks: learning resources (questions, papers, cards) are already tasks shared with everyone. Homework is not a feature, just a task the owner makes and shares. Sharing a task with an account (how it is done from a card): undecided, left as it is.",
-      "Share (owner, 9 and 13 Dec): the one place to send anything, the same on every card: copy link, image of the card, share with people, email a worksheet. Print and post and the e-ink screen are tools, not Share options (see Cards and look: Tools and games).",
-      "Everything typed is private (owner, 9, 15, 19 and 24 Dec): every entry in a task's pill (answers, notes, how it went) is seen only by the person who typed it, and by a child's parents through the parent link, e.g. the tutor leading a lesson keeps a private log per occurrence, not messaging. Every account is private to its owner: a tutor never sees a student's answers or marks from the tutor's account (only the student and their parents do); there are no summaries of others' attempts and no progress view; the old tutors' view of children's answers (the answer kind, submissions.kids) is removed (tools/checks/answers-own.js). (24 Dec replaces \"only a child can see their stored answers\", 19 Dec, as far as parents are concerned.)",
-      "Children see less by age rating only (owner, 22 Dec): a record carrying an age rating (a film, for instance) is not shown to a person under that age; the age comes from the person's birthday, and people with no birthday on file see no age-rated record until they add one. Nothing else differs for children: prices and everything shared stay visible; there is no hiding by age.",
-      "No messaging (owner, 13 Dec): there is no messaging between people on the site; the only way to communicate is sharing tasks.",
-      "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch.",
-      "A shared task is ticked per person (owner, 25 Dec): everyone a task is shared with has their own done; one person ticking it does not tick it for the others."
-    ],
-    "Lessons, new tasks and reminders": [
-      "New task (owner, 24 Dec; replaces the 20 Dec card whose Write… and Enter added the task and whose When, Deadline, People and Link boxes were filled before adding, and the 13 Dec \"no New task\"): new tasks are made from a 'new task' card at the top of your tasks, like the sign-in card, shown only to a signed-in person: type it, tap Add; due time, notes and people are optional tags on it afterwards. It adds an undated one-off to their own tasks, made by them, through the same one save the Siri address adds with (backend post-account.gs docketDo_; js/sign.js newTask_). People are first names; the task joins their tasks by the one sharing set, people, no new who-sees rule. Dates by the one shared reader only; no pickers, no special screens.",
-      "Lessons and bookings (owner, 9, 10, 15 and 24 Dec): a booking is a task with activity booking (a time, a place and a price); booking a lesson is adding a task; no lesson requests. For now anyone can make a task or lesson with anyone, tutors or parents alike; nobody assigns tutors. A club is a task shared by many. A lesson card shows its people, place, time and price as tags.",
-      "Who sees whom on a lesson comes from its task, not the log (\"everyone on the lesson task can see each other\"): a booking task's maker, people and shared_with all see each other, each one's teaching seat from their own account; the event log's Book and Cancel rows are no longer read for it (backend booking.gs participantsOf, people.gs seesWhom_; tools/checks/signin-reads.js).",
-      "Lessons in the Finder (owner, 24 Dec): a tutor simply goes through the library's questions with the student or class through the Finder; lesson work is picked live from the Finder. In a group, each student answers on their own phone and account. Nobody is notified when a student finishes at home.",
-      "Money (owner, 22 Dec; replaces 13 Dec \"seen by its maker alone\"): price is just a detail on a task; a task's money details (price, tutor pay, profit, venue cost, card fees) are seen by everybody on the task, children included. Money totals are just the Finder summing the price detail over whatever is selected; no special money code. No payments or invoices yet; paying and invoices come later (owner, 22 Dec).",
-      "One price formula for every lesson (js/core-price.js; Nov): a lesson's price always comes from the one formula, never typed (22 Dec): per-tutor subject and level multipliers, the discount off the teaching, each extra seat the tutor's own share, bank holidays by formula, never a list.",
-      "Reminders (owner, 13, 22 and 24 Dec): notifications (a ping before a task or lesson) are phone push notifications from the home-screen app, for anyone who opts in. Reminders are opt-in (22 Dec; replaces the Young Giants smsNever rule): anyone on a lesson switches them on for themselves; nobody is special-cased, and a family that never switches them on never gets one. SMS (backend/sms.gs, Twilio) was built only for booking/appointment reminders and is switched off for everyone; nothing sends on its own and there is no public endpoint.",
-      "Money owed is not on the site (owner, 25 Dec): what anyone owes or is owed for lessons is tracked outside the site for now; a lesson card still shows its price."
-    ],
-    "Owner's own routines": [
-      "Food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js).",
-      "Reading and prayer are notes too (owner, 11 and 21 Dec): reading stops cycling, exactly like food: ordinary repeating tasks (every 8 hours) with notes, no plan and no passage (Bible reading: notes Bible in a year; Wisdom: one line per book of the old wisdom plan; Writings: one line per author and work of the old Church Fathers plan). Nothing moves on when ticked; the site shows no passage and the address's read says the task's own lines; the reading-plan passage engine is gone (js/shared-time.js tickReading_, js/learn.js tickReadBlocks_, backend docketAnswer_'s passage).",
-      "Spirit (owner, 21 and 22 Dec): Bible reading and the Church Fathers reading go into the prayers, and the prayers are renamed to one word that covers all of it, Spirit. Spirit is the owner's own task and keeps its own copies of the prayer texts in its notes, unless a derived topic also needs those prayers as records, in which case Spirit may point at them (22 Dec).",
-      "The owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
-    ],
-    "Site and backend": [
-      "Speed (owner, 8–13 Dec: \"slowness is the top complaint\"): the first screen's bytes, a tap signed in and a sign-in each have a budget checked on every deploy; a draw redoes only what changed; a list of one card draws as fast as a list of two.",
-      "Data safety (owner, 17 and 30 Nov, 4, 13 and 21 Dec): any edit to the Ledger, from anywhere, is a new copy; backups before any deletion, and a backup goes once what it protects is proven; a job is done only when its own proof holds, and goes once proven live; nothing manual; no task lost unasked (a tidy job never deletes what nobody asked to lose); an import never blocks the site.",
-      "Sign-in security (owner, 22 Dec; replaces \"no wrong-PIN limit or lockout\", 10 Dec): keep the PIN waits as they are (no permanent lock); old weak PINs are not forced to change; jobs are still run by pasting the link with the PIN. Sign-ups are capped per hour.",
-      "Removed (owner, 9 Dec): XP, credits, game high scores and avatars (avatar, avatar_owned, the avatar shop's product rows) and the old AI settings (gemini_model, gemini_model_fallback, ai_marks_per_day, ai_thinking, ai_thinking_essay, assistant_questions_per_day, rewrite_coach_per_day). Their old records, with receipts and posts, are archived by the owner job old-gone-9dec (backup first); family_link, application and report rows stay while live code reads them.",
-      "Clutter goes (owner, 21 Dec): checks that guard nothing, old names (item, thing, field…) once nothing sends them, the old things tab, finished jobs."
-    ]
-  },
-  "features": [
-    {
-      "id": "instant",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "The site just works",
-      "say": "Every tap answers in the same frame and the last good payload is drawn at once; see decisions › Cards and look: Waiting.",
-      "where": "js/store.js"
-    },
-    {
-      "id": "mockups",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Docket and Learn as the mock-ups",
-      "say": "Minimal but responsive animation.",
-      "where": "js/shell.js"
-    },
-    {
-      "id": "sessions-tidy",
-      "area": "Speed and stability",
-      "status": "built",
-      "name": "Sign-in sessions tidied and capped",
-      "say": "Unreadable sessions removed; no cap, so every device stays signed in until Sign out.",
-      "where": "backend/booking.gs"
-    },
-    {
-      "id": "sign-in-item",
-      "area": "Sharing and accounts",
-      "status": "live",
-      "name": "Open on the Finder; sign in from People",
-      "say": "See decisions › People, sharing and privacy: Open to anyone; Signing in.",
-      "where": "js/sign.js"
-    },
-    {
-      "id": "deploy-waits",
-      "area": "Speed and stability",
-      "status": "built",
-      "name": "Deploy waits for its jobs",
-      "say": "Deploy waits for its one-off jobs before checking.",
-      "where": ".github/workflows/pages.yml"
-    },
-    {
-      "id": "finder-every-type",
-      "area": "Learn and content",
-      "status": "idea",
-      "name": "One Finder pathway for every type",
-      "say": "Past papers, worksheets (5-a-day is a worksheet), inserts and booklets, info cards, videos, icons, chess and types not yet thought of, with no special cases; to refactor.",
-      "where": "js/view.js"
-    },
-    {
-      "id": "finder-derived",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "The Finder derived, not written",
-      "say": "Its steps and their order worked out from the items' own data, not hand-written lists; fewer sources of truth; to refactor. (PRs #1884 and #1893.)",
-      "where": "js/view.js"
-    },
-    {
-      "id": "info-cards",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "Information card per topic part",
-      "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions; see decisions › Content and the learning web: Info cards.",
-      "where": "tools/lib/web-cards.js"
-    },
-    {
-      "id": "learning-web",
-      "area": "Learn and content",
-      "status": "progress",
-      "name": "Learning web from one premise",
-      "say": "Sequences of numbers first; curricula are views; questions generated from nodes. English is wired in (21 Dec): 47 nodes from its six premises, sounds to purpose, 38 question sets in the one generator, card and marker (settings.json englishWeb).",
-      "where": "docs/concept-web.md"
-    },
-    {
-      "id": "premises",
-      "area": "Learn and content",
-      "status": "progress",
-      "name": "Premise layers for every subject",
-      "say": "Approved by the owner (21 Dec): wire them in. English first: from single sounds and letters up through phonics, spelling, word meaning, sentences and reading passages, each step generating its own practice through the one card and the one marker.",
-      "where": "docs/premises-draft.md"
-    },
-    {
-      "id": "importer",
-      "area": "Learn and content",
-      "status": "progress",
-      "name": "One importer for every source",
-      "say": "Papers, worksheets, mark schemes: each new source one entry in sources.json.",
-      "where": "data/settings/sources.json"
-    },
-    {
-      "id": "sats",
-      "area": "Learn and content",
-      "status": "progress",
-      "name": "KS1/KS2 SATs complete from 2016",
-      "say": "Reading papers with their booklets.",
-      "where": "data/settings/sources.json"
-    },
-    {
-      "id": "edexcel-higher",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "Edexcel GCSE Maths Higher papers",
-      "say": "From his folder; six short reads set inactive.",
-      "where": "tools/gen/paper-pdfs.js"
-    },
-    {
-      "id": "inserts-derived",
-      "area": "Learn and content",
-      "status": "idea",
-      "name": "Inserts and formula sheets derived",
-      "say": "Exam inserts and formula sheets derived from the web, not stored.",
-      "where": ""
-    },
-    {
-      "id": "set-texts",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "AQA Literature set texts",
-      "say": "Public-domain set texts imported automatically.",
-      "where": "tools/import-texts.js"
-    },
-    {
-      "id": "speed-reader",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "Speed reader",
-      "say": "A tool, a task under Task › Tool (owner, 13 Dec): one word at a time from any text, beside read-aloud.",
-      "where": ""
-    },
-    {
-      "id": "icons",
-      "area": "Learn and content",
-      "status": "built",
-      "name": "Orthodox icons as items",
-      "say": "Under Religious Studies; media with an image.",
-      "where": "data/icons.json"
-    },
-    {
-      "id": "media",
-      "area": "Learn and content",
-      "status": "live",
-      "name": "Media",
-      "say": "Reels (short portrait videos in his Drive) become media tasks like films, imported the same way (owner, 13 Dec: infrastructure now, not perfect). Later: any file type (music, audio, clips) with one player; icons are media with an image.",
-      "where": ""
-    },
-    {
-      "id": "one-marker",
-      "area": "Marking",
-      "status": "progress",
-      "name": "One mechanical marker",
-      "say": "For every question type; past papers exactly like worksheets.",
-      "where": "js/mark-levels.js"
-    },
-    {
-      "id": "handwritten",
-      "area": "Marking",
-      "status": "progress",
-      "name": "Handwritten answer sheets",
-      "say": "Read only where the site's own working agrees.",
-      "where": "tools/lib/mark-import.js"
-    },
-    {
-      "id": "attempts",
-      "area": "Marking",
-      "status": "built",
-      "name": "One attempt record",
-      "say": "One record for every press; three done states (not, part, done).",
-      "where": "backend/doget.gs"
-    },
-    {
-      "id": "docket-engine",
-      "area": "Docket, food and exercise",
-      "status": "built",
-      "name": "Lists as ordinary tasks",
-      "say": "Prayers, chores and reading are ordinary tasks; reading, food and exercise are repeating tasks whose notes list every food or exercise (no picking engine, owner 10 Dec).",
-      "where": "backend/store-docket.gs"
-    },
-    {
-      "id": "task-model",
-      "area": "Docket, food and exercise",
-      "status": "built",
-      "name": "One task model",
-      "say": "One repeat format (every/unit/on) anchored at the chosen start, lasts, at, own ids. Titles carry no prefix; what a task is comes from its details.",
-      "where": "js/shared-time.js"
-    },
-    {
-      "id": "docket-list",
-      "area": "Docket, food and exercise",
-      "status": "live",
-      "name": "The Docket as one list",
-      "say": "Now, Today, Later; the Finder over its rows.",
-      "where": "js/learn.js"
-    },
-    {
-      "id": "reading-plans",
-      "area": "Docket, food and exercise",
-      "status": "built",
-      "name": "Reading as notes",
-      "say": "See decisions › Docket: Reading and prayer are notes too.",
-      "where": "js/learn.js"
-    },
-    {
-      "id": "derived-items",
-      "area": "Docket, food and exercise",
-      "status": "live",
-      "name": "Derived Docket items",
-      "say": "Birthdays, DBS renewals, place bookings.",
-      "where": "js/learn.js"
-    },
-    {
-      "id": "own-edits",
-      "area": "Docket, food and exercise",
-      "status": "live",
-      "name": "His own Docket edits",
-      "say": "Each logged in docs/owner-queue.md.",
-      "where": "docs/owner-queue.md"
-    },
-    {
-      "id": "student-docket",
-      "area": "Docket, food and exercise",
-      "status": "live",
-      "name": "Students' phones remember their Docket",
-      "say": "Like everyone's, one way for all.",
-      "where": ""
-    },
-    {
-      "id": "task-sharing",
-      "area": "Docket, food and exercise",
-      "status": "built",
-      "name": "Share a task with people",
-      "say": "Under a task's Share, type an account name (only existing accounts); see decisions › People, sharing and privacy: Sharing.",
-      "where": "backend/items.gs"
-    },
-    {
-      "id": "notifications",
-      "area": "Docket, food and exercise",
-      "status": "parked",
-      "name": "Notifications are Docket items due now",
-      "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone; still to figure out (owner, 13 Dec).",
-      "where": "backend/push.gs"
-    },
-    {
-      "id": "gmail-sync",
-      "area": "Docket, food and exercise",
-      "status": "built-but-off",
-      "name": "Gmail sync",
-      "say": "A tool (a task under Task › Tool, like the calculator), built switched off (owner, 13 Dec). Useful emails become Docket items; the design is not known yet.",
-      "where": ""
-    },
-    {
-      "id": "tasks-hold-files",
-      "area": "Docket, food and exercise",
-      "status": "built-but-off",
-      "name": "Tasks hold files",
-      "say": "Infrastructure only (owner, 13 Dec): a task's files (stored in Drive) show as tags you tap to open; an Uploadable property tag (same look as Shareable/Readable) is how a file is added, built but not offered while creating tasks is off. No create-a-task feature yet.",
-      "where": ""
-    },
-    {
-      "id": "room-organiser",
-      "area": "Docket, food and exercise",
-      "status": "live",
-      "name": "Room organiser",
-      "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
-      "where": "Task › Tool › Room organiser (data/room.json)"
-    },
-    {
-      "id": "tutoring",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "Places and Tutors",
-      "say": "Tutoring on his reference card face.",
-      "where": "js/shell.js"
-    },
-    {
-      "id": "people",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "People in the main menu",
-      "say": "Your own card is your settings.",
-      "where": "js/shell.js"
-    },
-    {
-      "id": "price",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "One price formula and seats",
-      "say": "One formula for every lesson; children can see prices.",
-      "where": "js/core-price.js"
-    },
-    {
-      "id": "texting",
-      "area": "Tutoring and students",
-      "status": "built-but-off",
-      "name": "Texting",
-      "say": "Booking/appointment reminder texts only, through Twilio (UK sender name, about 4p a text; elsewhere a rented number). Built and off for everyone (13 Dec); see decisions: Messaging and texts.",
-      "where": "backend/sms.gs"
-    },
-    {
-      "id": "meet-links",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "Lesson Meet links",
-      "say": "When a lesson is booked, the backend creates the Calendar event with its Meet link and invites the student and tutor as guests, so nobody has to be let in. Done (owner, 13 Dec).",
-      "where": ""
-    },
-    {
-      "id": "chess",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "Chess",
-      "say": "Two players on one device; a game played against people, not marked questions. Done (owner, 13 Dec).",
-      "where": "js/chess.js"
-    },
-    {
-      "id": "chess-multiplayer",
-      "area": "Tutoring and students",
-      "status": "progress",
-      "name": "Chess with friends",
-      "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
-      "where": ""
-    },
-    {
-      "id": "games",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "More games",
-      "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
-      "where": ""
-    },
-    {
-      "id": "imposter",
-      "area": "Tutoring and students",
-      "status": "live",
-      "name": "Imposter",
-      "say": "The party game on one phone (owner, 21 Dec): pick the number of players; one is secretly the imposter and sees only the category, everyone else also sees the word; pass the phone, talk, vote, Reveal, New round. Words are a built-in list.",
-      "where": "js/games.js"
-    },
-    {
-      "id": "email-work",
-      "area": "Sending and printing",
-      "status": "progress",
-      "name": "Email work to a student",
-      "say": "Under Share: email a worksheet or paper to a student.",
-      "where": "js/learn.js"
-    },
-    {
-      "id": "weekly-email",
-      "area": "Sending and printing",
-      "status": "dropped",
-      "name": "Weekly email",
-      "say": "Deleted (owner, 22 Dec): the week's work is a Finder view shared with parents automatically; nothing is sent.",
-      "where": "backend/people.gs"
-    },
-    {
-      "id": "print-post",
-      "area": "Sending and printing",
-      "status": "built",
-      "name": "Print and post live",
-      "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account. His test keys are done (owner, 13 Dec); every call goes to Lulu's sandbox only (a LULU_API that is not a sandbox host is refused) until he switches settings.json print `live` on, his call alone. A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it asks for the papers last chosen in the Finder.",
-      "where": "docs/print-post.md"
-    },
-    {
-      "id": "eink",
-      "area": "Devices",
-      "status": "built",
-      "name": "E-ink display",
-      "say": "A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it sends exactly the one task last opened to the screen, which shows it, refreshing every 15 minutes. It is not an account.",
-      "where": "tools/eink"
-    },
-    {
-      "id": "siri",
-      "area": "Devices",
-      "status": "live",
-      "name": "Siri: done and read",
-      "say": "Apple Shortcuts, no AI: what is next, add, mark done, read a task's own lines; one authenticated call each. Each person sees their own private address under Private address for Siri on their own card (People); docs/siri.md is the how-to. Fine as is (owner, 13 Dec).",
-      "where": "backend/doget.gs, docs/siri.md"
-    },
-    {
-      "id": "siri-more",
-      "area": "Devices",
-      "status": "parked",
-      "name": "More Siri shortcuts",
-      "say": "Beyond done and read; which signal first (alarm, charger, NFC, car) is the owner's choice. Not developed further for now (owner, 9 Dec).",
-      "where": ""
-    },
-    {
-      "id": "lego-instructions",
-      "area": "Devices",
-      "status": "live",
-      "name": "LEGO instructions on his iPad",
-      "say": "Technic 42212 first.",
-      "where": "js/view.js"
-    },
-    {
-      "id": "lego-verifier",
-      "area": "Business ideas",
-      "status": "built",
-      "name": "LEGO verifier",
-      "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked. First version (21 Dec): set 42212's Rebrickable inventory as a checklist (found typed, missing listed, weight cross-check once part weights exist), kept per person.",
-      "where": "js/view.js legoPad_; data/lego/"
-    },
-    {
-      "id": "cloudflare",
-      "area": "Later",
-      "status": "parked",
-      "name": "Cloudflare backend",
-      "say": "Workers and D1, phase 1 built beside the old one; not moving to it, at least not now (owner, 22 Dec).",
-      "where": "docs/cloudflare-plan.md"
-    },
-    {
-      "id": "database",
-      "area": "Later",
-      "status": "parked",
-      "name": "Database switch",
-      "say": "Firebase or another; not now. Future, not now (owner, 13 Dec).",
-      "where": ""
-    },
-    {
-      "id": "languages",
-      "area": "Later",
-      "status": "progress",
-      "name": "Languages",
-      "say": "Every language and every country's curriculum a view over one store, English and Brazilian Portuguese first; see decisions › Languages and countries.",
-      "where": "js/shared-country.js"
-    },
-    {
-      "id": "person-is-task",
-      "area": "Speed and stability",
-      "status": "idea",
-      "name": "A person is a task with an account",
-      "say": "See decisions › People, sharing and privacy: People.",
-      "where": ""
-    },
-    {
-      "id": "entries-on-task",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Pill entries live on the task",
-      "say": "See decisions › Questions, answers and marking: One pill, one store.",
-      "where": "tools/checks/pill-entries.js"
-    },
-    {
-      "id": "settings-as-tasks",
-      "area": "Speed and stability",
-      "status": "progress",
-      "name": "Settings as owner-only tasks",
-      "say": "See decisions › Model and tasks: Settings are tasks.",
-      "where": "js/access.js"
-    },
-    {
-      "id": "one-repeat-rule",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "One repeat rule",
-      "say": "See decisions › Model and tasks: One repeat rule.",
-      "where": ""
-    },
-    {
-      "id": "done-only-word",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Done is the only special word",
-      "say": "See decisions › Questions, answers and marking: No attendance feature.",
-      "where": ""
-    },
-    {
-      "id": "first-screen-derived",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "First screen derived from the most general detail",
-      "say": "See decisions › Finder: The Finder is derived.",
-      "where": ""
-    },
-    {
-      "id": "no-special-account",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "No special account",
-      "say": "See decisions › People, sharing and privacy: What anyone sees.",
-      "where": ""
-    },
-    {
-      "id": "money-is-finder-sum",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Money totals are a Finder sum",
-      "say": "See decisions › Model and tasks: Money.",
-      "where": ""
-    },
-    {
-      "id": "core-fields",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Core fields",
-      "say": "See decisions › Model and tasks: core fields.",
-      "where": "data/settings/schema.json"
-    },
-    {
-      "id": "place-is-person",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Place is a person card",
-      "say": "See decisions › Model and tasks: Length and place.",
-      "where": ""
-    },
-    {
-      "id": "made-by-shown",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Made by on every task",
-      "say": "See decisions › Model and tasks: Made by.",
-      "where": ""
-    },
-    {
-      "id": "local-time",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Local time",
-      "say": "See decisions › Model and tasks: One time per task.",
-      "where": ""
-    },
-    {
-      "id": "link-file-tags",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Links and files as tags",
-      "say": "See decisions › Model and tasks: Links.",
-      "where": ""
-    },
-    {
-      "id": "plain-titles",
-      "area": "Speed and stability",
-      "status": "live",
-      "name": "Plain titles",
-      "say": "See decisions › Model and tasks: Titles.",
-      "where": "tools/checks/plain-titles.js"
-    },
-    {
-      "id": "sign-in-rules",
-      "area": "Sharing and accounts",
-      "status": "live",
-      "name": "Sign-in rules",
-      "say": "See decisions › People, sharing and privacy: Signing in.",
-      "where": "tools/checks/sign-states.js"
-    },
-    {
-      "id": "practicals-projects",
-      "area": "Learn and content",
-      "status": "idea",
-      "name": "Practicals and projects",
-      "say": "Derived, never hand-picked (owner, 22 Dec). A practical exists because a derived topic records an observation: it is the way to see that observation yourself, and its method follows from what it measures. A project is a build that applies topics the web has derived (a circuit, a motor, a gear train, a program); bigger projects are compositions of smaller ones (a 3D printer = frame + motors + electronics + firmware; a handheld console = a computer board + a program + a printed case, which needs the printer project; a PC; a bike; a car), so projects form a web of what each needs, and the big builds emerge as the largest compositions the web can fully explain. There is no separate category of the owner's own projects: his real builds (his PC, the Prusa printer, a DT GCSE project with a student, science experiments with a past student) are simply instances of derived projects and practicals that people did.",
-      "where": ""
-    }
+  "Agents and pace": [
+   "Agents never trip over each other (owner, 22 Dec; replaces the earlier cap of up to three agents): Claude decides the order of work and how many agents run. Agents run side by side only on work that touches different files, each owning its own area; work that touches everything (like folding kinds) runs alone; only the main session writes this document; each agent merges main right before it merges.",
+   "Use the whole allowance (owner, 22 Dec): the owner's Claude plan resets every Saturday at 22:00 (UK); aim to have used all of it by then, so the money is fully used. Pace agents to the time left (with N% left and D days to go, about N/D% a day), adding agents only on work that doesn't overlap; never start work that isn't in this document just to spend usage."
   ],
-  "rejected": [
-    "A weekly review task.",
-    "A per-student progress view.",
-    "Teach this next.",
-    "A daily Ledger backup.",
-    "Garage or warehouse (a hope, not a plan).",
-    "Lesson requests.",
-    "Saved Finder paths, and typing or search in the Finder.",
-    "Roles, relationships or special powers for any account.",
-    "Hiding prices from children.",
-    "Video calls (rejected for now, owner, 13 Dec).",
-    "Buy links (rejected for now, owner, 13 Dec).",
-    "Messaging or texting between people: the only way to communicate on the site is sharing tasks (owner, 13 Dec).",
-    "LEGO trade-in: replaced by the LEGO verifier tool (owner, 13 Dec)."
+  "Capture, don't start": [
+   "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
+   "Write it down at once and keep it tidy (owner, 21 Dec): the owner writes into this document by telling Claude in chat (a message starting \"For the document:\"; 22 Dec). That, and every decision, approval or wish he says, goes into this file in the same turn, and the updated document is sent back to him to check, so nothing is asked twice or forgotten.",
+   "Keep it one cohesive document (owner, 21 and 25 Dec): reword, merge duplicates and reorder so it always reads as one clear picture grouped by subject, with the order of work at the top, never a pile of additions; while doing so keep every rule's full level of detail and state each one outright, examples included, never compressed into a vague summary."
   ],
-  "open": [
-    "Sharing a task with an account from a card (owner, 13 Dec): undecided, left as it is.",
-    "Meal portions measured by his own hand (palm protein, fist carbs and veg, cupped hand fruit, thumb fats), not NHS figures: held, for the owner to confirm (owner, 30 Nov)."
+  "Refactor always": [
+   "Goal: the site just works. Normalise for conceptual integrity (owner, 13 Dec): one coherent design, as if one mind made it. Single source of truth: each fact defined in exactly one place, everything else derived, nothing arbitrary; track the count (tools/ssot-audit.js) and make it go down. Parsimony: the fewest parts and rules needed. Orthogonality: each part does one thing and combines freely, no special cases. Coherence: everything fits together consistently. Consolidation: many things merged into one.",
+   "Derive everything: nothing hand-picked that could be worked out from a root; a choice that is not a root is a bug. The roots: outside-world facts (curricula, exam boards' papers and schemes, Wikidata, the calendar, published texts); one premise per web; the owner's personal and business choices (his Docket, prices, places, people, the few style roots).",
+   "Turn examples into rules (owner, 22 Dec): when the owner hands over something arbitrary (a project, a text, a feature he likes), Claude finds the rule that lets it belong, writes the rule rather than the example, and accepts everything else the rule brings in. A thing that fits no rule is not added.",
+   "Work at the level of invariants (owner, 12 Dec): state each rule once, make it impossible to violate in the data (refuse bad data at save and import, not tidy it later), and let the code follow from the model. Above that: question whether a thing should exist at all; deleting a part beats improving it.",
+   "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case. Each feature tidies only what it touches.",
+   "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
+   "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions, and tell or ask him whenever a more unified way to treat questions and tasks (or any refactor) shows itself.",
+   "Have as many checks as you like to keep everything from increasing in arbitrariness and SSOTness (owner, 13 Dec): each hand-picked or repeated thing gets a ratchet check (only down, with planted breaks), e.g. tools/checks/finder-ratchet.js for the Finder."
+  ],
+  "Hard rules": [
+   "No AI in marking: one mechanical marker by question type. Never a wrong score where a sure key exists: Can not be marked yet instead of a guess (see Questions, answers and marking for written answers and sketches). Marking shows only the score, never the answer.",
+   "No real names, addresses, emails or spreadsheet ids in the repository. Never git add -A; never commit build output.",
+   "Merge every PR as soon as checks is green on its head. Never merge red; never empty commits, close/reopen or cancelled runs to kick CI.",
+   "Backups before any Ledger deletion."
   ]
+ },
+ "priority": [
+  "The site must be usable: it feels instant. Stay on Google Apps Script and Sheets; hide latency by design (cached data at once, optimistic saves, prefetch, service worker). Cloudflare: not moving to it, at least not now (owner, 22 Dec); no paid plan.",
+  "Then: refactor until it is super stable."
+ ],
+ "order": [
+  "Refactoring and fewer SSOTs come first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
+  "One schema (owner, 12 Dec): take every count towards zero: the 40 settings files become one schema plus the owner's own values; owner special-case checks (~240) go to zero via sharing; labels come from field names; duplicate facts (25) go to zero; checks made unnecessary because the schema refuses bad data at save and import are deleted. One engine draws every Finder step, card and form from the schema. The next single job after the Finder fixes.",
+  "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
+  "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share and homework as tasks.",
+  "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
+  "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
+  "Print and post via Lulu (owner's test keys done, 13 Dec; being wired).",
+  "Queued (owner, 13 Dec), bare-bones on the one core, after the refactor items, each kept only where Content and the learning web's rule for tools, games and films lets it exist: reels as media tasks; files on tasks (Uploadable built, hidden); tools as tasks (speed reader, Gmail sync off, room organiser, LEGO verifier); games as tasks (Flappy Bird, emulators, 4-player chess, hometown racer). (The weekly email once queued here is deleted, owner 22 Dec.)",
+  "Building waits (owner, 22 Dec): no derivation build work (the derived maths build included) until the document is sharp and the owner says go."
+ ],
+ "decisions": {
+  "Model and tasks": [
+   "Everything is a task; all tasks are equal and differ only by their details (owner, 9 Dec). Anyone can make any task, a lesson included (owner, 22 Dec). Kind is just a detail, and category and kind are the same single detail; behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind. No tasks inside tasks; every group comes from Finder steps (settled).",
+   "Kinds fold into one task shape (owner, 21 Dec: approved): question, task, person, place and lesson stop having their own settings and code; a task's own details decide what it shows (tools/kind-props.js only down). Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
+   "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.",
+   "Tutor and venue fold into person (owner, 10 Dec): one kind a PR. A tutor's facets (rate, teaches, minHours, qualsParts, listed...) are ordinary person details; the backend's public profiles (payload tutors) are person rows joined by id. Until the top level is derived, a person who `teaches` stands on Tutoring and is open to anyone by one rule keyed on a detail (kinds.json details.door), never a kind. Old things rows stored as kind tutor become kind person by the owner job tutor-person-10dec (backup first). Then venue: its holds, goodFor, locality, focus, minCapacity and bestRate become person details, its ids (PL-...) are kept so a lesson's placeId still resolves, and venue pricing is unchanged.",
+   "Any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. A few are core fields every task can have, each with its own proper handling, not generic free text (owner, 11 Dec): when, length, price, place and people. Made by: every task records and shows who made it, automatically, the same way for everyone (owner, 11 Dec).",
+   "One time per task (owner, 11 and 13 Dec): a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place; it is when he plans to do it, orders the list and makes it overdue. A second date, `deadline`, is the last possible day (as in Google Tasks), shown by the same date rule right after it. Times always show in the device's own time zone, automatically (owner, 11 Dec).",
+   "Length and place: any task has a length and a place; its length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js). The site never totals task lengths (owner, 22 Dec). A task's place points to the venue's own person card, never typed text (owner, 11 Dec).",
+   "One repeat rule (owner, 11 Dec): every repeat is a start time plus an interval; daily is every 24 hours; there are no separate daily/weekly/hourly kinds (every 5 hours from 09:00 gives 09:00, 14:00, 19:00...; with no start chosen, 00:00). Missed repeats don't pile up: a repeating task resets at its next occurrence. Any repeat may end (`end`, the until date): no occurrence after it; past ones stay visible.",
+   "No parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
+   "Files and media (owner, 9, 11 and 24 Dec): any task can hold text, photos and files of any type (this replaces the info dump and the Drive replacement). Photos and files attached to tasks are kept behind the scenes in the site's Google Drive folders, in the owner's Google Drive, the task pointing to them. Media is a task holding a file (image, video, audio); icons are media with an image; mark schemes are a question's own marking data (see Questions, answers and marking); an info card is itself a task.",
+   "Links (owner, 9 and 11 Dec): any task can carry a link: `link` is an ordinary detail on the one add-task form and the one save; a lesson's or place's Meet link is its `link` (no `meet` field). A link and a file look and work the same: a tag you tap to open.",
+   "Titles (owner, 11 Dec): a title never repeats a detail the task already has: a film task is titled \"Leviathan\", not \"Watch: Leviathan\"; its Movie detail says what it is. No area or kind comes from a title prefix.",
+   "Names as their source wrote them (owner, 13 Dec): a name is said as its source wrote it, never re-cased; centuries in time's order (BC before AD); an episode is never a movie (it sits under its series).",
+   "Kept forever, deleted never shown (owner, 9 and 13 Dec): items stay visible forever: past lessons and events stay, and there is no time-based hiding anywhere (tools/checks/past-stays.js); the one exception is the owner's later rule for done one-off tasks in your own task list (see Docket). Attempts, done marks and messages are never purged (tools/checks/kept-forever.js). Nothing is deleted on the site (no Delete). A deleted thing (shared ones included) is never shown again, to anyone: no Deleted choice, no restore on the site; its record stays until the 30-day purge.",
+   "Settings are tasks (owner, 11 Dec): site settings now in code or settings files (prices, fasting rules, prayer lists and the like) become tasks visible only to the owner, with their values in the tasks' notes. Claude's notes live in the store like every other kind (owner, 15 Dec): the claude_notes tab is moved into the store by a backed-up owner job, its counts proven, then its tab no longer read.",
+   "Repeats reset at midnight (owner, 25 Dec): a daily task comes back undone at 00:00 in the person’s own time."
+  ],
+  "Docket": [
+   "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
+   "Docket order (owner, 10, 13 and 22 Dec): one flat list, no heading rows, ordered by due time and nothing else: a missed repeat just rolls to its next due time, so nothing piles up; an overdue one-off stays at the top; then dated tasks earliest first, with their dates; undated items last, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
+   "Done one-offs (owner, 24 Dec; replaces \"done items never drop out\" for your own task list): a one-off task ticked done stays crossed out until the day ends, then leaves your tasks; 'Done' is a Finder filter that still finds it.",
+   "No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
+   "Gemini reads the task list (owner, 22 Dec; Google Tasks dropped): the backend keeps a private Google Doc \"My tasks\" in the owner's Drive, rewritten from the Docket after every change; the Docket stays the one source of truth and the Doc is only a view, never read back. Gemini reads it through its Google Workspace app; ticking and adding stay on the site, Siri or Claude.",
+   "Siri (owner, 7, 12 and 13 Dec): one shortcut, plain words (\"Hey Siri, Family\", then say it); done, read and add, one authenticated call each; each person's own private address under their own card, never an owner special case."
+  ],
+  "Finder": [
+   "The Finder is the only way to find anything: no separate pages, every menu is a Finder facet, and every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight. No saved Finder paths and no typing or search in the Finder.",
+   "The Finder is derived (owner, 9, 10, 11 and 14 Dec): its steps come from whatever details the tasks carry; nothing is typed or fixed and no step order is typed. Every menu runs general to specific: the first screen is the most general stored detail that splits everything in view (today kind: Task | Person | Does not matter), then general before specific by nesting (facet A before B when every value of B falls inside one of A); of details that cover the same cards, the one with fewer groups is asked first (for example subject before level); non-nesting facets follow the learning web's build order. Entropy ordering was rejected. Under Task the steps split on the stored `activity` (questions, practicals, inserts, texts, icons, videos, chess...; Learn, Media, Chess and Tasks as doors are gone). Person holds tutors and places too.",
+   "The home screen (owner, 24 Dec; replaces \"the site reopens where you left off\", 4 and 21 Dec): opening atfamily.co.uk with no link shows the first Finder step only, signed in or not. Signing in or out changes only the data, never where you are (5 Dec). Phone back (or swipe) steps back one Finder step, and the address bar always matches where you are.",
+   "Order of choices within a step (owner, 24 Dec): natural order: numbers and years in number order, everything else alphabetical, 'Does not matter' first.",
+   "Does not matter and skipping (owner, 14 Dec, reversing 13 Dec): Does not matter appears on every step, the first too, first in its row; a step with only one option is skipped automatically. A \"Does not matter\" the person chose stays as a tag on the path at the top (\"Any subject\", \"Any exam board\"), tappable to go back to that step; only chosen steps show it, the next step's choices stay below, never a row of unchosen Any. Opening a paper from the menus, the marks step ('of 1', 'of 2'…) must be answered (or Does not matter picked) before its questions show (owner, 25 Dec: keep as now).",
+   "Topics nest as the learning web nests (owner, 22 Dec): no fixed depth and no level names (topic, subtopic are arbitrary): a layer of the web becomes a Finder step only where it branches into more than one choice; a straight chain collapses; each step is named by what it holds. A set step is called set for every source.",
+   "Learning web in the Finder (owner, 24 Dec, least arbitrary; replaces the one Info cards choice every info card shared, 13 and 21 Dec): an idea's info card and its questions are all items under that idea, ordered by steps to solve (the info card needs none, so it comes first); there is no separate 'info or questions' step.",
+   "Step names come from the data (owner, 9, 10 and 21 Dec): no artificial names or groupings. A step's name is its detail's own field name, said by one rule (fieldWords_; a field that reads badly is renamed, never labelled); the nine hand-written labels in schema.json go. No hand-typed door or shelf names anywhere: no find labels, no details.door, no shelf keys, column, facet or word; no grouping comes from a kind (tools/checks/step-names.js).",
+   "No empty door (owner, 10 Dec: \"Nothing here yet\" must not exist): a door or step is offered only when it has items for that viewer, so an empty screen cannot be reached; an address that lands on one (a signed-out home-screen app at Tasks) steps back until something is there. The empty look and its word are gone (tools/checks/no-empty-door.js).",
+   "The path shows only steps (owner, 10 Dec): the signed-in account's name or handle is never on the Finder; the path is @f. and the Finder's steps, signed in or not (replacing the handle pill of 4 Dec and its tap to sign out) (tools/checks/path-steps.js).",
+   "Cards only at a finished branch (owner, 14 and 15 Dec): no own-card and no Sign in exception: one's own card and the Sign in card are ordinary cards, reached through Person's steps like any other; live-check, smoke and the checks that sign in walk there (tools/lib/own-card.js SIGN_STEP; tools/checks/leaf-cards.js)."
+  ],
+  "Cards and look": [
+   "The one card (owner approved, 13 Dec: card version 4, supersedes the earlier card spec; mock: card version 4): a card is its details, by three rules only: (1) every detail the path has not chosen is a tag; (2) a value with parts is one tag per part (a date: weekday, ordinal day, month, time; people one each; a number keeps its unit; the mark \"0 of 2\" is a \"0\" tag and an \"of 2\" tag); (3) a tag is as big as what it holds (sentences wrap, pictures fill; no wide or picture special style). Everything is derived: where the mock and a derived rule disagree, the rule wins. The title is unique to an item; a question's name is its words, its number a detail.",
+   "One tag order (owner, 13 Dec): one site-wide order, general to specific, the same position on every card: picture, name, when, length, people, place, subject, link, words, done, notes, share.",
+   "What a card never shows (owner, 13 Dec): no history, defaults, codes or ids; no invented initial; no headings on any list (one flat list by due time, overdue and now first, the undated last). A value that is only a field's own name (\"Account\") is no tag. A value tag is the value only (\"home\", never \"Place: home\"). No how-soon tag (it repeated the date): the weekday tag says Today, Tomorrow or Overdue when true.",
+   "Values and parts (owner, 13 Dec): a written string is one value, never split at \"and\" or \"&\"; a value with parts is one tag per part, uniform, never grouped with \"|\". A list of records is read as its records. A text tag ends at a sentence end, or is whole, never mid-word. (A qualification is one tag: see People, sharing and privacy: Person cards.)",
+   "Tags are the only controls (owner, 13 Dec; replaces the earlier tag-tap rule; restated 23 Dec): no buttons, the same everywhere, no per-kind variants. A plain value is a description tag and is not tapped (topic, marks and the like do nothing; attempts stay stored). What a record allows is an action (property) tag named as an adjective and tapped to do it: Shareable, Readable (read aloud), Drawable, Answerable; each only where the record's data allows it. A link opens, a picture shows full size, the notes tag is typed. Notes and share are details (notes typeable, share tappable), and so are a question's own aids (a ruler it needs, from its own data) and its Mark scheme tag, one tappable tag each in the same order, never a separate toolbar or per-kind buttons. Sign out, Change PIN and the Siri address stay tags on one's own card.",
+   "One writable tag (owner, 13 and 24 Dec): every card has one text box, one word everywhere (Write…); every answer on every record is typed there and marked when you press Enter (Go): a task \"done\", an open question, a choice question by its letter or option; no choice buttons, no tap-to-done, no Submit tag. After Enter it is empty again, what was written is kept as an entry, and the mark (\"1\" · \"of 1\") says done.",
+   "What every card wears (owner, 13 Dec): every shared task shows its people (first names, one tag each), and every card its notes, one rule. A record with a picture wears it: a person's photo, a film's or video's Drive file thumbnail (its link); none invented. A row said done (done: true, or ended or cancelled) reads as done the same as a tick.",
+   "Dense tags (owner approved, 13 Dec): one tag look everywhere: padding 1px 7px, 3px between tags, a 1.5px edge, line height 1.3, 14px type; a card 6px inside, 16px round; pictures about 70px tall, 12px round; a tappable tag keeps a 32px hit area, never a bigger look. One look for all; only chosen (filled, in the path) and not chosen (outlined) differ.",
+   "One tag line (owner, 14 Dec): every tag in a row shares the same top edge; one ink and one weight for every tag; every pill hugs what it holds; no colour or size typed in the page's code (one colour set, one tag height); no word said twice across a card's tags.",
+   "Every picture a pill (owner, 10 Dec): every picture the site draws (img, picture, video, canvas, a face photo, a background-image tile) takes one rule in css/020-base.css, border-radius: var(--pill): the pill's one radius, at most half the shorter side, so a small picture reads as a pill and a big one keeps the pill's corners. No per-picture radius anywhere (tools/checks/pictures-pill.js proves it on the guest home, Media and a card). (Redrawn paper diagrams are drawings, not pictures: see Diagrams and drawing.)",
+   "Black and white (owner, 21 Dec): black background, white text, everywhere; no other colours. Monospace type (owner, 22 Dec): the whole site uses the code-editor style of type (Menlo on Apple, Consolas on Windows), from the one font token. Sizes come from the style roots by rule.",
+   "One layout on every screen (owner, 14 Dec; replaces the side-by-side cards of #2448): phone and PC look the same, one column of cards a phone's width, centred, the path above; nothing changes with the screen's size but the centring (tools/checks/layout-same.js).",
+   "Dates and numbers (owner, 13 and 14 Dec): a date is four tags (weekday, ordinal day \"14th\", month, time); a list of numbers is said as a list; a question's number is said once (\"1\", not also \"Q1\") and, as a value with parts, is one tag per part: \"1(ai)\" is three tags, \"1\" \"a\" \"i\" (not yet so in the code, 22 Dec).",
+   "Words (owner, 21 Dec): site wording is cut to the minimum: hand-written phrases removed wherever a value or derived word can say it. Words and labels come from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. The bottom-row actions are one data list.",
+   "Files open by a tap, played in Drive itself, never embedded in a frame (owner, 13 Dec, iPhone); a film or video shows its file's own poster.",
+   "Tools and games are tasks, not card buttons (owner, 13 Dec): a general tool is never a card button, a Share option or a door of its own: each tool or game is an ordinary task whose activity is the tool or game, found under Task by its activity's group (Tools, Games; e.g. Task › Tool). Tools: the calculator, print and post (Lulu), the e-ink screen, the speed reader, the LEGO verifier, the room organiser, Gmail sync (built, off). Games: chess (two players on one device), chess for four (a stub), Imposter, Flappy Bird, the console (emulators) and the hometown racer (data/settings/schema.json task items). Which of them may exist is decided by Content and the learning web's rule for tools, games and films."
+  ],
+  "How the site moves": [
+   "One rule for every change (owner, 23 Dec, after a screen recording showed the page zooming, the path re-laying itself and choices fading): one rule for every change from one state to another, unified and stable before it is fancy: if a simpler way is steadier, the simpler way wins, and no screen gets its own kind of motion. Built once for every step and checked in a real browser at phone width.",
+   "Intuitive, not clanky (owner, 20 and 21 Dec): every tap responds in the same frame and is seen at once; a repaint at the same address changes only what changed, and an answer changes only what it changes (questions keep their order; nothing is re-sorted by what an answer changed).",
+   "A tap (owner, 23 Dec): nothing moves except the tapped tag, which joins the path (it fills as chosen at once); everything already there stays exactly where it is, with no zoom, no fade and no re-layout. While the next choices load, the old choices stay where they are, dimmed and untappable, then swap for the new ones (this replaces, for Finder steps, the 13 Dec pulsing blank outlines of the choices to come). Going back follows the same rule: the tag leaves the path, everything else stays put, and the earlier choices return in place.",
+   "Waiting for a value (owner, 13 Dec; replaced \"while it loads, the path alone\", 6 Dec, and \"no loading indicator\", 7 Dec): a value on a card not ready yet is drawn as a blank tag outline of the same shape, gently pulsing, until the real value arrives (js/view.js pending_, css .pill.pending: the one placeholder, no per-screen or per-kind spinner). Saves show at once, save through the outbox with retry, and a save that finally fails is undone on screen and said with one tag.",
+   "No zoom (owner, 23 Dec): the page never zooms by itself (double-tap and input zoom off); only the person pinching zooms.",
+   "Card tools open in place (owner, 23 Dec): a card tool (read aloud, draw) opens inside its own card; cards below simply move down to make room. A card that no longer belongs to a filtered view once answered (e.g. Unanswered) leaves at once after marking.",
+   "Offline and failures (owner, 20, 21 and 23 Dec): one failure look: offline, load failed and save failed are each one plain tag in the normal tag style where the content goes, no banner, box or colour of its own; it retries by itself and on a tap (tools/checks/fail-look.js). With no signal, everything already shown stays, new choices stay dimmed and the site retries by itself, with one small offline tag in the path."
+  ],
+  "Questions, answers and marking": [
+   "One shape for every question (owner, 24 Dec): what is asked (words, and a picture if needed), where you answer (derived from the answer), and how it is marked (code comparing with the answer, within the paper's tolerance); every subject and kind uses the same card. A question with parts (1a, 1b, 1c) is one card per part. A question keeps its paper's order, each number once; a question printed alike by more than one board is one question.",
+   "Questions as items (owner, 23 Dec): a question is an item you can navigate to and answer any time; every attempt is kept and you can always try again; past attempts show only on the question itself. Questions and imported learning items cannot be deleted by anyone. Tutors never make or set questions (owner, 24 Dec): every question already exists in the site's library.",
+   "Tags on a question card (owner, 23 and 24 Dec): what the Finder path already chose is never repeated; the card shows only what is its own (e.g. a part letter or topic), then two marks tags, one for the total marks available and one for the marks you have. When marked, the marks-you-have tag changes (e.g. 0 becomes 2); nothing else appears. When you try again, the marks tag shows your latest attempt. The marks tag is the only sign a card was answered (0 before, your score after); answered or not is a Finder filter. No progress tag (such as \"Carry on, 2 of 20 done\") appears after answering; the owner never asked for one (24 Dec).",
+   "Done is a mark (owner, 9 and 11 Dec): a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything. Answering is the only way to complete, and every item is answerable; lessons are never auto-done: someone ticks them.",
+   "One pill, one store (owner, 9 and 11 Dec): whatever anyone types in a task's pill (answers, notes, outcomes) is kept on the task itself as a list of entries, one per person and occurrence; there is no separate answers store, and no item field says done: done is an entry. On a plain task exactly \"done\" (any case) completes it and anything else is a note (replaces the Reply button); on a question it is marked as the answer. A wrong answer can be retried and stays not done but shows it was tried.",
+   "No attendance feature and no outcome words (owner, 9 Dec; reconciled 11 Dec): \"done\" is the only special word. A late cancellation is done plus a note; anything else typed (\"absent\", \"cancelled\", how it went) is just a note.",
+   "Typing an answer (owner, 24 Dec): it is marked when you press Enter (Go). One text box per card, even for several answers, typed in order (e.g. 'x=3, y=5'), read by code. Gaps in a table or tree are answered in the same one text box, in order (e.g. '0.3, 0.7, 0.6, 0.4'). Maths is typed plainly (3/4, x^2, sqrt(5)) and the card shows it drawn properly as you type. A number answer is typed on the number keys (4 Dec).",
+   "Units (owner, 24 Dec): where the paper prints the unit after the answer space, the unit is shown beside the text box; typing the unit or leaving it out scores the same. A letter the question uses as a variable is no unit (21 Dec).",
+   "Where you answer (owner, 24 Dec): it is derived from the answer itself for @family's own questions: words and numbers in the text box; points, lines, shapes and curves on a grid (the question's own grid, or one worked out from the answer's coordinates). A question copied from an exam keeps the exam's answering space; where a question has a grid or diagram, that grid is also the answering space (see Diagrams and drawing).",
+   "Marking happens in one place, on the server (owner, 24 Dec, chosen for uniformity): the phone sends the answer and gets back the mark, so no card needs its answer on the phone and every card's words (questions, info cards, textbooks) load the same way, built into the site; hiding answers is a side effect, not the reason.",
+   "Marked exactly by type (owner, 7, 8 and 14 Dec): one mechanical marker by question type, no AI marks and no AI feedback. Algebra: an equal answer gets the mark and an unequal one never (2(x + 1) = 2x + 2); a drawn answer is marked by its geometry; a tick is a tick however it is typed (18 Nov).",
+   "Never a wrong score (owner, 7–15 Dec; Hard rules): a key is used only where it is sure and scores itself first; a key whose maths was lost marks nothing; a question whose words cannot be read, or that names a figure it cannot show, is not shown; Can not be marked yet instead of a guess. No more broken questions than today (a ratchet, 14 Dec: \"he keeps finding broken questions\").",
+   "Every answer is marked automatically by code, never AI (owner, 24 Dec): essays, long explanations and describe questions too, from what can be measured against the mark scheme (its points, key terms, required quotes or evidence, structure); rough sketches too, from their measurable shape (rising, falling, turning points, crossings, region). For these the owner accepts that marking is not 100% accurate; it is refined over time against real mark schemes. Reading aloud is marked by speech-to-text in the browser, then the normal marker (never AI judging; 22 Dec).",
+   "Marks are steps (owner, 22 and 24 Dec): each mark is one checkable step, so a 3-mark question has 3 steps (one mark per derivation step needed, each correct step earning one); borrowed mark schemes are split into steps the same way. None/Some/All follow from this.",
+   "A mark scheme is not a separate card (owner, 24 Dec): it is the question's own marking data, read on the same card through a Mark scheme action tag.",
+   "Mark only (owner, 22 Dec): after answering, a card shows only the mark, never the derived working or the answer; the reasoning lives on the topic's info card; one card marks the answer right or wrong.",
+   "Your mark (owner, 22 Dec; replaces \"a question's state is unanswered / answered / correct / incorrect\"): one detail per person, derived from their latest attempt's score against the question's marks: Unanswered, Can't mark yet, None, Some (part marks) or All (full marks); offered in the Finder like any detail. The exact \"N of M\" shows on the card, never as a Finder step. A filter applies at once (owner, 22 Dec): with Unanswered chosen, a question you answer stops being unanswered and leaves the view straight away; the same for every value.",
+   "Maths drawn as maths (owner, 16 Nov, 21 and 22 Dec: \"the notations look goofy\"): notation from any source is typeset as maths (fractions in an index as small stacked fractions, subscripts on their base's row, vectors in brackets), and marked the same way it is drawn.",
+   "Corbett handwritten answers: trying a stronger open-source handwriting reader is approved, trusted only if it is never wrong on a gold set."
+  ],
+  "Diagrams and drawing": [
+   "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
+   "Web diagrams are generated from the definitions (owner, 22 Dec): e.g. a 3-4-5 triangle drawn from its data; no hand-drawn pictures in the web.",
+   "Past-paper diagrams are redrawn (owner, 25 Dec): every line diagram, graph, grid, table, shape and tree is redrawn by the site from the PDF's own positioned lines and text (black and white, site font), mechanically, never by AI; only real photos or scanned art stay pictures. The whole question is rebuilt from positions too: each answer choice a separate choice, fractions stacked, tables with their rows and columns. A redrawn diagram fills the card's width. It is copied exactly as the paper drew it: a 'not drawn accurately' diagram stays inaccurate and keeps its note. A permanent check compares every rebuilt question with its PDF.",
+   "Drawing answers (owner, 24 and 25 Dec): where a question has a grid or diagram, that grid is also the answering space: you draw on it as in an exam, straight onto the paper's own grid (it is the drawing area; no separate pad). You draw with a finger; what you draw snaps to the grid when you lift it.",
+   "Drawings are marked by code (owner, 24 Dec): every drawing, curves and sketches included, is marked mechanically by code from features that can be checked exactly (through these points within the paper's tolerance, bounded by these lines, this region shaded), never by AI."
+  ],
+  "Content and the learning web": [
+   "The summary (owner, 22 Dec): fewest sources of truth; everything derives. The web gives two things, information and questions; marking follows from the question. The document describes the final aim: the whole web, without limit (owner, 24 Dec).",
+   "Everything derives from first principles (owner, 21 and 22 Dec: \"the web teaches itself\"; \"questions, marking, answers, information cards, all of these derive from the first principle\"). The first principles, the premises, are the one hand-written source; everything else traces back to them. The learning web reasons its topics by logical derivation from the fewest premises per subject, each topic from earlier ones like a proof (maths starts from a series of numbers), presents each topic as information to read, and from them derives the information cards, the questions (every kind of variation and difficulty), their answers and how they are marked. Nothing in this chain is hand-written; hand-written question templates are a stopgap only where the derivation cannot yet produce them. A web topic is a Finder choice. The web never reads outside sources: curricula, Wikidata and textbooks are only views mapped onto it afterwards. No limit: the web keeps deriving as far as the reasoning goes (owner, 22 Dec).",
+   "Premise layers for every subject, cut to the fewest, most fundamental presuppositions: keep only what cannot be derived and derive the rest (owner, 22 Dec: English too, cut from its six draft premises to the fewest). The shared roots are logic, collection, equality, sign and before-after; for maths exactly one premise, the series of numbers (every number has a next one; owner, 22 Dec): space and shapes are derived from numbers too (a point is a pair of numbers), never a second premise; anything that can be worked out from these (counting, order, adding, multiplying, place value…) is derived, not a premise. Approved by the owner (21 Dec) to wire into the live site, English first.",
+   "Three kinds of content (owner, 22 Dec): everything is one of three: derived by the web; a record (something that exists and cannot be reasoned out: texts, icons, events, measurements, what a tradition holds); or a person's own task data.",
+   "@family levels are derived from the web (owner, 22 Dec): a topic's level is its depth above the premises; UK tiers and grades are only a curriculum view. Learning is not limited by level: students filter it themselves.",
+   "Names of ideas (owner, 24 Dec): ideas are named only by what derivation gives them (technical, e.g. 'next of next' rather than 'Adding'), never by borrowed everyday or curriculum words (those belong to views). Everyone always sees ideas by their derived names; there is no switch to everyday words or to another language's everyday word. Students are not shown what an idea was derived from. Wording the web produces may read stiffly at first; that is accepted (owner, 22 Dec).",
+   "Subjects emerge (owner, 22 Dec): the web finds the subjects it needs as it derives (e.g. religious studies resting on English); a subject is a cluster of topics, named by what distinguishes it from other clusters, matched to the real-world subject name. Nothing about subjects is hand-set. All subjects matter equally, with no hand-picked subject lists. Subjects are views of the learning web; until a subject has a web, the register's view is its only one.",
+   "A topic's set is a ladder (owner, 22 Dec): one question per genuinely different kind the idea can be asked (only the numbers vary, never the count; it ends by itself), ordered by difficulty, and difficulty is the number of derivation steps needed to answer it, worked out, never set by hand. No chosen count of questions anywhere. A kind is derived from the idea itself: each quantity in the idea's relation can be the unknown (forwards and backwards: 3+4=? and 3+?=7), times each way the web can show it (symbols, words, a diagram); so the kinds come from the idea's own parts, not a hand list.",
+   "Info cards (owner, 13, 21 and 22 Dec): generated automatically from the learning web, never hand-written and never editable; each is an ordinary task with read-only text, found under its idea like everything else, never a separate textbook activity, kind or door (tools/checks/info-cards.js); one way shows read-only text for every info card (js/shell.js cardWords_). One card per idea in the web; where the web branches, each branch is its own card. Like a CGP textbook page broken into subtopics: a topic splits into subtopics wherever there is a real distinction, each subtopic with its own information; length follows the distinctions, with no fixed size, and a topic with no inner distinction is one card.",
+   "A practical is information, not a question (owner, 22 Dec): it is shown like an info card, as steps to follow; only questions derived from it are marked.",
+   "Reading texts (owner, 22 and 24 Dec: like a reading scheme, small phonics first, then growing, from first sounds to long books): reading texts for English are generated by code from the learning web (only sounds and words already derived), never chosen or written by hand. A passage's level is objective, the deepest sound-letter link or word in the English web it needs; a passage sits at level N only if every word in it can be read from links and words at or below N (rule-breaking words count where the web records them). The web writes its own graded passages from what is known so far, and a real book or text is a record placed at the level its words reach, never by judgement.",
+   "Words (owner, 22 Dec; replaces \"English is the source for words\"): meanings sit underneath, shared by every language; each language (English, Brazilian Portuguese, …) is its own web of sounds, roots and words pointing at those shared meanings; no language is the master copy, and the web must work for every language. Words are derived from roots where the language follows its rules; words that break the rules (most root words and irregulars) are recorded, as few as possible, like observations. Word problems and every sentence the web produces draw their words from these webs, never from a hand list. Don't over-invest in deriving words.",
+   "Real-world facts are observations (owner, 22 Dec): prices, distances, boiling points live in the web as recorded observations, under science's \"what happens can be seen or measured\"; each is a source of truth like a premise, as few as possible.",
+   "Texts and history are observations (owner, 22 Dec): the Bible, the Church Fathers, novels and events enter the web as recorded observations, things that were written or happened, which cannot be reasoned out; information and questions are derived from them like anything else.",
+   "Theology and ethics as a secular study (owner, 22 Dec): the web records what each tradition or thinker holds (\"Orthodoxy teaches X\") as observations, never asserting the claim itself; every tradition can sit side by side.",
+   "Records live in the web and exist only because a derived topic needs them (owner, 22 Dec; that is the only reason): icons, books and writings (the Bible, the Church Fathers, set texts, textbooks) are records inside the learning web, under the topics that need them, found through the Finder like anything else, never separate sections. A person's own task pointing at something does not justify a record: personal content stays inside that person's own task. None is added just because it is wanted; records join as the web reaches topics that need them, so the selection grows from the web, not from a hand-picked list.",
+   "Tools, games and films follow the same rule (owner, 22 Dec): a tool or game (calculator, LEGO verifier, room organiser, Imposter, print and post) exists only because a derived topic uses it (the calculator from arithmetic, Imposter from word meaning), or because it acts on a person's own things (widened, 22 Dec: the room organiser on your room, the LEGO verifier on your builds), so those stay. A film, video or reel is a record and stays only if a topic needs it; anything with no topic needing it goes, and films no topic uses are made inactive, not deleted. Chess: played games are recorded events under a chess topic the web derives from the rules of chess (moves, check, mate); until that topic exists, chess stays as it is.",
+   "Order of growth is measured, never picked (owner, 22 Dec): languages are added most-spoken first (by speakers worldwide); countries' curricula and past papers largest first (by number of students)."
+  ],
+  "Sources and records": [
+   "Imports: one machine for every paper in every country (owner, 9 and 22 Dec): past papers and worksheets from any publisher, board or country go through the same reader, presenter and marker. It is slow to make it good on the first source (UK papers), but every source after that costs little, because each fault fixed teaches the machine for all. Every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository; no code names a source: how its papers read (`read`), its spec codes (`spec_code`) and its own sets are properties of its entry (tools/checks/source-ratchet.js, allowlist tools/source-ratchet.json, only shrinks). Made by for imported items is the source or company, recorded per item. Paper sources are not items.",
+   "Chains of authority (owner, 22 Dec): each source sits in a chain of authorities derived from the data, e.g. publisher (1st Class Maths) → exam board (AQA) → national authority (UK government or its regulator) → any body above it, up to the international standard at the top of every chain, UNESCO's ISCED (International Standard Classification of Education), so levels and subjects from any country map onto one universal scale, as a view; the chain is recorded per source, never hand-guessed.",
+   "Past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths, until its retirement).",
+   "Real exam past papers stay as practice (owner, 22 Dec): they are what real exams look like. Their answers are worked out by the site from the question, the same way as the web's; a borrowed or handwritten answer sheet is only a cross-check, and no answer key is transcribed.",
+   "Company worksheets retire now (owner, 22 Dec; replaces retiring them topic by topic as the web covers each): all company worksheets (1st Class Maths, Corbett and other unstandardised publishers) are made inactive, not deleted.",
+   "Borrowed info cards and textbook pages retire (owner, 24 Dec; replaces folding textbook chapters into info cards and hiding them as the web covers them, 13 Dec): exam boards' own info cards and textbook pages retire; there is one way, derived; @family's derived cards replace them.",
+   "Year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected. People and places are items like everything else."
+  ],
+  "Languages and countries": [
+   "Any country, any language (owner, 22 Dec): content is stored once, language-free where possible (concepts, numbers, maths), and every language and every country's curriculum is only a view over it. English and Brazilian Portuguese first; the UK and Brazil (BNCC) curricula first; adding a language or a country never means rebuilding content.",
+   "Portuguese means Brazilian Portuguese (owner, 22 Dec): Brazilian pronunciations and spellings only; words and sentences labelled Portugal-only are left out; a European Portuguese view can be added later the same way.",
+   "Universal (owner, 22 Dec): the site is usable anywhere in the world; every country's levels and subjects are a view mapped onto ISCED. The basic subjects come first.",
+   "Which language the site shows (owner, 25 Dec): always the phone’s language setting; there is no language choice on the site, for anyone."
+  ],
+  "People, sharing and privacy": [
+   "What anyone sees comes only from sharing (owner, 9 and 11 Dec): every account is the same, with no special powers at all; no roles and no relationships (family, teaches) control anything (tools/checks/per-task.js); the parent link works only by automatic sharing (below). The owner's powers come from the site's settings tasks being shared with him, never from checking his email.",
+   "People (owner, 11 Dec): a person is just a task that has an account: one kind; \"can sign in\" is a detail of the task. Accounts and profiles are the same thing (an account is a profile that can sign in); a profile is a task about the person, shared like any task; a profile photo is an image on the profile task; your own card is your settings. Places (venues) are accounts no one signs into; lessons are shared with them like with a person.",
+   "Person cards (owner, 24 Dec; replaces splitting a qualification into a subject tag and a degree tag, 13 Dec): each qualification is one tag (e.g. 'Maths A-Level B'); its board and year show when you tap it; everyone sees everyone's qualifications and grades. People under 18 keep showing by first name only, for now (owner, 10 Dec).",
+   "Open to anyone (owner, 9 and 10 Dec): the whole site, learning content included, is open to anyone: no sign-in page and no Guest button; it opens straight on the Finder, unlocked. A phone remembers a person's tasks one way for everyone (js/store.js dataKeep_), cleared on sign-out.",
+   "Anyone signs up (owner, 22 Dec; replaces \"nobody signs up\"): everyone makes their own account, one way for everyone, and a child's account is then linked to its parents. The named parent must confirm before the link takes effect; a child who signs up and names a parent can use the site fully at once, and only the parent link waits for the parent to confirm (owner, 24 Dec). Young Giants learners get accounts like everyone else (one rule for all); anything they shouldn't be opted into is simply unticked (24 Dec). There is no AI account: Daive is deleted (owner, 22 Dec: it was made to answer questions, and the site has no chat).",
+   "The parent link (owner, 22 and 24 Dec): its only effect is automatic sharing: every task a child makes or is given is also shared with their parents, so \"only sharing decides what anyone sees\" stays true. A parent sees everything their child sees: tasks, lessons, answers and marks. A parent sees their child's week as a Finder view (that person, answered, this week); there is no weekly email (deleted, 22 Dec).",
+   "Signing in (owner, 10 and 11 Dec): the Sign in card under Person is the only way to sign in, taking handle and PIN in its one pill (no small card rule; tools/checks/sign-pill.js); no sign-in button anywhere else. It says what it is doing: \"Signing in…\" on the item at once, then the answer or the error on the card, never silence. One handle per account (no old-handle list). A device stays signed in until Sign out, with no expiry or timeouts, on any number of devices at once.",
+   "Forgotten PIN (owner, 24 Dec; replaces \"the person asks the owner, who asks Claude to reset it\"): a forgotten PIN is reset by a parent (for a child) or by the owner; no email reset and no forgotten-PIN email.",
+   "Sharing (owner, 11 Dec): anyone can share any task with any account; sharing is always full access: everyone on a shared task sees it, types in its pill and ticks it for themselves (done on a shared task is per person, final), with no view-only sharing; nobody can remove themselves from it. No sharing a group of tasks: learning resources (questions, papers, cards) are already tasks shared with everyone. Homework is not a feature, just a task the owner makes and shares. Sharing a task with an account (how it is done from a card): undecided, left as it is.",
+   "Share (owner, 9 and 13 Dec): the one place to send anything, the same on every card: copy link, image of the card, share with people, email a worksheet. Print and post and the e-ink screen are tools, not Share options (see Cards and look: Tools and games).",
+   "Everything typed is private (owner, 9, 15, 19 and 24 Dec): every entry in a task's pill (answers, notes, how it went) is seen only by the person who typed it, and by a child's parents through the parent link, e.g. the tutor leading a lesson keeps a private log per occurrence, not messaging. Every account is private to its owner: a tutor never sees a student's answers or marks from the tutor's account (only the student and their parents do); there are no summaries of others' attempts and no progress view; the old tutors' view of children's answers (the answer kind, submissions.kids) is removed (tools/checks/answers-own.js). (24 Dec replaces \"only a child can see their stored answers\", 19 Dec, as far as parents are concerned.)",
+   "Children see less by age rating only (owner, 22 Dec): a record carrying an age rating (a film, for instance) is not shown to a person under that age; the age comes from the person's birthday, and people with no birthday on file see no age-rated record until they add one. Nothing else differs for children: prices and everything shared stay visible; there is no hiding by age.",
+   "No messaging (owner, 13 Dec): there is no messaging between people on the site; the only way to communicate is sharing tasks.",
+   "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch.",
+   "A shared task is ticked per person (owner, 25 Dec): everyone a task is shared with has their own done; one person ticking it does not tick it for the others."
+  ],
+  "Lessons, new tasks and reminders": [
+   "New task (owner, 24 Dec; replaces the 20 Dec card whose Write… and Enter added the task and whose When, Deadline, People and Link boxes were filled before adding, and the 13 Dec \"no New task\"): new tasks are made from a 'new task' card at the top of your tasks, like the sign-in card, shown only to a signed-in person: type it, tap Add; due time, notes and people are optional tags on it afterwards. It adds an undated one-off to their own tasks, made by them, through the same one save the Siri address adds with (backend post-account.gs docketDo_; js/sign.js newTask_). People are first names; the task joins their tasks by the one sharing set, people, no new who-sees rule. Dates by the one shared reader only; no pickers, no special screens.",
+   "Lessons and bookings (owner, 9, 10, 15 and 24 Dec): a booking is a task with activity booking (a time, a place and a price); booking a lesson is adding a task; no lesson requests. For now anyone can make a task or lesson with anyone, tutors or parents alike; nobody assigns tutors. A club is a task shared by many. A lesson card shows its people, place, time and price as tags.",
+   "Who sees whom on a lesson comes from its task, not the log (\"everyone on the lesson task can see each other\"): a booking task's maker, people and shared_with all see each other, each one's teaching seat from their own account; the event log's Book and Cancel rows are no longer read for it (backend booking.gs participantsOf, people.gs seesWhom_; tools/checks/signin-reads.js).",
+   "Lessons in the Finder (owner, 24 Dec): a tutor simply goes through the library's questions with the student or class through the Finder; lesson work is picked live from the Finder. In a group, each student answers on their own phone and account. Nobody is notified when a student finishes at home.",
+   "Money (owner, 22 Dec; replaces 13 Dec \"seen by its maker alone\"): price is just a detail on a task; a task's money details (price, tutor pay, profit, venue cost, card fees) are seen by everybody on the task, children included. Money totals are just the Finder summing the price detail over whatever is selected; no special money code. No payments or invoices yet; paying and invoices come later (owner, 22 Dec).",
+   "One price formula for every lesson (js/core-price.js; Nov): a lesson's price always comes from the one formula, never typed (22 Dec): per-tutor subject and level multipliers, the discount off the teaching, each extra seat the tutor's own share, bank holidays by formula, never a list.",
+   "Reminders (owner, 13, 22 and 24 Dec): notifications (a ping before a task or lesson) are phone push notifications from the home-screen app, for anyone who opts in. Reminders are opt-in (22 Dec; replaces the Young Giants smsNever rule): anyone on a lesson switches them on for themselves; nobody is special-cased, and a family that never switches them on never gets one. SMS (backend/sms.gs, Twilio) was built only for booking/appointment reminders and is switched off for everyone; nothing sends on its own and there is no public endpoint.",
+   "Money owed is not on the site (owner, 25 Dec): what anyone owes or is owed for lessons is tracked outside the site for now; a lesson card still shows its price."
+  ],
+  "Owner's own routines": [
+   "Food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js).",
+   "Reading and prayer are notes too (owner, 11 and 21 Dec): reading stops cycling, exactly like food: ordinary repeating tasks (every 8 hours) with notes, no plan and no passage (Bible reading: notes Bible in a year; Wisdom: one line per book of the old wisdom plan; Writings: one line per author and work of the old Church Fathers plan). Nothing moves on when ticked; the site shows no passage and the address's read says the task's own lines; the reading-plan passage engine is gone (js/shared-time.js tickReading_, js/learn.js tickReadBlocks_, backend docketAnswer_'s passage).",
+   "Spirit (owner, 21 and 22 Dec): Bible reading and the Church Fathers reading go into the prayers, and the prayers are renamed to one word that covers all of it, Spirit. Spirit is the owner's own task and keeps its own copies of the prayer texts in its notes, unless a derived topic also needs those prayers as records, in which case Spirit may point at them (22 Dec).",
+   "The owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
+  ],
+  "Site and backend": [
+   "Speed (owner, 8–13 Dec: \"slowness is the top complaint\"): the first screen's bytes, a tap signed in and a sign-in each have a budget checked on every deploy; a draw redoes only what changed; a list of one card draws as fast as a list of two.",
+   "Data safety (owner, 17 and 30 Nov, 4, 13 and 21 Dec): any edit to the Ledger, from anywhere, is a new copy; backups before any deletion, and a backup goes once what it protects is proven; a job is done only when its own proof holds, and goes once proven live; nothing manual; no task lost unasked (a tidy job never deletes what nobody asked to lose); an import never blocks the site.",
+   "Sign-in security (owner, 22 Dec; replaces \"no wrong-PIN limit or lockout\", 10 Dec): keep the PIN waits as they are (no permanent lock); old weak PINs are not forced to change; jobs are still run by pasting the link with the PIN. Sign-ups are capped per hour.",
+   "Removed (owner, 9 Dec): XP, credits, game high scores and avatars (avatar, avatar_owned, the avatar shop's product rows) and the old AI settings (gemini_model, gemini_model_fallback, ai_marks_per_day, ai_thinking, ai_thinking_essay, assistant_questions_per_day, rewrite_coach_per_day). Their old records, with receipts and posts, are archived by the owner job old-gone-9dec (backup first); family_link, application and report rows stay while live code reads them.",
+   "Clutter goes (owner, 21 Dec): checks that guard nothing, old names (item, thing, field…) once nothing sends them, the old things tab, finished jobs."
+  ]
+ },
+ "features": [
+  {
+   "id": "instant",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "The site just works",
+   "say": "Every tap answers in the same frame and the last good payload is drawn at once; see decisions › Cards and look: Waiting.",
+   "where": "js/store.js"
+  },
+  {
+   "id": "mockups",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Docket and Learn as the mock-ups",
+   "say": "Minimal but responsive animation.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "sessions-tidy",
+   "area": "Speed and stability",
+   "status": "built",
+   "name": "Sign-in sessions tidied and capped",
+   "say": "Unreadable sessions removed; no cap, so every device stays signed in until Sign out.",
+   "where": "backend/booking.gs"
+  },
+  {
+   "id": "sign-in-item",
+   "area": "Sharing and accounts",
+   "status": "live",
+   "name": "Open on the Finder; sign in from People",
+   "say": "See decisions › People, sharing and privacy: Open to anyone; Signing in.",
+   "where": "js/sign.js"
+  },
+  {
+   "id": "deploy-waits",
+   "area": "Speed and stability",
+   "status": "built",
+   "name": "Deploy waits for its jobs",
+   "say": "Deploy waits for its one-off jobs before checking.",
+   "where": ".github/workflows/pages.yml"
+  },
+  {
+   "id": "finder-every-type",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "One Finder pathway for every type",
+   "say": "Past papers, worksheets (5-a-day is a worksheet), inserts and booklets, info cards, videos, icons, chess and types not yet thought of, with no special cases; to refactor.",
+   "where": "js/view.js"
+  },
+  {
+   "id": "finder-derived",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "The Finder derived, not written",
+   "say": "Its steps and their order worked out from the items' own data, not hand-written lists; fewer sources of truth; to refactor. (PRs #1884 and #1893.)",
+   "where": "js/view.js"
+  },
+  {
+   "id": "info-cards",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Information card per topic part",
+   "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions; see decisions › Content and the learning web: Info cards.",
+   "where": "tools/lib/web-cards.js"
+  },
+  {
+   "id": "learning-web",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "Learning web from one premise",
+   "say": "Sequences of numbers first; curricula are views; questions generated from nodes. English is wired in (21 Dec): 47 nodes from its six premises, sounds to purpose, 38 question sets in the one generator, card and marker (settings.json englishWeb).",
+   "where": "docs/concept-web.md"
+  },
+  {
+   "id": "premises",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "Premise layers for every subject",
+   "say": "Approved by the owner (21 Dec): wire them in. English first: from single sounds and letters up through phonics, spelling, word meaning, sentences and reading passages, each step generating its own practice through the one card and the one marker.",
+   "where": "docs/premises-draft.md"
+  },
+  {
+   "id": "importer",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "One importer for every source",
+   "say": "Papers, worksheets, mark schemes: each new source one entry in sources.json.",
+   "where": "data/settings/sources.json"
+  },
+  {
+   "id": "sats",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "KS1/KS2 SATs complete from 2016",
+   "say": "Reading papers with their booklets.",
+   "where": "data/settings/sources.json"
+  },
+  {
+   "id": "edexcel-higher",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Edexcel GCSE Maths Higher papers",
+   "say": "From his folder; six short reads set inactive.",
+   "where": "tools/gen/paper-pdfs.js"
+  },
+  {
+   "id": "inserts-derived",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Inserts and formula sheets derived",
+   "say": "Exam inserts and formula sheets derived from the web, not stored.",
+   "where": ""
+  },
+  {
+   "id": "set-texts",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "AQA Literature set texts",
+   "say": "Public-domain set texts imported automatically.",
+   "where": "tools/import-texts.js"
+  },
+  {
+   "id": "speed-reader",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Speed reader",
+   "say": "A tool, a task under Task › Tool (owner, 13 Dec): one word at a time from any text, beside read-aloud.",
+   "where": ""
+  },
+  {
+   "id": "icons",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Orthodox icons as items",
+   "say": "Under Religious Studies; media with an image.",
+   "where": "data/icons.json"
+  },
+  {
+   "id": "media",
+   "area": "Learn and content",
+   "status": "live",
+   "name": "Media",
+   "say": "Reels (short portrait videos in his Drive) become media tasks like films, imported the same way (owner, 13 Dec: infrastructure now, not perfect). Later: any file type (music, audio, clips) with one player; icons are media with an image.",
+   "where": ""
+  },
+  {
+   "id": "one-marker",
+   "area": "Marking",
+   "status": "progress",
+   "name": "One mechanical marker",
+   "say": "For every question type; past papers exactly like worksheets.",
+   "where": "js/mark-levels.js"
+  },
+  {
+   "id": "handwritten",
+   "area": "Marking",
+   "status": "progress",
+   "name": "Handwritten answer sheets",
+   "say": "Read only where the site's own working agrees.",
+   "where": "tools/lib/mark-import.js"
+  },
+  {
+   "id": "attempts",
+   "area": "Marking",
+   "status": "built",
+   "name": "One attempt record",
+   "say": "One record for every press; three done states (not, part, done).",
+   "where": "backend/doget.gs"
+  },
+  {
+   "id": "docket-engine",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "Lists as ordinary tasks",
+   "say": "Prayers, chores and reading are ordinary tasks; reading, food and exercise are repeating tasks whose notes list every food or exercise (no picking engine, owner 10 Dec).",
+   "where": "backend/store-docket.gs"
+  },
+  {
+   "id": "task-model",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "One task model",
+   "say": "One repeat format (every/unit/on) anchored at the chosen start, lasts, at, own ids. Titles carry no prefix; what a task is comes from its details.",
+   "where": "js/shared-time.js"
+  },
+  {
+   "id": "docket-list",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "The Docket as one list",
+   "say": "Now, Today, Later; the Finder over its rows.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "reading-plans",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "Reading as notes",
+   "say": "See decisions › Docket: Reading and prayer are notes too.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "derived-items",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "Derived Docket items",
+   "say": "Birthdays, DBS renewals, place bookings.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "own-edits",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "His own Docket edits",
+   "say": "Each logged in docs/owner-queue.md.",
+   "where": "docs/owner-queue.md"
+  },
+  {
+   "id": "student-docket",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "Students' phones remember their Docket",
+   "say": "Like everyone's, one way for all.",
+   "where": ""
+  },
+  {
+   "id": "task-sharing",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "Share a task with people",
+   "say": "Under a task's Share, type an account name (only existing accounts); see decisions › People, sharing and privacy: Sharing.",
+   "where": "backend/items.gs"
+  },
+  {
+   "id": "notifications",
+   "area": "Docket, food and exercise",
+   "status": "parked",
+   "name": "Notifications are Docket items due now",
+   "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone; still to figure out (owner, 13 Dec).",
+   "where": "backend/push.gs"
+  },
+  {
+   "id": "gmail-sync",
+   "area": "Docket, food and exercise",
+   "status": "built-but-off",
+   "name": "Gmail sync",
+   "say": "A tool (a task under Task › Tool, like the calculator), built switched off (owner, 13 Dec). Useful emails become Docket items; the design is not known yet.",
+   "where": ""
+  },
+  {
+   "id": "tasks-hold-files",
+   "area": "Docket, food and exercise",
+   "status": "built-but-off",
+   "name": "Tasks hold files",
+   "say": "Infrastructure only (owner, 13 Dec): a task's files (stored in Drive) show as tags you tap to open; an Uploadable property tag (same look as Shareable/Readable) is how a file is added, built but not offered while creating tasks is off. No create-a-task feature yet.",
+   "where": ""
+  },
+  {
+   "id": "room-organiser",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "Room organiser",
+   "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
+   "where": "Task › Tool › Room organiser (data/room.json)"
+  },
+  {
+   "id": "tutoring",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Places and Tutors",
+   "say": "Tutoring on his reference card face.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "people",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "People in the main menu",
+   "say": "Your own card is your settings.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "price",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "One price formula and seats",
+   "say": "One formula for every lesson; children can see prices.",
+   "where": "js/core-price.js"
+  },
+  {
+   "id": "texting",
+   "area": "Tutoring and students",
+   "status": "built-but-off",
+   "name": "Texting",
+   "say": "Booking/appointment reminder texts only, through Twilio (UK sender name, about 4p a text; elsewhere a rented number). Built and off for everyone (13 Dec); see decisions: Messaging and texts.",
+   "where": "backend/sms.gs"
+  },
+  {
+   "id": "meet-links",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Lesson Meet links",
+   "say": "When a lesson is booked, the backend creates the Calendar event with its Meet link and invites the student and tutor as guests, so nobody has to be let in. Done (owner, 13 Dec).",
+   "where": ""
+  },
+  {
+   "id": "chess",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Chess",
+   "say": "Two players on one device; a game played against people, not marked questions. Done (owner, 13 Dec).",
+   "where": "js/chess.js"
+  },
+  {
+   "id": "chess-multiplayer",
+   "area": "Tutoring and students",
+   "status": "progress",
+   "name": "Chess with friends",
+   "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
+   "where": ""
+  },
+  {
+   "id": "games",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "More games",
+   "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
+   "where": ""
+  },
+  {
+   "id": "imposter",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Imposter",
+   "say": "The party game on one phone (owner, 21 Dec): pick the number of players; one is secretly the imposter and sees only the category, everyone else also sees the word; pass the phone, talk, vote, Reveal, New round. Words are a built-in list.",
+   "where": "js/games.js"
+  },
+  {
+   "id": "email-work",
+   "area": "Sending and printing",
+   "status": "progress",
+   "name": "Email work to a student",
+   "say": "Under Share: email a worksheet or paper to a student.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "weekly-email",
+   "area": "Sending and printing",
+   "status": "dropped",
+   "name": "Weekly email",
+   "say": "Deleted (owner, 22 Dec): the week's work is a Finder view shared with parents automatically; nothing is sent.",
+   "where": "backend/people.gs"
+  },
+  {
+   "id": "print-post",
+   "area": "Sending and printing",
+   "status": "built",
+   "name": "Print and post live",
+   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account. His test keys are done (owner, 13 Dec); every call goes to Lulu's sandbox only (a LULU_API that is not a sandbox host is refused) until he switches settings.json print `live` on, his call alone. A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it asks for the papers last chosen in the Finder.",
+   "where": "docs/print-post.md"
+  },
+  {
+   "id": "eink",
+   "area": "Devices",
+   "status": "built",
+   "name": "E-ink display",
+   "say": "A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it sends exactly the one task last opened to the screen, which shows it, refreshing every 15 minutes. It is not an account.",
+   "where": "tools/eink"
+  },
+  {
+   "id": "siri",
+   "area": "Devices",
+   "status": "live",
+   "name": "Siri: done and read",
+   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read a task's own lines; one authenticated call each. Each person sees their own private address under Private address for Siri on their own card (People); docs/siri.md is the how-to. Fine as is (owner, 13 Dec).",
+   "where": "backend/doget.gs, docs/siri.md"
+  },
+  {
+   "id": "siri-more",
+   "area": "Devices",
+   "status": "parked",
+   "name": "More Siri shortcuts",
+   "say": "Beyond done and read; which signal first (alarm, charger, NFC, car) is the owner's choice. Not developed further for now (owner, 9 Dec).",
+   "where": ""
+  },
+  {
+   "id": "lego-instructions",
+   "area": "Devices",
+   "status": "live",
+   "name": "LEGO instructions on his iPad",
+   "say": "Technic 42212 first.",
+   "where": "js/view.js"
+  },
+  {
+   "id": "lego-verifier",
+   "area": "Business ideas",
+   "status": "built",
+   "name": "LEGO verifier",
+   "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked. First version (21 Dec): set 42212's Rebrickable inventory as a checklist (found typed, missing listed, weight cross-check once part weights exist), kept per person.",
+   "where": "js/view.js legoPad_; data/lego/"
+  },
+  {
+   "id": "cloudflare",
+   "area": "Later",
+   "status": "parked",
+   "name": "Cloudflare backend",
+   "say": "Workers and D1, phase 1 built beside the old one; not moving to it, at least not now (owner, 22 Dec).",
+   "where": "docs/cloudflare-plan.md"
+  },
+  {
+   "id": "database",
+   "area": "Later",
+   "status": "parked",
+   "name": "Database switch",
+   "say": "Firebase or another; not now. Future, not now (owner, 13 Dec).",
+   "where": ""
+  },
+  {
+   "id": "languages",
+   "area": "Later",
+   "status": "progress",
+   "name": "Languages",
+   "say": "Every language and every country's curriculum a view over one store, English and Brazilian Portuguese first; see decisions › Languages and countries.",
+   "where": "js/shared-country.js"
+  },
+  {
+   "id": "person-is-task",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "A person is a task with an account",
+   "say": "See decisions › People, sharing and privacy: People.",
+   "where": ""
+  },
+  {
+   "id": "entries-on-task",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Pill entries live on the task",
+   "say": "See decisions › Questions, answers and marking: One pill, one store.",
+   "where": "tools/checks/pill-entries.js"
+  },
+  {
+   "id": "settings-as-tasks",
+   "area": "Speed and stability",
+   "status": "progress",
+   "name": "Settings as owner-only tasks",
+   "say": "See decisions › Model and tasks: Settings are tasks.",
+   "where": "js/access.js"
+  },
+  {
+   "id": "one-repeat-rule",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "One repeat rule",
+   "say": "See decisions › Model and tasks: One repeat rule.",
+   "where": ""
+  },
+  {
+   "id": "done-only-word",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Done is the only special word",
+   "say": "See decisions › Questions, answers and marking: No attendance feature.",
+   "where": ""
+  },
+  {
+   "id": "first-screen-derived",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "First screen derived from the most general detail",
+   "say": "See decisions › Finder: The Finder is derived.",
+   "where": ""
+  },
+  {
+   "id": "no-special-account",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "No special account",
+   "say": "See decisions › People, sharing and privacy: What anyone sees.",
+   "where": ""
+  },
+  {
+   "id": "money-is-finder-sum",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Money totals are a Finder sum",
+   "say": "See decisions › Model and tasks: Money.",
+   "where": ""
+  },
+  {
+   "id": "core-fields",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Core fields",
+   "say": "See decisions › Model and tasks: core fields.",
+   "where": "data/settings/schema.json"
+  },
+  {
+   "id": "place-is-person",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Place is a person card",
+   "say": "See decisions › Model and tasks: Length and place.",
+   "where": ""
+  },
+  {
+   "id": "made-by-shown",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Made by on every task",
+   "say": "See decisions › Model and tasks: Made by.",
+   "where": ""
+  },
+  {
+   "id": "local-time",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Local time",
+   "say": "See decisions › Model and tasks: One time per task.",
+   "where": ""
+  },
+  {
+   "id": "link-file-tags",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Links and files as tags",
+   "say": "See decisions › Model and tasks: Links.",
+   "where": ""
+  },
+  {
+   "id": "plain-titles",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Plain titles",
+   "say": "See decisions › Model and tasks: Titles.",
+   "where": "tools/checks/plain-titles.js"
+  },
+  {
+   "id": "sign-in-rules",
+   "area": "Sharing and accounts",
+   "status": "live",
+   "name": "Sign-in rules",
+   "say": "See decisions › People, sharing and privacy: Signing in.",
+   "where": "tools/checks/sign-states.js"
+  },
+  {
+   "id": "practicals-projects",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Practicals and projects",
+   "say": "Derived, never hand-picked (owner, 22 Dec). A practical exists because a derived topic records an observation: it is the way to see that observation yourself, and its method follows from what it measures. A project is a build that applies topics the web has derived (a circuit, a motor, a gear train, a program); bigger projects are compositions of smaller ones (a 3D printer = frame + motors + electronics + firmware; a handheld console = a computer board + a program + a printed case, which needs the printer project; a PC; a bike; a car), so projects form a web of what each needs, and the big builds emerge as the largest compositions the web can fully explain. There is no separate category of the owner's own projects: his real builds (his PC, the Prusa printer, a DT GCSE project with a student, science experiments with a past student) are simply instances of derived projects and practicals that people did.",
+   "where": ""
+  }
+ ],
+ "rejected": [
+  "A weekly review task.",
+  "A per-student progress view.",
+  "Teach this next.",
+  "A daily Ledger backup.",
+  "Garage or warehouse (a hope, not a plan).",
+  "Lesson requests.",
+  "Saved Finder paths, and typing or search in the Finder.",
+  "Roles, relationships or special powers for any account.",
+  "Hiding prices from children.",
+  "Video calls (rejected for now, owner, 13 Dec).",
+  "Buy links (rejected for now, owner, 13 Dec).",
+  "Messaging or texting between people: the only way to communicate on the site is sharing tasks (owner, 13 Dec).",
+  "LEGO trade-in: replaced by the LEGO verifier tool (owner, 13 Dec)."
+ ],
+ "open": [
+  "Sharing a task with an account from a card (owner, 13 Dec): undecided, left as it is.",
+  "Meal portions measured by his own hand (palm protein, fist carbs and veg, cupped hand fruit, thumb fats), not NHS figures: held, for the owner to confirm (owner, 30 Nov)."
+ ]
 }
