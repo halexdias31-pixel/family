@@ -100,8 +100,11 @@ async function main() {
           return { q: num, empty: !t && !d.querySelector('.words img, .words svg, img, svg'), junk, marks: !!(out && /\d/.test(out.textContent)), scheme: !!sch }; }); }, JUNK);
       if (words.some(x => x.scheme)) { words.schemeOpens = false; /* tapped again while not shown pressed: a tap on tags being redrawn is lost */
         for (const t1 = Date.now(); Date.now() - t1 < 15000;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
-            return !a ? 'off' : [...a.querySelectorAll('[data-toggles] ~ *')].some(e => /\S/.test(e.textContent)) ? 'shown' : 'wait'; }).catch(() => 'off');
-          if (st === 'shown') { words.schemeOpens = true; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
+            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return 'wait';
+            /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
+            const n = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
+            return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
+          if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
     if (!slot) await c.close(); return { n, ms, bad, words, asking }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
@@ -119,7 +122,8 @@ async function main() {
       Object.keys(jk).forEach(k => { F.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)');c('junk:' + k, p.id, jk[k][0]); });
       if (!s.length) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); }
       else if (s.length < W.length) { F.push(p.id + ': Mark scheme missing on ' + (W.length - s.length) + ' of ' + W.length + ' questions');c('scheme-partial', p.id, (W.length - s.length) + ' of ' + W.length); }
-      if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing');c('scheme-empty', p.id); } }
+      if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing');c('scheme-empty', p.id); }
+      if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
     done++; res[p.id] = { F, C };
     console.log('  ' + (!F.length ? 'ok  ' : 'FAIL') + ' [' + done + '/' + of + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (F.length ? ' — ' + F.map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
   const pass = async (W, J) => { next = 0; done = 0; await Promise.all([...Array(Math.max(1, J)).keys()].map(async () => { const slot = J > 1 ? {} : null; while (next < W.length) await one(W[next++], slot, W.length); if (slot && slot.c) await slot.c.close().catch(() => {}); })); };
