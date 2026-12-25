@@ -1,0 +1,50 @@
+// THE SET FROM ITS PIECES, AND WHAT IS MISSING (LEGO check, owner 25 Dec). Pure, with the data passed in (js/lego-data.js in the page,
+// files in node), so the same code runs in both.
+//   count(batches): each batch photographed several times ("shaken"): a part/colour's count in the batch is its median over the photos,
+//                   and the batches add up. One method for every piece.
+//   match(counts, D): candidate sets are those holding any seen part (part -> sets index); each is scored by the pieces it explains,
+//                   sqrt-normalised by both totals (a set neither much bigger nor smaller than the pile wins); the best few are then
+//                   re-scored with colours from their full inventories. A set number given by the person skips the guess.
+//   progress(counts, inv): % complete over real pieces (spares left out), one entry per missing piece, and `complete` only when every
+//                   shortfall is covered by the set's own spares of that part and colour.
+(function (root) {
+  'use strict';
+  function key(p, c) { return p + '|' + c; }
+  function count(batches) {
+    var total = {};
+    batches.forEach(function (photos) {
+      var per = photos.map(function (list) { var m = {}; list.forEach(function (r) { if (r.part == null) return; var k = key(r.part, r.color); m[k] = (m[k] || 0) + 1; }); return m; });
+      var keys = {}; per.forEach(function (m) { Object.keys(m).forEach(function (k) { keys[k] = 1; }); });
+      Object.keys(keys).forEach(function (k) { var v = per.map(function (m) { return m[k] || 0; }).sort(function (a, b) { return a - b; });
+        var med = v[(v.length - 1) >> 1]; if (med) total[k] = (total[k] || 0) + med; });
+    });
+    return total;
+  }
+  function byPart(counts) { var o = {}; Object.keys(counts).forEach(function (k) { var p = k.split('|')[0]; o[p] = (o[p] || 0) + counts[k]; }); return o; }
+  function sum(o) { var t = 0; for (var k in o) t += o[k]; return t; }
+  // D: {setsWithPart(part) -> Promise<[[set, qty]]>, loadSet(set) -> Promise<{p}>, total(set) -> real pieces}
+  function match(counts, D, opt) {
+    opt = opt || {};
+    var parts = byPart(counts), seen = sum(parts), score = {};
+    return Promise.all(Object.keys(parts).map(function (p) { return D.setsWithPart(p).then(function (l) { return [p, l]; }); })).then(function (rows) {
+      rows.forEach(function (r) { r[1].forEach(function (s) { score[s[0]] = (score[s[0]] || 0) + Math.min(parts[r[0]], s[1]); }); });
+      var cand = Object.keys(score).map(function (s) { return [s, score[s] / Math.sqrt(seen * (D.total(s) || 1))]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, opt.top || 8);
+      return Promise.all(cand.map(function (c) { return D.loadSet(c[0]).then(function (inv) {
+        var need = {}; (inv ? inv.p : []).forEach(function (r) { if (!r[3]) need[key(r[0], r[1])] = (need[key(r[0], r[1])] || 0) + r[2]; });
+        var got = 0; for (var k in counts) got += Math.min(counts[k], need[k] || 0);
+        return { set: c[0], partScore: c[1], score: got / Math.sqrt(sum(counts) * (sum(need) || 1)) }; }); }));
+    }).then(function (l) { return l.sort(function (a, b) { return b.score - a.score; }); });
+  }
+  function progress(counts, inv, names) {
+    var need = {}, spare = {};
+    inv.p.forEach(function (r) { var k = key(r[0], r[1]); if (r[3]) spare[k] = (spare[k] || 0) + r[2]; else need[k] = (need[k] || 0) + r[2]; });
+    var total = sum(need), missing = [], short = 0, uncovered = false;
+    Object.keys(need).forEach(function (k) { var m = need[k] - Math.min(need[k], counts[k] || 0); if (!m) return; short += m;
+      if (m > (spare[k] || 0)) uncovered = true;
+      var pc = k.split('|'); for (var i = 0; i < m; i++) missing.push({ part: pc[0], color: +pc[1], name: names ? names[pc[0]] : pc[0] }); });
+    return { total: total, missing: missing, percent: total ? 100 * (total - short) / total : 0, complete: !uncovered };
+  }
+  var api = { count: count, match: match, progress: progress, key: key };
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoMatch = api;
+})(this);

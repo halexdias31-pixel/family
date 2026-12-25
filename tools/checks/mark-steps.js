@@ -44,11 +44,14 @@ const SCI3 = 'With less lipase, less fat is broken down into fatty acids and gly
 function faults(read, plant) {
   const out = [], R = f => { let t = read(f); (plant && plant.edit || []).forEach(([g, a, b]) => { if (g === f) { if (t.indexOf(a) === -1) out.push('plant does not apply: ' + a.slice(0, 50)); t = t.replace(a, b); } }); return t; };
   const box = { module: undefined, WORDS_FILE: {} };
-  try { vm.runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(R).join('\n') + '\nthis.one = markOne_;', box); } catch (e) { return ['the marker does not load: ' + e.message]; }
+  try { vm.runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(R).join('\n') + '\nthis.one = markOne_; this.Q = mwQuoted_;', box); } catch (e) { return ['the marker does not load: ' + e.message]; }
   const D = { rows: require('../lib/marking-rows.js')(read) }, one = (x, g) => box.one(x, g, 'sent', A, D) || {};
   const want = (x, g, got, say) => { const m = one(x, g); if (m.got !== got || m.of !== (Number(x.marks) || 1)) out.push(say + ': "' + g.replace(/\n/g, ' / ').slice(0, 50) + '" got ' + JSON.stringify(m) + ', not ' + got + ' of ' + x.marks); return m; };
   const Q = { marks: 1, answer: '12' };
   [['12', 1], ['the answer is 12', 1], ['12 because 3 × 4 = 12', 1], ['12.0', 1], ['12 because it is 3 lots of 4', 1], ['12, not 15', 1], ['not 12', 0], ['12 or 15', 0], ['12, 15', 0], ['it is 12 or maybe 15', 0]].forEach(([g, n]) => want(Q, g, n, n ? 'extra words cost a mark' : 'two answers or a denial scored'));
+  const NEG = { marks: 1, answer: '-5' }, FR = { marks: 1, answer: '-1/4' }, TWO_N = { marks: 1, answer: '<i>m</i> = −5 (the gradient of y = −5x + 3)' };
+  want(NEG, 'the answer is -5', 1, 'extra words before a negative'); want(NEG, '-5 because the line falls', 1, 'a reason after a negative'); want(NEG, '-5 or 7', 0, 'two answers, a negative');
+  want(FR, 'the answer is -1/4', 1, 'extra words before a negative fraction'); want(FR, '-1/4 or 7', 0, 'two answers, a fraction'); want(TWO_N, '-5 or 7', 0, 'two answers against a key naming more numbers');
   want(MATHS, '80 × 0.15 = 12', 1, 'one step of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68', 2, 'two steps of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63', 3, 'the whole working');
   want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n63 or 64', 2, 'method shown, two final answers'); want(MATHS, '63 or 68', 0, 'two answers where one is asked');
   want(MATHS, '80 × 0.15 = 13\n80 − 13 = 67\n67 − 5 = 62', 2, 'a slip followed by method on their own figure'); want(MATHS, '68 − 5 = 63\n63.5', 1, 'an A mark without its method'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63 or 64', 2, 'a hedged final line in working');
@@ -62,14 +65,30 @@ function faults(read, plant) {
   const gen = one(ESSAY, GENERIC); if (!(gen.got <= 4)) out.push('a fluent answer meeting few of the scheme\'s points is placed above Level 2: ' + JSON.stringify(gen));
   want(ESSAY, '', 0, 'a blank essay'); want(ESSAY, 'I like football and pizza very much on Saturdays with my friends.', 0, 'an off-topic essay');
   const w = one(WRITE, SPEECH); if (!(w.got >= 13 && w.got <= 40 && w.of === 40)) out.push('a clear speech is not marked by both objectives summed (AO5 + AO6): ' + JSON.stringify(w));
+  /* QUOTATIONS FROM A HELD EXTRACT: near matches count, an unquoted run the extract holds counts, one it does not hold does not */
+  const EX = 'It is ugly, beyond\nredemption. Like a bear with a receding\nhairline, and ridiculously mouse-\nlike ears.';
+  [['He calls it "Beyond redemption!"', 1], ['the "ridiculously mouse...like" ears', 1], ['it looks like a bear with a receding hairline to me', 1], ['it is "a lovely graceful creature"', 0]].forEach(([a, n]) => {
+    const q = box.Q(a, EX); if (q !== n) out.push('a quotation against the extract: "' + a + '" counted ' + q + ', not ' + n); });
+  /* EACH PART IN ITS ROLE: an essay rule's own rows and extra fields never set the bar; the levelled key does */
+  const RULED = Object.assign({}, ESSAY, { accept: 'rule: levels p1q2; personification wind howled wolf; violent verbs smashed tore', mark_words: 'Credit analysis of words and phrases; language features and techniques; sentence forms; subject terminology; judicious references; effects on the reader; connotations.', source_text: 'The wind howled like a wolf. Waves smashed and tore at the boat.' });
+  const r4 = one(RULED, E4), r1 = one(RULED, E1); if (!(r4.got >= 5 && r1.got >= 1 && r1.got <= 2)) out.push('a levelled key with an essay rule and extras does not mark from its levels: detailed ' + JSON.stringify(r4) + ', thin ' + JSON.stringify(r1));
+  const TWO = Object.assign({}, ESSAY, { answer: ESSAY.answer.replace(/<p><b>What to look for[\s\S]*$/, '<p><b>What to look for</b>: the personification of the wind that "howled like a wolf"; the verbs "smashed" and "tore" that show its violence.</p>'),
+    mark_words: '• accurate subject terminology throughout\n• exploration of connotations\n• judicious embedded references\n• perceptive overview of the whole extract\n• comment on sentence forms' });
+  const t4 = one(TWO, E4); if (!(t4.got >= 8)) out.push('extra mark words raised the bar: a detailed answer meeting the scheme\'s own points got ' + JSON.stringify(t4));
   const s3 = one(SCI, SCI3); if (!(s3.got >= 5 && s3.of === 6)) out.push('a full 6-mark science answer "Level-marked out of 6" is not Level 3: ' + JSON.stringify(s3));
   return out;
 }
 const L = 'js/mark-levels.js', W = 'js/mark-words.js';
 module.exports = { fail: 'a step, an essay level, extra words or two answers are not marked as the scheme says', pass: 'each mark its own step, essays by level, extra words free, two answers nothing',
   run: (read, tracked, plant) => faults(read, plant),
-  breaks: [{ what: 'two answers let through', edit: [[L, "some(t => markHedge_(t, true))) return false;", "some(t => markHedge_(t, true))) return null;"]] },
+  breaks: [{ what: 'two answers let through', edit: [[L, "some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;", "some(t => markHedge_(t, markOneAsked_(x[A.key])))) return null;"]] },
     { what: 'a solve\'s working unread', edit: [[L, ', markSolveSteps_(x, typed, of)].filter(Boolean)', '].filter(Boolean)']] },
+    { what: 'an essay rule\'s rows over a levelled key', edit: [[L, '&& markLevelled_(x, A)) return markWordsOr_(x, A, typed, D);', '&& false) return null;']] },
+    { what: 'extras raising the bar', edit: [[L, "markWordsMark_(x[A.key], typed,", "markWordsMark_(x[A.key] + '\\n' + markExtras_(x, A), typed,"]] },
+    { what: 'quotations matched word for word', edit: [[W, 'mwPairs_(w).filter(p => sp.has(p)).length >= Math.ceil((w.length - 1) * MW_.quoteShare)', 'mwPairs_(w).every(p => sp.has(p)) && false']] },
+    { what: 'an unquoted run from the extract not counted', edit: [[W, '{ loose++; i += run;', '{ i += run;']] },
+    { what: 'words introducing an answer refused', edit: [[L, "if (said !== g && said.trim() && is(said.trim())) return true;", '']] },
+    { what: 'an "or" against a many-number key let through', edit: [[L, '.some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;', '.some(t => markOneAsked_(x[A.key]) && markHedge_(t, true))) return null;']] },
     { what: 'a denial ignored', edit: [[L, 'if (markDenies_(g, is)) return false;', '']] },
     { what: 'a reason after the answer refused', edit: [[L, 'const h = markReasonHead_(g); if (h && is(h)) return true;', '']] },
     { what: 'the step reader unwired', edit: [[L, '? markCodes_(key, typed, of) : null', '? null : null']] },
