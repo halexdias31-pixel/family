@@ -46,8 +46,7 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
 /* --lang en-GB,pt-BR: each walk again with the phone set to that language (owner, 25 Dec: the phone's language alone picks the site's); under a
    language not English, the site's own words in English are a fault (english-shown). --answers N: on N question cards per walk an answer is
    typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
-const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', 6);
-const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
+const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
 const SEED_ARG = arg('--seed', String(Date.now() % 1e6));
 let seed = SEED_ARG === 'commit' ? parseInt(require('crypto').createHash('sha256').update(require('child_process').execSync('git rev-parse HEAD', { cwd: ROOT }).toString()).digest('hex').slice(0, 8), 16) % 1e6 + 1 : +SEED_ARG; const SEED0 = seed;
@@ -167,7 +166,7 @@ function look(o) {
     if (m) say('english-shown', JSON.stringify(m[0]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
   /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
   S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
-    if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ').slice(0, 100)); });
+    if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
   return out;
 }
 
@@ -184,7 +183,7 @@ async function run() {
   for (const who of WHO) for (const width of WIDTHS) for (const lang of LANGS) {
     RUN_T0 = Date.now();
     const user = who === 'guest' || LIVE ? null : require('./fixtures/made-up.js').USERS[who];
-    const ctx = await br.newContext(Object.assign(width < 600 && width === PHONE.viewport.width ? Object.assign({}, PHONE) : { viewport: { width, height: width < 600 ? 844 : 900 } }, { locale: lang, reducedMotion: 'reduce', serviceWorkers: 'block' }));
+    const ctx = await br.newContext(Object.assign(width === PHONE.viewport.width ? Object.assign({}, PHONE) : { viewport: { width, height: width < 600 ? 844 : 900 } }, { locale: lang, reducedMotion: 'reduce', serviceWorkers: 'block' }));
     let answered = 0;
     const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, looked = 0; const slow = [];
     /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
@@ -265,10 +264,10 @@ async function run() {
           if (await box.count().catch(() => 0)) { answered++; const W = who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(here);
             const tagsOf = () => pg.evaluate(k => { const b = document.querySelector('#s-stuff [data-k="' + k + '"]'), c = b && b.closest('article.card'); return c ? [...c.querySelectorAll('.chips')].map(x => x.innerText).join('|') : null; }, String(c.id).replace(/"/g, '\\"'));
             const t0 = await tagsOf();
-            try { await box.fill('1', { timeout: 5000 }); await box.press('Enter'); await settle(30000);
-              let t1 = await tagsOf(); for (let k = 0; k < 20 && t1 === t0; k++) { await pg.waitForTimeout(500); t1 = await tagsOf(); }
-              if (t1 === t0) fault('mark-still', W, 'answered "1" + Enter on ' + c.id + ': its tags did not change (' + String(t0).replace(/\s+/g, ' ').slice(0, 80) + ')');
-              await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0].slice(0, 120)); } } }
+            try { await box.fill('1'); await box.press('Enter'); await settle();
+              let t1 = await tagsOf(); if (t1 === t0) { await settle(); t1 = await tagsOf(); } /* the server's mark comes back once its call settles */
+              if (t1 === t0) fault('mark-still', W, 'answered "1" + Enter on ' + c.id + ': its tags did not change (' + String(t0).replace(/\s+/g, ' ') + ')');
+              await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0]); } } }
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
         for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
