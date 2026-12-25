@@ -101,7 +101,7 @@ const taskCardOf_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.sl
   /* NO LEFT SLOT (owner, 6 Dec): a time, a paper's code, a question's place are pills in the one row above the body (o.slot, o.code, o.tags). */
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
   /* A FACE (o.look, o.photo: a kind whose card names a photo, shell.js card_): its photo first, then the one card as every card. */
-  return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look ? { class: ['card', o.look] } : {}), role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
+  return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look || o.crossed ? { class: ['card', o.look, o.crossed ? 'crossed' : ''].filter(Boolean) } : {}), /* A TICKED ONE-OFF, CROSSED OUT UNTIL MIDNIGHT (owner, 24 Dec; learn.js listRows_) */ role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
     html: [pill_('body', { join: '', html: [].concat(o.lead || [] /* ITS PICTURES FIRST (owner, 13 Dec card v4: picture, name, … one order) */, [pic || name || head ? pill_('title', { html: [pic, name, head].filter(Boolean).join(' ') }) : '']) /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
 /* A FIGURE WHOLE, AND ITS OWN (owner, 20 Dec: a reflection's squared grid not drawn, so it could not be answered): a figure read from a paper
    often draws its grid by a class its own <style> says (stroke, fill), or by a pattern or clip it names by id. The <style> is taken out as unsafe,
