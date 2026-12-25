@@ -161,6 +161,25 @@ def lines_of(words, clip):
     return [[w[4] for w in sorted(l, key=lambda w: w[0])] for _, l in L]
 
 
+def reading(words, clip):
+    """its words as one reads them, a fraction stacked over a line read in it as (top)/(bottom) where it stands: "n = (60)/(t) for values of t" """
+    ws = [w for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]
+    used = set(); ins = []
+    for a in ws:
+        for b in ws:
+            if a is b or id(a) in used or id(b) in used: continue
+            h = a[3] - a[1]; ca, cb = (a[0] + a[2]) / 2, (b[0] + b[2]) / 2; ma, mb = (a[1] + a[3]) / 2, (b[1] + b[3]) / 2
+            if abs(ca - cb) < 4 and 0.5 * h < mb - ma < 1.7 * h and len(a[4]) <= 4 and len(b[4]) <= 4:
+                mid = (ma + mb) / 2; line = [w for w in ws if w is not a and w is not b and abs((w[1] + w[3]) / 2 - mid) < 4]
+                if line: used.add(id(a)); used.add(id(b)); ins.append((min(a[0], b[0]), mid, '(' + a[4] + ')/(' + b[4] + ')', a[1]))
+    rest = [(w[0], (w[1] + w[3]) / 2, w[4], w[1]) for w in ws if id(w) not in used] + ins
+    rest.sort(key=lambda t: (t[1], t[0])); L = []
+    for t in rest:
+        if L and abs(t[1] - L[-1][0]) < 4: L[-1][1].append(t)
+        else: L.append([t[1], [t]])
+    return ' '.join(' '.join(x[2] for x in sorted(l, key=lambda x: x[0])) for _, l in L)
+
+
 def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
@@ -233,7 +252,7 @@ def main(pdf, booklet=False):
                     if len(png) > 30000: png = page.get_pixmap(matrix=fitz.Matrix(sc, sc), clip=clip, alpha=False).tobytes('jpeg', jpg_quality=60); mime = 'jpeg'
                 if len(png) > 30000: continue
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
-            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip)})
+            figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
     print(json.dumps({'v': 6, 'figs': figs}))
 

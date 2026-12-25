@@ -26,10 +26,11 @@ const PLANTS = {
   traced: { py: ['pdf_redraw.py', s => s.replace('lv, up = _rules(b, 1, 0.3), _rules(b, 0, 0.3)', 'lv, up = [], []')] },
   flat: { js: s => s.replace('if (!f) out.push(p.replace(FIG_LABEL_TAIL', 'if (true) out.push(p.replace(FIG_LABEL_TAIL') }
 };
-function marker() { const box = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/shared-levels.js'), 'utf8').split('\n').filter(l => /NUMBER_TEXT_RE =/.test(l)).join('\n') + '\n' + fs.readFileSync(path.join(ROOT, 'js/mark-draw.js'), 'utf8') + '\nthis.F = drawFig_; this.M = DRAW_MARK;', box); return box; }
-/* the SVG's own pieces, in its units: lines [x1, y1, x2, y2] and words [text, x, y] */
-const linesOf = svg => [...String(svg).matchAll(/<line\b[^>]*>/g)].map(m => ['x1', 'y1', 'x2', 'y2'].map(k => +(new RegExp('\\b' + k + '="([-\\d.]+)"').exec(m[0]) || [])[1]));
-const wordsOf = svg => [...String(svg).replace(/<g\b[^>]*transform[\s\S]*?<\/g>/g, '').matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map(m => [m[2], +(/\bx="([-\d.]+)"/.exec(m[1]) || [])[1], +(/\by="([-\d.]+)"/.exec(m[1]) || [])[1]]);
+function marker() { const M = require('./lib/marker-vm.js').load(['drawFig_', 'DRAW_MARK']); return { F: M.drawFig_, M: M.DRAW_MARK }; }
+/* the SVG's own pieces, in its units: its rules (each as its two ends) and its words (text, x, y); a traced picture's outlines left out */
+const tags = svg => [...String(svg).replace(/<g\b[^>]*transform[\s\S]*?<\/g>/g, '').matchAll(/<(\w+)\b([^>]*)>([^<]*)/g)], attr = (a, k) => +(new RegExp('\\b' + k + '="([-\\d.]+)"').exec(a) || [])[1];
+const linesOf = svg => tags(svg).filter(m => m[1] === 'line').map(m => 'x1 y1 x2 y2'.split(' ').map(k => attr(m[2], k)));
+const wordsOf = svg => tags(svg).filter(m => m[1] === 'text').map(m => [m[3], attr(m[2], 'x'), attr(m[2], 'y')]);
 function check(plant) {
   const P = plant ? PLANTS[plant] : {}, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'redraw-')), out = [];
   for (const f of ['pdf_redraw.py', 'sheet-figures.py']) { let s = fs.readFileSync(path.join(ROOT, 'tools', f), 'utf8'); if (P.py && P.py[0] === f) { const t = P.py[1](s); if (t === s) return ['plant ' + plant + ' did not apply']; s = t; } fs.writeFileSync(path.join(dir, f), s); }

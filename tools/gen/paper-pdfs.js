@@ -692,6 +692,7 @@ function keyer(pid, got, sheet) {
   return (w, g) => { if (!g || !w.html) return w;
     if (figs) withFigs(w, g, figs, figDone);
     if (bookFigs) withBookFigs(w, g, figs || [], bookFigs, bookDone);
+    graphKey(w, g.marks, (figs || []).filter(f => w.html.indexOf(f.svg || '\u0000') !== -1), (figs || []).filter(f => f.q === parseInt(String(g.place), 10)));
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
     if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
     if (rule && !w.accept) w.accept = rule;
@@ -752,6 +753,43 @@ function withFigs(w, g, figs, done) {
   placed.reverse().forEach(([f, k]) => out.splice(k, 0, figHtml(f, alt(f))));
   w.html = out.join('');
   (keyer.figs = keyer.figs || []).push(w.id);
+}
+/* A GRAPH DRAWN ON THE PAPER'S OWN GRID, ITS KEY WORKED OUT FROM ITS WORDS (owner, 25 Dec: drawing answers go straight onto the paper's
+   own grid, marked by code): "draw the graph of y = 2x – 5 for values of x from –2 to 5" names the curve and its run, so its points are
+   computed (every half step of the run) and the key is a curve through them, read in the grid's own numbers (frame from its labels,
+   js/mark-draw.js frameOf). The redrawn grid becomes the row's `diagram`, the answering space; a key whose own right drawing does not score
+   full, or a near miss not less (markDrawnSound_, the marker's self-test), is never made. Nothing where the words name no such graph. */
+const GRAPH_RE = /draw the graph of\s+([a-zA-Z])\s*=\s*(.+?)\s+for values of\s+([a-zA-Z])\s+from\s+([-–−]?\d+(?:\.\d+)?)\s+to\s+([-–−]?\d+(?:\.\d+)?)/i;
+/* the expression as the words hold it ("2x – 5", "x<sup>2</sup> − x − 2", a fraction set as m-frac) to a function of v; null where any token is not maths */
+function exprFn(h, v) {
+  const t = String(h).replace(/<span class="m-frac"[^>]*><span[^>]*>([^<]*)<\/span><span[^>]*>([^<]*)<\/span><\/span>/g, '(($1)/($2))').replace(/<sup>([^<]*)<\/sup>/g, '^($1)').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+    .replace(/[–−]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim();
+  const tok = t.match(/\d+(?:\.\d+)?|[a-zA-Z]|[-+*/^()]/g); if (!tok || tok.join('') !== t.replace(/\s/g, '')) return null;
+  if (tok.some(k => /^[a-zA-Z]$/.test(k) && k !== v)) return null;
+  let i = 0; const peek = () => tok[i], eat = () => tok[i++];
+  const atom = () => { const k = eat(); if (k === '(') { const e = sum(); if (eat() !== ')') throw 0; return e; } if (k === '-') { const a = pow(); return x => -a(x); } if (k === v) return x => x; if (/^\d/.test(k)) { const n = +k; return () => n; } throw 0; };
+  const pow = () => { const a = atom(); if (peek() === '^') { eat(); const b = atom(); return x => Math.pow(a(x), b(x)); } return a; };
+  const prod = () => { let a = pow(); for (;;) { const k = peek(); if (k === '*' || k === '/') { eat(); const b = pow(), c = a; a = k === '*' ? x => c(x) * b(x) : x => c(x) / b(x); } else if (k && (k === '(' || k === v || /^\d/.test(k))) { const b = pow(), c = a; a = x => c(x) * b(x); } else return a; } };
+  const sum = () => { let a = prod(); for (;;) { const k = peek(); if (k === '+' || k === '-') { eat(); const b = prod(), c = a; a = k === '+' ? x => c(x) + b(x) : x => c(x) - b(x); } else return a; } };
+  try { const f = sum(); return i === tok.length ? f : null; } catch (e) { return null; }
+}
+let MARKER_ = null;
+function marker() { return MARKER_ || (MARKER_ = require('../lib/marker-vm.js').load(['markDrawnSound_', 'drawFig_'])); }
+function graphKey(w, marks, figs, qFigs) {
+  /* (its words as the page reads them: the row's, and those its redrawn figures hold, a fraction read as (top)/(bottom)) */
+  const m = GRAPH_RE.exec(String(w.html).replace(/<div class="paper-fig">[\s\S]*?<\/div>/g, ' ').replace(/<\/p>/g, ' ').replace(/<p>/g, ' ') + ' ' + (figs || []).map(f => f.read || '').join(' ')); if (!m || w.draw_answer) return;
+  const num = x => +String(x).replace(/[–−]/, '-'), a = num(m[4]), b = num(m[5]), f = exprFn(m[2], m[3]); if (!f || !(b > a)) return;
+  const grids = [...String(w.html).matchAll(/<div class="paper-fig">(<svg[\s\S]*?<\/svg>)<\/div>/g)].map(x => x[1]).filter(svg => { try { const g = marker().drawFig_(svg).grid; return !!g && g.xs.length > 3 && g.ys.length > 3; } catch (e) { return false; } });
+  /* (a grid the words place elsewhere, "On the grid opposite": the one grid among its question's figures) */
+  const isGrid = svg => { try { const g = marker().drawFig_(svg).grid; return !!g && g.xs.length > 3 && g.ys.length > 3; } catch (e) { return false; } };
+  if (!grids.length) (qFigs || []).forEach(f => { if (f.svg && isGrid(f.svg)) grids.push(f.svg); });
+  if (grids.length !== 1) return;
+  const at = []; for (let k = 0; k <= 2 * (b - a) + 1e-9; k++) { const x = a + k / 2, y = f(x); if (!isFinite(y)) return; at.push([x, Math.round(y * 1e4) / 1e4]); }
+  const straight = at.every(p => Math.abs((p[1] - at[0][1]) * (b - a) - (at[at.length - 1][1] - at[0][1]) * (p[0] - a)) < 1e-6);
+  const key = JSON.stringify({ one: 1, frame: { is: 'grid' }, pieces: [straight ? { is: 'line', as: 'through', at: [at[0], at[at.length - 1]] } : { is: 'curve', as: 'through', at }], marks: Number(marks) || 1 });
+  try { if (!marker().markDrawnSound_(key, grids[0], Number(marks) || 1)) return; } catch (e) { return; }
+  w.draw_answer = key; w.diagram = grids[0]; w.html = w.html.replace('<div class="paper-fig">' + grids[0] + '</div>', '');
+  (keyer.graphs = keyer.graphs || []).push(w.id);
 }
 /* the figures a question's words name ("Fig. 3", "Figure 2.1"), not among its own page's figures, from the booklet's: before its words, within its room */
 const FIG_NAME_RE = /\bFig(?:ure|\.)?\s?(\d{1,2}(?:\.\d{1,2})?[a-z]?)\b/gi;
@@ -932,6 +970,7 @@ async function words_main(argv) {
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
   if (keyer.graded) console.log('paper-parse --words: held sets given their publisher\'s grade: ' + keyer.graded.length);
   if (keyer.figs) console.log('paper-parse --words: questions given their sheet\'s figures: ' + keyer.figs.length);
+  if (keyer.graphs) console.log('paper-parse --words: graphs drawn on the paper\'s own grid, keyed from their words: ' + keyer.graphs.length);
   if (keyer.hand) { const t = {}; keyer.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
