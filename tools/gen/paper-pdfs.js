@@ -671,7 +671,8 @@ function wordsHtml(s) {
     out.push(html(L[i])); i++; }
   return out.join('');
 }
-const rowOf = (id, g) => Object.assign({ id, html: wordsHtml(g.words) }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
+/* (a line that is only a bullet, AQA's answer-space mark "•" (25 Dec, 2019 1H 18b), is no words) */
+const rowOf = (id, g) => Object.assign({ id, html: wordsHtml(g.words).replace(/<p>\s*[•·▪]\s*<\/p>/g, '') }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});
 /* EACH QUESTION'S KEY AT IMPORT, ONE STEP FOR A NEW SHEET AND A HELD ONE READ AGAIN (owner, 21 Dec: the answer sheets of held worksheets were
    never read, so 1st Class Maths and Corbettmaths stayed unmarkable): a sheet whose answers are handwritten (data/settings/sources.json
    `solutions.read: "handwritten"`; tools/worksheets.js fetched them to <id>.hw.pdf) gives each question its reads of its answer line
