@@ -110,7 +110,7 @@ function videosAll_(fresh) {
   if (last) { try { return JSON.parse(last); } catch (err) { /* read again */ } }
   const rows = [].concat(...roots.map(([id, pre]) => videosDriveList_(id).map(e => ({ f: e.f, path: pre.concat(e.path) }))))
     .map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });
-  if (rows.length) { const j = JSON.stringify(rows); cachePut_(key, j, Math.max(1, Number(V.keepMinutes) || 1) * 60); cachePut_(key + ':last', j, 21600); }
+  if (rows.length) { const j = JSON.stringify(rows); cachePut_(key, j, Math.max(1, Number(V.keepMinutes) || 1) * 60); cachePut_(key + ':last', j, CORE_.cacheS); }
   return rows;
 }
 
