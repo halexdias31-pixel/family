@@ -459,11 +459,104 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    learnMarkOf_) and an emailed sheet's entry (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
-function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, given, A); } /* the question's words: is a letter on a number algebra or a unit */
+function markCheck_(x, given, A) { /* the question's words: is a letter on a number algebra or a unit */
+  const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
+  if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
+  if (is(g)) return true;
+  const h = markReasonHead_(g); if (h && is(h)) return true;
+  const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
+/* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
+   two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
+/* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
+const MARK_DENY_ = /,?\s*(?:\bnot\b|\bisn'?t\b|\bnever\b|≠)\s*(?:equal(?:s)?(?:\s+to)?\s*|=\s*)?([^\s,;]+)/gi;
+const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(m[1].replace(/[.!?]+$/, '')));
+/* THE ANSWER BEFORE ITS REASON: "12 because 3 × 4 = 12", "12, since …": the words before the reason, where the reason does not offer another */
+const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|as shown by|from|using|by)\b(.*)$/i.exec(String(g)); return m && !/\bor\b/i.test(m[2]) ? m[1].replace(/^(?:the answer is|answer\s*[:=]?|it is|it's)\s*/i, '') : null; };
+/* THE FINAL ANSWER OF A WORKING: its last line's value after its last "=" (a single line too, "80 − 12 = 68, 68 − 5 = 63"), null for one plain line */
+const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l => l.trim()).filter(Boolean); if (!L.length) return null; const l = L[L.length - 1], i = l.lastIndexOf('=');
+  return i >= 0 ? l.slice(i + 1).replace(/^[\s,]+|[\s.]+$/g, '') || null : L.length > 1 ? l : null; };
+/* RIGHT AS WRITTEN: its first line, or its working's final answer */
+const markCheckAny_ = (x, t, A) => markCheck_(x, String(t == null ? '' : t).split('\n')[0], A) || (f => !!f && markCheck_(x, f, A))(markFinal_(t));
+/* THE NUMBERS A LINE SAYS (a thousands comma, a decimal point; − as minus) */
+const markLineNums_ = t => markNums_(String(t).replace(/[−–]/g, '-').replace(MARK_THOU_, '$1'));
+/* TWO ANSWERS WHERE ONE IS ASKED: a line offering two or more different values as alternatives ("12 or 15", "12 maybe 15"; with `list`, where the whole answer is one value, "12, 15" and "12 and 15" too); a calculation is working, never alternatives */
+const markHedge_ = (t, list) => { const T = String(t == null ? '' : t); if (/[=×÷+]|\d\s*[-−]\s*\d/.test(T)) return false; /* a calculation is working, not alternatives */
+  const parts = T.split(list ? /\s+or\s+|\s+and\s+|,\s+|;\s*|\s+maybe\s+|\s+possibly\s+|\s*\/\s+/i : /\s+or\s+|\s+maybe\s+|\s+possibly\s+/i).map(p => markLineNums_(p)).filter(n => n.length);
+  if (parts.length < 2) return false; const v = parts.map(n => n[n.length - 1]); return v.some(a => !markSame_(a, v[0])); };
+/* ONE KEY NUMBER ASKED: the key's head says one number */
+const markOneAsked_ = k => markLineNums_(markKeyHead_(k) || '').length === 1;
+/* EACH MARK ITS OWN STEP (owner.json: multi-mark maths and science award each mark for its own checkable step as the scheme lists it): a key
+   whose worked line names its marks (M1 for 80 × 0.15 = 12, M1 80 − 12 = 68, A1 63, B1 …) is read one line a mark. An M (method, P process,
+   C communication) line is met by its calculation shown, on the scheme's numbers or on the student's own from an earlier step, or by its
+   value shown in the working; an A (accuracy) line by its value as the final answer (or shown), only once the M lines before it are met, its
+   own figures followed through where it says ft; a B line on its own, anywhere. Only a scheme set out one short line a mark (no prose,
+   no alternatives); one told in prose is read by its worked values (markWorkSteps_). A final line offering two answers ("63 or 68") earns no A mark
+   and its values no step. Null where the scheme names no marks, or its lines do not add up to the question's. tools/checks/mark-steps.js. because: owner */
+/* THE STEP READER'S OWN NUMBERS: the longest line a mark that is still one step; a value's rounding slack; a second point to tell an identity; a step's words said */
+const MARK_STEP_ = { line: 48, slack: 0.005, probe: 1.37, says: 80 };
+const MARK_CODE_ = /\b([MPCAB])(\d)\b(\s*(?:ft|dep|oe|cao)\b)?/g;
+const MARK_TIMES_X_ = /(\d)\s*x\s*(?=\d)/g; /* 3 x 4 typed for 3 × 4 */
+const markCalcNorm_ = t => markStepText_(t).replace(/\*/g, '×').replace(/\//g, '÷').replace(MARK_TIMES_X_, '$1×').replace(MARK_THOU_, '$1');
+const MARK_CALC_ = /(-?\d+(?:\.\d+)?)\s*([+\-×÷])\s*(-?\d+(?:\.\d+)?)(?:\s*=\s*(-?\d+(?:\.\d+)?))?/g;
+const markCalcs_ = t => [...markCalcNorm_(t).matchAll(MARK_CALC_)].map(m => ({ a: +m[1], op: m[2], b: +m[3], r: m[4] != null ? +m[4] : null }));
+const markCalcVal_ = c => c.op === '+' ? c.a + c.b : c.op === '-' ? c.a - c.b : c.op === '×' ? c.a * c.b : c.b ? c.a / c.b : NaN;
+const markNear2_ = (a, b) => a != null && b != null && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)) + MARK_STEP_.slack * (Math.abs(b) >= 1 && !Number.isInteger(b) ? 1 : 0);
+/* A SOLVED EQUATION'S WORKING (owner.json: method shown in typed working is counted): where the question asks to solve one equation in one
+   letter and the key is that letter's value, each line of the working that is a new equation still true at the key's value (not an identity,
+   not the question's own equation again) is a step shown, at most one fewer than the marks; a line false at the value, and the lines built on
+   it, show nothing. Null where the question is not such a solve. tools/checks/mark-steps.js. because: owner */
+function markSolveSteps_(x, typed, of) {
+  if (!(Number(of) > 1) || x == null || x.answer == null || !/\bsolve\b/i.test(markStepText_(x.html || ''))) return null;
+  const k = /^\s*([a-z])\s*=\s*(-?\d+(?:\.\d+)?)\s*$/i.exec(markStepText_(markKeyHead_(x.answer)).replace(/\s+/g, ' ')); if (!k) return null;
+  const c = k[1].toLowerCase(), v = +k[2], at = (r, t) => { const o = {}; o[c] = t; return r.L.f(o) - r.R.f(o); };
+  const asked = markAlgRels_(x.html || '').filter(r => r.vars.length === 1 && r.vars[0] === c), seen = [], met = [];
+  String(typed == null ? '' : typed).split('\n').forEach(line => markAlgRels_(line).forEach(r => {
+    if (r.rel !== '=' || r.vars.length !== 1 || r.vars[0] !== c) return;
+    if (Math.abs(at(r, v)) > 1e-6 * Math.max(1, Math.abs(r.R.f({ [c]: v })))) return; /* false at the answer */
+    if (Math.abs(at(r, v + MARK_STEP_.probe)) < 1e-9) return; /* true everywhere: no step */
+    const sp = markAlgSpelt_(r.says); if (asked.some(q => markAlgSpelt_(q.says) === sp) || seen.indexOf(sp) !== -1) return;
+    if (new RegExp('^' + c + '=-?[\\d.]+$').test(sp)) return; /* the answer itself is the final line, not a step */
+    seen.push(sp); met.push(r.says); }));
+  return met.length ? { marks: Math.min(Number(of) - 1, met.length), of: Number(of), level: 0, met, missed: [] } : null;
+}
+function markCodesOf_(scheme, of) {
+  const t = markCalcNorm_(String(scheme == null ? '' : scheme).split(/&mdash;|—/).slice(1).join(' ')), at = [...t.matchAll(MARK_CODE_)];
+  if (!at.length || markWords_(t.slice(0, at[0].index)).length > 2) return null; /* a scheme told in prose is read by its worked values instead (markWorkSteps_) */
+  const bodies = at.map((m, i) => t.slice(m.index + m[0].length, i + 1 < at.length ? at[i + 1].index : t.length).replace(/^\s*(?:for|:)?\s*/i, '').replace(/[\s,;.]+$/, ''));
+  if (bodies.some(b => b.length > MARK_STEP_.line || markCalcs_(b).length > 1 || /\bor\b/i.test(b))) return null; /* one short line a mark, one calculation, no alternatives */
+  const steps = at.map((m, i) => { const body = bodies[i], c = markCalcs_(body)[0] || null;
+    const ns = markLineNums_(body.replace(MARK_CALC_, ' ')), r = c ? (c.r != null ? c.r : markCalcVal_(c)) : ns.length ? ns[ns.length - 1] : null;
+    return { code: m[1], w: +m[2], ft: /ft/.test(m[3] || '') || /\bft\b/.test(body), calc: c, r, says: (m[0] + ' ' + body).trim().replace(/[,;.]+$/, '').slice(0, MARK_STEP_.says) }; });
+  if (steps.reduce((n, s) => n + s.w, 0) !== Number(of) || steps.some(s => s.r == null || !isFinite(s.r))) return null;
+  return steps;
+}
+function markCodes_(scheme, typed, of) {
+  const steps = markCodesOf_(scheme, of); if (!steps) return null;
+  const L = String(typed == null ? '' : typed).split('\n').map(l => l.trim()).filter(Boolean), last = L.length ? L[L.length - 1] : '';
+  const hedged = markHedge_(markFinal_(typed) || last), work = (hedged ? L.slice(0, -1).concat(last.slice(0, Math.max(0, last.lastIndexOf('=')))) : L).join('\n'), /* a hedged final line keeps only its working */ calcs = markCalcs_(work), vals = markLineNums_(work);
+  const fin = hedged ? null : (f => { const n = markLineNums_(f || ''); return n.length ? n[n.length - 1] : null; })(markFinal_(typed) || last);
+  const said = v => vals.some(n => markNear2_(n, v)), own = []; /* own[i]: the student's value for step i, where their working gives one */
+  const same = (c, d) => c.op === d.op && (markNear2_(c.a, d.a) && markNear2_(c.b, d.b) || /[+×]/.test(c.op) && markNear2_(c.a, d.b) && markNear2_(c.b, d.a));
+  const met = [], missed = []; let got = 0, mOk = true;
+  steps.forEach((s, i) => {
+    let ok = false, mine = null;
+    if (s.calc) { const hit = calcs.find(c => same(c, s.calc)); if (hit) { ok = true; mine = hit.r != null ? hit.r : markCalcVal_(hit); } }
+    if (!ok && (s.code !== 'A' || s.ft) && s.calc) { /* on their own figures: a scheme number that is an earlier step's value, the student's value for it in its place */
+      const subs = [s.calc.a, s.calc.b].map(n => { const j = steps.findIndex((p, k) => k < i && markNear2_(p.r, n)); return j >= 0 && own[j] != null ? own[j] : n; });
+      const mineC = { a: subs[0], op: s.calc.op, b: subs[1] }, hit = (subs[0] !== s.calc.a || subs[1] !== s.calc.b) && calcs.find(c => same(c, mineC));
+      if (hit) { ok = true; mine = hit.r != null ? hit.r : markCalcVal_(hit); }
+      else if (s.code === 'A' && s.ft && fin != null && markNear2_(fin, markCalcVal_(mineC))) { ok = true; mine = fin; } }
+    if (!ok && s.code !== 'A' && said(s.r)) { ok = true; mine = s.r; }
+    if (!ok && s.code === 'A' && (markNear2_(fin, s.r) || said(s.r))) { ok = true; mine = s.r; }
+    if (ok && s.code === 'A' && !mOk && !s.ft) ok = false; /* an accuracy mark rests on the method before it */
+    if (s.code === 'M' || s.code === 'P') mOk = mOk && ok;
+    own[i] = mine; if (ok) { got += s.w; met.push(s.says); } else missed.push(s.says); });
+  return { marks: Math.min(Number(of), got), of: Number(of), level: 0, met, missed };
+}
 /* EVERY ANSWER MARKED BY CODE (owner, 24 Dec, owner.json): where nothing above is sure, the scheme's own words mark it (js/mark-words.js
    markWordsMark_: its points' key terms, numbers, quotes; level bands by measured form), capped at the question's marks; null only where the
    scheme gives nothing to check or that module is not loaded. `D.lex` an open lexicon (word -> synonyms), where held. because: owner */
-const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_([x[A.key], x.scheme_points, x.mark_words].filter(s => typeof s === 'string' && s.trim()).join('\n'), typed, Number(x.marks) || 0, D && D.lex) || null; /* the key with the scheme's points and mark words, where held */
+const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_([x[A.key], x.scheme_points, x.mark_words].filter(s => typeof s === 'string' && s.trim()).join('\n'), typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '') || null; /* the key with the scheme's points and mark words, where held */
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA: undefined for a key marked by matching; null where nothing sure marks it; else the marks and the points met. */
 function markCriteria_(x, given, A, D) {
   const key = x[A.key];
@@ -481,20 +574,20 @@ function markCriteria_(x, given, A, D) {
   const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
   const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
   const unequal = alg && R.length && !markOwnWords_(x, typed, A) && R.every(r => !r.marks && !r.met.length && /^equal to /.test(r.missed[0] || '')); /* the algebra found it unequal: the key's words inside it (3(2x − 5) + 1) are no answer */
-  const asKey = !unequal && typed.trim() && key != null && markCheck_(plain, typed.split('\n')[0], A);
+  const asKey = !unequal && typed.trim() && key != null && markCheckAny_(plain, typed, A);
   if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
   /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
   if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return markWordsOr_(x, A, typed, D);
   if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
-  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return markWordsOr_(x, A, typed, D);
+  if (!S) { if (MARK_LEVEL.test(markLines_(key)) || /level-marked out of \d/i.test(markLines_(key))) return markWordsOr_(x, A, typed, D); /* a levelled scheme, by its bands or its total alone */
     /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
-    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? [markSteps_(key, typed, of, x.html), markMethod_(key, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null; /* each mark one step where the scheme splits (markSteps_) */
-    return M && M.marks > 0 ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
+    const of = Number(x.marks) || 0, K = of > 1 && typed.trim() && !markCheckAny_(x, typed, A) ? markCodes_(key, typed, of) : null, M = K || (of > 1 && typed.trim() && !markCheckAny_(x, typed, A) ? [markSteps_(key, typed, of, x.html), markMethod_(key, typed, of), markSolveSteps_(x, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null); /* each mark one step where the scheme splits (markSteps_); a scheme naming its marks line by line, by them alone (markCodes_) */
+    return K || (M && M.marks > 0) ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
-  if (!unequal && typed.trim() && markCheck_(x, typed.split('\n')[0], A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
+  if (!unequal && typed.trim() && markCheckAny_(x, typed, A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
   /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
   const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : markWordsOr_(x, A, typed, D);
 }
@@ -523,7 +616,8 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   if (!g.trim()) return false;
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
-  if (markCheck_(x, g.split('\n')[0], A)) return true;
+  if (markCheckAny_(x, g, A)) return true;
+  if (markOneAsked_(x[A.key]) && [g.split('\n')[0], markFinal_(g)].some(t => markHedge_(t, true))) return false; /* two answers where one is asked: nothing for it */
   if (markNumAmong_(g.split('\n')[0], x[A.key], x[A.accept], A.or)) return null; /* the key's number among others (35 + 1, 35 or 36): can not be marked yet, never a wrong score */
   if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
   const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */
@@ -531,7 +625,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
 if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
 function markShows_(typed) {
-  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
+  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(MARK_TIMES_X_, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
   const esc = n => String(n).replace('.', '\\.');
   return k => { const sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';
     const one = (a, b) => new RegExp('(^|[^\\d.])' + esc(a) + sym + esc(b) + '(?![\\d.])').test(g);

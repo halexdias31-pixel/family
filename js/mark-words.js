@@ -11,7 +11,10 @@
    answer's words per mark at which length counts in full (`wordsPerMark`); the level score's parts (`wPoints`, `wLength`, `wLinks`,
    `wEvidence`, sum 1) and the counts at which each is full; a score under `floor` is no level, nor a short answer (`shortShare` of full
    length) meeting no point; a point said in `saysMax` letters. */
-const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5 };
+const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5, topLength: 0.4, needMax: 12, spagShare: 0.7, varietyWords: 150, taskShare: 0.3, relFloor: 0.05, relFull: 0.5, minWords: 8 };
+/* A WRITING TASK'S MEASURES: variety (distinct words from `ttrLow` over `ttrSpan`, long words to `longFull`, sentence lengths varying to
+   `sdFull`, each weighted), a quotation found in the held source worth `foundQuote`, and the writing score's parts (sum 1) */
+const MW_V = { wWords: 0.4, ttrLow: 0.35, ttrSpan: 0.3, wLong: 0.3, longFull: 0.12, wSents: 0.3, sdFull: 0.45, foundQuote: 1.5, wrLength: 0.3, wrParas: 0.2, wrLinks: 0.2, wrVariety: 0.3 };
 const MW_STOP = new Set(('a an the of to in on at for with by from and or but nor as is are was were be been being it its this that these those he she they his her hers '
   + 'their theirs him them i we you me my our your there here has have had do does did done will would can could may might must should shall so because which who whom '
   + 'whose when while then than also very just not no into out up down over under about all some any more most less if what where why how such each other own same too '
@@ -23,7 +26,15 @@ const MW_MARKING = new Set(('award awarded accept accepted allow allowed credit 
   + 'ao1 ao2 ao3 ao4 explanation explain explains describe describes description stated state states named name names need needs required require any idea ideas '
   + 'eg similar equivalent alternative alternatives wording words owtte mentioned mention mentions statement statements given give gives identify identifies identified quotation quotations quote quotes').split(' '));
 const MW_LINKS = /\b(?:because|therefore|thus|hence|so that|as a result|consequently|this means|which means|this shows|this suggests|suggests|however|whereas|although|on the other hand|in contrast|similarly|furthermore|moreover|in addition|this leads to|leads to|due to|resulting in|for example|for instance|such as|in conclusion|overall)\b/g;
-const MW_LEVEL = /\b(?:level|band|lvl)\s*(\d)\b\s*[:(\-–—]?\s*\(?\s*(\d+)\s*[-–—]\s*(\d+)/gi;
+const MW_LEVEL = /\b(?:level|band|lvl)\s*(\d)\b[^\n\d]{0,80}?\(?\s*(\d+)\s*[-–—]\s*(\d+)/gi; /* "Level 3 (5-6)", "Level 4 — Perceptive, detailed (7–8 marks)" */
+/* A LEVELLED SCHEME THAT GIVES ONLY ITS TOTAL ("Level-marked out of 6", the boards' 6-mark science): the boards' even bands, three, two for 4 or fewer */
+const mwBands_ = of => { const n = of <= 4 ? 2 : 3, o = []; for (let i = 0; i < n; i++) o.push({ n: i + 1, lo: Math.floor(i * of / n) + 1, hi: Math.floor((i + 1) * of / n) }); return o; };
+/* A SCHEME'S ASSESSMENT OBJECTIVES, each its own ladder ("AO5 — content and organisation (24 marks)" then its levels): marked apart, summed */
+const MW_AO = /\bAO(\d)\b[^\n(]{0,60}\(\s*(\d+)\s*marks?\s*\)/gi;
+/* A BLOCK MARKED BY ACCURACY ALONE: its own words name spelling, punctuation, grammar or technical accuracy */
+const MW_SPAG = /spelling|punctuation|\bspag\b|technical accuracy|grammar|vocabulary and sentence/i;
+/* WHAT AN ANALYSIS SAYS OF ITS EVIDENCE: the effect it names */
+const MW_EFFECT = /\b(?:suggests?|implies|conveys?|emphasi[sz]es|creates?|evokes?|highlights?|reveals?|connotes?|portrays?|presents?|makes the reader|the reader feels|shows? that|symboli[sz]es)\b/g;
 const MW_ENT = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', apos: "'", rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', ndash: '–', mdash: '—', minus: '-', times: '×', divide: '÷', deg: '°', pound: '£', hellip: '...' };
 /* PLAIN TEXT: tags to line breaks or spaces, entities decoded, curly quotes straight */
 const mwText_ = h => String(h == null ? '' : h).replace(/<li\b[^>]*>/gi, '\n• ').replace(/<\s*(?:br|\/p|\/li|\/div|\/tr|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
@@ -50,12 +61,17 @@ function mwAlts_(t) {
 function mwScheme_(scheme, of) {
   const text = mwText_(scheme), levels = []; let m;
   MW_LEVEL.lastIndex = 0;
-  while ((m = MW_LEVEL.exec(text))) if (+m[3] >= +m[2]) levels.push({ n: +m[1], lo: +m[2], hi: +m[3] });
+  while ((m = MW_LEVEL.exec(text))) if (+m[3] >= +m[2]) levels.push({ n: +m[1], lo: +m[2], hi: +m[3], at: m.index });
+  const tot = /level-marked out of (\d+)/i.exec(text); if (!levels.length && tot) mwBands_(+tot[1]).forEach(l => levels.push(Object.assign(l, { at: 0 })));
+  /* ITS OBJECTIVES: each heading and the levels after it, up to the next; one ladder or none is the scheme's own */
+  const aos = [...text.matchAll(MW_AO)].map(a => ({ ao: +a[1], marks: +a[2], at: a.index, says: a[0] })), blocks = aos.length > 1 ? aos.map((a, i) => {
+    const end = i + 1 < aos.length ? aos[i + 1].at : Infinity, L = levels.filter(l => l.at > a.at && l.at < end).sort((p, q) => p.lo - q.lo);
+    return { ao: a.ao, of: a.marks, levels: L, spag: MW_SPAG.test(text.slice(a.at, Math.min(end, text.length)).split(/\n/).slice(0, 2 + L.length).join(' ')) }; }).filter(b => b.levels.length) : [];
   levels.sort((a, b) => a.lo - b.lo);
   const lines = text.split(/\n|;|(?<=[a-z0-9)])\.\s+(?=[A-Z•])|•/).map(l => l.replace(/^\s*(?:[-*–·▪o]\s+|\(?[a-z0-9]{1,2}[.)]\s+)/i, '').trim()).filter(Boolean);
   const points = [];
   lines.forEach(l => {
-    if (/^(?:level|band|lvl)\s*\d/i.test(l) || /^(?:do not|don't|reject|ignore|no marks?|not\b)/i.test(l) || /\bmarks?\s*$/i.test(l) && mwTerms_(l).length < 2) return;
+    if (/^(?:level|band|lvl)\s*\d/i.test(l) || /^AO\d\b/.test(l) || /\b(?:stays? in|needs?|caps? at|limited to) level\b|\blevel[-\s]marked\b|\bearns nothing\b/i.test(l) || /^(?:do not|don't|reject|ignore|no marks?|not\b)/i.test(l) || /\bmarks?\s*$/i.test(l) && mwTerms_(l).length < 2) return;
     const acc = /^(?:accept|allow|credit|also accept)\s+(.*)$/i.exec(l);
     const w = /\((\d)\)\s*$|\[(\d)\]\s*$|\b(\d)\s*marks?\b/i.exec(l), weight = w ? +(w[1] || w[2] || w[3]) : 1;
     const body = (acc ? acc[1] : l).replace(/\((\d)\)\s*$|\[(\d)\]\s*$|\(?\b\d\s*marks?\)?/gi, ' ').replace(/^.*?\b(?:such as|e\.g\.?|for example)\s*:?/i, s => /^(?:such as|e\.g|for example)/i.test(s.trim()) ? '' : s);
@@ -66,7 +82,8 @@ function mwScheme_(scheme, of) {
   /* the same point twice is one */
   const seen = new Set(), uniq = points.filter(p => { const k = p.alts.map(a => a.terms.join(' ') + a.nums.join(' ')).join('|'); if (seen.has(k)) return false; seen.add(k); return true; });
   if (!uniq.length) return null;
-  return { points: uniq, levels, of: Math.max(1, Number(of) || (levels.length ? levels[levels.length - 1].hi : uniq.reduce((s, p) => s + p.weight, 0))) };
+  const lv = blocks.length > 1 ? blocks.reduce((L, b) => b.levels.length > L.length ? b.levels : L, []) : levels;
+  return { points: uniq, levels: lv, blocks: blocks.length > 1 ? blocks : null, of: Math.max(1, Number(of) || (blocks.length > 1 ? blocks.reduce((n, b) => n + b.of, 0) : levels.length ? levels[levels.length - 1].hi : uniq.reduce((s, p) => s + p.weight, 0))) };
 }
 /* WHAT THE ANSWER SAYS: its stems, its words' synonyms' stems (`lex`: word -> [synonym…], an open lexicon such as WordNet), its numbers */
 function mwSays_(answer, lex) {
@@ -82,15 +99,38 @@ function mwMeets_(alt, A) {
   const got = alt.terms.filter(t => mwHasTerm_(A, t)).length;
   return got >= (n <= MW_.allUpTo ? n : Math.ceil(n * MW_.share));
 }
-/* WHAT CAN BE MEASURED OF A LONG ANSWER, each 0..1 */
-function mwFeatures_(A, raw, of) {
-  const links = (A.low.match(MW_LINKS) || []).length, quotes = (String(raw).match(/"[^"]{3,}"|'[^']{6,}'/g) || []).length;
+/* WHAT CAN BE MEASURED OF A LONG ANSWER, each 0..1: its length against the marks; its links (because, however…) and the effects it names
+   (suggests, conveys…), for an analysis; its evidence: quotations (where the source is held, only those found in it), numbers, named
+   examples; its paragraphs; its accuracy: sentences begun with a capital and ended with a stop, "i" written I, no letter three times running. */
+function mwFeatures_(A, raw, of, source) {
+  const links = (A.low.match(MW_LINKS) || []).length + (A.low.match(MW_EFFECT) || []).length, src = source ? ' ' + mwWords_(mwText_(source)).join(' ') + ' ' : '';
+  const qs = (String(mwText_(raw)).match(/"[^"]{3,}"|'[^']{6,}'/g) || []).filter(q => { const w = mwWords_(q); return !src || w.length && src.indexOf(' ' + w.join(' ') + ' ') !== -1; }).length;
   const named = (String(mwText_(raw)).match(/(?<![.!?]\s|^)\b[A-Z][a-z]{2,}/g) || []).length, paras = String(raw).split(/\n+/).filter(p => mwWords_(p).length >= 8).length;
-  return { length: Math.min(1, A.words.length / (MW_.wordsPerMark * Math.max(1, of))), links: Math.min(1, links / MW_.linksFull),
-    evidence: Math.min(1, (quotes + A.nums.length + Math.min(named, 3)) / MW_.evidenceFull), paras: Math.min(1, paras / MW_.parasFull) };
+  const sents = String(mwText_(raw)).split(/(?<=[.!?])\s+/).map(t => t.trim()).filter(t => mwWords_(t).length >= 3);
+  const tidy = sents.length ? sents.filter(t => /^["'(]?[A-Z0-9]/.test(t) && /[.!?]["')]?$/.test(t)).length / sents.length : 0;
+  const slips = (String(raw).match(/(?:^|\s)i(?=[\s',.])/g) || []).length + (String(raw).match(/([a-z])\1\1/gi) || []).length;
+  const lens = sents.map(t => mwWords_(t).length), mean = lens.reduce((a, b) => a + b, 0) / Math.max(1, lens.length), sd = Math.sqrt(lens.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, lens.length));
+  const content = A.words.filter(w => !MW_STOP.has(w)), ttr = content.length ? new Set(content).size / content.length : 0, long = content.length ? content.filter(w => w.length >= 8).length / content.length : 0;
+  const enough = Math.min(1, A.words.length / MW_.varietyWords);
+  return { length: Math.min(1, A.words.length / (MW_.wordsPerMark * Math.max(1, of))),
+    variety: enough * (MW_V.wWords * Math.max(0, Math.min(1, (ttr - MW_V.ttrLow) / MW_V.ttrSpan)) + MW_V.wLong * Math.min(1, long / MW_V.longFull) + MW_V.wSents * Math.min(1, mean ? sd / mean / MW_V.sdFull : 0)), links: Math.min(1, links / MW_.linksFull),
+    evidence: Math.min(1, (qs * (src ? MW_V.foundQuote : 1) + A.nums.length + Math.min(named, 3)) / MW_.evidenceFull), paras: Math.min(1, paras / MW_.parasFull),
+    accuracy: Math.max(0, tidy - slips / Math.max(4, sents.length)) * Math.min(1, A.words.length / (MW_.wordsPerMark * 2)) };
 }
-/* THE ENTRY: { marks, of, level, met, missed } (a blank answer 0), or null where the scheme gives nothing to check. `lex` optional. */
-function markWordsMark_(scheme, answer, of, lex) {
+/* ONE LADDER PLACED: the measured score to a level, then within it; never above what the measures reach: a level above the share of points
+   met (one level of grace) or the top level on a short answer is not given. */
+function mwPlace_(L, score, share, F, of) { /* called only for a relevant attempt: the lowest level's lowest mark at least */
+  if (!L.length) return { marks: 0, level: 0 };
+  if (score < MW_.floor) return { marks: Math.min(of, L[0].lo), level: L[0].n };
+  let at = Math.min(L.length - 1, Math.floor(score * L.length - 1e-9));
+  const reach = Math.min(L.length - 1, Math.ceil(share * L.length)); if (at > reach) at = reach;
+  if (at === L.length - 1 && L.length > 1 && F.length < MW_.topLength) at--;
+  const band = L[at], into = at < Math.floor(score * L.length - 1e-9) ? 1 : score * L.length - at;
+  return { marks: Math.min(of, band.lo + Math.round((band.hi - band.lo) * Math.max(0, Math.min(1, into)))), level: band.n };
+}
+/* THE ENTRY: { marks, of, level, met, missed } (a blank answer 0), or null where the scheme gives nothing to check. `lex` optional; `source`
+   the extract a quotation must come from, where held; `task` the question's own words, for a writing task's relevance. */
+function markWordsMark_(scheme, answer, of, lex, source, task) {
   const S = mwScheme_(scheme, of); if (!S) return null;
   const A = mwSays_(answer, lex), met = [], missed = [];
   if (!A.words.length && !A.nums.length) return { marks: 0, of: S.of, level: 0, met, missed: S.points.map(p => p.says) };
@@ -98,11 +138,22 @@ function markWordsMark_(scheme, answer, of, lex) {
   S.points.forEach(p => { if (p.alts.some(a => mwMeets_(a, A))) { got += p.weight; met.push(p.says); } else missed.push(p.says); });
   if (!S.levels.length) return { marks: Math.min(S.of, got), of: S.of, level: 0, met, missed };
   /* LEVELS: the share of points met (as many as the top level's marks need, at most every point), then the measured form */
-  const need = Math.max(1, Math.min(S.points.length, Math.ceil(S.of / 2))), F = mwFeatures_(A, answer, S.of);
-  const score = MW_.wPoints * Math.min(1, got / need) + MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * MW_.parasHalf) + MW_.wEvidence * F.evidence;
-  if (score < MW_.floor || !got && F.length < MW_.shortShare) return { marks: 0, of: S.of, level: 0, met, missed };
-  const L = S.levels, at = Math.min(L.length - 1, Math.floor(score * L.length - 1e-9)), band = L[at], into = score * L.length - at;
-  const marks = Math.min(S.of, band.lo + Math.round((band.hi - band.lo) * Math.max(0, Math.min(1, into))));
-  return { marks, of: S.of, level: band.n, met, missed };
+  const need = Math.max(1, Math.min(S.points.length, Math.ceil(Math.min(S.of, MW_.needMax) / 2))), share = Math.min(1, got / need), F = mwFeatures_(A, answer, S.of, source);
+  /* RELEVANCE: the scheme's terms said (an attempt meeting no whole point still earns the lowest level only if it says some); a writing task
+     (a scheme with no content points of its own) by the task's own terms said, and its form: length, paragraphs, links, variety */
+  const said = ts => { const u = [...new Set(ts)]; return u.length ? u.filter(t => mwHasTerm_(A, t)).length / u.length : 0; };
+  const rel = said([].concat(...S.points.map(p => [].concat(...p.alts.map(a => a.terms))))), thin = S.points.length <= 2, taskRel = Math.min(1, said(mwTerms_(mwText_(task || ''))) / MW_.taskShare);
+  if (!got && (rel < MW_.relFloor || A.words.length < MW_.minWords) && !(thin && taskRel > 0 && A.words.length >= MW_.minWords)) return { marks: 0, of: S.of, level: 0, met, missed };
+  const form = MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * MW_.parasHalf) + MW_.wEvidence * F.evidence;
+  const write = MW_V.wrLength * F.length + MW_V.wrParas * F.paras + MW_V.wrLinks * F.links + MW_V.wrVariety * F.variety, shareW = thin && task ? taskRel : share;
+  const score0 = MW_.wPoints * Math.max(share, Math.min(1, rel / MW_.relFull)) + form;
+  if (S.blocks) { /* each objective its own ladder: accuracy blocks by accuracy and length, the rest by the score; summed, within the question's marks */
+    let marks = 0, level = 0;
+    S.blocks.forEach(b => { const F2 = Object.assign({}, F, { length: Math.min(1, A.words.length / (MW_.wordsPerMark * Math.max(1, S.of))) }),
+      P = mwPlace_(b.levels, b.spag ? (F.accuracy * MW_.spagShare + F.variety * (1 - MW_.spagShare)) * Math.min(1, F2.length * 2) : thin ? write * (0.5 + 0.5 * shareW) : score0, b.spag ? 1 : shareW, F2, b.of); marks += P.marks; level = Math.max(level, P.level); });
+    return { marks: Math.min(S.of, marks), of: S.of, level, met, missed };
+  }
+  const P = mwPlace_(S.levels, thin && task ? write * (0.5 + 0.5 * shareW) : score0, Math.max(shareW, Math.min(1, rel / MW_.relFull)), F, S.of);
+  return { marks: P.marks, of: S.of, level: P.level, met, missed };
 }
-if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, MW_ };
+if (typeof module !== 'undefined') module.exports = { markWordsMark_, mwScheme_, mwStem_, mwFeatures_, MW_ };
