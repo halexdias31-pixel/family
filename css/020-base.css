@@ -25,7 +25,7 @@ p, ul, .card { margin: 0 0 var(--space); }
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
 .chips, .card > div { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--tag-gap); margin: 0 0 var(--tag-gap); } /* EVERY TAG ON A LINE SHARES ITS TOP (owner, 14 Dec: "12", "0", "of 1" floated mid-height beside a tall text tag). tools/checks/tag-tops.js */
 .pair { display: inline-flex; flex-wrap: nowrap; gap: var(--tag-gap); flex: none; } /* A PAIR IS ONE TAG TO THE ROW (owner, 21 Dec: "0" beside the words, "of 1" on the next row): a mark and its "of N" wrap together (js/view.js pill pair). tools/checks/mark-pair.js */
-::placeholder { color: var(--ink); opacity: var(--one); } /* "Write…" in the one ink (owner, 14 Dec) */
+::placeholder { color: var(--ink); opacity: var(--one); font-size: var(--tag-fs-one); } /* the tags' size, the box itself 16 px (pt-BR walk, 25 Dec) */ /* "Write…" in the one ink (owner, 14 Dec) */
 svg text { fill: currentColor; } /* a figure's words and digits in the one ink (owner, 14 Dec: drawn digits very dim) */ /* the typed place a tag's height, no margin of its own (owner, 14 Dec: "Write…" the standard tag height) */
 form.act, .ans-draw { display: grid; gap: var(--space); margin: 0 0 var(--space); }
 .chips > *, form.act > *, button > *, .ans-draw > * { min-width: 0; }

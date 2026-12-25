@@ -31,7 +31,7 @@ function marksOf_(tasks, pend) {
   const got = libContent_(want).tasks || {}, D = sheetMarkData_(), out = {};
   /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
-  Object.keys(gen).forEach(pid => { const set = marksGenSet_(pid); gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
+  Object.keys(gen).forEach(pid => { let set = marksGenSet_(pid); if (gen[pid].some(id => !set[id.slice(id.indexOf(':') + 1)])) set = marksGenSet_(pid, true); /* a question newer than the kept set: read afresh */ gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
   if (pend) want.forEach(id => { if (!got[id] && pend.indexOf(id) === -1) pend.push(id); });
   tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
     const x = Object.assign(marksRowOf_(t.row, A), c), given = S(t.answer), v = marksVerdictOf_(t.verdict), E = marksEarlierOf_(t.earlier);
@@ -47,14 +47,15 @@ function marksEarlierOf_(e) {
 }
 /* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and data/gen/keys/<set>.json, read
    here alone), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
-function marksGenSet_(pid) {
+function marksGenSet_(pid, fresh) {
   const p = S(pid).replace(/[^A-Za-z0-9_.-]/g, ''); if (!p) return {};
   const cache = CacheService.getScriptCache(), k = 'mg1:' + p;
-  try { const hit = cache.get(k); if (hit) return JSON.parse(hit); } catch (err) { /* read again */ }
+  if (!fresh) try { const hit = cache.get(k); if (hit) return JSON.parse(hit); } catch (err) { /* read again */ }
   const read = f => fetchSiteThenRaw_(f, t => { const j = JSON.parse(t); return j && typeof j === 'object' ? j : null; }).got || {};
   const words = read('data/gen/' + p + '.json'), keys = read('data/gen/keys/' + p + '.json'), out = {};
   Object.keys(words).forEach(id => { out[id] = Object.assign({}, words[id], keys[id] || {}); });
-  try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }
+  /* NEVER KEEP A SET NOT YET READ WHOLE (live 25 Dec: a fetch that failed, or a deploy's new set not yet served, was kept empty for the settings' time, so its questions read "Can not be marked yet"): only a set with its keys is kept */
+  if (Object.keys(out).length && Object.keys(keys).length) try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }
   return out;
 }
 const MARKS_GEN_KEEP_S = CORE_.settingsS; /* a set kept as long as the settings: a deploy's new keys are read within that */

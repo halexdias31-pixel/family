@@ -608,7 +608,8 @@ function learnMark_(x, given, verdict) {
         askDone_(ak);
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
-      paint(); }); }
+      paint(); }, () => { /* A CALL THAT FAILED OUTRIGHT (pt-BR walk, 25 Dec: -5 got no reply at all): its answers are asked again, never left waiting forever */
+      list.forEach(([id, answer, vd, , , ea]) => askDone_('mark:' + id + '\u0001' + vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''))); STORE.said = { w: 'no-connection-retry' }; paint(); }); }
   }, Infinity);
   return undefined;
 }
