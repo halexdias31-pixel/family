@@ -1,3 +1,4 @@
+// @lazy (loaded with js/lego-check.js when a LEGO check card is first drawn)
 // LEGO PUBLIC DATA, READ CHEAPLY (LEGO check, owner 25 Dec). tools/lego-data.js derives Rebrickable's public downloads into
 // data/rebrickable/ on deploy: colors.json, sets.json, set/<shard>.json (each set's real pieces) and part/<shard>.json (part -> sets, colours).
 // One shard function here, used by the builder and the site alike, so the two can never disagree.
