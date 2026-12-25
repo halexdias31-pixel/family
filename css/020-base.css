@@ -5,7 +5,8 @@
 [hidden] { display: none !important; }
 /* THE PAGE ZOOMS ONLY WHEN PINCHED (owner, 23 Dec): no double-tap zoom on any tap, and a typed box large enough that focusing it never zooms (its --tag-fs, the reader's size). tools/checks/tap-still.js. because: persons */
 pre { white-space: pre-wrap; }
-html { font-size: var(--fs-text); background: var(--bg); -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+/* THE PHONE'S TEXT SIZE (owner, 25 Dec): on an iPhone the page starts at the size set in its Settings (Dynamic Type; another browser ignores the word and keeps --fs-text); body keeps the one face. */
+html { font-size: var(--fs-text); font: -apple-system-body /* css-ok: the phone's own text size */; background: var(--bg); -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body {
   margin: 0 auto;
   max-width: var(--measure); /* ONE LAYOUT ON EVERY SCREEN (owner, 14 Dec): one column of cards, a phone's width, centred; the path above. tools/checks/layout-same.js */

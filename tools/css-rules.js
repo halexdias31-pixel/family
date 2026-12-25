@@ -320,10 +320,11 @@ const MATH_ = { tokens: { from: 50, to: 51 }, rules: { from: 70, to: 71 } };
 /* THE PAGE ZOOMS ONLY WHEN PINCHED (owner, 23 Dec: a tap zoomed an iPhone into a 14 px box): one token, a typed box's --tag-fs the reader's own size (css/020-base.css; tools/tap-still.js). */
 const STILL_ = { tokens: { from: 51, to: 52 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
-function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
+function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { const names = new Set(); let n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
-    tokens += (src.replace(require('./lib/gen.js').COMMENT_RE, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
-  return { tokens, rules: n }; }
+    (src.replace(require('./lib/gen.js').COMMENT_RE, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).forEach(t => names.add(t.replace(/^[\s;{]/, '').replace(/\s*:$/, ''))); n += rules(src).filter(r => !TYPE_.test(r.sel) && r.sel.trim() !== ':root').length; });
+  /* a token is one look however often it is set (the phone's light scheme sets the same ones again: owner, 25 Dec); a :root rule holds tokens, not a look */
+  return { tokens: names.size, rules: n }; }
 function main() {
   const f = check().concat(reveals()).filter(x => x.at.split(':')[0] !== APPROVED_.file || APPROVED_.keep.test(x.rule)), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
