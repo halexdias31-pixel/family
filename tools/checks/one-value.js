@@ -5,7 +5,7 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   let s = read('js/shell.js');
-  if (plant) s = s.replace(/for \(let i = base\.length - 1; i >= 0; i--\) if \(base\[i\]\.detail === String\(act\.detail\)\) base\.splice\(i, 1\); /, '');
+  if (plant) s = s.replace(/for \(let j = base\.length - 1; j >= 0; j--\) if \(base\[j\]\.detail === String\(act\.detail\)\) base\.splice\(j, 1\); /, '');
   const m = /function pathReduce_\(st, act\) \{[\s\S]*?\n  return \{ base \};\n\}/.exec(s); if (!m) return ['js/shell.js: no pathReduce_'];
   const C = {}; vm.runInNewContext(m[0] + '; this.f = pathReduce_;', C);
   const p = b => b.map(c => c.detail + '=' + c.value).join('&'), out = [];

@@ -8,7 +8,7 @@ const STUFF = { base: [], filters: [] };
    alone, a Does not matter too (each is its own pill, owner 7 Dec). Pure. because: site.form */
 function pathReduce_(st, act) {
   const base = (st.base || []).slice();
-  if (act.t === 'add') { for (let i = base.length - 1; i >= 0; i--) if (base[i].detail === String(act.detail)) base.splice(i, 1); base.push({ detail: String(act.detail), value: String(act.value) }); } /* ONE VALUE A DETAIL (live, 25 Dec: a year the empty door took back stayed in the address, the next year was added after it, examYear=2022&examYear=2023&…, until a pt-BR walk's page ran out of memory): a detail chosen again replaces its value. tools/checks/one-value.js */
+  if (act.t === 'add') { for (let j = base.length - 1; j >= 0; j--) if (base[j].detail === String(act.detail)) base.splice(j, 1); base.push({ detail: String(act.detail), value: String(act.value) }); } /* ONE VALUE A DETAIL (live, 25 Dec: a year the empty door took back stayed in the address, the next year was added after it, examYear=2022&examYear=2023&…, until a pt-BR walk's page ran out of memory): a detail chosen again replaces its value. tools/checks/one-value.js */
   else if (act.t === 'remove') { const i = Number(act.i); if (i >= 0 && i < base.length) base.splice(i, 1); } /* that pill alone: every step, a Does not matter too, is its own pill (owner, 7 Dec) */
   else if (act.t === 'clear') { base.length = 0; }
   /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,
