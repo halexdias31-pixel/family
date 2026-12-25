@@ -75,7 +75,7 @@ function kindParts() {
     /* THE LEDGER'S LIST DETAILS (data/settings/schema.json, tools/lib/schema.js listFields: a task's and a person's `list` fields): stored and sent as arrays. */
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
     /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
-    + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).lists).filter(([, v]) => Array.isArray(v)))) + ';\n'
+    + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(require('./lib/derived-lists.js').lists(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')))).filter(([, v]) => Array.isArray(v)))) + ';\n'
     /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.details `edit`: tutor, client, student, venue, admin), each audience's
        fields in the schema's order: the backend's PROFILE_EDITABLE, PROFILE_READONLY and venue fields (constants.gs), one rule, no page layout. */
     + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.details)) + ';\n'
@@ -157,6 +157,8 @@ function settingsOut() {
   /* OUR PICTURES' NAMES (owner, 20 Nov) are settings.json `pictures`, the one list (PFP_PICTURES, PFP_ART's keys). */
   /* AND THE SCHOOL YEARS (owner, 30 Nov): data/settings/isced.json `school`, the one base fact the Level ladder is derived from. */
   j.school = require('./lib/one-settings.js').values().iscedLevels.school;
+  /* AND THE DAYS OF THE WEEK (25 Dec audit: never typed): [id, name] from Intl, tools/lib/derived-lists.js days. */
+  j.days = require('./lib/derived-lists.js').days();
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
      ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
   j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);

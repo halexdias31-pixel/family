@@ -79,7 +79,7 @@ function printCost_(pages, ship) {
     const j = luluCall_('post', '/print-job-cost-calculations/', { line_items: [{ page_count: pages, pod_package_id: printPod_(pages), quantity: 1 }],
       shipping_address: { street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code }, shipping_option: PRINT_().shipping });
     const v = Number(j.total_cost_incl_tax);
-    return isFinite(v) ? { amount: v, currency: S(j.currency) || 'GBP' } : null;
+    return isFinite(v) ? { amount: v, currency: S(j.currency) || SHARED_SETTINGS.currency } : null;
   } catch (e) { return null; }
 }
 
