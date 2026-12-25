@@ -16,7 +16,7 @@ const PLANTS = { noline: s => s.replace("return { is: 'line', pts: out([A, B]) }
   long: s => s.replace('if (g > RULER_.half) g = 2 * RULER_.half - g;', '') };
 const rng = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 function faults(read, plant) {
-  const box = {}; try { vm.runInNewContext('const NUMBER_TEXT_RE = /^-?\\d+(\\.\\d+)?$/;\n' + (plant ? PLANTS[plant](read('js/mark-draw.js')) : read('js/mark-draw.js')) + '\nthis.M = { padTidy_, rulerRead_ };', box); } catch (e) { return ['js/mark-draw.js does not load: ' + e.message]; }
+  const box = {}; try { vm.runInNewContext('const NUMBER_TEXT_RE = null; /* the number test, unused by what is checked here */\n' + (plant ? PLANTS[plant](read('js/mark-draw.js')) : read('js/mark-draw.js')) + '\nthis.M = { padTidy_, rulerRead_ };', box); } catch (e) { return ['js/mark-draw.js does not load: ' + e.message]; }
   const { padTidy_, rulerRead_ } = box.M, out = [], say = m => { if (out.indexOf(m) === -1) out.push(m); };
   [1, 4 / 3].forEach(ar => { for (let seed = 1; seed <= 12; seed++) {
     const r = rng(seed * 97 + Math.round(ar * 10)), w = k => (r() - 0.5) * k, pad = p => [p[0] / ar, p[1]], back = p => [p[0] * ar, p[1]], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

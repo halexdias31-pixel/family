@@ -1,3 +1,0 @@
-/* @family. — js/draw-ruler.js THE RULER-PROTRACTOR'S TAG (owner, 25 Dec): a tap lays the ruler over the figure, or takes it away; the ruler
-   itself is js/learn.js learnRuler_. Its own file, as the tap needs shell.js's actions (DO_) and learn.js comes before them. */
-Object.assign(DO_, { ruler: el => { const t = el.dataset.k; if (LEARN.rulers[t]) delete LEARN.rulers[t]; else { const pad = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'), fig = pad && pad.parentNode.querySelector('.ans-fig svg'); const vb = fig && learnVb_(fig.outerHTML); if (vb) LEARN.rulers[t] = learnRulerNew_(vb); } paint(); } });

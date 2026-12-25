@@ -478,7 +478,7 @@ function learnPad_(x, t, done) {
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
   const vb = fig && done == null ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t];
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
-    + (vb ? pill_('row', { html: pill_('choice', { do: 'ruler', data: { k: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure */
+    + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }
 /* THE RULER-PROTRACTOR (owner, 25 Dec, owner.json "Diagrams and drawing": one tool, a ruler with a protractor on it, opened by a tag on the
    drawing): laid over the figure in the figure's own units (its viewBox), so its centimetres are the paper's (js/mark-draw.js rulerRead_):
@@ -506,6 +506,8 @@ function learnRuler_(t, vb, R) {
   const tq = at(0, -h); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font * Q.readFont), fill: 'currentColor', stroke: 'none' }, text: nf(m.cm, 'centimeter', Q.cmDigits) + ' \u00b7 ' + nf(m.deg, 'degree', Q.degDigits) }));
   return pill_('fig', { attrs: { class: 'ans-ruler', viewBox: vb.join(' '), preserveAspectRatio: 'none', width: '100%', height: '100%', 'pointer-events': 'none', 'touch-action': 'none' }, data: { ruler: t }, join: '', html: o });
 }
+/* ITS TAG: a tap lays the ruler over the figure, or takes it away */
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('button[data-ruler]'); if (!el) return; const t = el.dataset.ruler; if (LEARN.rulers[t]) delete LEARN.rulers[t]; else { const pad = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'), fig = pad && pad.parentNode.querySelector('.ans-fig svg'); const vb = fig && learnVb_(fig.outerHTML); if (vb) LEARN.rulers[t] = learnRulerNew_(vb); } paint(); });
 /* A FINGER ON THE RULER: its grip held, each move its new place in the figure's units; the ruler drawn again in place, nothing else repainted. */
 let learnRulerHold_ = null;
 const learnRulerAt_ = (svg, e) => { const M = svg.getScreenCTM(); if (!M) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(M.inverse()); return [p.x, p.y]; };
