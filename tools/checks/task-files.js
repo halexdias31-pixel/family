@@ -20,7 +20,7 @@ async function page(plant) {
     const off = card_(x, null, false, [x], [x]);
     SHARED_SETTINGS.taskCreate = { value: { on: true } };
     const on = card_(x, null, false, [x], [x]), other = card_(Object.assign({}, x, { madeBy: 'P-someone-else' }), null, false, [x], [x]);
-    return { off, on, other, word: sayRaw_({ w: 'uploadable' }) };
+    return { off, on, other, word: sayRaw_({ w: 'upload' }) };
   }, [ID1, ID2]);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

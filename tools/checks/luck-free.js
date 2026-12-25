@@ -3,6 +3,7 @@
    Math.random may do so only as often as tools/luck-ratchet.json allows that file; an entry above what the code has fails too, so the list
    only shrinks. A day the check means is a fixed one (site-browser `now`, backend-vm `at`); a random walk prints its seed (path-walk). */
 'use strict';
+const R = require('../lib/ratchet.js');
 const SCOPE = f => /^tools\/checks\/[^/]+\.js$/.test(f) || ['tools/smoke.js', 'tools/path-walk.js', 'tools/lib/site-browser.js'].indexOf(f) !== -1;
 const count = t => { const c = String(t).replace(new RegExp('/\\*[\\s\\S]*?\\*/', 'g'), '');
   return { clock: (c.match(/\bDate\.now\(\)|\bnew Date\(\s*\)/g) || []).length, random: (c.match(/\bMath\.random\b/g) || []).length }; };
@@ -11,7 +12,7 @@ function run(text, tracked, plant) {
   const seen = {};
   files.forEach(f => { const n = count(plant && plant.files[f] != null ? plant.files[f] : text(f)), a = allow[f] || {}; seen[f] = n;
     ['clock', 'random'].forEach(k => { if (n[k] > (a[k] || 0)) out.push(f + ': ' + n[k] + ' ' + (k === 'clock' ? 'read(s) of the real clock' : 'Math' + '.random') + ', allowed ' + (a[k] || 0) + ' (hold the clock on a fixed day; seed and print a random walk)'); }); });
-  if (!plant) Object.keys(allow).forEach(f => ['clock', 'random'].forEach(k => { const h = (seen[f] || {})[k] || 0; if ((allow[f][k] || 0) > h) out.push('tools/luck-ratchet.json allows ' + allow[f][k] + ' ' + k + ' for ' + f + ' but the code has ' + h + ': lower it'); }));
+  if (!plant) Object.keys(allow).forEach(f => ['clock', 'random'].forEach(k => { const h = (seen[f] || {})[k] || 0; if ((allow[f][k] || 0) > h) R.json('tools/luck-ratchet.json', ['allow', f, k], h); }));
   return out;
 }
 module.exports = { run, breaks: [

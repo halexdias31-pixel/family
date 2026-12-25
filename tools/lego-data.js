@@ -96,7 +96,7 @@ async function rows(name, each) {
   // a part's colours, the commonest first (by how many sets hold it in that colour)
   for (const k in partShards) for (const part in partShards[k]) { const c = partShards[k][part].c; partShards[k][part].c = Object.keys(c).sort((a, b) => c[b] - c[a] || a - b).map(Number); }
   if (LDRAW) { const lib = require('./lego-ldraw.js').library(LDRAW); let n = 0;
-    for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(part.replace(/(pr|pat)\d.*$/, '')); } catch (e) { v = null; } // a print weighs as its plain part
+    for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(require('../js/lego-data.js').plainOf(part)); } catch (e) { v = null; } // a print weighs as its plain part
       if (v) { partShards[k][part].w = Math.round(v * LEGO_DATA_TOOL_.absDensity * LEGO_DATA_TOOL_.grams) / LEGO_DATA_TOOL_.grams; n++; } }
     console.log('lego-data: weights for ' + n + ' parts'); }
   for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));

@@ -55,10 +55,10 @@ function text_(key, vars) {
   const s = typeof w === 'string' ? w : ((typeof W_ === 'function' && W_(key)) || key); /* a fact's word comes from the facts (W_). because: should.word */
   return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
 }
-/* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; times 24-hour (owner): 16:00. because: persons+world:cldr */
+/* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; 12 or 24 hours as the phone's region writes them (owner, 25 Dec). because: persons+world:cldr */
 /* A day to say a clock time on (any year), a year whose 1 January was a Monday, and the century a two-digit year is in. § */
 const COUNTRY_ = { anyYear: 2000, mondayYear: 2024, century: 2000 };
-const CLOCK_ = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+const CLOCK_ = { hour: '2-digit', minute: '2-digit' }; /* 12 or 24 hours as the phone's region writes them (owner, 25 Dec) */
 /* MINUTES AFTER MIDNIGHT (a rule's 960) AS A CLOCK TIME, by the one format: 16:00. */
 const fmtMin_ = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
 const fmtTime_ = t => {
@@ -102,7 +102,9 @@ const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boole
 const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age || {})[String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase()]; return a == null ? (M.age || {})[SHARED_SETTINGS.schoolYear.country] : a; };
 /* THE LOCALE EVERYTHING ON SCREEN IS WRITTEN IN (owner, 3 Dec: one format, from the person's language): their language (lang_), in their
    country when the language names none (en → en-GB); Intl (CLDR) writes each date, time, number and amount from it. because: persons+world:cldr */
-const locale_ = c => { const l = lang_(); return /-/.test(l) && !c ? l : l.split('-')[0] + '-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase(); };
+/* THE PHONE'S REGION FORMAT (owner, 25 Dec: dates and times follow the phone's region): the region of the phone's language setting (navigator.language, as the phone's Settings give it), else the school year's country (a server, a check). tools/checks/phone-region.js */
+const phoneRegion_ = () => (typeof navigator === 'object' && navigator && (/-([A-Za-z]{2}|\d{3})(?:-|$)/.exec(String(navigator.language || '')) || [])[1]) || '';
+const locale_ = c => { const l = lang_(), r = !c && phoneRegion_(); return r ? l.split('-')[0] + '-' + r.toUpperCase() : /-/.test(l) && !c ? l : l.split('-')[0] + '-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase(); };
 /* THE ONE DATE AND TIME WRITER: every screen writes a date or time through this, never its own words or pattern. because: persons+world:cldr */
 /* A DATE FORMATTER MADE ONCE per locale and options, not once per date said (Intl's formatters are costly to make). because: world:standards */
 const FMT_WHEN_ = new Map();

@@ -30,7 +30,8 @@ function pathGo_(act) { const r = pathReduce_({ base: STUFF.base }, act); STUFF.
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
-const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
+/* IN THE READER'S OWN ALPHABET (owner, 25 Dec): the site's language (shared-country.js lang_, the phone's), numbers by size; one collator a language, kept on the function. tools/checks/sort-language.js */
+const byName_ = (say) => { const l = typeof lang_ === 'function' ? lang_() : undefined, K = byName_.c || (byName_.c = {}), c = K[l] || (K[l] = new Intl.Collator(l, { numeric: true, sensitivity: 'base' })); return (a, b) => c.compare(String(say(a)), String(say(b))); };
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */

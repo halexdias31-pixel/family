@@ -3,13 +3,14 @@
    tools/look-count.json `max`, look by look, and no fewer than it says (lower it as they fall). A rule of tools/ci.js. No colour has a hue (black and white only, owner 21 Dec). Planted: a new colour, a grey's hue,
    a new size, a new radius, a padding of its own. because: owner */
 'use strict';
+const R = require('../lib/ratchet.js');
 const L = require('../look-count.js');
 function run(read, tracked, plant) {
   const files = (tracked || L.tracked()).filter(f => /^(css\/[^/]+\.css|js\/[^/]+\.js)$/.test(f)).concat(plant ? Object.keys(plant.files) : []);
   const all = L.count(plant ? f => (plant.files[f] != null ? plant.files[f] : read(f)) : read, [...new Set(files)]), r = all.counts, max = JSON.parse(read('tools/look-count.json')).max, out = [];
   Object.keys(max).forEach(c => { const n = r[c] || 0;
     if (n > max[c]) out.push(c + ': ' + n + ' distinct values, above the ' + max[c] + ' allowed (node tools/look-count.js --list): draw on a :root token already used');
-    else if (!plant && n < max[c]) out.push(c + ': only ' + n + ' distinct values: lower tools/look-count.json ' + c + ' from ' + max[c] + ' to ' + n); });
+    else if (!plant && n < max[c]) R.json('tools/look-count.json', ['max', c], n); });
   /* BLACK AND WHITE ONLY (owner, 21 Dec): every colour is a grey (red, green and blue the same), so no hue can come back */
   [...((all.by || {}).colour || [])].forEach(v => (String(v).match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\)/gi) || []).forEach(h => {
     const x = h[0] === '#' ? (h.length < 7 ? h.slice(1, 4).split('').map(c => c + c) : [h.slice(1, 3), h.slice(3, 5), h.slice(5, 7)]).map(c => parseInt(c, 16)) : /^hsl/i.test(h) ? null : h.replace(/[^\d.,\s]/g, '').split(/[,\s]+/).filter(Boolean).slice(0, 3).map(Number);

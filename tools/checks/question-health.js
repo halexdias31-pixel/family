@@ -1,9 +1,10 @@
 /* @family. — tools/checks/question-health.js NO MORE BROKEN QUESTIONS THAN TODAY (owner, 14 Dec): tools/question-health.js sorts every question
    the site shows into its broken classes (missing content, a figure named and not shown, empty, garbled or escaped text, a placeholder left
    in, a list said twice, no key where one is expected, choices not drawn); tools/question-health.json holds each class's count, which may
-   only go down: above it fails, below it fails until the number is lowered. Counted only where the held words are (data-private/, never in CI),
+   only go down: above it fails, below it passes and tools/ratchet-lower.js lowers it on main. Counted only where the held words are (data-private/, never in CI),
    as figure-shown is; 'no-words' (rows whose words this machine does not hold) is reported, never held. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const fs = require('fs'), path = require('path');
 /* EACH CLASS ON MADE-UP ROWS (always, CI too): a broken row of the class is flagged, a sound one is not. A break silences a class. */
 const MADE = { 'entities-left': [{ html: '<p>a &amp;nbsp; b</p>' }, { html: '<p>a &nbsp; &Sigma; b</p>' }], 'duplicate-list': [{ html: '<p>Pick one.</p><ul><li>A</li><li>B</li><li>A</li></ul>' }, { html: '<p>Pick one.</p><ul><li>A</li><li>B</li></ul>' }],
@@ -30,7 +31,7 @@ function run(read, tracked, plant) {
   if (r.wordless) { console.log('question-health: words for ' + (r.total - r.wordless) + ' of ' + r.total + ' questions here, so not held: ' + Object.keys(max).map(c => c + ' ' + (r.by[c] || []).length).join(', ')); return out; }
   Object.keys(max).forEach(c => { const n = (r.by[c] || []).length;
     if (n > max[c]) out.push(c + ': ' + n + ' questions, above the ' + max[c] + ' allowed (' + (r.by[c] || []).slice(0, 5).join(', ') + ')');
-    else if (!plant && n < max[c]) out.push(c + ': only ' + n + ' left: lower tools/question-health.json from ' + max[c] + ' to ' + n); });
+    else if (!plant && n < max[c]) R.json('tools/question-health.json', ['max', c], n); });
   return out;
 }
 module.exports = { run, breaks: [{ what: 'the withhold rule silenced', off: 'withhold' }, { what: 'a list said twice not seen', off: 'duplicate-list' }, { what: 'no key not seen', off: 'no-key' }],

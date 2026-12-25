@@ -1,12 +1,14 @@
 /* @family. — tools/checks/ssot-ratchet.js ONE FACT, ONE PLACE, AND NEVER MORE COPIES (standing orders: fewer sources of truth; track the count):
    tools/ssot-audit.js counts the facts written in more than one place; this fails when that count is above tools/ssot-ratchet.json `max`.
-   Going down never fails: lower `max` to the new count in the same PR. A rule of tools/ci.js. */
+   Going down never fails: tools/ratchet-lower.js lowers `max` on main. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const A = require('../ssot-audit.js');
 function run(text, tracked, plant) {
   const files = A.trackedFiles(), max = JSON.parse(text('tools/ssot-ratchet.json')).max;
   if (plant) Object.assign(files, typeof plant.files === 'function' ? plant.files(files) : plant.files);
   const n = A.audit(files).length;
+  if (!plant && n < max) R.json('tools/ssot-ratchet.json', ['max'], n);
   return n > max ? ['ssot: ' + n + ' duplicate facts, more than the ratchet ' + max + ' (node tools/ssot-audit.js --write; see docs/ssot-report.md)'] : [];
 }
 module.exports = { run, breaks: [{ what: 'one list stated in two entries of the one settings file', files: f => { const j = JSON.parse(f['data/settings/settings.json']), L = ['entry one', 'entry two', 'entry three']; j.plantedA = { value: L }; j.plantedB = { value: { l: L } }; return { 'data/settings/settings.json': JSON.stringify(j, null, 1) }; } }, { what: 'a build-only entry\'s list stated again in another data file', files: f => { const j = JSON.parse(f['data/settings/settings.json']), L = ['planted one', 'planted two', 'planted three']; j.qgen.value.planted = L; const i = JSON.parse(f['data/settings/owner.json']); i.planted = L; return { 'data/settings/settings.json': JSON.stringify(j, null, 1), 'data/settings/owner.json': JSON.stringify(i, null, 1) }; } }, { what: 'a settings entry\'s fetched names stated again by hand (its _generated mark taken off)', files: f => { const j = JSON.parse(f['data/settings/settings.json']); delete j.sourceNames._generated; return { 'data/settings/settings.json': JSON.stringify(j, null, 1) }; } }, { what: 'a fetched value typed again in a settings entry no card fills', files: f => { const j = JSON.parse(f['data/settings/settings.json']); j.planted = { value: { source: ['register-api.ofqual.gov.uk', 'www.gov.uk/government/collections/national-curriculum'] } }; return { 'data/settings/settings.json': JSON.stringify(j, null, 1) }; } }, { what: 'a list written twice', files: { 'tools/x1.js': "const A = ['alpha', 'beta', 'gamma'];", 'tools/x2.js': "const B = ['gamma', 'alpha', 'beta'];" } }, { what: 'one words.json text under a second key, its case aside', files: f => { const j = JSON.parse(f['data/settings/words.json']);
