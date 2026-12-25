@@ -320,10 +320,20 @@ const withMaths = (file, t, src) => { src = src || file;
 /* a maths paper is read from a copy whose fonts' ToUnicode is mended where it says nothing true (tools/lib/pdf-encodings.js repairToUnicode) */
 const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));
   if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed); return f; } catch (e) { return file; } };
+/* A RECURRING DOT (walk, 25 Dec: AQA 8300 June 2019 1H Q19 "0.1̇" read "0. 1"): a line of only dots, each raised over a digit of the next
+   line near its column, is that digit's dot above (U+0307), never furniture */
+const dotted = t => { const L = String(t).split('\n'), out = [];
+  for (let i = 0; i < L.length; i++) { const l = L[i], n = L[i + 1];
+    if (n != null && /^[ \t]*[•·]([ \t]+[•·])*[ \t]*$/.test(l)) { const at = [...l].map((c, k) => /[•·]/.test(c) ? k : -1).filter(k => k >= 0), ch = [...n];
+      /* (pdftotext's columns drift from the print's by a few: the nearest digit within six) */
+      const hit = at.map(k => [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6].map(d => k + d).find(j => /\d/.test(ch[j] || '')));
+      if (hit.every(j => j != null)) { hit.sort((a, b) => b - a).forEach(j => { ch[j] += '\u0307'; }); L[i + 1] = ch.join(''); continue; } }
+    out.push(l); }
+  return out.join('\n'); };
 const pdfText = file => {
-  if (keptFresh(file)) return unmarked(fs.readFileSync(file + '.txt', 'utf8'));
+  if (keptFresh(file)) return dotted(unmarked(fs.readFileSync(file + '.txt', 'utf8')));
   const src = mended(file);
-  try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+  try { return dotted(pdfTextOf(file, src)); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
