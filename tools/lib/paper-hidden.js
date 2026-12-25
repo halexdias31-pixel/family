@@ -6,7 +6,7 @@
 'use strict';
 const crypto = require('crypto');
 const byPaper = rows => { const m = new Map(); (rows || []).forEach(r => { if (r && r.paper_id && /^Q-/.test(String(r.row_id || ''))) (m.get(r.paper_id) || m.set(r.paper_id, []).get(r.paper_id)).push(r.row_id); }); return m; };
-const sumOf = (ids, sums) => crypto.createHash('sha1').update((ids || []).slice().sort().map(i => i + '=' + ((sums || {})[i] || '')).join('\n')).digest('hex').slice(0, 16);
+const sumOf = (ids, sums) => crypto.createHash('sha1').update((ids || []).slice().sort().map(i => i + '=' + ((sums || {})[i] || '')).join('\n')).digest('hex');
 /* the walk's file: { at, failed: { paper_id: { classes, sum } } } */
 function made(failed, rows, sums) {
   const P = byPaper(rows), out = {};
