@@ -37,7 +37,7 @@ async function main() {
   await p0.goto(base + '#type=Task&category=Answer'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
-    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || ''))) qs.add(x.paper_id); }));
+    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
       const q = ['type=Task', 'category=Answer'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });

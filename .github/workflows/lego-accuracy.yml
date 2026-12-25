@@ -28,4 +28,4 @@ jobs:
           gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" && tar -xzf rebrickable.tgz -C data || node tools/lego-data.js
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
       - name: Measure
-        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '6' }}" --distract 40 --shakes 3
+        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '6' }}" --shakes 3 $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
