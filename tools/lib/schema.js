@@ -12,8 +12,9 @@ const { colName: snake, libTitle } = require('./names.js'); /* the one field<->c
 function load(over) {
   const S = over || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
   const lists = {};
+  const DL = require('./derived-lists.js').lists(S);
   Object.keys(S.lists || {}).filter(k => k !== '_about').forEach(k => {
-    const L = S.lists[k];
+    const L = DL[k];
     if (Array.isArray(L)) lists[k] = new Set(L);
     else if (L && L.source === 'data/settings/settings.json#subjectsRegister') {
       try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).subjectsRegister.value.subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }

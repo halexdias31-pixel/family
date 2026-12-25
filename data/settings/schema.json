@@ -8,7 +8,7 @@
     "notes":    { "say": "Free text, many lines; a line per entry." },
     "number":   { "say": "A plain number." },
     "minutes":  { "say": "Whole minutes, 0 or more.", "base": "number", "min": 0, "step": 1 },
-    "money":    { "say": "Pounds sterling, 2 decimals; shown with the currency sign.", "base": "number", "currency": "GBP", "step": 0.01 },
+    "money":    { "say": "An amount in settings.json currency (ISO 4217), shown by Intl with its sign and its digits.", "base": "number", "step": 0.01 },
     "datetime": { "say": "ISO 8601 date or date-time (London's wall time when no zone is given), shown in the device's own time zone.", "format": "iso8601" },
     "date":     { "say": "ISO date only.", "format": "date" },
     "bool":     { "say": "true or false." },
@@ -26,8 +26,8 @@
     "_about": "Master lists. A word field names one (`from`); values are never restated elsewhere. Owner-editable lists that change with life live as owner-only tasks (notes), not here.",
     "list": { "source": "task", "say": "Derived: the distinct list names already used by tasks; a new name is allowed and joins the list." },
     "unit": ["hour", "day", "week", "month", "year"],
-    "currency": ["GBP"],
-    "age": ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "Adults"],
+    "currency": { "source": "derived:currency", "say": "settings.json currency, the one place it is said (tools/lib/derived-lists.js)" },
+    "age": { "source": "derived:age", "say": "every age from the youngest in school to the age of majority, then Adults: tools/lib/derived-lists.js from settings.json laws.majority and the school years" },
     "sessionHours": ["1", "2", "3", "4", "5", "6"],
     "subject": { "source": "data/settings/settings.json#subjectsRegister" },
     "level": { "source": "data/settings/settings.json#iscedLevels" }
@@ -158,13 +158,13 @@
         "only": {"id": "speed-reader"},
         "as": {"id": "speed-reader", "title": "{name}", "activity": "speedReader", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number gives the set's name and its parts checklist (data/lego/<set>.json, tools/lego-inventories.js from Rebrickable's public downloads), what is missing said first; a written parts list (one line each, a part and its count) is counted against the set's pieces in data/lego-sets.json (js/view.js legoPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number gives the set's name and its parts checklist (data/lego/<set>.json, tools/lego-inventories.js from Rebrickable's public downloads), what is missing said first; a written parts list (one line each, a part and its count) is counted against the set's pieces in data/lego-sets.json (js/view.js legoTask_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "lego-verifier"},
         "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec; 24 Dec: anyone's own room, as the owner's 22 Dec rule keeps a tool that acts on a person's own belongings): a person writes their room in plain numbers (cm), one line each, over the example in data/room.json; it is arranged by weighted rules and drawn to scale shelf by shelf (js/view.js roomPad_). Proven by tools/checks/room-organiser.js. Its name is its idea's (owner.json).",
+        "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec; built 21 Dec; 24 Dec: anyone's own room, as the owner's 22 Dec rule keeps a tool that acts on a person's own belongings): a person writes their room in plain numbers (cm), one line each, over the example in data/room.json; it is arranged by weighted rules and drawn to scale shelf by shelf (js/view.js roomTask_). Proven by tools/checks/room-organiser.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "room-organiser"},
@@ -1063,13 +1063,13 @@
   "legoVerifier": {
    "group": "tool",
    "noun": "parts check",
-   "draw": "legoPad_",
+   "draw": "legoTask_",
    "source": "js/view.js"
   },
   "roomOrganiser": {
    "group": "tool",
    "noun": "room",
-   "draw": "roomPad_",
+   "draw": "roomTask_",
    "source": "js/view.js"
   },
   "icon": {

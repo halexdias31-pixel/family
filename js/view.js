@@ -48,7 +48,7 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'],
-  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], 'svg-text': ['text'] }; /* a room's front view (roomFig_) */ /* the pills. because: site.form */
+  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], poly: ['polygon', { style: 'fill:var(--bg)', 'vector-effect': 'non-scaling-stroke' }] /* a face hides what is behind it, in the page's own colour */, 'svg-text': ['text'] }; /* a room's isometric view (roomIso_) */ /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
@@ -520,7 +520,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, legoSayMax: 30, roomShelvesMax: 20 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, roomShelvesMax: 20 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -557,49 +557,43 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
   const run = ++SPEED_RUN_, w = speedWords_(b.value); let i = 0;
   const step = () => { if (run !== SPEED_RUN_ || !o.isConnected) return; o.textContent = w.length ? w[i % w.length] : ' '; if (++i < w.length) setTimeout(step, SPEED_MS_); };
   setTimeout(step, SPEED_MS_); });
-/* THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number, then a written parts list (one line each: a part and
-   how many, "3001 x4"); the counted pieces said as got of the set's own total (data/lego-sets.json `pieces`), in the mark's two tags.
-   tools/checks/tool-tasks.js */
-function legoPad_(x) {
-  return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: ' ' }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') }, hint: { w: 'lego-parts-hint' } }),
-    pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' }), pill_('body', { attrs: { class: 'lego-list' } })] });
+/* PHOTOS ON A TASK (owner, 25 Dec: the LEGO check and the room organiser are tasks, not tool screens): a task's photo tag takes photos (the
+   phone's own picker or camera); each photo is a tag on the card, read one after another with a progress tag "Photo n of m"; signed in with
+   adding on, each goes to the one file door (kinds.json posts file:save, backend postTaskFile_, Drive), its answer said by the one entry. Nothing
+   is recognised yet: the card says so and shows no result (never a made-up one). tools/checks/tool-tasks.js */
+const photoRow_ = x => pill_('row', { html: [pill_('typed', { attrs: { type: 'file', accept: 'image/*', multiple: 'multiple', class: 'task-photos', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'task-photos' }) } }),
+  pill_('said', { attrs: { class: ['pill', 'photo-at'] }, text: '\u00a0' })] }) + pill_('row', { attrs: { class: 'photo-tags' }, html: '' });
+const PHOTOS_ = new WeakMap(); /* a card's photos this visit, by its form: { batch, from, names } */
+const photosOf_ = f => PHOTOS_.get(f) || (PHOTOS_.set(f, { batch: 1, from: 0, names: [] }), PHOTOS_.get(f));
+document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('task-photos') && b.files && b.files.length) { photosTaken_(b, [...b.files]); b.value = ''; } });
+function photosTaken_(b, fs) {
+  const f = b.closest('form'), P = photosOf_(f), k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
+  const tags = f.querySelector('.photo-tags'), at = f.querySelector('.photo-at'), m = P.names.length - P.from + fs.length; let n = P.names.length - P.from;
+  fs.forEach(file => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: file.name })); });
+  const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { n += 1; if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });
+      if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
+      next(i + 1); }; rd.readAsDataURL(fs[i]); };
+  next(0); }
+/* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/lego-sets.json), photos in batches, and each batch closed
+   by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */
+function legoTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return pill_('form', { html: [pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': sayRaw_({ w: 'lego-set-hint' }) }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: '\u00a0' })] }),
+    photoRow_(x), pill_('row', { html: pill_('typed', { attrs: { class: 'lego-weight', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'lego-weight-hint' }) }, hint: { w: 'lego-weight-hint' } }) }),
+    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-recog-not-yet' } }) })] });
 }
-/* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
-const legoCount_ = s => String(s || '').split(/\n|;|,/).map(l => l.trim()).filter(Boolean).reduce((n, l) => { const m = /[x×*]\s*(\d+)\s*$/i.exec(l) || /^(\d+)\s*[x×*]\s/i.exec(l); return n + (m ? Number(m[1]) : 1); }, 0);
+/* a typed weight: its grams and its resolution (one unit of its last typed digit), in the unit it was typed in; null when not a weight */
+const legoWeight_ = s => { const m = /^\s*(\d+(?:[.,](\d+))?)\s*(kg|g)?\s*$/i.exec(String(s || '')); if (!m) return null;
+  const u = (m[3] || 'g').toLowerCase(), v = Number(m[1].replace(',', '.')), r = Math.pow(10, -((m[2] || '').length));
+  return { grams: u === 'kg' ? v * 1000 : v, value: v, res: r, cldr: u === 'kg' ? 'kilogram' : 'gram' }; };
 let LEGO_SETS_ = null;
 const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').then(L => { if (!L) LEGO_SETS_ = null; return L || []; }));
-document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
-  const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
-  legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
-    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; const nm = f.querySelector('.lego-name'), t = String(set).trim(); if (nm) nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); if (b.classList.contains('lego-set')) legoList_(f, t, !!s); }); });
-/* THE SET'S CHECKLIST (owner, 21 Dec): a set with an inventory (data/lego/<set>.json, Rebrickable's parts list fetched once, spares left out)
-   is shown part by part in tags: the part and colour, how many it needs, how many found (typed, Write…), then what is missing, first (how many, and which once few are left; Done when
-   none is) and, where the parts have weights, the expected weight beside the weighed one. What was found is kept per person in their own Docket cell (`lego`), by the
-   one Docket save; a guest's stays on this page. No AI: counting only. */
-const LEGO_INV_ = {};
-const legoInv_ = set => LEGO_INV_[set] || (LEGO_INV_[set] = get_('data/lego/' + set + '.json').then(I => { if (!I) delete LEGO_INV_[set]; return I; }));
-const LEGO_FOUND_ = {};
-const legoKey_ = p => p.part + '/' + p.colour;
-const legoFound_ = set => { if (!LEGO_FOUND_[set]) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; LEGO_FOUND_[set] = Object.assign({}, (c.lego || {})[set] || {}); } return LEGO_FOUND_[set]; };
-const legoHas_ = (F, p) => Number(F[legoKey_(p)]) || 0;
-const legoSums_ = (f, set, I) => { const F = legoFound_(set), left = I.parts.filter(p => legoHas_(F, p) < p.qty), m = f.querySelector('.lego-missing'), w = f.querySelector('.lego-expect');
-  if (m) m.textContent = left.length ? sayRaw_({ w: 'lego-missing', vars: { n: left.reduce((n, p) => n + p.qty - legoHas_(F, p), 0) } }) + (left.length <= MEASURE_.legoSayMax ? ': ' + left.map(p => (p.qty - legoHas_(F, p)) + ' \u00d7 ' + p.name + ' (' + p.colour + ')').join('; ') : '') : sayRaw_({ w: 'done' });
-  const g = I.parts.every(p => Number(p.weight_g) > 0) ? I.parts.reduce((s, p) => s + p.qty * Number(p.weight_g), 0) : 0;
-  if (w) w.textContent = g ? '\u2248 ' + sayRaw_({ num: Math.round(g), unit: 'gram' }) : '\u00a0'; };
-function legoList_(f, set, known) { const at = f.querySelector('.lego-list'); if (!at) return; if (!known) { at.innerHTML = ''; return; }
-  legoInv_(set).then(I => { if (!at.isConnected || ((f.querySelector('.lego-set') || {}).value || '').trim() !== set) return;
-    if (!I || !Array.isArray(I.parts)) { at.innerHTML = pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: { w: 'lego-no-list' } }) }); return; }
-    const F = legoFound_(set);
-    at.innerHTML = pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'lego-missing'] }, text: '\u00a0' })] })
-      + (I.parts.every(p => Number(p.weight_g) > 0) ? pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-weighed', inputmode: 'decimal' }, label: { w: 'write' }, hint: { w: 'write' } }), pill_('said', { attrs: { class: ['pill', 'lego-expect'] }, text: '\u00a0' })] }) : '')
-      + I.parts.map(p => pill_('row', { html: [pill_('said', { text: p.name + ' \u00b7 ' + p.colour }), pill_('said', { text: '#' + p.part }), pill_('said', { text: { w: 'of-n', vars: { n: p.qty } } }),
-      pill_('typed', { attrs: { class: 'lego-found', inputmode: 'numeric', value: F[legoKey_(p)] != null ? String(F[legoKey_(p)]) : '' }, data: { set, k: legoKey_(p) }, label: { w: 'write' }, hint: { w: 'write' } })] })).join('');
-    legoSums_(f, set, I); }); }
-let LEGO_SAVE_T_ = 0;
-document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-found')) return;
-  const set = b.dataset.set, k = b.dataset.k, F = legoFound_(set), n = parseInt(b.value, 10); if (isFinite(n) && n >= 0) F[k] = n; else delete F[k];
-  const f = b.closest('form'); legoInv_(set).then(I => { if (I && f) legoSums_(f, set, I); });
-  if (!USER) return; clearTimeout(LEGO_SAVE_T_); LEGO_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.lego = Object.assign({}, c.lego || {}, { [set]: Object.assign({}, F) }); return c; }), MEASURE_.legoSaveMs); });
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-set')) return; const f = b.closest('form'), t = String(b.value || '').trim();
+  legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === t), nm = f && f.querySelector('.lego-name');
+    if (nm) nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); }); });
+document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
+  const f = b.closest('form'), P = photosOf_(f), at = f.querySelector('.lego-batches'), tags = f.querySelector('.photo-tags'), pr = f.querySelector('.photo-at');
+  if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.cldr }, r: { num: W.res, unit: W.cldr } } } }));
+  P.batch += 1; P.from = P.names.length; if (tags) tags.innerHTML = ''; if (pr) pr.textContent = '\u00a0'; b.value = ''; });
 /* THE ROOM ORGANISER IS A TOOL (owner, 21 Dec; Task › Tool, no AI when it runs): one room in plain numbers (data/room.json: stacks of
    shelves, surfaces, objects), every arrangement scored by ROOM_RULES_ (each one small pure function of a laid-out room, a penalty, times its
    weight in the json), the best found by greedy placing then moves and swaps, and drawn as each stack's shelves top down with what is on them
@@ -661,28 +655,40 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
   return [].concat((R.units || []).map(u => { const s = (u.shelves || [])[0] || {}; return 'shelves ' + u.name + ': ' + (u.shelves || []).length + ' x ' + s.w + ' x ' + s.d + ', ' + u.height + ' tall' + ((u.base || 0) !== (D.base || 0) ? ', from ' + u.base : '') + kg(s.maxKg, D.shelfKg); }),
     (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
     (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
-/* EACH STACK DRAWN TO SCALE (a front view, cm): its frame, each shelf where the arrangement puts it, each object on it at its size and name */
-const ROOM_FIG_ = { pad: 4, scale: 14, font: 4, char: 0.6, fill: 0.9, upright: 2.5, ruler: 0.8 };
-/* AN OBJECT'S NAME, WHOLE AND INSIDE IT (owner, 25 Dec: "Desk la…" cut, "Laptop" across a shelf): the biggest size up to the font that fits its
-   width and height, turned upright when that reads larger (a tall narrow lamp); never cut, never over a board. Pure. */
-const roomLabel_ = (s, w, h) => { const F = ROOM_FIG_, n = Math.max(1, String(s).length) * F.char, flat = Math.min(F.font, F.fill * w / n, F.fill * h), up = Math.min(F.font, F.fill * h / n, F.fill * w);
-  return up > flat && flat < F.upright ? { size: up, upright: true } : { size: flat, upright: false }; };
-const roomFig_ = (L, stack) => { const ls = L.filter(l => l.p.stack === stack), F = ROOM_FIG_, w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide))), top = Math.max(...ls.map(l => l.top + l.gap)),
-    L0 = F.scale, W = L0 + w + 2 * F.pad, H = top + 2 * F.pad, y = v => H - F.pad - v, txt = (x, yy, s, size, more) => pill_('svg-text', { attrs: Object.assign({ x, y: yy, style: 'font-size:' + size.toFixed(2) + 'px', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none' }, more || {}), text: s });
-  const X0 = L0 + F.pad, parts = [pill_('rect', { attrs: { x: X0, y: y(top), width: w, height: top, class: 'room-frame' } })];
-  /* its measurements: each board's height from the floor, in cm, on the left (the frame's top too), and its width under it */
-  [...new Set([0].concat(ls.map(l => Math.round(l.top)), [Math.round(top)]))].forEach(v => parts.push(txt(L0 / 2 + 1, y(v), String(v), F.font * F.ruler)));
-  ls.forEach(l => { parts.push(pill_('rect', { attrs: { x: X0, y: y(l.top), width: l.p.w, height: 1, class: 'room-board', fill: 'currentColor' } }));
-    let x = X0; l.objs.forEach(it => { const lb = roomLabel_(it.name, it.w, it.h), cx = x + it.w / 2, cy = y(l.top + it.h / 2);
-      parts.push(pill_('rect', { attrs: { x, y: y(l.top + it.h), width: it.w, height: it.h, class: 'room-object' } }), txt(cx, cy, it.name, lb.size, lb.upright ? { transform: 'rotate(-90 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')' } : null)); x += it.w; }); });
-  return pill_('fig', { attrs: { viewBox: '0 0 ' + Math.round(W) + ' ' + Math.round(H), style: 'max-width:' + Math.round(W * 3) + 'px', 'aria-label': stack + ': ' + Math.round(w) + ' \u00d7 ' + Math.round(top) + ' cm' }, html: parts.join('') }); };
-const roomHtml_ = (R, bad, example) => { if (!roomPlaces_(R).length || !(R.objects || []).length) return [example ? '' : '', bad.length ? pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-bad', vars: { n: bad.join(', ') } } }) }) : '', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: { w: 'room-empty' } }) })].join('');
-  const b = roomBest_(R), L = b.lay.L, stacks = [...new Set(L.map(l => l.p.stack))], left = (R.objects || []).filter((it, i) => b.at[i] == null);
-  const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
-  return [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : '',
-    ].concat(...stacks.map(u =>
-    [pill_('head', { text: u }), roomFig_(L, u)].concat(L.filter(l => l.p.stack === u).reverse().map(l => pill_('row', { html: [pill_('said', { attrs: { class: ['pill', 'room-shelf'] },
-      text: Math.round(l.top) + (l.p.adjustable || !l.p.fixedTop ? '–' + Math.round(l.top + l.gap) : '') + ' cm' })].concat(l.objs.map(it => pill_('said', { text: it.name }))) }))))).join(''); };
+/* THE ROOM, ONE PLACEMENT (owner, 25 Dec: the result is a 3D view of the room, isometric, black and white): the arrangement laid out as places
+   along the back wall (each stack's shelves, then each surface), every place's box and the holds on it, in cm. Pure; recognised photos will
+   fill the same structure. */
+const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; const stacks = [...new Set(lay.L.map(l => l.p.stack))], places = [];
+  stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
+    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
+  const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
+  return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
+/* ITS ISOMETRIC VIEW: x along the back wall, y out from it, z up; every box its top, front and side faces, drawn back to front; each place
+   with holds one label, "place: holds", on its own ground (never over a line), moved down till it overlaps no other, never wider than the
+   view (smaller type instead) and the view grown to hold them all: never cut. Pure. */
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, font: 10, char: 0.6, padX: 3, padY: 2, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 500 };
+const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
+  const poly = (ps, more) => pill_('poly', { attrs: Object.assign({ points: ps.map(p => pt(...p).map(v => v.toFixed(1)).join(',')).join(' ') }, more || {}) }), all = [];
+  const box = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]].forEach(f => all.push(f)); return [x0, y0, z0]; };
+  const { w: W, d: D, h: H } = Pl.room, keyed = [];
+  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, b: [p.x, 0, p.z - I.slab, p.w, p.d, I.slab] }); let tx = p.x; p.holds.forEach(t => { keyed.push({ key: tx + p.z + 1, b: [tx, 0, p.z, Math.min(t.w, p.w), Math.min(t.d, p.d), t.h] }); tx += t.w; }); });
+  const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(f => poly(f));
+  keyed.sort((a, b) => a.key - b.key).forEach(o => { all.length = 0; box(...o.b); all.forEach(f => parts.push(poly(f))); });
+  const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), boxes = [];
+  Pl.places.filter(p => p.holds.length).sort((a, b) => b.z - a.z || a.x - b.x).forEach(p => { const text = p.name + ': ' + p.holds.map(t => t.name).join(', '), a = pt(p.x + p.w / 2, p.d, p.z);
+    const size = Math.min(I.font, (x1 - x0 - 2 * I.padX) / Math.max(1, text.length * I.char)), w = text.length * I.char * size + 2 * I.padX, h = size + 2 * I.padY;
+    const b = { text, size, w, h, x: Math.min(Math.max(a[0] - w / 2, x0), x1 - w), y: a[1] };
+    for (let n = 0; n < I.tries && boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); n++) b.y += h / 4;
+    boxes.push(b); });
+  boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label', style: 'fill:var(--bg);stroke:none', x: b.x.toFixed(1), y: b.y.toFixed(1), width: b.w.toFixed(1), height: b.h.toFixed(1) } }),
+    pill_('svg-text', { attrs: { x: (b.x + b.w / 2).toFixed(1), y: (b.y + b.h / 2).toFixed(1), style: 'font-size:' + b.size.toFixed(2) + 'px', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none' }, text: b.text })));
+  const top = Math.min(...ys, ...boxes.map(b => b.y)) - I.margin, bot = Math.max(...ys, ...boxes.map(b => b.y + b.h)) + I.margin, l = x0 - I.margin, r = x1 + I.margin;
+  return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(v => v.toFixed(1)).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
+const roomHtml_ = (R, bad, example) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
+  const top = [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : ''];
+  if (!roomPlaces_(R).length || !(R.objects || []).length) return top.concat(said({ w: 'room-empty' })).join('');
+  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay))).join(''); };
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
 /* one's own room's lines: kept in one's own Docket cell (`room`, the one Docket save) when signed in; a guest's stay on this page */
@@ -691,9 +697,11 @@ const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docke
 const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
   const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
   const p = roomParse_(box.value, R); o.innerHTML = roomHtml_(p.R, p.bad, box.value.trim() === roomText_(R).trim()); };
-function roomPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+/* THE ROOM ORGANISER IS A TASK (owner, 25 Dec): walk-round photos on its photo tag; until holds are recognised from them the card says so,
+   and the room is placed from the lines written in its box (one's own kept in one's Docket cell `room`). */
+function roomTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   roomRoom_().then(R => { if (R) document.querySelectorAll('form .room-out').forEach(o => { if (!o.firstChild) roomDraw_(o.closest('form'), R); }); });
-  return pill_('form', { html: [pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-how'] }, text: { w: 'room-how' } }) }),
+  return pill_('form', { html: [photoRow_(x), pill_('row', { html: pill_('said', { text: { w: 'room-recog-not-yet' } }) }), pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-how'] }, text: { w: 'room-how' } }) }),
     pill_('long-box', { attrs: { class: 'room-text', rows: '8', 'aria-label': String((x && x.title) || '') }, hint: { w: 'room-how' } }), pill_('body', { attrs: { class: 'room-out' } })] });
 }
 let ROOM_T_ = 0, ROOM_SAVE_T_ = 0;
