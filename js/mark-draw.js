@@ -1119,6 +1119,67 @@ function padSnap_(s, S, have) {
   const V = C.map(c => c.p).filter((p, i, A) => !i || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]);
   return V.length < 2 ? cross(V[0]) : [V.map(back)];
 }
+/* A STROKE TIDIED BY WHAT IT MEANS (owner, 25 Dec, owner.json "Diagrams and drawing": the draw tool recognises a stroke's intent and helps it):
+   nearly straight, a straight line; a curve that closes, a circle, and one that bends evenly without closing, its arc (a compass's
+   construction, for now); a wave, a sine curve fitted to it and finished to its next crossing; anything else stays as drawn. The tidied
+   shape is what is kept, sent and marked. Pure: [[x, y], …] in the pad's thousandths and the pad's width over its height (`ar`), so a circle
+   is round on the screen; returns { is, pts }. tools/checks/draw-tidy.js */
+const PAD_TIDY_ = { least: 30, line: 0.035, lineLen: 0.85, ring: 0.06, close: 0.3, full: 0.85, sweep: 1.2, flat: 3, back: 0.9, sineFit: 0.3, sineTurns: 3, sineMost: 16, sineStep: 0.05, perHalf: 12, perCircle: 64, step: 0.12 };
+function padTidy_(s, ar) {
+  ar = ar > 0 ? ar : 1; const T = PAD_TIDY_, keep = { is: 'free', pts: s }, n = (s || []).length;
+  if (n < 3) return keep;
+  const P = s.map(p => [p[0] * ar, p[1]]), out = pts => pts.map(p => [Math.round(Math.min(1000, Math.max(0, p[0] / ar))), Math.round(Math.min(1000, Math.max(0, p[1])))]);
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), A = P[0], B = P[n - 1];
+  let len = 0; for (let i = 1; i < n; i++) len += d(P[i - 1], P[i]);
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  if (size < T.least) return keep;
+  /* NEARLY STRAIGHT: every point close to the line from its first point to its last, and the way along it no longer than the line */
+  const ch = d(A, B), u = ch ? [(B[0] - A[0]) / ch, (B[1] - A[1]) / ch] : [1, 0], perp = p => (p[0] - A[0]) * -u[1] + (p[1] - A[1]) * u[0];
+  if (ch && ch >= len * T.lineLen && P.every(p => Math.abs(perp(p)) <= T.line * ch)) return { is: 'line', pts: out([A, B]) };
+  /* A CIRCLE OR ITS ARC: the circle fitted (least squares, x² + y² + Dx + Ey + F = 0), every point near it, its angle swept one way */
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r0 = [0, 0, 0];
+  P.forEach(p => { const v = [p[0], p[1], 1], z = -(p[0] * p[0] + p[1] * p[1]); for (let i = 0; i < 3; i++) { r0[i] += v[i] * z; for (let j = 0; j < 3; j++) S[i][j] += v[i] * v[j]; } });
+  const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D0 = det(S), sol = D0 ? [0, 1, 2].map(k => det(S.map((row, i) => row.map((v, j) => (j === k ? r0[i] : v)))) / D0) : null;
+  if (sol) { const c = [-sol[0] / 2, -sol[1] / 2], r = Math.sqrt(Math.max(0, c[0] * c[0] + c[1] * c[1] - sol[2]));
+    const rms = Math.sqrt(P.reduce((t, p) => t + (d(p, c) - r) ** 2, 0) / n);
+    let sw = 0, back = 0; for (let i = 1; i < n; i++) { let a = Math.atan2(P[i][1] - c[1], P[i][0] - c[0]) - Math.atan2(P[i - 1][1] - c[1], P[i - 1][0] - c[0]); a = Math.atan2(Math.sin(a), Math.cos(a)); sw += a; back += Math.abs(a); }
+    if (r && rms <= T.ring * r && Math.abs(sw) >= T.back * back) {
+      const a0 = Math.atan2(A[1] - c[1], A[0] - c[0]), ring = (from, by, k) => Array.from({ length: k + 1 }, (_, i) => [c[0] + r * Math.cos(from + by * i / k), c[1] + r * Math.sin(from + by * i / k)]);
+      if (Math.abs(sw) >= 2 * Math.PI * T.full && ch <= T.close * r * 2 * Math.PI / 2) return { is: 'circle', pts: out(ring(a0, 2 * Math.PI * Math.sign(sw), T.perCircle)) };
+      if (Math.abs(sw) >= T.sweep && r <= T.flat * size) return { is: 'arc', pts: out(ring(a0, sw, Math.max(8, Math.round(T.perCircle * Math.abs(sw) / (2 * Math.PI))))) };
+    } }
+  /* A WAVE: always going on along its own axis, at least three half waves of a sine fitted to it, every point near that sine */
+  const m0 = [xs.reduce((a, b) => a + b, 0) / n, ys.reduce((a, b) => a + b, 0) / n]; let sxx = 0, syy = 0, sxy = 0; /* its line: the stroke's own axis (least squares), pointing the way it was drawn */
+  P.forEach(p => { const x = p[0] - m0[0], y0 = p[1] - m0[1]; sxx += x * x; syy += y0 * y0; sxy += x * y0; });
+  const th = Math.atan2(2 * sxy, sxx - syy) / 2, e = [Math.cos(th), Math.sin(th)], o = (B[0] - A[0]) * e[0] + (B[1] - A[1]) * e[1] < 0 ? -1 : 1, w = [e[0] * o, e[1] * o];
+  const t = P.map(p => (p[0] - A[0]) * w[0] + (p[1] - A[1]) * w[1]), v = P.map(p => (p[0] - A[0]) * -w[1] + (p[1] - A[1]) * w[0]);
+  if (t.some((x, i) => i && x < t[i - 1] - T.step * size)) return keep;
+  /* the wave fitted by least squares, v = c0 + c1 t + p sin(k t) + q cos(k t), its wavelength the best of a range: its own sloped middle,
+     so a wave ended mid-swing is not read as tilted */
+  const span = t[n - 1] - t[0]; if (!(span > 0)) return keep;
+  const solve = (M, y) => { const m = M.map((row, i) => row.concat(y[i])), N = m.length;
+    for (let c = 0; c < N; c++) { let b = c; for (let r = c + 1; r < N; r++) if (Math.abs(m[r][c]) > Math.abs(m[b][c])) b = r; [m[c], m[b]] = [m[b], m[c]]; if (!m[c][c]) return null;
+      for (let r = 0; r < N; r++) if (r !== c) { const f = m[r][c] / m[c][c]; for (let k = c; k <= N; k++) m[r][k] -= f * m[c][k]; } }
+    return m.map((row, i) => row[N] / row[i]); };
+  let best = null;
+  for (let h = T.sineTurns; h <= T.sineMost; h += T.sineStep) { const k = Math.PI * h / span, M = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), y = [0, 0, 0, 0];
+    t.forEach((x, i) => { const f = [1, x, Math.sin(k * x), Math.cos(k * x)]; for (let a = 0; a < 4; a++) { y[a] += f[a] * v[i]; for (let b = 0; b < 4; b++) M[a][b] += f[a] * f[b]; } });
+    const c = solve(M, y); if (!c) continue; const res = Math.sqrt(t.reduce((s2, x, i) => s2 + (v[i] - c[0] - c[1] * x - c[2] * Math.sin(k * x) - c[3] * Math.cos(k * x)) ** 2, 0) / n);
+    if (!best || res < best.res) best = { k, c, res }; }
+  if (!best) return keep;
+  const { k, c } = best, amp = Math.hypot(c[2], c[3]), ph = Math.atan2(c[3], c[2]);
+  if (!(amp > T.least / 2) || best.res > T.sineFit * amp) return keep;
+  /* finished to the next whole half wave at each end (where it crosses its middle) */
+  const half = Math.PI / k, z0 = -ph / k, from = z0 + Math.floor((t[0] - z0) / half + T.step) * half, to = z0 + Math.ceil((t[n - 1] - z0) / half - T.step) * half, m = Math.max(2, Math.round((to - from) / half)) * T.perHalf;
+  return { is: 'sine', pts: out(Array.from({ length: m + 1 }, (_, i) => { const x = from + (to - from) * i / m, hh = c[0] + c[1] * x + amp * Math.sin(k * x + ph); return [A[0] + w[0] * x - w[1] * hh, A[1] + w[1] * x + w[0] * hh]; })) };
+}
+/* THE RULER-PROTRACTOR'S READING (owner, 25 Dec: one tool, a ruler with a protractor on it, measuring in centimetres and degrees on the
+   diagram): its zero `a`, its edge's end `b` and the protractor's arm `c`, in the figure's own units; the length a to b in centimetres at the
+   paper's true scale (the redrawn figure keeps PDF points: 1 cm is 72 / 2.54 of them) and the angle at a between b and c, in degrees. */
+const RULER_ = { ptPerCm: 72 / 2.54, half: 180 };
+const rulerRead_ = (a, b, c, ptPerCm) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = Math.atan2(b[1] - a[1], b[0] - a[0]), w = Math.atan2(c[1] - a[1], c[0] - a[0]);
+  let g = Math.abs(w - u) * RULER_.half / Math.PI; if (g > RULER_.half) g = 2 * RULER_.half - g; return { cm: L / (ptPerCm || RULER_.ptPerCm), deg: g }; };
 /* A GRID WORKED OUT FROM THE ANSWER (owner, 24 Dec: an exam question keeps its own figure; an @family question with none is answered on a grid
    made from its answer's coordinates): every number pair the key holds (points, lines, a curve's points, a region's box) and the origin, a
    square (`figPad`) round them, at least `figMin` squares a side; ruled, its axes drawn, every line numbered so the marker reads its scale from
@@ -1144,4 +1205,4 @@ function padFigOf_(key) {
   for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * MARK_DRAW_.figBack) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '">' + o.join('') + '</svg>';
 }
-if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_ };
+if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, RULER_ };
