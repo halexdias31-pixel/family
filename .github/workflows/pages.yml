@@ -89,8 +89,11 @@ jobs:
       - name: The papers the last walk failed
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][0].id' 2>/dev/null || true)
-          if [ -n "$id" ] && [ "$id" != null ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -o -q /tmp/pw.zip papers-hidden.json -d data/machine/ || echo "::warning::the last walk holds no papers-hidden.json yet"; fi
+          # the newest walk that holds the file (25 Dec: run 51835469824 took a walk from before the file existed and hid nothing)
+          for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5][].id' 2>/dev/null); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -o -q /tmp/pw.zip papers-hidden.json -d data/machine/ 2>/dev/null && { echo "papers-hidden.json from walk artifact $id"; break; }
+          done
+          [ -f data/machine/papers-hidden.json ] || echo "::warning::no recent walk holds papers-hidden.json"
       # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
       # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
       # paper newer than that branch), before the build, which leaves out every row they say the backend holds no words for

@@ -36,7 +36,7 @@ async function shoot(out) {
       let ok = true;
       for (const s of steps) {
         if (s === '*') { for (let k = 0; k < 12 && !(await pg.locator('article.card .item').count()); k++) {
-          const d = pg.locator('#s-stuff > p.chips:not(:first-child) button').filter({ hasNotText: /^\s*Does not matter\s*$/ });
+          const d = pg.locator('#s-stuff > p.chips:not(:first-child) button:not([data-any="1"])');
           if (!(await d.count())) break; await d.first().click(); await pg.waitForTimeout(1200); } continue; }
         const opt = s.endsWith('?'), t = s[0] === '@' ? await pg.evaluate(k => text_(k), s.slice(1)) : s.replace(/\?$/, ''), b = pills(pg).filter({ hasText: new RegExp('^\\s*' + t + '\\s*$') });
         if (!(await b.count())) { if (opt) continue; ok = false; break; }

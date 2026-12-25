@@ -572,6 +572,7 @@ function photosTaken_(b, fs) {
   const f = b.closest('form'), P = photosOf_(f), k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
   const tags = f.querySelector('.photo-tags'), at = f.querySelector('.photo-at'), m = P.names.length - P.from + fs.length; let n = P.names.length - P.from;
   fs.forEach(file => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: file.name })); });
+  if (f.querySelector('.lego-set')) lazyJs_().then(() => fs.reduce((p, file) => p.then(() => legoPhoto_(f, file)), Promise.resolve())); /* the LEGO check's own photos: its pieces found (js/lego-check.js) */
   const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { n += 1; if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });
       if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
       next(i + 1); }; rd.readAsDataURL(fs[i]); };
@@ -579,9 +580,10 @@ function photosTaken_(b, fs) {
 /* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/lego-sets.json), photos in batches, and each batch closed
    by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */
 function legoTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  lazyJs_(); /* the recogniser (js/lego-*.js, @lazy) asked for now, while photos are chosen: never in the first screen's bytes */
   return pill_('form', { html: [pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': sayRaw_({ w: 'lego-set-hint' }) }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: '\u00a0' })] }),
     photoRow_(x), pill_('row', { html: pill_('typed', { attrs: { class: 'lego-weight', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'lego-weight-hint' }) }, hint: { w: 'lego-weight-hint' } }) }),
-    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-recog-not-yet' } }) })] });
+    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-more-photos' } }) })] });
 }
 /* a typed weight: its grams and its resolution (one unit of its last typed digit), in the unit it was typed in; null when not a weight */
 const legoWeight_ = s => { const m = /^\s*(\d+(?:[.,](\d+))?)\s*(kg|g)?\s*$/i.exec(String(s || '')); if (!m) return null;
@@ -595,6 +597,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
   const f = b.closest('form'), P = photosOf_(f), at = f.querySelector('.lego-batches'), tags = f.querySelector('.photo-tags'), pr = f.querySelector('.photo-at');
   if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.cldr }, r: { num: W.res, unit: W.cldr } } } }));
+  if (typeof legoWeighed_ === 'function') legoWeighed_(f, W.cldr === 'kilogram' ? W.grams.toFixed(Math.max(0, String(W.value).split('.').concat('')[1].length - 3)) : String(W.value)); /* grams, at the resolution typed */
   P.batch += 1; P.from = P.names.length; if (tags) tags.innerHTML = ''; if (pr) pr.textContent = '\u00a0'; b.value = ''; });
 /* THE ROOM ORGANISER IS A TOOL (owner, 21 Dec; Task › Tool, no AI when it runs): one room in plain numbers (data/room.json: stacks of
    shelves, surfaces, objects), every arrangement scored by ROOM_RULES_ (each one small pure function of a laid-out room, a penalty, times its
@@ -785,7 +788,7 @@ const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
     : [...new Set(stuffTasksBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
-  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'any' })]) }) /* the pills. because: site.form */
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };

@@ -17,7 +17,7 @@ const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']
 /* page furniture that must never reach a question's words (live, 25 Dec) */
 const JUNK = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
   ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
-const ANY = /^\s*Does not matter\s*$/; /* the Finder's any-answer choice */
+const ANY = '[data-any="1"]'; /* the Finder's any-answer choice, by what it is (js/shell.js anyPill_ data any), never by its word (owner, 25 Dec: Any) */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 async function main() {
@@ -37,7 +37,7 @@ async function main() {
   await p0.goto(base + '#type=Task&category=Questions'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
-    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || ''))) qs.add(x.paper_id); }));
+    const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
       const q = ['type=Task', 'category=Questions'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
@@ -72,13 +72,13 @@ async function main() {
     else await pg.goto(base + '#' + p.at);
     /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
     let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;
-      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: ANY }).first();
+      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])' + ANY).first();
         if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
       await pg.waitForTimeout(250); }
     const ms = Date.now() - t;
     /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
        offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
-    const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !new RegExp(a).test(b.textContent)).length, ANY.source).catch(() => 0);
+    const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !b.matches(a)).length, ANY).catch(() => 0);
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */

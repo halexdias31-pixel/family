@@ -87,6 +87,12 @@ function run() {
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
     one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
+  /* A PAPER IS OFFERED WHOLE OR NOT AT ALL (owner, 25 Dec: nothing half-made shows; live walk: 1MA1 Nov 2021 2H offered 24 of its 38 rows,
+     its question 3's stem as a card of its own with all its parts withheld): a paper any of whose questions is broken has every row set
+     broken for this deploy, so no step offers what is left of it; it comes back whole once nothing of it is broken */
+  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), w = wholeOrNone(rows, st.status);
+    w.more.forEach(id => { st.status[id] = 'broken'; }); if (w.more.length) fs.writeFileSync(sf, JSON.stringify(st));
+    console.log('machine-cards: ' + w.half.size + ' paper(s) with a question withheld not offered at all (' + w.more.length + ' more row(s) set broken)'); }
   /* A PAPER THE NIGHTLY WALK FAILED IS NOT OFFERED (owner, 25 Dec: nothing half-made shows; tools/lib/paper-hidden.js): its rows set broken for
      this deploy while its words are as they were walked (data/machine/papers-hidden.json, the walk's file, fetched by pages.yml) */
   { const HF = path.join(__dirname, '..', 'data', 'machine', 'papers-hidden.json'), SF = path.join(__dirname, '..', 'data', 'machine', 'sums.json');
@@ -99,7 +105,13 @@ function run() {
   console.log('machine-cards: ' + had + ' card(s) lib_has brought up to the Ledger');
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }
+/* the rows to withhold so no paper is offered in part: { half: papers with a broken question, more: their rows not yet broken } */
+function wholeOrNone(rows, status) {
+  const on = r => r.active !== 'False' && /^Q-/.test(String(r.row_id || '')) && r.paper_id;
+  const half = new Set(rows.filter(r => on(r) && r.kind === 'question' && status[r.row_id] === 'broken').map(r => r.paper_id));
+  return { half, more: rows.filter(r => on(r) && half.has(r.paper_id) && status[r.row_id] !== 'broken').map(r => r.row_id) };
+}
 if (require.main === module) run();
-module.exports = { run, merged, withHas, wholeAsOne, noWords, retiredIds };
+module.exports = { run, wholeOrNone, merged, withHas, wholeAsOne, noWords, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };
