@@ -320,10 +320,20 @@ const withMaths = (file, t, src) => { src = src || file;
 /* a maths paper is read from a copy whose fonts' ToUnicode is mended where it says nothing true (tools/lib/pdf-encodings.js repairToUnicode) */
 const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));
   if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed); return f; } catch (e) { return file; } };
+/* A RECURRING DOT (walk, 25 Dec: AQA 8300 June 2019 1H Q19 "0.1̇" read "0. 1"): a line of only dots, each raised over a digit of the next
+   line near its column, is that digit's dot above (U+0307), never furniture */
+const dotted = t => { const L = String(t).split('\n'), out = [];
+  for (let i = 0; i < L.length; i++) { const l = L[i], n = L[i + 1];
+    if (n != null && /^[ \t]*[•·]([ \t]+[•·])*[ \t]*$/.test(l)) { const at = [...l].map((c, k) => /[•·]/.test(c) ? k : -1).filter(k => k >= 0), ch = [...n];
+      /* (pdftotext's columns drift from the print's by a few: the nearest digit within six) */
+      const hit = at.map(k => [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6].map(d => k + d).find(j => /\d/.test(ch[j] || '')));
+      if (hit.every(j => j != null)) { hit.sort((a, b) => b - a).forEach(j => { ch[j] += '\u0307'; }); L[i + 1] = ch.join(''); continue; } }
+    out.push(l); }
+  return out.join('\n'); };
 const pdfText = file => {
-  if (keptFresh(file)) return unmarked(fs.readFileSync(file + '.txt', 'utf8'));
+  if (keptFresh(file)) return dotted(unmarked(fs.readFileSync(file + '.txt', 'utf8')));
   const src = mended(file);
-  try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+  try { return dotted(pdfTextOf(file, src)); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
@@ -593,12 +603,18 @@ function mintFrom(all, chain, school) {
     /* the held name when the register's is it written out (Maths for mathematics: its letters in order, same first and last) */
     const short = (h, n) => { const a = flat(h), b = flat(n); let i = 0; for (const ch of b) if (ch === a[i]) i++; return a === b || (i === a.length && a[0] === b[0] && a.slice(-1) === b.slice(-1) && !/\s/.test(n.trim())); };
     if (sub) out.subject = [...subjects].find(h => short(h, sub)) || sub.replace(/\b[a-z]/g, c => c.toUpperCase());
-    const stage = Object.keys(exams).filter(k => f.includes(flat(exams[k])) || mine.some(q => flat(q.type).includes(flat(exams[k])) && t.includes(String(q.subject).toLowerCase()) && f.includes(flat(q.type))));
+    /* an exam's name as words of the cover, never letters run together across words (live walk, 25 Dec: OCR H167's "sampling C self-selected"
+       read as "gcse", an AS paper carded GCSE) */
+    const says = n => { const w = flat(n); return !!w && new RegExp('(?:^|[^a-z0-9])' + String(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').join('[\\s\\-]*') + '(?![a-z0-9])').test(t); };
+    const stage = Object.keys(exams).filter(k => says(exams[k]) || mine.some(q => flat(q.type).includes(flat(exams[k])) && t.includes(String(q.subject).toLowerCase()) && says(q.type)));
     /* AN A LEVEL COVER (live walk, 25 Dec: Pearson's 9BS0 "Level 3 GCE Business Advanced" made as GCSE): the register's GCE qualifications are
        the A-Level's stage; a cover naming GCE (never GCSE) or Level 3 is that stage, whatever else its words hold */
     const gce = / gce | level 3 /.test(t) && !/ gcse /.test(t) && quals.some(q => /^GCE\b/.test(q.type || '')), a = Object.keys(exams).find(k => flat(exams[k]) === 'alevel');
-    if (gce && a) stage.splice(0, stage.length, a);
-    if (stage.length === 1) Object.assign(out, { key_stage: stage[0], level: exams[stage[0]], band_type: 'stage', band_value: exams[stage[0]] });
+    /* (an "Advanced Subsidiary GCE" cover is the ladder's AS, never the full A level) */
+    const asL = gce && / advanced subsidiary /.test(t) && levels.find(L => L.level === 'AS' && (L.stages || []).length === 1);
+    if (gce && a && !asL) stage.splice(0, stage.length, a);
+    if (asL) Object.assign(out, { key_stage: asL.stages[0], level: asL.level, band_type: 'stage', band_value: asL.level });
+    else if (stage.length === 1) Object.assign(out, { key_stage: stage[0], level: exams[stage[0]], band_type: 'stage', band_value: exams[stage[0]] });
     /* else a level of the settings ladder named on the cover, of one stage ("AS GEOGRAPHY": AS, KS5); a short name only in its own capitals */
     else { const raw = String(text || '').slice(0, 4000), named = n => n.length <= 3 ? new RegExp('(?:^|[^A-Za-z])' + n.replace(/[^A-Za-z0-9]/g, '\\$&') + '(?![A-Za-z])').test(raw) : t.includes(' ' + n.toLowerCase() + ' ');
       const lv = levels.filter(L => (L.stages || []).length === 1 && L.ladder !== false && [L.level].concat(L.says || []).some(named));
@@ -609,6 +625,8 @@ function mintFrom(all, chain, school) {
     return out;
   }
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
+  /* a cover read as a sixth-form level (A level or AS: the ladder's levels of KS5) */
+  const sixth = c => !!(c && c.level && levels.some(L => L.level === c.level && (L.stages || []).join() === 'KS5'));
   function mint(pid, got, coverText, noMs, sheet, entry) {
     const facts = got.facts || {};
     /* (an old STA paper read by its margin codes with a question number skipped: a part the scan lost, so the paper is short) */
@@ -648,6 +666,11 @@ function mintFrom(all, chain, school) {
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
     const k = kin.get(m[1] + '-' + m[2]), seen = cover(m[1], coverText), from = Object.assign({}, k || seen);
     /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */
+    /* a kin card of a lower stage than its cover names (live walk, 25 Dec: 9BS0's first paper carded GCSE, its kin after it): the cover's
+       sixth-form stage and level stand, with no tier */
+    if (k && sixth(seen) && seen.key_stage !== k.key_stage) { ['key_stage', 'level', 'band_type', 'band_value'].forEach(f => { from[f] = seen[f]; }); delete from.tier; }
+    /* (the tier its own cover prints, never its kin's: AQA 8462 June 2018 2F carded Higher from its 1H kin) */
+    if (seen.tier) from.tier = seen.tier;
     if (k && seen.subject && seen.subject !== k.subject && !flat(String(coverText || '').slice(0, 4000)).includes(flat(k.subject || ''))) from.subject = seen.subject;
     /* a card that names its band but not its level ("KS2 SATs"): the level of the settings ladder that says it */
     if (!from.level) { const lv = levels.filter(L => [L.level].concat(L.says || []).includes(from.band_value)); if (lv.length === 1) from.level = lv[0].level; }
@@ -662,7 +685,7 @@ function mintFrom(all, chain, school) {
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
   }
-  return { papers, mint, cover };
+  return { papers, mint, cover, sixth };
 }
 
 /* A READING BOOKLET AS AN INSERT'S TEXT (docs/library.md: paragraphs, a blank line between): its pages less the cover and contents (a
@@ -916,6 +939,19 @@ async function words_main(argv) {
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
       newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
+    /* A HELD PAPER CARDED BELOW THE STAGE ITS COVER NAMES (live walk, 25 Dec: every 9BS0 paper carded GCSE from its first one's misread):
+       its document card goes again with the cover's sixth-form stage and level and no tier (the Ledger replaces it by id) */
+    { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
+      const lv = s && M.sixth(s) && (s.key_stage !== dc.key_stage || s.level !== dc.level), tr = s && !M.sixth(s) && s.tier && dc.tier && s.tier !== dc.tier;
+      if (lv || tr) { const c = Object.assign({}, dc, lv ? { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value } : { tier: s.tier }); if (lv) delete c.tier;
+        paperOf.set(dc.row_id, pid); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + s.level + '/' + (c.tier || '-')); } }
+    /* A HELD PAPER MINTED AS ONE PART HOLDING THE WHOLE PAPER (walk, 25 Dec: AQA 8462 2F as one 73-mark "10", 7366 2M one 40-mark "1", 8688 4F
+       one 48-mark "01"; none reachable in the Finder) that now reads as three or more marked parts: its cards are retired (inactive, marks kept
+       in the Ledger's backup), so the next run makes the paper again whole, its ids reused (mintFrom: a retired paper) */
+    { const hq = held.get(pid) || [], one = got && hq.length === 1 && machineCard.get(hq[0].row_id), dc = one && machineCard.get('D-' + pid);
+      if (dc && +one.marks >= 30 && got.filter(g => g.marks).length >= 3) {
+        [one, dc].forEach(x => { paperOf.set(x.row_id, pid); made_rows.push({ id: x.row_id, card: JSON.stringify(Object.assign({}, x, { active: 'False' })) }); });
+        console.log('paper-parse --words: ' + pid + ': one held part of ' + one.marks + ' marks now reads as ' + got.length + ' parts: retired, to be made again whole'); continue; } }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
