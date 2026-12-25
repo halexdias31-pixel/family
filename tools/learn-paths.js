@@ -107,6 +107,7 @@ async function run() {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   let bytes = 0;
   r.out.forEach(o => { const t = JSON.stringify(o.file); bytes += t.length; fs.writeFileSync(path.join(OUT, o.key + '.json'), t); });
+  fs.writeFileSync(path.join(OUT, '..', 'path-keys.json'), JSON.stringify(r.out.map(o => o.key))); /* the files written, beside them: js/learn.js asks no other */
   fs.writeFileSync(path.join(OUT, '..', 'counts.json'), JSON.stringify(r.counts));
   let sb = 0; r.slices.forEach(x => { const t = JSON.stringify(x.sets); sb += t.length; fs.writeFileSync(path.join(ROOT, x.file.replace(/\.json$/, '.counts.json')), t); });
   console.log('learn-paths: ' + r.slices.length + ' slices counted (' + Math.round(sb / 1024) + ' KB of values beside them)');
@@ -116,5 +117,5 @@ async function run() {
   if (!r.out.length) throw new Error('learn-paths: no path has a file, so every tap on Learn asks the whole library');
 }
 module.exports = { run, walk, OUT };
-module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**', 'data/q/counts.json', 'data/q/**/*.counts.json'] };
+module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**', 'data/q/path-keys.json', 'data/q/counts.json', 'data/q/**/*.counts.json'] };
 main(module, run);

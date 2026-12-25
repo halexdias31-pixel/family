@@ -11,7 +11,8 @@
    Run in the sweep job (.github/workflows/checks.yml), which has the chromium. because: persons */
 'use strict';
 const ROOT = require('path').join(__dirname, '..');
-const AT = '#type=Task&category=Questions&subject=Maths', TAPS = 3;
+const AT = '#type=Task&category=Questions&subject=Maths', TAPS = 2; /* two steps to Questions' leaf, its info cards first (owner, 24 Dec) */
+const AT_OFF = AT + '&keyStage=KS4'; /* where a tap with no signal still has a slice to fetch */
 const PLANTS = {
   fade: { css: '\n#s-stuff > :not(:first-child) { animation: plantfade 400ms ease-out !important; } @keyframes plantfade { from { opacity: 0; } }',
     js: t => t.replace('if (s.innerHTML !== html) screenMorph_(s, html); }', 'if (s.innerHTML !== html) s.innerHTML = html; }') }, /* the old whole redraw with its fade */
@@ -70,7 +71,7 @@ async function one(br, base, plant) {
     if (!before) { out.push(where + ': nothing to tap'); return null; }
     where += ' "' + before.v + '"';
     if (o && o.offline) await ctx.setOffline(true);
-    await pg.tap('[data-still-pick]');
+    try { await pg.tap('[data-still-pick]', { timeout: 15000 }); } catch (e) { out.push(where + ': the choice could not be tapped (it was drawn again and again)'); return null; } /* a fault, never a throw */
     if (o && o.offline) { await pg.waitForTimeout(3000); await ctx.setOffline(false); }
     try { await pg.waitForFunction(was => { const s = document.getElementById('s-stuff'); return JSON.stringify(STUFF.filters) !== was && !s.hasAttribute('data-waiting') && !s.hasAttribute('aria-busy') && !offlineNow_(); }, before.was, { timeout: o && o.offline ? 30000 : 20000 }); }
     catch (e) { out.push(where + ': the next screen never came' + (o && o.offline ? ' once the signal was back (no retry by itself)' : '')); }
@@ -91,11 +92,12 @@ async function one(br, base, plant) {
   await step('back', 'back');
   /* NO SIGNAL (owner, 23 Dec): everything shown stays, the old choices dimmed, one offline tag in the path, and the next screen comes by itself once
      the signal is back. The library's slices are what a tap asks the network for; they are dropped first so the tap must ask. */
-  await pg.goto('about:blank'); await pg.goto(base + '/?nobundle' + AT);
+  await pg.goto('about:blank'); await pg.goto(base + '/?nobundle' + AT_OFF);
   await pg.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="filter"]') && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 });
   await pg.waitForTimeout(800);
   await step('forward', 'fresh tap');
   const word = await pg.evaluate(() => sayRaw_({ w: 'no-connection-retry' }));
+  await pg.waitForFunction(() => typeof STORE === 'object' && STORE.flying === 0, null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(500); /* the fresh tap's own fetches done, so only the offline tap's are cut */
   await step('forward', 'offline tap', { offline: true, word });
   if (errs.length) out.push('page errors: ' + errs.slice(0, 2).join(' | '));
   await ctx.close();

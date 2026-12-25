@@ -72,7 +72,7 @@ function learnPathView_() {
   if (!STUFF.base.length) return null;
   const f = learnPathFile_(STUFF.base); if (!f) return null;
   const p = LEARN.paths[f], b = learnPathSaid_(STUFF.base);
-  if (p === undefined) { learnPathAsk_(STUFF.base); return 'coming'; }
+  if (p === undefined) { learnPathAsk_(STUFF.base); return LEARN.paths[f] === null ? null : 'coming'; } /* none built: the library at once */
   return p === 'coming' ? p : p && learnPathFits_(p) && JSON.stringify(p.base) === b ? p : null;
 }
 /* A PATH'S FILE ASKED ONCE A VISIT (the tap's own, or the next taps' while the person reads, shell.js nextWarm_); when it comes, the screen is
@@ -80,6 +80,10 @@ function learnPathView_() {
 const learnPathSaid_ = base => JSON.stringify(base.map(c => [c.detail, String(c.value)]));
 function learnPathAsk_(base) {
   const f = learnPathFile_(base); if (!f || LEARN.paths[f] !== undefined) return;
+  /* ONLY A FILE THE BUILD WROTE IS ASKED (live, 25 Dec: every next tap asked its file and most were none, a row of 404s): path-keys.json lists them */
+  const K = LEARN.pathKeys; if (!(K instanceof Set)) { if (K === undefined) { LEARN.pathKeys = 'coming';
+    learnGet_(f.replace(/path\/[^/]*$/, 'path-keys.json')).then(k => { LEARN.pathKeys = new Set(Array.isArray(k) ? k : []); paint(); }); } return; }
+  if (!K.has(learnPathKey_(base))) { LEARN.paths[f] = null; return; }
   const b = learnPathSaid_(base); LEARN.paths[f] = 'coming';
   learnGet_(f).then(d => { LEARN.paths[f] = d && JSON.stringify(d.base) === b ? d : null; if (learnPathSaid_(STUFF.base) === b) paint(); });
 }
@@ -234,7 +238,10 @@ function learnScheme_(x) {
   x[S.detail] = S.question;
   if (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1) return null;
   const hide = libOf_(libAct_(x)).private || [], m = {};
-  Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
+  /* NEVER THE QUESTION'S OWN WORDS (live 25 Dec: P-9MA0-2406-31 Q1b's scheme showed its shared start "Xian rolls a fair die…"): the words its
+     lib_has names, its shared start and its body stay the question's; the scheme's body is only its `shows`. tools/checks/scheme-not-stem.js */
+  const qWords = String(x.lib_has || '').split(/\s+/).filter(f => f && S.shows.indexOf(f) === -1);
+  Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1 && qWords.indexOf(f) === -1 && f !== 'stem') m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
