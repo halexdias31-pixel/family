@@ -17,7 +17,7 @@ async function page(plant) {
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let ch = read('js/chess.js'), gm = read('js/games.js'), css = read('css/030-card.css');
-  if (p === 'table') gm = gm.replace("return boardDraw_(C4_N, cells, text_('chess-four-board'))", "return '<table class=\"chess4\">' + cells.length + '</table>' + ''");
+  if (p === 'table') gm = gm.replace("return boardDraw_(C4_N, cells, text_('chess-four-board'), G.win >= 0 ? ' is-over' : '')", "return '<table class=\"chess4\">' + cells.length + '</table>' + ''");
   if (p === 'fixed') css = css.replace('grid-template-columns: repeat(var(--n, 8), 1fr);', 'grid-template-columns: repeat(var(--n, 8), 2.5rem);');
   if (p === 'glyphs') gm = gm.replace("glyph: c ? CH_GLYPH[c.p] : ''", "glyph: c ? '\\u2654' : ''");
   { const g = got(p === 'own2' ? 'own2' : ''); if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || ''));
