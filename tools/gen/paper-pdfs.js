@@ -276,11 +276,12 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
    "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
-/* (and a source booklet bound after the questions, its cover's lines "Pearson Edexcel Level 3 GCE" … "Source Booklet": 9BS0 June 2023 Paper 1's 2e held all of it) */
-const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$|^pearson edexcel (?:level 3 gce|level 1\/level 2 gcse|international)\b/i;
+/* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
+const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
 const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
-  const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
+  const all = text.split('\n'); let end = all.findIndex(l => PAPER_END.test(l.trim()));
+  if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !FURNITURE_MORE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
