@@ -36,10 +36,14 @@ function sayWords_(s) {
   const WORD_NUM_ = sayWords_.num || (sayWords_.num = /^(.*\D) (\d+)$/); /* a word and its number (Level 7), kept on the function (wordsEn_ reads it) */
   const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
   /* a month or weekday the records keep in English (MONTH_NAMES) is the same one in the person's words, by Intl, no list written. because: world:cldr */
-  const en = (part, at) => new Intl.DateTimeFormat('en-GB', { [part]: 'long', timeZone: 'UTC' }).format(at);
-  for (const [part, at] of [['month', i => Date.UTC(COUNTRY_.anyYear, i, 1)], ['weekday', i => Date.UTC(COUNTRY_.mondayYear, 0, 1 + i)]])
-    for (let i = 0, first = en(part, at(0)); i === 0 || en(part, at(i)) !== first; i++) if (en(part, at(i)) === t) {
-      const w = new Intl.DateTimeFormat(locale_(), { [part]: 'long', timeZone: 'UTC' }).format(at(i)); return w.charAt(0).toUpperCase() + w.slice(1); }
+  /* worked out once a language, never once a word (live walk, 25 Dec: a formatter made per word and per month over a screen of thousands of
+     choices ran the phone out of memory under pt-BR, Read › KS4; tools/checks/say-dates-once.js) */
+  const DT = sayWords_.dt || (sayWords_.dt = {}), L = locale_(), M = DT[L] || (DT[L] = (() => { const m = new Map();
+    for (const [part, at] of [['month', i => Date.UTC(COUNTRY_.anyYear, i, 1)], ['weekday', i => Date.UTC(COUNTRY_.mondayYear, 0, 1 + i)]]) {
+      const en = new Intl.DateTimeFormat('en-GB', { [part]: 'long', timeZone: 'UTC' }), me = new Intl.DateTimeFormat(L, { [part]: 'long', timeZone: 'UTC' });
+      for (let i = 0, first = en.format(at(0)); i === 0 || en.format(at(i)) !== first; i++) { const w = me.format(at(i)); m.set(en.format(at(i)), w.charAt(0).toUpperCase() + w.slice(1)); } }
+    return m; })());
+  if (M.has(t)) return M.get(t);
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
   const one = s => { const w = D && D[s.toLowerCase()]; if (typeof w === 'string') return cap(w, s);
     /* a word and its number (Level 7, Reading level 3): the word's, the number as it is */
