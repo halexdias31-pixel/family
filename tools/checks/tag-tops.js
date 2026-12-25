@@ -9,14 +9,14 @@ function run(read, tracked, plant) {
   const p = plant && plant.p; let css = (tracked || []).filter(f => /^css\/[^/]+\.css$/.test(f)).map(f => read(f)).join('\n');
   if (p === 'centred') css = css.replace('.chips, .card > div { display: flex; flex-wrap: wrap; align-items: flex-start;', '.chips, .card > div { display: flex; flex-wrap: wrap; align-items: center;');
   if (p === 'offset') css += '\n.card > div > .pill[data-f="got"] { margin-top: var(--space); }';
-  if (p === 'apart') css = css.replace('.words > * { margin: 0; }', '.words > * + * { margin-top: var(--space); }');
+  if (p === 'apart') css = css.replace('.words > *, .ans p, .ans textarea { margin: 0; }', '.words > * + * { margin-top: var(--space); }');
   const t = css.replace(require('../lib/gen.js').COMMENT_RE, ''), out = [], rules = t.split('}').map(b => b.split('{')).filter(x => x.length === 2).map(([s, b]) => ({ s: s.trim(), b }));
   const row = rules.find(r => r.s.split(',').map(x => x.trim()).includes('.card > div'));
   if (!row || !/align-items:\s*flex-start/.test(row.b)) out.push('a card\'s row does not line its tags up at the top');
   rules.filter(r => /\.card > div > /.test(r.s) || /\.card > div \./.test(r.s)).forEach(r => {
     if (/align-self:\s*(?!flex-start|start|auto)/.test(r.b) || /(?:^|;)\s*margin(?:-top)?\s*:\s*(?=\S)(?!0(?:[\s;]|$))/.test(r.b) || /vertical-align:\s*(?!top|baseline)/.test(r.b) || /(?:^|;)\s*top:/.test(r.b))
       out.push(r.s.slice(0, 80) + ': moves a tag off its row\'s top line'); });
-  if (!rules.some(r => r.s === '.words > *' && NO_MARGIN.test(r.b)) || rules.some(r => /^\.words > \* \+ \*/.test(r.s) && /margin/.test(r.b))) out.push('a text tag\'s paragraphs stand apart');
+  if (!rules.some(r => r.s.split(',').map(x => x.trim()).includes('.words > *') && NO_MARGIN.test(r.b)) || rules.some(r => /^\.words > \* \+ \*/.test(r.s) && /margin/.test(r.b))) out.push('a text tag\'s paragraphs stand apart');
   if (!rules.some(r => /\.ans p, \.ans textarea/.test(r.s) && NO_MARGIN.test(r.b))) out.push('the typed place keeps a margin of its own');
   return out;
 }

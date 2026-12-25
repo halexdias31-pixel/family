@@ -41,7 +41,7 @@ function faults(read, plant) {
     if (!/^<go [^>]*"href":"https:\/\/meet\.google\.com\/abc-defg-hij"/.test(J.r)) out.push('js/learn.js tickJoinPill_: a link tag does not open its link: ' + J.r); }
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
-  if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
+  if (!/\.card > div > p?\.item, \.card > div > p\.chips\[data-toggles\] \{ (?:margin: 0|display: contents); \}/.test(css) /* the one ink and weight, no look of its own: no margin, or no box at all (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
   if (['picspan', 'verbs', 'actsmall'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
