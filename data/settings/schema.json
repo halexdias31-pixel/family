@@ -516,8 +516,9 @@
  },
  "activities": {
   "say": "THE ONE ACTIVITY TABLE (owner, 10 Dec: one table, activity to everything said of it): every activity an item may carry (`activity`): what it is kept in, its shelf, its facets, how its body is drawn. `library: true` marks a learning activity (js/shell.js LIBS_). THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store` says where its private half is kept, never assumed: `tab` on its own Ledger tab (`tab`; the questions, 70 MB, stay there: owner, 10 Dec), `things`, a row of kind task with that activity (backend/library-tasks.gs), not on a tab of its own. AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived). tools/checks/one-activity.js fails on a second table.",
-  "read": {"plural": "read", "say": "WHAT YOU DO WITH A CARD (owner, 25 Dec, owner.json Model and tasks; PR #2951): the Task step offers Read, Answer and Use (games are used): each activity's `group` names which, followed to its end (js/view.js categorySay_); each said by its `plural`, the verb."},
-  "question": {"plural": "answer", 
+  "reading": {"plural": "read", "say": "WHAT YOU DO WITH A CARD (owner, 25 Dec, owner.json Model and tasks; PR #2951): the Task step offers Read, Answer and Use (games are used): each activity's `group` names which, followed to its end (js/view.js categorySay_); each said by its `plural`, the verb."},
+  "question": {
+   "plural": "answer",
    "library": true,
    "store": "tab",
    "tab": "lib_questions",
@@ -784,7 +785,7 @@
    }
   },
   "content": {
-   "does": "read",
+   "does": "reading",
    "library": true,
    "store": "tasks",
    "name": "textbooks",
@@ -805,7 +806,7 @@
    ]
   },
   "practical": {
-   "does": "read",
+   "does": "reading",
    "library": true,
    "facetsRead": [
     "madeBy"
@@ -834,7 +835,7 @@
    ]
   },
   "insert": {
-   "does": "read",
+   "does": "reading",
    "library": true,
    "store": "tasks",
    "name": "inserts",
@@ -850,7 +851,7 @@
    ]
   },
   "libcard": {
-   "does": "read",
+   "does": "reading",
    "noun": "set text",
    "library": true,
    "facetsRead": [
@@ -989,11 +990,13 @@
     }
    }
   },
-  "tool": {"plural": "use", 
+  "tool": {
+   "plural": "use",
    "noun": "tool",
    "say": "A TOOL WITH NOTHING TO DRAW YET (owner, 21 Dec: no free-typed label): a stub tool is said under Tools by this activity."
   },
-  "game": {"does": "tool", 
+  "game": {
+   "does": "tool",
    "noun": "game"
   },
   "idea": {
@@ -1073,7 +1076,7 @@
    "source": "js/view.js"
   },
   "icon": {
-   "does": "read",
+   "does": "reading",
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
    "is": "thing",
    "thing": {
