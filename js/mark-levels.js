@@ -463,11 +463,14 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
   if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
   if (is(g)) return true;
+  const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
+/* WORDS THAT ONLY INTRODUCE AN ANSWER */
+const MARK_SAID_ = /^\s*(?:(?:so|therefore)\s+)?(?:(?:the|my)\s+)?(?:final\s+)?(?:answer|result|value)\s*(?:is|=|:)\s*|^\s*(?:it|that)(?:'s|\s+is)\s+/i;
 const MARK_DENY_ = /,?\s*(?:\bnot\b|\bisn'?t\b|\bnever\b|≠)\s*(?:equal(?:s)?(?:\s+to)?\s*|=\s*)?([^\s,;]+)/gi;
 const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(m[1].replace(/[.!?]+$/, '')));
 /* THE ANSWER BEFORE ITS REASON: "12 because 3 × 4 = 12", "12, since …": the words before the reason, where the reason does not offer another */
@@ -626,7 +629,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (!g.trim()) return false;
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
   if (markCheckAny_(x, g, A)) return true;
-  if (markOneAsked_(x[A.key]) && [g.split('\n')[0], markFinal_(g)].some(t => markHedge_(t, true))) return false; /* two answers where one is asked: nothing for it */
+  if ([g.split('\n')[0], markFinal_(g)].some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false; /* "or" always; a bare list only where one number is asked */ /* two answers where one is asked: nothing for it */
   if (markNumAmong_(g.split('\n')[0], x[A.key], x[A.accept], A.or)) return null; /* the key's number among others (35 + 1, 35 or 36): can not be marked yet, never a wrong score */
   if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
   const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */

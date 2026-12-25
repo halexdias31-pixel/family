@@ -49,6 +49,9 @@ function faults(read, plant) {
   const want = (x, g, got, say) => { const m = one(x, g); if (m.got !== got || m.of !== (Number(x.marks) || 1)) out.push(say + ': "' + g.replace(/\n/g, ' / ').slice(0, 50) + '" got ' + JSON.stringify(m) + ', not ' + got + ' of ' + x.marks); return m; };
   const Q = { marks: 1, answer: '12' };
   [['12', 1], ['the answer is 12', 1], ['12 because 3 × 4 = 12', 1], ['12.0', 1], ['12 because it is 3 lots of 4', 1], ['12, not 15', 1], ['not 12', 0], ['12 or 15', 0], ['12, 15', 0], ['it is 12 or maybe 15', 0]].forEach(([g, n]) => want(Q, g, n, n ? 'extra words cost a mark' : 'two answers or a denial scored'));
+  const NEG = { marks: 1, answer: '-5' }, FR = { marks: 1, answer: '-1/4' }, TWO_N = { marks: 1, answer: '<i>m</i> = −5 (the gradient of y = −5x + 3)' };
+  want(NEG, 'the answer is -5', 1, 'extra words before a negative'); want(NEG, '-5 because the line falls', 1, 'a reason after a negative'); want(NEG, '-5 or 7', 0, 'two answers, a negative');
+  want(FR, 'the answer is -1/4', 1, 'extra words before a negative fraction'); want(FR, '-1/4 or 7', 0, 'two answers, a fraction'); want(TWO_N, '-5 or 7', 0, 'two answers against a key naming more numbers');
   want(MATHS, '80 × 0.15 = 12', 1, 'one step of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68', 2, 'two steps of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63', 3, 'the whole working');
   want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n63 or 64', 2, 'method shown, two final answers'); want(MATHS, '63 or 68', 0, 'two answers where one is asked');
   want(MATHS, '80 × 0.15 = 13\n80 − 13 = 67\n67 − 5 = 62', 2, 'a slip followed by method on their own figure'); want(MATHS, '68 − 5 = 63\n63.5', 1, 'an A mark without its method'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63 or 64', 2, 'a hedged final line in working');
@@ -78,12 +81,14 @@ function faults(read, plant) {
 const L = 'js/mark-levels.js', W = 'js/mark-words.js';
 module.exports = { fail: 'a step, an essay level, extra words or two answers are not marked as the scheme says', pass: 'each mark its own step, essays by level, extra words free, two answers nothing',
   run: (read, tracked, plant) => faults(read, plant),
-  breaks: [{ what: 'two answers let through', edit: [[L, "some(t => markHedge_(t, true))) return false;", "some(t => markHedge_(t, true))) return null;"]] },
+  breaks: [{ what: 'two answers let through', edit: [[L, "some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;", "some(t => markHedge_(t, markOneAsked_(x[A.key])))) return null;"]] },
     { what: 'a solve\'s working unread', edit: [[L, ', markSolveSteps_(x, typed, of)].filter(Boolean)', '].filter(Boolean)']] },
     { what: 'an essay rule\'s rows over a levelled key', edit: [[L, '&& markLevelled_(x, A)) return markWordsOr_(x, A, typed, D);', '&& false) return null;']] },
     { what: 'extras raising the bar', edit: [[L, "markWordsMark_(x[A.key], typed,", "markWordsMark_(x[A.key] + '\\n' + markExtras_(x, A), typed,"]] },
     { what: 'quotations matched word for word', edit: [[W, 'mwPairs_(w).filter(p => sp.has(p)).length >= Math.ceil((w.length - 1) * MW_.quoteShare)', 'mwPairs_(w).every(p => sp.has(p)) && false']] },
     { what: 'an unquoted run from the extract not counted', edit: [[W, '{ loose++; i += run;', '{ i += run;']] },
+    { what: 'words introducing an answer refused', edit: [[L, "if (said !== g && said.trim() && is(said.trim())) return true;", '']] },
+    { what: 'an "or" against a many-number key let through', edit: [[L, '.some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;', '.some(t => markOneAsked_(x[A.key]) && markHedge_(t, true))) return null;']] },
     { what: 'a denial ignored', edit: [[L, 'if (markDenies_(g, is)) return false;', '']] },
     { what: 'a reason after the answer refused', edit: [[L, 'const h = markReasonHead_(g); if (h && is(h)) return true;', '']] },
     { what: 'the step reader unwired', edit: [[L, '? markCodes_(key, typed, of) : null', '? null : null']] },
