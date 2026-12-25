@@ -24,8 +24,8 @@ const ROWS = [
     ['count 1, each over 3 under 4', 1, 'about 3.5 kg', true, '3.5 and 3.6', false],
     ['count 2, at 1 over 50.5 under 55.5, at 2 over 124.5 under 129.5', 1, '127°, 53°', true, '53° and 140°', false],
     ['count 3, at 1 eq 0.45, at 2 eq 0.5, at 3 eq 0.55', 1, '45%, 1/2, 0.55', true, '45%, 1/2, 0.6', false],
-    ['lowest, sum 61/40', 1, '61/40', true, '122/80', false],
-    ['mixed, sum 7/3', 1, '2 1/3', true, '7/3', false],
+    ['lowest, sum 61/40', 1, '61/40', true, '122/81', false],
+    ['mixed, sum 7/3', 1, '2 1/3', true, '8/3', false],
     ['standard 10370', 1, '1.037 × 10^4', true, '10.37 × 10^3', false],
     ['set hhh/hht/hth/htt/thh/tht/tth/ttt, spell h~heads t~tails', 1, 'HHH, HHT, HTH, HTT, THH, THT, TTH, TTT', true, 'HHH, HHT, HTH, HTT', false],
     ['ordered', 1, 'B → A → E → C', true, 'A, B, E, C', false, 'B, A, E, C'],
@@ -70,7 +70,8 @@ function marker(read, plant) {
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'],
     steps: ['const met = pts.filter(p => p.calcs.some(shows));\n  return { marks: met.length', 'const met = pts;\n  return { marks: met.length'], split: ["codes.some(c => !/^[MPA]/.test(c))", 'false'],
     chain: ['const MARK_STEP_CALC = /(?<![\\d.]|[+×÷*\\/-]\\s*)', 'const MARK_STEP_CALC = /(?<![\\d.])'],
-    worked: ['met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r, used));', 'met = W;'], once: ['!(used && used.has(t.at)) && ', ''], calc: ['w.calc ? form.indexOf(w.calc) >= 0 :', 'w.calc ? true :'], given: ['|| given.some(g => near(Math.abs(r), g))', ''],
+    worked: ['met = W.filter(w => w.alg || w.exact != null ? alg(w) : w.calc ? form.indexOf(w.calc) >= 0 : has(w.r, used));', 'met = W;'], algrel: ['w.alg ? rels.some(', 'w.alg ? true || rels.some('], algkey: ['if (key.some(k => k.vars.length && markAlgSameRel_(r, k)) ||', 'if ('],
+    exact: ['w.exact != null ? vals.some(', 'w.exact != null ? true || vals.some('], eqval: ['|| markEqualForm_(x, given, A); }', '; }'], eqloose: ['return k != null && near(gv, k);', 'return k != null;'], eqorder: ['Object.keys(k).every(c => c in gl && near(gl[c], k[c]))', 'Object.keys(k).every(c => c in gl)'], algsides: ['(t.rel === s.rel && markAlgEq_(s.L.f, t.L.f, vars) && markAlgEq_(s.R.f, t.R.f, vars))', '(t.rel === s.rel && markAlgEq_(v => s.L.f(v) - s.R.f(v), v => (t.L.f(v) - t.R.f(v)) * 3, vars) || t.rel === s.rel)'], once: ['!(used && used.has(t.at)) && ', ''], calc: ['w.calc ? form.indexOf(w.calc) >= 0 :', 'w.calc ? true :'], given: ['|| given.some(g => near(Math.abs(r), g))', ''],
     full: ['marks: Math.min(met.length, Number(of) - 1)', 'marks: met.length'], unrounded: ['isKey(r) || given', 'given'] };
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
@@ -119,7 +120,24 @@ function faults(read, plant, library) {
   { const r = mark.steps('<b>2144.7</b> &mdash; 4&frasl;3 &times; &pi; &times; 8&sup3; = 2144.660&hellip;', '2144.66', 2, 'radius 8'); if (r) out.push('worked steps: the key unrounded taken as a step'); }
   { const r = mark.crit({ marks: 4, answer: WK, html: WQ, accept: '30 | 30 cm', lib_has: 'answer' }, 'BD = 12, BH = 13, perimeter 31'); if (!r || r.marks !== 2) out.push('worked steps: the one marker does not give a wrong answer its worked values (got ' + (r && r.marks) + ', not 2)'); }
   { const r = mark.crit({ marks: 4, answer: WK, html: WQ, accept: '30 | 30 cm', lib_has: 'answer' }, '30'); if (r && r.marks !== 4) out.push('worked steps: the key itself not full marks'); }
+  /* ALGEBRA STEPS AND EXACT VALUES (js/mark-levels.js markAlgStepsOf_; owner, 25 Dec): a worked relation with a letter is a step, met by a typed
+     relation whose sides are equal to its own in any order and form; the key's relation and the question's as written are not steps; an exact
+     surd value is met by any equal expression or its value to three figures; never full marks from the steps. */
+  const AK = '<b><i>x</i> = &minus;7</b> &mdash; M1 M1 A1. Expand: 3<i>x</i> + 6 = 2<i>x</i> &minus; 1, then take 2<i>x</i> and 6 from each side: <i>x</i> = &minus;7.', AQ = 'Solve 3(<i>x</i> + 2) = 2<i>x</i> &minus; 1';
+  [['3x + 6 = 2x - 1\nx = -5', 1], ['2x − 1 = 6 + 3x so x = 5', 1], ['3(x+2) = 2x - 1\nx = -5', 0], ['x = -5', 0], ['3x + 6 = 2x + 1\nx = -5', 0], ['9x + 18 = 6x - 3', 0], ['x = -7', 0]].forEach(([g, want]) => {
+    const r = mark.steps(AK, g, 3, AQ); if (!r || r.marks !== want) out.push('algebra steps: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of 3, not ' + want); });
+  { const r = mark.crit({ marks: 3, answer: AK, html: AQ, accept: '-7 | x = -7', lib_has: 'answer' }, '3x + 6 = 2x - 1\nx = -5'); if (!r || r.marks !== 1) out.push('algebra steps: the one marker does not give a wrong answer its algebra step (got ' + (r && r.marks) + ', not 1)'); }
+  { const r = mark.crit({ marks: 3, answer: AK, html: AQ, accept: '-7 | x = -7', lib_has: 'answer' }, 'x = -7'); if (r && r.marks !== 3) out.push('algebra steps: the key itself not full marks'); }
+  const EK = '<b>4&pi;</b> &mdash; the radius is &radic;8 = 2&radic;2, so the area is &pi; &times; 8 &divide; 2 = 4&pi;.', EQ = 'A semicircle on a diagonal of a square of side 2.';
+  [['2√2', 1], ['r = 2.83', 1], ['√8 so 4', 1], ['r = 3 so 4.5π', 0]].forEach(([g, want]) => { const r = mark.steps(EK, g, 2, EQ); if (!r || r.marks !== want) out.push('exact values: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of 2, not ' + want); });
   if (mark.stepsOf('<b>18</b> &mdash; P1 P1 A1. 4 + 4 + 1 = 9 and 4 + 4 + 4 = 12, so 60 &minus; 42 = <b>18</b>.', 3)) out.push('steps: a chained sum read as a two-number step');
+  /* THE FORM A RULE ASKS (lowest terms, a mixed number) is still read by the rule itself; the answer counts by its value (owner, 25 Dec: any
+     equal value always counts, even where a form is asked: js/mark-levels.js markEqualForm_) */
+  [['lowest, sum 61/40', '122/80'], ['mixed, sum 7/3', '7/3']].forEach(([r, g]) => { const m = mark.rule('rule: ' + r, g); if (!m || m.marks) out.push(r + ': the form not read (' + g + ' got ' + (m && m.marks) + ')'); });
+  [[{ marks: 1, answer: '<b>1/2</b>', accept: '1/2' }, ['0.5', '50%', '2/4', '.5'], ['0.6', '5%']], [{ marks: 1, answer: '<b>61/40</b>', accept: 'rule: lowest, sum 61/40', html: 'Give your answer in its lowest terms.' }, ['1.525', '1 21/40'], ['122/81', '122/80']],
+    [{ marks: 3, answer: '<b>x = 3, y = 5</b>', accept: 'x = 3, y = 5' }, ['y = 5, x = 3', 'y=5 and x=3'], ['x = 5, y = 3', 'y = 5']]].forEach(([x, yes, no]) => {
+    yes.forEach(g => { if (mark(x, g) !== true) out.push('equal value: ' + JSON.stringify(g) + ' not full marks against ' + JSON.stringify(x.accept)); });
+    no.forEach(g => { if (mark(x, g) === true) out.push('equal value: ' + JSON.stringify(g) + ' full marks against ' + JSON.stringify(x.accept)); }); });
   ENGLISH.forEach(([r, g, want]) => { const m = mark.rule(r, g); if (!m || m.marks !== want) out.push(r + ': ' + JSON.stringify(g.slice(0, 30)) + ' got ' + (m && m.marks) + ', not ' + want); });
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
@@ -138,7 +156,7 @@ module.exports = {
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
-      ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['worked', 'every worked value given'], ['given', 'a value the question gives taken as a step'], ['full', 'worked values reaching full marks'], ['unrounded', 'the key unrounded taken as a step'], ['calc', 'every written-out calculation taken as shown'], ['once', 'one typed number meeting two values'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
+      ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['worked', 'every worked value given'], ['given', 'a value the question gives taken as a step'], ['full', 'worked values reaching full marks'], ['algrel', 'every algebra step taken as shown'], ['algkey', 'the key\'s own relation taken as a step'], ['exact', 'every exact value taken as shown'], ['algsides', 'a relation met by any multiple of it'], ['eqval', 'an equal value (0.5 for 1/2) not counted'], ['eqloose', 'any number counted as the key\'s value'], ['eqorder', 'labelled values counted whatever they are'], ['unrounded', 'the key unrounded taken as a step'], ['calc', 'every written-out calculation taken as shown'], ['once', 'one typed number meeting two values'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 module.exports.marker = marker; /* the site's one marker, loaded alone (tools/checks/english-web.js) */
 if (require.main === module) {

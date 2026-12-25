@@ -459,7 +459,7 @@ const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!mar
    learnMarkOf_) and an emailed sheet's entry (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
-function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or, x.html); } /* the question's words: is a letter on a number algebra or a unit */
+function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, given, A); } /* the question's words: is a letter on a number algebra or a unit */
 /* EVERY ANSWER MARKED BY CODE (owner, 24 Dec, owner.json): where nothing above is sure, the scheme's own words mark it (js/mark-words.js
    markWordsMark_: its points' key terms, numbers, quotes; level bands by measured form), capped at the question's marks; null only where the
    scheme gives nothing to check or that module is not loaded. `D.lex` an open lexicon (word -> synonyms), where held. because: owner */
@@ -577,8 +577,8 @@ function markStepsOf_(scheme, of) {
 }
 function markSteps_(scheme, typed, of, html) {
   const pts = markStepsOf_(scheme, of);
-  if (!pts) { const W = markWorkedOf_(scheme, of, html); if (!W) return null; /* every other worked scheme: its written-out values (markWorkedOf_) */
-    const has = markHasValue_(typed), form = markCalcForm_(typed), used = new Set(), met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r, used)); /* a number typed once meets one value */
+  if (!pts) { const W = markWorkSteps_(scheme, of, html); if (!W) return null; /* every other worked scheme: its written-out values (markWorkedOf_), its algebra steps and exact values (markAlgStepsOf_) */
+    const has = markHasValue_(typed), alg = markAlgHas_(typed, html), form = markCalcForm_(typed), used = new Set(), met = W.filter(w => w.alg || w.exact != null ? alg(w) : w.calc ? form.indexOf(w.calc) >= 0 : has(w.r, used)); /* a number typed once meets one value */
     return { marks: Math.min(met.length, Number(of) - 1), of: Number(of), level: 0, met: met.map(w => w.says), missed: W.filter(w => met.indexOf(w) < 0).map(w => w.says) }; }
   const shows = markShows_(typed); const met = pts.filter(p => p.calcs.some(shows));
   return { marks: met.length, of: Number(of), level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
@@ -591,17 +591,18 @@ function markSteps_(scheme, typed, of, html) {
    final answer earns only what its working shows, never a wrong full score. because: owner */
 /* how far back a value put in is looked for; the largest value read; a calculation's rounding slack */
 const WORKED_ = { look: 20, most: 1e9, slack: 0.006 };
+const MARK_SUP_ = /<sup>\s*([^<]*?)\s*<\/sup>/gi, MARK_SENT_ = /(?<=[.;])\s+/; /* a raised power's markup; a sentence's end */
 const MARK_THOU_ = /(\d),(?=\d{3}(?!\d))/g; /* a comma grouping thousands (340,000) */
 const MARK_NUM_ = '(-?\\d+(?:\\.\\d+)?)(?:\\s*⁄\\s*(\\d+(?:\\.\\d+)?))?';
 function markWorkedOf_(scheme, of, html) {
   if (!(Number(of) > 1) || scheme == null) return null;
-  const clean = h => markLines_(String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?=&frasl;|⁄)/gi, ' $1').replace(/<sup>\s*([^<]*?)\s*<\/sup>/gi, '^$1').replace(/&sup([23]);|([²³])/g, (a, n, c) => '^' + (n || (c === '²' ? 2 : 3)))).replace(/&minus;|−/g, '-').replace(/&frasl;/g, '⁄').replace(/&mdash;/g, '—').replace(/&hellip;|…/g, '').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&radic;/g, '√').replace(/&#8731;/g, '∛').replace(HTML_ENTITY_RE, ' ').replace(MARK_THOU_, '$1');
+  const clean = h => markLines_(String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?=&frasl;|⁄)/gi, ' $1').replace(MARK_SUP_, '^$1').replace(/&sup([23]);|([²³])/g, (a, n, c) => '^' + (n || (c === '²' ? 2 : 3)))).replace(/&minus;|−/g, '-').replace(/&frasl;/g, '⁄').replace(/&mdash;/g, '—').replace(/&hellip;|…/g, '').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&radic;/g, '√').replace(/&#8731;/g, '∛').replace(HTML_ENTITY_RE, ' ').replace(MARK_THOU_, '$1');
   const text = clean(scheme), cut = text.indexOf(' — '); if (cut < 0) return null;
   const val = (a, b) => b ? +a / +b : +a, near = (p, q) => Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(q));
   const key = [], keyRe = new RegExp(MARK_NUM_, 'g'); let m; while ((m = keyRe.exec(text.slice(0, cut)))) key.push({ v: val(m[1], m[2]), dp: m[2] ? 12 : ((/\.(\d+)/.exec(m[1]) || ['', ''])[1]).length });
   const isKey = r => key.some(k => near(r, k.v) || (k.dp < 12 && Math.abs(r - k.v) <= 0.5 * Math.pow(10, -k.dp) + 1e-12 && !Number.isInteger(r))); /* the key unrounded (2144.660… for 2144.7) is the key's */
   const given = markNums_(clean(html).replace(MARK_THOU_, '$1')).map(n => Math.abs(n));
-  const body = text.slice(cut + 3).split(/(?<=[.;])\s+/).filter(l => !/special case|\bSC\d|not accept|do not|\bnot\b.*\bscores?\b|alternative|\bor\b.*\bmethod|^check\b/i.test(l)).join(' ');
+  const body = text.slice(cut + 3).split(MARK_SENT_).filter(l => !/special case|\bSC\d|not accept|do not|\bnot\b.*\bscores?\b|alternative|\bor\b.*\bmethod|^check\b/i.test(l)).join(' ');
   const out = [], re = new RegExp('=\\s*\\(?\\s*' + MARK_NUM_ + '(?!\\d|\\.\\d|\\s*[+×÷*\\/^:±⁄-]|\\s\\d{3}(?!\\d)|[a-zπ√(]|\\s[a-z](?![a-z])|\\s*[π√(])', 'gi'); /* a value, not the start of an expression or a ratio */
   while ((m = re.exec(body))) { const r = val(m[1], m[2]); if (/\b(?:at|when|if|let|put|substitut\w*|with)\s+\w\s*$/i.test(body.slice(Math.max(0, m.index - WORKED_.look), m.index))) continue; /* a value put in (at x = 0), not one reached */
     if (!isFinite(r) || !r || isKey(r) || given.some(g => near(Math.abs(r), g)) || out.some(o => near(o.r, r))) continue;
@@ -634,3 +635,108 @@ function markHasValue_(typed) {
   return (r, used) => vs.some((t, i) => !(used && used.has(t.at)) && (Math.abs(t.v - r) <= 1e-9 * Math.max(1, Math.abs(r)) || (t.sf >= 3 && t.dp < 12 && Math.abs(t.v - r) <= 0.5 * Math.pow(10, -t.dp) + 1e-12)) && (!used || used.add(t.at)));
 }
 if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, markStepsOf_, markWorkedOf_ });
+/* ALGEBRA STEPS, EXACT VALUES (owner, 25 Dec: "every mark is one checkable step"): a worked line that writes a relation with a letter in it
+   (`3x = 21`, `2x + 22 ≤ 10 − x`, `7 − 2x = 2(1 + x)`) is a step, met when the typed working writes a relation of the same kind whose two sides
+   differ by the same expression (3x − 21 = 0 meets 3x = 21; x = 7 does not: it is the key's, the accuracy mark), any order, any equal form; an
+   identity (`(√a + 1)(√a − 1) = a − 1`) is met by its last side written the same. A line with no letter but a surd, π, a root or a trig or log
+   value (`√50 = 5√2`, `= 2π`, `sin 30 = 0.5`) is an exact value, met by any typed expression of the same value (to 1e-9), or that value rounded
+   to three or more figures. Relations the question gives and the key's own are no step; the steps earn at most the marks less one. because: owner */
+const ALG_STEP_ = { tol: 1e-9, least: 3, half: 180, fn: { sin: Math.sin, cos: Math.cos, tan: Math.tan }, rel: /≤|≥|<|>|=/g };
+const markStepText_ = h => String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|⁄|\/)\s*<sub>\s*([^<]*?)\s*<\/sub>/gi, '(($1)/($2))').replace(MARK_SUP_, '^($1)').replace(/<sub>[^<]*<\/sub>/gi, '').replace(/<[^>]+>/g, ' ')
+  .replace(/&minus;|[−–]/g, '-').replace(/&le;|⩽/g, '≤').replace(/&ge;|⩾/g, '≥').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&times;/g, '×').replace(/&divide;/g, '÷')
+  .replace(/&radic;/g, '√').replace(/&pi;/g, 'π').replace(/&frac12;|½/g, '(1/2)').replace(/&frac14;|¼/g, '(1/4)').replace(/&frac34;|¾/g, '(3/4)').replace(/&sup2;|²/g, '^2').replace(/&sup3;|³/g, '^3')
+  .replace(/&frasl;/g, '⁄').replace(/(\d+(?:\.\d+)?)\s*⁄\s*(\d+(?:\.\d+)?)/g, '($1/$2)').replace(/&nbsp;/g, ' ').replace(HTML_ENTITY_RE, ' ').replace(/\*/g, '×');
+/* a trig value in degrees, a log or ln of a number, read as its number; an n-th root ∛ as a power */
+const markAlgFns_ = s => s.replace(/\b(sin|cos|tan)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*°?\s*\)?/gi, (m, f, n) => '(' + ALG_STEP_.fn[f.toLowerCase()](+n * Math.PI / ALG_STEP_.half) + ')')
+  .replace(/\blog\s*_?\s*10\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?|\blog\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/gi, (m, a, b) => '(' + Math.log10(+(a || b)) + ')').replace(/\bln\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/gi, (m, a) => '(' + Math.log(+a) + ')')
+  .replace(/∛\s*(\d+(?:\.\d+)?|\([^()]*\))/g, '($1)^(1/3)');
+/* each relation written: its pieces split at words, commas, colons, semicolons and full stops; one relation sign, both sides read as algebra */
+const markAlgPieces_ = h => markAlgFns_(markStepText_(h)).replace(/\b[a-z]{2,}\b/gi, w => /^(sin|cos|tan|log|ln)$/i.test(w) ? '\u0002' : '\u0001').split(/[\u0001,;:\n]|\.(?=\s|$)/);
+function markAlgRels_(h) {
+  const out = [];
+  markAlgPieces_(h).forEach(p => { p = p.trim().replace(/^[=<>≤≥]\s*/, ''); if (/\u0002|⁄/.test(p)) return; const signs = p.match(ALG_STEP_.rel) || []; if (!signs.length) return;
+    const sides = p.split(ALG_STEP_.rel).map(s => s.trim()); if (sides.some(s => !s)) return;
+    const E = sides.map(s => markExprRead_(s)); if (E.some(e => !e)) return;
+    for (let i = 0; i + 1 < sides.length; i++) out.push({ rel: signs[i], L: E[i], R: E[i + 1], says: sides[i] + ' ' + signs[i] + ' ' + sides[i + 1], rhs: sides[i + 1],
+      vars: [...new Set(E[i].vars.concat(E[i + 1].vars))] }); });
+  return out;
+}
+/* two functions the same at every probe (a probe where neither has a value is passed by) */
+const markAlgVal_ = c => Math.abs(MARKING_.algProbes[(c.charCodeAt(0) * 7) % MARKING_.algProbes.length]) + MARKING_.skew; /* above 0: a root of a letter has a value */
+function markAlgEq_(f, g, vars) {
+  let n = 0; for (let p = 0; p < 5; p++) { const v = {}; vars.forEach(c => { v[c] = markAlgVal_(c) + p * MARKING_.skew; }); const a = f(v), b = g(v);
+    if (!isFinite(a) && !isFinite(b)) continue; if (!isFinite(a) || !isFinite(b) || Math.abs(a - b) > ALG_STEP_.tol * Math.max(1, Math.abs(a))) return false; n++; }
+  return n >= ALG_STEP_.least;
+}
+const ALG_FLIP_ = { '<': '>', '>': '<', '≤': '≥', '≥': '≤', '=': '=' };
+/* the same relation: the same kind, each side equal to its own (or the sides swapped, the sign turned) */
+function markAlgSameRel_(s, t) {
+  const vars = [...new Set(s.vars.concat(t.vars))];
+  return (t.rel === s.rel && markAlgEq_(s.L.f, t.L.f, vars) && markAlgEq_(s.R.f, t.R.f, vars)) || (t.rel === ALG_FLIP_[s.rel] && markAlgEq_(s.L.f, t.R.f, vars) && markAlgEq_(s.R.f, t.L.f, vars));
+}
+const markAlgSpelt2_ = s => markAlgSpelt_(s).replace(/[×()]/g, '');
+const markAlgZero_ = r => markAlgEq_(r.L.f, r.R.f, r.vars);
+function markAlgStepsOf_(scheme, of, html) {
+  if (!(Number(of) > 1) || scheme == null) return null;
+  const text = String(scheme), cut = text.search(/&mdash;|—/); if (cut < 0) return null;
+  const key = markAlgRels_(text.slice(0, cut)), given = markAlgRels_(html), keyVals = [], out = []; let m; const kre = /-?\d+(?:\.(\d+))?/g, kt = markStepText_(text.slice(0, cut));
+  while ((m = kre.exec(kt))) keyVals.push({ v: +m[0], dp: (m[1] || '').length });
+  const keyExact = key.filter(k => !k.vars.length).map(k => k.R.f({})).concat(markAlgRels_('= ' + text.slice(0, cut).replace(/^[^=]*=/, '')).filter(k => !k.vars.length).map(k => k.R.f({})));
+  const isKeyVal = r => keyExact.some(k => Math.abs(k - r) <= ALG_STEP_.tol * Math.max(1, Math.abs(r))) || keyVals.some(k => Math.abs(k.v - r) <= Math.max(ALG_STEP_.tol * Math.max(1, Math.abs(r)), k.dp ? 0.5 * Math.pow(10, -k.dp) + 1e-12 : 0)); /* the key, or the key unrounded (8.485… for 8.49) */
+  const body = text.slice(cut).replace(/^&mdash;|^—/, '').split(MARK_SENT_).filter(l => !/special case|\bSC\d|not accept|do not|alternative|^check\b/i.test(markStepText_(l))).join(' ');
+  markAlgRels_(body).forEach(r => {
+    if (r.vars.length) { /* a relation with a letter: a step unless the question or the key writes it */
+      if (key.some(k => k.vars.length && markAlgSameRel_(r, k)) || given.some(k => markAlgSpelt2_(k.says) === markAlgSpelt2_(r.says))) return; /* the key's in any form; the question's as written (its expansion is a step) */
+      const zero = r.rel === '=' && markAlgZero_(r);
+      if (zero && given.some(k => markAlgSpelt2_(k.rhs) === markAlgSpelt2_(r.rhs) || markAlgSpelt2_(k.says).indexOf(markAlgSpelt2_(r.rhs)) >= 0)) return;
+      if (out.some(o => o.alg && (zero ? o.zero && markAlgSpelt2_(o.alg.rhs) === markAlgSpelt2_(r.rhs) : !o.zero && markAlgSameRel_(o.alg, r)))) return;
+      out.push({ alg: r, zero, says: r.says }); return; }
+    /* no letter: an exact value (a surd, π, a root, a trig or log value) the working reaches */
+    if (r.rel !== '=' || !/[√π^(]|\d\s*\(/.test(r.rhs) || (r.rhs.trim() !== '' && isFinite(+r.rhs.trim()))) return;
+    const v = r.R.f({}); if (!isFinite(v) || !v || isKeyVal(v) || out.some(o => o.exact != null && Math.abs(o.exact - v) <= ALG_STEP_.tol * Math.max(1, Math.abs(v)))) return;
+    if (!/[√π]|\^\(?\s*-?\d*\.?\d+\s*\/|\^\(?-|\^\(\d+\/\d+\)/.test(r.rhs) && !/[√π]/.test(r.says)) return; /* a plain calculation is markWorkedOf_'s */
+    out.push({ exact: v, says: r.rhs }); });
+  return out.length ? out : null;
+}
+/* WHAT TYPED WORKING MEETS: each of its relations against an algebra step; each of its expressions, and its numbers, against an exact value */
+function markAlgHas_(typed, html) {
+  const asked = markAlgRels_(html).map(k => markAlgSpelt2_(k.says)), rels = markAlgRels_(String(typed || '').replace(/\n/g, ' ; ')).filter(r => asked.indexOf(markAlgSpelt2_(r.says)) < 0), vals = []; /* the question's own relation copied is no step */
+  rels.forEach(r => { if (!r.vars.length) [r.L, r.R].forEach(e => vals.push(e.f({}))); });
+  markAlgPieces_(typed).forEach(p => { const e = /[=<>≤≥\u0002]/.test(p) || !p.trim() ? null : markExprRead_(p.trim()); if (e && !e.vars.length) vals.push(e.f({})); });
+  const num = markHasValue_(typed);
+  return w => w.alg ? rels.some(r => r.vars.length && (w.zero ? markAlgSpelt2_(r.rhs) === markAlgSpelt2_(w.alg.rhs) || markAlgSpelt2_(r.says).indexOf(markAlgSpelt2_(w.alg.rhs)) >= 0 : markAlgSameRel_(w.alg, r)))
+    : w.exact != null ? vals.some(v => isFinite(v) && Math.abs(v - w.exact) <= ALG_STEP_.tol * Math.max(1, Math.abs(w.exact))) || num(+w.exact.toPrecision(12)) : false;
+}
+/* ALL A WORKED SCHEME'S STEPS: its values and calculations (markWorkedOf_), then its algebra steps and exact values (markAlgStepsOf_), an algebra
+   step whose number side is a value already read (3x = 21 beside = 21) counted once */
+function markWorkSteps_(scheme, of, html) {
+  const W = markWorkedOf_(scheme, of, html) || [], near = (p, q) => Math.abs(p - q) <= ALG_STEP_.tol * Math.max(1, Math.abs(q));
+  const A = (markAlgStepsOf_(scheme, of, html) || []).filter(a => !a.alg || ![a.alg.L, a.alg.R].some(e => !e.vars.length && W.some(w => w.r != null && near(e.f({}), w.r))));
+  const out = W.concat(A); return out.length ? out : null;
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markAlgStepsOf_, markAlgHas_, markAlgRels_, markWorkSteps_ });
+/* ANY EQUAL VALUE, ANY LABELLED ORDER (owner, 25 Dec: "equivalent answers always count", even where the question asks for a form; labelled
+   answers in any order): where the key or an accept is one number — a fraction, a decimal, a percentage, a mixed number (1/2, 0.5, 50%, 2/4) —
+   a typed number of the same value is right; where it is labelled values (x = 3, y = 5), the same labels with equal values are right in any
+   order. Only ever adds a right: what is not equal is left to the rest of the marker. because: owner */
+const EQ_NUM_ = /^([-+]?)\s*(?:(\d+)\s+(\d+)\s*\/\s*(\d+)|(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+(?:\.\d+)?))?)\s*(%?)$/;
+function markEqValue_(s) {
+  const m = EQ_NUM_.exec(String(s).replace(MARK_THOU_, '$1').trim()); if (!m) return null;
+  const v = m[2] != null ? +m[2] + +m[3] / +m[4] : m[6] != null ? +m[5] / +m[6] : +m[5];
+  return isFinite(v) ? (m[1] === '-' ? -v : v) / (m[7] ? 100 : 1) : null;
+}
+function markEqLabels_(s) {
+  const t = String(s).replace(/\band\b/gi, ',').split(/[,;\n]/).map(p => p.trim()).filter(Boolean), o = {};
+  for (const p of t) { const m = /^([a-z])\s*=\s*(.+)$/i.exec(p); if (!m) return null; const v = markEqValue_(m[2]); if (v == null || m[1].toLowerCase() in o) return null; o[m[1].toLowerCase()] = v; }
+  return Object.keys(o).length > 1 ? o : null;
+}
+function markEqualForm_(x, given, A) {
+  const g = markStepText_(String(given == null ? '' : given).split('\n')[0]).trim(); if (!g || !x) return false;
+  const forms = [markKeyHead_(x[A.key])].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').filter(a => !/^\s*rule:/i.test(a))).map(f => markStepText_(f).trim()).filter(Boolean);
+  const near = (p, q) => Math.abs(p - q) <= ALG_STEP_.tol * Math.max(1, Math.abs(q)), gv = markEqValue_(g), gl = gv == null ? markEqLabels_(g) : null;
+  /* where the simplest form is the task (simplify, lowest terms, `rule: lowest`), a fraction left unsimplified is the question back, not an answer */
+  const f = /^-?\s*(\d+)\s*\/\s*(\d+)$/.exec(g); if (f && markGcd_(+f[1], +f[2]) > 1 && (/simplif|simplest|lowest terms/i.test(markPlain_(x.html)) || /rule:\s*lowest\b/i.test(String(x[A.accept] || '')))) return false;
+  return forms.some(f => { if (gv != null) { const k = markEqValue_(f); return k != null && near(gv, k); }
+    const k = gl && markEqLabels_(f); return !!k && Object.keys(k).length === Object.keys(gl).length && Object.keys(k).every(c => c in gl && near(gl[c], k[c])); });
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markEqualForm_ });

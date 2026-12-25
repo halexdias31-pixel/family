@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
 const box = { module: undefined, WORDS_FILE: {}, TASK_KINDS: { answers: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).qengine.answers.details } };
-vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.WK = markWorkedOf_; this.MM = markMethod_; this.SC = markScheme_; this.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_; this.ST = markStepsOf_; this.W = markWordsMark_; this.F = markKeyFirm_;', box);
+vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.WK = markWorkSteps_; this.MM = markMethod_; this.SC = markScheme_; this.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_; this.ST = markStepsOf_; this.W = markWordsMark_; this.F = markKeyFirm_;', box);
 const D = { rows: require('./lib/marking-rows.js')(f => fs.readFileSync(path.join(ROOT, f), 'utf8')), freq: new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.map((w, i) => [w, i])) };
 /* LEVELS AND PEEL mark an essay, not a key: one is markable when its type's rule set is held (its own scheme text is no essay to score). */
 const ESSAY = { levels: 1, peel: 1 };
@@ -49,7 +49,7 @@ Object.keys(by).sort((a, b) => by[b].rules - by[a].rules).forEach(t => console.l
     const rules = box.O(x), say = r => { why[r] = (why[r] || 0) + 1; c.whole++; };
     if (k != null && box.ST(k, of)) { c.split++; if (isMaths) maths.step++; return; }
     const W = k != null && box.WK(k, of, x.html);
-    if (W) { const work = W.map(w => w.calc ? w.says : w.says.slice(2)).join(', ') + ', so 0.123', r = mark.crit(Object.assign({}, x, { marks: of, lib_has: 'answer' }), work); cal.n++;
+    if (W) { const work = W.map(w => w.calc || w.alg || w.exact != null ? w.says : w.says.slice(2)).join(', ') + ', so 0.123', r = mark.crit(Object.assign({}, x, { marks: of, lib_has: 'answer' }), work); cal.n++;
       if (r && r.marks >= of) cal.full++;
       if (r && r.marks === Math.min(W.length, of - 1) && r.missed.length + r.met.length === W.length) { cal.ok++; c.worked++; if (isMaths) maths.step++; return; }
       if (bad.length < 15) bad.push(id + ' got ' + (r && r.marks) + ' want ' + Math.min(W.length, of - 1)); } /* its values held, but the one marker reads it another way first (a level, a rule): counted below */
