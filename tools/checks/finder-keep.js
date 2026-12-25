@@ -41,7 +41,7 @@ async function page(plant) {
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
     const r = { kept: kept ? say(kept.out) : null, fresh, freshRows, lib: !!k0 };
     /* a payload row changed in place, under a path where the kind's own items are in view (Task › Icon: the icons, built rows, not the library's) */
-    STUFF.filters = [{ detail: 'type', value: 'Task' }, { detail: 'category', value: 'Icons' }]; DETAIL_PAINT_++;
+    STUFF.filters = [{ detail: 'type', value: 'Task' }, { detail: 'category', value: 'Read' }]; DETAIL_PAINT_++;
     const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextStepsLib_(it2, path2, N());
     const other = it2.map(x => recSrc_(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
@@ -64,7 +64,7 @@ async function page(plant) {
     /* what each path keeps, kept (view.js keptKept_): the same as a fresh look, path after path, and a row changed is looked at afresh */
     const ids = l => l.map(x => x.kind + '|' + (x.row_id || x.id || x.paper_id || x.title || '')).join(',');
     const look = p => { STUFF.filters = p; DETAIL_PAINT_++; const all = screenAll_(); return [ids(keptKept_(all)), ids(kept_(all))]; };
-    const pa = [{ detail: 'type', value: 'Task' }], pb = pa.concat([{ detail: 'category', value: 'Questions' }]);
+    const pa = [{ detail: 'type', value: 'Task' }], pb = pa.concat([{ detail: 'category', value: 'Answer' }]);
     look(pa); const a1 = look(pa), b1 = look(pb), a2 = look(pa);
     r.keptSame = a1[0] === a1[1] && b1[0] === b1[1] && a2[0] === a2[1] && b1[0] !== a1[0];
     STUFF.filters = was; DETAIL_PAINT_++; return r;

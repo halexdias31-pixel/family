@@ -920,16 +920,16 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* AN IDEA'S INFO CARD IS ONE OF ITS ITEMS (owner, 24 Dec, owner.json Finder "Learning web in the Finder"): no 'info or questions' step: an info
    card (its activity's noun is schema.json details.read's) is said as the questions' activity, and comes first among them (shell.js orderOf_). */
 const isInfo_ = x => !!x && typeof x === 'object' && !!TASK_KINDS.readNoun && ((TASK_KINDS.activity || {})[x.activity] || {}).noun === TASK_KINDS.readNoun;
-function categorySay_(x) { const a = activitySay_(x).say, k = x && x.activity, g = k && ((TASK_KINDS.activity || {})[k] || {}).group;
-  const q = typeof isInfo_ === 'function' && isInfo_(x) && Object.keys(LIBS_()).find(l => (LIBS_()[l] || {}).joined);
-  return { say: q ? activityWord_(q) : g ? activityWord_(g) : a }; }
+function categorySay_(x) { const A = TASK_KINDS.activity || {}, up = a => (A[a] || {}).does || (A[a] || {}).group; let g = x && x.activity && up(x.activity);
+  for (let n = 0; g && up(g) && n < 9; n++) g = up(g); /* WHAT YOU DO WITH IT (owner, 25 Dec): a group's own group, to its end (a game is a tool) */
+  return { say: g ? activityWord_(g) : activitySay_(x).say }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }
 /* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one task it holds,
    its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
 const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
-const activityWord_ = a => capFirst_(PLURAL_(String(((TASK_KINDS.activity || {})[a] || {}).noun || a)));
+const activityWord_ = a => { const d = (TASK_KINDS.activity || {})[a] || {}; return capFirst_(d.plural ? String(d.plural) : PLURAL_(String(d.noun || a))); };
 /* THE ONE DONE RECORD: who, task, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (entries.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'task', door: 'save', what: 'attempt', personId: USER.personId, sent: Date.now(),

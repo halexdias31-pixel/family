@@ -100,7 +100,7 @@ function docketAsk_(tasks, now, q, leaves, ctx) {
     const note = (o, pre, p) => ({ key: keyOf(o.x), words: pre + p.label });
     const give = (o, i) => { const p = o.parts[i]; return out((p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\n' : '') + text_('dk-say-reading', { part: p.label }), { notes: [note(o, DOCKET_GIVEN_, p)] }); };
     const latest = reads.slice().sort((a, b) => b.st.at - a.st.at)[0];
-    if (r.act === 'reading' && reads.length) {
+    if (r.act === DOCKET_ASK_.reading[0] && reads.length) { /* the ask for the next reading (the table's first act), not the activity of that name */
       const said = reads.filter(o => (o.R.notes ? /\b(?:writings|fathers)\b/i : /\bbible\b/i).test(r.words));
       const o = said[0] || docketNext_(reads.map(o => o.x), now, C.tried).map(x => reads.find(o => o.x === x))[0] || reads[0];
       if (o.st.place + 1 >= o.parts.length) return out(text_('dk-say-read-end', { what: nm(o.x) }));

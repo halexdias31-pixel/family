@@ -12,7 +12,7 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Games', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .imp-n'), timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .imp-n'), timeout: 90000 });
   await SB.settled(pg);
   const say = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff .imp-say')].map(e => e.textContent.trim()));
   const tap = async a => { const b = pg.locator('#s-stuff [data-do="' + a + '"]').first(); if (!(await b.count())) return false; await b.click(); await pg.waitForTimeout(150); return true; };

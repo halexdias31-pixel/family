@@ -35,7 +35,7 @@ function questions() {
       if (!id || (KINDS.indexOf(id) === -1 && CURVES.indexOf(id) === -1) || out.some(o => o.id === id)) continue;
       const t = T.find(x => x.id === id); if (!t) continue;
       const q = G.make(Object.assign({ _node: 'x' }, t), m[2].split('-').map(n => (n[0] === 'm' ? -n.slice(1) : +n)));
-      const at = '#type=Task&category=Questions&subject=Maths&madeBy=%40family' + (KEY_STAGES.indexOf(ks.toUpperCase()) !== -1 ? '&keyStage=' + encodeURIComponent(ks.toUpperCase()) : '') + '&webLevel=' + encodeURIComponent(r.web_level) + '&topic=' + encodeURIComponent(r.topic) + (r.sub_topic ? '&subTopic=' + encodeURIComponent(r.sub_topic) : '') + '&question=' + encodeURIComponent(r.question) + (CURVES.indexOf(id) !== -1 && (r.topics || [])[0] ? '&set=' + encodeURIComponent(r.topics[0]) : '');
+      const at = '#type=Task&category=Answer&subject=Maths&madeBy=%40family' + (KEY_STAGES.indexOf(ks.toUpperCase()) !== -1 ? '&keyStage=' + encodeURIComponent(ks.toUpperCase()) : '') + '&webLevel=' + encodeURIComponent(r.web_level) + '&topic=' + encodeURIComponent(r.topic) + (r.sub_topic ? '&subTopic=' + encodeURIComponent(r.sub_topic) : '') + '&question=' + encodeURIComponent(r.question) + (CURVES.indexOf(id) !== -1 && (r.topics || [])[0] ? '&set=' + encodeURIComponent(r.topics[0]) : '');
       out.push({ id, at, eg: q.draw.eg, miss: q.miss, h: t.draw.grid[1], curve: CURVES.indexOf(id) !== -1 });
     } }
   return out;
