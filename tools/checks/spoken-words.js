@@ -17,7 +17,7 @@ function run(read, tracked, plant) {
   if (!ops || !pieces || !board) out.push('MML_OPSAY, CH_NAME or C4_BOARD_ is gone: this rule no longer sees what is spoken');
   else { Object.values(ops).forEach(k => keys.add(k)); Object.values(pieces).forEach(p => keys.add('chess-' + p)); board.sides.concat(Object.values(lit(src['js/chess.js'], 'CH_SIDE_') || {})).forEach(s => keys.add('side-' + s)); }
   FILES.forEach(f => { for (const m of src[f].matchAll(/\btext_\('([\w-]+)'\s*[,)]/g)) keys.add(m[1]);
-    for (const m of src[f].replace(/\/\*[\s\S]*?\*\//g, '').replace(/^const (?:CH_NAME|CH_SIDE_|C4_BOARD_) = [^\n]*/gm, '').matchAll(/'([^'\n]*)'/g)) if (OLD.test(m[1])) out.push(f + ' types the spoken word "' + m[1] + '" (should: a words key through text_)'); });
+    for (const m of require('../ssot-audit.js').stripComments(src[f]).replace(/^const (?:CH_NAME|CH_SIDE_|C4_BOARD_) = [^\n]*/gm, '').matchAll(/'([^'\n]*)'/g)) if (OLD.test(m[1])) out.push(f + ' types the spoken word "' + m[1] + '" (should: a words key through text_)'); });
   keys.forEach(k => { if (typeof en[k] !== 'string') out.push('the spoken key ' + k + ' has no English text in settings.json words');
     langs.forEach(l => { const t = ((W.translations || {})[l] || {})[k]; if (typeof t !== 'string' || !t.trim()) out.push('the spoken key ' + k + ' has no ' + l + ' text'); }); });
   return out;
