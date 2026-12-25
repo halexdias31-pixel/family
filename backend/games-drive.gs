@@ -4,11 +4,11 @@
    (ownerOnly_), whatever the page shows. Nothing is cached, copied, shared or published; it never moves, renames or deletes a file.
    Proven by tools/checks/game-tasks.js. */
 
-/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over games.maxBytes. */
+/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over storeLimits.taskFileMaxB64 once sent as base64. */
 function gameOwnOk_(f) {
-  const G = SHARED_SETTINGS.games || {}, me = S(Session.getEffectiveUser().getEmail()).toLowerCase();
+  const me = S(Session.getEffectiveUser().getEmail()).toLowerCase();
   let owner = ''; try { owner = S(f.getOwner() && f.getOwner().getEmail()).toLowerCase(); } catch (err) { owner = ''; }
-  return !!me && owner === me && !f.isTrashed() && !!gameSys_(f.getName()) && f.getSize() <= Number(G.maxBytes || 0);
+  return !!me && owner === me && !f.isTrashed() && !!gameSys_(f.getName()) && Math.ceil(f.getSize() / 3) * 4 <= Number(SHARED_SETTINGS.storeLimits.taskFileMaxB64 || 0);
 }
 const gameSys_ = name => (SHARED_SETTINGS.games.systems || {})[S(name).toLowerCase().replace(/^.*\./, '')] || '';
 
