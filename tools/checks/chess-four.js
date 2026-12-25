@@ -44,7 +44,7 @@ function rules(read, plant) {
 }
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Games', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof chess4Board_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof chess4Board_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffTasksBuild_(), x = xs.find(y => y.activity === 'chess4'), html = x ? card_(x, null, false, xs, xs) : '';
@@ -75,7 +75,7 @@ function faults(read, plant) {
   if (i >= 0) { const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[i];
     if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
     if (!require('../lib/patterns.js').CARD_START.test(g.html) || (g.html.match(/data-do="chess4-sq"/g) || []).length !== 160) out.push('chess for four is not drawn through the one card_ with its 160 squares');
-    if (g.squares !== 160) out.push('the page at Games shows ' + g.squares + ' squares of chess for four, not 160');
+    if (g.squares !== 160) out.push('the page at Use shows ' + g.squares + ' squares of chess for four, not 160');
     if (g.first !== g.white.replace(/\.$/, '') && g.first !== g.white) out.push('the board does not say white is to move first: "' + g.first + '"');
     if (!g.moved || (g.then !== g.black.replace(/\.$/, '') && g.then !== g.black)) out.push('white\'s pawn tapped two forward on the page does not move and pass the turn to black: "' + g.then + '"');
     if (!g.notPicked) out.push('a piece of a side not to move is picked'); }

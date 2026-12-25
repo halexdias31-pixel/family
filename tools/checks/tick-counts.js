@@ -4,7 +4,7 @@
    reads more than the record (a function: the answer, the clock) is asked again each paint; only one that reads the record alone is kept.
    Planted: a function's facet kept across paints as if it read only the record. because: should.now */
 'use strict';
-const PLANTS = { kept: t => t.replace("const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');", 'const detailPure_ = f => !f.school && !f.money;') };
+const PLANTS = { kept: t => t.replace("const detailPure_ = f => !f.school && !f.money && !f.spec && !(f.read && f.read.by === 'fn');", 'const detailPure_ = f => !f.school && !f.money && !f.spec;') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   /* the address slices-come opens: 1st Class Maths' GCSE questions come in their slices */

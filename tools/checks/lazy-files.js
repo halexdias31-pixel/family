@@ -12,7 +12,7 @@ async function page(o) {
   const r = await pg.evaluate(() => ({ games: typeof chess4Board_ === 'function', chess: typeof chessBoard_ === 'function', boards: document.querySelectorAll('#s-stuff [data-do="chess4-sq"]').length }));
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const JOBS = [{ at: '' }, { at: '#type=Task&category=Games' }, { at: '#type=Task&category=Games', plant: 'noask' }, { at: '', plant: 'boot' }];
+const JOBS = [{ at: '' }, { at: '#type=Task&category=Use' }, { at: '#type=Task&category=Use', plant: 'noask' }, { at: '', plant: 'boot' }];
 function run(read, tracked, plant) {
   const out = [], html = read('index.html'), lazy = ((/window\.LAZY = \[([^\]]*)\]/.exec(html) || [])[1] || '').match(/[\w-]+/g) || [];
   ['chess', 'games'].forEach(f => { if (lazy.indexOf(f) === -1) out.push('js/' + f + '.js is not loaded on demand (index.html LAZY: ' + lazy.join() + ')'); });
