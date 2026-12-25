@@ -1,11 +1,12 @@
-# EVERY PAST PAPER, WALKED LIVE, EACH NIGHT (owner, 25 Dec: nothing is ready unless walked exactly as he would on a phone). tools/paper-cards.js
+# EVERY PAST PAPER, WALKED LIVE, EACH TIME PAPERS ARE READ IN (no nightly job, CLAUDE.md: it runs on change, after each papers run sends) (owner, 25 Dec: nothing is ready unless walked exactly as he would on a phone). tools/paper-cards.js
 # --all opens every past paper the live site lists, as a guest at 390 px, several pages at once: cards within 20 s, one card shape, words on
 # every question, no page furniture in them, a marks total on each, a Mark scheme that opens. Faults, by class, go to one open issue labelled
-# paper-walk (made or updated; closed when a night is clean). Separate from the per-deploy sample (pages.yml, sweep.yml: eight papers).
+# paper-walk (made or updated; closed when a walk is clean). Separate from the per-deploy sample (pages.yml, sweep.yml: eight papers).
 name: Paper walk
 on:
-  schedule:
-    - cron: '17 2 * * *'
+  workflow_run:
+    workflows: ['papers']
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   walk:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
