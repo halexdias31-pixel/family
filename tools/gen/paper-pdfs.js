@@ -790,7 +790,13 @@ function withFigs(w, g, figs, done) {
   /* EACH FIGURE ON ITS OWN PART (owner, 25 Dec: 17(b)'s working came on 17(a)): a figure the paper sets under "(b)" on the first row from (b)
      on; one in the question's own words on its first row */
   const q = parseInt(String(g.place), 10), me = partLetter(g.place);
-  let mine = figs.filter(f => f.q === q && !done.has(f) && (!f.part || !me || me >= f.part)); if (!q || !mine.length) return;
+  let mine = figs.filter(f => f.q === q && !done.has(f) && (!f.part || !me || me >= f.part));
+  /* A FIGURE A LATER PART NAMES (walk, 25 Dec: AQA 7132 Nov 2021 17.2 "the other data in Figure 3", the decision tree given only on 17.1):
+     a figure of its question, captioned with the name the part's words give it ("Figure 3", "Fig. 6.3", "Table 2", "Item C"), is shown
+     on that part too */
+  const named = new Set([...String(g.words || '').matchAll(/\b(?:Figure|Fig\.?|Table|Item|Extract|Source)\s+([A-Z]\b|\d+(?:\.\d+)?)/g)].map(m => m[1]));
+  if (named.size) mine = mine.concat(figs.filter(f => f.q === q && done.has(f) && f.name != null && named.has(String(f.name)) && !mine.includes(f)));
+  if (!q || !mine.length) return;
   const P = String(w.html).split(/(?<=<\/p>)/), drawn = mine.some(f => !f.eq);
   /* (and a short line whose every word the picture holds, "Costs /", "MC", "Q1 Q2Q3 Q4 Quantity": the picture shows it, never twice) */
   const wordsOf = F => new Set(F.flatMap(f => f.words || [])), made = (shown, x) => { for (let i = x.length; i > 0; i--) if (shown.has(x.slice(0, i)) && (i === x.length || made(shown, x.slice(i)))) return true; return false; };

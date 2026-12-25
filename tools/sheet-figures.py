@@ -129,8 +129,9 @@ def caption(words, clip, whole=None):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
     ws = sorted([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30], key=lambda w: (round(w[1]), w[0]))
     for i, w in enumerate(ws[:-1]):
-        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
-        if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: return m.group(0)
+        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
+        # (and "Table 2", "Item C", as AQA's business papers name what a later part refers to)
+        if m and (re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and not m.group(0).isalpha() or re.fullmatch(r'Table|Item|Extract|Source', w[4].strip('('))): return m.group(0)
     if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
         names = set()
         ws = sorted(words, key=lambda w: (round(w[1]), w[0]))
