@@ -840,7 +840,7 @@ const figLen = f => (f.svg || f.png || '').length;
 /* A FIGURE AS THE CARD SHOWS IT: redrawn by the site (tools/pdf_redraw.py: its lines, shapes and words in the site's look, full width, a grid
    keeping its coordinates), else -- a photograph, scanned art the tracer can not read -- its picture */
 /* (a private-use code a redrawing kept from before tools/pdf_redraw.py glyphs, Wingdings' pen U+F0C0, is dropped: a lost glyph withholds the paper whole) */
-const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg.replace(/[\ue000-\uf8ff]/g, '') + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
+const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg.replace(new RegExp(require('../../js/shared-lost.js').LOST_GLYPH_.source, 'g'), '') + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
 /* the part a row is (its place's letter: "17b" b), '' for a whole question */
 const partLetter = place => (/^\d+(?:\.\d+)?([a-z]*)/.exec(String(place)) || [])[1] || '';
 function withFigs(w, g, figs, done) {
