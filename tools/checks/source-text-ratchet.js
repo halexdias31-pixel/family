@@ -4,6 +4,7 @@
    counted. ALLOW only goes down (15 Dec: 0, then 7 once reads behind a plant were counted), and at 0 none is allowed: a check runs the code on made-up records, with its planted break failing that run, or a
    branch nothing reaches is deleted. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const ALLOW = 0;
 const INLINE = /!\s*\/(?:[^/\\\n]|\\.)+\/[gimsuy]*\.test\(\s*(?:read|text)\(\s*'(?:js|backend)\//g, IDX = /\b(\w+)\.indexOf\((?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^()'"]|\([^()]*\))*\)\s*(?:===?\s*-1|<\s*0)|!\s*(\w+)\.includes\(/g;
 /* A VARIABLE HOLDING A SITE FILE: assigned any expression that reads one (directly, or behind a plant: `p ? p.x : read('js/…')`, `p.x || read(…)`, `read(…).replace(…)`; widened 15 Dec) */
@@ -20,7 +21,7 @@ function run(text, tracked, plant) {
   const files = {}; (plant ? Object.keys(plant.files) : tracked.filter(f => /^tools\/checks\/[^/]+\.js$/.test(f) && f !== 'tools/checks/source-text-ratchet.js')).forEach(f => { files[f] = plant ? plant.files[f] : text(f); });
   const at = count(files), n = Object.keys(at).reduce((s, f) => s + at[f], 0), max = plant ? 0 : ALLOW, out = [];
   if (n > max) out.push(n + ' check(s) demand site code by its exact text, above the ' + max + ' allowed (' + Object.keys(at).sort((a, b) => at[b] - at[a]).slice(0, 6).map(f => f + ' ' + at[f]).join(', ') + '): run the code on made-up records instead');
-  if (!plant && n < ALLOW) out.push('only ' + n + ' left: lower ALLOW in tools/checks/source-text-ratchet.js from ' + ALLOW + ' to ' + n + ' (at 0, none is allowed)');
+  if (!plant && n < ALLOW) R.allow('tools/checks/source-text-ratchet.js', n);
   return out;
 }
 module.exports = { run, count, breaks: [{ what: 'a check that demands a line by its text', files: { 'tools/checks/x-src.js': "const sh = read('js/shell.js'); if (!/const best = ok\\.sort\\(/.test(sh)) out.push('x');" } },

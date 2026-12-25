@@ -1,8 +1,9 @@
 /* @family. — tools/checks/arbitrary-ratchet.js NOTHING NEW TYPED BY HAND (owner, 13 Dec: "have as many checks as you like to keep everything
    from increasing in arbitrariness"): tools/arbitrary-audit.js counts, file by file, the sentences, numbers, word lists and branches on named
-   values still typed in js/ and backend/, and (25 Dec) the numbers in module tables, settings.json and tools/ with no stated source; each count is held to tools/arbitrary-ratchet.json. Above it fails; below it fails too until the
-   entry is lowered, so the counts only go down. One planted break per class. A rule of tools/ci.js. */
+   values still typed in js/ and backend/, and (25 Dec) the numbers in module tables, settings.json and tools/ with no stated source; each count is held to tools/arbitrary-ratchet.json. Above it fails; below it passes and tools/ratchet-lower.js lowers the
+   entry on main (.github/workflows/ratchet-lower.yml), so the counts only go down. One planted break per class. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const A = () => require('../arbitrary-audit.js');
 function run(read, tracked, plant) {
   const allow = JSON.parse(read('tools/arbitrary-ratchet.json')), files = (tracked || A().tracked()).slice(), extra = {};
@@ -10,7 +11,7 @@ function run(read, tracked, plant) {
   const got = A().audit(f => (f in extra ? extra[f] : read(f)), files), out = [];
   A().CLASSES.forEach(k => { const have = got[k], may = allow[k] || {};
     Object.keys(have).forEach(f => { if (have[f] > (may[f] || 0)) out.push(k + ': ' + f + ' has ' + have[f] + ', more than the ' + (may[f] || 0) + ' allowed (tools/arbitrary-audit.js --list ' + k + ')'); });
-    Object.keys(may).forEach(f => { if ((have[f] || 0) < may[f]) out.push(k + ': ' + f + ' has ' + (have[f] || 0) + ', fewer than ' + may[f] + ': lower tools/arbitrary-ratchet.json'); }); });
+    Object.keys(may).forEach(f => { if (!plant && (have[f] || 0) < may[f]) R.json('tools/arbitrary-ratchet.json', [k, f], have[f] || 0); }); });
   return out;
 }
 module.exports = { run,
