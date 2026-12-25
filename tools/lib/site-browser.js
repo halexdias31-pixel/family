@@ -210,6 +210,8 @@ async function open0(opts) {
       if (o.now != null) { const R = w.Date, at = +o.now; class Held extends R { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } } w.Date = Held; }
       /* AND WITH NO `now`, THE PAGE'S CLOCK STARTS AT NOW AND RUNS ON (its waits and timers keep their real lengths; the day is never the real one) */
       else { const R = w.Date, off = NOW - R.now(); class Shifted extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } } w.Date = Shifted; }
+      /* A PHONE IN BRITAIN (owner, 25 Dec: dates and times in the phone's region format): its language setting en-GB unless `region` says otherwise */
+      Object.defineProperty(w.navigator, 'language', { configurable: true, get: () => o.region || 'en-GB' });
       w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
       ['IntersectionObserver', 'ResizeObserver'].forEach(n => { if (!w[n]) w[n] = class { observe() {} unobserve() {} disconnect() {} }; });
       Object.defineProperty(w, 'innerWidth', { configurable: true, value: o.desk ? 1280 : 390 }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: o.desk ? 800 : 844 });
