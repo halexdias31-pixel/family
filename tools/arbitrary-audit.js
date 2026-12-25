@@ -30,6 +30,8 @@ function named(read) {
 /* a module's own table: one line, `const NAME_ = { ... };` */
 const TABLE_LINE = /^const [A-Z][A-Z0-9_]*_? = \{[^\n]*\};?$/gm;
 const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g;
+/* strings, template literals and regex literals blanked, so only code is left to count numbers in */
+const blank = t => t.replace(STR, '""').replace(/`(?:[^`\\]|\\.)*`/g, '""').replace(/\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g, '/r/');
 function countFile(t, N) {
   const raw = stripComments(stripGen(t)), c = { words: [], numbers: [], lists: [], branches: [], tables: [], settings: [], tools: [] };
   /* strings out of the way for the number scan; each literal kept for the word scan */
@@ -37,13 +39,13 @@ function countFile(t, N) {
   const named = raw.replace(TABLE_LINE, '');
   let m; STR.lastIndex = 0; while ((m = STR.exec(named))) { const s = m[1] != null ? m[1] : m[2];
     if (/^[A-Z][a-z’']+(?: [A-Za-z’',&-]+){1,}[.!?…:]?$/.test(s) && !/\b(?:function|return|const)\b/.test(s)) c.words.push(s); }
-  const bare = raw.replace(STR, '""').replace(/`(?:[^`\\]|\\.)*`/g, '""').replace(/\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g, '/r/');
+  const bare = blank(raw);
   /* A MODULE'S OWN TABLE (owner, 14 Dec: "the constants in one token or settings table per module rather than loose"): the values of a
      top-level `const NAME_ = { ... };` (a name in capitals, an object of named values) are named once, so not counted; a loose number is. */
   const loose = bare.replace(TABLE_LINE, '');
   (bare.match(TABLE_LINE) || []).forEach(line => { const srcd = new Set((line.match(/(\w+)Src\s*:/g) || []).map(k => k.replace(/Src\s*:$/, '')));
     line.replace(/(\w+)\s*:\s*(-?[\d.e]+)(?=\s*[,}])/g, (_, k, n) => { if (!PLAIN.has(n.replace('-', '')) && !srcd.has(k)) c.tables.push(k + ': ' + n); }); });
-  (loose.match(/(?<![\w.$])(?:\d+\.\d+|\d+e\d+|\d+)(?![\w.])/g) || []).filter(n => !PLAIN.has(n)).forEach(n => c.numbers.push(n));
+  (loose.match(NUM) || []).filter(n => !PLAIN.has(n)).forEach(n => c.numbers.push(n));
   (named.match(/\[\s*(?:(?:'[^'\n]*'|"[^"\n]*")\s*,\s*){2,}(?:'[^'\n]*'|"[^"\n]*")\s*,?\s*\]/g) || []).forEach(l => c.lists.push(l.slice(0, 60)));
   const re = /(?:[!=]==?\s*(['"])([^'"\n]+)\1|(['"])([^'"\n]+)\3\s*[!=]==?|\bcase\s+(['"])([^'"\n]+)\5\s*:)/g;
   while ((m = re.exec(raw))) { const v = m[2] || m[4] || m[6]; if (N.has(v)) c.branches.push(v); }
@@ -57,7 +59,7 @@ function settingsNums(o, at, list) {
   else if (typeof o === 'number' && !PLAIN.has(String(o))) list.push(at + ': ' + o);
   return list;
 }
-const toolNums = t => (stripComments(t).replace(STR, '""').replace(/`(?:[^`\\]|\\.)*`/g, '""').replace(/\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g, '/r/').match(NUM) || []).filter(n => !PLAIN.has(n));
+const toolNums = t => (blank(stripComments(t)).match(NUM) || []).filter(n => !PLAIN.has(n));
 function items(read, f, N) {
   if (f === 'data/settings/settings.json') { const c = {}; CLASSES.forEach(k => { c[k] = []; }); c.settings = settingsNums(JSON.parse(read(f)), '', []); return c; }
   if (TOOL(f)) { const c = {}; CLASSES.forEach(k => { c[k] = []; }); c.tools = toolNums(read(f)); return c; }
