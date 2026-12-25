@@ -57,7 +57,7 @@ const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? 
    `verdict` what was stored ('sent', 'right', 'wrong': a stored one is marked again by the marker as it is now), `A` the question's answer
    definition, `D` the marking data (rows and word frequencies). { ok: true | false | null, got, of } — got/of absent where no marks apply;
    ok null is "Can not be marked yet". */
-function markOne_(x, given, verdict, A, D) {
+function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */
   if (!x || !A || markIsScheme_(x, A) || markKeyLost_(x, A)) return { ok: null };
   const F = A.form || {}, g = String(given == null ? '' : given), of = Number(x.marks) || 0;
   let ok, C;
@@ -76,6 +76,9 @@ function markOne_(x, given, verdict, A, D) {
   let G = null;
   if (g && C && (C.marks > 0 || ok === false)) G = of > 0 && C.of > 0 && C.of !== of ? { got: Math.floor(C.marks * of / C.of + 1e-9), of } : { got: C.marks, of: C.of };
   else if (ok != null && of) G = { got: ok ? of : 0, of };
+  /* FOLLOW-THROUGH (owner, 25 Dec): marked on their own earlier answer where the scheme says ft; only ever more, never above the scheme's */
+  const ft = ok !== true && g.trim() && typeof markFollow_ === 'function' ? markFollow_(x, g, A, earlier) : null;
+  if (ft && (!G || ft.marks > G.got)) { G = { got: ft.marks, of: ft.of }; if (ft.marks >= ft.of) ok = true; }
   return G ? { ok, got: G.got, of: G.of } : { ok };
 }
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markVerdict_, markKeyParts_, markIsScheme_, markAsks_, markPublic_, markSchemeWords_, markOne_ });
