@@ -160,7 +160,9 @@ function parts(text, paperId, loose, dotted) {
     /* a part printed on its own, "(b)" or "(ii)", belongs to the question above: a letter is its next part, a roman numeral a part of that */
     const k = cur && (/^\s{0,14}((?:\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?\s*)+)(?=\s*\S|\s*$)/.exec(line) ||
       /* a mark scheme's table may print a part bare, "    b    ..." or "          ii   ..." */
-      (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)));
+      (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)) ||
+      /* (the very next letter, set in however far, before its words: 9BS0 June 2023 Paper 1's "(c) Using the data in Extract F" laid out at column 68) */
+      (!loose && !dotted && (m => m && m[1].slice(1, 2) === String.fromCharCode(((/\d([a-h])$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) ? m : null)(/^\s*(\([a-h]\))(?=\s+[A-Z])/.exec(line))));
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -176,12 +178,14 @@ function parts(text, paperId, loose, dotted) {
   /* WORDS SET AFTER A QUESTION'S MARKS, BEFORE THE NEXT NUMBER, ARE THE NEXT QUESTION'S SHARED START (walk, 25 Dec: AQA 7182 Nov 2020 Paper 1,
      "A researcher investigated retrieval failure … Table 1" printed under 05.3's [1 mark], the start of 06 to 08, read as 05.3's words): a
      sentence below a question's last "[n marks]" or "(Total for Question n …)" goes to the next question's stem (`from` the question it sat in) */
-  if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1]; if (!y || y.q === x.q) return;
-    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if (/\[\d{1,2} marks?\]\s*$|\(Total for Question \d+ is \d+ marks?\)/i.test(l)) e = k; });
+  if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1], same = y && y.q === x.q; if (!y || (same && (!x.part || !y.part))) return;
+    /* (within a question too, a part's marks line "(4)", "[2]" or "[2 marks]" then the next part's context: 9BS0 June 2023 Paper 1's "Deliveroo could adopt …" read as 1d's, the start of 1e) */
+    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if (/\[\d{1,2}(?: marks?)?\]\s*$|\(Total for Question \d+ is \d+ marks?\)/i.test(l) || /^\s*\(\d{1,2}\)\s*$/.test(l)) e = k; });
     const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l));
     if (!said.length) return;
     const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
     x.text = L.slice(0, e + 1).concat(tail.slice(0, at)).join('\n'); tail.splice(0, at);
+    if (same) { y.text = tail.join('\n') + '\n' + y.text; return; }
     const st = out.find(z => z.q === y.q && !z.part && out.some(w => w.q === y.q && w.part));
     if (st) { st.text = tail.join('\n') + '\n' + st.text; st.from = x.q; }
     else out.splice(i + 1, 0, { q: y.q, part: '', id: y.id.replace(/[a-z.]*$/, '') + STEM_OWN, text: tail.join('\n'), from: x.q, stem: true }); });
