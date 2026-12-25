@@ -253,10 +253,10 @@ const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY 
 const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
 /* THE PAPER'S END (live walk, 25 Dec: 1,581 OCR papers ended their last question with "END OF QUESTION PAPER", "Oxford Cambridge and RSA",
    "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
-   "[Turn over]", "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
+   "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
-const FURNITURE_MORE = /^(?:\[\s*turn over\s*\]|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
+const FURNITURE_MORE = /^(?:\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
   const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
