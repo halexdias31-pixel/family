@@ -67,7 +67,9 @@ function postSignUp_(body, action, began) {
   const row = addRow(t, Object.assign(draft, { handle, pin: authPinHash_(pin), came_from: S(body.test) === '1' ? SWEEP_CAME : 'signup' })); /* a walk's made-up account expires by itself (people-sweep.gs) */
   if (!row) return jsonOut({ success: false, why: 'server', error: text_('msg-the-people-tab-could-not-be') });
   const fam = readKind_('family_link');
-  parents.forEach(p => addRow(fam, { [colName_('parentId')]: p, [colName_('childId')]: pidOf_(draft) }));
+  /* EVERY LINK ITS ID (schema.json family_link sheet.id), given here, so an id-less link row never exists. tools/checks/link-id.js. */
+  const linkCol = [].concat((taskKind_('family_link').sheet || {}).id || [])[0];
+  parents.forEach(p => addRow(fam, Object.assign({ [colName_('parentId')]: p, [colName_('childId')]: pidOf_(draft) }, linkCol ? { [linkCol]: newId_('fl') } : {})));
   clearCache();
   recordEvent_(pidOf_(draft), 'sign-up', parents.length ? 'child' : 'self', 'people:' + pidOf_(draft), {}, true);
   return loginEntryFor_(row, authNewSession_(t, row), { made: true });
