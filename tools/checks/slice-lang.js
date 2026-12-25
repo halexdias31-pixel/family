@@ -7,9 +7,8 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   let s = read('js/learn.js'); const out = [];
   if (plant && plant.p === 'noguard') s = s.replace(/\n  if \(f\.read && f\.read\.by === 'fn' && typeof lang_ === 'function' && lang_\(\) !== 'en'\) return undefined;/, '');
-  const a = s.indexOf('function learnSliceAns_('), b = s.indexOf('\n}', a) < 0 ? -1 : s.indexOf('return l; }', a);
-  if (a < 0 || b < 0) return ['js/learn.js: no learnSliceAns_'];
-  const src = s.slice(a, b + 'return l; }'.length);
+  const m = /function learnSliceAns_\([\s\S]*?return l; \}/.exec(s); if (m == null) return ['js/learn.js: no learnSliceAns_'];
+  const src = m[0];
   const ask = (lang, f) => { const C = { lang_: () => lang, SLICE_NONE_: 'none', detailSteady_: () => true, learnSliceMv_: () => new Set(), learnSliceAt_: () => 0,
     learnSliceOf_: () => ({ cols: { type: [['Task'], [1]], subject: [['Maths'], [1]] }, ids: [1] }) };
     vm.runInNewContext(src + '; this.f = learnSliceAns_;', C); return C.f({}, f); };
