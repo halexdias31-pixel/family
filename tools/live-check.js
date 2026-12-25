@@ -262,7 +262,7 @@ async function speed() {
   const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => fs.existsSync(f));
   const b = await chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})).catch(e => null);
   if (!b) { console.log('live-check: speed skipped (no browser)'); return []; }
-  const TAPS = ['Task', 'GCSE', 'Questions'], slow = {}, homes = [], out = [];
+  const TAPS = ['Task', 'GCSE', 'Answer'], slow = {}, homes = [], out = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   try {
     for (let run = 0; run < 3; run++) {

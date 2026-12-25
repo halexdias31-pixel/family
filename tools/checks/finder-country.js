@@ -4,7 +4,7 @@
    person's language; choosing Brazil keeps only cards a BNCC skill points at, each with its code and statement. On the cards, Brazil's say their
    skills, each tag its code and its statement on a tap, and the UK's none. Planted: the views' countries left out; a skill said under any country; a country typed. because: should.true+persons */
 'use strict';
-const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS3&_guest=1';
+const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS3&_guest=1';
 const PAGE_MS = 120000;
 const PLANTS = { views: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = [...new Set(C.trees)]"),
   says: t => t.replace("/^says:/.test(on) ? ", 'false ? '), /* a tapped skill says nothing */

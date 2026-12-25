@@ -34,23 +34,23 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = SB.NOW; /* the pages' clock (tools/lib/site-browser.js) */
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question&country=%E2%88%97,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Answer&madeBy=AQA&exam=GCSE&examYear=2023&month=June&paperSide=Question&country=%E2%88%97,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
   /* 22 Dec: a country left open too (Country, a view: a paper taught in two asks it before its questions). */
   /* EACH WALK OPENS ITS ADDRESS (`at=`; question or mark scheme in it, since it is asked after the set, owner 22 Dec), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */
   /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2&paperSide=Question&topic=%E2%88%97&subTopic=%E2%88%97&topicPart=%E2%88%97&webLevel=%E2%88%97,choose=Electricity,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
-  'rows from every slice in hand': 'at=type=Task&category=Questions&paperSide=Question,choose=Psychology,off=Psychology' }; /* the slice-limit walk retired 24 Dec (above) */
+  'rows from every slice in hand': 'at=type=Task&category=Answer&paperSide=Question,choose=Psychology,off=Psychology' }; /* the slice-limit walk retired 24 Dec (above) */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
 /* 13 Dec: a scripted choice not offered fails the walk; Ideas are the owner's own tasks (a child sees none), so 791915 walks Task › Questions; the level step is keyStage now (KS5, not A-Level). */
-const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Questions', 'seed 337453: words short hid a row': 'at=type=%E2%88%97&category=Practicals&subject=%E2%88%97,choose=KS5,off,choose=KS2',
-  /* SEED 370886 (CI, 13 Dec, and 541043, 1494): Texts drew every chapter of every work, 8.5 MB of words, and never settled; the writing facet read no column */ 'seed 370886: Texts split by work': 'guest,at=type=Task&category=Set%20texts,choose=__writing',
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Answer', 'seed 337453: words short hid a row': 'at=type=%E2%88%97&category=Read&subject=%E2%88%97,choose=KS5,off,choose=KS2',
+  /* SEED 370886 (CI, 13 Dec, and 541043, 1494): Texts drew every chapter of every work, 8.5 MB of words, and never settled; the writing facet read no column */ 'seed 370886: Texts split by work': 'guest,at=type=Task&category=Read,choose=__writing',
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
-  'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions&paperSide=Question,choose=Psychology,off=Psychology',
-  /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Set%20texts,choose=Does not matter,choose=1 Corinthians',
+  'seed 202981: slices in hand, not the address': 'at=type=Task&category=Answer&paperSide=Question,choose=Psychology,off=Psychology',
+  /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Read,choose=Does not matter,choose=1 Corinthians',
   /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');

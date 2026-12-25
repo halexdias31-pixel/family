@@ -8,7 +8,7 @@ const PLANTS = { kept: t => t.replace("const detailPure_ = f => !f.school && !f.
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   /* the address slices-come opens: 1st Class Maths' GCSE questions come in their slices */
-  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Questions&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97',
+  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Answer&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97',
     js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => learnAsk_(x) && learnKeyOf_(x)))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);

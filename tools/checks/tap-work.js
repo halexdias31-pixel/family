@@ -35,7 +35,7 @@ async function page(plant, file) {
     answer: q => (own.asks && q.action === 'task' && own.asks[q.what + ':' + q.door]) || null,
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 2000 });
   const n = {};
-  for (const step of ['Task', 'clear', 'Task', 'Questions']) {
+  for (const step of ['Task', 'clear', 'Task', 'Answer']) {
     await pg.evaluate(t => { window.DN_ = 0; ANS_ASKED_ = 0; LIST_RUNS_ = 0; DETAIL_DECIDE_N_ = 0; if (t === 'clear') { pathGo_({ t: 'clear' }); return; } const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === t); if (b) b.click(); }, step);
     await SB.settled(pg, { timeout: 60000 }).catch(() => {});
     const k = step + (n[step] != null ? '2' : ''); [n[k], n[k + 'Asked'], n[k + 'Lists'], n[k + 'Decided']] = await pg.evaluate(() => [window.DN_ || 0, ANS_ASKED_, LIST_RUNS_, DETAIL_DECIDE_N_]); /* the records asked a detail too (shell.js detailAnswers_): each paint of a tap asking them all again counts */

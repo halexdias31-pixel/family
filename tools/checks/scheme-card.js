@@ -5,7 +5,7 @@
    draws no card under that choice (the path lets it go: no scheme card anywhere). Planted: scheme rows put back into the list (js/learn.js learnRows_); the tag
    never drawn (js/view.js schemeTag_). A rule of tools/ci.js. */
 'use strict';
-const BASE = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS1&set=Counting&question=1&paperSide=';
+const BASE = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS1&set=Counting&question=1&paperSide=';
 const SIDES = ['Question', 'Mark+scheme'];
 const PLANT = {
   card: t => t.replace('return out.filter(x => !learnShort_(x)', 'return out.flatMap(x => [x, (LEARN_SCHEME_.get(x) || {}).m]).filter(Boolean).filter(x => !learnShort_(x)'),

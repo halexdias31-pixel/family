@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '../..');
 const PLANTS = { none: t => t.replace("parts.push(pending_());", "void 0;").replace("if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', '');", "") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Questions&subject=Maths&madeBy=%40family', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Answer&subject=Maths&madeBy=%40family', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 120000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => !e.dataset.any); if (!b) return { none: true };
     const v = b.textContent.trim(); b.click(); const s = document.getElementById('s-stuff'), path = s.querySelector('p.chips');

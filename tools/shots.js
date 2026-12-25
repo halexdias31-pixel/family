@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const STILL = '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }';
 /* each screen: the pills tapped from home ("@key" the site's own words for key, text_; "x?" only where it shows; "*" the first choice of each facet until a card shows) */
 /* the first screen is the first split of the stored data (owner, 10 Dec: Task | Person); one's own list is Task › Made by me (the Docket) */
-const SCREENS = [['home', []], ['task', ['Task']], ['questions', ['Task', 'GCSE?', 'Questions', 'Maths?', '*']], ['docket', ['Task', '@made-mine']], ['person', ['Person']]];
+const SCREENS = [['home', []], ['task', ['Task']], ['questions', ['Task', 'GCSE?', 'Answer', 'Maths?', '*']], ['docket', ['Task', '@made-mine']], ['person', ['Person']]];
 const WIDTHS = [390, 1280], WHO = ['guest', 'admin'], SCHEMES = ['dark', 'light'], NOW = 1796900000000; /* both screens' colours (15 Dec) */
 
 async function shoot(out) {

@@ -11,7 +11,7 @@
    Planted: the got tag made tappable; a word put on a card once marked; the endless re-ask; mark schemes drawn as their own cards.
    because: should.once+should.now+persons */
 'use strict';
-const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1';
+const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1';
 const PAGE_MS = 60000;
 const PLANTS = {
   tap: t => t.replace("pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })", "pill_('said', { do: 'filter', data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })"),
