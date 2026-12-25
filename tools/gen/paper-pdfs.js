@@ -922,6 +922,9 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
   let minted = 0; fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
     /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
     const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
+    /* ONE ROW PER ID (25 Dec: a re-carded document card and its new total both went, "questions has D-P-AQA-7366-1906-2M twice", refusing the
+       pack): each later row of an id was made from the card as the earlier one left it, so the last is the whole of it */
+    made_rows = [...new Map(made_rows.map(r => [r.id, r])).values()];
     const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
     const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
     /* A PAPER ASKED FOR BY NAME IS SENT AGAIN though sent unchanged (24 Dec, rows written to a questions book since replaced): its record of
@@ -990,7 +993,7 @@ async function words_main(argv) {
     { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
       const lv = s && M.sixth(s) && (s.key_stage !== dc.key_stage || s.level !== dc.level), tr = s && !M.sixth(s) && s.tier && dc.tier && s.tier !== dc.tier;
       if (lv || tr) { const c = Object.assign({}, dc, lv ? { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value } : { tier: s.tier }); if (lv) delete c.tier;
-        paperOf.set(dc.row_id, pid); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + s.level + '/' + (c.tier || '-')); } }
+        paperOf.set(dc.row_id, pid); machineCard.set(dc.row_id, c); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + s.level + '/' + (c.tier || '-')); } }
     /* A HELD PAPER MINTED AS ONE PART HOLDING THE WHOLE PAPER (walk, 25 Dec: AQA 8462 2F as one 73-mark "10", 7366 2M one 40-mark "1", 8688 4F
        one 48-mark "01"; none reachable in the Finder) that now reads as three or more marked parts: its cards are retired (inactive, marks kept
        in the Ledger's backup), so the next run makes the paper again whole, its ids reused (mintFrom: a retired paper) */
