@@ -7,6 +7,7 @@
    (polygons) where the heavy books are on the lowest shelf and every label sits on its own ground, inside the view, overlapping no other.
    Gmail sync (settings.json gmailSync.on, off) is not shown. Planted breaks: each of those undone. */
 'use strict';
+const NOT_YET = /not built yet/;
 const PLANTS = {
   whole: t => t.replace('w[i % w.length]', "w.join(' ')"),
   progress: t => t.replace("if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });", ''),
@@ -42,7 +43,7 @@ async function page(plant) {
     fire(q('.room-text'), lines); await wait(() => /Laptop/.test((q('.room-fig') || {}).getAttribute ? q('.room-fig').getAttribute('aria-label') : ''));
     await new Promise(r => setTimeout(r, 400));
     /* the view itself, also on a placement whose two places stand at one spot (their labels would fall on each other) */
-    const same = typeof roomIso_ === 'function' ? roomIso_({ room: { w: 100, d: 90, h: 150 }, places: [{ name: 'Shelf A', x: 0, z: 50, w: 60, d: 30, things: [{ name: 'Mug', w: 10, d: 10, h: 10 }] }, { name: 'Shelf B', x: 0, z: 50, w: 60, d: 30, things: [{ name: 'Cup', w: 10, d: 10, h: 10 }] }] }) : '';
+    const same = typeof roomIso_ === 'function' ? roomIso_({ room: { w: 100, d: 90, h: 150 }, places: [{ name: 'Shelf A', x: 0, z: 50, w: 60, d: 30, holds: [{ name: 'Mug', w: 10, d: 10, h: 10 }] }, { name: 'Shelf B', x: 0, z: 50, w: 60, d: 30, holds: [{ name: 'Cup', w: 10, d: 10, h: 10 }] }] }) : '';
     const read = fig => { const vb = fig ? fig.getAttribute('viewBox').split(' ').map(Number) : [0, 0, 0, 0];
     const labels = fig ? [...fig.querySelectorAll('text')].map(t => { const s = parseFloat((/font-size:([\d.]+)/.exec(t.getAttribute('style') || '') || [])[1]) || 0, w = t.textContent.length * 0.6 * s, cx = +t.getAttribute('x'), cy = +t.getAttribute('y'), g = t.previousElementSibling;
       const G = g && g.tagName === 'rect' && g.classList.contains('room-label') ? { x: +g.getAttribute('x'), y: +g.getAttribute('y'), w: +g.getAttribute('width'), h: +g.getAttribute('height') } : null;
@@ -70,8 +71,8 @@ function faults(read, plant) {
   const [b1, b2] = g.batches || [];
   if ((g.batches || []).length !== 2 || !/^Batch 1: 184 g, to within 1 g$/.test(b1 || '') || !/^Batch 2: 0[.,]18 kg, to within 0[.,]01 kg$/.test(b2 || '')) out.push('typed weights do not close batches at their resolution: ' + JSON.stringify(g.batches));
   if (g.tagsAfter !== 0) out.push('a closed batch keeps its photo tags (' + g.tagsAfter + ')');
-  if (!/not built yet/.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say recognition is not built yet, or shows a result: "' + g.result + '"');
-  if (!/not built yet/.test(g.roomNote) || !g.roomPhotos) out.push('the room card has no photo tag or does not say recognition is not built yet');
+  if (!NOT_YET.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say recognition is not built yet, or shows a result: "' + g.result + '"');
+  if (!NOT_YET.test(g.roomNote) || !g.roomPhotos) out.push('the room card has no photo tag or does not say recognition is not built yet');
   if (!/not understood: 2(?!\d)/.test(g.roomNote)) out.push('a room line not understood is not named: ' + g.roomNote.slice(0, 200));
   if (!(g.polys > 10)) out.push('the room is not drawn as an isometric view (' + g.polys + ' faces)');
   const low = (g.labels || []).find(l => /^Bookcase 3:/.test(l.text));

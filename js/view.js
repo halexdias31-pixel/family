@@ -584,7 +584,7 @@ function legoTask_(x) { /* a function, not a const: card_ finds an activity's `d
 /* a typed weight: its grams and its resolution (one unit of its last typed digit), in the unit it was typed in; null when not a weight */
 const legoWeight_ = s => { const m = /^\s*(\d+(?:[.,](\d+))?)\s*(kg|g)?\s*$/i.exec(String(s || '')); if (!m) return null;
   const u = (m[3] || 'g').toLowerCase(), v = Number(m[1].replace(',', '.')), r = Math.pow(10, -((m[2] || '').length));
-  return { grams: u === 'kg' ? v * 1000 : v, value: v, res: r, unit: u === 'kg' ? 'kilogram' : 'gram' }; };
+  return { grams: u === 'kg' ? v * 1000 : v, value: v, res: r, cldr: u === 'kg' ? 'kilogram' : 'gram' }; };
 let LEGO_SETS_ = null;
 const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').then(L => { if (!L) LEGO_SETS_ = null; return L || []; }));
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-set')) return; const f = b.closest('form'), t = String(b.value || '').trim();
@@ -592,7 +592,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
     if (nm) nm.textContent = !t ? '\u00a0' : s ? s.name : sayRaw_({ w: 'lego-no-set', vars: { s: t } }); }); });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
   const f = b.closest('form'), P = photosOf_(f), at = f.querySelector('.lego-batches'), tags = f.querySelector('.photo-tags'), pr = f.querySelector('.photo-at');
-  if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.unit }, r: { num: W.res, unit: W.unit } } } }));
+  if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.cldr }, r: { num: W.res, unit: W.cldr } } } }));
   P.batch += 1; P.from = P.names.length; if (tags) tags.innerHTML = ''; if (pr) pr.textContent = '\u00a0'; b.value = ''; });
 /* THE ROOM ORGANISER IS A TOOL (owner, 21 Dec; Task › Tool, no AI when it runs): one room in plain numbers (data/room.json: stacks of
    shelves, surfaces, objects), every arrangement scored by ROOM_RULES_ (each one small pure function of a laid-out room, a penalty, times its
@@ -656,27 +656,27 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
     (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
     (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
 /* THE ROOM, ONE PLACEMENT (owner, 25 Dec: the result is a 3D view of the room, isometric, black and white): the arrangement laid out as places
-   along the back wall (each stack's shelves, then each surface), every place's box and the things on it, in cm. Pure; recognised photos will
+   along the back wall (each stack's shelves, then each surface), every place's box and the holds on it, in cm. Pure; recognised photos will
    fill the same structure. */
 const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; const stacks = [...new Set(lay.L.map(l => l.p.stack))], places = [];
   stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
-    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, things: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
+    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
   const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
   return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
 /* ITS ISOMETRIC VIEW: x along the back wall, y out from it, z up; every box its top, front and side faces, drawn back to front; each place
-   with things one label, "place: things", on its own ground (never over a line), moved down till it overlaps no other, never wider than the
+   with holds one label, "place: holds", on its own ground (never over a line), moved down till it overlaps no other, never wider than the
    view (smaller type instead) and the view grown to hold them all: never cut. Pure. */
 const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, font: 10, char: 0.6, padX: 3, padY: 2, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 500 };
 const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const poly = (ps, more) => pill_('poly', { attrs: Object.assign({ points: ps.map(p => pt(...p).map(v => v.toFixed(1)).join(',')).join(' ') }, more || {}) }), all = [];
   const box = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]].forEach(f => all.push(f)); return [x0, y0, z0]; };
   const { w: W, d: D, h: H } = Pl.room, keyed = [];
-  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, b: [p.x, 0, p.z - I.slab, p.w, p.d, I.slab] }); let tx = p.x; p.things.forEach(t => { keyed.push({ key: tx + p.z + 1, b: [tx, 0, p.z, Math.min(t.w, p.w), Math.min(t.d, p.d), t.h] }); tx += t.w; }); });
+  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, b: [p.x, 0, p.z - I.slab, p.w, p.d, I.slab] }); let tx = p.x; p.holds.forEach(t => { keyed.push({ key: tx + p.z + 1, b: [tx, 0, p.z, Math.min(t.w, p.w), Math.min(t.d, p.d), t.h] }); tx += t.w; }); });
   const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(f => poly(f));
   keyed.sort((a, b) => a.key - b.key).forEach(o => { all.length = 0; box(...o.b); all.forEach(f => parts.push(poly(f))); });
   const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   const x0 = Math.min(...xs), x1 = Math.max(...xs), boxes = [];
-  Pl.places.filter(p => p.things.length).sort((a, b) => b.z - a.z || a.x - b.x).forEach(p => { const text = p.name + ': ' + p.things.map(t => t.name).join(', '), a = pt(p.x + p.w / 2, p.d, p.z);
+  Pl.places.filter(p => p.holds.length).sort((a, b) => b.z - a.z || a.x - b.x).forEach(p => { const text = p.name + ': ' + p.holds.map(t => t.name).join(', '), a = pt(p.x + p.w / 2, p.d, p.z);
     const size = Math.min(I.font, (x1 - x0 - 2 * I.padX) / Math.max(1, text.length * I.char)), w = text.length * I.char * size + 2 * I.padX, h = size + 2 * I.padY;
     const b = { text, size, w, h, x: Math.min(Math.max(a[0] - w / 2, x0), x1 - w), y: a[1] };
     for (let n = 0; n < I.tries && boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); n++) b.y += h / 4;
@@ -684,7 +684,7 @@ const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room
   boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label', style: 'fill:var(--bg);stroke:none', x: b.x.toFixed(1), y: b.y.toFixed(1), width: b.w.toFixed(1), height: b.h.toFixed(1) } }),
     pill_('svg-text', { attrs: { x: (b.x + b.w / 2).toFixed(1), y: (b.y + b.h / 2).toFixed(1), style: 'font-size:' + b.size.toFixed(2) + 'px', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none' }, text: b.text })));
   const top = Math.min(...ys, ...boxes.map(b => b.y)) - I.margin, bot = Math.max(...ys, ...boxes.map(b => b.y + b.h)) + I.margin, l = x0 - I.margin, r = x1 + I.margin;
-  return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(v => v.toFixed(1)).join(' '), 'aria-label': Pl.places.filter(p => p.things.length).map(p => p.name + ': ' + p.things.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
+  return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(v => v.toFixed(1)).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
 const roomHtml_ = (R, bad, example) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
   const top = [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : ''];
   if (!roomPlaces_(R).length || !(R.objects || []).length) return top.concat(said({ w: 'room-empty' })).join('');
@@ -697,7 +697,7 @@ const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docke
 const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
   const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
   const p = roomParse_(box.value, R); o.innerHTML = roomHtml_(p.R, p.bad, box.value.trim() === roomText_(R).trim()); };
-/* THE ROOM ORGANISER IS A TASK (owner, 25 Dec): walk-round photos on its photo tag; until things are recognised from them the card says so,
+/* THE ROOM ORGANISER IS A TASK (owner, 25 Dec): walk-round photos on its photo tag; until holds are recognised from them the card says so,
    and the room is placed from the lines written in its box (one's own kept in one's Docket cell `room`). */
 function roomTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   roomRoom_().then(R => { if (R) document.querySelectorAll('form .room-out').forEach(o => { if (!o.firstChild) roomDraw_(o.closest('form'), R); }); });
