@@ -206,6 +206,14 @@ const underOpen_ = (f, tasks) => !f.under || STUFF.filters.some(c => c.detail ==
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js DETAIL_PAINT_ counts paints). */
+/* A CHOICE WITH NOTHING BEHIND IT IS NO CHOICE (live, 25 Dec, #2997: Bengali › June and Sociology AQA › A-Level offered a value whose rows were
+   only papers with no questions; chosen, the screen was empty, the Finder stepped back and offered it again, for ever): a path the empty door
+   took back (shell.js paintPath_) is remembered for the visit, and its value is never offered from the path before it. tools/checks/empty-choice.js */
+const EMPTY_DOOR_ = new Set();
+const doorKey_ = F => (typeof USER === 'object' && USER ? USER.personId || '_me' : '') + JSON.stringify( /* per person: what is behind a door differs once signed in */F.map(c => [c.detail, String(c.value)]));
+const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); const at = JSON.stringify(F.slice(0, -1)); NEXT_STEPS_.at = -1;
+  [NEXT_STEPS_LIB_, NEXT_STEPS_BY_N_].forEach(M => [...M.keys()].forEach(k => { if (k === at || k.indexOf(at + '#') === 0) M.delete(k); })); };
+const doorOpen_ = (step, v) => !EMPTY_DOOR_.size || !EMPTY_DOOR_.has(doorKey_(STUFF.filters.concat([{ detail: step.detail, value: v }])));
 let NEXT_STEPS_ = { at: -1, items: null, out: null };
 function nextSteps(items) {
   if (typeof DETAIL_PAINT_ !== 'number') return nextStepsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
@@ -294,7 +302,7 @@ function nextStepsNow_(tasks) {
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
     if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
-    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)))); if (!vals.length) return;
+    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v))) && doorOpen_(step, v)); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
   });
