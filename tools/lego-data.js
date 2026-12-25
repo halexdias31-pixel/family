@@ -4,16 +4,15 @@
 //   colors.json  {id: [name, rgb hex, trans 0/1]}
 //   sets.json    [[setNum, name, year, real pieces]]          every set, for naming a match
 //   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
-//   part/xx.json {part: [[setNum, qty]]}                      part -> sets, for working out a set from its pieces
+//   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours
 // Real pieces only (owner: stickers, instruction books and boxes ignored): stickers (category 58) and paper/cardboard parts are dropped.
 // Usage: node tools/lego-data.js [--src dir-with-csv.gz] [--out data/rebrickable]
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), https = require('https'), readline = require('readline');
-const { shardOf } = require('../js/lego-data.js');
+const { shardOf, DOWNLOADS: BASE } = require('../js/lego-data.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('--out', path.join(__dirname, '..', 'data', 'rebrickable')));
 const SRC = arg('--src', null);
-const BASE = 'https://cdn.rebrickable.com/media/downloads/';
 const FILES = ['colors', 'parts', 'sets', 'inventories', 'inventory_parts', 'inventory_minifigs'];
 
 function fetchBuf(url) {
@@ -77,8 +76,9 @@ async function rows(name, each) {
     const sh = setShards[shardOf(sn)] = setShards[shardOf(sn)] || { _n: {} };
     sh[sn] = { p };
     const per = {};
-    p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2]; });
-    for (const part in per) { const ps = partShards[shardOf(part)] = partShards[shardOf(part)] || {}; (ps[part] = ps[part] || []).push([sn, per[part]]); }
+    p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2];
+      const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: [] }; if (e.c.indexOf(r[1]) < 0) e.c.push(r[1]); });
+    for (const part in per) partShards[shardOf(part)][part].s.push([sn, per[part]]);
   }
   // ONLY ITS OWN FOLDER IS REPLACED: one holding anything but this tool's marked .gitignore is refused, never emptied.
   const mark = path.join(OUT, '.gitignore');

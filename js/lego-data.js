@@ -1,5 +1,5 @@
 // LEGO PUBLIC DATA, READ CHEAPLY (LEGO check, owner 25 Dec). tools/lego-data.js derives Rebrickable's public downloads into
-// data/rebrickable/ on deploy: colors.json, sets.json, set/<shard>.json (each set's real pieces) and part/<shard>.json (part -> sets).
+// data/rebrickable/ on deploy: colors.json, sets.json, set/<shard>.json (each set's real pieces) and part/<shard>.json (part -> sets, colours).
 // One shard function here, used by the builder and the site alike, so the two can never disagree.
 (function (root) {
   'use strict';
@@ -11,26 +11,24 @@
     var s = (h % SHARDS).toString(16);
     return s.length < 2 ? '0' + s : s;
   }
-  var cache = {};
-  function getJson(base, path) {
-    var url = base + path;
-    if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
-    return cache[url];
-  }
-  // A set's pieces: {p: [[part, colour, qty, spare 0/1]...], n: {part: name}}.
-  function loadSet(setNum, base) {
+  // THE ONE SOURCE of the public downloads (tools/lego-data.js and tools/lego-inventories.js read it from here).
+  var DOWNLOADS = 'https://cdn.rebrickable.com/media/downloads/';
+  // THE READERS, over the page's one fetch path: `get(url)` answers parsed JSON or null (js/store.js get_ in the page, files in node).
+  function readers(get, base) {
     base = base || 'data/rebrickable/';
-    return getJson(base, 'set/' + shardOf(setNum) + '.json').then(function (sh) {
-      var s = sh[setNum]; if (!s) return null;
-      var n = {}; s.p.forEach(function (r) { n[r[0]] = sh._n[r[0]]; });
-      return { p: s.p, n: n };
-    });
+    var cache = {};
+    var json = function (p) { return cache[p] || (cache[p] = Promise.resolve(get(base + p)).then(function (j) { if (!j) delete cache[p]; return j; })); };
+    return {
+      // a set's pieces: {p: [[part, colour, qty, spare 0/1]...], n: {part: name}}, or null
+      loadSet: function (setNum) { return json('set/' + shardOf(setNum) + '.json').then(function (sh) {
+        var s = sh && sh[setNum]; if (!s) return null; var n = {}; s.p.forEach(function (r) { n[r[0]] = sh._n[r[0]]; }); return { p: s.p, n: n }; }); },
+      // the sets a part is in, [[setNum, non-spare qty in any colour]...], and the colours it has come in
+      setsWithPart: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].s) || []; }); },
+      coloursOf: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].c) || []; }); },
+      sets: function () { return json('sets.json'); },
+      colours: function () { return json('colors.json'); }
+    };
   }
-  // The sets a part is in: [[setNum, non-spare qty in any colour]...].
-  function setsWithPart(part, base) {
-    base = base || 'data/rebrickable/';
-    return getJson(base, 'part/' + shardOf(part) + '.json').then(function (sh) { return sh[part] || []; });
-  }
-  var api = { SHARDS: SHARDS, shardOf: shardOf, loadSet: loadSet, setsWithPart: setsWithPart };
+  var api = { SHARDS: SHARDS, DOWNLOADS: DOWNLOADS, shardOf: shardOf, readers: readers };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoData = api;
 })(this);
