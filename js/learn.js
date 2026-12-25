@@ -570,9 +570,10 @@ const learnScore_ = (x, tr) => { if (learnWait_(x, tr) && tr.was) return Object.
    the day ends in their own time, then leaves their tasks (access.js madeWhose_ says it neither Made by me nor Shared with me); the
    Finder's Done (its outcome, tickOutcome_) still finds it. A repeat comes back undone at its next occurrence (00:00 for a daily one).
    Only the viewer's own tick counts (done is per person, owner 25 Dec); a row ended by its status (rowDone_, a past lesson) never leaves. */
-const doneGone_ = (x, now = Date.now()) => { try { if (!x || typeof x !== 'object' || (typeof tickRep_ === 'function' && tickRep_(x))) return false;
-  const tr = LEARN.tried[learnKeyOf_(x)], at = tr && +tr.at; if (!at || !(learnDoneOf_(x, tr) >= 1)) return false;
-  const day = new Date(now); day.setHours(0, 0, 0, 0); return at < day.getTime(); } catch (e) { return false; } };
+let DONE_GONE_IN_ = false; /* its key asks tickListed_, which asks madeWhose_, which asks this: asked inside itself, not gone */
+const doneGone_ = (x, now = Date.now()) => { if (DONE_GONE_IN_ || !x || typeof x !== 'object' || (typeof tickRep_ === 'function' && tickRep_(x))) return false;
+  DONE_GONE_IN_ = true; try { const tr = LEARN.tried[learnKeyOf_(x)], at = tr && +tr.at; if (!at || !(learnDoneOf_(x, tr) >= 1)) return false;
+    const day = new Date(now); day.setHours(0, 0, 0, 0); return at < day.getTime(); } catch (e) { return false; } finally { DONE_GONE_IN_ = false; } };
 const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; return learnDoneOf_(x, LEARN.tried[t]); };
 /* HOW MUCH OF ONE ANSWER IS DONE (learnDone_'s, and the card's for the answer a fresh one replaced while the server marks it, shell.js cardScore_). */
 const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; const ask = learnAsk_(x), S = ask ? learnScore_(x, tr) : { ok: tr.ok, G: null }, ok = S.ok, G = S.G;
