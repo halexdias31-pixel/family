@@ -239,7 +239,7 @@ async function run() {
       for (const c of cs) { if (seenCard.has(c.id)) continue; seenCard.add(c.id); cards++;
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
-        for (const t of tools) { if (LIVE && t === 'share') continue;
+        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
           const sel = '#s-stuff article.card [data-do="card-tool"][data-t="' + t + '"][data-k="' + String(c.id).replace(/"/g, '\\"').replace(/^q:/, 'task:q:') + '"]';
           if (!(await pg.locator(sel).count())) continue;
           const st = () => pg.locator(sel).first().getAttribute('aria-pressed');

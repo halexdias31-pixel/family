@@ -14,16 +14,17 @@ function run(text, tracked, plant) {
   const bad = [], L = src['js/learn.js'];
   const parts = (/const SHARE_PARTS_ = \[([^\]]*)\]/.exec(L) || [])[1] || '';
   ['imagePills_', 'linkPills_', 'sheetPills_'].forEach(f => { if (parts.indexOf(f) === -1) bad.push('Share (SHARE_PARTS_) is missing ' + f); });
-  /* PRINT AND POST AND THE E-INK ARE TOOLS (owner, 13 Dec): never in Share; each its task's activity draw under Task › Tool (kinds.json). */
-  ['printPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f + '(') !== -1) bad.push('Share (SHARE_PARTS_) still holds ' + f + ' (a tool now)'); });
-  ['printPostPad_', 'einkPad_'].forEach(f => { if (src['data/settings/kinds.json'].indexOf('"draw": "' + f + '"') === -1) bad.push(f + ' is not a tool task\'s draw (kinds.json)'); });
+  /* PRINT AND E-INK ARE ACTION TAGS OF THEIR OWN (owner, 25 Dec: as Shareable is; no tool cards): never inside Share; each an action of the card's one row (kinds.json actions, its `draw`), and no task's activity draws them. */
+  ['printPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f + '(') !== -1) bad.push('Share (SHARE_PARTS_) still holds ' + f + ' (an action tag of its own now)'); });
+  [['print', 'printPostPad_'], ['eink', 'einkPad_']].forEach(([t, f]) => { if (src['data/settings/kinds.json'].indexOf('"tap": "' + t + '", "when": ') === -1 || src['data/settings/kinds.json'].indexOf('"draw": "' + f + '"}') === -1) bad.push(t + ' is not an action tag drawing ' + f + ' (kinds.json actions)');
+    if (src['data/settings/kinds.json'].indexOf('"draw": "' + f + '",') !== -1) bad.push(f + ' is still a tool task\'s draw (kinds.json activities)'); });
   if (!/pr = \[\]\.concat\(\.\.\.SHARE_PARTS_\.map/.test(L)) bad.push('taskPills_ no longer draws Share from SHARE_PARTS_');
   if (!/on === 'share' \? taskPills_\(x\)/.test(src['js/view.js'])) bad.push('the card\'s Share tool no longer opens taskPills_');
   Object.keys(src).filter(f => /^js\//.test(f) && f !== 'js/learn.js').forEach(f => {
     if (/do: '(item-(link|print|sheet|eink)|[\w-]*(print|email|post)[\w-]*)'/.test(src[f])) bad.push(f + ' draws a send button outside Share'); });
   let K = {}; try { K = JSON.parse(src['data/settings/kinds.json']); } catch (e) { return bad.concat('kinds.json does not parse'); }
   const named = [].concat(((K.posts || {}).actions || []).filter(a => a && a.client).map(a => a.name),
-    ...Object.values(K.kinds || {}).map(k => ((k && k.actions) || []).map(a => a && (a.tap || a.word || ''))), ((K.actions || {}).value || []).map(a => a && (a.tap || '')));
+    ...Object.values(K.kinds || {}).map(k => ((k && k.actions) || []).map(a => a && (a.tap || a.word || ''))), ((K.actions || {}).value || []).filter(a => a && !(a.tap === 'print' && a.draw === 'printPostPad_')).map(a => a && (a.tap || ''))); /* the Print tag (owner, 25 Dec) is the one print action */
   named.filter(n => /(^|-)(print|email|post|mail)(-|$)/.test(String(n || ''))).forEach(n => bad.push('a send action outside Share: ' + n));
   const body = ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_', 'taskPills_'].map(f => { const i = L.indexOf(f + ' = ') !== -1 ? L.indexOf(f + ' = ') : L.indexOf('function ' + f + '('); return i === -1 ? '' : L.slice(i, L.indexOf(L.startsWith('function', i) ? '\n}' : '\n', i) + 2); /* a const is its one line */ }).join('\n');
   /* the image leaves out every price before it is drawn */
@@ -38,7 +39,7 @@ function run(text, tracked, plant) {
   return bad;
 }
 module.exports = {
-  run, fail: 'Share is not the one place to send things', pass: 'Share holds the card image, link and email; print and post and the e-ink are tools; no other send button',
+  run, fail: 'Share is not the one place to send things', pass: 'Share holds the card image, link and email; Print and E-ink are action tags of their own; no other send button',
   breaks: [
     { what: 'the image dropped from Share', file: 'js/learn.js', from: 'const SHARE_PARTS_ = [x => imagePills_(x), ', to: 'const SHARE_PARTS_ = [' },
     { what: 'prices left in the card image', file: 'js/learn.js', from: ', [data-f*="price" i], [data-f*="pence" i]', to: ', [data-f*="pence" i]' },
@@ -48,6 +49,7 @@ module.exports = {
     { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "function sheetPills_(x) {", to: "function sheetPills_(x) { if (x && x.kind === 'docket') return [];" },
     { what: 'a price shown in print and post', file: 'js/learn.js', from: "if (said) return [pill_('said', { text: said })", to: "if (said) return [pill_('said', { text: said + papers.price })" },
     { what: 'print-off says something else', file: 'data/settings/words.json', from: '"print-off": "Print and post is not set up', to: '"print-off": "Print and post is off' },
+    { what: 'the Print tag made a tool card again', file: 'data/settings/kinds.json', from: '"tap": "print", "when": "printable_", "draw": "printPostPad_"}', to: '"tap": "prnt"}' },
     { what: 'a dead print action back in kinds.json', file: 'data/settings/kinds.json', from: '"name": "file-view",', to: '"name": "ins-print", "client": true }, { "name": "file-view",' }
   ]
 };
