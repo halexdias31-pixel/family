@@ -61,9 +61,10 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
   function scaleOf(img) { return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4); }
-  function measures(img, mmPerPx) {
-    var seg = Rr().segment(img);
-    return seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+  // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
+  function measures(img, mmPerPx, rect) {
+    var seg = Rr().segment(img), b = rect || [0, 0, seg.w - 1, seg.h - 1];
+    return seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
   }
   function piecesOf(ms, refs, pal, coloursOf) {
     return ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
@@ -94,7 +95,7 @@ if (typeof document !== 'undefined') (function () {
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { show(f, res); return res; }); }
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
     return Promise.all([env(), pixels(file)]).then(([E, img]) => { const sc = LC.scaleOf(img); if (!sc || !E.pal) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }
-      const ms = LC.measures(img, sc.mmPerPx), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b));
+      const ms = LC.measures(img, sc.mmPerPx, sc.rect), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
