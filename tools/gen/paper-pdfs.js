@@ -1090,7 +1090,9 @@ async function words_main(argv) {
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* EACH MADE PAPER'S READING BOOKLET (the chain's `insert`): its text rides with the paper's words, under its insert's id */
   const booklets = new Map(), noCard = [];
-  for (const pid of new Set(paperOf.values())) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+  /* (every paper read this run, made or held back: 25 Dec, the SATs reading booklets kept their old scanned garbage live, never sent again
+     because their papers' questions were held back) */
+  for (const pid of new Set([...paperOf.values(), ...pids])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
     try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
