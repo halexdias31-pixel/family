@@ -223,6 +223,7 @@ async function run() {
     const open = async (at) => { where = at; await pg.goto(base + '/' + (at === '#' ? '' : at), { waitUntil: 'domcontentloaded', timeout: 60000 });
       await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
       if (!(await settle(30000))) fault('never-settled', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never settled');
+      if (!order) console.log('sweep: ' + who + '@' + width + ' the page reads ' + (await pg.evaluate(() => JSON.stringify(navigator.languages) + ', site language ' + (typeof lang_ === 'function' ? lang_() : '?')))); /* the phone's language as the page sees it: a walk's faults read with it */
       if (!order) order = await pg.evaluate(() => { const o = {}; try { (TASK_KINDS.steps || []).forEach((s, i) => { if (!(s.detail in o)) o[s.detail] = i; }); } catch (e) { /* no steps */ } return o; }); };
     const addr = () => pg.evaluate(() => location.hash || '#');
     const inspect = async (here) => { where = here; const fs_ = await pg.evaluate(look, { us: US_RE.source, order }).catch(e => [{ cls: 'page-error', what: 'look failed: ' + e.message }]);

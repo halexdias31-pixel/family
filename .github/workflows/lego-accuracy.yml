@@ -10,9 +10,6 @@ on:
       sets:
         description: test sets
         default: '30'
-      split:
-        description: tune (to work on) or test (to report)
-        default: test
       table:
         description: sheet on a darker table (A4 mode)
         default: 'no'
@@ -34,4 +31,6 @@ jobs:
           gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" && tar -xzf rebrickable.tgz -C data || node tools/lego-data.js
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
       - name: Measure
-        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --split "${{ github.event.inputs.split || 'test' }}" --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
+        run: |
+          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --split tune --sure ../gates.json --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 ) > ../tune.log && tail -12 ../tune.log
+          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --split test --gates ../gates.json --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
