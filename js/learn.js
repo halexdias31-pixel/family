@@ -483,7 +483,7 @@ function learnPad_(x, t, done) {
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
-  const vb = fig && done == null ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t];
+  const vb = fig && done == null && (typeof rulerToScale_ !== 'function' || rulerToScale_(own ? x[F.figure] : made, ...Object.values(x).filter(v => typeof v === 'string'))) ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t]; /* no ruler on a figure not drawn to scale (owner, 25 Dec; mark-draw.js rulerToScale_) */
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }

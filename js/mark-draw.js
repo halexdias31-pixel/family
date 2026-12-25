@@ -1178,6 +1178,10 @@ function padTidy_(s, ar) {
    diagram): its zero `a`, its edge's end `b` and the protractor's arm `c`, in the figure's own units; the length a to b in centimetres at the
    paper's true scale (the redrawn figure keeps PDF points: 1 cm is 72 / 2.54 of them) and the angle at a between b and c, in degrees. */
 const RULER_ = { ptPerCm: 72 / 2.54, half: 180 };
+/* ONLY A FIGURE DRAWN TO SCALE IS MEASURED (owner, 25 Dec): a figure its question or its own words mark "not drawn accurately" (or "not to
+   scale") has no ruler, since no reading could match its stated lengths (js/learn.js learnPad_). tools/checks/ruler-to-scale.js. */
+const RULER_NOT_TO_SCALE_ = /\bnot\s+(?:drawn\s+)?(?:accurately|to\s+scale)\b|\bnot\s+accurately\s+drawn\b/i;
+const rulerToScale_ = (...texts) => !RULER_NOT_TO_SCALE_.test(texts.map(t => String(t == null ? '' : t).replace(/<[^>]*>/g, ' ')).join(' '));
 const rulerRead_ = (a, b, c, ptPerCm) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = Math.atan2(b[1] - a[1], b[0] - a[0]), w = Math.atan2(c[1] - a[1], c[0] - a[0]);
   let g = Math.abs(w - u) * RULER_.half / Math.PI; if (g > RULER_.half) g = 2 * RULER_.half - g; return { cm: L / (ptPerCm || RULER_.ptPerCm), deg: g }; };
 /* A FIGURE'S OWN PAPER SCALE: a figure made by code says how many of its units are a centimetre (`data-cm` on its svg: a grid's square is
