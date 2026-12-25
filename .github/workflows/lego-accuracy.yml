@@ -9,13 +9,16 @@ on:
     inputs:
       sets:
         description: test sets
-        default: '6'
+        default: '30'
+      split:
+        description: tune (to work on) or test (to report)
+        default: test
 permissions:
   contents: read
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,4 +31,4 @@ jobs:
           gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" && tar -xzf rebrickable.tgz -C data || node tools/lego-data.js
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
       - name: Measure
-        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '6' }}" --shakes 3 $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
+        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --split "${{ github.event.inputs.split || 'test' }}" --shakes 3 $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
