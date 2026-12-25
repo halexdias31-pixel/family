@@ -18,6 +18,24 @@
    "match": "^question=.*not clickable",
    "route": "library slices (js/learn.js), unverified",
    "why": "the same moment as the never-settled above: the next question tag not clickable for 5 s on a page still busy; not reproduced in three live runs"
+  },
+  {
+   "cls": "path-lost",
+   "match": "paperCode=",
+   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
+  },
+  {
+   "cls": "no-op-choice",
+   "match": "^paperCode=",
+   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
+  },
+  {
+   "cls": "choice-again",
+   "match": "holds paperCode=",
+   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   }
  ]
 }

@@ -847,7 +847,6 @@ function* nextWarmSteps_(base, field, value) {
 }
 /* the empty door's step back, remembered (view.js doorEmpty_): always true, so the door still steps back */
 const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1]; if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
-  if (STUFF.base.length === STUFF.filters.length) STUFF.base.pop(); /* THE ADDRESS STEPS BACK WITH THE PATH (sweep, 25 Dec: Greek › 1GK0/1F stayed in the address while the path showed 3): what the door took back is not left in the link */
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
