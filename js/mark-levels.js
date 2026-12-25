@@ -490,7 +490,7 @@ function markCriteria_(x, given, A, D) {
   MARK_LEVEL.lastIndex = 0;
   if (!S) { if (MARK_LEVEL.test(markLines_(key))) return markWordsOr_(x, A, typed, D);
     /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
-    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? [markSteps_(key, typed, of), markMethod_(key, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null; /* each mark one step where the scheme splits (markSteps_) */
+    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? [markSteps_(key, typed, of, x.html), markMethod_(key, typed, of)].filter(Boolean).sort((p, q) => q.marks - p.marks)[0] || null : null; /* each mark one step where the scheme splits (markSteps_) */
     return M && M.marks > 0 ? M : unequal ? Object.assign({ level: 0 }, b) : undefined; } /* an unequal algebra answer is a sure 0, not left to the key's words */
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
@@ -575,9 +575,59 @@ function markStepsOf_(scheme, of) {
   if (!last || !steps) return null;
   return steps.map(k => ({ m: 1, calcs: [k], says: k.a + ' ' + k.op + ' ' + k.b + (k.r == null ? '' : ' = ' + k.r) }));
 }
-function markSteps_(scheme, typed, of) {
-  const pts = markStepsOf_(scheme, of); if (!pts) return null;
+function markSteps_(scheme, typed, of, html) {
+  const pts = markStepsOf_(scheme, of);
+  if (!pts) { const W = markWorkedOf_(scheme, of, html); if (!W) return null; /* every other worked scheme: its written-out values (markWorkedOf_) */
+    const has = markHasValue_(typed), form = markCalcForm_(typed), met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r));
+    return { marks: Math.min(met.length, Number(of) - 1), of: Number(of), level: 0, met: met.map(w => w.says), missed: W.filter(w => met.indexOf(w) < 0).map(w => w.says) }; }
   const shows = markShows_(typed); const met = pts.filter(p => p.calcs.some(shows));
   return { marks: met.length, of: Number(of), level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
 }
-if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, markStepsOf_ });
+/* EVERY OTHER WORKED SCHEME, ONE STEP A VALUE (owner.json: "each correct step earns one"; borrowed schemes split the same way): where the codes do
+   not number one calculation per mark (B marks, prose, a generated set's worked line), each value the worked solution reaches — a result written
+   `= r` (`12² + 5² = 169`, `BD = 12`, `M1 for 81 − 45 (= 36)`) — is a checkable step, met when the typed working holds that value. A value the
+   question already gives is no step (copied, not worked); the key's own values are the accuracy mark's; lines naming a special case, an answer
+   not accepted or an alternative method are not read. The steps earn at most the marks less one: full marks are the key's alone, so a wrong
+   final answer earns only what its working shows, never a wrong full score. because: owner */
+const MARK_NUM_ = '(-?\\d+(?:\\.\\d+)?)(?:\\s*⁄\\s*(\\d+(?:\\.\\d+)?))?';
+function markWorkedOf_(scheme, of, html) {
+  if (!(Number(of) > 1) || scheme == null) return null;
+  const clean = h => markLines_(String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?=&frasl;|⁄)/gi, ' $1').replace(/<sup>\s*([^<]*?)\s*<\/sup>/gi, '^$1').replace(/&sup([23]);|([²³])/g, (a, n, c) => '^' + (n || (c === '²' ? 2 : 3)))).replace(/&minus;|−/g, '-').replace(/&frasl;/g, '⁄').replace(/&mdash;/g, '—').replace(/&hellip;|…/g, '').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&radic;/g, '√').replace(/&#8731;/g, '∛').replace(HTML_ENTITY_RE, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  const text = clean(scheme), cut = text.indexOf(' — '); if (cut < 0) return null;
+  const val = (a, b) => b ? +a / +b : +a, near = (p, q) => Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(q));
+  const key = [], keyRe = new RegExp(MARK_NUM_, 'g'); let m; while ((m = keyRe.exec(text.slice(0, cut)))) key.push({ v: val(m[1], m[2]), dp: m[2] ? 12 : ((/\.(\d+)/.exec(m[1]) || ['', ''])[1]).length });
+  const isKey = r => key.some(k => near(r, k.v) || (k.dp < 12 && Math.abs(r - k.v) <= 0.5 * Math.pow(10, -k.dp) + 1e-12 && !Number.isInteger(r))); /* the key unrounded (2144.660… for 2144.7) is the key's */
+  const given = markNums_(clean(html).replace(/(\d),(?=\d{3}\b)/g, '$1')).map(n => Math.abs(n));
+  const body = text.slice(cut + 3).split(/(?<=[.;])\s+/).filter(l => !/special case|\bSC\d|not accept|do not|\bnot\b.*\bscores?\b|alternative|\bor\b.*\bmethod|^check\b/i.test(l)).join(' ');
+  const out = [], re = new RegExp('=\\s*\\(?\\s*' + MARK_NUM_ + '(?!\\d|\\.\\d|\\s*[+×÷*\\/^:±⁄-]|\\s\\d{3}(?!\\d)|[a-zπ√(]|\\s[a-z](?![a-z])|\\s*[π√(])', 'gi'); /* a value, not the start of an expression or a ratio */
+  while ((m = re.exec(body))) { const r = val(m[1], m[2]); if (/\b(?:at|when|if|let|put|substitut\w*|with)\s+\w\s*$/i.test(body.slice(Math.max(0, m.index - 20), m.index))) continue; /* a value put in (at x = 0), not one reached */
+    if (!isFinite(r) || !r || isKey(r) || given.some(g => near(Math.abs(r), g)) || out.some(o => near(o.r, r))) continue;
+    out.push({ r, says: '= ' + m[1] + (m[2] ? '/' + m[2] : '') }); }
+  /* A WRITTEN-OUT CALCULATION'S OWN PARTS (4200 × 1.05 × 1.02³ = 4679.93: 4200 × 1.05 = 4410 is a step; (180 − 78) ÷ 2: 102 is one): where
+     numbers and + − × ÷ ^ ( ) on both sides of an `=` read as calculations that come to the same value (so they were read right), each
+     operation's result inside them is a value a student works out on the way. */
+  const ok = r => isFinite(r) && r && Math.abs(r) < 1e9 && !isKey(r) && !given.some(g => near(Math.abs(r), g)) && !out.some(o => near(o.r, r)) && (String(+r.toFixed(6)).split('.')[1] || '').length <= 3;
+  const chain = /(?:[-(\dπ][\d.⁄^()+×÷\sπ-]*?)(?:\s*=\s*[-(\d][\d.⁄^()+×÷\s-]*?)+(?=\s*(?:$|[^\d.⁄^()+×÷=\sπ-]))/g;
+  const calc = str => { const T = str.replace(/\s+/g, '').match(/\d+(?:\.\d+)?|[-+×÷^()⁄π]/g) || [], parts = []; let i = 0;
+    const atom = () => { if (T[i] === '-') { i++; return -atom(); } if (T[i] === '(') { i++; const v = sum(); if (T[i++] !== ')') throw 0; return v; } if (T[i] === 'π') { i++; return Math.PI; } if (!/^\d/.test(T[i] || '')) throw 0; let v = +T[i++];
+      if (T[i] === '⁄') { i++; if (!/^\d/.test(T[i] || '')) throw 0; v /= +T[i++]; } if (T[i] === '^') { i++; if (!/^\d/.test(T[i] || '')) throw 0; v = Math.pow(v, +T[i++]); parts.push(v); } return v; };
+    const prod = () => { let v = atom(); while (T[i] === '×' || T[i] === '÷') { const o = T[i++], w = atom(); v = o === '×' ? v * w : v / w; parts.push(v); } return v; };
+    const sum = () => { let v = prod(); while (T[i] === '+' || T[i] === '-') { const o = T[i++], w = prod(); v = o === '+' ? v + w : v - w; parts.push(v); } return v; };
+    try { const v = sum(); return i === T.length && T.length ? { v, parts } : null; } catch (e) { return null; } };
+  while ((m = chain.exec(body))) { if (/(?:[a-z√∛]\(?|\b[a-z]\s|[×÷*\/^]\s*)$/i.test(body.slice(Math.max(0, m.index - 3), m.index)) || /^\s*[a-zπ√∛]|^[a-zπ√∛]/i.test(body.slice(m.index + m[0].length).replace(/^\s*(?:cm|mm|km|kg|ml|m|g|s|p)\b/, ''))) continue; /* a letter's coefficient, a root's inside, the tail of a longer product, or a multiple of π: not a plain calculation */
+    const E = m[0].split('=').map(calc); if (E.some(e => !e)) continue;
+    const v0 = E[E.length - 1].v; if (!E.every(e => Math.abs(e.v - v0) <= Math.max(1e-9, 0.006 * Math.abs(v0)))) continue;
+    E.forEach(e => e.parts.concat(e.v).forEach(v => { if (ok(v)) out.push({ r: +v.toFixed(6), says: '= ' + +v.toFixed(6) }); }));
+    /* THE CALCULATION ITSELF (the scheme's M1 "for a correct method"): its first side written out, met when the typed working writes it the same */
+    const lhs = m[0].split('=')[0].trim(), c = markCalcForm_(lhs); if (/[+×÷^-]/.test(c.replace(/^-/, '')) && c.length >= 3 && !out.some(o => o.calc === c)) out.push({ calc: c, says: lhs }); }
+  return out.length ? out : null;
+}
+/* A CALCULATION'S WRITTEN FORM: digits and operations only, × and ÷ however typed (x * / ⁄), a fraction bar a ÷, no spaces or brackets' padding. */
+const markCalcForm_ = t => String(t || '').replace(/−|&minus;/g, '-').replace(/(\d)\s*[x*]\s*(?=\d)/g, '$1×').replace(/[\/⁄]/g, '÷').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/\s+/g, '');
+/* A VALUE IN TYPED WORKING: a number (or a fraction's value) equal to r, or r rounded to the typed figures where three or more are typed. */
+function markHasValue_(typed) {
+  const g = String(typed || '').replace(/−/g, '-').replace(/(\d),(?=\d{3}\b)/g, '$1'), vs = []; let m; const re = /(-?\d+(?:\.(\d+))?)(?:\s*[\/⁄]\s*(\d+(?:\.\d+)?))?/g;
+  while ((m = re.exec(g))) { vs.push({ v: +m[1], dp: (m[2] || '').length, sf: m[1].replace(/[-.]/g, '').replace(/^0+/, '').length }); if (m[3]) vs.push({ v: +m[1] / +m[3], dp: 12, sf: 12 }); }
+  return r => vs.some(t => Math.abs(t.v - r) <= 1e-9 * Math.max(1, Math.abs(r)) || (t.sf >= 3 && t.dp < 12 && Math.abs(t.v - r) <= 0.5 * Math.pow(10, -t.dp) + 1e-12));
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, markStepsOf_, markWorkedOf_ });

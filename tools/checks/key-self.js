@@ -69,7 +69,9 @@ function marker(read, plant) {
     accuracy: ['const met = C.filter(c => sig[c[1]] >= +c[2])', 'const met = C'], levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'],
     steps: ['const met = pts.filter(p => p.calcs.some(shows));\n  return { marks: met.length', 'const met = pts;\n  return { marks: met.length'], split: ["codes.some(c => !/^[MPA]/.test(c))", 'false'],
-    chain: ['const MARK_STEP_CALC = /(?<![\\d.]|[+×÷*\\/-]\\s*)', 'const MARK_STEP_CALC = /(?<![\\d.])'] };
+    chain: ['const MARK_STEP_CALC = /(?<![\\d.]|[+×÷*\\/-]\\s*)', 'const MARK_STEP_CALC = /(?<![\\d.])'],
+    worked: ['met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r));', 'met = W;'], calc: ['w.calc ? form.indexOf(w.calc) >= 0 :', 'w.calc ? true :'], given: ['|| given.some(g => near(Math.abs(r), g))', ''],
+    full: ['marks: Math.min(met.length, Number(of) - 1)', 'marks: met.length'], unrounded: ['isKey(r) || given', 'given'] };
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'points0') lv = lv.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
@@ -84,8 +86,8 @@ function marker(read, plant) {
   vm.runInNewContext(read('js/shared-lost.js') + '\n' + mk + '\n' + lv + '\n' + '\n' + read('js/shared-mark-one.js') + '\nconst A_ = ' + JSON.stringify(A) + ';\n' +
     'const learnMarkData_ = () => ({ rows: ' + JSON.stringify(require('../lib/marking-rows.js')(read)) + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     'const learnCheck_ = (x, g) => markCheck_(x, g, A_); const learnMarkOf_ = (x, g, v) => markOne_(x, g, v, A_, learnMarkData_()).ok; const learnCriteria_ = (x, g) => markCriteria_(x, g, A_, learnMarkData_());\n' +
-    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.steps = (k, g, of) => markSteps_(k, g, of); this.crit = (x, g) => learnCriteria_(x, g); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
-  box.mark.rule = box.rule; box.mark.method = box.method; box.mark.steps = box.steps; box.mark.crit = box.crit; box.mark.of = box.markOf; return box.mark;
+    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.steps = (k, g, of, q) => markSteps_(k, g, of, q); this.stepsOf = (k, of) => markStepsOf_(k, of); this.crit = (x, g) => learnCriteria_(x, g); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+  box.mark.rule = box.rule; box.mark.method = box.method; box.mark.steps = box.steps; box.mark.stepsOf = box.stepsOf; box.mark.crit = box.crit; box.mark.of = box.markOf; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
 const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s => s.trim()).filter(Boolean)
@@ -104,8 +106,19 @@ function faults(read, plant, library) {
   [['24 ÷ 0.16 = 150, 150 - 24 = 126, 126 ÷ 9 = 13, 13 × 5 = 65', 3], ['150 - 24 = 126 then 126/9 = 14 so 56', 2], ['65', 0], ['24/0.16=150', 1]].forEach(([g, want]) => {
     const r = mark.steps(STEP, g, 4); if (!r || r.marks !== want || r.of !== 4) out.push('steps: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of ' + (r && r.of) + ', not ' + want + ' of 4'); });
   { const r = mark.crit({ marks: 4, answer: STEP, lib_has: 'answer' }, '24 ÷ 0.16 = 150 and 150 - 24 = 126 so 60'); if (!r || r.marks !== 2) out.push('steps: the one marker does not give a wrong answer its shown steps (got ' + (r && r.marks) + ', not 2)'); }
-  if (mark.steps(STEP.replace('P1 P1 P1 A1', 'P1 P1 B1 A1'), '24 ÷ 0.16 = 150', 4)) out.push('steps: a scheme with a B mark split into steps');
-  if (mark.steps('<b>18</b> &mdash; P1 P1 A1. 4 + 4 + 1 = 9 and 4 + 4 + 4 = 12, so 60 &minus; 42 = <b>18</b>.', '4 + 1 = 9', 3)) out.push('steps: a chained sum read as a two-number step');
+  if (mark.stepsOf(STEP.replace('P1 P1 P1 A1', 'P1 P1 B1 A1'), 4)) out.push('steps: a scheme with a B mark split into steps');
+  /* EVERY OTHER WORKED SCHEME (js/mark-levels.js markWorkedOf_): each value its worked line reaches is one step; a value the question gives, a
+     value put in (at x = 0), a check line and the key's unrounded value are not; the steps never reach full marks. Calibrated on known working. */
+  const WQ = 'In triangle BCD, angle 60&deg; and CD = 6 cm. CH = 5 cm. Work out the perimeter of BDH.', WK = '<b>30 cm</b> &mdash; cos 60&deg; = 6 &divide; <i>BD</i>, so <i>BD</i> = 6 &divide; 0.5 = 12, with <i>CD</i> = 6. <i>BH</i>&sup2; = 12&sup2; + 5&sup2; = 169, <i>BH</i> = 13. At x = 0 nothing. Check: 12 + 13 + 5 = 30.';
+  [['BD = 12, BH = 13, so 12 + 13 + 5 = 31', 2], ['144 + 25 = 169 so BH = 13, 13 + 12 = 25', 3], ['12 then 169 and 13 then 30.5', 3], ['6 and 5 and 0 so 11', 0], ['31', 0]].forEach(([g, want]) => {
+    const r = mark.steps(WK, g, 4, WQ); if (!r || r.marks !== want || r.of !== 4) out.push('worked steps: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of ' + (r && r.of) + ', not ' + want + ' of 4'); });
+  { const r = mark.steps(WK, '12, 169, 13 then 29', 3, WQ); if (!r || r.marks !== 2) out.push('worked steps: three worked values on a 3-mark question got ' + (r && r.marks) + ', not 2 (full marks are the key\'s)'); }
+  /* the calculation itself is the method step (13⁄25 × 350 written out, a slip in the last line): 1 of 2; another calculation earns nothing */
+  [['13/25 x 350 = 180', 1], ['13 ÷ 25 × 350 = 180', 1], ['350 ÷ 25 = 14 so 180', 0]].forEach(([g, want]) => { const r = mark.steps('<b>182</b> &mdash; <sup>13</sup>&frasl;<sub>25</sub> &times; 350 = 182.', g, 2, '13 out of 25 of the 350 pupils'); if (!r || r.marks !== want) out.push('worked steps: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ' of 2, not ' + want); });
+  { const r = mark.steps('<b>2144.7</b> &mdash; 4&frasl;3 &times; &pi; &times; 8&sup3; = 2144.660&hellip;', '2144.66', 2, 'radius 8'); if (r) out.push('worked steps: the key unrounded taken as a step'); }
+  { const r = mark.crit({ marks: 4, answer: WK, html: WQ, accept: '30 | 30 cm', lib_has: 'answer' }, 'BD = 12, BH = 13, perimeter 31'); if (!r || r.marks !== 2) out.push('worked steps: the one marker does not give a wrong answer its worked values (got ' + (r && r.marks) + ', not 2)'); }
+  { const r = mark.crit({ marks: 4, answer: WK, html: WQ, accept: '30 | 30 cm', lib_has: 'answer' }, '30'); if (r && r.marks !== 4) out.push('worked steps: the key itself not full marks'); }
+  if (mark.stepsOf('<b>18</b> &mdash; P1 P1 A1. 4 + 4 + 1 = 9 and 4 + 4 + 4 = 12, so 60 &minus; 42 = <b>18</b>.', 3)) out.push('steps: a chained sum read as a two-number step');
   ENGLISH.forEach(([r, g, want]) => { const m = mark.rule(r, g); if (!m || m.marks !== want) out.push(r + ': ' + JSON.stringify(g.slice(0, 30)) + ' got ' + (m && m.marks) + ', not ' + want); });
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
@@ -124,7 +137,7 @@ module.exports = {
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
-      ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
+      ['steps', 'every step given'], ['split', 'a B-mark scheme split'], ['chain', 'a chained sum taken as a step'], ['worked', 'every worked value given'], ['given', 'a value the question gives taken as a step'], ['full', 'worked values reaching full marks'], ['unrounded', 'the key unrounded taken as a step'], ['calc', 'every written-out calculation taken as shown'], ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 module.exports.marker = marker; /* the site's one marker, loaded alone (tools/checks/english-web.js) */
 if (require.main === module) {
