@@ -12,6 +12,9 @@
    `wEvidence`, sum 1) and the counts at which each is full; a score under `floor` is no level, nor a short answer (`shortShare` of full
    length) meeting no point; a point said in `saysMax` letters. */
 const MW_ = { share: 0.6, allUpTo: 3, quoteShare: 0.75, numTol: 0.01, prefix: 5, wordsPerMark: 12, wPoints: 0.5, wLength: 0.2, wLinks: 0.15, wEvidence: 0.15, linksFull: 4, evidenceFull: 3, parasFull: 3, floor: 0.08, level: 0, shortShare: 0.25, saysMax: 80, parasHalf: 0.5, topLength: 0.4, needMax: 12, spagShare: 0.7, varietyWords: 150, taskShare: 0.3, relFloor: 0.05, relFull: 0.5, minWords: 8 };
+/* A WRITING TASK'S MEASURES: variety (distinct words from `ttrLow` over `ttrSpan`, long words to `longFull`, sentence lengths varying to
+   `sdFull`, each weighted), a quotation found in the held source worth `foundQuote`, and the writing score's parts (sum 1) */
+const MW_V = { wWords: 0.4, ttrLow: 0.35, ttrSpan: 0.3, wLong: 0.3, longFull: 0.12, wSents: 0.3, sdFull: 0.45, foundQuote: 1.5, wrLength: 0.3, wrParas: 0.2, wrLinks: 0.2, wrVariety: 0.3 };
 const MW_STOP = new Set(('a an the of to in on at for with by from and or but nor as is are was were be been being it its this that these those he she they his her hers '
   + 'their theirs him them i we you me my our your there here has have had do does did done will would can could may might must should shall so because which who whom '
   + 'whose when while then than also very just not no into out up down over under about all some any more most less if what where why how such each other own same too '
@@ -110,8 +113,8 @@ function mwFeatures_(A, raw, of, source) {
   const content = A.words.filter(w => !MW_STOP.has(w)), ttr = content.length ? new Set(content).size / content.length : 0, long = content.length ? content.filter(w => w.length >= 8).length / content.length : 0;
   const enough = Math.min(1, A.words.length / MW_.varietyWords);
   return { length: Math.min(1, A.words.length / (MW_.wordsPerMark * Math.max(1, of))),
-    variety: enough * (0.4 * Math.max(0, Math.min(1, (ttr - 0.35) / 0.3)) + 0.3 * Math.min(1, long / 0.12) + 0.3 * Math.min(1, mean ? sd / mean / 0.45 : 0)), links: Math.min(1, links / MW_.linksFull),
-    evidence: Math.min(1, (qs * (src ? 1.5 : 1) + A.nums.length + Math.min(named, 3)) / MW_.evidenceFull), paras: Math.min(1, paras / MW_.parasFull),
+    variety: enough * (MW_V.wWords * Math.max(0, Math.min(1, (ttr - MW_V.ttrLow) / MW_V.ttrSpan)) + MW_V.wLong * Math.min(1, long / MW_V.longFull) + MW_V.wSents * Math.min(1, mean ? sd / mean / MW_V.sdFull : 0)), links: Math.min(1, links / MW_.linksFull),
+    evidence: Math.min(1, (qs * (src ? MW_V.foundQuote : 1) + A.nums.length + Math.min(named, 3)) / MW_.evidenceFull), paras: Math.min(1, paras / MW_.parasFull),
     accuracy: Math.max(0, tidy - slips / Math.max(4, sents.length)) * Math.min(1, A.words.length / (MW_.wordsPerMark * 2)) };
 }
 /* ONE LADDER PLACED: the measured score to a level, then within it; never above what the measures reach: a level above the share of points
@@ -142,7 +145,7 @@ function markWordsMark_(scheme, answer, of, lex, source, task) {
   const rel = said([].concat(...S.points.map(p => [].concat(...p.alts.map(a => a.terms))))), thin = S.points.length <= 2, taskRel = Math.min(1, said(mwTerms_(mwText_(task || ''))) / MW_.taskShare);
   if (!got && (rel < MW_.relFloor || A.words.length < MW_.minWords) && !(thin && taskRel > 0 && A.words.length >= MW_.minWords)) return { marks: 0, of: S.of, level: 0, met, missed };
   const form = MW_.wLength * F.length + MW_.wLinks * Math.max(F.links, F.paras * MW_.parasHalf) + MW_.wEvidence * F.evidence;
-  const write = 0.3 * F.length + 0.2 * F.paras + 0.2 * F.links + 0.3 * F.variety, shareW = thin && task ? taskRel : share;
+  const write = MW_V.wrLength * F.length + MW_V.wrParas * F.paras + MW_V.wrLinks * F.links + MW_V.wrVariety * F.variety, shareW = thin && task ? taskRel : share;
   const score0 = MW_.wPoints * Math.max(share, Math.min(1, rel / MW_.relFull)) + form;
   if (S.blocks) { /* each objective its own ladder: accuracy blocks by accuracy and length, the rest by the score; summed, within the question's marks */
     let marks = 0, level = 0;

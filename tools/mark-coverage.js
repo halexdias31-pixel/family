@@ -99,7 +99,7 @@ if (process.argv[2]) (miss[process.argv[2]] || []).slice(0, 40).forEach(l => con
   const one = {}; vm.runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-levels.js', 'js/mark-words.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.M = markOne_; this.K = markCodesOf_; this.WS = mwScheme_;', Object.assign(one, { module: undefined, WORDS_FILE: {} }));
   const A = { key: 'answer', accept: 'accept', or: '|', form: { drawn: 'draw_answer' } }, rows = {}, eng = { n: 0, level: 0, none: 0 }, mid = { n: 0, step: 0, whole: 0, none: 0 };
   Object.keys(lib).forEach(id => { const p = pub[id], of = Number(p && p.marks); if (!(of > 0)) return; const x = Object.assign({}, lib[id], { marks: of }), k = x.answer;
-    const code = (/^P-(?:[A-Z]+-)?([0-9A-Z]+?)[A-Z]?-/.exec(p.paper_id || '') || [])[1] || id.split('-')[1], who = byCode[code] || byCode[String(code).replace(/[A-Z]$/, '')] || 'code ' + code;
+    const code = (require('./lib/paper-id.js').head(p.paper_id) || [])[2] || id.split('-')[1] || 'own', who = byCode[code] || byCode[String(code).replace(/[A-Z]$/, '')] || (/^R\d{4}$/.test(code) ? 'English reading packs (R0xxx)' : 'code ' + code);
     let how; const S = k != null && one.WS(k, of);
     if (k == null && !x.draw_answer && !box.O(x).length && !box.T(x, D)) how = 'not yet';
     else if (S && S.levels.length) how = 'level';

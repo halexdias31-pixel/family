@@ -478,7 +478,7 @@ const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l
 /* RIGHT AS WRITTEN: its first line, or its working's final answer */
 const markCheckAny_ = (x, t, A) => markCheck_(x, String(t == null ? '' : t).split('\n')[0], A) || (f => !!f && markCheck_(x, f, A))(markFinal_(t));
 /* THE NUMBERS A LINE SAYS (a thousands comma, a decimal point; − as minus) */
-const markLineNums_ = t => (String(t).replace(/[−–]/g, '-').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+const markLineNums_ = t => markNums_(String(t).replace(/[−–]/g, '-').replace(MARK_THOU_, '$1'));
 /* TWO ANSWERS WHERE ONE IS ASKED: a line offering two or more different values as alternatives ("12 or 15", "12 maybe 15"; with `list`, where the whole answer is one value, "12, 15" and "12 and 15" too); a calculation is working, never alternatives */
 const markHedge_ = (t, list) => { const T = String(t == null ? '' : t); if (/[=×÷+]|\d\s*[-−]\s*\d/.test(T)) return false; /* a calculation is working, not alternatives */
   const parts = T.split(list ? /\s+or\s+|\s+and\s+|,\s+|;\s*|\s+maybe\s+|\s+possibly\s+|\s*\/\s+/i : /\s+or\s+|\s+maybe\s+|\s+possibly\s+/i).map(p => markLineNums_(p)).filter(n => n.length);
@@ -492,13 +492,15 @@ const markOneAsked_ = k => markLineNums_(markKeyHead_(k) || '').length === 1;
    own figures followed through where it says ft; a B line on its own, anywhere. Only a scheme set out one short line a mark (no prose,
    no alternatives); one told in prose is read by its worked values (markWorkSteps_). A final line offering two answers ("63 or 68") earns no A mark
    and its values no step. Null where the scheme names no marks, or its lines do not add up to the question's. tools/checks/mark-steps.js. because: owner */
-const MARK_CODE_LINE_ = 48; /* the longest line a mark that is still one step */
+/* THE STEP READER'S OWN NUMBERS: the longest line a mark that is still one step; a value's rounding slack; a second point to tell an identity; a step's words said */
+const MARK_STEP_ = { line: 48, slack: 0.005, probe: 1.37, says: 80 };
 const MARK_CODE_ = /\b([MPCAB])(\d)\b(\s*(?:ft|dep|oe|cao)\b)?/g;
-const markCalcNorm_ = t => String(t).replace(/<[^>]+>/g, ' ').replace(/&minus;|[−–]/g, '-').replace(/&times;|\*/g, '×').replace(/&divide;|\//g, '÷').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+const MARK_TIMES_X_ = /(\d)\s*x\s*(?=\d)/g; /* 3 x 4 typed for 3 × 4 */
+const markCalcNorm_ = t => markStepText_(t).replace(/\*/g, '×').replace(/\//g, '÷').replace(MARK_TIMES_X_, '$1×').replace(MARK_THOU_, '$1');
 const MARK_CALC_ = /(-?\d+(?:\.\d+)?)\s*([+\-×÷])\s*(-?\d+(?:\.\d+)?)(?:\s*=\s*(-?\d+(?:\.\d+)?))?/g;
 const markCalcs_ = t => [...markCalcNorm_(t).matchAll(MARK_CALC_)].map(m => ({ a: +m[1], op: m[2], b: +m[3], r: m[4] != null ? +m[4] : null }));
 const markCalcVal_ = c => c.op === '+' ? c.a + c.b : c.op === '-' ? c.a - c.b : c.op === '×' ? c.a * c.b : c.b ? c.a / c.b : NaN;
-const markNear2_ = (a, b) => a != null && b != null && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)) + 0.005 * (Math.abs(b) >= 1 && !Number.isInteger(b) ? 1 : 0);
+const markNear2_ = (a, b) => a != null && b != null && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)) + MARK_STEP_.slack * (Math.abs(b) >= 1 && !Number.isInteger(b) ? 1 : 0);
 /* A SOLVED EQUATION'S WORKING (owner.json: method shown in typed working is counted): where the question asks to solve one equation in one
    letter and the key is that letter's value, each line of the working that is a new equation still true at the key's value (not an identity,
    not the question's own equation again) is a step shown, at most one fewer than the marks; a line false at the value, and the lines built on
@@ -511,7 +513,7 @@ function markSolveSteps_(x, typed, of) {
   String(typed == null ? '' : typed).split('\n').forEach(line => markAlgRels_(line).forEach(r => {
     if (r.rel !== '=' || r.vars.length !== 1 || r.vars[0] !== c) return;
     if (Math.abs(at(r, v)) > 1e-6 * Math.max(1, Math.abs(r.R.f({ [c]: v })))) return; /* false at the answer */
-    if (Math.abs(at(r, v + 1.37)) < 1e-9) return; /* true everywhere: no step */
+    if (Math.abs(at(r, v + MARK_STEP_.probe)) < 1e-9) return; /* true everywhere: no step */
     const sp = markAlgSpelt_(r.says); if (asked.some(q => markAlgSpelt_(q.says) === sp) || seen.indexOf(sp) !== -1) return;
     if (new RegExp('^' + c + '=-?[\\d.]+$').test(sp)) return; /* the answer itself is the final line, not a step */
     seen.push(sp); met.push(r.says); }));
@@ -521,10 +523,10 @@ function markCodesOf_(scheme, of) {
   const t = markCalcNorm_(String(scheme == null ? '' : scheme).split(/&mdash;|—/).slice(1).join(' ')), at = [...t.matchAll(MARK_CODE_)];
   if (!at.length || markWords_(t.slice(0, at[0].index)).length > 2) return null; /* a scheme told in prose is read by its worked values instead (markWorkSteps_) */
   const bodies = at.map((m, i) => t.slice(m.index + m[0].length, i + 1 < at.length ? at[i + 1].index : t.length).replace(/^\s*(?:for|:)?\s*/i, '').replace(/[\s,;.]+$/, ''));
-  if (bodies.some(b => b.length > MARK_CODE_LINE_ || markCalcs_(b).length > 1 || /\bor\b/i.test(b))) return null; /* one short line a mark, one calculation, no alternatives */
+  if (bodies.some(b => b.length > MARK_STEP_.line || markCalcs_(b).length > 1 || /\bor\b/i.test(b))) return null; /* one short line a mark, one calculation, no alternatives */
   const steps = at.map((m, i) => { const body = bodies[i], c = markCalcs_(body)[0] || null;
     const ns = markLineNums_(body.replace(MARK_CALC_, ' ')), r = c ? (c.r != null ? c.r : markCalcVal_(c)) : ns.length ? ns[ns.length - 1] : null;
-    return { code: m[1], w: +m[2], ft: /ft/.test(m[3] || '') || /\bft\b/.test(body), calc: c, r, says: (m[0] + ' ' + body).trim().replace(/[,;.]+$/, '').slice(0, 80) }; });
+    return { code: m[1], w: +m[2], ft: /ft/.test(m[3] || '') || /\bft\b/.test(body), calc: c, r, says: (m[0] + ' ' + body).trim().replace(/[,;.]+$/, '').slice(0, MARK_STEP_.says) }; });
   if (steps.reduce((n, s) => n + s.w, 0) !== Number(of) || steps.some(s => s.r == null || !isFinite(s.r))) return null;
   return steps;
 }
@@ -623,7 +625,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
 if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
 function markShows_(typed) {
-  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
+  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(MARK_TIMES_X_, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
   const esc = n => String(n).replace('.', '\\.');
   return k => { const sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';
     const one = (a, b) => new RegExp('(^|[^\\d.])' + esc(a) + sym + esc(b) + '(?![\\d.])').test(g);
