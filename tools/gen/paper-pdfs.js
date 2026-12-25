@@ -564,7 +564,6 @@ function judge(heldRows, got, noMs) {
   /* PER-PART ACCEPTANCE (9 Dec): a paper whose scheme keyed some of its parts goes through with those keys; a part with no answer read gets
      none ("Can not be marked yet"). A scheme that keyed nothing still holds the paper back, as do the guards for a real misread (a place not
      read, marks that differ, no words). */
-  const partly = got.some(x => x.answer);
   const byPlace = new Map(got.map(x => [x.place, x]));
   const pre = heldRows[0].row_id.slice(0, heldRows[0].row_id.lastIndexOf('-', heldRows[0].row_id.length - 1) + 1);
   const prefix = heldRows.reduce((p, r) => { while (!r.row_id.startsWith(p)) p = p.slice(0, -1); return p; }, heldRows[0].row_id);
@@ -591,7 +590,9 @@ function judge(heldRows, got, noMs) {
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
     /* (a part read as running into a later question: its held marks are emptied, never kept as a wrong score; owner, 13 Dec) */
     if (g && g.swallowed) { if (String(r.marks || '') !== '') fix.push([r.row_id, '']); miss.push(r.row_id); map.push([r.row_id, g]); return; }
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read && !partly ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place)) && !sharedOk.has(g.shared)) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place)) && !sharedOk.has(g.shared)) ? 'marks differ' : '';
+    /* (A PART WHOSE SCHEME LINE WAS NOT READ still goes, its words alone: the held answer stays, as rowOf sends none (live, 25 Dec: OCR H156
+       2018 02, all 31 parts held back for answers never read, so the junk in their held words never left; the deploy failed on it)) */
     /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
     if (!why && want && g.marks && want !== g.marks && !sharedOk.has(g.shared)) fix.push([r.row_id, g.marks]);
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
