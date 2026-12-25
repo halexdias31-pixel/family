@@ -43,7 +43,8 @@ async function main() {
   /* THE GROUPS NOT WHOLE FIRST, for the whole budget; then those fetched under an older library generation, oldest first, for at most
      REFRESH_S a run (a library write bumps the generation; its words rarely change, so the backend is never kept busy for them). */
   const todo = [...byGroup.keys()].filter(g => !done.has(g)).sort((a, b) => (!!files[a]) - (!!files[b]));
-  const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => String(at[a]).localeCompare(String(at[b])));
+  const empty = g => Object.values(files[g] || {}).some(o => !o || !Object.keys(o).length); /* a row the backend did not hold: the likeliest to have come since */
+  const stale = [...done].filter(g => at[g] !== gen).sort((a, b) => (empty(b) - empty(a)) || String(at[a]).localeCompare(String(at[b])));
   const jobs = []; todo.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
     Object.keys(byA).forEach(act => { for (let i = 0; i < byA[act].length; i += PER) jobs.push({ act, g, ws: byA[act].slice(i, i + PER), old: done.has(g) }); }); });
   stale.forEach(g => { const byA = {}; byGroup.get(g).forEach(w => (byA[w.act] = byA[w.act] || []).push(w));
