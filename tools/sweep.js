@@ -104,7 +104,7 @@ function look(o) {
     for (let k = 1; k < names.length; k++) if (nat(names[k - 1], names[k]) > 0) { say('choice-order', bs[0].dataset.f + ': ' + JSON.stringify(names[k - 1]) + ' before ' + JSON.stringify(names[k])); break; } });
   /* A STRAY TAG (a lone "&" beside "Bible & Theology"): a tag or choice whose words hold no letter or digit */
   [...S.querySelectorAll('.pill[data-f], button[data-do="filter"]')].forEach(b => { const t = (b.innerText || b.textContent || '').trim();
-    if (t && !/[\p{L}\p{N}]/u.test(t) && !b.dataset.any && !b.querySelector('svg, img')) say('stray-tag', JSON.stringify(t) + ' beside ' + JSON.stringify(((b.parentElement || {}).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80))); });
+    if (t && typeof CARD_WORD_GAP_ !== 'undefined' && !t.replace(CARD_WORD_GAP_, '') && !b.dataset.any && !b.querySelector('svg, img')) say('stray-tag', JSON.stringify(t) + ' beside ' + JSON.stringify(((b.parentElement || {}).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80))); });
   /* A DRAWING WITH A HOLE IN ITS NUMBERS (a line to y2="NaN" is drawn nowhere): any svg attribute that is NaN, undefined or Infinity */
   [...S.querySelectorAll('svg, svg *')].forEach(e => { for (const a of e.attributes) if (/\bNaN\b|\bundefined\b|Infinity/.test(a.value)) { say('broken-diagram', e.tagName + ' ' + a.name + '="' + a.value.slice(0, 40) + '" in ' + ((e.closest('article.card') || S).querySelector('[data-k]') || { dataset: {} }).dataset.k); break; } });
   /* PICTURES */

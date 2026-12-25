@@ -56,8 +56,8 @@ function run(read, tracked, plant) {
   const parts = S ? String(L.r).split(S) : [];
   if (JSON.stringify(parts) !== JSON.stringify(['1 h', '30 min'])) out.push('js/learn.js a length is not one tag per part, each number with its unit: ' + JSON.stringify(parts));
   const at = (/^const CARD_WORD_GAP_ = [^\n]*\nconst cardAtoms_ = [^\n]*\n[^\n]*\n[^\n]*/m.exec(sh) || [''])[0], A = {};
-  try { vm.runInNewContext(at + '; this.r = cardAtoms_([{ say: "in 7 h" }, { say: "2 h" }, { say: "Past paper" }, { say: "Paper 1" }]).map(a => a.say).join("|");', A); } catch (e) { A.r = 'throws ' + e.message; }
-  if (A.r !== 'in 7 h|2 h|Past paper|1') out.push('js/shell.js cardAtoms_ drops a number\'s unit said before ("2 h" -> "2"): ' + A.r);
+  try { vm.runInNewContext(at + '; this.r = cardAtoms_([{ say: "in 7 h" }, { say: "2 h" }, { say: "Past paper" }, { say: "Paper 1" }, { say: "Bible & Theology" }, { say: "Bible & Theology (A-Level)" }]).map(a => a.say).join("|");', A); } catch (e) { A.r = 'throws ' + e.message; }
+  if (A.r !== 'in 7 h|2 h|Past paper|1|Bible & Theology|(A-Level)') out.push('js/shell.js cardAtoms_ drops a number\'s unit said before ("2 h" -> "2"), or leaves a lone "&" tag (live 25 Dec): ' + A.r);
   /* NO HOW SOON; THE WEEKDAY SAYS TODAY, TOMORROW OR OVERDUE (owner, 13 Dec) */
   if ((t => t instanceof Error || t[0] !== 'DAYWORD')(require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7), { kind: 'task' }))) out.push('js/learn.js: the weekday tag does not say Today, Tomorrow or Overdue when true');
   /* THE DAY WORD, RUN (js/learn.js tickDayWord_): on day 10 at 10:00, yesterday overdue, later today today, the next day tomorrow, else its weekday */
