@@ -39,7 +39,7 @@ function ownBackend_(read, plant) {
   let gs = read('backend/games-drive.gs'); if (plant === 'noowner') gs = gs.replace('{ const no = ownerOnly_(body); if (no) return no; }', '');
   const own = (read('backend/post-learning.gs').match(/^function ownerOnly_\(body\) \{.*\}$/m) || [''])[0], touched = [];
   const file = { getId: () => 'made-up', getName: () => 'Made-up Game.nes', getOwner: () => ({ getEmail: () => 'me@example.com' }), isTrashed: () => false, getSize: () => 9, getBlob: () => ({ getBytes: () => [1] }) };
-  const C = { SHARED_SETTINGS: JSON.parse(read('data/settings/settings.json')), S: v => (v == null ? '' : String(v)), jsonOut: o => o, jsonTry_: f => f(),
+  const C = { SHARED_SETTINGS: (o => Object.keys(o).reduce((a, k) => Object.assign(a, { [k]: o[k] && o[k].value !== undefined ? o[k].value : o[k] }), {}))(JSON.parse(read('data/settings/settings.json'))), /* each setting's `value`, as the build makes it */ S: v => (v == null ? '' : String(v)), jsonOut: o => o, jsonTry_: f => f(),
     refuse_: (w, why) => ({ error: w, why }), findPerson: (a, id) => (id ? { id } : null), holdsSite_: p => !!(p && p.id === 'owner'),
     Session: { getEffectiveUser: () => ({ getEmail: () => 'me@example.com' }) }, Utilities: { base64Encode: () => 'AQ==' },
     DriveApp: { searchFiles: () => { touched.push('search'); let n = 1; return { hasNext: () => n-- > 0, next: () => file }; }, getFileById: () => { touched.push('file'); return file; } } };
