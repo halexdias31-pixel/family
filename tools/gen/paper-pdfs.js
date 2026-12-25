@@ -892,6 +892,10 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     /* A PAPER ASKED FOR BY NAME IS SENT AGAIN though sent unchanged (24 Dec, rows written to a questions book since replaced): its record of
        being sent is forgotten, kept so, so a pack left for the next run, or a paper the budget left unread, still goes */
     if (asked && asked.size) { asked.forEach(pid => delete sent[pid]); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF); }
+    /* A ROW TOO BIG FOR THE LEDGER (25 Dec: OCR H420 2021 01 16bi, 303,376 characters, refused its whole pack of papers): its paper stays out
+       of the packs, named, so it never sinks the papers packed with it (six cells of 50,000 are what a row may hold) */
+    const BIG = 290000, big = [...byPaper].filter(([, rs]) => rs.some(r => JSON.stringify(r).length > BIG)).map(([pid, rs]) => pid + ' (' + rs.filter(r => JSON.stringify(r).length > BIG).map(r => r.id).join(' ') + ')');
+    if (big.length) { console.log('paper-parse --words: ' + big.length + ' paper(s) hold a row too big for the Ledger, not sent: ' + big.join(', ')); big.forEach(b => byPaper.delete(b.split(' ')[0])); }
     const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
     /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
     todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
