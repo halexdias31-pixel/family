@@ -109,7 +109,8 @@ function rng(seed) {
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 const varNames = t => Object.keys(t.vars || {});
-const inRange = (t, k, n) => { const [lo, hi, ...not] = t.vars[k]; return Number.isInteger(n) && n >= lo && n <= hi && !not.includes(n); };
+/* whole numbers drawn; a fixed value (a derived science reading, 0.89 dm³) may be a decimal */
+const inRange = (t, k, n) => { const [lo, hi, ...not] = t.vars[k]; return (Number.isInteger(n) || lo === hi) && n >= lo && n <= hi && !not.includes(n); };
 const meets = (t, env) => (t.where || []).every(w => evaluate(w, env));
 /* THE FINGERPRINT: keys sorted at every depth, so the same content is the same text whatever order it was written in. */
 const canon = x => Array.isArray(x) ? '[' + x.map(canon).join(',') + ']'
