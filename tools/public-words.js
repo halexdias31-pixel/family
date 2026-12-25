@@ -19,7 +19,7 @@ function wanted() {
   Object.keys(S.activities || {}).forEach(act => { const A = S.activities[act]; if (!A || !A.library || !A.prefix || !A.file || !fs.existsSync(path.join(ROOT, A.file))) return;
     let rows = J(A.file); rows = Array.isArray(rows) ? rows : (rows.rows || []);
     const papers = {}; rows.forEach(r => { if (r && r.kind === 'document') papers[r.paper_id] = r; });
-    rows.forEach(r => { if (r && r.active !== 'False' && R.qualifies(r, papers[r.paper_id])) out.push({ act, wire: P.wire(r, A), group: A.prefix + '|' + P.group(r, A), keep: R.keep(r) }); }); });
+    rows.forEach(r => { if (r && r.active !== 'False' && !P.ownFile(r) && R.qualifies(r, papers[r.paper_id])) out.push({ act, wire: P.wire(r, A), group: A.prefix + '|' + P.group(r, A), keep: R.keep(r) }); }); });
   return out;
 }
 const post = body => fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) })

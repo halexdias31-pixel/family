@@ -96,11 +96,25 @@ function supersede(slim, web) {
     if (w) slim[i] = Object.assign({}, r, { active: 'False', superseded: w }); });
   return web;
 }
+/* EVERY ROW THE SITE LISTS HAS WORDS FROM SOME SOURCE, OR IS NOT LISTED (live, 25 Dec: 1,491 rows the backend holds no words for, never
+   imported, were listed: Edexcel's 1MA1 specimen papers offered and showed no card): a row the public words (data/q/w, restored and topped up
+   before this step by pages.yml) keep as {} is the backend's own "no words", and with no file of its own (a generated set's) it is left out,
+   with any paper all of whose questions went. Where no words were fetched (the checks), nothing is left out. tools/checks/listed-words.js */
+function unlisted(rows, none, act) {
+  const PW = require('./lib/public-words.js'), A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).activities[act];
+  if (!none.size || !A) return rows;
+  /* a row with words (`lib_has`) the backend lacks goes; a row without (a paper's card, a book itself) goes once every worded row of its group did */
+  const worded = r => r && String(r.active) !== 'False' && /\S/.test(String(r.lib_has || '')), out = r => worded(r) && !PW.ownFile(r) && none.has(PW.wire(r, A));
+  const gone = new Set(), kept = new Set(); rows.forEach(r => { if (worded(r)) (out(r) ? gone : kept).add(PW.group(r, A)); });
+  return rows.filter(r => r && !out(r) && !(!worded(r) && gone.has(PW.group(r, A)) && !kept.has(PW.group(r, A))));
+}
 function run() {
-  const rows = clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions');
+  const PW = require('./lib/public-words.js'), held = PW.heldFiles(ROOT), none = PW.unheld(held);
+  const rows = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions'), none, 'question');
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
   const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
+  if (Object.keys(held).length) { const d = path.join(ROOT, PW.DIR); fs.mkdirSync(d, { recursive: true }); Object.keys(held).forEach(n => fs.writeFileSync(path.join(d, n), held[n])); } /* the public words, put back as they came */
   const index = { slices: [], topics };
   Object.values(slices).forEach(s => {
     const body = JSON.stringify({ rows: s.rows, status: s.status });
@@ -111,7 +125,7 @@ function run() {
   index.slices.sort((a, b) => a.file < b.file ? -1 : 1);
   /* THE TEXTBOOKS' ANIMATIONS (1.8 MB of SVG, 1 Dec) go to one file per book, data/q/tb/<book>.json, fetched when a chapter is opened;
      the rows the boot reads keep everything else (data/q/textbooks.json, named in index.slim so the client reads it there). */
-  const tb = clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), 'textbooks'), svg = {};
+  const tb = unlisted(clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), 'textbooks'), none, 'content'), svg = {};
   /* ONE NAME, NO CODE (owner, 4 Dec phone: "P6 Sets, Venn diagrams and outcomes"): a chapter's title carries no spec code in front of it; its
      code is its own field (spec_ref). because: site.form+should.word */
   const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
@@ -176,5 +190,6 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
+module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
