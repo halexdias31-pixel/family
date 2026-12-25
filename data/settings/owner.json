@@ -169,7 +169,11 @@
    "‘Show that’ questions (owner, 25 Dec): the working is typed in the one text box, step by step in order; each step is checked against the scheme’s steps, one mark per checkable step.",
    "Follow-through (owner, 25 Dec): a part that uses an earlier part’s answer is marked using the student’s own earlier answer wherever the scheme allows follow-through (ft), so a wrong (a) does not sink (b).",
    "Spelling in written answers (owner, 25 Dec): misspellings still count, except where the scheme itself marks spelling (e.g. English SPaG).",
-   "No calculator on questions (owner, 25 Dec): the calculator is its own tool at its own link, never on question cards, so calculator and non-calculator papers need no difference."
+   "No calculator on questions (owner, 25 Dec): the calculator is its own tool at its own link, never on question cards, so calculator and non-calculator papers need no difference.",
+   "Order of several answers (owner, 25 Dec): labelled answers (x=, y=) count in any order; unlabelled ones follow the question’s order.",
+   "Equivalent answers always count (owner, 25 Dec): any equal value scores (1/2, 0.5 and 50% alike), even where the scheme asks for a particular form.",
+   "No mark scheme (owner, 25 Dec): the site works the answer out itself from the question (maths solved from its numbers) and marks once it can; until then the card shows its ‘of N’ with nothing scored.",
+   "Answering again (owner, 25 Dec): the latest attempt is the one shown; every attempt is kept in the person’s history."
   ],
   "Diagrams and drawing": [
    "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
