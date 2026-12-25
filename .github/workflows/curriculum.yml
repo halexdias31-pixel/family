@@ -1,0 +1,35 @@
+# THE LIVE CURRICULUM, MADE BY ITSELF (owner.json: nothing hand-made; 25 Dec): whenever the government documents' stored text, the rule
+# table or the tools that read them change on main, and weekly, tools/spec-tree.js rewrites the live trees (data/settings/curriculum/<country>/
+# <subject>.json, the diff and gaps docs, the manifest headings) and tools/concept-web.js rewrites data/settings/concepts.json from them;
+# committed to main when they changed, as subjects.yml does. tools/checks/curriculum-live.js fails any tree or concept web that is not theirs.
+name: curriculum
+on:
+  schedule:
+    - cron: '17 4 * * 2'
+  push:
+    branches: [main]
+    paths: ['data/settings/curriculum/**', 'data/settings/settings.json', 'tools/spec-tree.js', 'tools/spec-read.js', 'tools/spec-formulas.js', 'tools/spec-facts.js', 'tools/concept-web.js', 'tools/concept-web-subjects.js', 'tools/lib/curriculum.js', 'tools/lib/qgen*.js', 'tools/lib/*-derive.js']
+  workflow_dispatch:
+concurrency: { group: curriculum, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      # the generated question tables spec-tree measures against (built, never committed), as checks.yml builds them
+      - run: |
+          mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
+          node tools/build.js --fast
+        env: { GEN_KEEP: '1' }
+      - run: node tools/spec-tree.js && node tools/concept-web.js
+      - run: |
+          git add data/settings/curriculum data/settings/concepts.json docs/curriculum-diff-*.md docs/curriculum-gaps.md
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Curriculum: live trees and concept web from the stored documents (tools/spec-tree.js, tools/concept-web.js)"
+          git stash -q -u || true
+          git pull --rebase -q origin main && git push
