@@ -1040,7 +1040,7 @@ function adminPersonOut_(r) {
   return { personId: pid, firstName: firstNameOf_(r), lastName: lastNameOf_(r),
            email: S(r.email), dob: isoDate_(r[colName_('dateOfBirth')]), handle: S(r.handle),
            /* AND WHAT AN ADMIN'S EDIT ON THEIR CARD SHOWS (edit-person): the contact cells and the other side of the family links. */
-           phone: S(r.phone), address: S(r.address), postcode: S(r.postcode), listed: S(r.listed),
+           phone: S(r.phone), address: S(r.address), postcode: S(r.postcode),
            parentIds: [], childIds: [] };
 }
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */

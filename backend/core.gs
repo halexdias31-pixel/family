@@ -919,7 +919,6 @@ function keepWarm_() {
   try {
     const url = webAppUrl_();
     if (!url) return 'no web app url';
-    quotaUse_('fetches', 1);
     const r = urlFetch_(url + (url.indexOf('?') === -1 ? '?' : '&') + 'ping=1', { muteHttpExceptions: true, followRedirects: true });
     return 'pinged ' + r.getResponseCode();
   } catch (err) { return 'ping failed: ' + String((err && err.message) || err); }

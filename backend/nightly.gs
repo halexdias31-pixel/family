@@ -63,7 +63,6 @@ function namesScan_() {
       }));
     });
   }
-  quotaUse_('fetches', files.length + 2);
   /* AN ORDINARY WORD is one in the English frequency list (data/word-freq.json, tools/word-freq.js): a name that is also a common word passes. */
   const freq = {}; (JSON.parse(urlFetch_(GITHUB_RAW_REPO_ + '/main/data/word-freq.json').getContentText()).words || [])
     .forEach(w => { freq[S(w).toLowerCase()] = 1; });
@@ -151,7 +150,6 @@ function alarmFromCi_(p) {
   if (seen.indexOf(run) !== -1) return { ok: true, already: true };
   const get = path => JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/actions/runs/' + run + path,
     { headers: { Accept: 'application/vnd.github+json' }, muteHttpExceptions: true }).getContentText() || '{}');
-  quotaUse_('fetches', 2);
   const r = get(''), jobs = get('/jobs').jobs || [];
   const red = jobs.some(j => j.conclusion === 'failure' || (j.steps || []).some(s => s.conclusion === 'failure'));
   if (S(r.head_branch) !== 'main' || !red) return { ok: false };
