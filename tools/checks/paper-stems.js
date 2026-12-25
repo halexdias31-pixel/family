@@ -32,14 +32,25 @@ function faults(edit) {
   { const t = ['1 (a) Assess the value of research data to the business.', '                                  (12)', '             In order to improve motivation, the business could adopt two theories.', '  (b) Evaluate these two options and recommend one.', '                                  (20)'].join('\n');
     const q = load(edit).parts(t, 'P-9BS0-2306-P9'), a = (q.find(x => /1a$/.test(x.id)) || {}).text || '', b = (q.find(x => /1b$/.test(x.id)) || {}).text || '';
     if (/could adopt/.test(a) || !/could adopt/.test(b)) out.push('the next part\'s context under a part\'s marks stays on that part'); }
+  /* AQA sets a part's answer after its marks: "[1 mark]" then "Tick (✓) one box in each row" and its choices stay on that part (8461 June 2025 1F) */
+  { const t = ['0 1   This question is about cells.', '0 1 . 1   Which cell has a nucleus?', '                                  [1 mark]', '            Tick (✓) one box in each row.', '            All of the bacteria would have been killed by the drug.', '',
+      '0 2   A student investigated the rate of photosynthesis in pondweed.', '0 2 . 1   What is the independent variable?', '                                  [1 mark]'].join('\n');
+    const q = load(edit).parts(t, 'P-AQA-9999-2506-1F');
+    if (!/Tick/.test((q.find(x => /-011$/.test(x.id)) || {}).text || '') || q.some(x => /^S-.*-02/.test(x.id) && /bacteria/.test(x.text))) out.push('a part\'s own answer set after its marks became the next question\'s start'); }
+  /* a held shared start (S-Q-…) takes its words by the Ledger's door, alone (backend/library-machine.gs libMachineRowOk_) */
+  { const B = require('../lib/backend-vm.js').load({ at: true, src: edit ? { 'library-machine.gs': edit.reduce((x, [a, b]) => x.replace(a, b), fs.readFileSync(path.join(__dirname, '..', '..', 'backend', 'library-machine.gs'), 'utf8')) } : undefined });
+    if (B.$('libMachineRowOk_({ id: "S-Q-AQA-9999-2506-1F-02", html: "<p>A student investigated.</p>" })') !== true || B.$('libMachineRowOk_({ id: "S-Q-AQA-9999-2506-1F-02", html: "<p>x</p>", answer: "y" })') !== false)
+      out.push('the Ledger\'s door refuses a held shared start\'s words, or takes an answer with them'); }
   /* a source booklet bound after the last question (9BS0 June 2023 Paper 1: 2e held its cover and every extract) is not its words */
   if (/Extract A|Source Booklet|Level 3 GCE/.test(load(edit).words('Evaluate these two options.\nBoard Level 3 GCE\nTuesday 23 May 2023\nPAPER 1: Marketing\nSource Booklet\nExtract A'))) out.push('a source booklet bound after the paper is read as its last question\'s words');
   return out;
 }
 module.exports = { fail: 'a shared start is lost, or words under a question\'s marks stay on it', pass: 'each shared start is kept apart; words under a question\'s marks start the next question',
-  run: (t, tr, p) => faults(p && p.edit), breaks: [{ what: 'nothing moved after the marks', edit: [['if (!said.length) return;', 'return;']] },
+  run: (t, tr, p) => faults(p && p.edit), breaks: [{ what: 'nothing moved after the marks', edit: [['if (!said.length || tail.some(l => STEM_ASK.test(l))) return;', 'return;']] },
     { what: 'within a question nothing moved', edit: [['if (same) { y.text', 'if (same) { return; y.text']] },
     { what: 'a far-set letter not read', edit: [["!loose && !dotted && (m => m &&", "false && (m => m &&"]] },
+    { what: 'a part\'s answer moved on', edit: [['|| tail.some(l => STEM_ASK.test(l))', '']] },
+    { what: 'the door refusing a held start', edit: [['if (/^S-Q-/.test(id)) return !!words &&', 'if (/^S-Q-/.test(id)) return false &&']] },
     { what: 'the booklet read on', edit: [['|^(?:source|resource) booklet$/i', '/i']] },
     { what: 'the answer space moved too', edit: [['!STEM_NOT.test(l) && /^', '/^'], ['&& !STEM_NOT.test(l) && /[A-Za-z]{2,}', '&& /[A-Za-z]{2,}']] }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-stems: ' + x)); console.log('paper-stems: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
