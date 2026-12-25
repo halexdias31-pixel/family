@@ -301,7 +301,6 @@ const DENSE_ = { tokens: { from: 35, to: 46 }, rules: { from: 61, to: 62 } };
 const ONE_LOOK_ = { tokens: { from: 46, to: 55 }, rules: { from: 62, to: 67 } };
 /* THE FACE (owner, 7 Dec: the tutor and place cards as his reference design): two rules (the card centred, its round photo); every value derived. */
 const FACE_ = { rules: { from: 48, to: 50 } };
-const PHONE_ = { tokens: { from: 52, to: 56 }, rules: { from: 71, to: 73 } }; /* the phone's look (owner, 25 Dec): light mode's four traded tokens, and its two rules (the light scheme, the phone's text size) */
 /* THE ONE SMALL ROW (owner, 7 Dec: the answer pill and the actions one compact row): one rule. */
 const ROW_ONE_ = { rules: { from: 50, to: 51 } };
 /* CHESS (owner, 8 Dec: two-player chess back on the one card, js/chess.js): five as counted (the board, its squares, a dark square, a black piece, a marked square); every value derived. */
@@ -321,10 +320,11 @@ const MATH_ = { tokens: { from: 50, to: 51 }, rules: { from: 70, to: 71 } };
 /* THE PAGE ZOOMS ONLY WHEN PINCHED (owner, 23 Dec: a tap zoomed an iPhone into a 14 px box): one token, a typed box's --tag-fs the reader's own size (css/020-base.css; tools/tap-still.js). */
 const STILL_ = { tokens: { from: 51, to: 52 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
-function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
+function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { const names = new Set(); let n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
-    tokens += (src.replace(require('./lib/gen.js').COMMENT_RE, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
-  return { tokens, rules: n }; }
+    (src.replace(require('./lib/gen.js').COMMENT_RE, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).forEach(t => names.add(t.replace(/^[\s;{]/, '').replace(/\s*:$/, ''))); n += rules(src).filter(r => !TYPE_.test(r.sel) && r.sel.trim() !== ':root').length; });
+  /* a token is one look however often it is set (the phone's light scheme sets the same ones again: owner, 25 Dec); a :root rule holds tokens, not a look */
+  return { tokens: names.size, rules: n }; }
 function main() {
   const f = check().concat(reveals()).filter(x => x.at.split(':')[0] !== APPROVED_.file || APPROVED_.keep.test(x.rule)), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
@@ -340,8 +340,8 @@ function main() {
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    const cap = was.rules === PHONE_.rules.from ? PHONE_.rules.to : was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules === CALC_.rules.from ? CALC_.rules.to : was.rules === MATH_.rules.from && was.tokens === MATH_.tokens.from ? MATH_.rules.to : was.rules;
-    const tcap = was.tokens === PHONE_.tokens.from ? PHONE_.tokens.to : was.tokens === STILL_.tokens.from ? STILL_.tokens.to : was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.tokens.to : was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens === MATH_.tokens.from && was.rules === MATH_.rules.from ? MATH_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules === CALC_.rules.from ? CALC_.rules.to : was.rules === MATH_.rules.from && was.tokens === MATH_.tokens.from ? MATH_.rules.to : was.rules;
+    const tcap = was.tokens === STILL_.tokens.from ? STILL_.tokens.to : was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.tokens.to : was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens === MATH_.tokens.from && was.rules === MATH_.rules.from ? MATH_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
     const capP = was.rules === ONE_LOOK_.rules.from && was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.rules.to : was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === PAIR_.rules.from ? PAIR_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
     if (now.tokens > tcap || now.rules > capP) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');

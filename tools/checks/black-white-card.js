@@ -21,7 +21,7 @@ function run(read, tracked, plant) {
   const L = (/@media \(prefers-color-scheme: light\) \{ :root \{([^}]*)\}/.exec(t) || [])[1] || '', lv = n => ((new RegExp('--' + n + ':\\s*([^;]*);')).exec(L) || [])[1];
   if (!/:root \{ color-scheme: light dark; \}/.test(t)) out.push('css/010-tokens.css: the page does not offer both light and dark (color-scheme: light dark)');
   if (lv('bg') !== 'var(--light)' || lv('act') !== 'var(--dark)' || lv('card-line') !== 'var(--dark)') out.push('css/010-tokens.css: in light mode black and white do not trade places (page ' + lv('bg') + ', ink ' + lv('act') + ', edge ' + lv('card-line') + ')');
-  if (!/@supports \(font: -apple-system-body\) \{ html \{ font: -apple-system-body /.test(b)) out.push('css/020-base.css: the page does not start at the phone\'s own text size (-apple-system-body)');
+  if (!/^html \{ font-size: var\(--fs-text\); font: -apple-system-body /m.test(b)) out.push('css/020-base.css: the page does not start at the phone\'s own text size (-apple-system-body)');
   return out;
 }
 module.exports = { run, fail: 'a card is not black and white', pass: 'a card is black with a white edge, tags 1.5px',
