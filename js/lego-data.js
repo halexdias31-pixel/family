@@ -26,6 +26,8 @@ const LEGO_DATA_ = { shards: 256, hex: 16 };
       // the sets a part is in, [[setNum, non-spare qty in any colour]...], and the colours it has come in
       setsWithPart: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].s) || []; }); },
       coloursOf: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].c) || []; }); },
+      // a part's estimated grams (LDraw volume x ABS density), or null
+      weightOf: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].w) || null; }); },
       sets: function () { return json('sets.json'); },
       colours: function () { return json('colors.json'); }
     };
