@@ -70,7 +70,10 @@ function run() {
   const html = path.join(ROOT, 'index.html'), src = fs.readFileSync(html, 'utf8');
   const re = /window\.FILES = \[[^\]]*\];/;
   if (!re.test(src)) throw new Error('files-order: no window.FILES in index.html');
-  const w = writeIfChanged(html, src.replace(re, () => 'window.FILES = [' + names.map(n => "'" + n + "'").join(', ') + '];'));
+  /* LOADED ON DEMAND (owner, 25 Dec: never raise the first screen's budget): a file whose first comment says @lazy is left out of the first
+     bundle and asked for when a card first needs it (window.LATER and LAZY: tools/bundle.js bundle/lazy.js; js/shell.js lazyJs_). */
+  const lazy = out.filter(f => /@lazy\b/.test(fs.readFileSync(f, 'utf8').split('*/')[0])).map(f => path.basename(f, '.js')), list = a => '[' + a.map(n => "'" + n + "'").join(', ') + ']';
+  const w = writeIfChanged(html, src.replace(re, () => 'window.FILES = ' + list(names) + ';').replace(/window\.LATER = \[[^\]]*\];/, () => 'window.LATER = ' + list(lazy) + ';').replace(/window\.LAZY = \[[^\]]*\];/, () => 'window.LAZY = ' + list(lazy) + ';'));
   console.log('files-order: ' + names.length + ' files in dependency order' + (w ? ' (wrote index.html)' : ''));
 }
 module.exports = { order, run };

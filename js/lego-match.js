@@ -7,7 +7,7 @@
 //                   re-scored with colours from their full inventories. A set number given by the person skips the guess.
 //   progress(counts, inv): % complete over real pieces (spares left out), one entry per missing piece, and `complete` only when every
 //                   shortfall is covered by the set's own spares of that part and colour.
-const LEGO_MATCH_ = { rel: 0.15, uniform: 12, z: 2 };
+const LEGO_MATCH_ = { rel: 0.15, relSrc: 'tools/lego-data.js weights vs public weights: 3003 +15% (BrickLink 1.26 g opaque)', uniform: 12, uniformSrc: 'variance of a uniform rounding error = step^2 / 12', z: 2, zSrc: 'two standard deviations' };
 (function (root) {
   'use strict';
   function key(p, c) { return p + '|' + c; }
