@@ -162,7 +162,7 @@ function look(o) {
      changes (a record's own title, quoted under a card) are not in `own` */
   if (!/^en/i.test(document.documentElement.lang || 'en')) {
     const steps = [...S.querySelectorAll(':scope > p.chips button, [data-do="card-tool"], [placeholder]')].map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
-    const m = /\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
+    const m = /(?<!-)\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
     if (m) say('english-shown', JSON.stringify(m[0]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
   /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
   S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
