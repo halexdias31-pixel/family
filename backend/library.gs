@@ -375,7 +375,7 @@ function libSelfTest_(fileKey, c) {
   if (S(c.draw_answer)) {
     let d = null;
     try { d = JSON.parse(S(c.draw_answer)); } catch (err) { d = null; }
-    /* (an old key's `items`, or the one form's `pieces`: js/mark-draw.js drawOne_) */
+    /* (an old key, or the one form with its pieces: js/mark-draw.js drawOne_) */
     if (!d || !((Array.isArray(d.items) && d.items.length) || (d.one === 1 && Array.isArray(d.pieces) && d.pieces.length))) return { refuse: 'its draw_answer is not a drawing to mark by' };
   }
   return null;
