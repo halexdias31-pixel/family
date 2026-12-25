@@ -1033,7 +1033,7 @@ let ADDR_TAP_ = false;
 const addrOrder_ = base => { const S = new Map((TASK_KINDS.steps || []).filter(f => f.after).map(f => [f.detail, f.after])); let out = base.slice();
   base.forEach(c => { const a = S.get(c.detail); if (!a) return; const i = out.indexOf(c), j = out.findIndex(x => x.detail === a); if (j !== -1 && j < i) return;
     out.splice(i, 1); const k = out.findIndex(x => x.detail === a); out.splice(k === -1 ? out.length : k + 1, 0, c); }); return out; };
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, f.value)); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, typeof wordsEn_ === 'function' ? wordsEn_(f.value) : f.value)); /* in English, whatever the phone's language (wordsEn_) */ const q = p.toString(); return q ? '#' + q : ''; }
 /* ONE KEPT PATH PER PERSON (owner, 21 Dec): each person (or the guest) has their own last path on this device; one never opens another's. */
 function pathKey_() { return 'familyPath:' + (USER ? (USER.personId || '_me') : '_guest'); }
 let PATH_MOVED_ = false;
@@ -1041,7 +1041,7 @@ function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = fals
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); /* a value in any language: chosen by its English word (shared-levels.js spellKey_) */ STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
 /* NO LINK, THE FIRST FINDER STEP (owner, 4, 21 and 24 Dec; replaces reopening where you left off): atfamily.co.uk with no #path opens on the

@@ -49,6 +49,20 @@ function sayWords_(s) {
   const whole = one(t); if (whole != null || !/, /.test(t)) return whole == null ? t : whole;
   const parts = t.split(', ').map(one); return parts.every(p => p != null) ? parts.join(', ') : t;
 }
+/* A WORD BACK IN ENGLISH (live, 25 Dec: a shared English link opened the home screen on a pt-BR phone, as the address held "Tarefa"): the
+   reverse of sayWords_, so the address is one language (the records' own) and opens on any phone. js/shell.js addrRead_, pathAddr_ */
+const WORDS_EN_ = {};
+function wordsEn_(s) {
+  const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
+  const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l]; if (!D) return t;
+  const R = WORDS_EN_[l] || (WORDS_EN_[l] = Object.keys(D).reduce((m, k) => { if (typeof D[k] === 'string' && !(D[k].toLowerCase() in m)) m[D[k].toLowerCase()] = k; return m; }, {}));
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1), one = x => { const k = R[x.toLowerCase()]; if (k) return /^[A-Z]/.test(x) ? cap(k) : k;
+    const n = x.match(/^(.*\D) (\d+)$/), nk = n && R[n[1].toLowerCase()]; if (nk) return (/^[A-Z]/.test(x) ? cap(nk) : nk) + ' ' + n[2];
+    for (let i = 0; i < 12; i++) { const at = Date.UTC(COUNTRY_.anyYear, i, 1), w = new Intl.DateTimeFormat(locale_(), { month: 'long', timeZone: 'UTC' }).format(at);
+      if (w.toLowerCase() === x.toLowerCase()) return new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(at); }
+    return x; };
+  return t.split(', ').map(one).join(', ');
+}
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
   const w = (L && typeof L[key] === 'string') ? L[key] : WORDS_FILE[key];
