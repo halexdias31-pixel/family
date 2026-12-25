@@ -4,7 +4,7 @@
    pieces (data/lego-sets.json); set 42213 is named and its checklist (data/lego/42213.json) drawn part by part, what is missing said first, Done once
    every part is found; an unknown set is said so. The Room organiser (24 Dec: anyone's room) arranges a room written as lines: a line not understood
    is named by its number, the heavy books go on the lowest shelf, each object is drawn to scale. Gmail sync (settings.json gmailSync.on, off) is not shown.
-   Planted: the reader shows the whole text at once; the parts counted as lines; Gmail sync switched on; no checklist; heavy-low rule gone; bad lines ignored. because: should.once */
+   25 Dec: every room label whole and inside its object, at the biggest size that fits. Planted: labels one size; the reader shows the whole text at once; the parts counted as lines; Gmail sync switched on; no checklist; heavy-low rule gone; bad lines ignored. because: should.once */
 'use strict';
 const PLANTS = {
   whole: t => t.replace('w[i % w.length]', "w.join(' ')"),
@@ -12,6 +12,7 @@ const PLANTS = {
   list: t => t.replace('const F = legoFound_(set);', 'const F = legoFound_(set); return;'),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
+  cut: t => t.replace("return up > flat && flat < F.upright ? { size: up, upright: true } : { size: flat, upright: false }; };", "return { size: F.font, upright: false }; };"),
 };
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily';
 async function page(plant) {
@@ -38,11 +39,18 @@ async function page(plant) {
     fire(q('.room-text'), lines);
     await wait(() => /Bookcase/.test(tx('.room-out')) && !/example/i.test(tx('.room-out')));
     const shelves = [...document.querySelectorAll('#s-stuff .room-out .chips')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
-    return { ids, html, seen: [...seen], got, of, name, rows, before, after, unknown, unknownRows, example: example.slice(0, 200), room: tx('.room-out').slice(0, 300), shelves, objects: document.querySelectorAll('#s-stuff .room-fig .room-object').length };
+    /* a label's extent from its own drawing (its font size, its turn, a character's width), against its object's box: no layout needed */
+    const fits = (r, t) => { const s = parseFloat((/font-size:([\d.]+)/.exec(t.getAttribute('style') || '') || [])[1]) || 0, n = t.textContent.length * 0.6 * s, up = /rotate/.test(t.getAttribute('transform') || ''), w = +r.getAttribute('width'), h = +r.getAttribute('height');
+      return !!s && (up ? n <= h + 0.01 && s <= w + 0.01 : n <= w + 0.01 && s <= h + 0.01); };
+    const labels_ = () => [...document.querySelectorAll('#s-stuff .room-fig .room-object')].map(r => ({ name: r.nextElementSibling.textContent, inside: fits(r, r.nextElementSibling) }));
+    const T = labels_(), room0 = tx('.room-out').slice(0, 300), objects0 = document.querySelectorAll('#s-stuff .room-fig .room-object').length;
+    fire(q('.room-text'), 'shelves Bookcase: 3 x 70 x 30, 150 tall\nDesk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily'); await wait(() => /Laptop/.test(tx('.room-out')) && !/Books/.test(tx('.room-out')));
+    const T2 = labels_();
+    return { labels: T.concat(T2), ids, html, seen: [...seen], got, of, name, rows, before, after, unknown, unknownRows, example: example.slice(0, 200), room: room0, shelves, objects: objects0 };
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'whole', 'lines', 'list', 'heavy', 'bad'];
+const PAGE_PLANTS = ['', 'whole', 'lines', 'list', 'heavy', 'bad', 'cut'];
 function faults(read, plant) {
   const out = [];
   if (plant === 'gmailOn') {
@@ -66,13 +74,15 @@ function faults(read, plant) {
   const low = (g.shelves || []).filter(r => /^\d+–\d+ cm/.test(r)).pop() || '';
   if (!/^10–/.test(low) || !/Books/.test(low)) out.push('the heavy books are not on the lowest shelf: ' + JSON.stringify(g.shelves));
   if (g.objects !== 2) out.push('the room is not drawn object by object (' + g.objects + ' of 2)');
+  const cut = (g.labels || []).filter(l => /\u2026/.test(l.name) || !l.inside);
+  if (!(g.labels || []).length || cut.length) out.push('a room label is cut or outside its object: ' + JSON.stringify(cut.slice(0, 4)));
   return out;
 }
 module.exports = {
   fail: 'a tool under Task › Tool does not do its job end to end',
-  pass: 'Speed reader, LEGO verifier and Room organiser are tasks under Task › Tool drawn by card_: one word at a time; 7 of 943, a 192-line checklist to Done; a written room arranged heavy-low and drawn; Gmail sync off',
+  pass: 'Speed reader, LEGO verifier and Room organiser are tasks under Task › Tool drawn by card_: one word at a time; 7 of 943, a 192-line checklist to Done; a written room arranged heavy-low and drawn, every label whole inside its object; Gmail sync off',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'the parts counted as lines', p: 'lines' }, { what: 'no checklist', p: 'list' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'Gmail sync switched on', p: 'gmailOn' }],
+  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'the parts counted as lines', p: 'lines' }, { what: 'no checklist', p: 'list' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'Gmail sync switched on', p: 'gmailOn' }, { what: 'room labels at one size', p: 'cut' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
