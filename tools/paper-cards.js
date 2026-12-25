@@ -78,7 +78,7 @@ async function main() {
     const ms = Date.now() - t;
     /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
        offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
-    const asking = n ? 0 : await pg.evaluate(() => [...document.querySelectorAll('#s-stuff button')].filter(b => !ANY.test(b.textContent)).length).catch(() => 0);
+    const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !new RegExp(a).test(b.textContent)).length, ANY.source).catch(() => 0);
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
