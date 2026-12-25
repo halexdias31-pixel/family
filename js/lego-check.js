@@ -1,0 +1,107 @@
+// @lazy (loaded when a LEGO check card is first drawn: tools/files-order.js, js/shell.js lazyJs_)
+// THE LEGO CHECK, PHOTOS TO RESULT (owner 25 Dec: a result only when sure, else more photos). Per photo: the scale (the Really Useful Box's
+// walls, else an A4 sheet), the pieces (js/lego-recog.js segment and measure), only the reference bins near their sizes, then each piece's part
+// and colour. Per check: the count (median over a batch's shaken photos, js/lego-match.js), the set (typed, else matched from the pieces), every
+// photo looked at again knowing the set, % complete and the missing pieces, each closed batch's weight checked.
+// SURE is two measured gates, never hand-picked: the set's margin over the next best (unless typed) and, in every batch, how far its photos
+// agree piece for piece; both thresholds are derived by tools/lego-accuracy.js (`threshold`: the lowest value above every wrong answer it
+// measured) into data/rebrickable/sure.json with the data. No file, or a gate it could not set, means never sure.
+const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of one batch', cands: 5, candsSrc: 'as js/lego-recog.js recognise asks partOf', maxSide: 2000, maxSideSrc: 'about 0.17 mm a pixel over the 335 mm box: finer than the 0.32 mm the recogniser is measured at (tools/lego-render.js DEFAULTS)', pc: 1, pcSrc: 'one decimal place', unseen: '?', unseenSrc: 'a piece found but not named: its own key, so it never agrees' };
+(function (root) {
+  'use strict';
+  var K = LEGO_CHECK_;
+  // the matcher and recogniser, taken when first used (in the page they may load after this file)
+  var NODE = typeof module === 'object' && module.exports, M = {}, Rc = {};
+  ['key', 'count', 'match', 'weigh', 'progress'].forEach(function (k) { M[k] = function () { var m = NODE ? require('./lego-match.js') : root.LegoMatch; return m[k].apply(m, arguments); }; });
+  ['again', 'scaleFromBox', 'scaleFromSheet', 'segment', 'measure', 'partOf', 'colourOf', 'decide'].forEach(function (k) { Rc[k] = function () { var m = NODE ? require('./lego-recog.js') : root.LegoRecog; return m[k].apply(m, arguments); }; });
+  var RULERS = function () { return (NODE ? require('./lego-recog.js') : root.LegoRecog).RULERS; };
+  // how far a batch's photos agree: the share of what was seen (each part and colour, and each piece not named) counted the same in every photo
+  function agreement(photos) {
+    if (!photos || photos.length < K.minPhotos) return 0;
+    var per = photos.map(function (list) { var m = {}; list.forEach(function (r) { var k = r.part == null ? K.unseen : M.key(r.part, r.color); m[k] = (m[k] || 0) + 1; }); return m; });
+    var keys = {}; per.forEach(function (m) { Object.keys(m).forEach(function (k) { keys[k] = 1; }); });
+    var all = Object.keys(keys); if (!all.length) return 0;
+    return all.filter(function (k) { return k !== K.unseen && per.every(function (m) { return (m[k] || 0) === (per[0][k] || 0); }); }).length / all.length;
+  }
+  // the best set's lead over the next (a ranked list from LegoMatch.match)
+  function margin(ranked) { return ranked && ranked[0] ? ranked[0].score - (ranked[1] ? ranked[1].score : 0) : 0; }
+  // A GATE FROM MEASURED SAMPLES [{v, right}]: the lowest value a right answer had above every wrong answer's value; null when none is
+  // (no right answer stands above the wrong ones), and then that gate never opens.
+  function threshold(samples) {
+    var wrong = -Infinity, best = null; samples.forEach(function (s) { if (!s.right && s.v > wrong) wrong = s.v; });
+    samples.forEach(function (s) { if (s.right && s.v > wrong && (best === null || s.v < best)) best = s.v; });
+    return best;
+  }
+  // sure: every batch's photos agree at least as the measured gate, the set typed or ahead by its measured margin, every weighed batch fits
+  function sure(st, T) {
+    if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length) return false;
+    return st.agree.every(function (a) { return a >= T.agree; }) && (st.typed || st.margin >= T.margin) && st.weights.every(function (w) { return !w || w.fits; });
+  }
+  // THE CHECK: batches [{photos: [pieces found...], weight: typed or null}]; D: readers (js/lego-data.js) with total(set), refs, pal; opt {set, T}
+  function evaluate(batches, D, opt) {
+    opt = opt || {};
+    var used = batches.filter(function (b) { return b.photos.length; }), counts = M.count(used.map(function (b) { return b.photos; }));
+    var typed = String(opt.set || '').trim(), out = { sure: false, set: null, margin: 0, agree: [], weights: [], progress: null };
+    if (!Object.keys(counts).length) return Promise.resolve(out);
+    var pick = typed ? D.loadSet(typed).then(function (inv) { return inv ? { set: typed, inv: inv, typed: true } : null; }) : Promise.resolve(null);
+    return pick.then(function (p) {
+      if (p) return p;
+      return M.match(counts, D).then(function (ranked) { if (!ranked.length) return null; out.margin = margin(ranked);
+        return D.loadSet(ranked[0].set).then(function (inv) { return inv ? { set: ranked[0].set, inv: inv, typed: false } : null; }); });
+    }).then(function (p) {
+      if (!p) return out;
+      var again = used.map(function (b) { return b.photos.map(function (g) { return Rc.again(g, D.refs, D.pal, p.inv); }); });
+      var parts = {}; p.inv.p.forEach(function (r) { parts[r[0]] = 1; }); var W = {};
+      return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
+        out.set = p.set; out.agree = again.map(agreement);
+        out.weights = used.map(function (b, i) { return b.weight != null ? M.weigh(M.count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
+        out.progress = M.progress(M.count(again), p.inv, p.inv.n);
+        out.sure = sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
+        return out; });
+    });
+  }
+  // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
+  function scaleOf(img) { return Rc.scaleFromBox(img, RULERS().rub9) || Rc.scaleFromSheet(img, RULERS().a4); }
+  function measures(img, mmPerPx) {
+    var seg = Rc.segment(img);
+    return seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return Rc.measure(seg, r, mmPerPx); });
+  }
+  function piecesOf(ms, refs, pal, coloursOf) {
+    return ms.map(function (m) { var p = Rc.partOf(m, refs, K.cands), c = Rc.colourOf(m, pal), j = Rc.decide(m, p, pal, coloursOf);
+      return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
+  }
+  var api = { K: K, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
+})(this);
+
+/* IN THE PAGE: each LEGO card's form keeps its batches; a photo is read, its pieces found and the check worked out again; the card's result
+   row says the % and one tag per missing piece only when sure, else "more photos needed". */
+if (typeof document !== 'undefined') (function () {
+  const LC = LegoCheck, ST = new WeakMap();
+  let ENV = null;
+  const env = () => ENV || (ENV = (() => { const R = LegoData.readers(get_), bins = {};
+    return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json')]).then(([c, s, T]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
+      return Object.assign({}, R, { pal: c ? LegoRecog.palette(c) : null, total: k => total[k], T: T || null, refs: [], have: new Set(),
+        bin: b => bins[b] || (bins[b] = get_('data/rebrickable/ref/' + b + '.json').then(L => (L || []).map(LegoRecog.unpack))) }); }); })());
+  const stOf = f => ST.get(f) || (ST.set(f, { batches: [{ photos: [], weight: null }], n: 0, said: [] }), ST.get(f));
+  const pixels = file => Promise.resolve().then(() => createImageBitmap(file)).then(bm => { const s = Math.min(1, LC.K.maxSide / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); const g = c.getContext('2d'); g.drawImage(bm, 0, 0, c.width, c.height);
+    return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data, ch: 4 }; });
+  function show(f, res) { const at = f.querySelector('.task-result'); if (!at) return; const st = stOf(f), P = res && res.progress;
+    const said = st.said.map(t => pill_('said', { text: t })).join('');
+    at.innerHTML = said + (res && res.sure && P ? [pill_('said', { text: P.complete && !P.missing.length ? { w: 'lego-complete' } : { w: 'lego-pc', vars: { p: String(+P.percent.toFixed(LC.K.pc)) } } })]
+      .concat(P.missing.map(m => pill_('said', { text: String(m.name || m.part) }))).join('') : pill_('said', { text: { w: 'lego-more-photos' } })); }
+  function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
+    return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { show(f, res); return res; }); }
+  window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
+    return Promise.all([env(), pixels(file)]).then(([E, img]) => { const sc = LC.scaleOf(img); if (!sc || !E.pal) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }
+      const ms = LC.measures(img, sc.mmPerPx), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b));
+      return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
+        const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
+        return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
+          st.batches[st.batches.length - 1].photos.push(LC.piecesOf(ms, E.refs, E.pal, p => cols[p])); return work(f); }); }); })
+      .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
+  window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
+    b.weight = typed; st.batches.push({ photos: [], weight: null }); return work(f); };
+  window.legoShow_ = show;
+})();

@@ -2,17 +2,18 @@
    screens). As a guest at Task › Tool, each drawn by the one card_ (its activity's `draw`): the Speed reader shows typed text one word at a time.
    The LEGO check card has a set number (42213 named from data/lego-sets.json), a photo tag whose photos become tags with a progress tag
    "Photo n of m", a weight box whose typed weight closes a batch at the resolution it was typed in (184 g: to 1 g; 0.18 kg: to 0.01 kg), and a
-   result that says recognition is not built yet (no % and no missing pieces: never a made-up result); no parts list, no checklist. The Room
+   result that says more photos are needed while not sure (no % and no missing pieces: never a made-up result; tools/checks/lego-check.js
+   proves the sure case); no parts list, no checklist. The Room
    organiser card has the same photo tag, says recognition is not built yet, names a line not understood, and draws an isometric view
    (polygons) where the heavy books are on the lowest shelf and every label sits on its own ground, inside the view, overlapping no other.
    Gmail sync (settings.json gmailSync.on, off) is not shown. Planted breaks: each of those undone. */
 'use strict';
-const NOT_YET = /not built yet/;
+const NOT_YET = /not built yet/, MORE = /More photos needed/;
 const PLANTS = {
   whole: t => t.replace('w[i % w.length]', "w.join(' ')"),
   progress: t => t.replace("if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });", ''),
   res: t => t.replace("r = Math.pow(10, -((m[2] || '').length));", 'r = 1;'),
-  fake: t => t.replace("text: { w: 'lego-recog-not-yet' }", "text: '100%'"),
+  fake: t => t.replace("text: { w: 'lego-more-photos' }", "text: '100%'"),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
   overlap: t => t.replace('for (let n = 0; n < I.tries && boxes.some(', 'for (let n = 0; n < 0 && boxes.some('),
@@ -71,7 +72,7 @@ function faults(read, plant) {
   const [b1, b2] = g.batches || [];
   if ((g.batches || []).length !== 2 || !/^Batch 1: 184 g, to within 1 g$/.test(b1 || '') || !/^Batch 2: 0[.,]18 kg, to within 0[.,]01 kg$/.test(b2 || '')) out.push('typed weights do not close batches at their resolution: ' + JSON.stringify(g.batches));
   if (g.tagsAfter !== 0) out.push('a closed batch keeps its photo tags (' + g.tagsAfter + ')');
-  if (!NOT_YET.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say recognition is not built yet, or shows a result: "' + g.result + '"');
+  if (!MORE.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say more photos are needed, or shows a result: "' + g.result + '"');
   if (!NOT_YET.test(g.roomNote) || !g.roomPhotos) out.push('the room card has no photo tag or does not say recognition is not built yet');
   if (!/not understood: 2(?!\d)/.test(g.roomNote)) out.push('a room line not understood is not named: ' + g.roomNote.slice(0, 200));
   if (!(g.polys > 10)) out.push('the room is not drawn as an isometric view (' + g.polys + ' faces)');
@@ -88,7 +89,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'a task under Task › Tool does not do its job end to end',
-  pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and honestly shows no result; the Room organiser task places the room heavy-low in an isometric view, every label on its own ground, uncut and apart; Gmail sync not shown',
+  pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser task places the room heavy-low in an isometric view, every label on its own ground, uncut and apart; Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'labels left overlapping', p: 'overlap' }, { what: 'labels without ground', p: 'ground' }],
 };
