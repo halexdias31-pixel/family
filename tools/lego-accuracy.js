@@ -27,18 +27,13 @@ for (const s of pool) { if (test.length >= +arg('--sets', 6) && distract.length 
 const libParts = [...new Set([...test, ...distract].flatMap(s => inv(s).p.map(r => r[0])))];
 console.log(`test sets: ${test.join(' ')}; library: ${libParts.length} parts from ${test.length + distract.length} sets`);
 
-// THE REFERENCES: each part alone, in each rest, at three turns, in one grey; measured exactly as a photo's pieces are.
-const opt = R_.DEFAULTS, mmPerPx = 0.4 / opt.scale, refs = [];
-for (const p of libParts) {
-  const t = getTris(p); if (!t || !t.length) continue;
-  for (const m of R_.rests(t)) for (const a of [0, 0.5, 1.2]) {
-    const tt = R_.turnY(R_.apply(t, m), a), b = R_.bounds(tt), g = 12;
-    const o = Object.assign({}, opt, { boxW: b.mx[0] - b.mn[0] + 2 * g, boxH: b.mx[2] - b.mn[2] + 2 * g });
-    const r = R_.render([{ piece: { part: p, color: 71 }, tris: tt, dx: g - b.mn[0], dy: -b.mx[1], dz: g - b.mn[2] }], colours, o, 7);
-    const seg = Rec.segment({ w: r.w, h: r.h, data: r.rgb, ch: 3 }), big = seg.regions.sort((x, y) => y.pix.length - x.pix.length)[0];
-    if (big) refs.push(Object.assign({ part: p }, Rec.measure(seg, big, mmPerPx)));
-  }
-}
+// THE REFERENCES: made by tools/lego-refs.js, as the site gets them. With --refs <dir> (its built bins) the whole database is the
+// library, packed and unpacked exactly as the page reads it; otherwise only the test and distractor sets' parts.
+const REFS = arg('--refs', null), refs = [];
+if (REFS) fs.readdirSync(REFS).forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
+else { const { refsOf } = require('./lego-refs.js'); libParts.forEach(p => refsOf(p, getTris, colours).forEach(m => refs.push(Rec.unpack(Rec.pack(p, m))))); }
+const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
+const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
 console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
 
@@ -91,7 +86,7 @@ const pal = Rec.palette(colours);
   }
   const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : 'n/a';
   const lines = [
-    `pieces drawn: ${S.pieces} in ${S.sets} sets x ${SHAKES} shaken photos; library ${libParts.length} parts (${refs.length} references)`,
+    `pieces drawn: ${S.pieces} in ${S.sets} sets x ${SHAKES} shaken photos; library ${libSize} parts (${refs.length} references)`,
     `found as a separate piece: ${pc(S.found, S.pieces)} (merged with a neighbour: ${pc(S.split, S.pieces)})`,
     `part right: ${pc(S.part, S.pieces)}; colour right: ${pc(S.colour, S.pieces)}; both right: ${pc(S.both, S.pieces)}`,
     `pieces counted right (part and colour, per batch), set known: ${pc(S.againRight, S.againOf)}`,

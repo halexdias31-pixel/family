@@ -6,7 +6,7 @@
 //   4. its colour: the median CIELAB of its inner, lit pixels, nearest of the palette (every Rebrickable colour, trans ones as seen on white);
 //   5. its part: the nearest of the reference pieces (measures of known parts, made the same way), size first, then the small picture.
 // Pure functions over an RGB(A) pixel array, the same in the page and in node (tools/lego-accuracy.js measures it).
-const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labL: [116, 16], labA: 500, labB: 200, sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 25, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16 };
+const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, srgbKneeSrc: 'IEC 61966-2-1 (sRGB)', srgbLinearSrc: 'IEC 61966-2-1 (sRGB)', srgbOffSrc: 'IEC 61966-2-1 (sRGB)', srgbGammaSrc: 'IEC 61966-2-1 (sRGB)', rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labKneeSrc: 'CIE 1976 L*a*b* (CIE 15)', labSlopeSrc: 'CIE 1976 L*a*b* (CIE 15)', labL: [116, 16], labA: 500, labB: 200, labASrc: 'CIE 1976 L*a*b*', labBSrc: 'CIE 1976 L*a*b*', sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 2, shadeFloor: 3, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16, hexSrc: 'base 16', bin: 0.15, binSrc: 'half the size gate (0.25-0.3): a piece needs its own bin and its neighbours only', levels: 15, levelsSrc: '4 bits a value: 2^4 - 1', sizeDp: 100, shadeWeight: 0.5, nibble: 4, sextet: 6, wallShare: 0.6, wallShareSrc: 'a wall runs most of the box side; pieces in one row cover far less' };
 (function (root) {
   'use strict';
   var K = LEGO_RECOG_;
@@ -78,8 +78,11 @@ const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 
     var mask = new Float32Array(G * G), shd = new Float32Array(G * G), cnt = new Float32Array(G * G);
     for (i = 0; i < n; i++) { var gx = Math.floor((U[i] - cu + half) / (2 * half) * G), gy = Math.floor((V[i] - cv + half) / (2 * half) * G);
       if (gx < 0 || gy < 0 || gx >= G || gy >= G) continue; var g = gy * G + gx; cnt[g]++; shd[g] += seg.L[r.pix[i]] - Lmed; }
+    // shading relative to the piece's own spread of lightness (so a black piece's faint studs count as a white one's): contrast-free
+    var mean = 0, sq = 0; Ls.forEach(function (x) { mean += x; }); mean /= Ls.length; Ls.forEach(function (x) { sq += (x - mean) * (x - mean); });
+    var span = Math.max(K.shadeSpan * Math.sqrt(sq / Ls.length), K.shadeFloor);
     var cell = (2 * half / G) * (2 * half / G);
-    for (i = 0; i < G * G; i++) { mask[i] = Math.min(1, cnt[i] / cell); shd[i] = cnt[i] ? Math.max(-1, Math.min(1, shd[i] / cnt[i] / K.shadeSpan)) : 0; }
+    for (i = 0; i < G * G; i++) { mask[i] = Math.min(1, cnt[i] / cell); shd[i] = cnt[i] ? Math.max(-1, Math.min(1, shd[i] / cnt[i] / span)) : 0; }
     // colour: the region's core (eroded up to 3 pixels while a fifth of it is left), lightest three quarters: edges blend with the sheet
     var core = inR.slice();
     for (var e = 0; e < 3; e++) { var nx = core.slice(), left = 0;
@@ -125,7 +128,7 @@ const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 
     for (var f = 0; f < 4; f++) { var s = 0;
       for (var y = 0; y < G; y++) for (var x = 0; x < G; x++) {
         var xx = f & 1 ? G - 1 - x : x, yy = f & 2 ? G - 1 - y : y, i = y * G + x, j = yy * G + xx;
-        var dm = a.mask[i] - b.mask[j], ds = a.shd[i] - b.shd[j]; s += dm * dm + 0.5 * ds * ds; }
+        var dm = a.mask[i] - b.mask[j], ds = a.shd[i] - b.shd[j]; s += dm * dm + K.shadeWeight * ds * ds; }
       if (s < best) best = s; }
     return Math.sqrt(best / (G * G));
   }
@@ -151,8 +154,9 @@ const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 
   }
   // AGAIN, KNOWING THE SET (given by the person, or worked out): only the set's parts, each in only its colours in the set.
   function again(found, refs, pal, inv) {
-    var cols = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); });
-    var mine = refs.filter(function (r) { return r.part in cols; });
+    // a printed part (…pr0001, …pat01) has its plain part's shape: the plain part's references stand in for it, under the printed id
+    var cols = {}, plain = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); plain[r[0].replace(/(pr|pat)\d.*$/, '')] = r[0]; });
+    var mine = []; refs.forEach(function (r) { if (r.part in cols) mine.push(r); else if (r.part in plain && !(plain[r.part] in cols && refs.some(function (q) { return q.part === plain[r.part]; }))) mine.push(Object.assign({}, r, { part: plain[r.part] })); });
     return found.map(function (f) { var j = decide(f.m, partOf(f.m, mine, 5), pal, function (p) { return cols[p]; });
       return Object.assign({}, f, j ? { part: j.part, color: j.color } : {}); });
   }
@@ -163,6 +167,38 @@ const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 
     return seg.regions.map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
   }
-  var api = { lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
+  // REFERENCES AS DATA (tools/lego-refs.js writes them, the page reads them): sorted into size bins (log length x log width), so a piece
+  // needs only the bins near its own size; the small picture is packed 4 bits a value (mask high, shading low), base64.
+  function binOf(len, wid) { return Math.round(Math.log(len) / K.bin) + '_' + Math.round(Math.log(wid) / K.bin); }
+  function binsNear(m) { var out = [], a = Math.round(Math.log(m.len) / K.bin), b = Math.round(Math.log(m.wid) / K.bin), ra = Math.ceil(K.sizeGate[0] / K.bin), rb = Math.ceil(K.sizeGate[1] / K.bin);
+    for (var i = -ra; i <= ra; i++) for (var j = -rb; j <= rb; j++) out.push((a + i) + '_' + (b + j)); return out; }
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var NB = K.nibble, SX = K.sextet, BY = NB + NB, LO = (1 << NB) - 1, S6 = (1 << SX) - 1;
+  function pack(part, m) {
+    var bytes = [], i; for (i = 0; i < G * G; i++) bytes.push((Math.round(m.mask[i] * K.levels) << NB) | Math.round((m.shd[i] + 1) / 2 * K.levels));
+    var s = ''; for (i = 0; i < bytes.length; i += 3) { var n = (bytes[i] << BY + BY) | ((bytes[i + 1] || 0) << BY) | (bytes[i + 2] || 0);
+      s += B64[n >> SX * 3 & S6] + B64[n >> SX + SX & S6] + B64[n >> SX & S6] + B64[n & S6]; }
+    var q = function (x) { return Math.round(x * K.sizeDp) / K.sizeDp; };
+    return [part, q(m.len), q(m.wid), q(m.fill), m.holes, s];
+  }
+  function unpack(r) {
+    var s = r[5], bytes = [], i; for (i = 0; i < s.length; i += 4) { var n = (B64.indexOf(s[i]) << SX * 3) | (B64.indexOf(s[i + 1]) << SX + SX) | (B64.indexOf(s[i + 2]) << SX) | B64.indexOf(s[i + 3]);
+      bytes.push(n >> BY + BY & K.byte, n >> BY & K.byte, n & K.byte); }
+    var mask = new Float32Array(G * G), shd = new Float32Array(G * G);
+    for (i = 0; i < G * G; i++) { mask[i] = (bytes[i] >> NB) / K.levels; shd[i] = (bytes[i] & LO) / K.levels * 2 - 1; }
+    return { part: r[0], len: r[1], wid: r[2], fill: r[3], holes: r[4], mask: mask, shd: shd };
+  }
+  // THE SCALE FROM THE BOX (owner: the same known transparent box every time): its walls are long straight faint lines, so the outermost
+  // rows and columns where at least K.wallShare of the pixels differ from the sheet are its inner edges; the box's stated inner size over
+  // their spacing is millimetres a pixel. boxMm: [long side, short side] (a fact only the owner can give). Null when no walls are found.
+  function scaleFromBox(img, boxMm) {
+    var seg = segment(img, { minPx: 1 }), w = seg.w, h = seg.h, col = new Float32Array(w), row = new Float32Array(h), x, y;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (seg.label[y * w + x] >= 0) { col[x]++; row[y]++; }
+    var edge = function (a, n, len) { var lo = -1, hi = -1; for (var i = 0; i < n; i++) if (a[i] >= K.wallShare * len) { if (lo < 0) lo = i; hi = i; } return [lo, hi]; };
+    var cx = edge(col, w, h), ry = edge(row, h, w); if (cx[0] < 0 || ry[0] < 0 || cx[1] - cx[0] < 2 || ry[1] - ry[0] < 2) return null;
+    var pw = cx[1] - cx[0], ph = ry[1] - ry[0], big = Math.max(pw, ph), small = Math.min(pw, ph);
+    return { mmPerPx: (boxMm[0] / big + boxMm[1] / small) / 2, rect: [cx[0], ry[0], cx[1], ry[1]] };
+  }
+  var api = { scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);
