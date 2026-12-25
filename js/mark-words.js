@@ -139,11 +139,13 @@ function mwFeatures_(A, raw, of, source) {
 function mwPlace_(L, score, share, F, of) { /* called only for a relevant attempt: the lowest level's lowest mark at least */
   if (!L.length) return { marks: 0, level: 0 };
   if (score < MW_.floor) return { marks: Math.min(of, L[0].lo), level: L[0].n };
-  let at = Math.min(L.length - 1, Math.floor(score * L.length - 1e-9));
-  const reach = Math.max(0, Math.min(L.length - 1, Math.ceil(share * L.length) - 1)); if (at > reach) at = reach;
+  /* THE SCHEME'S OWN BAND EDGES are the cuts: a level is reached at the share of the marks below it (Level 3 of 5–6 out of 8 at 4/8), so a
+     scheme with uneven bands cuts unevenly; the measures (score) and the points met (share) must each reach it */
+  const top = L[L.length - 1].hi || of, cut = l => (l.lo - 1) / top, lvl = v => { let k = 0; L.forEach((l, i) => { if (v >= cut(l) - 1e-9) k = i; }); return k; };
+  let at = lvl(score); const reach = lvl(share); if (at > reach) at = reach;
   if (at === L.length - 1 && L.length > 1 && F.length < MW_.topLength) at--;
-  const band = L[at], into = at < Math.floor(score * L.length - 1e-9) ? 1 : score * L.length - at;
-  return { marks: Math.min(of, band.lo + Math.round((band.hi - band.lo) * Math.max(0, Math.min(1, into)))), level: band.n };
+  const band = L[at], span = (band.hi - band.lo + 1) / top, into = at < lvl(score) ? 1 : (score - cut(band)) / span;
+  return { marks: Math.min(of, band.lo + Math.floor((band.hi - band.lo + 1) * Math.max(0, Math.min(1 - 1e-9, into)))), level: band.n };
 }
 /* THE ENTRY: { marks, of, level, met, missed } (a blank answer 0), or null where the scheme gives nothing to check. `lex` optional; `source`
    the extract a quotation must come from, where held; `task` the question's own words, for a writing task's relevance. */
