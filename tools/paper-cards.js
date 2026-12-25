@@ -115,13 +115,13 @@ async function main() {
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
     if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' : '')); }
     if (r.bad.length) { F.push(p.id + ' card shape: ' + r.bad.join('; '));c('card-shape', p.id, r.bad[0]); }
-    const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks), j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
+    const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks && !W.some(y => y.q !== x.q && String(y.q).startsWith(x.q) && /^[a-z]/.test(String(y.q).slice(String(x.q).length)))) /* (a shared start, "6c" over 6c(i), (ii), asks nothing and has no marks: owner, 25 Dec) */, j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
       if (e.length) { F.push(p.id + ': ' + e.length + ' question(s) with no words (Q' + e.map(x => x.q).join(', Q') + ')');c('empty-words', p.id, 'Q' + e.map(x => x.q).slice(0, 5).join(', Q')); }
       if (m.length) { F.push(p.id + ': ' + m.length + ' question(s) with no marks total');c('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
       const jk = {}; j.forEach(x => x.junk.forEach(h => { const k = h.split(' ')[0]; (jk[k] = jk[k] || []).push('Q' + x.q + ' ' + h.slice(k.length + 1)); }));
       Object.keys(jk).forEach(k => { F.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)');c('junk:' + k, p.id, jk[k][0]); });
       if (!s.length) { F.push(p.id + ': no Mark scheme on any question');c('no-scheme', p.id); }
-      else if (s.length < W.length) { F.push(p.id + ': Mark scheme missing on ' + (W.length - s.length) + ' of ' + W.length + ' questions');c('scheme-partial', p.id, (W.length - s.length) + ' of ' + W.length); }
+      else { const A = W.filter(x => x.marks || m.includes(x)) /* (a shared start has no scheme of its own) */; if (s.length < A.length) { F.push(p.id + ': Mark scheme missing on ' + (A.length - s.length) + ' of ' + A.length + ' questions');c('scheme-partial', p.id, (A.length - s.length) + ' of ' + A.length); } }
       if (s.length && W.schemeOpens === false) { F.push(p.id + ': its Mark scheme opened to nothing');c('scheme-empty', p.id); }
       if (W.schemeStem) { F.push(p.id + ': its Mark scheme shows the question itself');c('scheme-is-stem', p.id); } }
     done++; res[p.id] = { F, C };
