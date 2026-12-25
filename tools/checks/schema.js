@@ -2,10 +2,11 @@
    (1) a small made-up fixture: the good task and person must pass, and each bad row must be caught by its own rule (so the validator keeps
    looking: minutes, money, datetime, url, ref, list, word from a master list, repeat, entry, object, unknown, required); and
    (2) the repo's built library items (js/kinds.js): the violations by kind, field and rule may only go down. BASE is today's count; when a
-   count drops, lower it here in the same PR (a count above BASE, or a new field/rule, fails). The Ledger is never read here
+   count drops, tools/ratchet-lower.js lowers WORDS on main (a count above BASE, or a new field/rule, fails). The Ledger is never read here
    (tools/schema-report.js --ledger reads a saved copy by hand). Planted: a bad length in the fixture's good task; a new unknown field in
    the library. because: should.once */
 'use strict';
+const R = require('../lib/ratchet.js');
 const V = require('../lib/schema.js');
 const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience became shared_with the guest, its key went after chess-key-13dec (2 -> 0) */
 };
@@ -65,9 +66,10 @@ function run(read, tracked, plant) {
     if (SJ.labels !== undefined) out.push('schema.json has hand-written labels: every label is the name of its detail in words (owner, 21 Dec); rename a detail that reads badly');
     const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(rule));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
+    if (!plant && asLabel.length < LABEL_WORDS) R.js('tools/checks/schema.js', /LABEL_WORDS = (\d+)/, asLabel.length);
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
-      if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
+      if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); else if (!plant && total < WORDS) R.js('tools/checks/schema.js', /const WORDS = (\d+)/, total); }
     /* label_ runs (js/view.js): a schema.json label first, else the name in words */
     { let vw = read('js/view.js'); if (plant && plant.p === 'labels') vw = vw.replace('return capFirst_(sayWords_(s));', 'return ((TASK_KINDS.schema || {}).labels || {})[p] || capFirst_(s);');
       const i = vw.indexOf('const label_ = '), src = i < 0 ? '' : vw.slice(i, vw.indexOf('};\n', i) + 3), C = { TASK_KINDS: { schema: { labels: { made_by: 'Who made it' } } }, colName_: f => f, detailUnit_: () => '', detailSuffix_: () => '', capFirst_: t => t ? t[0].toUpperCase() + t.slice(1) : t, sayWords_: t => t };

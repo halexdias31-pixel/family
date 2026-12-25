@@ -2,8 +2,9 @@
    a break by searching for a line of code, ties that code's local variable names to the check, so renaming `items` to `tasks` broke seven
    checks that tested nothing about behaviour). Counts the string and regex literals in tools/checks/*.js that quote code naming a local
    `item` or `items` (a call's argument, a member read, a parameter list); each check should run the code on made-up records instead, or plant
-   its break on something the fault itself names. ALLOW only goes down: above it fails, below it fails until ALLOW is lowered. A rule of tools/ci.js. */
+   its break on something the fault itself names. ALLOW only goes down: above it fails, below it passes and tools/ratchet-lower.js lowers it on main. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const ALLOW = 0;
 const { LIT } = require('../source-audit.js');
 const quotes = lit => { const s = lit.replace(/\\(.)/g, '$1');
@@ -18,7 +19,7 @@ function run(text, tracked, plant) {
   const at = count(files), n = Object.keys(at).reduce((s, f) => s + at[f], 0), out = [];
   const where = Object.keys(at).sort((a, b) => at[b] - at[a]).slice(0, 6).map(f => f + ' ' + at[f]).join(', ');
   if (n > (plant ? 0 : ALLOW)) out.push(n + ' literal(s) in the checks quote code by its local item/items names, above the ' + (plant ? 0 : ALLOW) + ' allowed (' + where + '): run the code on made-up records instead');
-  if (!plant && n < ALLOW) out.push('only ' + n + ' such literal(s) left: lower ALLOW in tools/checks/text-ratchet.js from ' + ALLOW + ' to ' + n);
+  if (!plant && n < ALLOW) R.allow('tools/checks/text-ratchet.js', n);
   return out;
 }
 module.exports = { run, count,
