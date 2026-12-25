@@ -18,7 +18,7 @@ const PAGE_PLANTS = {
   listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.detail])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.detail])).forEach('),
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
   qualsplit: t => t.replace('if (ps.length) pills.push(', 'ps.forEach(t => pills.push({ f: f.detail, v: t, say: t })); if (false) pills.push('),
-  qualboard: t => t.replace("const CARD_REC_MORE_ = ['board',", "const CARD_REC_MORE_ = ['none',"),
+  qualboard: t => t.replace('const CARD_REC_MORE_ = /^(board|', 'const CARD_REC_MORE_ = /^(none|'),
   fieldword: t => t.replace('const cardDetailWord_ = ', 'const cardDetailWord_ = () => false, cardFieldWordAll_ = '),
   alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;'),
   nonote: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }") };

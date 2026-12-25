@@ -568,8 +568,8 @@ const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function'
 const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
 const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
 /* WHAT A RECORD'S TAG SAYS ONLY WHEN TAPPED (owner, 24 Dec: a qualification's board and year). */
-const CARD_REC_MORE_ = ['board', 'received', 'completed', 'institution'];
-const cardRecMore_ = v => CARD_REC_MORE_.map(k => v && v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
+const CARD_REC_MORE_ = /^(board|received|completed|institution)$/;
+const cardRecMore_ = v => Object.keys(v || {}).filter(k => CARD_REC_MORE_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
 const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.detail) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
@@ -585,7 +585,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       /* A RECORD IS ONE TAG (owner, 24 Dec; replaces the 13 Dec split into a subject tag and a level tag): a qualification says its
          subject, level and grade as one tag ("Maths A-Level B"); its board and year show when it is tapped (view.js cardToolPart_ rec:).
          Never a kind word or an id; a part the path chose is said once, there. tools/checks/card-spec.js */
-      if (v && typeof v === 'object' && !Array.isArray(v)) { const ps = cardParts_v_(CARD_REC_MORE_.reduce((o, k) => (delete o[k], o), Object.assign({}, v))).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t))), i = (x[f.detail] || []).indexOf(v);
+      if (v && typeof v === 'object' && !Array.isArray(v)) { const ps = cardParts_v_(Object.keys(v).filter(k => !CARD_REC_MORE_.test(k)).reduce((o, k) => (o[k] = v[k], o), {})).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t))), i = (x[f.detail] || []).indexOf(v);
         if (ps.length) pills.push({ f: f.detail, v: ps.join(' '), say: ps.join(' '), more: cardRecMore_(v).length && i !== -1 ? i : null }); return; }
       if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
