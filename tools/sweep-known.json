@@ -18,24 +18,6 @@
    "match": "^question=.*not clickable",
    "route": "library slices (js/learn.js), unverified",
    "why": "the same moment as the never-settled above: the next question tag not clickable for 5 s on a page still busy; not reproduced in three live runs"
-  },
-  {
-   "cls": "path-lost",
-   "match": "(examYear|paperCode)=",
-   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
-  },
-  {
-   "cls": "no-op-choice",
-   "match": "^(examYear|paperCode)=",
-   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
-  },
-  {
-   "cls": "choice-again",
-   "match": "holds (examYear|paperCode)=",
-   "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
   }
  ]
 }

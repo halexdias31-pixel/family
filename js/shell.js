@@ -441,7 +441,7 @@ function nextRowsData_(all, tasks, f) { const out = [];
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, step) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(step)); }; /* one per detail, after its values: its place says which. because: should.still */
-  (pv ? pv.rows : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
+  (pv ? pv.rows : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.filter(v => typeof doorOpen_ !== 'function' || doorOpen_(step, v)).forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
@@ -916,7 +916,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   const offline = typeof offlineNow_ === 'function' && offlineNow_(); /* no signal: what it needs could not come yet, so nothing is taken back (store.js backOnline_ retries) */
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
-  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
+  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { const L = STUFF.filters[STUFF.filters.length - 1]; if (L && L.value !== ANY_ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice()); STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
