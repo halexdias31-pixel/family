@@ -1,8 +1,8 @@
 /* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): a signed-in person's record's `language` (chosen in their own
-   settings, no switch on screen, owner Mark 1), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
+/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): the phone's own (navigator.languages; owner, 25 Dec: phone's
+   language only), else English; on the backend, the record's `language`; only a
    language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: word:reads */
 let langAt_ = null, langPick_ = '';
 /* ASKED ONCE A PAINT (learn-paths: lang_ was asked per record per word said, ~1 s of a build): within one paint of the site, for the same
@@ -16,7 +16,8 @@ function lang_() {
 function langNow_(u) {
   const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
   let pick = langPick_; if (!pick) try { pick = localStorage.getItem('familyLang') || ''; } catch (e) { /* no storage (or the backend): no pick */ }
-  const want = [u && u.language, pick].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []); /* because: persons */
+  /* THE PHONE'S LANGUAGE ONLY (owner, 25 Dec): on a phone, the browser's languages alone; a saved or picked language never overrides them. Off a phone (the backend) the record's. */
+  const want = typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : [u && u.language, pick];
   let got = 'en';
   /* a locale the site has (pt-BR) for that very locale, else for its base language (pt-PT, pt read in the one Portuguese it has). because: persons */
   const keys = Object.keys(have), base = l => String(l || '').toLowerCase().split('-')[0];
