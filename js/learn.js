@@ -495,7 +495,7 @@ function learnPad_(x, t, done) {
 LEARN.rulers = {};
 const learnVb_ = svg => { const m = /viewBox\s*=\s*["']([^"']+)["']/i.exec(String(svg || '')), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : []; return v.length === 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0 ? v : null; };
 /* its sizes as shares of the figure's shorter side; `line` the site's 1.5 px, kept at any zoom */
-const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
+const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, readAt: 1.25, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
 const learnRulerNew_ = vb => { const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), a = [vb[0] + vb[2] * Q.at[0], vb[1] + vb[3] * Q.at[1]];
   return { a, b: [a[0] + vb[2] * Q.long, a[1]], c: [a[0] + W * Q.arm * Math.cos(Q.armTurn), a[1] + W * Q.arm * Math.sin(Q.armTurn)] }; };
 function learnRuler_(t, vb, R, cm) {
@@ -510,7 +510,7 @@ function learnRuler_(t, vb, R, cm) {
   o.push(line([R.a, R.c], 'c'));
   const g = W * Q.grip; Object.keys(R).forEach(k => { const p = R[k]; o.push(pill_('rect', { attrs: Object.assign({ x: rd(p[0] - g), y: rd(p[1] - g), width: rd(2 * g), height: rd(2 * g), rx: rd(g) }, ink(k)), data: { grip: k } })); });
   const m = rulerRead_(R.a, R.b, R.c, pt), nf = (v, unit, dg) => new Intl.NumberFormat(locale_(), { style: 'unit', unit, maximumFractionDigits: dg, minimumFractionDigits: dg }).format(v);
-  const tq = at(0, h * 1.25); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font * Q.readFont), fill: 'currentColor', stroke: 'none' }, text: nf(m.cm, 'centimeter', Q.cmDigits) + ' \u00b7 ' + nf(m.deg, 'degree', Q.degDigits) }));
+  const tq = at(0, h * Q.readAt); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font * Q.readFont), fill: 'currentColor', stroke: 'none' }, text: nf(m.cm, 'centimeter', Q.cmDigits) + ' \u00b7 ' + nf(m.deg, 'degree', Q.degDigits) }));
   return pill_('fig', { attrs: { class: 'ans-ruler', viewBox: vb.join(' '), preserveAspectRatio: 'none', width: '100%', height: '100%', 'pointer-events': 'none', 'touch-action': 'none' }, data: { ruler: t, cm: rd(pt) }, join: '', html: o });
 }
 /* ITS TAG: a tap lays the ruler over the figure, or takes it away */
