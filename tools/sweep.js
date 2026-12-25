@@ -304,7 +304,10 @@ async function run() {
     if (LIVE && who !== 'guest') { /* SIGN IN ONCE, as a person does: the Sign in card under Person, "handle PIN", Enter; the context keeps it */
       const pg = await ctx.newPage(); await pg.route('**://script.google.com/**', r => { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) { b = {}; }
         return r.request().method() === 'GET' || b.action === 'verifyLogin' || (b.action === 'task' && !b.what && /^(get|fetch)$/.test(b.door)) || /^get/i.test(String(b.action || '')) ? r.continue() : r.abort(); });
-      await pg.goto(base + '/#type=Person', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      /* PERSON IN THE PHONE'S WORDS (live walk, 25 Dec: under pt-BR #type=Person opened the home, the address holding "Pessoa", so no Sign in card was there) */
+      await pg.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await pg.waitForFunction(() => typeof kindSay_ === 'function', null, { timeout: 60000 }).catch(() => {});
+      await pg.evaluate(() => { location.hash = '#' + new URLSearchParams({ type: kindSay_({ kind: 'person' }) }).toString(); });
       await pg.waitForFunction(() => typeof SIGN === 'object' && document.querySelector('#s-stuff input, #s-stuff textarea'), null, { timeout: 60000 }).catch(() => {});
       const sb = pg.locator('#s-stuff .card', { hasText: /PIN/ }).locator('input, textarea').first(), ok = await sb.count().then(n => n > 0, () => false); /* the card whose words say how: a handle and a PIN */
       if (ok) { await sb.fill(LIVE_SIGN(who)); await sb.press('Enter'); }
