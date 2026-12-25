@@ -463,7 +463,7 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
   if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
   if (is(g)) return true;
-  if (markItemsSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
+  if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
@@ -474,16 +474,16 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
    as pairs (A-3, B-1) in any order; labels typed with their letters (A nucleus, B membrane) in any order; an ordering typed as a sequence
    and table cells typed in reading order, where order is the answer. Entries are split at commas, semicolons, "and", slashes between words
    and line breaks; each entry compared as plain words (markPlain_), a number by value. The key's head names the entries. */
-const markItems_ = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').split(/\s*[,;\n]\s*|\s+and\s+|\s+\/\s+/i).map(i => i.trim()).filter(Boolean);
-const markPair_ = i => { const m = /^\(?([a-z]|\d{1,2})\)?\s*(?:[-–—→:=]|\s)\s*(.+)$/i.exec(i) || /^([a-z])(\d{1,2})$/i.exec(String(i).trim()); return m ? m[1].toLowerCase() + '\u0001' + markItemNorm_(m[2]) : null; };
-const markItemNorm_ = i => { const n = markLineNums_(i); return n.length === 1 && /^[-−]?[\d.,\s/]+$/.test(String(i).trim()) ? 'n' + n[0] : markPlain_(i); };
-function markItemsSame_(x, g, A) {
+const markEntries_ = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').split(/\s*[,;\n]\s*|\s+and\s+|\s+\/\s+/i).map(i => i.trim()).filter(Boolean);
+const markPair_ = i => { const m = /^\(?([a-z]|\d{1,2})\)?\s*(?:[-–—→:=]|\s)\s*(.+)$/i.exec(i) || /^([a-z])(\d{1,2})$/i.exec(String(i).trim()); return m ? m[1].toLowerCase() + '\u0001' + markEntryNorm_(m[2]) : null; };
+const markEntryNorm_ = i => { const n = markLineNums_(i); return n.length === 1 && /^[-−]?[\d.,\s/]+$/.test(String(i).trim()) ? 'n' + n[0] : markPlain_(i); };
+function markEntriesSame_(x, g, A) {
   if (x._ruled || markRulesOf_(x, A).length) return false; /* a rule the scheme gives (ordered, set, count…) marks it */
   if (/[()[\]{}]/.test(markPlain_(markKeyHead_(x[A.key])) + g)) return false; /* coordinates, vectors, intervals: their own order, marked as typed */
-  const K = markItems_(markKeyHead_(x[A.key])), G = markItems_(g); if (K.length < 2 || G.length !== K.length) return false;
+  const K = markEntries_(markKeyHead_(x[A.key])), G = markEntries_(g); if (K.length < 2 || G.length !== K.length) return false;
   const kp = K.map(markPair_), gp = G.map(markPair_);
   if (kp.every(Boolean) && gp.every(Boolean)) return kp.slice().sort().join('\u0002') === gp.slice().sort().join('\u0002'); /* pairs and labels: any order */
-  const k = K.map(markItemNorm_), v = G.map(markItemNorm_);
+  const k = K.map(markEntryNorm_), v = G.map(markEntryNorm_);
   if (/\b(?:order|sequence|rank|arrange|complete the table|table)\b/i.test(markPlain_(x.html || ''))) return k.join('\u0002') === v.join('\u0002'); /* an order, or cells in reading order */
   if (k.some(i => /^n/.test(i))) return k.join('\u0002') === v.join('\u0002'); /* numbers listed keep their order: cells, values in turn */
   return k.slice().sort().join('\u0002') === v.slice().sort().join('\u0002'); /* ticks and circles: any order */
