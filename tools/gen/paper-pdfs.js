@@ -324,7 +324,12 @@ const withMaths = (file, t, src) => { src = src || file;
   return MATHS_MARK + MATHS.layout(t, geo); };
 /* a maths paper is read from a copy whose fonts' ToUnicode is mended where it says nothing true (tools/lib/pdf-encodings.js repairToUnicode) */
 const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));
-  if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed); return f; } catch (e) { return file; } };
+  if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed);
+  /* (never a copy that loses a page the file itself reads: live, 25 Dec, OCR H156 June 2018 02's scheme came out of the repair with a page
+     tree poppler no longer walks, "Kid object (page 6) is wrong type", four pages and so every answer gone) */
+  const pg = x => PDFT.pdftotext(x, ['-layout'], { quiet: true, stdio: ['ignore', 'pipe', 'ignore'] }).split('\f'), had = pg(file), now = pg(f);
+  if (had.some((p, i) => p.trim() && !(now[i] || '').trim())) { fs.rmSync(f, { force: true }); return file; }
+  return f; } catch (e) { return file; } };
 /* A RECURRING DOT (walk, 25 Dec: AQA 8300 June 2019 1H Q19 "0.1̇" read "0. 1"): a line of only dots, each raised over a digit of the next
    line near its column, is that digit's dot above (U+0307), never furniture */
 const dotted = t => { const L = String(t).split('\n'), out = [];
