@@ -693,7 +693,14 @@ function mintFrom(all, chain, school) {
 function bookletText(raw) {
   const furniture = new RegExp(['©', 'crown copyright', 'acknowledg', 'product code', 'isbn', 'this page is intentionally', 'open government licence', '^\\s*(?:page\\s*)?\\d{1,3}\\s*$']
     .concat(...require('../lib/sources.js').load().list.map(s => (s.read || {}).furniture || [])).join('|'), 'i');
-  const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()));
+  /* A PICTURE READ AS LETTERS (walk, 25 Dec: the KS1 reading booklets' illustrations OCR'd as "ee a ye Lie Sd : Bah de MonyaRoss <5. y="):
+     on a page where more than a fifth of the lines do not read as words, only the lines that do are kept (a clean page is never touched) */
+  const reads = l => { const t = l.split(' ').filter(Boolean); if (!t.length) return true;
+    const ok = t.filter(w => /^[“"‘'(]?(?:[A-Z]?[a-z’']+|[A-Z]+|\d+(?:[.,:]\d+)*)[.,;:!?”"’')]*$/.test(w) && (/[aeiouy]/i.test(w) || /^[“"‘'(]?\d/.test(w)));
+    const ws = t.filter(w => /[A-Za-z]/.test(w)), len = ws.reduce((n, w) => n + w.replace(/[^A-Za-z]/g, '').length, 0) / (ws.length || 1);
+    return t.length < 4 ? ok.length === t.length && ws.some(w => w.replace(/[^A-Za-z]/g, '').length >= 3) : ok.length / t.length >= 0.8 && len >= 2.5; };
+  const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()))
+    .map(L => { const full = L.filter(Boolean); return full.filter(l => !reads(l)).length > full.length / 5 ? L.map(l => (reads(l) ? l : '')) : L; });
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
   pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
