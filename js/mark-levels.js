@@ -578,7 +578,7 @@ function markStepsOf_(scheme, of) {
 function markSteps_(scheme, typed, of, html) {
   const pts = markStepsOf_(scheme, of);
   if (!pts) { const W = markWorkedOf_(scheme, of, html); if (!W) return null; /* every other worked scheme: its written-out values (markWorkedOf_) */
-    const has = markHasValue_(typed), form = markCalcForm_(typed), met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r));
+    const has = markHasValue_(typed), form = markCalcForm_(typed), used = new Set(), met = W.filter(w => w.calc ? form.indexOf(w.calc) >= 0 : has(w.r, used)); /* a number typed once meets one value */
     return { marks: Math.min(met.length, Number(of) - 1), of: Number(of), level: 0, met: met.map(w => w.says), missed: W.filter(w => met.indexOf(w) < 0).map(w => w.says) }; }
   const shows = markShows_(typed); const met = pts.filter(p => p.calcs.some(shows));
   return { marks: met.length, of: Number(of), level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
@@ -630,7 +630,7 @@ const markCalcForm_ = t => String(t || '').replace(/−|&minus;/g, '-').replace(
 /* A VALUE IN TYPED WORKING: a number (or a fraction's value) equal to r, or r rounded to the typed figures where three or more are typed. */
 function markHasValue_(typed) {
   const g = String(typed || '').replace(/−/g, '-').replace(MARK_THOU_, '$1'), vs = []; let m; const re = /(-?\d+(?:\.(\d+))?)(?:\s*[\/⁄]\s*(\d+(?:\.\d+)?))?/g;
-  while ((m = re.exec(g))) { vs.push({ v: +m[1], dp: (m[2] || '').length, sf: m[1].replace(/[-.]/g, '').replace(/^0+/, '').length }); if (m[3]) vs.push({ v: +m[1] / +m[3], dp: 12, sf: 12 }); }
-  return r => vs.some(t => Math.abs(t.v - r) <= 1e-9 * Math.max(1, Math.abs(r)) || (t.sf >= 3 && t.dp < 12 && Math.abs(t.v - r) <= 0.5 * Math.pow(10, -t.dp) + 1e-12));
+  while ((m = re.exec(g))) { vs.push({ at: m.index, v: +m[1], dp: (m[2] || '').length, sf: m[1].replace(/[-.]/g, '').replace(/^0+/, '').length }); if (m[3]) vs.push({ at: m.index, v: +m[1] / +m[3], dp: 12, sf: 12 }); }
+  return (r, used) => vs.some((t, i) => !(used && used.has(t.at)) && (Math.abs(t.v - r) <= 1e-9 * Math.max(1, Math.abs(r)) || (t.sf >= 3 && t.dp < 12 && Math.abs(t.v - r) <= 0.5 * Math.pow(10, -t.dp) + 1e-12)) && (!used || used.add(t.at)));
 }
 if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, markStepsOf_, markWorkedOf_ });
