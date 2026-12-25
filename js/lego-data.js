@@ -1,7 +1,7 @@
 // LEGO PUBLIC DATA, READ CHEAPLY (LEGO check, owner 25 Dec). tools/lego-data.js derives Rebrickable's public downloads into
 // data/rebrickable/ on deploy: colors.json, sets.json, set/<shard>.json (each set's real pieces) and part/<shard>.json (part -> sets, colours).
 // One shard function here, used by the builder and the site alike, so the two can never disagree.
-const LEGO_DATA_ = { shards: 256, hex: 16 };
+const LEGO_DATA_ = { shards: 256, shardsSrc: 'two hex digits: 16 x 16 files, each under ~300 KB for every Rebrickable set', hex: 16, hexSrc: 'base 16 (hex digits)', absDensity: 1.05, absDensitySrc: 'ABS plastic, 1.04-1.06 g/cm3 (polymer data sheets)', ldu: 0.4, lduSrc: 'LDraw file format: 1 LDU = 0.4 mm', ownColour: 16, ownColourSrc: 'LDraw colour 16 = the colour of the part that includes it' };
 (function (root) {
   'use strict';
   var SHARDS = LEGO_DATA_.shards;
@@ -32,6 +32,6 @@ const LEGO_DATA_ = { shards: 256, hex: 16 };
       colours: function () { return json('colors.json'); }
     };
   }
-  var api = { SHARDS: SHARDS, DOWNLOADS: DOWNLOADS, shardOf: shardOf, readers: readers };
+  var api = { K: LEGO_DATA_, SHARDS: SHARDS, DOWNLOADS: DOWNLOADS, shardOf: shardOf, readers: readers };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoData = api;
 })(this);
