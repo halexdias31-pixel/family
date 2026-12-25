@@ -6,6 +6,7 @@
    counted the same way (each is withheld from the site, js/learn.js learnFigLost_) and may never be more than tools/figure-ratchet.json allows (lower it as figures are added).
    Planted: no stem lent; the words not read. because: word:shows */
 'use strict';
+const R = require('../lib/ratchet.js');
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
@@ -82,7 +83,7 @@ function faults(read, plant) {
     const max = JSON.parse(read('tools/figure-ratchet.json')).max, cov = require('../question-health.js').audit(read);
     if (cov.wordless) { console.log('figure-shown: words for ' + (cov.total - cov.wordless) + ' of ' + cov.total + ' questions here, so not held: ' + n.length + ' name a figure and show none'); return out; } /* COVERAGE: held only where the local words cover every question */
     if (n.length > max) out.push(n.length + ' questions name a figure and show none, above tools/figure-ratchet.json ' + max + ': ' + n.slice(0, 8).join(', '));
-    else if (n.length < max) out.push('tools/figure-ratchet.json allows ' + max + ' but only ' + n.length + ' remain: lower it');
+    else if (n.length < max) R.json('tools/figure-ratchet.json', ['max'], n.length);
   }
   return out;
 }

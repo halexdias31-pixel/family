@@ -1,10 +1,11 @@
 /* @family. — tools/checks/finder-ratchet.js THE FINDER FULLY DERIVED (owner, 13 Dec: "have as many checks as you like to keep everything
    from increasing in arbitrariness and SSOTness"): the Finder's steps should be the details the schema declares for the kinds in view, read
-   from the item and ordered by counts alone. Four counts, each only down (above ALLOW fails; below it fails until ALLOW is lowered):
+   from the item and ordered by counts alone. Four counts, each only down (above ALLOW fails; below it passes and tools/ratchet-lower.js lowers it on main):
    `hand` every facet entry written by hand in a kinds.json `facets` list; `fn` those read by a function (read.by fn, e.g. tickDetail_.day);
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
    field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `top` a detail typed into the first split (js/shell.js topSplit_); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js stepOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
+const RATCHET = require('../lib/ratchet.js');
 const ALLOW = { hand: 0, fn: 0, flags: 0, tie: 0, renamed: 0, top: 0 }; /* 13 Dec; `top` 22 Dec: the first split's typed details (2 -> 0, js/shell.js SYSTEM_WORDS_) */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
 const TOP = /const topSplit_ = rows => \{[^\n]*/g, QUOTED = /\[\s*'[^']+'(?:\s*,\s*'[^']+')*\s*\]/g;
@@ -21,7 +22,7 @@ function run(text, tracked, plant) {
   const F = (plant && plant.files) || {}, rd = f => (f in F ? F[f] : text(f)), n = count(require('../lib/kinds-text.js').text(rd), rd('js/shell.js')), out = [];
   if (!n) return ['data/settings/kinds.json does not parse'];
   Object.keys(ALLOW).forEach(c => { if (n[c] > ALLOW[c]) out.push('Finder ' + c + ': ' + n[c] + ', more than the ' + ALLOW[c] + ' allowed (derive it from the schema instead)');
-    else if (!plant && n[c] < ALLOW[c]) out.push('Finder ' + c + ': only ' + n[c] + ' left: lower ALLOW.' + c + ' in tools/checks/finder-ratchet.js from ' + ALLOW[c] + ' to ' + n[c]); });
+    else if (!plant && n[c] < ALLOW[c]) RATCHET.js('tools/checks/finder-ratchet.js', new RegExp('const ALLOW = \\{[^}]*\\b' + c + ': (\\d+)'), n[c]); });
   return out;
 }
 const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } };

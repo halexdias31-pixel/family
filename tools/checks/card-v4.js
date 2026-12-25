@@ -14,7 +14,7 @@ function run(read, tracked, plant) {
   if (p === 'markone') sh = sh.replace("[c.got || (c.none ? '0' : ''), c.of].filter(Boolean)", "[[c.got || (c.none ? '0' : ''), c.of].filter(Boolean).join(' ')]");
   if (p === 'markfirst') sh = sh.replace("bare ? '' : doneTags_(x), ", '').replace("P.words.length || body.length ? pill_('reading'", "doneTags_(x), P.words.length || body.length ? pill_('reading'");
   if (p === 'aids') sh = sh.replace(' bare ? [] : aidTags_(x),', '');
-  if (p === 'calc') kinds = kinds.replace('"value": [{"word": "readable"', '"value": [{"word": "calculator", "tap": "calc", "ask": true}, {"word": "readable"');
+  if (p === 'calc') kinds = kinds.replace('"value": [{"word": "read-aloud"', '"value": [{"word": "calculator", "tap": "calc", "ask": true}, {"word": "read-aloud"');
   if (p === 'wide') css = css.replace('{ flex: 0 1 auto; max-width: 100%;', '{ flex: 1 1 100%; max-width: 100%;');
   const out = [];
   /* (1) NO INVENTED INITIAL */
