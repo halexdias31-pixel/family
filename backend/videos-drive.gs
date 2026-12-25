@@ -90,6 +90,16 @@ function videoShareSync_(f, row) {
   } catch (err) { Logger.log('videos: sharing not changed for ' + f.id + ': ' + err); }
 }
 
+/* THE VIDEOS' CACHE KEY, said once (videosAll_, videosKept_). */
+function videosRoots_() {
+  const cfg = config(), root = S(cfg[VIDEOS_FOLDER_KEY] || '').trim(), reels = S(cfg[REELS_FOLDER_KEY] || '').trim();
+  return [[root, []], [reels, ['reels']]].filter(r => DRIVE_ID_RE.test(r[0]));
+}
+function videosKey_(roots) { return 'videos:' + roots.map(r => r[0]).join('+'); }
+/* ARE THE ROWS KEPT? (live 25 Dec: a sign-in waited 9.7 s of its 15 s on video:fetch walking Drive): the sign-in's own asks (doget.gs
+   getAsks_) run video:fetch only when they are, so a sign-in never walks Drive; cold, the site asks for the videos itself after the payload. */
+function videosKept_() { const roots = videosRoots_(); return !roots.length || !!cacheGet_(videosKey_(roots)); }
+
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
 function videosAll_(fresh) {
   /* HIS REELS (owner, 13 Dec): a second folder (config `reels_folder`, private) walked the same way, each file under it as if in a folder
@@ -99,7 +109,7 @@ function videosAll_(fresh) {
   if (!roots.length) return [];
   /* KEPT IN THE ONE CHUNKED CACHE (core.gs cachePut_): a few hundred films are more than one cache value holds (100 KB), and the old
      single put silently kept nothing, so every open walked the whole tree again. */
-  const V = SHARED_SETTINGS.videos, key = 'videos:' + roots.map(r => r[0]).join('+');
+  const V = SHARED_SETTINGS.videos, key = videosKey_(roots);
   const kept = fresh ? null : cacheGet_(key); /* fresh: the keep-awake walks it before it lapses, so no sign-in walks Drive (live 25 Dec: video:fetch 3.7 s of a 12 s sign-in) */
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }
   const rows = [].concat(...roots.map(([id, pre]) => videosDriveList_(id).map(e => ({ f: e.f, path: pre.concat(e.path) }))))

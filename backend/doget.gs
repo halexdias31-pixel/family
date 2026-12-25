@@ -112,6 +112,7 @@ function getAsks_(out, p, askedBy_) {
   const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + entrysStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
+      if (a.ask === 'video:fetch' && !videosKept_()) return; /* never a Drive walk on the sign-in's path (videos-drive.gs videosKept_) */
       const kept = cacheGet_(key + a.ask);
       if (kept) { asks[a.ask] = JSON.parse(kept); return; }
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
