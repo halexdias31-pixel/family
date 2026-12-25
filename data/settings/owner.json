@@ -173,7 +173,10 @@
    "Order of several answers (owner, 25 Dec): labelled answers (x=, y=) count in any order; unlabelled ones follow the question’s order.",
    "Equivalent answers always count (owner, 25 Dec): any equal value scores (1/2, 0.5 and 50% alike), even where the scheme asks for a particular form.",
    "No mark scheme (owner, 25 Dec): the site works the answer out itself from the question (maths solved from its numbers) and marks once it can; until then the card shows its ‘of N’ with nothing scored.",
-   "Answering again (owner, 25 Dec): the latest attempt is the one shown; every attempt is kept in the person’s history."
+   "Answering again (owner, 25 Dec): the latest attempt is the one shown; every attempt is kept in the person’s history.",
+   "A question’s shared start is its own card (owner, 25 Dec): where a paper has question 7 with text, a diagram or a table, then parts 7a, 7b, 7c, whatever sits under 7 itself (not under a part) is the question 7 card, which has no answer box and no marks because it asks nothing; 7a, 7b, 7c each carry only what sits under them. A table or diagram belongs to whichever card it sits under on the paper.",
+   "Reading extracts (owner, 25 Dec): an English source text is its own readable card before the questions on it; a question that refers to lines (‘lines 10–15’) also quotes those exact lines, numbered, on its own card.",
+   "Long answers and essays (owner, 25 Dec): the same one text box as every question; Enter submits it, as everywhere (a new line comes from the keyboard’s other return key where the phone offers one)."
   ],
   "Diagrams and drawing": [
    "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
