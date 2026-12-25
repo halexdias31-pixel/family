@@ -556,7 +556,15 @@ function markCodes_(scheme, typed, of) {
 /* EVERY ANSWER MARKED BY CODE (owner, 24 Dec, owner.json): where nothing above is sure, the scheme's own words mark it (js/mark-words.js
    markWordsMark_: its points' key terms, numbers, quotes; level bands by measured form), capped at the question's marks; null only where the
    scheme gives nothing to check or that module is not loaded. `D.lex` an open lexicon (word -> synonyms), where held. because: owner */
-const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_([x[A.key], x.scheme_points, x.mark_words].filter(s => typeof s === 'string' && s.trim()).join('\n'), typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '') || null; /* the key with the scheme's points and mark words, where held */
+/* THE SCHEME AND ITS EXTRAS, EACH IN ITS ROLE (owner, 25 Dec: marking derives from the published scheme, never hand-set weights): the key is
+   the scheme (its levels and points set the bar); the scheme's points, its mark words, the examiner's notes and an essay rule's indicative
+   points are extras that can add credit, never raise the bar. */
+const markExtras_ = (x, A) => [x.scheme_points, x.mark_words, x.examiner_note].filter(s => typeof s === 'string' && s.trim())
+  .concat(markRulesOf_(x, A).filter(r => /^\s*rule:\s*(?:levels|peel)\b/i.test(r)).map(r => r.split(';').slice(1).map(p => '• ' + p.replace(/\s*\/\s*/g, ' / ')).join('\n'))).join('\n');
+const markWordsOr_ = (x, A, typed, D) => typeof markWordsMark_ !== 'function' || x[A.key] == null ? null : markWordsMark_(x[A.key], typed, Number(x.marks) || 0, D && D.lex, x.source_text || null, x.html || '', markExtras_(x, A)) || null;
+/* A LEVELLED SCHEME IS MARKED FROM ITSELF: where the key prints its levels, the written marker places the answer (an essay rule's own
+   hand-weighted rows stand only where the key prints none). */
+const markLevelled_ = (x, A) => typeof mwScheme_ === 'function' && x[A.key] != null && !!(mwScheme_(x[A.key], Number(x.marks) || 0) || { levels: [] }).levels.length;
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA: undefined for a key marked by matching; null where nothing sure marks it; else the marks and the points met. */
 function markCriteria_(x, given, A, D) {
   const key = x[A.key];
@@ -568,6 +576,7 @@ function markCriteria_(x, given, A, D) {
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
   const held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
   if (rules.length && !sound.length && D) return markWordsOr_(x, A, typed, D); /* no rule scores its own key: the scheme's words mark it (js/mark-words.js) */
+  if (sound.length && sound.every(r => /^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(r)) && markLevelled_(x, A)) return markWordsOr_(x, A, typed, D);
   const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
   /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
      never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
