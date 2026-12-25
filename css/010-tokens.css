@@ -27,6 +27,7 @@
   --card-radius: calc(var(--space) * 2);
   --pic-h: calc(var(--space) * 8.75);
   --pic-radius: calc(var(--space) * 1.5);
+  --pic-face: 50% 25%; /* a portrait cut a quarter down keeps its head (tools/checks/face-crop.js) */
   --tap: calc(var(--space) * 4);
   --tap-reach: min(0%, calc(50% - var(--tap) / 2)); /* above and below a tag, out to --tap tall */
   --pill-line: calc(var(--tag-fs) * 1.3);

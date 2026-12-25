@@ -36,7 +36,7 @@ jobs:
         run: |
           [ -n "$SWEEP_ADULT$SWEEP_CHILD" ] || { echo "no made-up accounts were signed up; nothing to walk"; exit 1; }
           set -o pipefail
-          node tools/sweep.js --live --as adult,child --width 390 --workers 2 --budget 2400 --json signed-sweep.json 2>&1 | tee -a walk.log
+          node tools/sweep.js --live --as adult,child --width 390 --lang en-GB,pt-BR --workers 2 --budget 2400 --json signed-sweep.json 2>&1 | tee -a walk.log
       - name: One issue
         if: always()
         env:

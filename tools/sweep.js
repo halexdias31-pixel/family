@@ -15,6 +15,10 @@
      choice-order, stray-tag                       a step not in natural order ("Does not matter" first, numbers by value, owner 24 Dec); a tag with no letter or digit (a lone "&")
      language                                      American spellings on a British site
      dead-tap, small-tap, slow-tap                 a tap that changes nothing, a target under 24 px, a tap whose first paint took over 300 ms
+     raw-key, empty-card, english-shown            a code name (snake_case, camelCase) in the site's own words; a card with no words or picture;
+                                                   under --lang pt-BR, the site's own words in English
+     mark-still                                    --answers N: an answer typed and sent with Enter on a question card, and its tags did not change
+   At width 390 the page is an iPhone 13 (Playwright's device: its screen, pixel ratio, touch and Safari's user agent); --lang sets the phone's language.
      no-op-choice, path-lost, choice-again         a choice that moves the address but not the screen; a path that shows fewer choices than
                                                    its address holds; an address holding one choice twice (the Finder looping)
    Usage:
@@ -39,13 +43,16 @@ const ANY = +arg('--any', 1), anyIn = at => (decodeURIComponent(at).match(/=∗/
 const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
 const FROM = (arg('--from', '') || '').split('|').filter(Boolean).map(a => new URLSearchParams(a.replace(/^#/, '')).toString()); /* --from a|b: the walk starts at these addresses, spelt as the page spells an address (a typed ∗ read a fresh load's %E2%88%97 as back-lost) */
 const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--budget', 0) * 1000, DEPTH = +arg('--depth', 40);
-const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); /* cards whose tools are tapped, per person and width */
+/* --lang en-GB,pt-BR: each walk again with the phone set to that language (owner, 25 Dec: the phone's language alone picks the site's); under a
+   language not English, the site's own words in English are a fault (english-shown). --answers N: on N question cards per walk an answer is
+   typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
+const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
 const SEED_ARG = arg('--seed', String(Date.now() % 1e6));
 let seed = SEED_ARG === 'commit' ? parseInt(require('crypto').createHash('sha256').update(require('child_process').execSync('git rev-parse HEAD', { cwd: ROOT }).toString()).digest('hex').slice(0, 8), 16) % 1e6 + 1 : +SEED_ARG; const SEED0 = seed;
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 const T0 = Date.now(); let RUN_T0 = T0; /* --budget is shared evenly by each person and width, so every one is walked */
-const overBudget = () => BUDGET && Date.now() - RUN_T0 > BUDGET / Math.max(1, WHO.length * WIDTHS.length);
+const overBudget = () => BUDGET && Date.now() - RUN_T0 > BUDGET / Math.max(1, WHO.length * WIDTHS.length * LANGS.length);
 
 /* KNOWN FAULTS (tools/sweep-known.json): each a class and a pattern over what is said, with the area that owns the fix; a known fault is said
    but fails nothing, so a gate run fails only on a fault nobody has written down. Each entry goes when its fix lands (an entry nothing
@@ -149,6 +156,17 @@ function look(o) {
     for (let b = a + 1; b < taps.length && R[b].top < r.bottom; b++) { const q = R[b]; if (taps[a].contains(taps[b]) || taps[b].contains(taps[a]) || stuck(taps[a]) !== stuck(taps[b])) continue; /* the sticky path row over what scrolls under it is by design */
       const ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
       if (ix > 2 && iy > 2) say('overlap', '"' + (taps[a].innerText || '').trim().slice(0, 30) + '" and "' + (taps[b].innerText || '').trim().slice(0, 30) + '" overlap ' + Math.round(ix) + 'x' + Math.round(iy)); } }
+  /* THE SITE'S OWN WORDS, NOT ITS CODE: a step, tag or button saying a key (snake_case, camelCase) a person never wrote */
+  { const m = /(?:^|[\s·(])((?:[a-z]+_[a-z0-9_]+)|(?:[a-z]{2,}[A-Z][a-z]+[A-Za-z]*))(?=$|[\s·),.:])/.exec(own); if (m) say('raw-key', JSON.stringify(m[1]) + ' in "' + near(own, m.index) + '"'); }
+  /* ENGLISH UNDER ANOTHER LANGUAGE (the phone set to pt-BR): the site's own words (steps, tags, buttons) in English. Words no language
+     changes (a record's own title, quoted under a card) are not in `own` */
+  if (!/^en/i.test(document.documentElement.lang || 'en')) {
+    const steps = [...S.querySelectorAll(':scope > p.chips button, [data-do="card-tool"], [placeholder]')].map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
+    const m = /\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
+    if (m) say('english-shown', JSON.stringify(m[0]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
+  /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
+  S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
+    if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
   return out;
 }
 
@@ -161,10 +179,12 @@ async function run() {
   /* a file asked on the chance it exists (a Finder path file, data/q/path/: js/learn.js learnPathView_ falls back), or the browser's own icon ask */
   const NOT_A_FAULT_URL = /favicon|\/data\/q\/path\/|google-analytics|googletagmanager/;
   const stats = []; let refused = 0; const NOSEND = new WeakSet(); /* the requests the sweep itself refused (live, read only) */
-  for (const who of WHO) for (const width of WIDTHS) {
+  const PHONE = (() => { const d = Object.assign({}, require('playwright').devices['iPhone 13']); delete d.defaultBrowserType; return d; })(); /* the owner's phone */
+  for (const who of WHO) for (const width of WIDTHS) for (const lang of LANGS) {
     RUN_T0 = Date.now();
     const user = who === 'guest' || LIVE ? null : require('./fixtures/made-up.js').USERS[who];
-    const ctx = await br.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const ctx = await br.newContext(Object.assign(width === PHONE.viewport.width ? Object.assign({}, PHONE) : { viewport: { width, height: width < 600 ? 844 : 900 } }, { locale: lang, reducedMotion: 'reduce', serviceWorkers: 'block' }));
+    let answered = 0;
     const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, looked = 0; const slow = [];
     /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
        shallower than SPLIT to the queue (tapped, timed and looked at first), so the pages share the tree */
@@ -173,10 +193,10 @@ async function run() {
     const pg = await ctx.newPage();
     let where = '(home)'; const inflight = new Set();
     pg.on('request', r => inflight.add(r)); pg.on('requestfinished', r => inflight.delete(r));
-    pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!NOT_A_FAULT_URL.test(u)) fault('request-failed', who + '@' + width + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
-    pg.on('response', r => { if (r.status() >= 400 && !NOT_A_FAULT_URL.test(r.url())) fault('request-failed', who + '@' + width + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
-    pg.on('pageerror', e => fault('page-error', who + '@' + width + ' ' + where, e.message));
-    pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fault('console-error', who + '@' + width + ' ' + where, m.text()); });
+    pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!NOT_A_FAULT_URL.test(u)) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
+    pg.on('response', r => { if (r.status() >= 400 && !NOT_A_FAULT_URL.test(r.url())) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
+    pg.on('pageerror', e => fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, e.message));
+    pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fault('console-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, m.text()); });
     if (!LIVE) {
       const body = SB.shaped(SB.PAYLOAD(), user);
       await pg.addInitScript(u => { try { localStorage.clear(); if (u) localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* storage blocked */ } }, user);
@@ -189,6 +209,7 @@ async function run() {
          refused here, never sent, so the sweep writes nothing to the owner's Ledger or logs */
       await pg.route('**://script.google.com/**', r => { const q = r.request(); if (q.method() === 'GET') return r.continue(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
         if (b.action === 'task' && (b.door === 'get' || b.door === 'fetch') && !b.what) return r.continue();
+        if (b.action === 'task' && b.door === 'mark') return r.continue(); /* marking reads the scheme and writes nothing (backend post-marks.gs) */
         if (who !== 'guest' && (b.action === 'verifyLogin' || /^get/i.test(String(b.action || '')))) return r.continue(); /* signed in: the sign-in and its reads go; still no write */ refused++; NOSEND.add(q); return r.abort(); });
     }
     /* settled: nothing in flight and the screen unchanged for 250 ms */
@@ -200,28 +221,28 @@ async function run() {
       const s = document.getElementById('s-stuff'); if (!s) return; const mo = new MutationObserver(() => { if (!window.__t1) requestAnimationFrame(() => { window.__t1 = window.__t1 || performance.now(); }); mo.disconnect(); }); mo.observe(s, { childList: true, subtree: true, attributes: true, characterData: true }); }, true); });
     /* a fresh load of an address (the first page loads home; each queued address is opened as a person opening that link would) */
     const open = async (at) => { where = at; await pg.goto(base + '/' + (at === '#' ? '' : at), { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
-      if (!(await settle(30000))) fault('never-settled', who + '@' + width + ' ' + decodeURIComponent(at), 'a fresh load never settled');
+      await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
+      if (!(await settle(30000))) fault('never-settled', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never settled');
       if (!order) console.log('sweep: ' + who + '@' + width + ' the page reads ' + (await pg.evaluate(() => JSON.stringify(navigator.languages) + ', site language ' + (typeof lang_ === 'function' ? lang_() : '?')))); /* the phone's language as the page sees it: a walk's faults read with it */
       if (!order) order = await pg.evaluate(() => { const o = {}; try { (TASK_KINDS.steps || []).forEach((s, i) => { if (!(s.detail in o)) o[s.detail] = i; }); } catch (e) { /* no steps */ } return o; }); };
     const addr = () => pg.evaluate(() => location.hash || '#');
     const inspect = async (here) => { where = here; const fs_ = await pg.evaluate(look, { us: US_RE.source, order }).catch(e => [{ cls: 'page-error', what: 'look failed: ' + e.message }]);
-      fs_.forEach(f => fault(f.cls, who + '@' + width + ' ' + decodeURIComponent(here), f.what)); };
+      fs_.forEach(f => fault(f.cls, who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(here), f.what)); };
     /* one tap: the element by its attributes, clicked, timed; returns the address reached and whether the screen changed */
     const tap = async (sel, label) => { const before = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || ''); const a0 = await addr();
       const loc = pg.locator(sel).first(); if (!(await loc.count())) return null;
-      try { await loc.click({ timeout: 5000 }); } catch (e) { fault('dead-tap', who + '@' + width + ' ' + decodeURIComponent(a0), label + ': not clickable (' + String(e.message).split('\n')[0].slice(0, 120) + ')'); return null; }
-      taps++; const ok = await settle(); if (!ok) fault('never-settled', who + '@' + width + ' ' + decodeURIComponent(a0), 'after ' + label);
+      try { await loc.click({ timeout: 5000 }); } catch (e) { fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ': not clickable (' + String(e.message).split('\n')[0].slice(0, 120) + ')'); return null; }
+      taps++; const ok = await settle(); if (!ok) fault('never-settled', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), 'after ' + label);
       const t = await pg.evaluate(() => window.__t1 && window.__t0 ? window.__t1 - window.__t0 : -1);
-      if (t > SLOW_MS) { fault('slow-tap', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' took ' + Math.round(t) + ' ms'); slow.push(t); }
+      if (t > SLOW_MS) { fault('slow-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' took ' + Math.round(t) + ' ms'); slow.push(t); }
       const a1 = await addr(), after = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');
-      if (a1 === a0 && after === before) fault('dead-tap', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' changed nothing');
+      if (a1 === a0 && after === before) fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' changed nothing');
       /* A CHOICE THAT MOVES THE ADDRESS AND NOTHING ELSE (Inserts › English › GCSE › KS1 drew the same screen, KS1 offered again, without end) */
-      else if (a1 !== a0 && after === before && /^[a-zA-Z]+=/.test(label)) fault('no-op-choice', who + '@' + width + ' ' + decodeURIComponent(a0), label + ' moved the address but drew the same screen');
+      else if (a1 !== a0 && after === before && /^[a-zA-Z]+=/.test(label)) fault('no-op-choice', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' moved the address but drew the same screen');
       return a1; };
     const back = async (to) => { await pg.evaluate(() => history.back()); await settle();
       if ((await addr()) !== to) { await pg.goto(base + '/' + (to === '#' ? '' : to), { waitUntil: 'domcontentloaded' }); await settle(30000);
-        if ((await addr()) !== to) fault('back-lost', who + '@' + width + ' ' + decodeURIComponent(to), 'back and a fresh load did not return here, at ' + (await addr())); } };
+        if ((await addr()) !== to) fault('back-lost', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(to), 'back and a fresh load did not return here, at ' + (await addr())); } };
     const walk = async (depth) => {
       const here = await addr(); if (seenAddr.has(here)) return; seenAddr.add(here);
       /* THE SAME SCREEN BY ANOTHER ROAD (a "Does not matter" chain reaches what a named choice reached): the screen is a pure function of what is in
@@ -238,6 +259,16 @@ async function run() {
          (Readable, Drawable, Speakable; Shareable too on the local build), so a tool that throws or does nothing is found */
       const cs = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map((c, i) => ({ i, id: (c.querySelector('[data-k]') || {}).dataset ? c.querySelector('[data-k]').dataset.k : (c.innerText || '').replace(/\s+/g, ' ').slice(0, 80) })));
       for (const c of cs) { if (seenCard.has(c.id)) continue; seenCard.add(c.id); cards++;
+        /* AN ANSWER TYPED AND SENT (--answers): the card's own answer box filled, Enter pressed, as he would; its tags must then change (the mark
+           shown). A box that takes nothing, an Enter that does nothing, a mark that never comes: mark-still */
+        if (answered < ANSWERS && /^q:/.test(String(c.id)) && !overBudget()) { /* a question card (a tool's box, a calculator, is no answer) */ const card = pg.locator('#s-stuff article.card').nth(c.i), box = card.locator('form input[type="text"], form input:not([type]), form textarea').first();
+          if (await box.count().catch(() => 0)) { answered++; const W = who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(here);
+            const tagsOf = () => pg.evaluate(k => { const b = document.querySelector('#s-stuff [data-k="' + k + '"]'), c = b && b.closest('article.card'); return c ? [...c.querySelectorAll('.chips')].map(x => x.innerText).join('|') : null; }, String(c.id).replace(/"/g, '\\"'));
+            const t0 = await tagsOf();
+            try { await box.fill('1'); await box.press('Enter'); await settle();
+              let t1 = await tagsOf(); if (t1 === t0) { await settle(); t1 = await tagsOf(); } /* the server's mark comes back once its call settles */
+              if (t1 === t0) fault('mark-still', W, 'answered "1" + Enter on ' + c.id + ': its tags did not change (' + String(t0).replace(/\s+/g, ' ') + ')');
+              await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0]); } } }
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
         for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
@@ -245,7 +276,7 @@ async function run() {
           if (!(await pg.locator(sel).count())) continue;
           const st = () => pg.locator(sel).first().getAttribute('aria-pressed');
           const was = await st(); await tap(sel, 'card tool ' + t + ' on ' + c.id); const now = await st();
-          if (now === was) fault('dead-tap', who + '@' + width + ' ' + decodeURIComponent(here), 'card tool ' + t + ' on ' + c.id + ' did not toggle');
+          if (now === was) fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(here), 'card tool ' + t + ' on ' + c.id + ' did not toggle');
           if (now !== was && (await pg.locator(sel).count())) await tap(sel, 'card tool ' + t + ' off on ' + c.id); } }
       if (depth >= DEPTH || states >= MAX || overBudget()) return;
       /* THE NEXT STEP'S CHOICES: the last chips row that holds unpressed filter buttons */
@@ -266,8 +297,8 @@ async function run() {
     for (;;) { if (overBudget() || states >= MAX) break; /* the budget spent: the queue is left, said by "(budget reached)" */
       if (!queue.length) { if (!busy) break; await pg.waitForTimeout(200); continue; }
       const j = queue.shift(); if (seenAddr.has(j.at)) continue; busy++;
-      try { await open(j.at); if ((await addr()) !== j.at) fault('back-lost', who + '@' + width + ' ' + decodeURIComponent(j.at), 'a fresh load of the address came to ' + decodeURIComponent(await addr()));
-        await walk(j.depth); } catch (e) { fault('page-error', who + '@' + width + ' ' + decodeURIComponent(j.at), 'the walk failed here: ' + String(e.message).split('\n')[0]); }
+      try { await open(j.at); if ((await addr()) !== j.at) fault('back-lost', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(j.at), 'a fresh load of the address came to ' + decodeURIComponent(await addr()));
+        await walk(j.depth); } catch (e) { fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(j.at), 'the walk failed here: ' + String(e.message).split('\n')[0]); }
       busy--; }
     await pg.close(); };
     if (LIVE && who !== 'guest') { /* SIGN IN ONCE, as a person does: the Sign in card under Person, "handle PIN", Enter; the context keeps it */
@@ -278,7 +309,7 @@ async function run() {
       const sb = pg.locator('#s-stuff .card', { hasText: /PIN/ }).locator('input, textarea').first(), ok = await sb.count().then(n => n > 0, () => false); /* the card whose words say how: a handle and a PIN */
       if (ok) { await sb.fill(LIVE_SIGN(who)); await sb.press('Enter'); }
       const inn = ok && await pg.waitForFunction(() => typeof USER === 'object' && USER && USER.handle, null, { timeout: 45000 }).then(() => true, () => false);
-      if (!inn) fault('sign-in-failed', who + '@' + width, 'the live Sign in card did not sign the test account in'); await pg.close(); }
+      if (!inn) fault('sign-in-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang), 'the live Sign in card did not sign the test account in'); await pg.close(); }
     await Promise.all(Array.from({ length: WORKERS }, worker));
     stats.push({ who, width, states, looked, cards, taps, left: queue.length, full: !overBudget() && states < MAX, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
     console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens walked, ' + looked + ' more looked at, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached, ' + queue.length + ' addresses left unwalked)' : '') + (states >= MAX ? ' (max reached)' : ''));
