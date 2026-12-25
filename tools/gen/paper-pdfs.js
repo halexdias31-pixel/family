@@ -987,7 +987,9 @@ async function words_main(argv) {
        in the Ledger's backup), so the next run makes the paper again whole, its ids reused (mintFrom: a retired paper) */
     { const hq = held.get(pid) || [], one = got && hq.length === 1 && machineCard.get(hq[0].row_id), dc = one && machineCard.get('D-' + pid);
       if (dc && +one.marks >= 30 && got.filter(g => g.marks).length >= 3) {
-        [one, dc].forEach(x => { paperOf.set(x.row_id, pid); made_rows.push({ id: x.row_id, card: JSON.stringify(Object.assign({}, x, { active: 'False' })) }); });
+        /* (a question's card rides with words, as the Ledger's door takes it: the read part of its place, else the paper's first) */
+        [one, dc].forEach(x => { paperOf.set(x.row_id, pid); const g = /^Q-/.test(x.row_id) && (got.find(y => y.id === x.row_id) || got.find(y => y.words));
+          made_rows.push(Object.assign(g ? rowOf(x.row_id, g) : { id: x.row_id }, { card: JSON.stringify(Object.assign({}, x, { active: 'False' })) })); });
         console.log('paper-parse --words: ' + pid + ': one held part of ' + one.marks + ' marks now reads as ' + got.length + ' parts: retired, to be made again whole'); continue; } }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
