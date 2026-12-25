@@ -1,9 +1,10 @@
 /* @family. — tools/checks/owner-ratchet.js NO SPECIAL ACCOUNT (owner, 11 Dec: no account is special; the owner's powers come from the site's
    settings task being shared with him, never from checking his email or id). Counts every place in js/ and backend/ (outside the one-off
    jobs' own files, access-job-*.gs, which name what they rewrite) that asks "is this the owner": isOwner, ownerEmail, owner_email,
-   may_('owner'), a viewer's `.owner` flag (v.owner, u.owner, USER.owner). The count may only go down: above ALLOW fails, below it fails too until ALLOW is lowered, down to 0.
+   may_('owner'), a viewer's `.owner` flag (v.owner, u.owner, USER.owner). The count may only go down: above ALLOW fails, below it passes and tools/ratchet-lower.js lowers it on main, down to 0.
    And on a made-up book the site's settings are held (people.gs holdsSite_) by exactly whoever their task is made by or shared with. A rule of tools/ci.js. */
 'use strict';
+const R = require('../lib/ratchet.js');
 const ALLOW = 0;
 const RE = /isOwner|IsOwner|ownerEmail|OWNER_EMAIL|owner_email|may_\('(?:owner|admin)'|\b(?:v|u|USER)\.owner\b|owner: *!!/g;
 function count(text, files) {
@@ -35,7 +36,7 @@ function run(text, tracked, plant) {
   const P = plant || {}, out = [], at = count(text, P.files), n = Object.keys(at).reduce((s, f) => s + at[f], 0);
   const where = Object.keys(at).sort((a, b) => at[b] - at[a]).slice(0, 6).map(f => f + ' ' + at[f]).join(', ');
   if (n > ALLOW) out.push(n + ' owner special case(s), more than the ' + ALLOW + ' allowed (' + where + '): ask whether the person can see the site\'s settings task instead');
-  if (!P.files && n < ALLOW) out.push('only ' + n + ' owner special case(s) left: lower ALLOW in tools/checks/owner-ratchet.js from ' + ALLOW + ' to ' + n);
+  if (!P.files && n < ALLOW) R.allow('tools/checks/owner-ratchet.js', n);
   if (P.files) return out;
   let r; try { r = job(P.code); } catch (e) { return out.concat(['the made-up book does not run: ' + e.message]); }
   if (r.made) out.push('the settings task could not be saved on a made-up book: ' + r.made);

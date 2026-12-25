@@ -1,0 +1,25 @@
+# RATCHETS COME DOWN BY THEMSELVES (25 Dec): a check fails only when a count goes up; when one falls, this lowers its stored ceiling on main
+# (tools/ratchet-lower.js) and commits it, so no PR edits another's ceiling and parallel PRs never collide. Nothing waits on a person.
+name: ratchet-lower
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: ratchet-lower, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  lower:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; } && node tools/build.js --fast
+        env: { GEN_KEEP: '1' }
+      - run: node tools/ratchet-lower.js
+      - run: |
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Ratchets lowered to their counts (tools/ratchet-lower.js)"
+          git pull --rebase -q origin main && git push

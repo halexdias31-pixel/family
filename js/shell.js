@@ -30,7 +30,8 @@ function pathGo_(act) { const r = pathReduce_({ base: STUFF.base }, act); STUFF.
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
-const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
+/* IN THE READER'S OWN ALPHABET (owner, 25 Dec): the site's language (shared-country.js lang_, the phone's), numbers by size; one collator a language, kept on the function. tools/checks/sort-language.js */
+const byName_ = (say) => { const l = typeof lang_ === 'function' ? lang_() : undefined, K = byName_.c || (byName_.c = {}), c = K[l] || (K[l] = new Intl.Collator(l, { numeric: true, sensitivity: 'base' })); return (a, b) => c.compare(String(say(a)), String(say(b))); };
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
@@ -481,7 +482,7 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* WHAT CAN BE DONE, DERIVED (schema.json `can`; docs/schema-plan.md: a person is a task with an account): every task can be done, but a
    record whose schema kind adds the detail that lets it sign in (`can.sign_in`: account) is someone or somewhere, not a task done; an icon,
    a film, chess are tasks and done like any. No kind list, no look (a photo) decides it. tools/checks/card-spec.js */
-const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1); };
+const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn, no = (S.can || {}).noMark; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1) && !(x && no && x.activity && ((TASK_KINDS.activity || {})[x.activity] || {}).group === no); }; /* nor a tool (schema.json can.no_mark; owner, 25 Dec) */
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];

@@ -1,9 +1,13 @@
 /* @family. — tools/checks/calc-task.js THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: a general tool is never a card button; it is its own
    task under Task › Tool). As a guest at Task › Tool: one Calculator task, drawn by the one card_ (its activity's `draw`, js/view.js calcPad_),
-   typing 2+3*4 says = 14; no card's action row offers a calculator (kinds.json actions). Planted: the pad dropped; the sum read left to right. */
+   typing 2+3*4 says = 14; no card's action row offers a calculator (kinds.json actions). A TOOL HAS NO MARKS AND NO BOX (owner, 25 Dec: marks and
+   the answer box are only for questions): its card shows no marks tag ("0 of 1") and no writable tag ("Write…"). Planted: the pad dropped; the sum read
+   left to right; the marks back on a tool; its writable tag back. */
 'use strict';
 const PLANTS = {
   nopad: t => t.replace('function calcPad_(x) {', 'function calcPadGone_(x) {'),
+  marks: t => t.replace(' && !(x && no && x.activity && ', ' && !(false && '),
+  box: t => t.replace("taskAct_(x) === 'tick' && (typeof cardDoable_ !== 'function' || cardDoable_(x));", "taskAct_(x) === 'tick';"),
   flat: t => t.replace("while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T();", "while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + E() : v - E();").replace("const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/')", "const T = () => { let v = E(); while (false)"),
 };
 async function page(plant) {
@@ -19,7 +23,7 @@ async function page(plant) {
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'nopad', 'flat'];
+const PAGE_PLANTS = ['', 'nopad', 'flat', 'marks', 'box'];
 function faults(read, plant) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
@@ -27,14 +31,16 @@ function faults(read, plant) {
   if (g.n !== 1 || g.cat !== 'Tools') out.push('the Finder holds ' + g.n + ' calculator tasks (category "' + g.cat + '"), not one under Tools');
   if (!require('../lib/patterns.js').CARD_START.test(g.html) || !/calc-box/.test(g.html)) out.push('the calculator is not drawn through the one card_: ' + g.html.slice(0, 200));
   if (!/= 14/.test(g.out)) out.push('typing 2+3*4 at Task › Tool does not say = 14 ("' + g.out + '")');
+  if (/data-f="(got|outOf)"/.test(g.html)) out.push('the calculator shows a marks tag (owner, 25 Dec: never on a tool)');
+  if (/class="ans-box"/.test(g.html)) out.push('the calculator shows a writable tag (owner, 25 Dec: the box is only for questions)');
   if (g.acts.indexOf('calc') !== -1) out.push('a calculator is still a button on every card');
   return out;
 }
 module.exports = {
   fail: 'the calculator is not its own task under Task › Tool',
-  pass: 'one Calculator task under Task › Tool, drawn by card_, 2+3*4 = 14, no calculator button on any card',
+  pass: 'one Calculator task under Task › Tool, drawn by card_, 2+3*4 = 14, no marks and no box on it, no calculator button on any card',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the pad dropped', p: 'nopad' }, { what: 'the sum read left to right', p: 'flat' }],
+  breaks: [{ what: 'the pad dropped', p: 'nopad' }, { what: 'the sum read left to right', p: 'flat' }, { what: 'the marks back on a tool', p: 'marks' }, { what: 'the writable tag back on a tool', p: 'box' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

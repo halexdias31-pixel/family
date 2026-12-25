@@ -12,7 +12,7 @@ const LEGO_DATA_ = { shards: 256, shardsSrc: 'two hex digits: 16 x 16 files, eac
     var s = (h % SHARDS).toString(LEGO_DATA_.hex);
     return s.length < 2 ? '0' + s : s;
   }
-  // THE ONE SOURCE of the public downloads (tools/lego-data.js and tools/lego-inventories.js read it from here).
+  // THE ONE SOURCE of the public downloads (tools/lego-data.js reads it from here).
   var DOWNLOADS = 'https://cdn.rebrickable.com/media/downloads/';
   // THE READERS, over the page's one fetch path: `get(url)` answers parsed JSON or null (js/store.js get_ in the page, files in node).
   function readers(get, base) {
@@ -32,6 +32,8 @@ const LEGO_DATA_ = { shards: 256, shardsSrc: 'two hex digits: 16 x 16 files, eac
       colours: function () { return json('colors.json'); }
     };
   }
-  var api = { K: LEGO_DATA_, SHARDS: SHARDS, DOWNLOADS: DOWNLOADS, shardOf: shardOf, readers: readers };
+  // A PRINTED PART'S PLAIN PART (…pr0001, …pat01 -> its unprinted number): the same shape and weight. Said once, here.
+  function plainOf(part) { return String(part).replace(/(pr|pat)\d.*$/, ''); }
+  var api = { plainOf: plainOf, K: LEGO_DATA_, SHARDS: SHARDS, DOWNLOADS: DOWNLOADS, shardOf: shardOf, readers: readers };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoData = api;
 })(this);

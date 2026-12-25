@@ -20,19 +20,19 @@ async function page(plant) {
 }
 const PAGE_PLANTS = ['', 'noenter', 'plaintap', 'nowrite', 'marktap', 'qnoattempt'];
 function faults(read, plant) {
-  const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : require('../lib/kinds-text.js').text(read);
+  const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "read-aloud"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "read-aloud"') : require('../lib/kinds-text.js').text(read);
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
-  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "shareable", "tap": "share"}', '{"word": "share", "tap": "share"}');
+  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "share", "tap": "share"}', '{"word": "shareable", "tap": "share"}');
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
   /* A PICTURE: full size */
   const pt = (/^const cardPicTag_ = [^\n]*/m.exec(sh) || [''])[0], P = { pill_: (is, o) => is + ' ' + JSON.stringify(o.attrs), sayRaw_: () => 'Full size' };
   try { vm.runInNewContext(pt + '; this.r = cardPicTag_("https://drive.google.com/thumbnail?id=A&sz=w400");', P); } catch (e) { P.r = 'throws ' + e.message; }
   if (!/^picture /.test(P.r) || !/"href":"https:\/\/drive\.google\.com\/thumbnail\?id=A&sz=w2000"/.test(P.r)) out.push('js/shell.js cardPicTag_: a picture tag is not a link to the picture full size: ' + P.r);
-  /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION IS A PROPERTY TAG, AN ADJECTIVE (Shareable, Readable, Drawable) */
+  /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION TAG IS NAMED BY WHAT TAPPING IT DOES (owner, 25 Dec: Share, Read aloud, Draw; never Shareable) */
   if (/pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
-  { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['shareable', 'readable', 'drawable'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action is a property tag named as an adjective)'); }); }
+  { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['share', 'read-aloud', 'draw'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action tag is named by what tapping it does)'); }); A.filter(w => /able$/.test(w)).forEach(w => out.push('kinds.json actions: ' + w + ' is an adjective, not what tapping it does')); }
   /* A LINK: opens */
   { const jl = plant === 'nohref' ? ln.replace("attrs: { href: u, target: '_blank', rel: 'noopener' }", "attrs: { target: '_blank', rel: 'noopener' }") : ln;
     const src = ['tickHost_', 'TICK_MEET_HOSTS'].map(n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(jl) || [''])[0]).join('\n') + '\n' + ((/^const tickJoinPill_ = [^\n]*\n[^\n]*/m.exec(jl) || [''])[0]);
@@ -64,7 +64,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'a link tag with no link', p: 'nohref' }, { what: 'the sign-in pill deaf to Enter', p: 'signenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'the question\'s answer tag not saying Write…', p: 'nowrite' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as a verb', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'a link tag with no link', p: 'nohref' }, { what: 'the sign-in pill deaf to Enter', p: 'signenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value tapped', p: 'plaintap' }, { what: 'the question\'s answer tag not saying Write…', p: 'nowrite' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark tapped', p: 'marktap' }, { what: 'an action named as an adjective', p: 'verbs' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {

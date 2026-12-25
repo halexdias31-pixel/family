@@ -1,8 +1,7 @@
 /* @family. — js/games.js @lazy (loaded when a game card is first drawn: tools/files-order.js, js/shell.js lazyJs_) GAMES ARE TASKS (owner, 13 Dec: each game its own card under games; bare-bones on the one core). Each a task under
    Task › Game (kinds.json tasks), drawn by the one card_ through its activity's `draw`: Flappy Bird (back from games.js before 1cbc137f,
    one canvas, a tap or the space bar, nothing kept), the game console (NES by jsnes, Game Boy to DS by EmulatorJS, fetched only when a game file is chosen; the file is
-   the person's own and stays on this device), and chess for four (a stub on chess.js's pieces: four armies on the 14 × 14 board, each move a
-   tap and a tap, no rules yet). Proven by tools/checks/game-tasks.js. */
+   the person's own and stays on this device), and chess for four (four armies on the 14 × 14 board in chess.js's pieces, played by the rules round one device). Proven by tools/checks/game-tasks.js and chess-four.js. */
 
 /* ---------- FLAPPY BIRD: the bird falls, a tap flaps; pipes come every FB_.spawn frames; a hit ends the round, a tap starts another. */
 const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400, pipeTop: 40, pipeRoom: 110, scoreY: 42 };
@@ -70,32 +69,71 @@ function emuOther_(b) {
 }
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = EMU_KEYS_[e.code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return; e.preventDefault(); EMU_.nes[t === 'keydown' ? 'buttonDown' : 'buttonUp'](1, k); }));
 
-/* ---------- CHESS FOR FOUR (a stub, owner 13 Dec: queued): the 14 × 14 board less its four 3 × 3 corners, four armies (red, blue, yellow,
-   green) on chess.js's pieces, played in turn round the board; a tap picks one of the side to move, a tap on another square puts it there.
-   No rules yet: any square that is on the board. */
+/* ---------- CHESS FOR FOUR (owner, 25 Dec: built, playable on one device): the 14 × 14 board less its four 3 × 3 corners, four armies on
+   chess.js's pieces and its one board (boardDraw_), played in turn round the board (south, west, north, east). Each piece moves as in chess,
+   its pawns forward from its own side (one or two from the start, taking diagonally forward), made a queen on its eighth rank (the board's
+   middle, as four-player chess is played). A move that leaves one's own king attacked by any side still playing is refused. A side with no
+   legal move on its turn is out (checkmate, or stalemate); a side whose king is taken is out; its pieces leave the board. The last side left
+   wins; a tap on the finished board starts again. No castling and no en passant. Black and white as the site is: each army its own ink and rim.
+   Proven by tools/checks/chess-four.js. */
 /* THE CONSOLE'S SCREEN: jsnes's frame size and each pixel's red, green and blue bits (its word: blue high, red low), one byte each */
 const NES_ = { w: 256, h: 240, byte: 255, shifts: [0, 8, 16] };
-/* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep */
-/* each a words key side-<colour> (words.json, every language) */
-const C4_BOARD_ = { n: 14, sides: ['red', 'blue', 'yellow', 'green'] };
-const C4_N = C4_BOARD_.n, C4_SIDES = C4_BOARD_.sides;
-const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N); return !((f < 3 || f > 10) && (r < 3 || r > 10)); };
+/* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep; each side's name (a word), its forward step [rows, files], the row or
+   file its pawns start on and the one they are made queens on (its eighth rank), its ink and its rim */
+const C4_BOARD_ = { n: 14, cut: 3, sides: ['white', 'black', 'light-grey', 'dark-grey'], why: { mate: 'chess4-mate', stale: 'chess4-stalemate', taken: 'chess4-king' }, fwd: [[-1, 0], [0, 1], [1, 0], [0, -1]], pawn: [12, 1, 1, 12], queen: [6, 7, 7, 6], ink: ['var(--light)', 'var(--dark)', 'color-mix(in srgb, var(--dark) 30%, var(--light))', 'color-mix(in srgb, var(--dark) 65%, var(--light))'], rim: ['dark', 'light', 'dark', 'light'] };
+const C4_N = C4_BOARD_.n, C4_SIDES = C4_BOARD_.sides, c4Side_ = s => text_('side-' + C4_SIDES[s]); /* each a words key side-<side> (settings.json words, every language; tools/checks/spoken-words.js) */
+const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N), c = C4_BOARD_.cut; return i >= 0 && i < C4_N * C4_N && !((f < c || f >= C4_N - c) && (r < c || r >= C4_N - c)); };
+const c4At_ = (r, f) => (r < 0 || f < 0 || r >= C4_N || f >= C4_N ? -1 : r * C4_N + f);
 function c4New_() { const b = Array(C4_N * C4_N).fill(null), back = 'rnbkqbnr'.split(''), put = (sq, p, s) => { b[sq] = { p, s }; };
   back.forEach((p, k) => { put((C4_N - 1) * C4_N + 3 + k, p, 0); put((C4_N - 2) * C4_N + 3 + k, 'p', 0); put(0 * C4_N + 3 + k, p, 2); put(1 * C4_N + 3 + k, 'p', 2);
     put((3 + k) * C4_N + 0, p, 1); put((3 + k) * C4_N + 1, 'p', 1); put((3 + k) * C4_N + C4_N - 1, p, 3); put((3 + k) * C4_N + C4_N - 2, 'p', 3); });
-  return { b, turn: 0, pick: -1 }; }
+  return { b, turn: 0, pick: -1, out: [false, false, false, false], last: null, win: -1, said: '' }; }
 let C4_ = null;
-/* the one board (js/chess.js boardDraw_): the same squares and glyphs as two-player chess; each side its own colour, a root token, and its rim */
-const C4_INK = s => { const ink = s % 2 ? 'dark' : 'light', rim = s % 2 ? 'light' : 'dark'; /* light and dark sides take turns; the second pair tinted by the fill */
-  return '--pc: ' + (s > 1 ? 'color-mix(in srgb, var(--act) 50%, var(--' + ink + '))' : 'var(--' + ink + ')') + '; --rim: var(--' + rim + ')'; };
-function chess4Board_() { const G = C4_ = C4_ || c4New_();
-  const cells = G.b.map((c, i) => (!c4On_(i) ? { off: true } : { i, act: 'chess4-sq', label: c ? chOf_(C4_SIDES[c.s], c.p) : text_('square-empty'),
-    cls: ['sq', (i % C4_N + Math.floor(i / C4_N)) % 2 ? 'dk' : 'lt'].concat(i === G.pick ? ['pick'] : []), glyph: c ? CH_GLYPH[c.p] : '', ink: c ? C4_INK(c.s) : '' }));
-  return boardDraw_(C4_N, cells, text_('chess-four-board')) + '<p class="chess-say" aria-live="polite">' + text_('side-' + C4_SIDES[G.turn]) + '</p>'; }
-const c4Tap_ = (G, i) => { if (!c4On_(i)) return G; const c = G.b[i];
-  if (G.pick >= 0 && i !== G.pick && !(c && c.s === G.turn)) { G.b[i] = G.b[G.pick]; G.b[G.pick] = null; G.pick = -1; G.turn = (G.turn + 1) % 4; }
+const C4_STEPS_ = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], k: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] };
+const C4_RAYS_ = { r: C4_STEPS_.k.slice(0, 4), b: C4_STEPS_.k.slice(4), q: C4_STEPS_.k };
+/* EVERY SQUARE A PIECE ON `i` REACHES (its own side's pieces block it; another side's may be taken), the rules of check aside */
+function c4Reach_(G, i) { const c = G.b[i]; if (!c) return []; const r = Math.floor(i / C4_N), f = i % C4_N, out = [], s = c.s;
+  const at = (dr, df) => { const j = c4At_(r + dr, f + df); return j >= 0 && c4On_(j) ? j : -1; };
+  if (c.p === 'p') { const [dr, df] = C4_BOARD_.fwd[s], one = at(dr, df), home = (dr ? r : f) === C4_BOARD_.pawn[s];
+    if (one >= 0 && !G.b[one]) { out.push(one); const two = at(2 * dr, 2 * df); if (home && two >= 0 && !G.b[two]) out.push(two); }
+    [[dr || 1, df || 1], [dr || -1, df || -1]].forEach(([a, d]) => { const j = at(a, d); if (j >= 0 && G.b[j] && G.b[j].s !== s) out.push(j); }); }
+  else if (C4_STEPS_[c.p]) C4_STEPS_[c.p].forEach(([a, d]) => { const j = at(a, d); if (j >= 0 && (!G.b[j] || G.b[j].s !== s)) out.push(j); });
+  else C4_RAYS_[c.p].forEach(([a, d]) => { for (let k = 1; ; k++) { const j = at(a * k, d * k); if (j < 0) break; if (G.b[j]) { if (G.b[j].s !== s) out.push(j); break; } out.push(j); } });
+  return out; }
+const c4King_ = (G, s) => G.b.findIndex(c => c && c.s === s && c.p === 'k');
+/* SIDE `s`'s KING ATTACKED by any side still playing */
+const c4Checked_ = (G, s) => { const k = c4King_(G, s); return k >= 0 && G.b.some((c, i) => c && c.s !== s && !G.out[c.s] && c4Reach_(G, i).indexOf(k) !== -1); };
+/* ONE MOVE PLAYED ON A COPY (a pawn on its eighth rank made a queen) */
+const c4Play_ = (G, from, to) => { const b = G.b.slice(), c = b[from], r = Math.floor(to / C4_N), f = to % C4_N, [dr] = C4_BOARD_.fwd[c.s];
+  b[to] = c.p === 'p' && (dr ? r : f) === C4_BOARD_.queen[c.s] ? { p: 'q', s: c.s } : c; b[from] = null; return Object.assign({}, G, { b }); };
+/* THE LEGAL MOVES OF THE PIECE ON `i`: those that leave its own king unattacked */
+const c4Legal_ = (G, i) => (G.b[i] ? c4Reach_(G, i).filter(j => !c4Checked_(c4Play_(G, i, j), G.b[i].s)) : []);
+const c4CanMove_ = (G, s) => G.b.some((c, i) => c && c.s === s && c4Legal_(G, i).length);
+/* A SIDE GOES OUT: its pieces leave the board */
+const c4Out_ = (G, s, why) => { G.out[s] = true; G.b = G.b.map(c => (c && c.s === s ? null : c)); G.said = (G.said ? G.said + ' ' : '') + text_('chess4-out', { side: c4Side_(s), why: text_(C4_BOARD_.why[why]) }); };
+/* THE TURN PASSES to the next side still playing; one that cannot move there is out (checkmate or stalemate), and so on round; one left wins */
+function c4Next_(G) { for (let k = 0; k < 4; k++) { const left = [0, 1, 2, 3].filter(s => !G.out[s]); if (left.length < 2) { G.win = left[0]; return G; }
+    let s = G.turn; do { s = (s + 1) % 4; } while (G.out[s]); G.turn = s;
+    if (c4CanMove_(G, s)) return G; c4Out_(G, s, c4Checked_(G, s) ? 'mate' : 'stale'); }
+  return G; }
+/* A TAP: a finished game starts again; a piece of the side to move is picked; a picked piece goes to a square it may legally reach (a king
+   taken puts its side out); anything else lets the pick go. */
+const c4Tap_ = (G, i) => { if (G.win >= 0) return c4New_(); if (!c4On_(i)) return G; const c = G.b[i];
+  if (G.pick >= 0 && c4Legal_(G, G.pick).indexOf(i) !== -1) { const took = c; G.said = ''; G.b = c4Play_(G, G.pick, i).b; G.last = { from: G.pick, to: i }; G.pick = -1;
+    if (took && took.p === 'k') c4Out_(G, took.s, 'taken'); c4Next_(G); }
   else G.pick = c && c.s === G.turn && i !== G.pick ? i : -1; return G; };
-Object.assign(DO_, { 'chess4-sq': el => { c4Tap_(C4_ = C4_ || c4New_(), Number(el.dataset.sq)); paint(); } });
+/* WHAT THE BOARD SAYS: who is out, whose turn, check; or who won */
+const c4Say_ = G => (G.said ? G.said + ' ' : '') + (G.win >= 0 ? text_('chess4-win', { side: c4Side_(G.win) })
+  : text_(c4Checked_(G, G.turn) ? 'chess-check' : 'chess-to-move', { side: c4Side_(G.turn) }));
+/* EACH ARMY ITS OWN INK, BLACK AND WHITE (the site's look): white, black, and two greys mixed from them, each with its rim */
+const C4_INK = s => '--pc: ' + C4_BOARD_.ink[s] + '; --rim: var(--' + C4_BOARD_.rim[s] + ')';
+/* the one board (js/chess.js boardDraw_): the same squares and glyphs as two-player chess; the picked piece's moves, the last move and a king in check marked as there */
+function chess4Board_() { const G = C4_ = C4_ || c4New_(), can = G.pick >= 0 ? c4Legal_(G, G.pick) : [], chk = [0, 1, 2, 3].filter(s => !G.out[s] && c4Checked_(G, s)).map(s => c4King_(G, s));
+  const cells = G.b.map((c, i) => (!c4On_(i) ? { off: true } : { i, act: 'chess4-sq', label: c ? chOf_(C4_SIDES[c.s], c.p) : text_('square-empty'),
+    cls: ['sq', (i % C4_N + Math.floor(i / C4_N)) % 2 ? 'dk' : 'lt'].concat(i === G.pick ? ['pick'] : [], can.indexOf(i) !== -1 ? [c ? 'take' : 'can'] : [], G.last && (i === G.last.from || i === G.last.to) ? ['last'] : [], chk.indexOf(i) !== -1 ? ['chk'] : []),
+    glyph: c ? CH_GLYPH[c.p] : '', ink: c ? C4_INK(c.s) : '' }));
+  return boardDraw_(C4_N, cells, text_('chess-four-board'), G.win >= 0 ? ' is-over' : '') + '<p class="chess-say" aria-live="polite">' + c4Say_(G) + '</p>'; }
+Object.assign(DO_, { 'chess4-sq': el => { C4_ = c4Tap_(C4_ = C4_ || c4New_(), Number(el.dataset.sq)); paint(); } });
 
 /* ---------- THE HOMETOWN RACER (owner, 13 Dec: back from the older site, bare-bones): a car driven round a real town's streets, seen from
    above. The maps are public OpenStreetMap data (data/race-maps/, ODbL, LICENSE.md), one file per town, listed in index.json; a place is

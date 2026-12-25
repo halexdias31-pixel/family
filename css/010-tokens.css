@@ -71,4 +71,6 @@
   --safe-left: env(safe-area-inset-left, 0px); /* because: persons (clear of the phone's own bars) */
 }
 /* NO LIGHT SCREEN (owner, 21 Dec: black background, white text, everywhere): the page is black whatever the device's setting. */
-:root { color-scheme: dark; }
+:root { color-scheme: light dark; }
+/* THE PHONE'S LOOK (owner, 25 Dec): light or dark as the phone is set, never chosen by hand; in light mode black and white trade places (a white page and card, black ink and edges). tools/checks/black-white-card.js */
+@media (prefers-color-scheme: light) { :root { --bg: var(--light); --card-line: var(--dark); --ink-bright: var(--dark); --act: var(--dark); } }
