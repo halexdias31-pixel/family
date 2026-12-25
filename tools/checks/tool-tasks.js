@@ -91,6 +91,7 @@ module.exports = {
   fail: 'a task under Task › Tool does not do its job end to end',
   pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser task places the room heavy-low in an isometric view, every label on its own ground, uncut and apart; Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
+  MORE, /* the LEGO card's "more photos needed", read by tools/checks/lego-check.js too */
   breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'labels left overlapping', p: 'overlap' }, { what: 'labels without ground', p: 'ground' }],
 };
 if (require.main === module && process.argv[2] === '--page') {

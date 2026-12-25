@@ -11,14 +11,13 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   'use strict';
   var K = LEGO_CHECK_;
   // the matcher and recogniser, taken when first used (in the page they may load after this file)
-  var NODE = typeof module === 'object' && module.exports, M = {}, Rc = {};
-  ['key', 'count', 'match', 'weigh', 'progress'].forEach(function (k) { M[k] = function () { var m = NODE ? require('./lego-match.js') : root.LegoMatch; return m[k].apply(m, arguments); }; });
-  ['again', 'scaleFromBox', 'scaleFromSheet', 'segment', 'measure', 'partOf', 'colourOf', 'decide'].forEach(function (k) { Rc[k] = function () { var m = NODE ? require('./lego-recog.js') : root.LegoRecog; return m[k].apply(m, arguments); }; });
-  var RULERS = function () { return (NODE ? require('./lego-recog.js') : root.LegoRecog).RULERS; };
+  var NODE = typeof module === 'object' && module.exports;
+  function Mm() { return NODE ? require('./lego-match.js') : root.LegoMatch; }
+  function Rr() { return NODE ? require('./lego-recog.js') : root.LegoRecog; }
   // how far a batch's photos agree: the share of what was seen (each part and colour, and each piece not named) counted the same in every photo
   function agreement(photos) {
     if (!photos || photos.length < K.minPhotos) return 0;
-    var per = photos.map(function (list) { var m = {}; list.forEach(function (r) { var k = r.part == null ? K.unseen : M.key(r.part, r.color); m[k] = (m[k] || 0) + 1; }); return m; });
+    var per = photos.map(function (list) { var m = {}; list.forEach(function (r) { var k = r.part == null ? K.unseen : Mm().key(r.part, r.color); m[k] = (m[k] || 0) + 1; }); return m; });
     var keys = {}; per.forEach(function (m) { Object.keys(m).forEach(function (k) { keys[k] = 1; }); });
     var all = Object.keys(keys); if (!all.length) return 0;
     return all.filter(function (k) { return k !== K.unseen && per.every(function (m) { return (m[k] || 0) === (per[0][k] || 0); }); }).length / all.length;
@@ -40,34 +39,34 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   // THE CHECK: batches [{photos: [pieces found...], weight: typed or null}]; D: readers (js/lego-data.js) with total(set), refs, pal; opt {set, T}
   function evaluate(batches, D, opt) {
     opt = opt || {};
-    var used = batches.filter(function (b) { return b.photos.length; }), counts = M.count(used.map(function (b) { return b.photos; }));
+    var used = batches.filter(function (b) { return b.photos.length; }), counts = Mm().count(used.map(function (b) { return b.photos; }));
     var typed = String(opt.set || '').trim(), out = { sure: false, set: null, margin: 0, agree: [], weights: [], progress: null };
     if (!Object.keys(counts).length) return Promise.resolve(out);
     var pick = typed ? D.loadSet(typed).then(function (inv) { return inv ? { set: typed, inv: inv, typed: true } : null; }) : Promise.resolve(null);
     return pick.then(function (p) {
       if (p) return p;
-      return M.match(counts, D).then(function (ranked) { if (!ranked.length) return null; out.margin = margin(ranked);
+      return Mm().match(counts, D).then(function (ranked) { if (!ranked.length) return null; out.margin = margin(ranked);
         return D.loadSet(ranked[0].set).then(function (inv) { return inv ? { set: ranked[0].set, inv: inv, typed: false } : null; }); });
     }).then(function (p) {
       if (!p) return out;
-      var again = used.map(function (b) { return b.photos.map(function (g) { return Rc.again(g, D.refs, D.pal, p.inv); }); });
+      var again = used.map(function (b) { return b.photos.map(function (g) { return Rr().again(g, D.refs, D.pal, p.inv); }); });
       var parts = {}; p.inv.p.forEach(function (r) { parts[r[0]] = 1; }); var W = {};
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
         out.set = p.set; out.agree = again.map(agreement);
-        out.weights = used.map(function (b, i) { return b.weight != null ? M.weigh(M.count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
-        out.progress = M.progress(M.count(again), p.inv, p.inv.n);
+        out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
+        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n);
         out.sure = sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
     });
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
-  function scaleOf(img) { return Rc.scaleFromBox(img, RULERS().rub9) || Rc.scaleFromSheet(img, RULERS().a4); }
+  function scaleOf(img) { return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4); }
   function measures(img, mmPerPx) {
-    var seg = Rc.segment(img);
-    return seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return Rc.measure(seg, r, mmPerPx); });
+    var seg = Rr().segment(img);
+    return seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
   }
   function piecesOf(ms, refs, pal, coloursOf) {
-    return ms.map(function (m) { var p = Rc.partOf(m, refs, K.cands), c = Rc.colourOf(m, pal), j = Rc.decide(m, p, pal, coloursOf);
+    return ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
   }
   var api = { K: K, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };

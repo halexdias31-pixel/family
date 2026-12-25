@@ -58,7 +58,7 @@ function faults(read, plant) {
     if (g.before || !g.lazy.length) out.push('the recogniser is in the first screen\'s bytes (on demand: ' + g.lazy.join() + ')');
     if (!g.after) out.push('the recogniser is not loaded when a LEGO card is drawn');
     if (!/80% complete/.test(g.sure) || !/Plate b/.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
-    if (!/More photos needed/.test(g.unsure) || /%|Plate b/.test(g.unsure)) out.push('an unsure result is shown, or "more photos needed" is not: "' + g.unsure + '"');
+    if (!require('./tool-tasks.js').MORE.test(g.unsure) || /%|Plate b/.test(g.unsure)) out.push('an unsure result is shown, or "more photos needed" is not: "' + g.unsure + '"');
   }
   return out;
 }
