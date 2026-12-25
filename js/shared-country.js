@@ -33,6 +33,7 @@ function inLang_(lang, fn) { const was = langPick_; langPick_ = String(lang || '
 /* A DERIVED WORD IN THE PERSON'S LANGUAGE (owner, 22 Dec: any language): a detail's name, a kind, an end or a subject, said by its rule in
    English, then looked up by its English (settings.json words.derived, DERIVED_LANG); none there, the English. A capital stays. because: persons */
 function sayWords_(s) {
+  const WORD_NUM_ = sayWords_.num || (sayWords_.num = /^(.*\D) (\d+)$/); /* a word and its number (Level 7), kept on the function (wordsEn_ reads it) */
   const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
   /* a month or weekday the records keep in English (MONTH_NAMES) is the same one in the person's words, by Intl, no list written. because: world:cldr */
   const en = (part, at) => new Intl.DateTimeFormat('en-GB', { [part]: 'long', timeZone: 'UTC' }).format(at);
@@ -42,12 +43,25 @@ function sayWords_(s) {
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
   const one = s => { const w = D && D[s.toLowerCase()]; if (typeof w === 'string') return cap(w, s);
     /* a word and its number (Level 7, Reading level 3): the word's, the number as it is */
-    const n = s.match(/^(.*\D) (\d+)$/), nw = n && D && D[n[1].toLowerCase()]; if (typeof nw === 'string') return cap(nw, s) + ' ' + n[2];
+    const n = s.match(WORD_NUM_), nw = n && D && D[n[1].toLowerCase()]; if (typeof nw === 'string') return cap(nw, s) + ' ' + n[2];
     /* an English ordinal (6th) by the language's own pattern ({n}th) */
     const o = s.match(/^(\d+)(st|nd|rd|th)$/), ow = o && D && D['{n}th']; return typeof ow === 'string' ? ow.replace('{n}', o[1]) : null; };
   /* a list of words (Byzantine, Cretan): each its own, only when every one has one */
   const whole = one(t); if (whole != null || !/, /.test(t)) return whole == null ? t : whole;
   const parts = t.split(', ').map(one); return parts.every(p => p != null) ? parts.join(', ') : t;
+}
+/* A WORD BACK IN ENGLISH (live, 25 Dec: a shared English link opened the home screen on a pt-BR phone, as the address held "Tarefa"): the
+   reverse of sayWords_, so the address is one language (the records' own) and opens on any phone. js/shell.js addrRead_, pathAddr_ */
+function wordsEn_(s) {
+  const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
+  const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l]; if (!D) return t;
+  const E = wordsEn_.once || (wordsEn_.once = {}), R = E[l] || (E[l] = Object.keys(D).reduce((m, k) => { if (typeof D[k] === 'string' && !(D[k].toLowerCase() in m)) m[D[k].toLowerCase()] = k; return m; }, {}));
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1), one = x => { const k = R[x.toLowerCase()]; if (k) return /^[A-Z]/.test(x) ? cap(k) : k;
+    const n = x.match(sayWords_.num || (sayWords_(''), sayWords_.num)), nk = n && R[n[1].toLowerCase()]; if (nk) return (/^[A-Z]/.test(x) ? cap(nk) : nk) + ' ' + n[2];
+    for (let i = 0; i < 12; i++) { const at = Date.UTC(COUNTRY_.anyYear, i, 1), w = new Intl.DateTimeFormat(locale_(), { month: 'long', timeZone: 'UTC' }).format(at);
+      if (w.toLowerCase() === x.toLowerCase()) return new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(at); }
+    return x; };
+  return t.split(', ').map(one).join(', ');
 }
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
