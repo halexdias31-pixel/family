@@ -23,8 +23,8 @@ function run(read, tracked, plant) {
   if (p === 'answered' && tbRows) tbRows = tbRows.map((r, i) => i === tbRows.findIndex(x => String(x.lib_has || '').trim()) ? Object.assign({}, r, { lib_has: r.lib_has + ' answer' }) : r);
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
   if (p === 'door') kinds = kinds.replace('"profile:save": {', '"textbook:get": {}, "profile:save": {');
-  if (p === 'join') view = view.replace('say: q ? activityWord_(q) : g', 'say: g');
-  if (p === 'say') view = view.replace("|| {}).noun || a)));", "|| {}).name || a)));");
+  if (p === 'join') view = view.replace('say: g ? activityWord_(g) : activitySay_(x).say', 'say: activitySay_(x).say');
+  if (p === 'say') view = view.replace("PLURAL_(String(d.noun || a))", "PLURAL_(String(d.name || a))");
   if (p === 'book') split = split.replace("{ book: String(b.title || '').trim(), _at: +r.chapter || 0 }", "{ book: String(b.title || '').trim() }");
   if (p === 'schema') schema = schema.replace('"book":      {', '"bookx":     {');
   let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse: ' + e.message]; }
@@ -44,9 +44,9 @@ function run(read, tracked, plant) {
     try { vm.runInNewContext(aw + '; this.r = activityWord_("content");', W); } catch (e) { W.r = 'throws ' + e.message; }
     if (W.r !== 'Info cards') out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name): ' + W.r); }
   { const g = re => (re.exec(view) || [''])[0], src = [/^const isInfo_ = [^\n]*/m, /^function categorySay_[\s\S]*?\n  return [^\n]*\n/m, /^function activitySay_[\s\S]*?\n  return [^\n]*\n/m, /^const PLURAL_ = [^\n]*/m, AW_].map(g).join('\n');
-    const W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), LIBS_: () => ({ question: { joined: { kind: 'paper' } }, content: {} }), TASK_KINDS: { readNoun: 'info card', activity: { content: { noun: 'info card' }, question: {} } } };
-    try { vm.runInNewContext(src + '; this.i = categorySay_({ activity: "content" }).say; this.q = categorySay_({ activity: "question" }).say;', W); } catch (e) { W.i = 'throws ' + e.message; }
-    if (!W.i || W.i !== W.q) out.push('js/view.js categorySay_: an info card is its own choice (' + W.i + ') beside ' + W.q + ' (owner, 24 Dec: no info-or-questions step)');
+    const W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), LIBS_: () => ({ question: { joined: { kind: 'paper' } }, content: {} }), TASK_KINDS: { readNoun: 'info card', activity: { read: { plural: 'read' }, content: { noun: 'info card', does: 'read' }, libcard: { noun: 'set text', does: 'read' }, question: { plural: 'answer' } } } };
+    try { vm.runInNewContext(src + '; this.i = categorySay_({ activity: "content" }).say; this.t = categorySay_({ activity: "libcard" }).say; this.q = categorySay_({ activity: "question" }).say;', W); } catch (e) { W.i = 'throws ' + e.message; }
+    if (W.i !== 'Read' || W.t !== 'Read' || W.q !== 'Answer') out.push('js/view.js categorySay_: an info card is not under Read (' + W.i + ', a set text ' + W.t + ', a question ' + W.q + '; owner, 25 Dec: Task step = Read / Answer / Use)');
     if (!/\(info\(a\) - info\(b\)\)/.test(p === 'first' ? '' : read('js/shell.js'))) out.push('js/shell.js orderOf_: an info card does not come first among its idea\'s items'); }
   if (!(((S.kinds || {}).task || {}).details || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
   if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');

@@ -783,7 +783,8 @@
     "words": "name"
    }
   },
-  "content": {"does": "read", 
+  "content": {
+   "does": "read",
    "library": true,
    "store": "tasks",
    "name": "textbooks",
@@ -803,7 +804,8 @@
     "diagram"
    ]
   },
-  "practical": {"does": "read", 
+  "practical": {
+   "does": "read",
    "library": true,
    "facetsRead": [
     "madeBy"
@@ -831,7 +833,8 @@
     "risks"
    ]
   },
-  "insert": {"does": "read", 
+  "insert": {
+   "does": "read",
    "library": true,
    "store": "tasks",
    "name": "inserts",
@@ -846,7 +849,8 @@
     "source_text"
    ]
   },
-  "libcard": {"does": "read", 
+  "libcard": {
+   "does": "read",
    "noun": "set text",
    "library": true,
    "facetsRead": [
@@ -1068,7 +1072,8 @@
    "draw": "roomPad_",
    "source": "js/view.js"
   },
-  "icon": {"does": "read", 
+  "icon": {
+   "does": "read",
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
    "is": "thing",
    "thing": {
