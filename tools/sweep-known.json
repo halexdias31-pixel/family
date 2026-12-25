@@ -21,21 +21,21 @@
   },
   {
    "cls": "path-lost",
-   "match": "(examYear|paperCode)=",
+   "match": "paperCode=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   },
   {
    "cls": "no-op-choice",
-   "match": "^(examYear|paperCode)=",
+   "match": "^paperCode=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   },
   {
    "cls": "choice-again",
-   "match": "holds (examYear|paperCode)=",
+   "match": "holds paperCode=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
-   "why": "CI 25 Dec (#2971 seed 2234, #2954 seed 606364): on CI's library a year (or paper code) offered before the set, under STA KS1 and Edexcel Physics, moved the address but not the screen, so it was lost from the path and offered again; not reproduced on a local build, where the set is asked first and the year after it narrows"
+   "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   }
  ]
 }

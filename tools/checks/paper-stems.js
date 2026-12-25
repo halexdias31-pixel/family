@@ -1,0 +1,36 @@
+/* @family. — tools/checks/paper-stems.js A QUESTION'S SHARED START IS ITS OWN CARD, AND THE WORDS UNDER ONE QUESTION'S MARKS ARE THE NEXT
+   QUESTION'S (owner, 25 Dec, owner.json "Questions, answers and marking": the text, diagram or table above 7a and 7b is a card of its own, no
+   answer box, no marks; live walk: AQA 7182 Nov 2020 Paper 1 printed "A researcher investigated retrieval failure … Table 1", the start of 06
+   to 08, under 05.3's [1 mark], and the importer read it as 05.3's words, its table on 05.1, and dropped 05's own start). Fails when
+   tools/gen/paper-pdfs.js parts does not keep a numbered question's start apart (S-), or leaves words set below a question's last marks on
+   it rather than the next question's start, or moves the answer space's own words ("You may use this space to plan your answer"). A source booklet bound after
+   the last question is not its words. Made-up paper; planted: the booklet read on, nothing moved, everything after the marks moved. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path'), Module = require('module');
+const FILE = path.join(__dirname, '..', 'gen', 'paper-pdfs.js');
+const TEXT = ['0 1   Discuss the role of memory in everyday life, with examples.', '                                                [16 marks]', '', '      You may use this space to plan your answer.', '',
+  '0 2       Which type of long-term memory would be most associated with the following?', '', '0 2 . 1   Stored with reference to time and place', '                                                [1 mark]', '',
+  '0 2 . 2   Difficult to describe in words', '                                                [1 mark]', '', '      A researcher investigated retrieval failure using two groups.', '', '                Table 1', '',
+  '0 3   State one advantage of an independent groups design.', '                                                [1 mark]', ''].join('\n');
+function load(edit) {
+  if (!edit) return require(FILE);
+  let src = fs.readFileSync(FILE, 'utf8'); edit.forEach(([a, b]) => { src = src.replace(a, b); });
+  const m = new Module(FILE, module); m.filename = FILE; m.paths = Module._nodeModulePaths(path.dirname(FILE)); m._compile(src, FILE); return m.exports;
+}
+function faults(edit) {
+  const out = [], q = load(edit).parts(TEXT, 'P-AQA-9999-2011-1'), by = id => q.find(x => x.id === id) || { text: '' };
+  if (!/Which type of long-term memory/.test(by('S-Q-AQA-9999-2011-1-02').text)) out.push('question 02\'s own start is not kept apart as its stem');
+  if (/researcher/.test(by('Q-AQA-9999-2011-1-022').text)) out.push('words below 02.2\'s marks are left on 02.2');
+  const st = q.find(x => /^S-Q-AQA-9999-2011-1-03/.test(x.id));
+  if (!st || !/researcher investigated/.test(st.text) || !/Table 1/.test(st.text)) out.push('words below 02.2\'s marks are not question 03\'s shared start');
+  if (q.some(x => /^S-.*-02/.test(x.id) && /plan your answer/.test(x.text))) out.push('the answer space\'s own words became the next question\'s start');
+  if (/State one advantage/.test(st ? st.text : '') || !/State one advantage/.test(by('Q-AQA-9999-2011-1-03').text)) out.push('question 03\'s own words moved into its start');
+  /* a source booklet bound after the last question (9BS0 June 2023 Paper 1: 2e held its cover and every extract) is not its words */
+  if (/Extract A|Source Booklet|Level 3 GCE/.test(load(edit).words('Evaluate these two options.\nBoard Level 3 GCE\nTuesday 23 May 2023\nPAPER 1: Marketing\nSource Booklet\nExtract A'))) out.push('a source booklet bound after the paper is read as its last question\'s words');
+  return out;
+}
+module.exports = { fail: 'a shared start is lost, or words under a question\'s marks stay on it', pass: 'each shared start is kept apart; words under a question\'s marks start the next question',
+  run: (t, tr, p) => faults(p && p.edit), breaks: [{ what: 'nothing moved after the marks', edit: [['if (!said.length) return;', 'return;']] },
+    { what: 'the booklet read on', edit: [['|^(?:source|resource) booklet$/i', '/i']] },
+    { what: 'the answer space moved too', edit: [['!STEM_NOT.test(l) && /^', '/^'], ['&& !STEM_NOT.test(l) && /[A-Za-z]{2,}', '&& /[A-Za-z]{2,}']] }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-stems: ' + x)); console.log('paper-stems: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
