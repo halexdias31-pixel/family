@@ -51,9 +51,10 @@ function tutorOut_(r, i, name, qp, placesTab) {
 }
 
 /* ONE PERSON'S PUBLIC CARD (owner, 25 Dec: everybody is listed): who they are, their name as anyone may have it, their handle; nothing
-   else, since no other fact of theirs is public. */
+   else, since no other fact of theirs is public. Shared with the guest account (schema.json sees.guest), as any public row is, so the site
+   draws it for anyone (js/access.js guestShared_). */
 function personPublic_(r) {
-  return { personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle), role: ROLE_LABEL };
+  return { personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle), role: ROLE_LABEL, shared_with: [S(TASK_STORE_KINDS.guest)] };
 }
 
 /* THE EARLIEST YEAR STORED: any qualification's year received or their first lesson on the site (the earliest date of a job they were
