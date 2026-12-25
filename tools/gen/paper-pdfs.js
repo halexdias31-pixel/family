@@ -335,10 +335,19 @@ const dotted = t => { const L = String(t).split('\n'), out = [];
       if (hit.every(j => j != null)) { hit.sort((a, b) => b - a).forEach(j => { ch[j] += '\u0307'; }); L[i + 1] = ch.join(''); continue; } }
     out.push(l); }
   return out.join('\n'); };
+/* WORDS RUN TOGETHER (owner, 25 Dec: "gridbelow"; a scan of every OCR row found "thedrum", "waterin"): a token met once in the paper that
+   is a joining word ("the", "below", ...) and a word the paper prints on its own at least twice is the two words. Only those joining words, so
+   a word that only looks joined ("without", "income", "yourself") is never split; Latin and chemistry, never printed apart, are not either */
+const GLUE_HEAD = ['the', 'and', 'from', 'that', 'this', 'their', 'which', 'below', 'above'], GLUE_TAIL = ['the', 'and', 'from', 'that', 'this', 'with', 'below', 'above'];
+const unrun = t => { const n = {}; (String(t).match(/[A-Za-z]+/g) || []).forEach(w => { n[w] = (n[w] || 0) + 1; });
+  const own = w => w.length >= 3 && (n[w] || 0) >= 2;
+  return String(t).replace(/\b[a-z]{6,}\b/g, w => { if (n[w] !== 1) return w;
+    const h = GLUE_HEAD.find(g => w.startsWith(g) && own(w.slice(g.length))); if (h) return h + ' ' + w.slice(h.length);
+    const k = GLUE_TAIL.find(g => w.endsWith(g) && own(w.slice(0, -g.length))); return k ? w.slice(0, -k.length) + ' ' + k : w; }); };
 const pdfText = file => {
-  if (keptFresh(file)) return dotted(unmarked(fs.readFileSync(file + '.txt', 'utf8')));
+  if (keptFresh(file)) return unrun(dotted(unmarked(fs.readFileSync(file + '.txt', 'utf8'))));
   const src = mended(file);
-  try { return dotted(pdfTextOf(file, src)); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+  try { return unrun(dotted(pdfTextOf(file, src))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
@@ -1011,7 +1020,10 @@ async function words_main(argv) {
     const qpE = chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}, heldDoc = all.find(r => r.paper_id === pid && r.kind === 'document');
     const WS = require('../worksheets.js'), clash = qpE.sheet && heldDoc ? WS.clashOf(heldDoc, { company: (qpE.sheet.card || {}).company }, { board: (qpE.sheet.card || {}).exam_board || '' }, WS.hostOf(qpE.sheet.url)) : '';
     if (clash) { tally('held set is another ' + clash + ' (a clash of identity, not a misread)', pid); if (args.length) console.log(pid + ': held set is another ' + clash + ' (held from ' + (heldDoc.source_url || '?') + '): not compared; its sheet takes its own id'); continue; }
-    tally(miss.length === held.get(pid).length ? 'no part matched (a misread)' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    tally(miss.length === held.get(pid).length ? 'no part matched (a misread)' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')');
+      /* A PAPER WITH A FEW PARTS UNMATCHED (25 Dec: 1MA1 Nov 2017 1F, 37 of 40 parts read right, held back whole for 7a's marks, its 40 rows
+         wordless on the site): the parts that matched go; the unmatched stay as they are, named above. Most unmatched: a misread, nothing goes */
+      if (miss.length > held.get(pid).length / 2) continue; }
     made++; rows += map.length; retired += retire.length;
     /* A PRINTED QUESTION NO LIVE ROW HOLDS (every row of it inactive, e.g. a hand split "8"/"8ii" of a question printed whole): its row of
        the read id comes back, active, worth what the paper prints (part dropped when the paper prints none); written to data/questions.json by
@@ -1122,4 +1134,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
