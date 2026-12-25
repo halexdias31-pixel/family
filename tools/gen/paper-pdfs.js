@@ -659,6 +659,8 @@ function mintFrom(all, chain, school) {
     /* a kin card of a lower stage than its cover names (live walk, 25 Dec: 9BS0's first paper carded GCSE, its kin after it): the cover's
        sixth-form stage and level stand, with no tier */
     if (k && sixth(seen) && seen.key_stage !== k.key_stage) { ['key_stage', 'level', 'band_type', 'band_value'].forEach(f => { from[f] = seen[f]; }); delete from.tier; }
+    /* (the tier its own cover prints, never its kin's: AQA 8462 June 2018 2F carded Higher from its 1H kin) */
+    if (seen.tier) from.tier = seen.tier;
     if (k && seen.subject && seen.subject !== k.subject && !flat(String(coverText || '').slice(0, 4000)).includes(flat(k.subject || ''))) from.subject = seen.subject;
     /* a card that names its band but not its level ("KS2 SATs"): the level of the settings ladder that says it */
     if (!from.level) { const lv = levels.filter(L => [L.level].concat(L.says || []).includes(from.band_value)); if (lv.length === 1) from.level = lv[0].level; }
@@ -930,8 +932,16 @@ async function words_main(argv) {
     /* A HELD PAPER CARDED BELOW THE STAGE ITS COVER NAMES (live walk, 25 Dec: every 9BS0 paper carded GCSE from its first one's misread):
        its document card goes again with the cover's sixth-form stage and level and no tier (the Ledger replaces it by id) */
     { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
-      if (s && M.sixth(s) && (s.key_stage !== dc.key_stage || s.level !== dc.level)) { const c = Object.assign({}, dc, { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value }); delete c.tier;
-        paperOf.set(dc.row_id, pid); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + ' to its cover\'s ' + s.level); } }
+      const lv = s && M.sixth(s) && (s.key_stage !== dc.key_stage || s.level !== dc.level), tr = s && !M.sixth(s) && s.tier && dc.tier && s.tier !== dc.tier;
+      if (lv || tr) { const c = Object.assign({}, dc, lv ? { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value } : { tier: s.tier }); if (lv) delete c.tier;
+        paperOf.set(dc.row_id, pid); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + s.level + '/' + (c.tier || '-')); } }
+    /* A HELD PAPER MINTED AS ONE PART HOLDING THE WHOLE PAPER (walk, 25 Dec: AQA 8462 2F as one 73-mark "10", 7366 2M one 40-mark "1", 8688 4F
+       one 48-mark "01"; none reachable in the Finder) that now reads as three or more marked parts: its cards are retired (inactive, marks kept
+       in the Ledger's backup), so the next run makes the paper again whole, its ids reused (mintFrom: a retired paper) */
+    { const hq = held.get(pid) || [], one = got && hq.length === 1 && machineCard.get(hq[0].row_id), dc = one && machineCard.get('D-' + pid);
+      if (dc && +one.marks >= 30 && got.filter(g => g.marks).length >= 3) {
+        [one, dc].forEach(x => { paperOf.set(x.row_id, pid); made_rows.push({ id: x.row_id, card: JSON.stringify(Object.assign({}, x, { active: 'False' })) }); });
+        console.log('paper-parse --words: ' + pid + ': one held part of ' + one.marks + ' marks now reads as ' + got.length + ' parts: retired, to be made again whole'); continue; } }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
