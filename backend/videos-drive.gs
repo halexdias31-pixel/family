@@ -91,6 +91,12 @@ function videoShareSync_(f, row) {
 }
 
 let VIDEOS_LAST_OK_ = false, VIDEOS_COLD_ = false;
+/* IS THE SHORT COPY STILL KEPT? (25 Dec: the daily UrlFetch quota ran out; keepWarm walked the whole Drive tree every 5 minutes, one fetch
+   per folder, 288 walks a day): keepWarm walks again only once it has lapsed, so Drive is walked once per `keepMinutes`. */
+function videosKept_() {
+  const cfg = config(), roots = [S(cfg[VIDEOS_FOLDER_KEY] || '').trim(), S(cfg[REELS_FOLDER_KEY] || '').trim()].filter(r => DRIVE_ID_RE.test(r));
+  return !roots.length || !!cacheGet_('videos:' + roots.join('+'));
+}
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
 function videosAll_(fresh) {
   /* HIS REELS (owner, 13 Dec): a second folder (config `reels_folder`, private) walked the same way, each file under it as if in a folder

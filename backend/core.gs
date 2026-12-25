@@ -914,7 +914,7 @@ const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
 /* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
    so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
-function keepWarm() { requestFresh_(); const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { videosAll_(true); } catch (err) { Logger.log('keepWarm videos: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
+function keepWarm() { requestFresh_(); const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { if (!videosKept_()) videosAll_(true); } catch (err) { Logger.log('keepWarm videos: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
 function keepWarm_() {
   try {
     const url = webAppUrl_();
