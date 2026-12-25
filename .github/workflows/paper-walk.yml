@@ -36,7 +36,7 @@ jobs:
       - name: Every past paper, live
         id: walk
         timeout-minutes: 130
-        run: node tools/paper-cards.js --live --all --jobs 12 --report paper-walk.md > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+        run: node tools/paper-cards.js --live --all --jobs 12 --report paper-walk.md --hidden papers-hidden.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,6 +44,7 @@ jobs:
           path: |
             paper-walk.md
             paper-walk.log
+            papers-hidden.json
       - name: The one paper-walk issue
         if: always()
         env:

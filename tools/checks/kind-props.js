@@ -2,13 +2,14 @@
    (tools/kind-props.js) is at most tools/kind-props.json `max`, and `max` is no higher than the count, so it only goes down: a difference
    moved into a detail rule read for every kind alike lowers both. A rule of tools/ci.js. because: should.once */
 'use strict';
+const R = require('../lib/ratchet.js');
 const P = require('../kind-props.js');
 function run(text, tracked, plant) {
   const max = JSON.parse(text('tools/kind-props.json')).max, j = JSON.parse(require('../lib/kinds-text.js').text(text));
   if (plant && plant.edit) plant.edit(j);
   const n = P.count(j).props, out = [];
   if (n > max) out.push('kinds.json says ' + n + ' things kind by kind, above tools/kind-props.json max ' + max + ': make it a detail rule every kind reads (kinds.json `details`)');
-  if (n < max) out.push('kinds.json says ' + n + ' things kind by kind but tools/kind-props.json allows ' + max + ': lower it to ' + n);
+  if (!plant && n < max) R.json('tools/kind-props.json', ['max'], n);
   return out;
 }
 module.exports = { run, breaks: [

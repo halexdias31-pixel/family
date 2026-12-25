@@ -87,6 +87,15 @@ function run() {
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
     one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
+  /* A PAPER THE NIGHTLY WALK FAILED IS NOT OFFERED (owner, 25 Dec: nothing half-made shows; tools/lib/paper-hidden.js): its rows set broken for
+     this deploy while its words are as they were walked (data/machine/papers-hidden.json, the walk's file, fetched by pages.yml) */
+  { const HF = path.join(__dirname, '..', 'data', 'machine', 'papers-hidden.json'), SF = path.join(__dirname, '..', 'data', 'machine', 'sums.json');
+    if (fs.existsSync(HF) && fs.existsSync(SF)) { const H = require('./lib/paper-hidden.js'), hid = H.hiddenNow(JSON.parse(fs.readFileSync(HF, 'utf8')), rows, JSON.parse(fs.readFileSync(SF, 'utf8')));
+      const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')); let b = 0;
+      rows.forEach(r => { if (hid.has(r.paper_id) && /^Q-/.test(String(r.row_id || '')) && st.status[r.row_id] !== 'broken') { st.status[r.row_id] = 'broken'; b++; } });
+      if (b) fs.writeFileSync(sf, JSON.stringify(st));
+      const all = new Set(rows.filter(r => r.kind === 'document' && r.active !== 'False').map(r => r.paper_id));
+      console.log('machine-cards: past papers shown ' + [...all].filter(p => !hid.has(p)).length + ', hidden ' + hid.size + ' (failed the walk, words unchanged since; ' + b + ' row(s) set broken)'); } }
   console.log('machine-cards: ' + had + ' card(s) lib_has brought up to the Ledger');
   console.log('machine-cards: ' + (rows.length - q.rows.length) + ' new row(s) of new papers added');
 }

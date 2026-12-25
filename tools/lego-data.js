@@ -15,13 +15,14 @@ const { shardOf, DOWNLOADS: BASE } = require('../js/lego-data.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('--out', path.join(__dirname, '..', 'data', 'rebrickable')));
 const SRC = arg('--src', null), LDRAW = arg('--ldraw', null);
-const LEGO_DATA_TOOL_ = { absDensity: 1.05, grams: 100 }; // g/cm³ (ABS 1.04-1.06); grams kept to 1/100
+const LEGO_DATA_TOOL_ = { absDensity: require('../js/lego-data.js').K.absDensity, grams: 100 }; // grams kept to 1/100
 const FILES = ['colors', 'parts', 'sets', 'inventories', 'inventory_parts', 'inventory_minifigs'];
 
 function fetchBuf(url) {
   return new Promise((res, rej) => https.get(url, r => {
-    if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) return fetchBuf(r.headers.location).then(res, rej);
-    if (r.statusCode !== 200) return rej(new Error(url + ' ' + r.statusCode));
+    const cls = Math.floor(r.statusCode / 100);
+    if (cls === 3 && r.headers.location) return fetchBuf(r.headers.location).then(res, rej);
+    if (cls !== 2) return rej(new Error(url + ' ' + r.statusCode));
     const b = []; r.on('data', c => b.push(c)); r.on('end', () => res(Buffer.concat(b)));
   }).on('error', rej));
 }
@@ -95,7 +96,7 @@ async function rows(name, each) {
   // a part's colours, the commonest first (by how many sets hold it in that colour)
   for (const k in partShards) for (const part in partShards[k]) { const c = partShards[k][part].c; partShards[k][part].c = Object.keys(c).sort((a, b) => c[b] - c[a] || a - b).map(Number); }
   if (LDRAW) { const lib = require('./lego-ldraw.js').library(LDRAW); let n = 0;
-    for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(part.replace(/(pr|pat)\d.*$/, '')); } catch (e) { v = null; } // a print weighs as its plain part
+    for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(require('../js/lego-data.js').plainOf(part)); } catch (e) { v = null; } // a print weighs as its plain part
       if (v) { partShards[k][part].w = Math.round(v * LEGO_DATA_TOOL_.absDensity * LEGO_DATA_TOOL_.grams) / LEGO_DATA_TOOL_.grams; n++; } }
     console.log('lego-data: weights for ' + n + ' parts'); }
   for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));

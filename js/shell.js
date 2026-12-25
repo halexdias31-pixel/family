@@ -30,7 +30,8 @@ function pathGo_(act) { const r = pathReduce_({ base: STUFF.base }, act); STUFF.
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
-const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
+/* IN THE READER'S OWN ALPHABET (owner, 25 Dec): the site's language (shared-country.js lang_, the phone's), numbers by size; one collator a language, kept on the function. tools/checks/sort-language.js */
+const byName_ = (say) => { const l = typeof lang_ === 'function' ? lang_() : undefined, K = byName_.c || (byName_.c = {}), c = K[l] || (K[l] = new Intl.Collator(l, { numeric: true, sensitivity: 'base' })); return (a, b) => c.compare(String(say(a)), String(say(b))); };
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
@@ -481,7 +482,7 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* WHAT CAN BE DONE, DERIVED (schema.json `can`; docs/schema-plan.md: a person is a task with an account): every task can be done, but a
    record whose schema kind adds the detail that lets it sign in (`can.sign_in`: account) is someone or somewhere, not a task done; an icon,
    a film, chess are tasks and done like any. No kind list, no look (a photo) decides it. tools/checks/card-spec.js */
-const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1); };
+const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn, no = (S.can || {}).noMark; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1) && !(x && no && x.activity && ((TASK_KINDS.activity || {})[x.activity] || {}).group === no); }; /* nor a tool (schema.json can.no_mark; owner, 25 Dec) */
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
@@ -687,7 +688,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
-  const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
+  const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : draw ? (lazyJs_(), '') : ''; /* a draw in a file loaded on demand: asked for, the card drawn again once it is in */
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
   const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
   return taskCardOf_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
@@ -1039,3 +1040,10 @@ document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(IN
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
 document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !== SHELL_.enterKey || e.shiftKey || e.defaultPrevented || !t || t.tagName !== 'TEXTAREA' || !t.form) return; /* because: world:standards (Enter is key 13) */
   e.preventDefault(); t.form.requestSubmit ? t.form.requestSubmit() : t.form.submit(); });
+
+/* THE FILES LOADED ON DEMAND (owner, 25 Dec: never raise the first screen's budget; index.html window.LAZY, files marked @lazy, tools/files-order.js):
+   asked for once, when a card first needs one of their draws (card_ above), as one bundle (bundle/lazy.js) or, with ?dev, file by file; then painted again. */
+let LAZY_IN_ = null;
+function lazyJs_() { const L = (typeof LAZY !== 'undefined' && LAZY) || []; if (!L.length) return Promise.resolve();
+  return LAZY_IN_ || (LAZY_IN_ = (window.BUNDLE ? ['bundle/lazy'] : L.map(f => 'js/' + f)).reduce((p, f) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script');
+    e.src = f + '.js?t=' + (window.LOAD || ''); e.async = false; e.onload = ok; e.onerror = no; document.head.appendChild(e); })), Promise.resolve()).then(() => paint(), () => { LAZY_IN_ = null; })); }
