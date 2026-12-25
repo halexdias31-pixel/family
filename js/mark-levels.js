@@ -463,12 +463,38 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
   const g = String(given == null ? '' : given), is = t => markTyped_(t, x[A.key], x[A.accept], A.or, x.html) || markEqualForm_(x, t, A);
   if (markDenies_(g, is)) return false; /* "not 12" says the key is not the answer */
   if (is(g)) return true;
+  if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
+/* TYPED FORMS OF MANY-PART ANSWERS (owner.json "Questions, answers and marking"): ticked or circled boxes typed in any order; matching typed
+   as pairs (A-3, B-1) in any order; labels typed with their letters (A nucleus, B membrane) in any order; an ordering typed as a sequence
+   and table cells typed in reading order, where order is the answer. Entries are split at commas, semicolons, "and", slashes between words
+   and line breaks; each entry compared as plain words (markPlain_), a number by value. The key's head names the entries. */
+const markEntries_ = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').split(/\s*[,;\n]\s*|\s+and\s+|\s+\/\s+/i).map(i => i.trim()).filter(Boolean);
+const markPair_ = i => { const m = /^\(?([a-z]|\d{1,2})\)?\s*(?:[-–—→:=]|\s)\s*(.+)$/i.exec(i) || /^([a-z])(\d{1,2})$/i.exec(String(i).trim()); return m ? m[1].toLowerCase() + '\u0001' + markEntryNorm_(m[2]) : null; };
+const markEntryNorm_ = i => { const n = markLineNums_(i); return n.length === 1 && /^[-−]?[\d.,\s/]+$/.test(String(i).trim()) ? 'n' + n[0] : markPlain_(i); };
+function markEntriesSame_(x, g, A) {
+  if (x._ruled || markRulesOf_(x, A).length) return false; /* a rule the scheme gives (ordered, set, count…) marks it */
+  if (/[()[\]{}]/.test(markPlain_(markKeyHead_(x[A.key])) + g)) return false; /* coordinates, vectors, intervals: their own order, marked as typed */
+  const K = markEntries_(markKeyHead_(x[A.key])), G = markEntries_(g); if (K.length < 2 || G.length !== K.length) return false;
+  const kp = K.map(markPair_), gp = G.map(markPair_);
+  if (kp.every(Boolean) && gp.every(Boolean)) return kp.slice().sort().join('\u0002') === gp.slice().sort().join('\u0002'); /* pairs and labels: any order */
+  const k = K.map(markEntryNorm_), v = G.map(markEntryNorm_);
+  if (/\b(?:order|sequence|rank|arrange|complete the table|table)\b/i.test(markPlain_(x.html || ''))) return k.join('\u0002') === v.join('\u0002'); /* an order, or cells in reading order */
+  if (k.some(i => /^n/.test(i))) return k.join('\u0002') === v.join('\u0002'); /* numbers listed keep their order: cells, values in turn */
+  return k.slice().sort().join('\u0002') === v.slice().sort().join('\u0002'); /* ticks and circles: any order */
+}
+/* A READ-OFF WITHIN THE SCHEME'S RANGE (owner.json: a value read from a figure accepts the scheme's range): the scheme's own words "accept
+   4.1 to 4.3", "allow 4.1–4.3", "range 4.1 to 4.3", "accepts a range of roughly 12 to 14", one number typed inside it, ends included; only where the key is one number inside that range (a range of facts is no tolerance). */
+const MARK_RANGE_ = /\b(?:(?:accepts?|allows?)\s+(?:a\s+range\s+of\s+(?:roughly\s+)?)?|range\s+(?:of\s+(?:roughly\s+)?)?)(?:any\s+)?(?:(?:answers?|values?)\s+)?(?:(?:in\s+the\s+range|between|from)\s+)?(-?\d+(?:\.\d+)?)\s*(?:to|–|—|-|and)\s*(-?\d+(?:\.\d+)?)(?![\d.×÷*\/^])/i;
+const markInRange_ = (x, g, A) => { const r = MARK_RANGE_.exec(markStepText_(String(x[A.key] == null ? '' : x[A.key]).split(/&mdash;|—/).slice(1).join(' ')));
+  const k = markLineNums_(markStepText_(markKeyHead_(x[A.key]))), lo = r && Math.min(+r[1], +r[2]), hi = r && Math.max(+r[1], +r[2]);
+  if (!r || k.length !== 1 || k[0] < lo || k[0] > hi) return false; /* the range is the key's own tolerance only where it holds the key's one number */
+  const n = markOneNum_(markBare_(g)); return n != null && n >= Math.min(+r[1], +r[2]) - 1e-9 && n <= Math.max(+r[1], +r[2]) + 1e-9; };
 /* WORDS THAT ONLY INTRODUCE AN ANSWER */
 const MARK_SAID_ = /^\s*(?:(?:so|therefore)\s+)?(?:(?:the|my)\s+)?(?:final\s+)?(?:answer|result|value)\s*(?:is|=|:)\s*|^\s*(?:it|that)(?:'s|\s+is)\s+/i;
 const MARK_DENY_ = /,?\s*(?:\bnot\b|\bisn'?t\b|\bnever\b|≠)\s*(?:equal(?:s)?(?:\s+to)?\s*|=\s*)?([^\s,;]+)/gi;
@@ -584,7 +610,7 @@ function markCriteria_(x, given, A, D) {
   /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
      never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
   const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
-  const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
+  const plain = Object.assign({}, x, { _ruled: held.length > 0, [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
   const unequal = alg && R.length && !markOwnWords_(x, typed, A) && R.every(r => !r.marks && !r.met.length && /^equal to /.test(r.missed[0] || '')); /* the algebra found it unequal: the key's words inside it (3(2x − 5) + 1) are no answer */
   const asKey = !unequal && typed.trim() && key != null && markCheckAny_(plain, typed, A);
   if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
