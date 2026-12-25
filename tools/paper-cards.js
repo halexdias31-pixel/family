@@ -11,6 +11,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const LIVE = process.argv.includes('--live'), PLANTS = process.argv.includes('--plants');
+const SCHEME_MS = 60 * 1000; /* the longest a Mark scheme's words may be asked before it is a fault (a backend's cold start and retries) */
 const N = process.argv.includes('--all') ? 1e9 : +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
 const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
 const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
@@ -99,12 +100,16 @@ async function main() {
           const out = d.querySelector('[data-f="outOf"]'), sch = d.querySelector('[data-t="scheme"]');
           return { q: num, empty: !t && !d.querySelector('.words img, .words svg, img, svg'), junk, marks: !!(out && /\d/.test(out.textContent)), scheme: !!sch }; }); }, JUNK);
       if (words.some(x => x.scheme)) { words.schemeOpens = false; /* tapped again while not shown pressed: a tap on tags being redrawn is lost */
-        for (const t1 = Date.now(); Date.now() - t1 < 15000;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
-            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return 'wait';
+        /* WAITED ON THE LOAD ITSELF, NOT A CLOCK (25 Dec: deploys red on "opened to nothing" that opened when walked again: the scheme's words
+           are asked of the backend when it opens, and a slow answer outran a fixed 15 s): while its words are still asked (store.js askCount_
+           'words:') it waits, up to SCHEME_MS; asked and answered with nothing drawn, it is empty at once (a quiet second after the last ask). */
+        let quiet = 0; for (const t1 = Date.now(); Date.now() - t1 < SCHEME_MS;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
+            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
             /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
             const n = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
             return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
-          if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
+          if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
+          if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
     if (!slot) await c.close(); return { n, ms, bad, words, asking }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
