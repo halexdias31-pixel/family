@@ -13,7 +13,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library(arg('--ldraw')), D = require('../js/lego-data.js');
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
-const VERBOSE = process.argv.includes('-v'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
+const VERBOSE = process.argv.includes('-v'), TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -63,7 +63,13 @@ const pal = Rec.palette(colours);
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
         const r = R_.render(pl, colours, opt, seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
-        const got = Rec.recognise({ w: r.w, h: r.h, data: r.rgb, ch: 3 }, r.mmPerPx, refs, pal, { coloursOf: p => (getShard('part', p)[p] || {}).c });
+        // --table: the sheet lies on a darker table (a 40 px wooden border), so the A4 mode is measured as a real photo has it
+        let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
+        if (TABLE) { const P = 40, W2 = r.w + 2 * P, H2 = r.h + 2 * P, dd = new Uint8Array(W2 * H2 * 3);
+          for (let i = 0; i < W2 * H2; i++) dd.set([95, 70, 50], i * 3);
+          for (let y = 0; y < r.h; y++) dd.set(r.rgb.subarray(y * r.w * 3, (y + 1) * r.w * 3), ((y + P) * W2 + P) * 3);
+          img = { w: W2, h: H2, data: dd, ch: 3 }; sheet = Rec.scaleFromSheet(img, [opt.boxW * 0.4, opt.boxH * 0.4]); r.truth.forEach(t => { t.x += P; t.y += P; }); }
+        const got = Rec.recognise(img, r.mmPerPx, refs, pal, { sheet, coloursOf: p => (getShard('part', p)[p] || {}).c });
         // each drawn piece is matched to the found piece nearest its centre (within 6 mm); a found piece claimed twice is two pieces merged
         const claim = new Map();
         r.truth.forEach(t => { S.pieces++; let best = null, bd = 6 / r.mmPerPx;
