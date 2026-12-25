@@ -14,7 +14,7 @@ const PLANTS = {
   fake: t => t.replace("text: { w: 'lego-recog-not-yet' }", "text: '100%'"),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
-  overlap: t => t.replace('for (let n = 0; n < 500 && boxes.some(', 'for (let n = 0; n < 0 && boxes.some('),
+  overlap: t => t.replace('for (let n = 0; n < I.tries && boxes.some(', 'for (let n = 0; n < 0 && boxes.some('),
   ground: t => t.replace("boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label',", "boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-none',"),
 };
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nA very long name for a desk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily';

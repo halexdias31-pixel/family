@@ -660,13 +660,13 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
    fill the same structure. */
 const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; const stacks = [...new Set(lay.L.map(l => l.p.stack))], places = [];
   stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
-    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || 30, things: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
+    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, things: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
   const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
   return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
 /* ITS ISOMETRIC VIEW: x along the back wall, y out from it, z up; every box its top, front and side faces, drawn back to front; each place
    with things one label, "place: things", on its own ground (never over a line), moved down till it overlaps no other, never wider than the
    view (smaller type instead) and the view grown to hold them all: never cut. Pure. */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, font: 10, char: 0.6, padX: 3, padY: 2, slab: 2, margin: 6, gapX: 20 };
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, font: 10, char: 0.6, padX: 3, padY: 2, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 500 };
 const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const poly = (ps, more) => pill_('poly', { attrs: Object.assign({ points: ps.map(p => pt(...p).map(v => v.toFixed(1)).join(',')).join(' ') }, more || {}) }), all = [];
   const box = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]].forEach(f => all.push(f)); return [x0, y0, z0]; };
@@ -679,7 +679,7 @@ const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room
   Pl.places.filter(p => p.things.length).sort((a, b) => b.z - a.z || a.x - b.x).forEach(p => { const text = p.name + ': ' + p.things.map(t => t.name).join(', '), a = pt(p.x + p.w / 2, p.d, p.z);
     const size = Math.min(I.font, (x1 - x0 - 2 * I.padX) / Math.max(1, text.length * I.char)), w = text.length * I.char * size + 2 * I.padX, h = size + 2 * I.padY;
     const b = { text, size, w, h, x: Math.min(Math.max(a[0] - w / 2, x0), x1 - w), y: a[1] };
-    for (let n = 0; n < 500 && boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); n++) b.y += h / 4;
+    for (let n = 0; n < I.tries && boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); n++) b.y += h / 4;
     boxes.push(b); });
   boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label', style: 'fill:var(--bg);stroke:none', x: b.x.toFixed(1), y: b.y.toFixed(1), width: b.w.toFixed(1), height: b.h.toFixed(1) } }),
     pill_('svg-text', { attrs: { x: (b.x + b.w / 2).toFixed(1), y: (b.y + b.h / 2).toFixed(1), style: 'font-size:' + b.size.toFixed(2) + 'px', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none' }, text: b.text })));
