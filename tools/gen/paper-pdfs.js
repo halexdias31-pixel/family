@@ -253,10 +253,10 @@ const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY 
 const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
 /* THE PAPER'S END (live walk, 25 Dec: 1,581 OCR papers ended their last question with "END OF QUESTION PAPER", "Oxford Cambridge and RSA",
    "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
-   "[Turn over]", "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
+   "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
-const FURNITURE_MORE = /^(?:\[\s*turn over\s*\]|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
+const FURNITURE_MORE = /^(?:\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
   const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
@@ -693,7 +693,14 @@ function mintFrom(all, chain, school) {
 function bookletText(raw) {
   const furniture = new RegExp(['©', 'crown copyright', 'acknowledg', 'product code', 'isbn', 'this page is intentionally', 'open government licence', '^\\s*(?:page\\s*)?\\d{1,3}\\s*$']
     .concat(...require('../lib/sources.js').load().list.map(s => (s.read || {}).furniture || [])).join('|'), 'i');
-  const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()));
+  /* A PICTURE READ AS LETTERS (walk, 25 Dec: the KS1 reading booklets' illustrations OCR'd as "ee a ye Lie Sd : Bah de MonyaRoss <5. y="):
+     on a page where more than a fifth of the lines do not read as words, only the lines that do are kept (a clean page is never touched) */
+  const reads = l => { const t = l.split(' ').filter(Boolean); if (!t.length) return true;
+    const ok = t.filter(w => /^[“"‘'(]?(?:[A-Z]?[a-z’']+|[A-Z]+|\d+(?:[.,:]\d+)*)[.,;:!?”"’')]*$/.test(w) && (/[aeiouy]/i.test(w) || /^[“"‘'(]?\d/.test(w)));
+    const ws = t.filter(w => /[A-Za-z]/.test(w)), len = ws.reduce((n, w) => n + w.replace(/[^A-Za-z]/g, '').length, 0) / (ws.length || 1);
+    return t.length < 4 ? ok.length === t.length && ws.some(w => w.replace(/[^A-Za-z]/g, '').length >= 3) : ok.length / t.length >= 0.8 && len >= 2.5; };
+  const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()))
+    .map(L => { const full = L.filter(Boolean); return full.filter(l => !reads(l)).length > full.length / 5 ? L.map(l => (reads(l) ? l : '')) : L; });
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
   pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
