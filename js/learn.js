@@ -173,12 +173,14 @@ function learnRowsNow_(use) {
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
-  const pre = []; /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
+  const pre = []; /* A QUESTION'S SHARED START IS ITS OWN CARD (owner, 25 Dec): the text, diagram or table above 7a and 7b is a card of its own, first among
+     its parts (its number before theirs, shell.js orderOf_), with no answer box and no marks (it holds no key); each part shows only what sits under it. */
+  /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
   /* A QUESTION FOUND BROKEN IS NEVER OFFERED (data/question-status.json `broken`, sent with its slice: a question a student would see wrong, or
      one whose words or figure cannot be shown, tools/question-health.js --status): no step, count or card ever holds it, so nothing offered
      vanishes once its words come (15 Dec: Edexcel 1MA1 June 2024 1H Q22a was offered, then withheld when tapped). tools/checks/withheld-never-offered.js */
   const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') pre.push(Object.assign({}, r, { kind: 'question' })); if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, Object.assign({}, r, { kind: 'question' })).get(r); pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -208,14 +210,16 @@ function learnInLang_(w) {
   const mine = L && typeof lang_ === 'function' && L[lang_()];
   return mine ? Object.assign(o, mine) : o;
 }
+var LEARN_STEM_FIG_ = new Set(); /* the parts whose shared start, on its own card above them, holds a figure */
 function learnStems_(rows, stems, wordsOf, F) {
   const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
   stems.forEach(s => by.set(k(s), s));
   rows.forEach(x => { if (x[F] && x.paper_id) fig.set(k(x), x[F]); });
   rows.forEach(x => { if (!x.paper_id) return; const s = by.get(k(x)); if (!s || x.row_id === s.row_id) return; out.set(x, s);
     const w = wordsOf(s); if (!w) return;
-    if (w.html && x.stem == null) x.stem = String(w.html).replace(/<!--(?:[^-]|-(?!->))*-->/g, '') /* its notes (<!--fig-->) dropped */;
-    if (!x[F] && w[F]) fig.set(k(x), fig.get(k(x)) || w[F]); });
+    /* each part shows only what sits under it (owner, 25 Dec): the shared start's words and figure stay on its own card; a part that names
+       its figure is shown, the figure being on the card above it (`stemFig`, learnFigLost_) */
+    if ((w[F] && /<svg|<img/i.test(String(w[F]))) || /<svg|<img|<table/i.test(String(w.html || ''))) LEARN_STEM_FIG_.add(x.row_id); });
   rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
 }
@@ -226,8 +230,9 @@ function learnStems_(rows, stems, wordsOf, F) {
    that keep a placeholder an import left ("[FUNCTION NOT EXTRACTED]"), or say nothing at all once tags and symbols are taken out (a KS1
    "\u2610 \u00d7 \u2610 = \u2610" whose cards are not there), with no picture or table of their own, or ask to tick or circle one of
    options that are not there (no choices, list, picture or table), wait unseen, as a lost figure does. because: word:shows */
-const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
+const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !LEARN_STEM_FIG_.has(x.row_id) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
+const LEARN_PRE_ = new WeakMap(); /* a preamble row -> its own card's row, made once */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
