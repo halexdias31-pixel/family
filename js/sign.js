@@ -66,14 +66,12 @@ function signAnswer_(typed, box) {
   const m = nu ? [v, nu[1], nu[2]] : /^@?(\S+)\s+(\d{4})$/.exec(v);
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
-  /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
-  let at = null; try { const si = stuffTasksBuild_().find(signTaskOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ detail: 'type', value: tv }]; } catch (e) { at = null; }
   /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the entry carries the signed-in payload; load() draws from it, asking nothing more. */
   signSend_(nu ? { action: 'signUp', firstName: who, pin, dob: nu[3] || '', parents: JSON.stringify((nu[4] || '').trim().split(/\s+/).filter(Boolean)) } : { action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
     USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
-    SIGN.who = handleSay_(USER); if (!(typeof pathRestore_ === 'function' && pathRestore_()) && at) STUFF.base = at; saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
+    SIGN.who = handleSay_(USER); /* SIGNING IN CHANGES ONLY THE DATA, NEVER WHERE YOU ARE (owner, 5 and 24 Dec) */ saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
   /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the task until the answer or the error replaces it. */
   if (SIGN.busy) { SIGN.said = { w: 'signing-in' }; paint(); }

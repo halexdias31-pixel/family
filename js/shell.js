@@ -1028,10 +1028,9 @@ function addrRead_() { const p = new URLSearchParams(String(location.hash || '')
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
-/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): an address with no path opens at the last path this device showed this person (or the guest); a #path is always honoured. because: should.now */
-/* Also run once the person is known (sign.js, after sign-in), if the address is still bare and they have not moved: a home screen app saves no #path. */
-function pathRestore_() { if (location.hash || PATH_MOVED_) return false; const k = keepGet_(pathKey_()), last = String((k && k.a) || '');
-  if (!/^#./.test(last)) return false; try { history.replaceState(null, '', last); } catch (e) { return false; } addrRead_(); return true; }
+/* NO LINK, THE FIRST FINDER STEP (owner, 4, 21 and 24 Dec; replaces reopening where you left off): atfamily.co.uk with no #path opens on the
+   first step only, signed in or not; a #path is always honoured. Kept as a name sign.js asks; it never moves you. tools/sweep.js back-lost */
+function pathRestore_() { return false; }
 document.addEventListener('DOMContentLoaded', () => { pathRestore_(); addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;

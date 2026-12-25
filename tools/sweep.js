@@ -21,7 +21,8 @@
    --any N: roads with more than N "Does not matter" answers are looked at, not walked further (default 1).
      node tools/sweep.js [--from addr|addr] [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
    Local: needs `node tools/build.js --fast` first; the backend is answered by the checks' fixture (tools/lib/site-browser.js).
-   --live: https://atfamily.co.uk, guest only, read only (no sign-in, no write; only Finder taps and history back).
+   --live: https://atfamily.co.uk, read only (no write; only Finder taps and history back); as a guest, and as each made-up test account
+     whose "handle PIN" is in SWEEP_<WHO> (e.g. --as guest,adult,child with SWEEP_ADULT, SWEEP_CHILD set from GitHub secrets).
    --max: states per run (each person and width); --sample: at most K choices per step (spread by the seed), so a bounded run still reaches deep.
    Exit 1 when any fault is found, unless --report-only. The fault list is grouped by class, with counts and examples. */
 'use strict';
@@ -29,7 +30,10 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = k => args.includes(k);
 const LIVE = has('--live'), BASE_LIVE = arg('--url', LIVE ? 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() : ''); /* the live site's name, from the Pages CNAME */
-const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest');
+/* SIGNED IN ON THE LIVE SITE TOO (owner, 24 Dec: nothing is ready unless walked as he would on a phone): a made-up test account made by the
+   site's own sign-up, its "handle PIN" only in a secret (SWEEP_ADULT, SWEEP_CHILD; GitHub secrets), never in the repo; a who with no secret is skipped. */
+const LIVE_SIGN = w => process.env['SWEEP_' + w.toUpperCase()] || '';
+const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest' || LIVE_SIGN(w));
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);
 const ANY = +arg('--any', 1), anyIn = at => (decodeURIComponent(at).match(/=∗/g) || []).length;
 const WORKERS = +arg('--workers', 1), SPLIT = +arg('--split', 3); /* pages walking side by side; steps shallower than SPLIT are shared out */
@@ -159,7 +163,7 @@ async function run() {
   const stats = []; let refused = 0; const NOSEND = new WeakSet(); /* the requests the sweep itself refused (live, read only) */
   for (const who of WHO) for (const width of WIDTHS) {
     RUN_T0 = Date.now();
-    const user = who === 'guest' ? null : require('./fixtures/made-up.js').USERS[who];
+    const user = who === 'guest' || LIVE ? null : require('./fixtures/made-up.js').USERS[who];
     const ctx = await br.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const seenAddr = new Set(), seenFp = new Set(), seenCard = new Set(); let states = 0, cards = 0, taps = 0, looked = 0; const slow = [];
     /* THE WORK: addresses still to walk, shared by the pages (--workers); a page walks from one depth first, and hands each choice of a step
@@ -184,7 +188,8 @@ async function run() {
       /* READ ONLY: a GET, or a task `get`/`fetch` (the library's words), goes; anything else (a save, sign-in, the page's own clientError report) is
          refused here, never sent, so the sweep writes nothing to the owner's Ledger or logs */
       await pg.route('**://script.google.com/**', r => { const q = r.request(); if (q.method() === 'GET') return r.continue(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
-        if (b.action === 'task' && (b.door === 'get' || b.door === 'fetch') && !b.what) return r.continue(); refused++; NOSEND.add(q); return r.abort(); });
+        if (b.action === 'task' && (b.door === 'get' || b.door === 'fetch') && !b.what) return r.continue();
+        if (who !== 'guest' && (b.action === 'verifyLogin' || /^get/i.test(String(b.action || '')))) return r.continue(); /* signed in: the sign-in and its reads go; still no write */ refused++; NOSEND.add(q); return r.abort(); });
     }
     /* settled: nothing in flight and the screen unchanged for 250 ms */
     const settle = async (ms) => { const t = Date.now(); let last = null, still = Date.now();
@@ -264,6 +269,15 @@ async function run() {
         await walk(j.depth); } catch (e) { fault('page-error', who + '@' + width + ' ' + decodeURIComponent(j.at), 'the walk failed here: ' + String(e.message).split('\n')[0]); }
       busy--; }
     await pg.close(); };
+    if (LIVE && who !== 'guest') { /* SIGN IN ONCE, as a person does: the Sign in card under Person, "handle PIN", Enter; the context keeps it */
+      const pg = await ctx.newPage(); await pg.route('**://script.google.com/**', r => { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) { b = {}; }
+        return r.request().method() === 'GET' || b.action === 'verifyLogin' || (b.action === 'task' && !b.what && /^(get|fetch)$/.test(b.door)) || /^get/i.test(String(b.action || '')) ? r.continue() : r.abort(); });
+      await pg.goto(base + '/#type=Person', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await pg.waitForFunction(() => typeof SIGN === 'object' && document.querySelector('#s-stuff input, #s-stuff textarea'), null, { timeout: 60000 }).catch(() => {});
+      const sb = pg.locator('#s-stuff .card', { hasText: /PIN/ }).locator('input, textarea').first(), ok = await sb.count().then(n => n > 0, () => false); /* the card whose words say how: a handle and a PIN */
+      if (ok) { await sb.fill(LIVE_SIGN(who)); await sb.press('Enter'); }
+      const inn = ok && await pg.waitForFunction(() => typeof USER === 'object' && USER && USER.handle, null, { timeout: 45000 }).then(() => true, () => false);
+      if (!inn) fault('sign-in-failed', who + '@' + width, 'the live Sign in card did not sign the test account in'); await pg.close(); }
     await Promise.all(Array.from({ length: WORKERS }, worker));
     stats.push({ who, width, states, looked, cards, taps, left: queue.length, full: !overBudget() && states < MAX, slowest: slow.length ? Math.round(Math.max(...slow)) : 0 });
     console.log('sweep: ' + who + ' @' + width + ': ' + states + ' screens walked, ' + looked + ' more looked at, ' + cards + ' cards, ' + taps + ' taps' + (overBudget() ? ' (budget reached, ' + queue.length + ' addresses left unwalked)' : '') + (states >= MAX ? ' (max reached)' : ''));
