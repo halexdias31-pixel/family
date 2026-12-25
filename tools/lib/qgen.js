@@ -89,8 +89,8 @@ function evaluate(src, env) {
 /* THE ONE FORMATTER every generated word goes through (owner, 30 Nov: what the student sees, right at the source): each slot's value as
    written, a term's coefficient of 1 left unwritten (1x is x, - 1y is - y), and a slot that cannot be filled refuses the template here, never
    reaching a student as {x}, undefined or NaN. */
-/* a unit letter (1p coin, 1m long, 1g of salt) keeps its 1: before a word it is a measure, not a term (gen-mark: "a p coin") */
-const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])(?<![pmgslh])|(^|[\s(=+\-−])1([pmgslh])(?![a-z\d(])(?!\s+[a-z])/g;
+/* a unit letter (1p coin, 1m long, 1g of salt, in 1s) keeps its 1: only a term over a number (1p/5) is p/5 (gen-mark: "a p coin"; gen-solve 25 Dec: "go up in s", change "p") */
+const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])(?<![pmgslh])|(^|[\s(=+\-−])1([pmgslh])(?=\s*\/)/g;
 const fill = (pat, env) => {
   const out = String(pat).replace(/\{([^{}]+)\}/g, (m, e) => { const v = evaluate(e, env);
     if (v === undefined || v === null || (typeof v === 'number' && !isFinite(v))) throw new Error('qgen: the slot {' + e + '} has no value (' + v + ')');
