@@ -1,0 +1,105 @@
+/* @family. — tools/checks/lego-check.js THE LEGO CHECK SAYS A RESULT ONLY WHEN SURE (owner, 25 Dec; js/lego-check.js). Worked out on known
+   pieces (no pictures needed): two batches whose shaken photos agree, the set ahead by the measured margin, give a sure % complete and its
+   missing piece; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
+   the page, as a guest: the recogniser is not loaded until a LEGO card is drawn (every js/lego-*.js @lazy), then it is; the card shows "% complete"
+   and one tag per missing piece for a sure result and "More photos needed" for an unsure one. Planted breaks: each of those undone. */
+'use strict';
+const SRC = ['js/lego-data.js', 'js/lego-match.js', 'js/lego-recog.js', 'js/lego-check.js'];
+/* the four modules, from (possibly planted) text, as node would load them */
+function load(read, plant) {
+  const mods = {}, req = n => mods[n.replace('./', 'js/')];
+  SRC.forEach(f => { let t = read(f); if (plant && plant.file === f) t = plant.edit(t); const m = { exports: {} };
+    new Function('module', 'require', 'exports', t)(m, req, m.exports); mods[f] = m.exports; });
+  return mods['js/lego-check.js'];
+}
+/* a made-up set T-1: 3 of part a (red, 4), 2 of part b (blue, 1) and a spare b; the pile is short of one b. A second set U-1 shares a. */
+const INV = { 'T-1': { p: [['a', 4, 3, 0], ['b', 1, 2, 0], ['b', 1, 1, 1]], n: { a: 'Brick a', b: 'Plate b' } }, 'U-1': { p: [['a', 4, 9, 0], ['c', 0, 9, 0]], n: {} } };
+const D = { loadSet: s => Promise.resolve(INV[s] || null), setsWithPart: p => Promise.resolve(p === 'a' ? [['T-1', 3], ['U-1', 9]] : p === 'b' ? [['T-1', 2]] : []),
+  total: s => ({ 'T-1': 5, 'U-1': 18 })[s], weightOf: p => ({ a: 2.3, b: 0.4 })[p], refs: [], pal: null };
+const pc = (part, color) => ({ part, color }), PILE = [pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], T = { agree: 0.9, margin: 0.1 };
+async function cases(LC) {
+  const ev = (b, o) => LC.evaluate(b, D, o);
+  return {
+    sure: await ev([{ photos: [PILE, PILE], weight: '7' }, { photos: [], weight: null }], { T }),
+    shaky: await ev([{ photos: [PILE, PILE.slice(1)], weight: null }], { T }),
+    heavy: await ev([{ photos: [PILE, PILE], weight: '40' }], { T }),
+    ungated: await ev([{ photos: [PILE, PILE], weight: null }], { T: null }),
+  };
+}
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  /* ready once the LEGO card it draws has brought the recogniser in; whether it was there before is noted on the first look */
+  const pg = await SB.open({ as: 'none', lazy: false, at: '#type=Task', js: PLANTS[plant], timeout: 90000, ready: () => { if (window.LG_BEFORE == null) window.LG_BEFORE = typeof LegoCheck !== 'undefined';
+    const at = document.querySelector('#s-stuff'); if (!at || typeof card_ !== 'function' || typeof stuffTasksBuild_ !== 'function') return false;
+    if (typeof legoShow_ === 'function') return true; if (!window.LG_DRAWN) { const xs = stuffTasksBuild_(), lg = xs.find(x => x.activity === 'legoVerifier'); if (lg) { window.LG_DRAWN = 1; at.innerHTML = card_(lg, null, false, xs, xs); } } return false; } });
+  await SB.settled(pg);
+  const r = await pg.evaluate(async () => {
+    const before = window.LG_BEFORE, xs = stuffTasksBuild_(), lg = xs.find(x => x.activity === 'legoVerifier'), at = document.querySelector('#s-stuff');
+    at.innerHTML = lg ? card_(lg, null, false, xs, xs) : '';
+    const after = typeof LegoCheck !== 'undefined', f = at.querySelector('.task-result') && at.querySelector('.task-result').closest('form'), tx = () => ((f && f.querySelector('.task-result')) || {}).textContent || '';
+    const prog = { percent: 80, complete: false, missing: [{ part: 'b', name: 'Plate b' }] };
+    if (typeof legoShow_ === 'function' && f) legoShow_(f, { sure: true, progress: prog }); const sure = tx(), tags = f ? f.querySelectorAll('.task-result .pill').length : 0;
+    if (typeof legoShow_ === 'function' && f) legoShow_(f, { sure: false, progress: prog }); const unsure = tx();
+    return { before, after, sure, tags, unsure, lazy: (window.LAZY || []).filter(n => /^lego-/.test(n)) };
+  });
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+const PLANTS = {
+  shown: t => t.replace('(res && res.sure && P ? [', '(P ? ['),
+  hidden: t => t.replace('(res && res.sure && P ? [', '(false ? ['),
+};
+const PAGE_PLANTS = ['', 'shown', 'hidden'];
+function faults(read, plant) {
+  const out = [];
+  SRC.forEach(f => { const t = plant && plant.file === f ? plant.edit(read(f)) : read(f); if (!/@lazy\b/.test(t.split('\n')[0])) out.push(f + ' is not loaded on demand (@lazy on its first line)'); });
+  const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf((plant && plant.page) || '')];
+  if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || ''));
+  else {
+    if (g.before || !g.lazy.length) out.push('the recogniser is in the first screen\'s bytes (on demand: ' + g.lazy.join() + ')');
+    if (!g.after) out.push('the recogniser is not loaded when a LEGO card is drawn');
+    if (!/80% complete/.test(g.sure) || !/Plate b/.test(g.sure) || /More photos/.test(g.sure)) out.push('a sure result is not shown as its % and missing tags: "' + g.sure + '"');
+    if (!require('./tool-tasks.js').MORE.test(g.unsure) || /%|Plate b/.test(g.unsure)) out.push('an unsure result is shown, or "more photos needed" is not: "' + g.unsure + '"');
+  }
+  return out;
+}
+async function pure(read, plant) {
+  const out = []; let C;
+  try { C = await cases(load(read, plant)); } catch (e) { return ['js/lego-check.js did not run: ' + e.message]; }
+  const s = C.sure;
+  if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
+  if (C.shaky.sure) out.push('photos that disagree are taken as sure');
+  if (C.heavy.sure) out.push('a batch whose weight does not fit is taken as sure');
+  if (C.ungated.sure) out.push('with no measured gates (no sure.json) a result is taken as sure');
+  return out;
+}
+/* the pure cases run in a child node (checks are synchronous), on the four files as read here (a plant applied here) */
+function pureSync(read, plant) {
+  const cp = require('child_process'), path = require('path'), files = {};
+  SRC.forEach(f => { files[f] = plant && plant.file === f ? plant.edit(read(f)) : read(f); });
+  const r = cp.spawnSync(process.execPath, [__filename, '--pure'], { cwd: path.join(__dirname, '../..'), encoding: 'utf8', input: JSON.stringify(files) });
+  try { return JSON.parse(r.stdout); } catch (e) { return ['the pure cases did not run: ' + (r.stderr || '').slice(0, 300)]; }
+}
+const BREAKS = [
+  { what: 'agreement ignored', file: 'js/lego-check.js', edit: t => t.replace('st.agree.every(function (a) { return a >= T.agree; })', 'true') },
+  { what: 'weight ignored', file: 'js/lego-check.js', edit: t => t.replace('st.weights.every(function (w) { return !w || w.fits; })', 'true') },
+  { what: 'sure with no measured gates', file: 'js/lego-check.js', edit: t => t.replace('if (!T || T.agree == null ||', 'if (T && T.agree == null ||') },
+  { what: 'loaded eagerly', file: 'js/lego-check.js', edit: t => t.replace('// @lazy (loaded when', '// (loaded when') },
+  { what: 'an unsure result shown', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
+];
+module.exports = {
+  fail: 'the LEGO check shows a result when unsure, hides a sure one, or loads its recogniser up front',
+  pass: 'LEGO check: sure only when photos agree, the set leads by the measured margin and weights fit; the card shows % and missing tags then, "More photos needed" otherwise; the recogniser loads when a LEGO card is drawn',
+  run: (read, tracked, plant) => [].concat(pureSync(read, plant), faults(read, plant)),
+  breaks: BREAKS,
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module && process.argv[2] === '--pure') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const files = JSON.parse(s);
+    pure(f => files[f], null).then(o => process.stdout.write(JSON.stringify(o), () => process.exit(0))); });
+} else if (require.main === module) {
+  const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+  const f = module.exports.run(read, []); f.forEach(x => console.error('lego-check: ' + x));
+  const caught = BREAKS.map(b => [b.what, module.exports.run(read, [], b).length > 0]); caught.filter(c => !c[1]).forEach(c => console.error('lego-check: not caught: ' + c[0]));
+  const ok = !f.length && caught.every(c => c[1]); console.log('lego-check: ' + (ok ? 'PASS' : 'FAIL')); process.exit(ok ? 0 : 1);
+}

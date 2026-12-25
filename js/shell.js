@@ -980,6 +980,7 @@ const DO_ = {
   change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-digit': el => signDigit_(el.dataset.d),
+  'new-activity': el => newTaskEdit_('activity', el.dataset.v), /* Make: what the task just added is (js/sign.js NEW_MAKES_) */
   'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),

@@ -24,7 +24,7 @@ function run(text, tracked, plant) {
     [].concat(x.actions || []).forEach(a => { if (!a || !a.word || (!a.route && !a.tap)) bad.push('an action of ' + k + ' names no route (or tool) or word'); if (a && a.who) bad.push('an action of ' + k + ' says `who`: its route\'s roles decide'); }); });
   /* NO STRAY BUTTONS: a data-do in js/ is a way round the site (the path, choosing, signing in, the reply) or the kind's action row; the item
      buttons not yet moved into `actions` are named here, and this list may only shrink. */
-  const WAYS = new Set(['filter', 'unfilter', 'sign-digit', 'sign-undigit', 'sign-pin-change', 'signout', 'undo', 'retry', 'reload', 'change', 'card-tool', 'task-set', 'task-print', 'task-sheet', 'task-eink', 'task-link', 'task-image', 'task-push' /* the Share tool's own choices (task-print: print and post, js/learn.js printPills_; task-sheet: email a sheet, sheetPills_; task-eink: the e-ink screen, einkPills_) */]);
+  const WAYS = new Set(['filter', 'unfilter', 'new-activity' /* Make: what the task just added is (js/sign.js NEW_MAKES_) */, 'sign-digit', 'sign-undigit', 'sign-pin-change', 'signout', 'undo', 'retry', 'reload', 'change', 'card-tool', 'task-set', 'task-print', 'task-sheet', 'task-eink', 'task-link', 'task-image', 'task-push' /* the Share tool's own choices (task-print: print and post, js/learn.js printPills_; task-sheet: email a sheet, sheetPills_; task-eink: the e-ink screen, einkPills_) */]);
   /* a pill an action's `tap` names is the one row's (view.js ACT_TAP_); `link` opens an address (no post); `allow` is a carer's choice on the
      path about what a child may see, not an action on an item. */
   let EVERY = []; try { EVERY = (JSON.parse(kj).actions || {}).value || []; } catch (e) { EVERY = []; }

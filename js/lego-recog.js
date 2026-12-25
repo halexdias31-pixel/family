@@ -1,3 +1,4 @@
+// @lazy (loaded with js/lego-check.js when a LEGO check card is first drawn)
 // LEGO PIECES FROM A PHOTO, IN THE SITE'S OWN CODE (LEGO check, owner 25 Dec: no outside or AI service). Classical vision only:
 //   1. the sheet: the border's median colour; a pixel is a piece where it differs from the sheet in CIELAB (perceptual) space;
 //   2. pieces: connected regions (one layer, mostly apart), small specks dropped;
