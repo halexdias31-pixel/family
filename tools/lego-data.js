@@ -4,7 +4,7 @@
 //   colors.json  {id: [name, rgb hex, trans 0/1]}
 //   sets.json    [[setNum, name, year, real pieces]]          every set, for naming a match
 //   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
-//   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours
+//   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours, commonest first
 // Real pieces only (owner: stickers, instruction books and boxes ignored): stickers (category 58) and paper/cardboard parts are dropped.
 // Usage: node tools/lego-data.js [--src dir-with-csv.gz] [--out data/rebrickable]
 'use strict';
@@ -77,7 +77,7 @@ async function rows(name, each) {
     sh[sn] = { p };
     const per = {};
     p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2];
-      const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: [] }; if (e.c.indexOf(r[1]) < 0) e.c.push(r[1]); });
+      const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: {} }; e.c[r[1]] = (e.c[r[1]] || 0) + 1; });
     for (const part in per) partShards[shardOf(part)][part].s.push([sn, per[part]]);
   }
   // ONLY ITS OWN FOLDER IS REPLACED: one holding anything but this tool's marked .gitignore is refused, never emptied.
@@ -89,6 +89,8 @@ async function rows(name, each) {
   fs.writeFileSync(path.join(OUT, 'colors.json'), JSON.stringify(colors));
   fs.writeFileSync(path.join(OUT, 'sets.json'), JSON.stringify(list.sort((a, b) => a[0] < b[0] ? -1 : 1)));
   for (const k in setShards) fs.writeFileSync(path.join(OUT, 'set', k + '.json'), JSON.stringify(setShards[k]));
+  // a part's colours, the commonest first (by how many sets hold it in that colour)
+  for (const k in partShards) for (const part in partShards[k]) { const c = partShards[k][part].c; partShards[k][part].c = Object.keys(c).sort((a, b) => c[b] - c[a] || a - b).map(Number); }
   for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));
   console.log(`lego-data: ${list.length} sets, ${Object.keys(colors).length} colours, ${Object.keys(partShards).reduce((t, k) => t + Object.keys(partShards[k]).length, 0)} parts -> ${OUT}`);
 })().catch(e => { console.error(e); process.exit(1); });

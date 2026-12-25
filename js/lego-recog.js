@@ -1,0 +1,166 @@
+// LEGO PIECES FROM A PHOTO, IN THE SITE'S OWN CODE (LEGO check, owner 25 Dec: no outside or AI service). Classical vision only:
+//   1. the sheet: the border's median colour; a pixel is a piece where it differs from the sheet in CIELAB (perceptual) space;
+//   2. pieces: connected regions (one layer, mostly apart), small specks dropped;
+//   3. each piece's measures, all in millimetres from the known scale: its length and width along its own axes, its fill, its holes,
+//      and a small picture of its mask and shading in its own frame (studs, tubes and holes show there);
+//   4. its colour: the median CIELAB of its inner, lit pixels, nearest of the palette (every Rebrickable colour, trans ones as seen on white);
+//   5. its part: the nearest of the reference pieces (measures of known parts, made the same way), size first, then the small picture.
+// Pure functions over an RGB(A) pixel array, the same in the page and in node (tools/lego-accuracy.js measures it).
+(function (root) {
+  'use strict';
+  function srgb2lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var LIN = []; for (var i = 0; i < 256; i++) LIN[i] = srgb2lin(i);
+  function lab(r, g, b) {
+    var R = LIN[r], G = LIN[g], B = LIN[b];
+    var x = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, y = R * 0.2126 + G * 0.7152 + B * 0.0722, z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+    var f = function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+    var fx = f(x), fy = f(y), fz = f(z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (p, q) { return p - q; }); return s[s.length >> 1]; }
+  function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
+
+  // 1-2. THE PIECES' REGIONS. img: {w, h, data, ch (3 or 4)}. Returns [{pix: [indices], x0, y0, x1, y1}].
+  function segment(img, opt) {
+    opt = opt || {};
+    var w = img.w, h = img.h, d = img.data, ch = img.ch || 3, T = opt.delta || 3.5, minPx = opt.minPx || 40;
+    var L = new Float32Array(w * h), A = new Float32Array(w * h), B = new Float32Array(w * h);
+    for (var i = 0; i < w * h; i++) { var c = lab(d[i * ch], d[i * ch + 1], d[i * ch + 2]); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }
+    var bl = [], ba = [], bb = [];
+    for (var x = 0; x < w; x += 2) [x, (h - 1) * w + x].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
+    for (var y = 0; y < h; y += 2) [y * w, y * w + w - 1].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
+    var sl = median(bl), sa = median(ba), sb = median(bb);
+    var fg = new Uint8Array(w * h);
+    for (i = 0; i < w * h; i++) { var dl = L[i] - sl, da = A[i] - sa, db = B[i] - sb; if (Math.sqrt(dl * dl + da * da + db * db) > T) fg[i] = 1; }
+    var lab_ = new Int32Array(w * h).fill(-1), regions = [], stack = [];
+    for (i = 0; i < w * h; i++) {
+      if (!fg[i] || lab_[i] >= 0) continue;
+      var id = regions.length, pix = [], x0 = w, y0 = h, x1 = 0, y1 = 0; stack.push(i); lab_[i] = id;
+      while (stack.length) {
+        var p = stack.pop(), px = p % w, py = (p - px) / w; pix.push(p);
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var qx = px + dx, qy = py + dy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
+          var q = qy * w + qx; if (fg[q] && lab_[q] < 0) { lab_[q] = id; stack.push(q); }
+        }
+      }
+      regions.push({ id: id, pix: pix, x0: x0, y0: y0, x1: x1, y1: y1 });
+    }
+    return { regions: regions.filter(function (r) { return r.pix.length >= minPx; }), L: L, A: A, B: B, sheet: [sl, sa, sb], label: lab_, w: w, h: h };
+  }
+
+  // 3-4. ONE REGION'S MEASURES.
+  var G = 20;
+  function measure(seg, r, mmPerPx) {
+    var w = seg.w, n = r.pix.length, mx = 0, my = 0, i, p;
+    for (i = 0; i < n; i++) { p = r.pix[i]; mx += p % w; my += (p - p % w) / w; }
+    mx /= n; my /= n;
+    var sxx = 0, syy = 0, sxy = 0;
+    for (i = 0; i < n; i++) { p = r.pix[i]; var dx = p % w - mx, dy = (p - p % w) / w - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+    var th = 0.5 * Math.atan2(2 * sxy, sxx - syy), c = Math.cos(th), s = Math.sin(th);
+    var u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, U = new Float32Array(n), V = new Float32Array(n);
+    for (i = 0; i < n; i++) { p = r.pix[i]; var ex = p % w - mx, ey = (p - p % w) / w - my; U[i] = ex * c + ey * s; V[i] = -ex * s + ey * c;
+      if (U[i] < u0) u0 = U[i]; if (U[i] > u1) u1 = U[i]; if (V[i] < v0) v0 = V[i]; if (V[i] > v1) v1 = V[i]; }
+    var len = (u1 - u0 + 1) * mmPerPx, wid = (v1 - v0 + 1) * mmPerPx, area = n * mmPerPx * mmPerPx;
+    // holes: sheet pixels in the box not reachable from its edge
+    var bw = r.x1 - r.x0 + 3, bh = r.y1 - r.y0 + 3, inR = new Uint8Array(bw * bh), seen = new Uint8Array(bw * bh), st = [0], holes = 0, holePx = 0;
+    for (i = 0; i < n; i++) { p = r.pix[i]; inR[((p - p % w) / w - r.y0 + 1) * bw + (p % w - r.x0 + 1)] = 1; }
+    function flood(start) { var k = 0; st = [start]; seen[start] = 1; while (st.length) { var q = st.pop(), qx = q % bw, qy = (q - qx) / bw; k++;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { var ax = qx + o[0], ay = qy + o[1]; if (ax < 0 || ay < 0 || ax >= bw || ay >= bh) return; var a = ay * bw + ax; if (!inR[a] && !seen[a]) { seen[a] = 1; st.push(a); } }); } return k; }
+    flood(0);
+    for (i = 0; i < bw * bh; i++) if (!inR[i] && !seen[i]) { var k = flood(i); if (k * mmPerPx * mmPerPx > 2) { holes++; holePx += k; } }
+    // the small picture: mask and shading over a G x G grid spanning the longer side, in the piece's own frame
+    var lit = [], Ls = [], As = [], Bs = [];
+    for (i = 0; i < n; i++) Ls.push(seg.L[r.pix[i]]);
+    var Lmed = median(Ls), half = Math.max(u1 - u0, v1 - v0) / 2 + 1, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
+    var mask = new Float32Array(G * G), shd = new Float32Array(G * G), cnt = new Float32Array(G * G);
+    for (i = 0; i < n; i++) { var gx = Math.floor((U[i] - cu + half) / (2 * half) * G), gy = Math.floor((V[i] - cv + half) / (2 * half) * G);
+      if (gx < 0 || gy < 0 || gx >= G || gy >= G) continue; var g = gy * G + gx; cnt[g]++; shd[g] += seg.L[r.pix[i]] - Lmed; }
+    var cell = (2 * half / G) * (2 * half / G);
+    for (i = 0; i < G * G; i++) { mask[i] = Math.min(1, cnt[i] / cell); shd[i] = cnt[i] ? Math.max(-1, Math.min(1, shd[i] / cnt[i] / 25)) : 0; }
+    // colour: the region's core (eroded up to 3 pixels while a fifth of it is left), lightest three quarters: edges blend with the sheet
+    var core = inR.slice();
+    for (var e = 0; e < 3; e++) { var nx = core.slice(), left = 0;
+      for (var yy = 1; yy < bh - 1; yy++) for (var xx = 1; xx < bw - 1; xx++) { var ii = yy * bw + xx; if (!core[ii]) continue;
+        if (!core[ii - 1] || !core[ii + 1] || !core[ii - bw] || !core[ii + bw]) nx[ii] = 0; else left++; }
+      if (left < Math.max(6, n * 0.2)) break; core = nx; }
+    for (i = 0; i < n; i++) { p = r.pix[i]; if (core[((p - p % w) / w - r.y0 + 1) * bw + (p % w - r.x0 + 1)]) lit.push(p); }
+    if (lit.length < 3) lit = r.pix;
+    // of the core, the half farthest from the sheet in CIELAB (the piece itself, not its shadow or its blend with the sheet), then its median
+    var sh = seg.sheet, far = lit.map(function (q) { var a = seg.L[q] - sh[0], b2 = seg.A[q] - sh[1], c2 = seg.B[q] - sh[2]; return [a * a + b2 * b2 + c2 * c2, q]; })
+      .sort(function (x, y) { return y[0] - x[0]; }).slice(0, Math.max(3, Math.ceil(lit.length / 2)));
+    var Lc = far.map(function (f) { return seg.L[f[1]]; });
+    far.forEach(function (f) { As.push(seg.A[f[1]]); Bs.push(seg.B[f[1]]); });
+    var colour = [median(Lc), median(As), median(Bs)];
+    return { x: mx, y: my, len: len, wid: wid, area: area, fill: area / (len * wid), holes: holes, holeFrac: holePx * mmPerPx * mmPerPx / area, mask: mask, shd: shd, colour: colour };
+  }
+
+  // THE PALETTE AS SEEN: each colour lit from above at a few strengths (a lit top face is about 0.85-1 of the colour); trans ones over white.
+  function palette(colours) {
+    var out = [];
+    Object.keys(colours).forEach(function (id) {
+      var c = colours[id], hex = c[1], t = c[2], rgb = [0, 2, 4].map(function (k) { return parseInt(hex.substr(k, 2), 16); });
+      if (+id < 0) return;
+      [0.8, 0.88, 0.95, 1].forEach(function (k) {
+        var v = rgb.map(function (x) { return Math.round(t ? 255 * 0.45 + x * 0.55 * k : x * k); });
+        out.push({ id: +id, lab: lab(v[0], v[1], v[2]) });
+      });
+    });
+    return out;
+  }
+  // nearest colours, best first: [[id, distance]]; `allowed` (a Set of ids) narrows the palette, e.g. to a part's known colours
+  function colourOf(m, pal, allowed) {
+    var best = {};
+    pal.forEach(function (p) { if (allowed && !allowed.has(p.id)) return;
+      var dl = (m.colour[0] - p.lab[0]) * 0.6, da = m.colour[1] - p.lab[1], db = m.colour[2] - p.lab[2], d = Math.sqrt(dl * dl + da * da + db * db);
+      if (!(p.id in best) || d < best[p.id]) best[p.id] = d; });
+    return Object.keys(best).map(function (k) { return [+k, best[k]]; }).sort(function (a, b) { return a[1] - b[1]; });
+  }
+
+  // 5. THE PART: references are measures of known parts ({part, ...measure}); size gates, then shape.
+  function picDist(a, b) {
+    var best = Infinity;
+    for (var f = 0; f < 4; f++) { var s = 0;
+      for (var y = 0; y < G; y++) for (var x = 0; x < G; x++) {
+        var xx = f & 1 ? G - 1 - x : x, yy = f & 2 ? G - 1 - y : y, i = y * G + x, j = yy * G + xx;
+        var dm = a.mask[i] - b.mask[j], ds = a.shd[i] - b.shd[j]; s += dm * dm + 0.5 * ds * ds; }
+      if (s < best) best = s; }
+    return Math.sqrt(best / (G * G));
+  }
+  function partOf(m, refs, k) {
+    var out = [];
+    for (var i = 0; i < refs.length; i++) { var r = refs[i];
+      var dl = Math.log(m.len / r.len), dw = Math.log(m.wid / r.wid); if (Math.abs(dl) > 0.25 || Math.abs(dw) > 0.3) continue;
+      var d = 2 * Math.abs(dl) + 2 * Math.abs(dw) + 1.5 * Math.abs(m.fill - r.fill) + 0.5 * Math.abs(m.holes - r.holes) + 2 * picDist(m, r);
+      out.push([r.part, d]); }
+    out.sort(function (a, b) { return a[1] - b[1]; });
+    var seen = {}, res = []; for (i = 0; i < out.length && res.length < (k || 5); i++) if (!seen[out[i][0]]) { seen[out[i][0]] = 1; res.push(out[i]); }
+    return res;
+  }
+  // PART AND COLOUR TOGETHER: among the nearest parts, each with only the colours it has ever come in (`coloursOf(part)` -> ids, from the
+  // public inventories, commonest first; none known = any colour), the pair with the least shape distance plus colour distance (ΔE / 12)
+  // plus a small cost for a rarer colour of that part (log of its rank) wins.
+  function decide(m, parts, pal, coloursOf) {
+    var best = null;
+    parts.forEach(function (p) { var ids = coloursOf ? coloursOf(p[0]) : null, cs = colourOf(m, pal, ids && ids.length ? new Set(ids) : null);
+      cs.forEach(function (c) { var rank = ids && ids.length ? ids.indexOf(c[0]) : 0, d = p[1] + c[1] / 12 + 0.05 * Math.log(1 + Math.max(0, rank));
+        if (!best || d < best.d) best = { part: p[0], color: c[0], d: d, colorDist: c[1] }; }); });
+    return best;
+  }
+  // AGAIN, KNOWING THE SET (given by the person, or worked out): only the set's parts, each in only its colours in the set.
+  function again(found, refs, pal, inv) {
+    var cols = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); });
+    var mine = refs.filter(function (r) { return r.part in cols; });
+    return found.map(function (f) { var j = decide(f.m, partOf(f.m, mine, 5), pal, function (p) { return cols[p]; });
+      return Object.assign({}, f, j ? { part: j.part, color: j.color } : {}); });
+  }
+  // A whole photo: every piece with its best part and colour.
+  function recognise(img, mmPerPx, refs, pal, opt) {
+    opt = opt || {};
+    var seg = segment(img, opt);
+    return seg.regions.map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
+      return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
+  }
+  var api = { lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
+})(this);
