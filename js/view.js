@@ -678,7 +678,7 @@ const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margi
 const roomIso_ = (Pl, pics) => { const I = ROOM_ISO_, PIC = pics || {}, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
-  const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [];
+  const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
   const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
   Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') });
     const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
@@ -690,10 +690,11 @@ const roomIso_ = (Pl, pics) => { const I = ROOM_ISO_, PIC = pics || {}, k = I.wi
   const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.concat(o).forEach(p => { p.g *= I.shrink; p.r = rectOf(p); }); });
   objs.forEach(o => { const r = o.r, name = String(o.t.name), at = { x: n1(r.x), y: n1(r.y), width: n1(r.w), height: n1(r.h) };
-    keyed.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-pic': o.pic ? o.pic.hex : null },
+    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-pic': o.pic ? o.pic.hex : null },
       html: o.pic ? pill_('rect', { attrs: Object.assign({ style: 'fill:var(--bg);stroke:none' }, at) }) + pill_('pic', { attrs: Object.assign({ viewBox: o.pic.box }, at), html: o.pic.svg })
         : faces(...boxOf(o)).map(poly).join('') }) }); });
   keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));
+  over.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); /* the objects over every place: a shelf never hides what stands on the one below */
   const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
   const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
