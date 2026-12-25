@@ -14,6 +14,11 @@ GLYPH = {'\uf8eb': '\u239b', '\uf8ec': '\u239c', '\uf8ed': '\u239d', '\uf8f6': '
          '\uf0b4': '\u00d7', '\uf02d': '\u2212', '\uf03d': '=', '\uf0b0': '\u00b0', '\uf070': '\u03c0', '\uf0d6': '\u221a', '\uf0a3': '\u2264', '\uf0b3': '\u2265'}
 
 
+def glyphs(t):
+    # a font's own symbols as Unicode's (GLYPH); any other private-use code (Wingdings' pen and hand, U+F0C0) is no word, never drawn as a box
+    return ''.join(GLYPH.get(ch, '' if '\ue000' <= ch <= '\uf8ff' else ch) for ch in t)
+
+
 def esc(t):
     return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
@@ -119,7 +124,7 @@ def redraw(page, clip, strict=True, full=True):
     for b in page.get_text('dict', clip=clip)['blocks']:
         for l in b.get('lines', []):
             for s in l['spans']:
-                t = ''.join(GLYPH.get(ch, ch) for ch in s['text']).rstrip()
+                t = glyphs(s['text']).rstrip()
                 lead = len(t) - len(t.lstrip()); t = t.strip()
                 bb = s['bbox']
                 if not t or bb[0] < clip.x0 - 1 or bb[2] > clip.x1 + 2: continue
@@ -261,7 +266,7 @@ def trace(page, clip):
     for bl in page.get_text('dict', clip=clip)['blocks']:
         for l in bl.get('lines', []):
             for sp in l['spans']:
-                t = ''.join(GLYPH.get(ch, ch) for ch in sp['text']).strip(); bb = sp['bbox']
+                t = glyphs(sp['text']).strip(); bb = sp['bbox']
                 if not t: continue
                 o = sp['origin']; a = ' font-size="' + n(sp['size']) + '"' + (' font-style="italic"' if re.search(r'(?i)italic', sp.get('font', '')) else '') + (' font-weight="700"' if re.search(r'(?i)bold', sp.get('font', '')) else '')
                 body.append('<text x="' + n(o[0] - clip.x0) + '" y="' + n(o[1] - clip.y0) + '"' + a + '>' + esc(t) + '</text>')

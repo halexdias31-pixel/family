@@ -3,8 +3,8 @@
    answer box, no marks; live walk: AQA 7182 Nov 2020 Paper 1 printed "A researcher investigated retrieval failure … Table 1", the start of 06
    to 08, under 05.3's [1 mark], and the importer read it as 05.3's words, its table on 05.1, and dropped 05's own start). Fails when
    tools/gen/paper-pdfs.js parts does not keep a numbered question's start apart (S-), or leaves words set below a question's last marks on
-   it rather than the next question's start, or moves the answer space's own words ("You may use this space to plan your answer"). Made-up
-   paper; planted: nothing moved, everything after the marks moved. because: owner */
+   it rather than the next question's start, or moves the answer space's own words ("You may use this space to plan your answer"). A source booklet bound after
+   the last question is not its words. Made-up paper; planted: the booklet read on, nothing moved, everything after the marks moved. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
 const FILE = path.join(__dirname, '..', 'gen', 'paper-pdfs.js');
@@ -25,9 +25,12 @@ function faults(edit) {
   if (!st || !/researcher investigated/.test(st.text) || !/Table 1/.test(st.text)) out.push('words below 02.2\'s marks are not question 03\'s shared start');
   if (q.some(x => /^S-.*-02/.test(x.id) && /plan your answer/.test(x.text))) out.push('the answer space\'s own words became the next question\'s start');
   if (/State one advantage/.test(st ? st.text : '') || !/State one advantage/.test(by('Q-AQA-9999-2011-1-03').text)) out.push('question 03\'s own words moved into its start');
+  /* a source booklet bound after the last question (9BS0 June 2023 Paper 1: 2e held its cover and every extract) is not its words */
+  if (/Extract A|Source Booklet|Level 3 GCE/.test(load(edit).words('Evaluate these two options.\nPearson Edexcel Level 3 GCE\nTuesday 23 May 2023\nSource Booklet\nExtract A'))) out.push('a source booklet bound after the paper is read as its last question\'s words');
   return out;
 }
 module.exports = { fail: 'a shared start is lost, or words under a question\'s marks stay on it', pass: 'each shared start is kept apart; words under a question\'s marks start the next question',
   run: (t, tr, p) => faults(p && p.edit), breaks: [{ what: 'nothing moved after the marks', edit: [['if (!said.length) return;', 'return;']] },
+    { what: 'the booklet read on', edit: [['|^(?:source|resource) booklet$|^pearson edexcel (?:level 3 gce|level 1\\/level 2 gcse|international)\\b/i', '/i']] },
     { what: 'the answer space moved too', edit: [['!STEM_NOT.test(l) && /^', '/^'], ['&& !STEM_NOT.test(l) && /[A-Za-z]{2,}', '&& /[A-Za-z]{2,}']] }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-stems: ' + x)); console.log('paper-stems: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

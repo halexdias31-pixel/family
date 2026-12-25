@@ -276,7 +276,8 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
    "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
-const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
+/* (and a source booklet bound after the questions, its cover's lines "Pearson Edexcel Level 3 GCE" … "Source Booklet": 9BS0 June 2023 Paper 1's 2e held all of it) */
+const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$|^pearson edexcel (?:level 3 gce|level 1\/level 2 gcse|international)\b/i;
 const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
   const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
@@ -837,7 +838,8 @@ const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_
 const figLen = f => (f.svg || f.png || '').length;
 /* A FIGURE AS THE CARD SHOWS IT: redrawn by the site (tools/pdf_redraw.py: its lines, shapes and words in the site's look, full width, a grid
    keeping its coordinates), else -- a photograph, scanned art the tracer can not read -- its picture */
-const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
+/* (a private-use code a redrawing kept from before tools/pdf_redraw.py glyphs, Wingdings' pen U+F0C0, is dropped: a lost glyph withholds the paper whole) */
+const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg.replace(/[\ue000-\uf8ff]/g, '') + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
 /* the part a row is (its place's letter: "17b" b), '' for a whole question */
 const partLetter = place => (/^\d+(?:\.\d+)?([a-z]*)/.exec(String(place)) || [])[1] || '';
 function withFigs(w, g, figs, done) {
