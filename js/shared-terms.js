@@ -82,12 +82,8 @@ function bookableSpaces() {
   });
   return out;
 }
-/* A venue answer saved before venues were rows. § */
-const TERMS_ = { legacyHome: 'At home' };
+/* A venue answer is a bookable space's own label (no older home word: a stored place is a card id, tools/checks/at-home-gone.js). */
 function spaceFor(label) {
   const want = norm(label);
-  const all = bookableSpaces();
-  /* An older saved "At home" answer is the venue row marked `takes_all_seats`, found by its detail. */
-  if (want === norm(TERMS_.legacyHome)) return all.find(x => x.takesAllSeats) || null;
-  return all.find(x => norm(x.label) === want) || null;
+  return bookableSpaces().find(x => norm(x.label) === want) || null;
 }
