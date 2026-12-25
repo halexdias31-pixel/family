@@ -50,7 +50,7 @@ Gap 7 overlaps the qualification-tags job.
 
 | # | Rule (brief) | Status | Evidence / what's missing | Area |
 |---|---|---|---|---|
-| m0 | A web app for students and families, open to anyone | DONE | W1: opens on the Finder, no sign-in wall | — |
+| m0 | Web app for families and students, open to all | DONE | W1: opens on the Finder, no sign-in wall | — |
 | m1 | No duplicated source, nothing hand-written; everything derived | PARTIAL | The "Maths" and "Mathematics" subjects are duplicates (W2). Info cards are hand-written (W10). The sign-in card has a hand-written instruction sentence (W8) | learning web |
 | m2 | Everything is a task; any detail on any task | PARTIAL | Kinds still exist (Task / Person step, `tools/kind-props.js`). The fold is still under way | backend |
 | m3 | The Finder is the only way in; one card; one save | DONE | W1–W5. `js/view.js` draws the card. `js/sign.js:23` newTask_ goes through the one save | — |
