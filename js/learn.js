@@ -116,6 +116,10 @@ const learnSliceMv_ = c => c._mv || (c._mv = new Set(c.moves || []));
 const learnSliceAt_ = (c, r) => (c._at || (c._at = new Map(c.ids.map((id, p) => [id, p])))).get(r.row_id);
 function learnSliceAns_(r, f) {
   const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.detail) || !detailSteady_(f)) return undefined;
+  /* A DETAIL SAID BY A FUNCTION IN THE READER'S WORDS (type: kindSay_) was built in English (tools/split-library.js): under another language
+     it is asked afresh, else a slice's questions answer "Task" where the path holds "Tarefa", and under pt-BR every month and year chose
+     nothing (live walk, 25 Dec; tools/checks/slice-lang.js) */
+  if (f.read && f.read.by === 'fn' && typeof lang_ === 'function' && lang_() !== 'en') return undefined;
   const p = learnSliceAt_(c, r); if (p === undefined) return undefined;
   const k = c.cols[f.detail]; if (!k) return SLICE_NONE_;
   const j = k[1][p]; if (!j) return SLICE_NONE_; const l = k[0][j - 1]; if (!Object.isFrozen(l)) Object.freeze(l); return l; }
