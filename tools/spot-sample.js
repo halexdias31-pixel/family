@@ -15,7 +15,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const OUT = path.resolve(arg('out', path.join(require('os').tmpdir(), 'spot-sample'))), N = +arg('n', 40), RND = +arg('random', 2);
 const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/');
 const API = require('./live-check.js').apiUrl(), M = require('./lib/paper-maths.js'), PDFT = require('./lib/pdf-text.js');
-const ANY = (s => { const f = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'doesnt-matter' && typeof o[k] === 'string') return o[k]; const r = f(o[k]); if (r) return r; } return ''; }; return f(s); })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))); /* the site's own words for no choice */
+const ANY = (s => { const f = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'any' && typeof o[k] === 'string') return o[k]; const r = f(o[k]); if (r) return r; } return ''; }; return f(s); })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))); /* the site's own words for no choice */
 
 /* WHAT MAKES A QUESTION ODD, read from its public card alone (weights: the likelier a fault, the higher) */
 const ODD = [

@@ -28,6 +28,7 @@ const newTaskOf_ = x => !!(x && x._sign === 'new');
    first name each (the task joins their tasks by the one sharing set, `people`); Link, a web address (no upload: adding files on the site is
    off, settings.json taskCreate). Held on the card as its tags until Write… adds the task with them through the one add. */
 const NEW_DETAILS_ = () => ((SHARED_SETTINGS.newTask || {}).value || {}).details || [];
+const NEW_MAKES_ = () => Object.keys(TASK_KINDS.activity || {}).filter(a => (TASK_KINDS.activity[a] || {}).make === true); /* the activities anyone can make their own task of (schema.json `make`) */
 const NEW_ = { said: '', busy: false, has: {}, last: '' }; /* `last`: the task just added, whose optional tags follow */
 const newIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + (d.getHours() || d.getMinutes() ? 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
 /* A TAG ON THE TASK JUST ADDED (owner, 25 Dec): its due (a day or moment, by the one date reader dateOf_; a past or unread date said, never
@@ -87,6 +88,7 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
   pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_.last ? [pill_('line', { text: NEW_.last })] : [], NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
   [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],
+  NEW_.last && !NEW_.has.activity ? [pill_('row', { html: NEW_MAKES_().map(a => pill_('choice', { do: 'new-activity', data: { v: a }, text: TASK_KINDS.activity[a].noun })) })] : [], /* what it is: a LEGO check, a room organiser (kinds `make`) */
   (NEW_.last ? NEW_DETAILS_() : []).map(f => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID + f, sign: 'new', f }, label: label_('task', f), hint: label_('task', f) + '\u2026' }) }) }))) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t, t.dataset.f); else signAnswer_(t.value, t); } });
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */

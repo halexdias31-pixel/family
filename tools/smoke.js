@@ -30,7 +30,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* TASK, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextSteps), each answered "Does not matter" until Maths is a choice. */
   const steps = ['Task']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
   for (let t of steps) {
-    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = W['doesnt-matter']; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
+    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = W['any']; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
     else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
     await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do]').length > 1, null, { timeout: 30000 }).catch(() => {}); await SB.settled(pg);
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
