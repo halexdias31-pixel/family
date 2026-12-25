@@ -5,7 +5,8 @@
      the line's own marks (`, 1`), or follows an earlier answer that is not a number;
    - the phone (js/learn.js learnEarlier_, learnMark_) does not send the same question's earlier parts' latest answers with the answer;
    - the server (backend/post-marks.gs marksOf_) does not pass them to the one mark, or keys the mark without them.
-   Planted: no follow-through in the one mark, ft above the line's marks, the phone not sending the earlier answers, the server dropping them.
+   - the one mark does not key the value before a scheme line's own marks ("–3 1FT …" → –3), or keys it where the figure is not the marks.
+   Planted: no scheme-line key, keyed on any figure, no follow-through in the one mark, ft above the line's marks, the phone not sending the earlier answers, the server dropping them.
    because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -26,6 +27,10 @@ function faults(read, tracked, plant) {
     [Object.assign({}, X, { accept: '99 | rule: ft (a) ÷ 3' }), '7', { a: '22' }, false, 0, 'rounded to a whole number'],
     [Object.assign({}, X, { accept: '20 | rule: ft their (a)(ii) + 5' }), '17', { aii: '12' }, true, 2, 'from a sub-part']].forEach(([x, g, E, ok, got, say]) => {
     const m = one(x, g, E); if ((m.ok === true) !== ok || (m.got || 0) !== got) out.push('follow-through ' + say + ': "' + g + '" got ' + JSON.stringify(m) + ', not ' + got + ' of 2'); });
+  /* THE SCHEME LINE'S OWN VALUE: OCR keys hold the whole line; the value before the line's own marks is a key */
+  const O = { marks: 1, html: '<p>(c)</p>', answer: '–3 1FT FT (–their (b) ÷ 10)', accept: '' }, O5 = { marks: 5, html: '<p>(d)</p>', answer: '30 5 B1 for 1350 M3', accept: '' };
+  [[O, '-3', 1], [O, '4', 0], [O5, '30', 5], [O5, '31', 0], [Object.assign({}, O5, { answer: '1350 2 marks' }), '1350', 0]].forEach(([x, g, got]) => {
+    const m = one(x, g, null); if ((m.got || 0) !== got) out.push('scheme line "' + x.answer + '": "' + g + '" got ' + JSON.stringify(m) + ', not ' + got); });
   /* THE PHONE SENDS THE EARLIER PARTS */
   const L = R('js/learn.js'), fn = /function learnEarlier_\([\s\S]*?\n}\n/.exec(L);
   if (!fn) out.push('js/learn.js has no learnEarlier_');
@@ -48,7 +53,9 @@ function faults(read, tracked, plant) {
 }
 module.exports = { fail: 'a follow-through part is not marked on the student\'s own earlier answer', pass: 'follow-through: a part is marked on the student\'s own earlier answer where the scheme says ft, never above its marks',
   run: faults,
-  breaks: [{ what: 'no follow-through in the one mark', edit: [['js/shared-mark-one.js', "typeof markFollow_ === 'function' ? markFollow_(x, g, A, earlier) : null", 'null']] },
+  breaks: [{ what: 'no scheme-line key', edit: [['js/shared-mark-one.js', 'markLeadKey_(x[A.key], of) : null', 'null : null']] },
+    { what: 'a scheme line keyed on any figure', edit: [['js/shared-mark-one.js', '+m[2] === of &&', '']] },
+    { what: 'no follow-through in the one mark', edit: [['js/shared-mark-one.js', "typeof markFollow_ === 'function' ? markFollow_(x, g, A, earlier) : null", 'null']] },
     { what: 'ft above the line\'s marks', edit: [['js/mark-levels.js', 'const n = Math.min(of, c ? +c[1] : of);', 'const n = of;']] },
     { what: 'the phone not sending the earlier answers', edit: [['js/learn.js', 'Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})', '({ id, answer, verdict: vd, row })']] },
     { what: 'the server dropping them', edit: [['backend/post-marks.gs', 'markOne_(x, given, v, A, D, E)', 'markOne_(x, given, v, A, D)']] }] };
