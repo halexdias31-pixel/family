@@ -110,6 +110,12 @@
         "activity": "calculator",
         "sharedWith": ["$guest"]
        }, {
+        "say": "THE CHEAT SHEET MAKER IS A TOOL (owner, 25 Dec; the older site's cheat sheet tool back): one task anyone sees, under Task › Tool; a learner picks lines from the formula sheets the site holds and they are fitted onto one A4 sheet to print (js/cheatsheet.js cheatSheetBoard_, loaded on demand). Proven by tools/checks/cheat-sheet.js.",
+        "id": "cheat-sheet",
+        "title": "Cheat sheet",
+        "activity": "cheatsheet",
+        "sharedWith": ["$guest"]
+       }, {
         "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "flappy-bird",
         "title": "Flappy Bird",
@@ -995,6 +1001,12 @@
    "noun": "calculator",
    "draw": "calcPad_",
    "source": "js/view.js"
+  },
+  "cheatsheet": {
+   "group": "tool",
+   "noun": "cheat sheet",
+   "draw": "cheatSheetBoard_",
+   "source": "js/cheatsheet.js"
   },
   "flappy": {
    "group": "game",
