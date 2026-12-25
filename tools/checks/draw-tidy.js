@@ -3,21 +3,42 @@
    4:3 one): a nearly straight stroke becomes a line; a closing curve a circle (round as seen); an even bend without closing its arc (a
    compass's construction, for now); a wave a sine finished to its crossings; a scribble, a parabola and a corner stay as drawn. Each tidied
    shape lies on what was meant (the line's ends, the circle's centre and radius, the wave's height and half wave, within a wobble). (2)
-   rulerRead_: a figure in PDF points read in centimetres at 72 / 2.54 points each, its angle in degrees, any turn of the ruler, exact to a
+   rulerRead_: a figure in PDF points (an exam's redrawn figure), else at the figure's own declared scale (rulerScale_: a grid's square 1 cm, so a 3-4-5 side reads 5 cm), read in centimetres at 72 / 2.54 points each, its angle in degrees, any turn of the ruler, exact to a
    hundredth. Planted: lines never straightened; the circle test loosened so a parabola rounds; one swing (a parabola) taken for a wave;
    the pad's shape ignored; the ruler in pixels at 96 a inch; the angle measured the long way round. because: owner */
 'use strict';
-const vm = require('vm');
+const vm = require('vm'), path = require('path');
 const PLANTS = { noline: s => s.replace("return { is: 'line', pts: out([A, B]) };", "return keep;"),
   loose: s => s.replace('ring: 0.06,', 'ring: 0.3,'),
   wobble: s => s.replace('sineTurns: 3,', 'sineTurns: 1,'),
   aspect: s => s.replace('ar = ar > 0 ? ar : 1;', 'ar = 1;'),
   px: s => s.replace('ptPerCm: 72 / 2.54,', 'ptPerCm: 96 / 2.54,'),
-  long: s => s.replace('if (g > RULER_.half) g = 2 * RULER_.half - g;', '') };
+  long: s => s.replace('if (g > RULER_.half) g = 2 * RULER_.half - g;', ''),
+  noscale: s => s.replace('return v > 0 ? v : RULER_.ptPerCm; };', 'return RULER_.ptPerCm; };'),
+  gridpt: s => s.replace(`'" data-cm="' + sq + '">'`, `'">'`),
+  gensq: s => s, overlap: s => s };
+/* THE LEARN PAGE'S RULER DRAWN (js/learn.js learnRuler_), its pieces stubbed: every protractor tick on one side of the edge, every centimetre
+   number on the other, so neither covers the other at any turn */
+const LEARN_PLANTS = { overlap: s => s.split('const a = th0 + ').join('const a = th0 - ') };
+function rulerFaults(read, plant, M) {
+  const out = [], src = (LEARN_PLANTS[plant] || (x => x))(read('js/learn.js')), pick = re => { const m = re.exec(src); return m ? m[0] : ''; };
+  const cut = name => { const i = src.indexOf(name); if (i < 0) return ''; let d = 0, j = src.indexOf('{', i); for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && !--d) break; } return src.slice(i, j + 1); };
+  const code = pick(/const LEARN_RULER_ = \{[^\n]*\};/) + '\n' + cut('function learnRuler_(');
+  if (!code.includes('learnRuler_')) return ['js/learn.js has no learnRuler_'];
+  const box = { RULER_: M.RULER_, rulerRead_: M.rulerRead_, locale_: () => 'en-GB', Intl, pill_: (k, o) => Object.assign({ k }, o) };
+  try { vm.runInNewContext(code + '\nthis.f = learnRuler_;', box); } catch (e) { return ['js/learn.js learnRuler_ does not load: ' + e.message]; }
+  [0, 0.7, 2.4, 4].forEach(t0 => { const a = [200, 200], R = { a, b: [a[0] + 300 * Math.cos(t0), a[1] + 300 * Math.sin(t0)], c: [a[0] + 100, a[1] + 40] }, f = box.f('q', [0, 0, 600, 500], R, 20);
+    const u = [Math.cos(t0), Math.sin(t0)], n = [u[1], -u[0]], side = p => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1], ink = f.html.filter(o => o.k === 'stroke' && !(o.data || {}).grip);
+    const nums = f.html.filter(o => o.k === 'svg-text' && /^\d/.test(o.text) && !/cm/.test(o.text)).map(o => side([o.attrs.x, o.attrs.y]));
+    const prot = ink.filter(o => o.attrs.points.split(' ').length === 2).map(o => o.attrs.points.split(' ').map(q => q.split(',').map(Number))).filter(L => Math.abs(side(L[0])) > 0.5).map(L => side(L[1])); /* a ruler tick starts on the edge; a protractor tick on its ring */
+    if (!nums.length || !prot.length) return out.push('the ruler drew no numbers or no protractor ticks');
+    const sN = Math.sign(nums.reduce((x, y) => x + y, 0)); if (prot.some(v => v * sN > 0.01) || nums.some(v => v * sN <= 0)) out.push('the protractor\'s ticks lie on the side of the edge its centimetre numbers are on (turned ' + t0 + ')'); });
+  return out;
+}
 const rng = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 function faults(read, plant) {
-  const box = {}; try { vm.runInNewContext('const NUMBER_TEXT_RE = null; /* the number test, unused by what is checked here */\n' + (plant ? PLANTS[plant](read('js/mark-draw.js')) : read('js/mark-draw.js')) + '\nthis.M = { padTidy_, rulerRead_ };', box); } catch (e) { return ['js/mark-draw.js does not load: ' + e.message]; }
-  const { padTidy_, rulerRead_ } = box.M, out = [], say = m => { if (out.indexOf(m) === -1) out.push(m); };
+  const box = {}; try { vm.runInNewContext(/NUMBER_TEXT_RE = [^,]+/.exec(read('js/shared-levels.js'))[0].replace(/^/, 'const ') + ';\n' + (plant ? PLANTS[plant](read('js/mark-draw.js')) : read('js/mark-draw.js')) + '\nthis.M = { padTidy_, rulerRead_, rulerScale_, padFigOf_, drawFig_, DRAW_MARK, RULER_ };', box); } catch (e) { return ['js/mark-draw.js does not load: ' + e.message]; }
+  const M = box.M, { padTidy_, rulerRead_ } = M, out = [], say = m => { if (out.indexOf(m) === -1) out.push(m); };
   [1, 4 / 3].forEach(ar => { for (let seed = 1; seed <= 12; seed++) {
     const r = rng(seed * 97 + Math.round(ar * 10)), w = k => (r() - 0.5) * k, pad = p => [p[0] / ar, p[1]], back = p => [p[0] * ar, p[1]], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const W = 1000 * ar, at = ' (pad ' + ar.toFixed(2) + ', seed ' + seed + ')', cx = W / 2, R = 180 + r() * 100, a0 = r() * 6, th = r() * Math.PI, turn = 0.95 + r() * 0.08, bend = 1.5 + r(), waves = 2 + r();
@@ -42,11 +63,19 @@ function faults(read, plant) {
     if (Math.abs(m.cm - L) > 0.005) say('the ruler read ' + m.cm.toFixed(3) + ' cm for ' + L + ' cm' + at);
     if (Math.abs(m.deg - G) > 0.005) say('the protractor read ' + m.deg.toFixed(2) + '\u00b0 for ' + G + '\u00b0' + at);
   } });
+  /* EVERY FIGURE'S CENTIMETRES ARE THE PAPER'S: a grid worked out from the answer (padFigOf_) and a generated question's own grid
+     (tools/lib/qgen-draw.js, "one square 1 cm") each say their scale; a 3-4-5 triangle's long side, laid along by the ruler, reads 5 cm */
+  const five = (svg, where) => { const fig = M.drawFig_(svg), F = M.DRAW_MARK.frameOf({ is: 'grid', at: 'grid' }, fig); if (!fig.grid) return say(where + ': no grid read');
+    const m = rulerRead_(F.v([1, 1]), F.v([4, 5]), F.v([4, 1]), M.rulerScale_(svg)); if (Math.abs(m.cm - 5) > 0.01) say(where + ': the ruler read ' + m.cm.toFixed(2) + ' cm along a 5 cm side'); };
+  five(M.padFigOf_(JSON.stringify({ items: [{ k: 'pts', at: [[1, 1], [4, 5]] }] })), 'a grid worked out from the answer');
+  try { const G = require('../lib/qgen-draw.js'), d = { grid: [8, 7], points: { A: [1, 1], B: [4, 5] }, segs: [['A', 'B']], key: [{ is: 'pt', at: 'A' }], right: [[[1, 1]]] };
+    let svg = G.ofDraw(d, {}, (x, env) => (x in env ? env[x] : Number(x))).svg; if (plant === 'gensq') svg = svg.replace(/ data-cm="[\d.]+"/, ''); five(svg, 'a generated question\'s grid'); } catch (e) { say('tools/lib/qgen-draw.js grid not made: ' + e.message); }
+  rulerFaults(read, plant, M).forEach(say);
   return out.slice(0, 12);
 }
 module.exports = { fail: 'a stroke is not tidied by what it means, or the ruler-protractor does not measure true', pass: 'strokes tidy to lines, circles, arcs and waves (scribbles kept), and the ruler-protractor measures centimetres and degrees true',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'lines never straightened', p: 'noline' }, { what: 'the circle test loosened', p: 'loose' }, { what: 'one swing taken for a wave', p: 'wobble' }, { what: 'the pad\'s shape ignored', p: 'aspect' }, { what: 'the ruler in screen pixels', p: 'px' }, { what: 'the angle measured the long way round', p: 'long' }] };
+  breaks: [{ what: 'lines never straightened', p: 'noline' }, { what: 'the circle test loosened', p: 'loose' }, { what: 'one swing taken for a wave', p: 'wobble' }, { what: 'the pad\'s shape ignored', p: 'aspect' }, { what: 'the ruler in screen pixels', p: 'px' }, { what: 'the angle measured the long way round', p: 'long' }, { what: 'a figure\'s own scale ignored', p: 'noscale' }, { what: 'the answer\'s grid says no scale', p: 'gridpt' }, { what: 'a generated grid says no scale', p: 'gensq' }, { what: 'the protractor drawn over the numbers', p: 'overlap' }] };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
   const f = faults(rd, null); f.forEach(x => console.error('draw-tidy: ' + x)); module.exports.breaks.forEach(b => { if (!faults(rd, b.p).length) console.error('draw-tidy: planted break NOT caught: ' + b.what); });
   console.log('draw-tidy: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

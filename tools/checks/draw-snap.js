@@ -15,6 +15,7 @@ const PLANTS = { raw: s => s.replace('if (!S || !s || !s.length) return s ? [s] 
   floor: s => s.replace('const rd = (a, n) => Math.min(n, Math.max(0, Math.round(a)))', 'const rd = (a, n) => Math.min(n, Math.max(0, Math.floor(a)))'),
   through: s => s.replace('const ok = P.every(c => pts.some(q => near(q, c) <= tol)) && cov', 'const ok = cov'),
   side: s => s.replace('const ok = edged && filled && pts.filter(inR).length >= pts.length * MARK_DRAW_.shadeIn;', 'const ok = pts.length > 0;'),
+  bend: s => s.replace('sineTurns: 3,', 'sineTurns: 0.5,').replace('ring: 0.06,', 'ring: 0.5,'),
   nofig: s => s.replace("svg = svg || padFigOf_(key);\n  const one = drawOne_(key);", "const one = drawOne_(key);") };
 /* CURVES, SKETCHES AND SHADED REGIONS DRAWN WITH A FINGER, on a grid worked out from the answer (no figure: js/mark-draw.js padFigOf_), each
    marked by what can be checked exactly: `right` its own drawing in figure units (a hand's wobble added) scores full; every `wrong` scores less. */
@@ -40,6 +41,10 @@ function curveFaults(M) {
     const ink = polys => polys.map(pl => pl.map(p => pad(p).map(Math.round).join(',')).join(' ')).join(';');
     const right = c.right ? ink(c.right) : M.DRAW_MARK.example(M.drawOne_(key), fig).map(s => { const o = []; for (let i = 0; i + 1 < s.length; i += 2) o.push(Math.round(s[i] / 0.34) + ',' + Math.round(s[i + 1] / 0.34)); return o.join(' '); }).join(';');
     const a = M.markDrawn_(right, key, '', 1); if (!a || a.marks !== a.of) out.push(c.id + ': the right drawing got ' + (a && a.marks) + ' of ' + (a && a.of));
+    /* WHAT IS SENT IS WHAT IS MARKED (owner, 25 Dec: the tidied shape is the answer): with no snapping grid the phone tidies each stroke on lift
+       (padTidy_, the pad's own shape) and sends that; the same right drawing, tidied so, still scores full, and the marker reads it as sent */
+    if (!M.padSnapGrid_(svg, key)) { const ar = fig.vb[2] / fig.vb[3], tidied = right.split(';').map(s => { const st = s.split(' ').map(q => q.split(',').map(Number)), g = M.padTidy_(st, ar); return (g.is !== 'free' ? g.pts : st).map(q => q.join(',')).join(' '); }).join(';');
+      const t = M.markDrawn_(tidied, key, '', 1); if (!t || t.marks !== t.of) out.push(c.id + ': the right drawing, tidied as the phone sends it, got ' + (t && t.marks) + ' of ' + (t && t.of)); }
     Object.keys(c.wrong).forEach(w => { const b = M.markDrawn_(ink(c.wrong[w]), key, '', 1); if (!b || b.marks >= b.of) out.push(c.id + ': "' + w + '" got full marks'); });
   });
   return out;
@@ -47,7 +52,7 @@ function curveFaults(M) {
 const rng = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 function load(read, plant) {
   let src = read('js/mark-draw.js'); if (plant) src = PLANTS[plant](src);
-  const box = {}; vm.runInNewContext('const NUMBER_TEXT_RE = /^-?\\d+(\\.\\d+)?$/;\n' + src + '\nthis.M = { markDrawn_, markDrawnSound_, padSnap_, padSnapGrid_, padFigOf_, drawFig_, drawOne_, DRAW_MARK };', box); return box.M;
+  const box = {}; vm.runInNewContext('const NUMBER_TEXT_RE = /^-?\\d+(\\.\\d+)?$/;\n' + src + '\nthis.M = { markDrawn_, markDrawnSound_, padTidy_, padSnap_, padSnapGrid_, padFigOf_, drawFig_, drawOne_, DRAW_MARK };', box); return box.M;
 }
 function faults(read, plant) {
   let M; try { M = load(read, plant); } catch (e) { return ['js/mark-draw.js does not load: ' + e.message]; }
@@ -80,5 +85,5 @@ function faults(read, plant) {
   return out.slice(0, 12);
 }
 module.exports = { MUST, NEVER, fail: 'a drawing does not snap to the grid or is not marked by code', pass: 'drawings snap to the grid when lifted, derived from the answer, and are marked by code',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the stroke never snapped', p: 'raw' }, { what: 'a curve\'s key snapped', p: 'curve' }, { what: 'a corner rounded the wrong way', p: 'floor' }, { what: 'a curve marked without its points', p: 'through' }, { what: 'any shading marked as the region', p: 'side' }, { what: 'no grid worked out where the question has no figure', p: 'nofig' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the stroke never snapped', p: 'raw' }, { what: 'a curve\'s key snapped', p: 'curve' }, { what: 'a corner rounded the wrong way', p: 'floor' }, { what: 'a curve marked without its points', p: 'through' }, { what: 'any shading marked as the region', p: 'side' }, { what: 'no grid worked out where the question has no figure', p: 'nofig' }, { what: 'tidying bends a sketched curve into another shape', p: 'bend' }] };
 if (require.main === module) { const fs = require('fs'); const f = faults(p => fs.readFileSync(path.join(ROOT, p), 'utf8'), null); f.forEach(x => console.error('draw-snap: ' + x)); console.log('draw-snap: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
