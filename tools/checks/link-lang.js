@@ -7,7 +7,7 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   let c = read('js/shared-country.js'), sh = read('js/shell.js'); const out = [];
   if (plant && plant.p === 'noreverse') c = c.replace("const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;\n  const D = typeof DERIVED_LANG", "const t = String(s ?? ''), l = lang_(); return t;\n  const D = typeof DERIVED_LANG");
-  let lv = read('js/shared-levels.js'); if (plant && plant.p === 'astyped') lv = lv.replace("(typeof wordsEn_ === 'function' ? wordsEn_(raw) : raw).toLowerCase()", 'raw.toLowerCase()');
+  let lv = read('js/shared-levels.js'); if (plant && plant.p === 'astyped') lv = lv.replace(/\(typeof wordsEn_ === 'function' \? wordsEn_\(raw\) : raw\)/, 'raw');
   const C = { DERIVED_LANG: { 'pt-BR': { task: 'tarefa', answer: 'responder' } }, lang_: () => 'pt-BR', locale_: () => 'pt-BR', Intl, String, Object, Date, WORDS_LANG: {}, WORDS_FILE: {}, SHARED_SETTINGS: { country: 'BR' }, navigator: { language: 'pt-BR' } };
   try { vm.runInNewContext(c.replace(/^\/\*[\s\S]*?\*\//, ''), C); } catch (e) { return ['js/shared-country.js did not run alone: ' + e.message]; }
   C.lang_ = () => 'pt-BR'; C.phoneRegion_ = () => ''; /* the phone's language, set after the file declares its own */
@@ -16,7 +16,9 @@ function run(read, tracked, plant) {
   if (C.wordsEn_('Tarefa') !== 'Task') out.push('under pt-BR "Tarefa" is not written back as "Task" (wordsEn_ gave "' + C.wordsEn_('Tarefa') + '")');
   if (said('Task') !== 'Tarefa' || said('Tarefa') !== 'Tarefa') out.push('an English or pt-BR link is not read in the phone\'s words');
   if (C.wordsEn_('Novembro') !== 'November') out.push('a month is not written back in English');
-  if (!/function pathAddr_\(\)[^\n]*wordsEn_\(f\.value\)/.test(sh)) out.push('js/shell.js pathAddr_ does not write the address in English');
+  const pa = /function pathAddr_\(\)[^\n]*/.exec(sh); if (!pa) return out.concat('js/shell.js: no pathAddr_');
+  C.STUFF = { base: [{ detail: 'type', value: 'Tarefa' }] }; C.URLSearchParams = URLSearchParams; vm.runInContext(pa[0] + '; this.pathAddr_ = pathAddr_;', C);
+  if (C.pathAddr_() !== '#type=Task') out.push('js/shell.js pathAddr_ writes ' + C.pathAddr_() + ' under pt-BR, not the English #type=Task');
   const m = /const spellKey_ = v => \{[\s\S]*?\n\};/.exec(lv); if (!m) return out.concat('js/shared-levels.js: no spellKey_');
   vm.runInContext('const SPELL_KEYS = new Map(); ' + m[0] + '; this.spellKey_ = spellKey_;', vm.createContext(C));
   if (C.spellKey_('Tarefa') !== C.spellKey_('Task') || C.spellKey_('Responder') !== C.spellKey_('Answer')) out.push('under pt-BR "Task" and "Tarefa" are two choices (shared-levels.js spellKey_), so an English link chooses nothing');
