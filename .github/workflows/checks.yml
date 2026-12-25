@@ -176,6 +176,9 @@ jobs:
       - name: Paper figures redrawn, their grids read, their words as the paper sets them
         timeout-minutes: 4
         run: node tools/paper-redraw.js --plants
+      - name: Page furniture kept off a question's words
+        timeout-minutes: 1
+        run: node tools/paper-furniture.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep, draw, redraw]
