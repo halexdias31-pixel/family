@@ -134,7 +134,7 @@ function faults(read, plant, library) {
   /* THE FORM A RULE ASKS (lowest terms, a mixed number) is still read by the rule itself; the answer counts by its value (owner, 25 Dec: any
      equal value always counts, even where a form is asked: js/mark-levels.js markEqualForm_) */
   [['lowest, sum 61/40', '122/80'], ['mixed, sum 7/3', '7/3']].forEach(([r, g]) => { const m = mark.rule('rule: ' + r, g); if (!m || m.marks) out.push(r + ': the form not read (' + g + ' got ' + (m && m.marks) + ')'); });
-  [[{ marks: 1, answer: '<b>1/2</b>', accept: '1/2' }, ['0.5', '50%', '2/4', '.5'], ['0.6', '5%']], [{ marks: 1, answer: '<b>61/40</b>', accept: 'rule: lowest, sum 61/40' }, ['122/80', '1.525'], ['122/81']],
+  [[{ marks: 1, answer: '<b>1/2</b>', accept: '1/2' }, ['0.5', '50%', '2/4', '.5'], ['0.6', '5%']], [{ marks: 1, answer: '<b>61/40</b>', accept: 'rule: lowest, sum 61/40', html: 'Give your answer in its lowest terms.' }, ['1.525', '1 21/40'], ['122/81', '122/80']],
     [{ marks: 3, answer: '<b>x = 3, y = 5</b>', accept: 'x = 3, y = 5' }, ['y = 5, x = 3', 'y=5 and x=3'], ['x = 5, y = 3', 'y = 5']]].forEach(([x, yes, no]) => {
     yes.forEach(g => { if (mark(x, g) !== true) out.push('equal value: ' + JSON.stringify(g) + ' not full marks against ' + JSON.stringify(x.accept)); });
     no.forEach(g => { if (mark(x, g) === true) out.push('equal value: ' + JSON.stringify(g) + ' full marks against ' + JSON.stringify(x.accept)); }); });

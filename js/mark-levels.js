@@ -591,17 +591,18 @@ function markSteps_(scheme, typed, of, html) {
    final answer earns only what its working shows, never a wrong full score. because: owner */
 /* how far back a value put in is looked for; the largest value read; a calculation's rounding slack */
 const WORKED_ = { look: 20, most: 1e9, slack: 0.006 };
+const MARK_SUP_ = /<sup>\s*([^<]*?)\s*<\/sup>/gi, MARK_SENT_ = /(?<=[.;])\s+/; /* a raised power's markup; a sentence's end */
 const MARK_THOU_ = /(\d),(?=\d{3}(?!\d))/g; /* a comma grouping thousands (340,000) */
 const MARK_NUM_ = '(-?\\d+(?:\\.\\d+)?)(?:\\s*⁄\\s*(\\d+(?:\\.\\d+)?))?';
 function markWorkedOf_(scheme, of, html) {
   if (!(Number(of) > 1) || scheme == null) return null;
-  const clean = h => markLines_(String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?=&frasl;|⁄)/gi, ' $1').replace(/<sup>\s*([^<]*?)\s*<\/sup>/gi, '^$1').replace(/&sup([23]);|([²³])/g, (a, n, c) => '^' + (n || (c === '²' ? 2 : 3)))).replace(/&minus;|−/g, '-').replace(/&frasl;/g, '⁄').replace(/&mdash;/g, '—').replace(/&hellip;|…/g, '').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&radic;/g, '√').replace(/&#8731;/g, '∛').replace(HTML_ENTITY_RE, ' ').replace(MARK_THOU_, '$1');
+  const clean = h => markLines_(String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?=&frasl;|⁄)/gi, ' $1').replace(MARK_SUP_, '^$1').replace(/&sup([23]);|([²³])/g, (a, n, c) => '^' + (n || (c === '²' ? 2 : 3)))).replace(/&minus;|−/g, '-').replace(/&frasl;/g, '⁄').replace(/&mdash;/g, '—').replace(/&hellip;|…/g, '').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&radic;/g, '√').replace(/&#8731;/g, '∛').replace(HTML_ENTITY_RE, ' ').replace(MARK_THOU_, '$1');
   const text = clean(scheme), cut = text.indexOf(' — '); if (cut < 0) return null;
   const val = (a, b) => b ? +a / +b : +a, near = (p, q) => Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(q));
   const key = [], keyRe = new RegExp(MARK_NUM_, 'g'); let m; while ((m = keyRe.exec(text.slice(0, cut)))) key.push({ v: val(m[1], m[2]), dp: m[2] ? 12 : ((/\.(\d+)/.exec(m[1]) || ['', ''])[1]).length });
   const isKey = r => key.some(k => near(r, k.v) || (k.dp < 12 && Math.abs(r - k.v) <= 0.5 * Math.pow(10, -k.dp) + 1e-12 && !Number.isInteger(r))); /* the key unrounded (2144.660… for 2144.7) is the key's */
   const given = markNums_(clean(html).replace(MARK_THOU_, '$1')).map(n => Math.abs(n));
-  const body = text.slice(cut + 3).split(/(?<=[.;])\s+/).filter(l => !/special case|\bSC\d|not accept|do not|\bnot\b.*\bscores?\b|alternative|\bor\b.*\bmethod|^check\b/i.test(l)).join(' ');
+  const body = text.slice(cut + 3).split(MARK_SENT_).filter(l => !/special case|\bSC\d|not accept|do not|\bnot\b.*\bscores?\b|alternative|\bor\b.*\bmethod|^check\b/i.test(l)).join(' ');
   const out = [], re = new RegExp('=\\s*\\(?\\s*' + MARK_NUM_ + '(?!\\d|\\.\\d|\\s*[+×÷*\\/^:±⁄-]|\\s\\d{3}(?!\\d)|[a-zπ√(]|\\s[a-z](?![a-z])|\\s*[π√(])', 'gi'); /* a value, not the start of an expression or a ratio */
   while ((m = re.exec(body))) { const r = val(m[1], m[2]); if (/\b(?:at|when|if|let|put|substitut\w*|with)\s+\w\s*$/i.test(body.slice(Math.max(0, m.index - WORKED_.look), m.index))) continue; /* a value put in (at x = 0), not one reached */
     if (!isFinite(r) || !r || isKey(r) || given.some(g => near(Math.abs(r), g)) || out.some(o => near(o.r, r))) continue;
@@ -640,13 +641,13 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { markSteps_, m
    identity (`(√a + 1)(√a − 1) = a − 1`) is met by its last side written the same. A line with no letter but a surd, π, a root or a trig or log
    value (`√50 = 5√2`, `= 2π`, `sin 30 = 0.5`) is an exact value, met by any typed expression of the same value (to 1e-9), or that value rounded
    to three or more figures. Relations the question gives and the key's own are no step; the steps earn at most the marks less one. because: owner */
-const ALG_STEP_ = { tol: 1e-9, least: 3, fn: { sin: Math.sin, cos: Math.cos, tan: Math.tan }, rel: /≤|≥|<|>|=/g };
-const markStepText_ = h => String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|⁄|\/)\s*<sub>\s*([^<]*?)\s*<\/sub>/gi, '(($1)/($2))').replace(/<sup>\s*([^<]*?)\s*<\/sup>/gi, '^($1)').replace(/<sub>[^<]*<\/sub>/gi, '').replace(/<[^>]+>/g, ' ')
+const ALG_STEP_ = { tol: 1e-9, least: 3, half: 180, fn: { sin: Math.sin, cos: Math.cos, tan: Math.tan }, rel: /≤|≥|<|>|=/g };
+const markStepText_ = h => String(h == null ? '' : h).replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|⁄|\/)\s*<sub>\s*([^<]*?)\s*<\/sub>/gi, '(($1)/($2))').replace(MARK_SUP_, '^($1)').replace(/<sub>[^<]*<\/sub>/gi, '').replace(/<[^>]+>/g, ' ')
   .replace(/&minus;|[−–]/g, '-').replace(/&le;|⩽/g, '≤').replace(/&ge;|⩾/g, '≥').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&times;/g, '×').replace(/&divide;/g, '÷')
   .replace(/&radic;/g, '√').replace(/&pi;/g, 'π').replace(/&frac12;|½/g, '(1/2)').replace(/&frac14;|¼/g, '(1/4)').replace(/&frac34;|¾/g, '(3/4)').replace(/&sup2;|²/g, '^2').replace(/&sup3;|³/g, '^3')
-  .replace(/&frasl;/g, '⁄').replace(/(\d+(?:\.\d+)?)\s*⁄\s*(\d+(?:\.\d+)?)/g, '($1/$2)').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;|&#\d+;/gi, ' ').replace(/\*/g, '×');
+  .replace(/&frasl;/g, '⁄').replace(/(\d+(?:\.\d+)?)\s*⁄\s*(\d+(?:\.\d+)?)/g, '($1/$2)').replace(/&nbsp;/g, ' ').replace(HTML_ENTITY_RE, ' ').replace(/\*/g, '×');
 /* a trig value in degrees, a log or ln of a number, read as its number; an n-th root ∛ as a power */
-const markAlgFns_ = s => s.replace(/\b(sin|cos|tan)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*°?\s*\)?/gi, (m, f, n) => '(' + ALG_STEP_.fn[f.toLowerCase()](+n * Math.PI / 180) + ')')
+const markAlgFns_ = s => s.replace(/\b(sin|cos|tan)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*°?\s*\)?/gi, (m, f, n) => '(' + ALG_STEP_.fn[f.toLowerCase()](+n * Math.PI / ALG_STEP_.half) + ')')
   .replace(/\blog\s*_?\s*10\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?|\blog\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/gi, (m, a, b) => '(' + Math.log10(+(a || b)) + ')').replace(/\bln\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/gi, (m, a) => '(' + Math.log(+a) + ')')
   .replace(/∛\s*(\d+(?:\.\d+)?|\([^()]*\))/g, '($1)^(1/3)');
 /* each relation written: its pieces split at words, commas, colons, semicolons and full stops; one relation sign, both sides read as algebra */
@@ -682,7 +683,7 @@ function markAlgStepsOf_(scheme, of, html) {
   while ((m = kre.exec(kt))) keyVals.push({ v: +m[0], dp: (m[1] || '').length });
   const keyExact = key.filter(k => !k.vars.length).map(k => k.R.f({})).concat(markAlgRels_('= ' + text.slice(0, cut).replace(/^[^=]*=/, '')).filter(k => !k.vars.length).map(k => k.R.f({})));
   const isKeyVal = r => keyExact.some(k => Math.abs(k - r) <= ALG_STEP_.tol * Math.max(1, Math.abs(r))) || keyVals.some(k => Math.abs(k.v - r) <= Math.max(ALG_STEP_.tol * Math.max(1, Math.abs(r)), k.dp ? 0.5 * Math.pow(10, -k.dp) + 1e-12 : 0)); /* the key, or the key unrounded (8.485… for 8.49) */
-  const body = text.slice(cut).replace(/^&mdash;|^—/, '').split(/(?<=[.;])\s+/).filter(l => !/special case|\bSC\d|not accept|do not|alternative|^check\b/i.test(markStepText_(l))).join(' ');
+  const body = text.slice(cut).replace(/^&mdash;|^—/, '').split(MARK_SENT_).filter(l => !/special case|\bSC\d|not accept|do not|alternative|^check\b/i.test(markStepText_(l))).join(' ');
   markAlgRels_(body).forEach(r => {
     if (r.vars.length) { /* a relation with a letter: a step unless the question or the key writes it */
       if (key.some(k => k.vars.length && markAlgSameRel_(r, k)) || given.some(k => markAlgSpelt2_(k.says) === markAlgSpelt2_(r.says))) return; /* the key's in any form; the question's as written (its expansion is a step) */
@@ -691,7 +692,7 @@ function markAlgStepsOf_(scheme, of, html) {
       if (out.some(o => o.alg && (zero ? o.zero && markAlgSpelt2_(o.alg.rhs) === markAlgSpelt2_(r.rhs) : !o.zero && markAlgSameRel_(o.alg, r)))) return;
       out.push({ alg: r, zero, says: r.says }); return; }
     /* no letter: an exact value (a surd, π, a root, a trig or log value) the working reaches */
-    if (r.rel !== '=' || !/[√π^(]|\d\s*\(/.test(r.rhs) || /^-?\d+(?:\.\d+)?$/.test(r.rhs.trim())) return;
+    if (r.rel !== '=' || !/[√π^(]|\d\s*\(/.test(r.rhs) || (r.rhs.trim() !== '' && isFinite(+r.rhs.trim()))) return;
     const v = r.R.f({}); if (!isFinite(v) || !v || isKeyVal(v) || out.some(o => o.exact != null && Math.abs(o.exact - v) <= ALG_STEP_.tol * Math.max(1, Math.abs(v)))) return;
     if (!/[√π]|\^\(?\s*-?\d*\.?\d+\s*\/|\^\(?-|\^\(\d+\/\d+\)/.test(r.rhs) && !/[√π]/.test(r.says)) return; /* a plain calculation is markWorkedOf_'s */
     out.push({ exact: v, says: r.rhs }); });
@@ -720,7 +721,7 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { markAlgStepsO
    order. Only ever adds a right: what is not equal is left to the rest of the marker. because: owner */
 const EQ_NUM_ = /^([-+]?)\s*(?:(\d+)\s+(\d+)\s*\/\s*(\d+)|(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+(?:\.\d+)?))?)\s*(%?)$/;
 function markEqValue_(s) {
-  const m = EQ_NUM_.exec(String(s).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').trim()); if (!m) return null;
+  const m = EQ_NUM_.exec(String(s).replace(MARK_THOU_, '$1').trim()); if (!m) return null;
   const v = m[2] != null ? +m[2] + +m[3] / +m[4] : m[6] != null ? +m[5] / +m[6] : +m[5];
   return isFinite(v) ? (m[1] === '-' ? -v : v) / (m[7] ? 100 : 1) : null;
 }
@@ -732,7 +733,9 @@ function markEqLabels_(s) {
 function markEqualForm_(x, given, A) {
   const g = markStepText_(String(given == null ? '' : given).split('\n')[0]).trim(); if (!g || !x) return false;
   const forms = [markKeyHead_(x[A.key])].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').filter(a => !/^\s*rule:/i.test(a))).map(f => markStepText_(f).trim()).filter(Boolean);
-  const near = (p, q) => Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(q)), gv = markEqValue_(g), gl = gv == null ? markEqLabels_(g) : null;
+  const near = (p, q) => Math.abs(p - q) <= ALG_STEP_.tol * Math.max(1, Math.abs(q)), gv = markEqValue_(g), gl = gv == null ? markEqLabels_(g) : null;
+  /* where the simplest form is the task (simplify, lowest terms, `rule: lowest`), a fraction left unsimplified is the question back, not an answer */
+  const f = /^-?\s*(\d+)\s*\/\s*(\d+)$/.exec(g); if (f && markGcd_(+f[1], +f[2]) > 1 && (/simplif|simplest|lowest terms/i.test(markPlain_(x.html)) || /rule:\s*lowest\b/i.test(String(x[A.accept] || '')))) return false;
   return forms.some(f => { if (gv != null) { const k = markEqValue_(f); return k != null && near(gv, k); }
     const k = gl && markEqLabels_(f); return !!k && Object.keys(k).length === Object.keys(gl).length && Object.keys(k).every(c => c in gl && near(gl[c], k[c])); });
 }
