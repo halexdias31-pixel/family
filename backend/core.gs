@@ -262,7 +262,7 @@ function storeRead_(name, kinds) {
   /* A LIBRARY ROW IS A TASK ROW TOO (library-tasks.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
-    const once = tasksOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));
+    const once = tasksOnce_(mine, r => (S(r.id) ? S(r.kind) + '\u0001' + S(r.id) : '') /* an empty id is never merged (tasksOnce_; live 25 Dec: two id-less family links stopped every family read) */, (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
     mine = once.rows;
   }
