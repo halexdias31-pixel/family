@@ -5,7 +5,10 @@
    is the browser's own, of the sheet alone, with the site's own stylesheet (learn.js printCss_: its @page A4). Every size is settings.json
    `cheat`. The picks are kept on this device and in the address (?cheat=), so a reload or a shared link opens the same sheet. Proven by
    tools/checks/cheat-sheet.js. because: word:derive */
-const CS_ = () => SHARED_SETTINGS.cheat;
+/* THE PAPER, BY ISO 216'S OWN RULE: A0 is one square metre with sides in the ratio √2, each size half the last, rounded down to the
+   millimetre (A4: 210 × 297). */
+const csPaper_ = n => ({ w: Math.floor(1000 / Math.pow(2, (2 * n + 1) / 4)), h: Math.floor(1000 / Math.pow(2, (2 * n - 1) / 4)) });
+const CS_ = () => Object.assign({ page: csPaper_(SHARED_SETTINGS.cheat.paper) }, SHARED_SETTINGS.cheat);
 const CS_KEY_ = 'familyCheat', CS_PARAM_ = 'cheat', CS_SEP_ = ',';
 /* THE LINES ONE CAN PICK: each formula sheet's lines in the order the sheet gives them, its own name, heading and maths; a line two sheets
    share (Higher repeats Foundation's) once, under the first. */
