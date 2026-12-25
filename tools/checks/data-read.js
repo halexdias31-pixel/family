@@ -5,7 +5,7 @@
    (25 Dec). because: owner */
 'use strict';
 const path = require('path');
-const CODE = f => /^(js|backend|tools)\//.test(f) && !/^tools\/checks\//.test(f) && /\.(js|gs|py|json|sh)$/.test(f) && !/^tools\/(data|fixtures)\//.test(f)
+const CODE = f => /^(js|backend|tools)\//.test(f) && !f.startsWith('tools/checks/') && /\.(js|gs|py|json|sh)$/.test(f) && !/^tools\/(data|fixtures)\//.test(f)
   || /^[^/]+\.html$/.test(f) || /^\.github\/workflows\//.test(f);
 function faults(read, tracked, plant) {
   const files = tracked.filter(f => /^data\//.test(f));
