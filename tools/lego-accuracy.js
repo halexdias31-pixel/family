@@ -26,7 +26,7 @@ const drawable = s => { const v = inv(s); return v && v.p.every(r => lib.find(r[
 const pool = shuffle(sets.filter(s => s[3] >= 30 && s[3] <= 150).map(s => s[0]));
 // HELD OUT: every set belongs for good to one half, by a hash of its number, never by the seed: --split tune for working on the
 // recogniser, --split test (the default) for reporting, so nothing is tuned and reported on the same sets. Distractors come from either.
-const SPLIT = arg('--split', 'test'), half = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 2 ? 'test' : 'tune'; };
+const SPLIT = arg('--split', 'test'), half = s => [...s].reduce((h, c) => h + c.charCodeAt(0), 0) % 2 ? 'test' : 'tune';
 const test = [], distract = [], NSETS = +arg('--sets', 6), NDIS = +arg('--distract', 40);
 for (const s of pool) { if (test.length >= NSETS && distract.length >= NDIS) break; if (!drawable(s)) continue;
   if (test.length < NSETS && half(s) === SPLIT) test.push(s); else if (distract.length < NDIS) distract.push(s); }
@@ -63,12 +63,12 @@ const pal = Rec.palette(colours);
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
         const r = R_.render(pl, colours, opt, seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
-        // --table: the sheet lies on a darker table (a 40 px wooden border), so the A4 mode is measured as a real photo has it
+        // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
-        if (TABLE) { const P = 40, W2 = r.w + 2 * P, H2 = r.h + 2 * P, dd = new Uint8Array(W2 * H2 * 3);
-          for (let i = 0; i < W2 * H2; i++) dd.set([95, 70, 50], i * 3);
+        if (TABLE) { const P = Math.round(Math.sqrt(r.h)), tan = Object.values(colours).find(c => c[0] === 'Dark Tan')[1], ldu = r.mmPerPx * opt.scale, W2 = r.w + 2 * P, H2 = r.h + 2 * P, dd = new Uint8Array(W2 * H2 * 3);
+          for (let i = 0; i < W2 * H2; i++) dd.set([0, 2, 4].map(k => Number('0x' + tan.slice(k, k + 2))), i * 3);
           for (let y = 0; y < r.h; y++) dd.set(r.rgb.subarray(y * r.w * 3, (y + 1) * r.w * 3), ((y + P) * W2 + P) * 3);
-          img = { w: W2, h: H2, data: dd, ch: 3 }; sheet = Rec.scaleFromSheet(img, [opt.boxW * 0.4, opt.boxH * 0.4]); r.truth.forEach(t => { t.x += P; t.y += P; }); }
+          img = { w: W2, h: H2, data: dd, ch: 3 }; sheet = Rec.scaleFromSheet(img, [opt.boxW * ldu, opt.boxH * ldu]); r.truth.forEach(t => { t.x += P; t.y += P; }); }
         const got = Rec.recognise(img, r.mmPerPx, refs, pal, { sheet, coloursOf: p => (getShard('part', p)[p] || {}).c });
         // each drawn piece is matched to the found piece nearest its centre (within 6 mm); a found piece claimed twice is two pieces merged
         const claim = new Map();
