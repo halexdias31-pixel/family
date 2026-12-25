@@ -165,7 +165,7 @@ async function main() {
   /* the id our paper ids already use for a board: the one its register name contains */
   const segs = [...new Set(chain.papers.map(p => p.paper_id.split('-')[1]))], idOf = b => segs.find(s => b.toUpperCase().split(/\s+/).includes(s)) || b.toUpperCase().split(/\s+/).pop();
   const known = new Map(chain.papers.map(p => [p.url, p]));
-  const cached = u => { const k = known.get(u); return k && k.paper_id + (k.role === 'ms' ? '.ms' : '') + '.pdf'; };
+  const cached = u => { const k = known.get(u); return k && k.paper_id + (k.role === 'qp' ? '' : '.' + k.role) + '.pdf'; };
   const out = [], missed = [], report = {};
   /* every board's pages first, so that one with few examples learns from all of them */
   const boards = [];

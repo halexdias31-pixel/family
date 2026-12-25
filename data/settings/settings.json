@@ -19820,11 +19820,12 @@
     "spec": "href=\"(?:https?://www\\.aqa\\.org\\.uk)?/subjects/[a-z0-9-]+/(?:gcse|a-level|as-level|as-and-a-level)/[a-z0-9-]+-(\\d{4}[A-Z]?)\"",
     "resources": "/assessment-resources",
     "listing": "\"originalFilename\":\"(?<name>[^\"]+)\",\"path\":\"[^\"]*\",\"sha1hash\":\"[0-9a-f]+\",\"size\":\\d+,\"uploadId\":\"[^\"]*\",\"url\":\"(?<url>[^\"]+)\"",
-    "file": "^AQA-(?<code>\\d{4}(?:[A-Z](?=\\d))?)(?<paper>[0-9][0-9A-Z]*)-(?:W-)?(?<role>QP|MS|INS)-(?<month>JUN|NOV)(?<yy>\\d{2})(?:-CR)?\\.PDF$",
+    "file": "^AQA-(?<code>\\d{4}(?:[A-Z](?=\\d))?)(?<paper>[0-9][0-9A-Z]*)-(?:W-)?(?<role>QP|MS|INS|WRE)-(?<month>JUN|NOV)(?<yy>\\d{2})(?:-CR)?\\.PDF$",
     "roles": {
      "QP": "qp",
      "MS": "ms",
-     "INS": "insert"
+     "INS": "insert",
+     "WRE": "report"
     },
     "index": "https://www.aqa.org.uk/subjects",
     "subject": "href=\"(/subjects/[a-z0-9-]+)\"",
@@ -19853,11 +19854,12 @@
     "spec": "href=\"(?:https://www\\.ocr\\.org\\.uk)?/qualifications/(?:gcse|as-and-a-level)/[a-z0-9-]+?-([a-z]\\d{3})(?:-[a-z]\\d{3})*(?:-from-\\d{4})?/\"",
     "resources": "/assessment/",
     "series": "<span>(?<yyyy>\\d{4}) - (?<month>[A-Za-z]+) series</span>",
-    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>Question paper|Mark scheme|Insert) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
+    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>Question paper|Mark scheme|Insert|Examiners' report) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
     "roles": {
      "QUESTION PAPER": "qp",
      "MARK SCHEME": "ms",
-     "INSERT": "insert"
+     "INSERT": "insert",
+     "EXAMINERS' REPORT": "report"
     },
     "index": [
      "https://www.ocr.org.uk/qualifications/gcse/",
