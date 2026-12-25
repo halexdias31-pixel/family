@@ -22,7 +22,7 @@
      node tools/sweep.js [--from addr|addr] [--live] [--as guest,child] [--width 390,1280] [--max N] [--sample K] [--seed S] [--budget SECONDS] [--json out.json]
    Local: needs `node tools/build.js --fast` first; the backend is answered by the checks' fixture (tools/lib/site-browser.js).
    --live: https://atfamily.co.uk, read only (no write; only Finder taps and history back); as a guest, and as each made-up test account
-     whose "handle PIN" is in SWEEP_<WHO> (e.g. --as guest,adult,child with SWEEP_ADULT, SWEEP_CHILD set from GitHub secrets).
+     whose "handle PIN" is in SWEEP_<WHO> (e.g. --as guest,adult,child with SWEEP_ADULT, SWEEP_CHILD made fresh by tools/sweep-accounts.js).
    --max: states per run (each person and width); --sample: at most K choices per step (spread by the seed), so a bounded run still reaches deep.
    Exit 1 when any fault is found, unless --report-only. The fault list is grouped by class, with counts and examples. */
 'use strict';
@@ -31,7 +31,7 @@ const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = k => args.includes(k);
 const LIVE = has('--live'), BASE_LIVE = arg('--url', LIVE ? 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() : ''); /* the live site's name, from the Pages CNAME */
 /* SIGNED IN ON THE LIVE SITE TOO (owner, 24 Dec: nothing is ready unless walked as he would on a phone): a made-up test account made by the
-   site's own sign-up, its "handle PIN" only in a secret (SWEEP_ADULT, SWEEP_CHILD; GitHub secrets), never in the repo; a who with no secret is skipped. */
+   site's own sign-up, signed up fresh each run (tools/sweep-accounts.js), its "handle PIN" in SWEEP_ADULT / SWEEP_CHILD, never in the repo; a who with none is skipped. */
 const LIVE_SIGN = w => process.env['SWEEP_' + w.toUpperCase()] || '';
 const WHO = (arg('--as', LIVE ? 'guest' : 'guest,child')).split(',').filter(w => !LIVE || w === 'guest' || LIVE_SIGN(w));
 const WIDTHS = arg('--width', '390,1280').split(',').map(Number);

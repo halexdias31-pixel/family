@@ -24,7 +24,7 @@ const PLANTS = {
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   undated: t => t.replace("const tickPart_ = (m, d0) => (m == null ? 2 :", "const tickPart_ = (m, d0) => (m == null ? 1 :"), /* the undated mixed into Later, no "No date" */
   qdue: t => t.replace("w.day != null && !tickRep_(x) ? [w.day] : []", "[]"), /* a question's due never read: it sits under No date */
-  twice: t => t.replace("return got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
+  twice: t => t.replace("return top.concat(got", "if (got.length) got.push(got[0]);\nreturn top.concat(got"), /* the adapter (listRows_) gives one row twice */
 };
 async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
@@ -34,7 +34,7 @@ async function page(plant, only) {
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('[data-f="got"]') || {}).textContent || '') === ((n.querySelector('[data-f="outOf"]') || {}).textContent || 'x').replace(/\D+/g, '') /* done is the mark (owner, 13 Dec: the tag is empty) */, k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > :not(.name):not(.face-photo), .card > div > .pair > [data-f="got"], .card > div > .pair > [data-f="outOf"]') /* the mark, two tags in one pair after the words (card v4, mark-pair) */].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item > .name') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, nt: !!n.querySelector('[data-sign="new"]'), at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('[data-f="got"]') || {}).textContent || '') === ((n.querySelector('[data-f="outOf"]') || {}).textContent || 'x').replace(/\D+/g, '') /* done is the mark (owner, 13 Dec: the tag is empty) */, k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > :not(.name):not(.face-photo), .card > div > .pair > [data-f="got"], .card > div > .pair > [data-f="outOf"]') /* the mark, two tags in one pair after the words (card v4, mark-pair) */].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item > .name') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
@@ -55,6 +55,8 @@ function faults(plant) {
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [];
   [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].filter(w => w[1]).forEach(([when, v]) => {
+    /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), for anyone signed in; it is no task of the list, so the rules below skip it */
+    const ni = v.rows.findIndex(x => x.nt); if (ni !== 0) out.push(when + ': the New task card is not at the top of your tasks (at ' + ni + ')'); v.rows = v.rows.filter(x => !x.nt);
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
     /* ONE FLAT LIST (owner, 13 Dec: no headings): earliest due first, the undated last in the Finder's order; no heading row */

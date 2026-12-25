@@ -749,7 +749,9 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
-  const tasks = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
+  /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), above the one order, never one of its rows (sign.js newTask_). */
+  const nt = x => typeof newTaskOf_ === 'function' && newTaskOf_(x), top = all.filter(nt);
+  const tasks = all.filter(x => tickListed_(x) && !nt(x)), rest = all.filter(x => !tickListed_(x) && !nt(x));
   const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
   tickPlanIdx_(tasks, now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = tasks[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
@@ -761,7 +763,13 @@ function listRows_(all) {
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
-  return got.map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o));
+  /* A DONE ONE-OFF LEAVES YOUR TASKS AT MIDNIGHT (owner, 24 Dec): a one-off (no repeat) the viewer ticked done stays, crossed out, until the
+     day ends in their own time, then leaves the list; a path that chose an outcome (the Finder's Done, tickOutcome_) still finds it. A repeat
+     comes back undone at its next occurrence (00:00 for a daily one). Only the viewer's own tick counts (done is per person, owner 25 Dec). */
+  const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+  const byOutcome = (STUFF.base || []).some(c => c && c.detail === 'outcome');
+  const gone = o => !byOutcome && o.done && o.t && !tickRep_(o.x) && +((LEARN.tried[o.t] || {}).at) < midnight.getTime();
+  return top.concat(got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)));
 }
 /* ONE ROW A RECORD'S OCCURRENCE, KEPT (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's details out ~497,000
    times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the
