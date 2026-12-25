@@ -651,6 +651,9 @@ const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a 
 /* A FILE'S OWN PICTURE (owner, 13 Dec: films and videos show a poster or the Drive thumbnail of the video file; no invented pictures): a
    record whose link is a Drive file wears that file's thumbnail; any other link no picture. tools/checks/card-derived.js */
 const cardFilePic_ = x => { const l = String((x && sees_(x, 'link') && x.link) || ''), t = /^https:\/\/drive\.google\.com\//.test(l) ? photoUrl_(playHref_(l)) : ''; return /\/thumbnail\?/.test(t) ? t : ''; };
+/* A PERSON'S PHOTO IS A DRIVE PHOTO ONLY (owner, 25 Dec): one uploaded through the site, kept in Drive and asked at sz=w400; any other link is
+   ignored, and no photo draws nothing (no initial, no placeholder). tools/checks/face-crop.js */
+const drivePic_ = t => (/^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? t : '');
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
@@ -690,7 +693,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A LISTED TASK (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  const u = cardPhoto_(x, C.photo) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
+  const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : cardPhoto_(x, C.photo)) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
