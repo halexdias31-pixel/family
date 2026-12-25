@@ -4,7 +4,7 @@
    a sample of the library's own past papers (question sets, one per board and level first, then by seed), each opened at its "Any question"
    address, must show question cards (#s-stuff article.card) within LIMIT seconds. The papers are read off the page's own library, never a
    hand list. `--live` walks the live site with the real backend (reads only; pages.yml after each deploy); without it, the local build with
-   the checks' stand-in backend (checks.yml sweep job). `--plants`: words that never come (no static file, a backend that never answers) must be caught (the first is what the live site did: words asked of a slow backend, cut short, and the card waited for ever).
+   the checks' stand-in backend (checks.yml sweep job). `--ids A,B`: open these papers, by id. `--unique`: papers sharing one address are a fault. `--plants`: words that never come (no static file, a backend that never answers) must be caught (the first is what the live site did: words asked of a slow backend, cut short, and the card waited for ever).
    Why the sweep missed it: its stand-in backend answers at once, and the build it walks holds none of the minted papers. because: should.now */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -37,14 +37,24 @@ async function main() {
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
       const q = ['type=Task', 'category=Questions'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
-      q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); out.push({ id: T.paper_id, at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
+      q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); const code = (d => d && detailOwn_(d, T)[0])(typeof detailDef_ === 'function' && detailDef_('paperCode')); out.push({ id: T.paper_id, code: code == null ? '' : String(code), at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
     return out; }, FIELDS);
   await p0.context().close();
   if (!papers.length) { console.log('paper-cards: FAIL: no past paper in the library'); return 1; }
+  /* EACH PAPER ITS OWN CHOICE, PICKED BY ITS ID (owner, 24 Dec: borrowed sets stay apart by source; live, 25 Dec: OCR History A-Level
+     November 2021 "Paper 01" opened 49 papers at once, 183 cards in 22 s): a paper's address, the Finder's own steps as its card answers them,
+     must reach that paper alone. Papers sharing one address are named; `--unique` makes it a fault (pages.yml, once every set name is its own). */
+  /* papers of one name are told apart by their code, a step the Finder asks only where it splits (schema.json paperCode) */
+  { const n = {}; papers.forEach(p => { n[p.at] = (n[p.at] || 0) + 1; }); papers.forEach(p => { if (n[p.at] > 1 && p.code) p.at = p.at.replace('&paperSide=', '&paperCode=' + encodeURIComponent(p.code).replace(/%20/g, '+') + '&paperSide='); }); }
+  const byAt = {}; papers.forEach(p => (byAt[p.at] = byAt[p.at] || []).push(p.id));
+  const shared = Object.values(byAt).filter(ids => ids.length > 1), sharedN = shared.reduce((n, ids) => n + ids.length, 0);
+  if (shared.length) console.log('  ' + sharedN + ' paper(s) share ' + shared.length + ' address(es), e.g. ' + shared.sort((a, b) => b.length - a.length).slice(0, 3).map(ids => ids.length + ' at ' + ids.slice(0, 3).join(', ')).join('; '));
+  const ids = (process.env.PAPER_CARDS_IDS || arg('--ids', '') || '').split(',').filter(Boolean); /* pick these papers, by id */
   const order = papers.slice().sort((a, b) => hash(SEED + a.id) - hash(SEED + b.id)), seen = new Set(), pick = [];
   order.forEach(p => { if (!seen.has(p.group)) { seen.add(p.group); pick.push(p); } });
   const sample = pick.slice(0, N).concat(order.filter(p => pick.indexOf(p) === -1)).slice(0, Math.max(N, Math.min(N, pick.length)));
-  const must = (process.env.PAPER_CARDS_MUST || '').split(',').filter(Boolean).map(id => papers.find(p => p.id === id)).filter(Boolean);
+  const must = (process.env.PAPER_CARDS_MUST || '').split(',').concat(ids).filter(Boolean).map(id => papers.find(p => p.id === id)).filter(Boolean);
+  ids.filter(id => !papers.some(p => p.id === id)).forEach(id => console.log('  FAIL ' + id + ': not a past paper the site lists'));
   const list = must.concat(sample.filter(p => must.indexOf(p) === -1)).slice(0, N + must.length);
   /* EACH PAPER, A FRESH PAGE: cards within LIMIT */
   const open = async (p, plant) => { const c = await ctx(), pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
@@ -65,8 +75,9 @@ async function main() {
         const after = [...d.querySelectorAll(':scope > .words ~ *, :scope > .words ~ p > *')].filter(e => getComputedStyle(e).display !== 'contents' && e.getBoundingClientRect().height && e.getBoundingClientRect().top < W.bottom - 1);
         return after.length ? 'Q' + num + ': ' + after.map(e => e.textContent.trim().slice(0, 12)).join(' | ') + ' beside the words' : T && Math.abs(T.top - P.top) > 1 && T.top < P.top ? 'Q' + num + ': the marks not in the tag row' : ''; }).filter(Boolean)); }
     await c.close(); return { n, ms, bad }; };
-  const faults = [];
-  for (const p of list) { const r = await open(p); console.log('  ' + (r.n ? 'ok  ' : 'FAIL') + ' ' + p.id + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s  #' + p.at);
+  const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
+  if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
+  for (const p of (ids.length ? must : list)) { const r = await open(p); console.log('  ' + (r.n ? 'ok  ' : 'FAIL') + ' ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s  #' + p.at);
     if (!r.n) faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s');
     if (r.bad.length) { console.log('  FAIL ' + p.id + ' card shape: ' + r.bad.join('; ')); faults.push(p.id + ' card shape: ' + r.bad.join('; ')); } }
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }

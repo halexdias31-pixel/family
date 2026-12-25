@@ -84,6 +84,16 @@ jobs:
       # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
       - name: The minted cards, from the Ledger
         run: bash tools/ledger-cards.sh
+      # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
+      # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
+      # paper newer than that branch), before the build, which leaves out every row they say the backend holds no words for
+      # (tools/split-library.js unlisted; a generated set's words are its own file); then checked after it. None restored: the site asks as before.
+      - name: The public words, built with the site
+        run: |
+          node tools/machine-cards.js   # the minted papers' rows first, so their words are asked too (the build runs it again: a row is added only once)
+          mkdir -p data/q/w
+          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; else echo "::warning::no public-words branch yet"; fi
+          node tools/public-words.js --fetch --budget 120 || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }
       - name: Build (generators, bundles, stamp)
         env:
           LIB_PRIVATE: absent
@@ -91,15 +101,10 @@ jobs:
           node tools/build.js --fast
           # WHICH COMMIT THIS IS, served beside stamp.txt (which stays the content hash phones compare): tools/live-check.js reads both.
           git rev-parse HEAD > commit.txt
-      # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
-      # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
-      # paper newer than that branch), then checked to hold no answer before anything is served. None restored: the site asks as before.
-      - name: The public words, built with the site
+      - name: The public words and the listed rows, checked
         run: |
-          mkdir -p data/q/w
-          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; else echo "::warning::no public-words branch yet"; fi
-          node tools/public-words.js --fetch --budget 120 || { rm -rf data/q/w; node tools/public-words.js; echo "::warning::the public words were not written"; }
           node tools/checks/public-words.js
+          node tools/checks/listed-words.js
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |
@@ -161,7 +166,7 @@ jobs:
         timeout-minutes: 15
         run: |
           timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium
-          node tools/paper-cards.js --live --sample 8
+          node tools/paper-cards.js --live --sample 8 --unique
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

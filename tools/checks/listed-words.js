@@ -1,0 +1,48 @@
+/* @family. — tools/checks/listed-words.js EVERY ROW THE SITE LISTS HAS WORDS FROM SOME SOURCE, OR IS NOT LISTED (live, 25 Dec: 17,214 public rows
+   in 1,552 groups the backend held no words for; Edexcel's 1MA1 specimen papers were offered and showed no card). A row's words come from the
+   public words (data/q/w, the backend's own answer, fetched at deploy by tools/public-words.js) or from its own static file (a generated set's,
+   data/gen/<set>.json). Fails when: the build (tools/split-library.js unlisted) lists a row the backend said it holds no words for, or leaves
+   out a generated row (its words are its own file's); public words are asked for a generated row (tools/lib/public-words.js ownFile); the
+   deploy fetches the public words after the build (the build could not see them); or, over the built files where the deploy fetched words, a
+   listed row is held as {} or a generated row's file lacks it. Run again by pages.yml on the real files before they are served. because: should.true */
+'use strict';
+const fs = require('fs'), path = require('path'), P = require('../lib/public-words.js');
+const ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = f => JSON.parse(R(f));
+function faults(plant) {
+  const out = [], w = plant && plant.what, SL = require('../split-library.js');
+  const unlisted = w === 'the build lists an unheld row' ? rows => rows : w === 'a generated row is left out' ? (rows, none, a) => SL.unlisted(rows, none, a).filter(r => !P.ownFile(r)) : SL.unlisted;
+  /* MADE-UP ROWS: a paper with one question held, one not; a paper with none held; a generated set the backend never holds */
+  const G = require('../lib/qgen.js').SET_PREFIX + 'X-s1', rows = [
+    { row_id: 'D-P-A', paper_id: 'P-A', kind: 'document', active: 'True' }, { row_id: 'Q-A-1', paper_id: 'P-A', kind: 'question', active: 'True', lib_has: 'html answer' },
+    { row_id: 'Q-A-2', paper_id: 'P-A', kind: 'question', active: 'True', lib_has: 'html answer' },
+    { row_id: 'D-P-B', paper_id: 'P-B', kind: 'document', active: 'True' }, { row_id: 'Q-B-1', paper_id: 'P-B', kind: 'question', active: 'True', lib_has: 'html answer' },
+    { row_id: 'D-' + G, paper_id: G, kind: 'document', active: 'True' }, { row_id: 'Q-G-1', paper_id: G, kind: 'question', active: 'True', lib_has: 'html answer' }];
+  const none = new Set(['q:Q-A-2', 'q:Q-B-1', 'q:Q-G-1']), kept = new Set(unlisted(rows, none, 'question').map(r => r.row_id));
+  ['Q-A-2', 'Q-B-1'].forEach(id => { if (kept.has(id)) out.push('the build lists ' + id + ', whose words the backend does not hold (tools/split-library.js unlisted)'); });
+  if (kept.has('D-P-B')) out.push('the build lists a paper none of whose questions has words');
+  ['D-P-A', 'Q-A-1', 'Q-G-1', 'D-' + G].forEach(id => { if (!kept.has(id)) out.push('the build leaves out ' + id + ', which has words (held, or its own file)'); });
+  if (unlisted(rows, new Set(), 'question').length !== rows.length) out.push('with no public words fetched, the build leaves rows out');
+  const own = w === 'public words asked for a generated row' ? () => false : P.ownFile;
+  if (!own(rows[6])) out.push('public words would be asked of the backend for a generated row (tools/lib/public-words.js ownFile)');
+  if (!/!P\.ownFile\(r\)/.test(R('tools/public-words.js'))) out.push('tools/public-words.js asks for generated rows (no ownFile)');
+  /* THE DEPLOY: the words restored and topped up before the build, which reads them */
+  let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy fetches the words after the build') pages = pages.replace(/(- name: The public words[\s\S]*?)(\n      - name: Build[\s\S]*?\n)(?=      - name|      #)/, '$2$1');
+  const iw = pages.search(/^\s+node tools\/public-words\.js --fetch/m), ib = pages.search(/^\s+node tools\/build\.js --fast/m);
+  if (iw < 0 || ib < 0 || iw > ib) out.push('pages.yml fetches the public words after the build, so the build cannot leave out rows with no words');
+  if (!/node tools\/checks\/listed-words\.js/.test(pages)) out.push('pages.yml no longer checks the listed rows before serving them');
+  /* THE BUILT FILES, where words were fetched: no listed row held as {}, every generated row in its own file */
+  let held = {}; try { held = J(P.DIR + '/index.json'); } catch (e) { held = {}; }
+  if (Object.keys(held).length && fs.existsSync(path.join(ROOT, 'data/q/index.json'))) {
+    const nh = P.unheld(P.heldFiles(ROOT)), S = J('data/settings/schema.json').activities, ix = J('data/q/index.json'), gen = {}, bad = [];
+    const look = (r, A) => { if (!r || String(r.active) === 'False' || !/\S/.test(String(r.lib_has || ''))) return;
+      if (P.ownFile(r)) { const f = 'data/gen/' + r.paper_id + '.json'; if (!(f in gen)) gen[f] = fs.existsSync(path.join(ROOT, f)) ? J(f) : null; if (!gen[f] || !gen[f][r.row_id]) bad.push(r.row_id + ' (no words in ' + f + ')'); }
+      else if (nh.has(P.wire(r, A))) bad.push(r.row_id || P.wire(r, A)); };
+    ix.slices.forEach(s => (J(s.file).rows || []).forEach(r => look(r, S.question)));
+    if (ix.slim && ix.slim.textbooks) J(ix.slim.textbooks).forEach(r => look(r, S.content));
+    if (bad.length) out.push(bad.length + ' listed row(s) have words from no source: ' + bad.slice(0, 5).join(', '));
+  }
+  return out;
+}
+module.exports = { fail: 'a listed row may have words from no source', pass: 'every listed row has words, held or in its own file',
+  run: (t, tr, p) => faults(p), breaks: ['the build lists an unheld row', 'a generated row is left out', 'public words asked for a generated row', 'the deploy fetches the words after the build'].map(what => ({ what })) };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('listed-words: ' + x)); console.log('listed-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

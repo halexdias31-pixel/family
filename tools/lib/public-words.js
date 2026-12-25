@@ -39,4 +39,13 @@ const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/
 function answersIn(obj, ans, at) { const out = []; ans = ans || answerFields();
   (function walk(o, p) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => { if (ans.has(k) && o[k] != null && o[k] !== '') out.push(p + '.' + k); walk(o[k], p + '.' + k); }); })(obj, at || '$');
   return out; }
-module.exports = { answerFields, rule, wire, group, slug, answersIn, DIR: 'data/q/w' };
+/* A ROW WHOSE WORDS ARE MADE INTO ITS OWN STATIC FILE (a generated set, tools/gen-questions.js: data/gen/<set>.json, read by js/learn.js through
+   index.gen): never asked of the backend, which holds none of them (live, 25 Dec: 15,723 of the 17,214 rows the backend "did not hold"). */
+const ownFile = r => String((r && r.paper_id) || '').startsWith(require('./qgen.js').SET_PREFIX);
+/* WHAT THE BACKEND SAID IT HOLDS NO WORDS FOR: every wire id a served file keeps as {} (tools/public-words.js keeps the backend's own answer).
+   Such a row has words from no source, so the build does not list it (tools/split-library.js; tools/checks/listed-words.js). `files`: the
+   folder's files read whole, { name: text } (heldFiles), so the build can put them back after it clears data/q. */
+function heldFiles(root) { const d = path.join(root || ROOT, 'data/q/w'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(n => n.endsWith('.json')).forEach(n => { o[n] = fs.readFileSync(path.join(d, n), 'utf8'); }); return o; }
+function unheld(files) { const out = new Set(); Object.keys(files || {}).forEach(n => { if (n === 'index.json' || n === 'state.json') return; let o = {}; try { o = JSON.parse(files[n]); } catch (e) { return; }
+  Object.keys(o || {}).forEach(t => { if (!o[t] || typeof o[t] !== 'object' || !Object.keys(o[t]).length) out.add(t); }); }); return out; }
+module.exports = { answerFields, rule, wire, group, slug, answersIn, ownFile, heldFiles, unheld, DIR: 'data/q/w' };
