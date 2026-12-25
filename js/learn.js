@@ -80,9 +80,9 @@ function learnPathView_() {
 const learnPathSaid_ = base => JSON.stringify(base.map(c => [c.detail, String(c.value)]));
 function learnPathAsk_(base) {
   const f = learnPathFile_(base); if (!f || LEARN.paths[f] !== undefined) return;
-  /* ONLY A FILE THE BUILD WROTE IS ASKED (live, 25 Dec: every next tap asked its file and most were none, a row of 404s): path/keys.json lists them */
+  /* ONLY A FILE THE BUILD WROTE IS ASKED (live, 25 Dec: every next tap asked its file and most were none, a row of 404s): path-keys.json lists them */
   const K = LEARN.pathKeys; if (!(K instanceof Set)) { if (K === undefined) { LEARN.pathKeys = 'coming';
-    learnGet_(f.replace(/[^/]*$/, '') + 'keys.json').then(k => { LEARN.pathKeys = new Set(Array.isArray(k) ? k : []); paint(); }); } return; }
+    learnGet_(f.replace(/path\/[^/]*$/, 'path-keys.json')).then(k => { LEARN.pathKeys = new Set(Array.isArray(k) ? k : []); paint(); }); } return; }
   if (!K.has(learnPathKey_(base))) { LEARN.paths[f] = null; return; }
   const b = learnPathSaid_(base); LEARN.paths[f] = 'coming';
   learnGet_(f).then(d => { LEARN.paths[f] = d && JSON.stringify(d.base) === b ? d : null; if (learnPathSaid_(STUFF.base) === b) paint(); });
@@ -232,7 +232,6 @@ const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
    itself is said to be the Question side. because: should.grow+should.once */
-const LEARN_Q_WORDS_ = ['stem', 'html', 'words', 'text', 'question_text'];
 function learnScheme_(x) {
   const A = (defOf_(x) || {}).answer, S = A && A.side, t = learnWire_(x);
   if (!S || !t || x[S.detail]) return null;
@@ -241,8 +240,8 @@ function learnScheme_(x) {
   const hide = libOf_(libAct_(x)).private || [], m = {};
   /* NEVER THE QUESTION'S OWN WORDS (live 25 Dec: P-9MA0-2406-31 Q1b's scheme showed its shared start "Xian rolls a fair die…"): the words its
      lib_has names, its shared start and its body stay the question's; the scheme's body is only its `shows`. tools/checks/scheme-not-stem.js */
-  const qWords = String(x.lib_has || '').split(/\s+/).concat(LEARN_Q_WORDS_).filter(f => f && S.shows.indexOf(f) === -1);
-  Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1 && qWords.indexOf(f) === -1) m[f] = x[f]; });
+  const qWords = String(x.lib_has || '').split(/\s+/).filter(f => f && S.shows.indexOf(f) === -1);
+  Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1 && qWords.indexOf(f) === -1 && f !== 'stem') m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
   Object.assign(m, { [S.detail]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });

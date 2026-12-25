@@ -6,9 +6,9 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   let L = read('js/learn.js');
-  if (plant && plant.p === 'copy') L = L.replace('hide.indexOf(f) === -1 && qWords.indexOf(f) === -1', 'hide.indexOf(f) === -1');
-  const src = [(/^const LEARN_Q_WORDS_ = [^\n]*/m.exec(L) || [''])[0], (/^function learnScheme_\(x\) \{[\s\S]*?\n\}\n/m.exec(L) || [''])[0]];
-  if (src.some(s => !s)) return ['js/learn.js: learnScheme_ or LEARN_Q_WORDS_ not found'];
+  if (plant && plant.p === 'copy') L = L.replace('hide.indexOf(f) === -1 && qWords.indexOf(f) === -1 && f !== \'stem\'', 'hide.indexOf(f) === -1');
+  const src = [(/^function learnScheme_\(x\) \{[\s\S]*?\n\}\n/m.exec(L) || [''])[0]];
+  if (src.some(s => !s)) return ['js/learn.js: learnScheme_ not found'];
   const S = { detail: 'paper_side', question: 'Question', scheme: 'Mark scheme', shows: ['answer', 'mark_words'] };
   const W = { defOf_: () => ({ answer: { side: S, key: 'answer' } }), learnWire_: x => x.row_id || 'q:1', libOf_: () => ({ private: [] }), libAct_: () => 'question', LEARN: { words: {} }, learnInLang_: w => w };
   try { vm.runInNewContext(src.join('\n') + '\nthis.m = learnScheme_({ row_id: "q:P-1|1b", paper_id: "P-1", question: "1", lib_has: "html answer", stem: "Xian rolls a fair die 10 times.", html: "Find the probability.", answer: "0.3" });', W); } catch (e) { return ['learnScheme_ does not run: ' + e.message]; }

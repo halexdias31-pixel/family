@@ -12,6 +12,7 @@
    Planted: each put back. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
+const AW_ = /^const activityWord_ = [^\n]*/m; /* the one rule that says an activity's name */
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js').replace(plant && plant.p === 'noun' ? '.noun || a' : '\u0000', '.word || a'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
@@ -39,10 +40,10 @@ function run(read, tracked, plant) {
   named(K.kinds).forEach(k => out.push('kinds.json: a kind `' + k + '` for textbooks'));
   named(A).forEach(k => out.push('kinds.json: an activity `' + k + '` for textbooks'));
   named((K.posts || {}).items).forEach(k => out.push('kinds.json posts.items: a door `' + k + '` for textbooks'));
-  { const aw = (/^const activityWord_ = [^\n]*/m.exec(view) || [''])[0], W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), PLURAL_: s => s + 's', TASK_KINDS: { activity: { content: { noun: 'info card' } } } };
+  { const aw = (AW_.exec(view) || [''])[0], W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), PLURAL_: s => s + 's', TASK_KINDS: { activity: { content: { noun: 'info card' } } } };
     try { vm.runInNewContext(aw + '; this.r = activityWord_("content");', W); } catch (e) { W.r = 'throws ' + e.message; }
     if (W.r !== 'Info cards') out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name): ' + W.r); }
-  { const g = re => (re.exec(view) || [''])[0], src = [/^const isInfo_ = [^\n]*/m, /^function categorySay_[\s\S]*?\n  return [^\n]*\n/m, /^function activitySay_[\s\S]*?\n  return [^\n]*\n/m, /^const PLURAL_ = [^\n]*/m, /^const activityWord_ = [^\n]*/m].map(g).join('\n');
+  { const g = re => (re.exec(view) || [''])[0], src = [/^const isInfo_ = [^\n]*/m, /^function categorySay_[\s\S]*?\n  return [^\n]*\n/m, /^function activitySay_[\s\S]*?\n  return [^\n]*\n/m, /^const PLURAL_ = [^\n]*/m, AW_].map(g).join('\n');
     const W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), LIBS_: () => ({ question: { joined: { kind: 'paper' } }, content: {} }), TASK_KINDS: { readNoun: 'info card', activity: { content: { noun: 'info card' }, question: {} } } };
     try { vm.runInNewContext(src + '; this.i = categorySay_({ activity: "content" }).say; this.q = categorySay_({ activity: "question" }).say;', W); } catch (e) { W.i = 'throws ' + e.message; }
     if (!W.i || W.i !== W.q) out.push('js/view.js categorySay_: an info card is its own choice (' + W.i + ') beside ' + W.q + ' (owner, 24 Dec: no info-or-questions step)');
