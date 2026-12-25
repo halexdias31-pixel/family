@@ -52,6 +52,15 @@ function faults(read, plant) {
   const NEG = { marks: 1, answer: '-5' }, FR = { marks: 1, answer: '-1/4' }, TWO_N = { marks: 1, answer: '<i>m</i> = −5 (the gradient of y = −5x + 3)' };
   want(NEG, 'the answer is -5', 1, 'extra words before a negative'); want(NEG, '-5 because the line falls', 1, 'a reason after a negative'); want(NEG, '-5 or 7', 0, 'two answers, a negative');
   want(FR, 'the answer is -1/4', 1, 'extra words before a negative fraction'); want(FR, '-1/4 or 7', 0, 'two answers, a fraction'); want(TWO_N, '-5 or 7', 0, 'two answers against a key naming more numbers');
+  /* TYPED FORMS (owner.json): ticks any order, pairs any order, labels by letter, an order as a sequence, cells in reading order; a read-off within the scheme's range; any listed item */
+  const TICK = { marks: 2, html: '<p>Tick two boxes.</p>', answer: 'B and D' }, PAIR = { marks: 3, html: '<p>Draw a line from each word to its meaning.</p>', answer: 'A-3, B-1, C-2' };
+  const ORD = { marks: 2, html: '<p>Put these in order, smallest first.</p>', answer: '0.3, 1/3, 0.35' }, LAB = { marks: 2, html: '<p>Label the diagram.</p>', answer: 'A nucleus, B cell membrane' };
+  const TAB = { marks: 3, html: '<p>Complete the table.</p>', answer: '12, 15, 18' }, READ = { marks: 1, html: '<p>Use the graph to find y when x = 2.</p>', answer: '<b>4.2</b> &mdash; accept 4.1 to 4.3' };
+  const FACT = { marks: 1, html: '<p>Describe the trend.</p>', answer: 'Glucose stays steady &mdash; homeostasis keeps it in the range 4.0 to 7.8' };
+  const OPEN = { marks: 1, html: '<p>Give one example of a renewable energy resource.</p>', answer: 'Any one from &mdash; <ul><li>wind</li><li>solar</li><li>tidal</li></ul>' };
+  [[TICK, 'D, B', 2], [TICK, 'B, C', 0], [PAIR, 'B-1, C-2, A-3', 3], [PAIR, 'A3, B1, C2', 3], [PAIR, 'A-1, B-3, C-2', 0], [ORD, '0.3, 1/3, 0.35', 2], [ORD, '1/3, 0.3, 0.35', 0],
+    [LAB, 'B cell membrane, A nucleus', 2], [LAB, 'A cell membrane, B nucleus', 0], [TAB, '12, 15, 18', 3], [TAB, '15, 12, 18', 0], [READ, '4.15', 1], [READ, '4.3', 1], [READ, '4.4', 0],
+    [FACT, '5', 0], [OPEN, 'the sun (solar power)', 1], [OPEN, 'coal', 0]].forEach(([x, g, n]) => want(x, g, n, 'a typed form'));
   want(MATHS, '80 × 0.15 = 12', 1, 'one step of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68', 2, 'two steps of three'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63', 3, 'the whole working');
   want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n63 or 64', 2, 'method shown, two final answers'); want(MATHS, '63 or 68', 0, 'two answers where one is asked');
   want(MATHS, '80 × 0.15 = 13\n80 − 13 = 67\n67 − 5 = 62', 2, 'a slip followed by method on their own figure'); want(MATHS, '68 − 5 = 63\n63.5', 1, 'an A mark without its method'); want(MATHS, '80 × 0.15 = 12\n80 − 12 = 68\n68 − 5 = 63 or 64', 2, 'a hedged final line in working');
@@ -89,6 +98,10 @@ module.exports = { fail: 'a step, an essay level, extra words or two answers are
     { what: 'an unquoted run from the extract not counted', edit: [[W, '{ loose++; i += run;', '{ i += run;']] },
     { what: 'words introducing an answer refused', edit: [[L, "if (said !== g && said.trim() && is(said.trim())) return true;", '']] },
     { what: 'an "or" against a many-number key let through', edit: [[L, '.some(t => markHedge_(t, markOneAsked_(x[A.key])))) return false;', '.some(t => markOneAsked_(x[A.key]) && markHedge_(t, true))) return null;']] },
+    { what: 'ticks and pairs not read in any order', edit: [[L, "return kp.slice().sort().join('\\u0002') === gp.slice().sort().join('\\u0002');", "return kp.join('\\u0002') === gp.join('\\u0002');"], [L, "return k.slice().sort().join('\\u0002') === v.slice().sort().join('\\u0002'); /* ticks", "return k.join('\\u0002') === v.join('\\u0002'); /* ticks"]] },
+    { what: 'an order taken in any order', edit: [[L, "table)\\b/i.test(markPlain_(x.html || ''))) return k.join", "table)\\b/i.test(markPlain_(x.html || '')) && false) return k.join"]] },
+    { what: 'the scheme\'s range unread', edit: [[L, '|| markInRange_(x, g, A)) return true;', ') return true;']] },
+    { what: 'a range of facts taken as tolerance', edit: [[L, 'if (!r || k.length !== 1 || k[0] < lo || k[0] > hi) return false;', 'if (!r) return false;']] },
     { what: 'a denial ignored', edit: [[L, 'if (markDenies_(g, is)) return false;', '']] },
     { what: 'a reason after the answer refused', edit: [[L, 'const h = markReasonHead_(g); if (h && is(h)) return true;', '']] },
     { what: 'the step reader unwired', edit: [[L, '? markCodes_(key, typed, of) : null', '? null : null']] },
