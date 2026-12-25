@@ -4,13 +4,12 @@ const PEOPLE_ = { weight: { hash: 30, at: 30, subjects: 20, levels: 20, wearable
 
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
-function tutorOut_(r, i, name, listed, qp, placesTab) {
+function tutorOut_(r, i, name, qp, placesTab) {
   return {
     id: i, type: 'tutor', role: ROLE_LABEL,
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
     personId: pidOf_(r),
-    listed: listed,      // so the site can show which ones are hidden, and offer the switch
-    /* AND WHICH OF THE HIDDEN ONES ASKED — a Tutor box ticked in Settings (`LISTED_PENDING`). § */
+    /* WHICH ONES ASKED TO TEACH — a Tutor box ticked in Settings (`LISTED_PENDING`). § */
     pending: tutorPending_(r),
     /* THE HANDLE OR NOTHING — never the first name in its place. § */
     title: name, handle: S(r.handle),
@@ -49,6 +48,12 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     /* THE ROW'S OWN DETAILS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r)
   };
+}
+
+/* ONE PERSON'S PUBLIC CARD (owner, 25 Dec: everybody is listed): who they are, their name as anyone may have it, their handle; nothing
+   else, since no other fact of theirs is public. */
+function personPublic_(r) {
+  return { personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle), role: ROLE_LABEL };
 }
 
 /* THE EARLIEST YEAR STORED: any qualification's year received or their first lesson on the site (the earliest date of a job they were
@@ -101,18 +106,14 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   people.forEach((r, i) => {
     const name = personDisplayName(r);
     if (!name) return;
-    /* `listed` decides whether a profile is PUBLIC. Blank counts as listed: every existing row
-       predates the column, and hiding fifteen people the moment this deployed would be the worst
-       possible reading of an empty cell. */
-    const listed = ON_(r.listed);
-    /* An admin sees the unlisted ones too, marked. Without that a tutor switched off vanishes
-       from the site and can only be switched back on in the spreadsheet — which would make the
-       control worse than not having one. */
-    if ((listed || viewerIsAdmin) && teaches_(r)) {
+    /* EVERYBODY IS LISTED (owner, 25 Dec): every person's card goes to every viewer, signed out and children included; no per-person
+       switch hides one. The card says only what its person made public: a tutor's profile (they made it public by teaching), else the
+       name alone (nameFor_: an under-18 by first name only) and the handle. tools/checks/everybody-listed.js. because: owner */
+    if (teaches_(r)) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */
       const qp = qualsParts_(r);
-      payload.tutors.push(tutorOut_(r, i, name, listed, qp, placesTab));
-    }
+      payload.tutors.push(tutorOut_(r, i, nameFor_(r, true), qp, placesTab));
+    } else (payload.everybody = payload.everybody || []).push(personPublic_(r));
     /* NO LIST OF CHILDREN BY ROLE (owner, 9 Dec: every account is the same; a profile is seen only by those it is shared with). */
     const meRow = meAsked;
     payload.clients = payload.clients || [];

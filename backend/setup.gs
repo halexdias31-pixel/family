@@ -225,7 +225,6 @@ function makeBrandAccount(pin) {
       fixed.push('pin');
     }
     if (norm(existing.verified) === 'pending') { setCell(t, existing, 'verified', 'TRUE'); fixed.push('verified'); }
-    if (S(existing.listed) === '') { setCell(t, existing, 'listed', 'FALSE'); fixed.push('listed'); }
     clearCache();
     const out = { alreadyExisted: true, name: fmtName_(existing),
                   personId: S(existing.person_id), fixed: fixed };
@@ -248,7 +247,6 @@ function makeBrandAccount(pin) {
     /* Blank, not PENDING. An account waiting on a confirmation link nobody is going to send
        cannot log in, and the error it gives says nothing about why. */
     verified: '',
-    listed: 'FALSE',
     joined_on: new Date(),
     came_from: 'the business itself',
   });

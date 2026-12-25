@@ -325,6 +325,7 @@
         "say": "A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): the backend's public profiles (payload `tutors`) and the places (payload `venues`: a place is an account no one signs into, owner 10 Dec) are this kind's rows too, each joined onto the row of the same id (js/shell.js kindRowsWith_); what makes one a tutor or a place is its details (`teaches`, `bestRate`, `holds`...), never a kind.",
         "lists": [
          "tutors",
+         "everybody",
          "venues"
         ]
        },
@@ -420,8 +421,7 @@
         "children": {"type": "text", "show": true},
         "joined_on": {"type": "text", "show": true},
         "dbs_checked_on": {"type": "text", "show": true},
-        "focus": {"type": "word", "show": true },
-        "listed": {"type": "text", "show": true}
+        "focus": {"type": "word", "show": true }
       }
     }
   },
@@ -430,7 +430,7 @@
     "posts": {
       "_about": "WHO MAY POST EACH ACTION OR ITEM DOOR, said once (step 5; owner, 9 Dec: no roles): `anyone` (a guest too) or `signed in` (any account), by action name (kinds.json posts.actions) or kind:verb (posts.items, a kind's or activity's verbs). What is the owner's alone the handler asks, never a tier; an action named in neither is the owner's (admin). tools/lib/kinds-src.js lays each on as kinds.json is read (tools/lib/schema.js canInto); tools/permissions.js draws permissions.json and the backend's gate from it; kinds.json never says `roles` (tools/checks/schema.js).",
       "anyone": ["verifyLogin", "signUp", "clientError", "item", "task", "libImportMachine", "papersDrive", "library:read", "tools:read", "question:read"],
-      "signed in": ["file:save", "parent:save", "ensureSchema", "schemaGaps", "makeBrandAccount", "installTriggers", "listTriggers", "installSheetWatch", "sheetWatchStatus", "clearPayloadCache", "warmPayload", "checkEverything", "libraryCopyStep", "libraryStatus", "libImportDrive", "authoriseDrive", "checkScopes", "geocode", "regeocode", "rename", "seedOptions", "fillHandles", "tidyOldRows", "renameHandles", "rerun", "hashPins", "forgetPinBackup", "profile:save", "todo:save", "words:save", "business:save", "profile:read", "notify:save", "card:read", "listed:save", "attempt:save", "repeat:save", "address:fetch", "pin:save", "video:fetch", "game:fetch", "docket:fetch", "library:export", "library:import", "video:part", "person:read", "person:save", "person:delete", "question:save", "question:delete"]
+      "signed in": ["file:save", "parent:save", "ensureSchema", "schemaGaps", "makeBrandAccount", "installTriggers", "listTriggers", "installSheetWatch", "sheetWatchStatus", "clearPayloadCache", "warmPayload", "checkEverything", "libraryCopyStep", "libraryStatus", "libImportDrive", "authoriseDrive", "checkScopes", "geocode", "regeocode", "rename", "seedOptions", "fillHandles", "tidyOldRows", "renameHandles", "rerun", "hashPins", "forgetPinBackup", "profile:save", "todo:save", "words:save", "business:save", "profile:read", "notify:save", "card:read", "attempt:save", "repeat:save", "address:fetch", "pin:save", "video:fetch", "game:fetch", "docket:fetch", "library:export", "library:import", "video:part", "person:read", "person:save", "person:delete", "question:save", "question:delete"]
     },
     "answer": { "when": "ask", "say": "Shows the pill's answer box, Submit and the question tools." },
     "done":   { "when": "always", "say": "Ticks per person per occurrence (an entry with done)." },
@@ -456,7 +456,7 @@
     },
     "audience": {
       "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience), stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf) and each facet of a detail that opens its row whatever its kind (`details`: a person who teaches, a place's bestRate; js/access.js detailRule_); kinds.json never says it (tools/checks/schema.js).",
-      "kinds": {"person": ["self", "parent", "tutor"], "task": ["self"], "booking": ["self", "parent", "tutor"]},
+      "kinds": {"person": ["anyone"], "task": ["self"], "booking": ["self", "parent", "tutor"]},
       "details": {"teaches": ["anyone"], "bestRate": ["anyone"]},
       "stored": {"answer": ["self"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "lens": [], "lib_serve": [], "library_card": ["self"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "setting": [], "entry": [], "vote": []}
     }
@@ -1234,23 +1234,6 @@
      "f": "policy_deputy_dsl",
      "type": "text",
      "max": 300
-    }
-   ]
-  },
-  "listed": {
-   "store": {
-    "in": "person",
-    "whose": "who"
-   },
-   "details": [
-    {
-     "f": "listed",
-     "from": "on",
-     "type": "flag",
-     "as": [
-      "TRUE",
-      "FALSE"
-     ]
     }
    ]
   },
@@ -3659,9 +3642,6 @@
    },
    "card:read": {
     "other": "postGetProfile_"
-   },
-   "listed:save": {
-    "handler": "taskSave_"
    },
    "attempt:save": {
     "was": "submitAnswer",
