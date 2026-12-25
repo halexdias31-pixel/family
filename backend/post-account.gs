@@ -582,13 +582,13 @@ function postDocketImport_(body, action, began) {
   if (S(body.edit).trim()) {
     const f = S(body.f), v = S(body.v).trim(), plan = docketPlanOf_(false, me);
     if (!plan || (((SHARED_SETTINGS.newTask || {}).value || {}).details || []).indexOf(f) < 0 || !v) return jsonOut({ error: text_('err-docket-saved') });
-    const t = plan.items.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
+    const t = plan.tasks.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
     if (!t) return jsonOut({ error: text_('err-docket-saved') });
     if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return jsonOut({ error: who.error }); t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; }
     else if (f === 'notes') t.notes = v.slice(0, LINE_MAX);
     else if (TASK_FORM_.moment.test(v)) t[f] = v; else return jsonOut({ error: text_('err-docket-saved') });
     const rest = Object.assign({}, plan.got || {}); delete rest.lists;
-    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.items }] })));
+    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
     if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('err-docket-saved') });
     return postSavePerson_({ personId: target }, 'todo', cell); }
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
@@ -807,7 +807,7 @@ function docketPlanOf_(withTried, who) {
   Object.keys(leads).forEach(k => { const it = tasks.find(x => x && S(x.id) === k) || tasks[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own tasks, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  return { me: me, got: got, items: tasks, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
+  return { me: me, got: got, items: tasks, tasks: tasks, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 /* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
