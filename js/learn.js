@@ -495,7 +495,7 @@ function learnPad_(x, t, done) {
 LEARN.rulers = {};
 const learnVb_ = svg => { const m = /viewBox\s*=\s*["']([^"']+)["']/i.exec(String(svg || '')), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : []; return v.length === 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0 ? v : null; };
 /* its sizes as shares of the figure's shorter side; `line` the site's 1.5 px, kept at any zoom */
-const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, readAt: 1.25, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
+const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, readAt: 1.8, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
 const learnRulerNew_ = vb => { const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), a = [vb[0] + vb[2] * Q.at[0], vb[1] + vb[3] * Q.at[1]];
   return { a, b: [a[0] + vb[2] * Q.long, a[1]], c: [a[0] + W * Q.arm * Math.cos(Q.armTurn), a[1] + W * Q.arm * Math.sin(Q.armTurn)] }; };
 function learnRuler_(t, vb, R, cm) {
