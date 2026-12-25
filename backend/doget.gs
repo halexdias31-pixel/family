@@ -39,6 +39,8 @@ function doGet(e) {
     if (S(p.cards) === 'machine') return jsonRaw_(JSON.stringify(libMachineCards_()));
     /* `?cards=has`: each row's details that hold words, by name alone (library-machine.gs libMachineHas_), for the deploy's `lib_has`. */
     if (S(p.cards) === 'has') return jsonRaw_(JSON.stringify(libMachineHas_()));
+    /* `?cards=sums`: each question row's checksum (library-machine.gs libMachineSums_), so tools/public-words.js fetches again a row whose words changed. */
+    if (S(p.cards) === 'sums') return jsonRaw_(JSON.stringify(libMachineSums_()));
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));

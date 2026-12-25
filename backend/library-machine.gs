@@ -140,6 +140,14 @@ function libMachineHas_() {
   return out;
 }
 
+/* EACH ROW'S CHECKSUM, as written with its words (library.gs libSum_): { id: sum }. A row whose sum moved has new words, so the static copy of
+   them (tools/public-words.js, data/q/w) is fetched again on the next deploy whatever the library's generation says. Two cells a row, no JSON read. */
+function libMachineSums_() {
+  const sh = storeSheet_(LIB_FILES.questions.tab), last = sh ? sh.getLastRow() : 0, out = {};
+  if (last > 1) sh.getRange(2, 1, last - 1, 2).getValues().forEach(c => { const id = libCellIn_(c[0]); if (id) out[id] = libCellIn_(c[1]); });
+  return out;
+}
+
 /* THE MINTED CARDS, from their source: every Ledger question row carrying a `card`, as the public rows (no words). Public by nature. */
 function libMachineCards_() {
   const def = LIB_FILES.questions, sh = storeSheet_(def.tab);
