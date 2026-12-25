@@ -75,7 +75,7 @@ function madeByName_(x, u = USER) { const id = makerId_(x); if (!id) { const s =
   return { say: p ? fmtName_(p) : '' }; }
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u);
   /* THE NEW TASK CARD IS ONE'S OWN (owner, 24 Dec: at the top of your tasks, for anyone signed in): so Whose › Made by me is there from the
-     first sign-in, before one owns any task; never a row of the Docket order (learn.js tickListed_, listRows_ put it on top). */
+     first sign-in, before one owns any task; listed like one's own tasks, so the list stays one plain list, but put on top, never in the Docket order (learn.js listRows_). */
   const mine = (typeof newTaskOf_ === 'function' && newTaskOf_(x)) || (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (!!makerId_(x) && me.indexOf(makerId_(x)) !== -1)
     || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }

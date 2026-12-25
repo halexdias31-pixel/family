@@ -6,9 +6,8 @@
    person to tidy. Their "handle PIN" go to $GITHUB_ENV as SWEEP_ADULT and SWEEP_CHILD (masked), read by tools/sweep.js --as adult,child.
    Names and PINs are made up here each run; nothing is kept in the repository. */
 'use strict';
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const store = fs.readFileSync(path.join(__dirname, '..', 'js', 'store.js'), 'utf8');
-const API = (/const API = '([^']+)'/.exec(store) || [])[1];
+const fs = require('fs'), crypto = require('crypto');
+const API = require('./lib/backend-url.js')();
 const letters = n => Array.from(crypto.randomBytes(n), b => 'abcdefghijklmnopqrstuvwxyz'[b % 26]).join('');
 const weak = p => /^(\d+)\1+$/.test(p) || ((d, s) => Math.abs(s) === 1 && d.every((x, i) => !i || x - d[i - 1] === s))(p.split('').map(Number), +p[1] - +p[0]);
 const pin = () => { let p; do p = String(crypto.randomInt(10000)).padStart(4, '0'); while (weak(p)); return p; };

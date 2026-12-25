@@ -54,9 +54,9 @@ async function page(seed, now, plant, docket, lessons) {
   const lcards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:(?:shared-)?L11(?:@|$)/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
   /* row: what each card lets one tap */
   /* the items built once, each card's found by its key (was built again per card) */
-  const tools = await pg.evaluate(() => { const byK = new Map(); stuffTasksBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
+  const tools = await pg.evaluate(() => { const byK = new Map(); stuffTasksBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].filter(c => !c.querySelector('[data-sign]')).map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
     return { own: !!x.keyKind && !x.sharedId, ask: !!c.querySelector('.ans-box'), q: taskAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
-  const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
+  const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].filter(c => !c.querySelector('[data-sign]') /* the New task card on top (owner, 24 Dec): a card like Sign in, no task of the list */).map(c => ({ k: c.getAttribute('data-k'),
     title: (c.querySelector('p.item > .name') || {}).textContent || '', /* its name tag (owner, 13 Dec card spec) */
     pills: c.querySelectorAll('p.item .pill:not(.name)').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
     area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item > :not([data-f="category"]):not(.name)')].map(p => p.textContent.trim().toLowerCase()) })));

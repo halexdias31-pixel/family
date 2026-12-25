@@ -668,7 +668,7 @@ const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds
 /* THE MINUTE, ONCE A PAINT (owner, 13 Dec: slowness; every record asked the clock): the paint's own minute for every record it lists. */
 let TICK_NOW_ = [-1, '', 0];
 const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === DETAIL_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [DETAIL_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
-const tickListed_ = x => !!(!(typeof newTaskOf_ === 'function' && newTaskOf_(x)) && listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
+const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
    own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketTaskOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
@@ -691,7 +691,7 @@ function listRows_(all) {
   if (!all.some(tickListed_)) return all;
   /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), above the one order, never one of its rows (sign.js newTask_). */
   const nt = x => typeof newTaskOf_ === 'function' && newTaskOf_(x), top = all.filter(nt);
-  const tasks = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x) && !nt(x));
+  const tasks = all.filter(x => tickListed_(x) && !nt(x)), rest = all.filter(x => !tickListed_(x) && !nt(x));
   const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
   tickPlanIdx_(tasks, now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = tasks[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
