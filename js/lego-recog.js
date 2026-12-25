@@ -6,16 +6,18 @@
 //   4. its colour: the median CIELAB of its inner, lit pixels, nearest of the palette (every Rebrickable colour, trans ones as seen on white);
 //   5. its part: the nearest of the reference pieces (measures of known parts, made the same way), size first, then the small picture.
 // Pure functions over an RGB(A) pixel array, the same in the page and in node (tools/lego-accuracy.js measures it).
+const LEGO_RECOG_ = { byte: 255, srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labL: [116, 16], labA: 500, labB: 200, sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 25, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16 };
 (function (root) {
   'use strict';
-  function srgb2lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-  var LIN = []; for (var i = 0; i < 256; i++) LIN[i] = srgb2lin(i);
+  var K = LEGO_RECOG_;
+  function srgb2lin(c) { c /= K.byte; return c <= K.srgbKnee ? c / K.srgbLinear : Math.pow((c + K.srgbOff) / (1 + K.srgbOff), K.srgbGamma); }
+  var LIN = []; for (var i = 0; i <= K.byte; i++) LIN[i] = srgb2lin(i);
   function lab(r, g, b) {
     var R = LIN[r], G = LIN[g], B = LIN[b];
-    var x = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, y = R * 0.2126 + G * 0.7152 + B * 0.0722, z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
-    var f = function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+    var row = function (m) { return R * m[0] + G * m[1] + B * m[2]; }, x = row(K.rgbX) / K.white[0], y = row(K.rgbY) / K.white[1], z = row(K.rgbZ) / K.white[2];
+    var f = function (t) { return t > K.labKnee ? Math.cbrt(t) : K.labSlope * t + K.labL[1] / K.labL[0]; };
     var fx = f(x), fy = f(y), fz = f(z);
-    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    return [K.labL[0] * fy - K.labL[1], K.labA * (fx - fy), K.labB * (fy - fz)];
   }
   function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (p, q) { return p - q; }); return s[s.length >> 1]; }
   function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
@@ -23,7 +25,7 @@
   // 1-2. THE PIECES' REGIONS. img: {w, h, data, ch (3 or 4)}. Returns [{pix: [indices], x0, y0, x1, y1}].
   function segment(img, opt) {
     opt = opt || {};
-    var w = img.w, h = img.h, d = img.data, ch = img.ch || 3, T = opt.delta || 3.5, minPx = opt.minPx || 40;
+    var w = img.w, h = img.h, d = img.data, ch = img.ch || 3, T = opt.delta || K.sheetDelta, minPx = opt.minPx || K.minPx;
     var L = new Float32Array(w * h), A = new Float32Array(w * h), B = new Float32Array(w * h);
     for (var i = 0; i < w * h; i++) { var c = lab(d[i * ch], d[i * ch + 1], d[i * ch + 2]); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }
     var bl = [], ba = [], bb = [];
@@ -50,7 +52,7 @@
   }
 
   // 3-4. ONE REGION'S MEASURES.
-  var G = 20;
+  var G = K.grid;
   function measure(seg, r, mmPerPx) {
     var w = seg.w, n = r.pix.length, mx = 0, my = 0, i, p;
     for (i = 0; i < n; i++) { p = r.pix[i]; mx += p % w; my += (p - p % w) / w; }
@@ -58,7 +60,7 @@
     var sxx = 0, syy = 0, sxy = 0;
     for (i = 0; i < n; i++) { p = r.pix[i]; var dx = p % w - mx, dy = (p - p % w) / w - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
     var th = 0.5 * Math.atan2(2 * sxy, sxx - syy), c = Math.cos(th), s = Math.sin(th);
-    var u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, U = new Float32Array(n), V = new Float32Array(n);
+    var u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, U = new Float32Array(n), V = new Float32Array(n);
     for (i = 0; i < n; i++) { p = r.pix[i]; var ex = p % w - mx, ey = (p - p % w) / w - my; U[i] = ex * c + ey * s; V[i] = -ex * s + ey * c;
       if (U[i] < u0) u0 = U[i]; if (U[i] > u1) u1 = U[i]; if (V[i] < v0) v0 = V[i]; if (V[i] > v1) v1 = V[i]; }
     var len = (u1 - u0 + 1) * mmPerPx, wid = (v1 - v0 + 1) * mmPerPx, area = n * mmPerPx * mmPerPx;
@@ -77,13 +79,13 @@
     for (i = 0; i < n; i++) { var gx = Math.floor((U[i] - cu + half) / (2 * half) * G), gy = Math.floor((V[i] - cv + half) / (2 * half) * G);
       if (gx < 0 || gy < 0 || gx >= G || gy >= G) continue; var g = gy * G + gx; cnt[g]++; shd[g] += seg.L[r.pix[i]] - Lmed; }
     var cell = (2 * half / G) * (2 * half / G);
-    for (i = 0; i < G * G; i++) { mask[i] = Math.min(1, cnt[i] / cell); shd[i] = cnt[i] ? Math.max(-1, Math.min(1, shd[i] / cnt[i] / 25)) : 0; }
+    for (i = 0; i < G * G; i++) { mask[i] = Math.min(1, cnt[i] / cell); shd[i] = cnt[i] ? Math.max(-1, Math.min(1, shd[i] / cnt[i] / K.shadeSpan)) : 0; }
     // colour: the region's core (eroded up to 3 pixels while a fifth of it is left), lightest three quarters: edges blend with the sheet
     var core = inR.slice();
     for (var e = 0; e < 3; e++) { var nx = core.slice(), left = 0;
       for (var yy = 1; yy < bh - 1; yy++) for (var xx = 1; xx < bw - 1; xx++) { var ii = yy * bw + xx; if (!core[ii]) continue;
         if (!core[ii - 1] || !core[ii + 1] || !core[ii - bw] || !core[ii + bw]) nx[ii] = 0; else left++; }
-      if (left < Math.max(6, n * 0.2)) break; core = nx; }
+      if (left < Math.max(K.coreMin, n * K.coreLeft)) break; core = nx; }
     for (i = 0; i < n; i++) { p = r.pix[i]; if (core[((p - p % w) / w - r.y0 + 1) * bw + (p % w - r.x0 + 1)]) lit.push(p); }
     if (lit.length < 3) lit = r.pix;
     // of the core, the half farthest from the sheet in CIELAB (the piece itself, not its shadow or its blend with the sheet), then its median
@@ -99,10 +101,10 @@
   function palette(colours) {
     var out = [];
     Object.keys(colours).forEach(function (id) {
-      var c = colours[id], hex = c[1], t = c[2], rgb = [0, 2, 4].map(function (k) { return parseInt(hex.substr(k, 2), 16); });
+      var c = colours[id], hex = c[1], t = c[2], rgb = [0, 2, 4].map(function (k) { return parseInt(hex.substr(k, 2), K.hex); });
       if (+id < 0) return;
-      [0.8, 0.88, 0.95, 1].forEach(function (k) {
-        var v = rgb.map(function (x) { return Math.round(t ? 255 * 0.45 + x * 0.55 * k : x * k); });
+      K.lit.forEach(function (k) {
+        var v = rgb.map(function (x) { return Math.round(t ? K.byte * K.transSheet + x * (1 - K.transSheet) * k : x * k); });
         out.push({ id: +id, lab: lab(v[0], v[1], v[2]) });
       });
     });
@@ -112,7 +114,7 @@
   function colourOf(m, pal, allowed) {
     var best = {};
     pal.forEach(function (p) { if (allowed && !allowed.has(p.id)) return;
-      var dl = (m.colour[0] - p.lab[0]) * 0.6, da = m.colour[1] - p.lab[1], db = m.colour[2] - p.lab[2], d = Math.sqrt(dl * dl + da * da + db * db);
+      var dl = (m.colour[0] - p.lab[0]) * K.lightnessWeight, da = m.colour[1] - p.lab[1], db = m.colour[2] - p.lab[2], d = Math.sqrt(dl * dl + da * da + db * db);
       if (!(p.id in best) || d < best[p.id]) best[p.id] = d; });
     return Object.keys(best).map(function (k) { return [+k, best[k]]; }).sort(function (a, b) { return a[1] - b[1]; });
   }
@@ -130,8 +132,8 @@
   function partOf(m, refs, k) {
     var out = [];
     for (var i = 0; i < refs.length; i++) { var r = refs[i];
-      var dl = Math.log(m.len / r.len), dw = Math.log(m.wid / r.wid); if (Math.abs(dl) > 0.25 || Math.abs(dw) > 0.3) continue;
-      var d = 2 * Math.abs(dl) + 2 * Math.abs(dw) + 1.5 * Math.abs(m.fill - r.fill) + 0.5 * Math.abs(m.holes - r.holes) + 2 * picDist(m, r);
+      var dl = Math.log(m.len / r.len), dw = Math.log(m.wid / r.wid); if (Math.abs(dl) > K.sizeGate[0] || Math.abs(dw) > K.sizeGate[1]) continue;
+      var W = K.weights, d = W.len * Math.abs(dl) + W.wid * Math.abs(dw) + W.fill * Math.abs(m.fill - r.fill) + W.holes * Math.abs(m.holes - r.holes) + W.pic * picDist(m, r);
       out.push([r.part, d]); }
     out.sort(function (a, b) { return a[1] - b[1]; });
     var seen = {}, res = []; for (i = 0; i < out.length && res.length < (k || 5); i++) if (!seen[out[i][0]]) { seen[out[i][0]] = 1; res.push(out[i]); }
@@ -143,7 +145,7 @@
   function decide(m, parts, pal, coloursOf) {
     var best = null;
     parts.forEach(function (p) { var ids = coloursOf ? coloursOf(p[0]) : null, cs = colourOf(m, pal, ids && ids.length ? new Set(ids) : null);
-      cs.forEach(function (c) { var rank = ids && ids.length ? ids.indexOf(c[0]) : 0, d = p[1] + c[1] / 12 + 0.05 * Math.log(1 + Math.max(0, rank));
+      cs.forEach(function (c) { var rank = ids && ids.length ? ids.indexOf(c[0]) : 0, d = p[1] + c[1] / K.colourPerShape + K.rareColour * Math.log(1 + Math.max(0, rank));
         if (!best || d < best.d) best = { part: p[0], color: c[0], d: d, colorDist: c[1] }; }); });
     return best;
   }
