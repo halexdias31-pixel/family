@@ -274,7 +274,7 @@ const DETAIL_SYM_ = Symbol('steps'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_SRC_ = Symbol('pure answers'); /* kept on the row itself (never enumerable): a property read, not a WeakMap's lookup, once per record per detail (learn-paths: detailOwn_ the build's hottest line) */
-const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
+const detailPure_ = f => !f.school && !f.money && !f.spec && !(f.read && f.read.by === 'fn'); /* a subject (`spec`) is said by the maker chosen before it on the path (view.js subjectMakerOn_), so never kept past a paint */
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
@@ -287,7 +287,7 @@ const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x ||
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
   let s = s0;
   if (!s) { s = { at: '', v: [], pat: -1, p: [], src: undefined }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own); its row read once with it, not a WeakMap's lookup a detail */
-  const src = (pure || detailSteady_(f) || schoolStill_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
+  const src = (pure || (!f.spec && detailSteady_(f)) || schoolStill_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
   if (src && (pure || s.lib === src || ((LIB_ROW_.has(src) || SLICE_ROW_.has(src)) && (s.lib = src)))) { /* a library row once known stays one: asked once a record, not each detail */ let p = src[DETAIL_PURE_SRC_]; if (!p || p.u !== USER) { p = Object.assign([], { u: USER }); if (Object.isExtensible(src)) Object.defineProperty(src, DETAIL_PURE_SRC_, { value: p, writable: true, configurable: true, enumerable: false }); } const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
