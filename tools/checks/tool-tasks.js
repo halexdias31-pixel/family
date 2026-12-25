@@ -1,20 +1,24 @@
-/* @family. — tools/checks/tool-tasks.js TOOLS ARE TASKS (owner, 13 Dec: each tool a task under Task › Tool, like the calculator). As a guest at
-   Task › Tool: the Speed reader and the LEGO verifier are tasks there, drawn by the one card_ (their activity's `draw`, js/view.js speedPad_,
-   legoPad_); text typed into the speed reader is shown one word at a time; a parts list for set 42213 is counted and said as got of the set's
-   pieces (data/lego-sets.json); set 42213 is named and its checklist (data/lego/42213.json) drawn part by part, what is missing said first, Done once
-   every part is found; an unknown set is said so. The Room organiser (24 Dec: anyone's room) arranges a room written as lines: a line not understood
-   is named by its number, the heavy books go on the lowest shelf, each object is drawn to scale. Gmail sync (settings.json gmailSync.on, off) is not shown.
-   25 Dec: every room label whole and inside its object, at the biggest size that fits. Planted: labels one size; the reader shows the whole text at once; the parts counted as lines; Gmail sync switched on; no checklist; heavy-low rule gone; bad lines ignored. because: should.once */
+/* @family. — tools/checks/tool-tasks.js TOOLS ARE TASKS (owner, 13 Dec; 25 Dec: the LEGO check and the room organiser are tasks, not tool
+   screens). As a guest at Task › Tool, each drawn by the one card_ (its activity's `draw`): the Speed reader shows typed text one word at a time.
+   The LEGO check card has a set number (42213 named from data/lego-sets.json), a photo tag whose photos become tags with a progress tag
+   "Photo n of m", a weight box whose typed weight closes a batch at the resolution it was typed in (184 g: to 1 g; 0.18 kg: to 0.01 kg), and a
+   result that says recognition is not built yet (no % and no missing pieces: never a made-up result); no parts list, no checklist. The Room
+   organiser card has the same photo tag, says recognition is not built yet, names a line not understood, and draws an isometric view
+   (polygons) where the heavy books are on the lowest shelf and every label sits on its own ground, inside the view, overlapping no other.
+   Gmail sync (settings.json gmailSync.on, off) is not shown. Planted breaks: each of those undone. */
 'use strict';
+const NOT_YET = /not built yet/;
 const PLANTS = {
   whole: t => t.replace('w[i % w.length]', "w.join(' ')"),
-  lines: t => t.replace('return n + (m ? Number(m[1]) : 1); }, 0);', 'return n + 1; }, 0);'),
-  list: t => t.replace('const F = legoFound_(set);', 'const F = legoFound_(set); return;'),
+  progress: t => t.replace("if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });", ''),
+  res: t => t.replace("r = Math.pow(10, -((m[2] || '').length));", 'r = 1;'),
+  fake: t => t.replace("text: { w: 'lego-recog-not-yet' }", "text: '100%'"),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
-  cut: t => t.replace("return up > flat && flat < F.upright ? { size: up, upright: true } : { size: flat, upright: false }; };", "return { size: F.font, upright: false }; };"),
+  overlap: t => t.replace('for (let n = 0; n < I.tries && boxes.some(', 'for (let n = 0; n < 0 && boxes.some('),
+  ground: t => t.replace("boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label',", "boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-none',"),
 };
-const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily';
+const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nA very long name for a desk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tools', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
@@ -22,73 +26,77 @@ async function page(plant) {
   const r = await pg.evaluate(async lines => {
     const xs = stuffTasksBuild_(), ids = xs.filter(x => categorySay_(x).say === 'Tools').map(x => x.id);
     const sp = xs.find(x => x.activity === 'speedReader'), lg = xs.find(x => x.activity === 'legoVerifier'), rm = xs.find(x => x.activity === 'roomOrganiser');
-    const html = (sp ? card_(sp, null, false, xs, xs) : '') + (lg ? card_(lg, null, false, xs, xs) : '') + (rm ? card_(rm, null, false, xs, xs) : '');
-    const fire = (b, v) => { if (b) { b.value = v; b.dispatchEvent(new Event('input', { bubbles: true })); } };
-    fire(document.querySelector('#s-stuff .speed-box'), 'north south east');
-    const seen = new Set(); for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 100)); seen.add(((document.querySelector('#s-stuff .speed-out') || {}).textContent || '').trim()); }
-    fire(document.querySelector('#s-stuff .lego-set'), '42213'); fire(document.querySelector('#s-stuff .lego-parts'), '3001 x4\n3002\n3003 x 2');
-    for (let i = 0; i < 40 && !/943/.test((document.querySelector('#s-stuff .lego-of') || {}).textContent || ''); i++) await new Promise(r => setTimeout(r, 100));
-    const q = s => document.querySelector('#s-stuff ' + s), tx = s => ((q(s) || {}).textContent || '').trim(), wait = async ok => { for (let i = 0; i < 50 && !ok(); i++) await new Promise(r => setTimeout(r, 100)); };
-    const got = tx('.lego-got'), of = tx('.lego-of');
-    await wait(() => document.querySelectorAll('#s-stuff .lego-found').length > 0);
-    const name = tx('.lego-name'), rows = document.querySelectorAll('#s-stuff .lego-found').length, before = tx('.lego-missing');
-    document.querySelectorAll('#s-stuff .lego-found').forEach(b => { const n = /of (\d+)/.exec(b.parentNode.textContent); fire(b, n ? n[1] : '0'); });
-    await wait(() => tx('.lego-missing') === 'Done'); const after = tx('.lego-missing');
-    fire(q('.lego-set'), '99999'); await wait(() => /99999/.test(tx('.lego-name'))); const unknown = tx('.lego-name'), unknownRows = document.querySelectorAll('#s-stuff .lego-found').length;
-    await wait(() => q('.room-text') && q('.room-text').value); const example = tx('.room-out');
-    fire(q('.room-text'), lines);
-    await wait(() => /Bookcase/.test(tx('.room-out')) && !/example/i.test(tx('.room-out')));
-    const shelves = [...document.querySelectorAll('#s-stuff .room-out .chips')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
-    /* a label's extent from its own drawing (its font size, its turn, a character's width), against its object's box: no layout needed */
-    const fits = (r, t) => { const s = parseFloat((/font-size:([\d.]+)/.exec(t.getAttribute('style') || '') || [])[1]) || 0, n = t.textContent.length * 0.6 * s, up = /rotate/.test(t.getAttribute('transform') || ''), w = +r.getAttribute('width'), h = +r.getAttribute('height');
-      return !!s && (up ? n <= h + 0.01 && s <= w + 0.01 : n <= w + 0.01 && s <= h + 0.01); };
-    const labels_ = () => [...document.querySelectorAll('#s-stuff .room-fig .room-object')].map(r => ({ name: r.nextElementSibling.textContent, inside: fits(r, r.nextElementSibling) }));
-    const T = labels_(), room0 = tx('.room-out').slice(0, 300), objects0 = document.querySelectorAll('#s-stuff .room-fig .room-object').length;
-    fire(q('.room-text'), 'shelves Bookcase: 3 x 70 x 30, 150 tall\nDesk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily'); await wait(() => /Laptop/.test(tx('.room-out')) && !/Books/.test(tx('.room-out')));
-    const T2 = labels_();
-    return { labels: T.concat(T2), ids, html, seen: [...seen], got, of, name, rows, before, after, unknown, unknownRows, example: example.slice(0, 200), room: room0, shelves, objects: objects0 };
+    const at = document.querySelector('#s-stuff'); at.innerHTML = (sp ? card_(sp, null, false, xs, xs) : '') + (lg ? card_(lg, null, false, xs, xs) : '') + (rm ? card_(rm, null, false, xs, xs) : '');
+    const html = at.innerHTML, q = s => at.querySelector(s), tx = s => ((q(s) || {}).textContent || '').trim(), wait = async ok => { for (let i = 0; i < 50 && !ok(); i++) await new Promise(r => setTimeout(r, 100)); };
+    const fire = (b, v, ev) => { if (b) { b.value = v; b.dispatchEvent(new Event(ev || 'input', { bubbles: true })); } };
+    fire(q('.speed-box'), 'north south east');
+    const seen = new Set(); for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 100)); seen.add(tx('.speed-out')); }
+    fire(q('.lego-set'), '42213'); await wait(() => /\S/.test(tx('.lego-name'))); const name = tx('.lego-name');
+    const lf = q('.lego-set') && q('.lego-set').closest('form'), ph = lf && lf.querySelector('.task-photos');
+    if (ph) photosTaken_(ph, ['a.jpg', 'b.jpg'].map(n => Object.assign(new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' }), { name: n })));
+    await wait(() => /2\D+2/.test(((lf && lf.querySelector('.photo-at')) || {}).textContent || ''));
+    const progress = ((lf && lf.querySelector('.photo-at')) || {}).textContent || '', tags = lf ? lf.querySelectorAll('.photo-tags .pill').length : 0;
+    fire(q('.lego-weight'), '184 g', 'change'); fire(q('.lego-weight'), '0.18 kg', 'change');
+    const batches = [...((lf && lf.querySelectorAll('.lego-batches .pill')) || [])].map(b => b.textContent.trim()), tagsAfter = lf ? lf.querySelectorAll('.photo-tags .pill').length : -1, result = tx('.task-result');
+    const rf = q('.room-text') && q('.room-text').closest('form');
+    await wait(() => q('.room-text') && q('.room-text').value && q('.room-out polygon'));
+    fire(q('.room-text'), lines); await wait(() => /Laptop/.test((q('.room-fig') || {}).getAttribute ? q('.room-fig').getAttribute('aria-label') : ''));
+    await new Promise(r => setTimeout(r, 400));
+    /* the view itself, also on a placement whose two places stand at one spot (their labels would fall on each other) */
+    const same = typeof roomIso_ === 'function' ? roomIso_({ room: { w: 100, d: 90, h: 150 }, places: [{ name: 'Shelf A', x: 0, z: 50, w: 60, d: 30, holds: [{ name: 'Mug', w: 10, d: 10, h: 10 }] }, { name: 'Shelf B', x: 0, z: 50, w: 60, d: 30, holds: [{ name: 'Cup', w: 10, d: 10, h: 10 }] }] }) : '';
+    const read = fig => { const vb = fig ? fig.getAttribute('viewBox').split(' ').map(Number) : [0, 0, 0, 0];
+    const labels = fig ? [...fig.querySelectorAll('text')].map(t => { const s = parseFloat((/font-size:([\d.]+)/.exec(t.getAttribute('style') || '') || [])[1]) || 0, w = t.textContent.length * 0.6 * s, cx = +t.getAttribute('x'), cy = +t.getAttribute('y'), g = t.previousElementSibling;
+      const G = g && g.tagName === 'rect' && g.classList.contains('room-label') ? { x: +g.getAttribute('x'), y: +g.getAttribute('y'), w: +g.getAttribute('width'), h: +g.getAttribute('height') } : null;
+      return { text: t.textContent, ground: !!G && G.x <= cx - w / 2 + 0.2 && cx + w / 2 <= G.x + G.w + 0.2 && G.y <= cy - s / 2 + 0.2 && cy + s / 2 <= G.y + G.h + 0.2, G }; }) : [];
+    return { vb, labels }; };
+    const fig = q('.room-fig'), { vb, labels } = read(fig), d = document.createElement('div'); d.innerHTML = same; const two = read(d.firstElementChild);
+    const roomNote = rf ? rf.textContent : '', roomPhotos = !!(rf && rf.querySelector('.task-photos')), polys = fig ? fig.querySelectorAll('polygon').length : 0;
+    return { ids, html: html.slice(0, 4000), seen: [...seen], name, progress, tags, batches, tagsAfter, result, roomNote: roomNote.slice(0, 600), roomPhotos, polys, vb, labels, two };
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'whole', 'lines', 'list', 'heavy', 'bad', 'cut'];
+const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'heavy', 'bad', 'overlap', 'ground'];
 function faults(read, plant) {
   const out = [];
-  if (plant === 'gmailOn') {
-    const S = JSON.parse(read('data/settings/settings.json')); S.gmailSync.on = true;
-    const K = require('../lib/kinds-src.js').layOn(JSON.parse(require('../lib/kinds-text.js').text(read)), JSON.parse(read('data/settings/schema.json'))), I = K.kinds.task.items.find(i => i && i.path === 'gmailSync');
-    return I && [].concat(S.gmailSync).filter(r => Object.entries(I.only || {}).every(([f, v]) => r[f] === v)).length ? ['Gmail sync is listed while switched on (planted)'] : [];
-  }
   if (JSON.parse(read('data/settings/settings.json')).gmailSync.on !== false) out.push('Gmail sync is not switched off (settings.json gmailSync.on)');
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
   ['speed-reader', 'lego-verifier', 'room-organiser'].forEach(id => { if (g.ids.indexOf(id) === -1) out.push('no ' + id + ' task under Task › Tool for a guest (' + g.ids.join() + ')'); });
-  ['gmail-sync'].forEach(id => { if (g.ids.indexOf(id) !== -1) out.push(id + ' is shown to a guest'); });
-  if (!/speed-box/.test(g.html) || !/lego-parts/.test(g.html)) out.push('a tool is not drawn through the one card_: ' + g.html.slice(0, 200));
+  if (g.ids.indexOf('gmail-sync') !== -1) out.push('gmail-sync is shown to a guest');
+  if (!/speed-box/.test(g.html) || !/task-photos/.test(g.html) || !/lego-weight/.test(g.html)) out.push('a task is not drawn through the one card_ with its photo tag and weight box');
+  if (/lego-parts|lego-found|lego-list/.test(g.html)) out.push('the old LEGO tool screen (parts list or checklist) is still drawn');
   if (!['north', 'south', 'east'].every(w => g.seen.indexOf(w) !== -1) || g.seen.some(s => /\s/.test(s))) out.push('the speed reader does not show one word at a time: ' + JSON.stringify(g.seen));
-  if (g.got !== '7' || !/943/.test(g.of)) out.push('the LEGO verifier says "' + g.got + '" "' + g.of + '" for 7 pieces of set 42213, not 7 of 943');
-  if (g.name !== 'LEGO Technic Ford Bronco SUV' || g.rows !== 192) out.push('set 42213 is not named with its 192-line checklist: "' + g.name + '", ' + g.rows + ' lines');
-  if (!/^Missing 943\b/.test(g.before) || g.after !== 'Done') out.push('the checklist does not say Missing 943 then Done: "' + String(g.before).slice(0, 60) + '" "' + g.after + '"');
-  if (!/No set 99999/.test(g.unknown) || g.unknownRows) out.push('an unknown set is not said so: "' + g.unknown + '", ' + g.unknownRows + ' lines');
-  if (!/example/i.test(g.example)) out.push('the room organiser does not start from the example room: ' + g.example);
-  if (!/not understood: 2(?!\d)/.test(g.room)) out.push('a room line not understood is not named: ' + g.room);
-  const low = (g.shelves || []).filter(r => /^\d+–\d+ cm/.test(r)).pop() || '';
-  if (!/^10–/.test(low) || !/Books/.test(low)) out.push('the heavy books are not on the lowest shelf: ' + JSON.stringify(g.shelves));
-  if (g.objects !== 2) out.push('the room is not drawn object by object (' + g.objects + ' of 2)');
-  const cut = (g.labels || []).filter(l => /\u2026/.test(l.name) || !l.inside);
-  if (!(g.labels || []).length || cut.length) out.push('a room label is cut or outside its object: ' + JSON.stringify(cut.slice(0, 4)));
+  if (g.name !== 'LEGO Technic Ford Bronco SUV') out.push('set 42213 is not named: "' + g.name + '"');
+  if (g.tags !== 2 || !/\b2\b.*\b2\b/.test(g.progress)) out.push('two photos are not two tags with the progress "Photo 2 of 2": ' + g.tags + ' tags, "' + g.progress + '"');
+  const [b1, b2] = g.batches || [];
+  if ((g.batches || []).length !== 2 || !/^Batch 1: 184 g, to within 1 g$/.test(b1 || '') || !/^Batch 2: 0[.,]18 kg, to within 0[.,]01 kg$/.test(b2 || '')) out.push('typed weights do not close batches at their resolution: ' + JSON.stringify(g.batches));
+  if (g.tagsAfter !== 0) out.push('a closed batch keeps its photo tags (' + g.tagsAfter + ')');
+  if (!NOT_YET.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say recognition is not built yet, or shows a result: "' + g.result + '"');
+  if (!NOT_YET.test(g.roomNote) || !g.roomPhotos) out.push('the room card has no photo tag or does not say recognition is not built yet');
+  if (!/not understood: 2(?!\d)/.test(g.roomNote)) out.push('a room line not understood is not named: ' + g.roomNote.slice(0, 200));
+  if (!(g.polys > 10)) out.push('the room is not drawn as an isometric view (' + g.polys + ' faces)');
+  const low = (g.labels || []).find(l => /^Bookcase 3:/.test(l.text));
+  if (!low || !/Books/.test(low.text)) out.push('the heavy books are not on the lowest shelf: ' + JSON.stringify((g.labels || []).map(l => l.text)));
+  [{ vb: g.vb, labels: g.labels }, g.two || { vb: [0, 0, 0, 0], labels: [] }].forEach(V => {
+  const L = V.labels || [], [vx, vy, vw, vh] = V.vb;
+  if (!L.length || L.some(l => !l.ground)) out.push('a room label is not on its own ground (a line can cross it): ' + JSON.stringify(L.filter(l => !l.ground).map(l => l.text)));
+  if (L.some(l => l.G && (l.G.x < vx - 0.2 || l.G.y < vy - 0.2 || l.G.x + l.G.w > vx + vw + 0.2 || l.G.y + l.G.h > vy + vh + 0.2))) out.push('a room label is cut by the view');
+  const hit = L.filter(a => a.G && L.some(b => b !== a && b.G && a.G.x < b.G.x + b.G.w - 0.2 && b.G.x < a.G.x + a.G.w - 0.2 && a.G.y < b.G.y + b.G.h - 0.2 && b.G.y < a.G.y + a.G.h - 0.2)).map(l => l.text);
+  if (hit.length) out.push('room labels overlap: ' + JSON.stringify(hit));
+  });
   return out;
 }
 module.exports = {
-  fail: 'a tool under Task › Tool does not do its job end to end',
-  pass: 'Speed reader, LEGO verifier and Room organiser are tasks under Task › Tool drawn by card_: one word at a time; 7 of 943, a 192-line checklist to Done; a written room arranged heavy-low and drawn, every label whole inside its object; Gmail sync off',
+  fail: 'a task under Task › Tool does not do its job end to end',
+  pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and honestly shows no result; the Room organiser task places the room heavy-low in an isometric view, every label on its own ground, uncut and apart; Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'the parts counted as lines', p: 'lines' }, { what: 'no checklist', p: 'list' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'Gmail sync switched on', p: 'gmailOn' }, { what: 'room labels at one size', p: 'cut' }],
+  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'labels left overlapping', p: 'overlap' }, { what: 'labels without ground', p: 'ground' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
   const f = faults(read); f.forEach(x => console.error('tool-tasks: ' + x));
-  const caught = module.exports.breaks.every(b => faults(read, b.p).length > 0); if (!caught) console.error('tool-tasks: a planted break was not caught');
-  console.log('tool-tasks: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0);
+  const caught = module.exports.breaks.map(b => [b.what, faults(read, b.p).length > 0]); caught.filter(c => !c[1]).forEach(c => console.error('tool-tasks: not caught: ' + c[0]));
+  const ok = !f.length && caught.every(c => c[1]); console.log('tool-tasks: ' + (ok ? 'PASS' : 'FAIL')); process.exit(ok ? 0 : 1);
 }

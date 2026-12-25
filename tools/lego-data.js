@@ -6,13 +6,16 @@
 //   set/xx.json  {setNum: {p: [[part, colour, qty, spare]]}, _n: {part: name}}   one inventory per set, minifigs' parts folded in
 //   part/xx.json {part: {s: [[setNum, qty]], c: [colour]}}   part -> sets (working out a set from its pieces) and its known colours, commonest first
 // Real pieces only (owner: stickers, instruction books and boxes ignored): stickers (category 58) and paper/cardboard parts are dropped.
-// Usage: node tools/lego-data.js [--src dir-with-csv.gz] [--out data/rebrickable]
+// WEIGHTS: no public source gives part weights, so with --ldraw <unzipped LDraw library> each part with an LDraw model gets `w`, its
+// grams worked out: the model's volume (tools/lego-ldraw.js) x ABS's density. An estimate, said as one in the site.
+// Usage: node tools/lego-data.js [--src dir-with-csv.gz] [--out data/rebrickable] [--ldraw dir]
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), https = require('https'), readline = require('readline');
 const { shardOf, DOWNLOADS: BASE } = require('../js/lego-data.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('--out', path.join(__dirname, '..', 'data', 'rebrickable')));
-const SRC = arg('--src', null);
+const SRC = arg('--src', null), LDRAW = arg('--ldraw', null);
+const LEGO_DATA_TOOL_ = { absDensity: 1.05, grams: 100 }; // g/cm³ (ABS 1.04-1.06); grams kept to 1/100
 const FILES = ['colors', 'parts', 'sets', 'inventories', 'inventory_parts', 'inventory_minifigs'];
 
 function fetchBuf(url) {
@@ -91,6 +94,10 @@ async function rows(name, each) {
   for (const k in setShards) fs.writeFileSync(path.join(OUT, 'set', k + '.json'), JSON.stringify(setShards[k]));
   // a part's colours, the commonest first (by how many sets hold it in that colour)
   for (const k in partShards) for (const part in partShards[k]) { const c = partShards[k][part].c; partShards[k][part].c = Object.keys(c).sort((a, b) => c[b] - c[a] || a - b).map(Number); }
+  if (LDRAW) { const lib = require('./lego-ldraw.js').library(LDRAW); let n = 0;
+    for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(part.replace(/(pr|pat)\d.*$/, '')); } catch (e) { v = null; } // a print weighs as its plain part
+      if (v) { partShards[k][part].w = Math.round(v * LEGO_DATA_TOOL_.absDensity * LEGO_DATA_TOOL_.grams) / LEGO_DATA_TOOL_.grams; n++; } }
+    console.log('lego-data: weights for ' + n + ' parts'); }
   for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));
   console.log(`lego-data: ${list.length} sets, ${Object.keys(colors).length} colours, ${Object.keys(partShards).reduce((t, k) => t + Object.keys(partShards[k]).length, 0)} parts -> ${OUT}`);
 })().catch(e => { console.error(e); process.exit(1); });

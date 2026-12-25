@@ -546,7 +546,7 @@ function learnHabit_(x) {
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other task, a task like every one: its kind and id (a card's own `key`, js/cards-render.js, when it says one) */
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
-function learnMathsAid_(x) {
+function learnKeypad_(x) {
   return { attrs: learnAsk_(x) && x.asks && x.asks.keypad ? { inputmode: x.asks.keypad } : {} }; /* the server says the key is a number (js/shared-mark-one.js markAsks_); the key never comes */
 }
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
@@ -555,7 +555,7 @@ function learnAnswerPart_(x) {
   const act = taskAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core task's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   if ((LEARN.tried[t] || {}).lazy || (entryKeyOf_(x) && (!learnAsk_(x) || LEARN.tried[t]))) learnFill_(t); /* a question asks only once it has been tried: one untried has no attempts to fetch */ /* its own typed answer and entries, now it is shown */
-  const aid = A ? learnMathsAid_(x) : { attrs: {} };
+  const aid = A ? learnKeypad_(x) : { attrs: {} };
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some tasks again and again) */

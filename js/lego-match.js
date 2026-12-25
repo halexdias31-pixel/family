@@ -7,6 +7,7 @@
 //                   re-scored with colours from their full inventories. A set number given by the person skips the guess.
 //   progress(counts, inv): % complete over real pieces (spares left out), one entry per missing piece, and `complete` only when every
 //                   shortfall is covered by the set's own spares of that part and colour.
+const LEGO_MATCH_ = { rel: 0.15, uniform: 12, z: 2 };
 (function (root) {
   'use strict';
   function key(p, c) { return p + '|' + c; }
@@ -45,6 +46,17 @@
       var pc = k.split('|'); for (var i = 0; i < m; i++) missing.push({ part: pc[0], color: +pc[1], name: names ? names[pc[0]] : pc[0] }); });
     return { total: total, missing: missing, percent: total ? 100 * (total - short) / total : 0, complete: !uncovered };
   }
-  var api = { count: count, match: match, progress: progress, key: key };
+  // THE WEIGHT CHECK (owner: each batch weighed, box tared): the batch's counted pieces x their estimated grams against the typed grams.
+  // The typed number's own resolution says how exact it is ("152" = to 1 g, "152.4" = to 0.1 g); each estimate is allowed LEGO_MATCH_.rel.
+  // `fits` when the gap is within LEGO_MATCH_.z of that spread; a misfit means the count is off (missing or extra pieces): more photos.
+  function weigh(counts, typed, weightOf) {
+    var t = String(typed).trim().replace(',', '.'), g = parseFloat(t); if (!(g >= 0)) return null;
+    var dp = (t.split('.')[1] || '').length, step = Math.pow(10, -dp), exp = 0, varEst = 0, unknown = 0;
+    Object.keys(counts).forEach(function (k) { var w = weightOf(k.split('|')[0]); if (!w) { unknown += counts[k]; return; }
+      exp += w * counts[k]; varEst += Math.pow(LEGO_MATCH_.rel * w, 2) * counts[k]; });
+    var sd = Math.sqrt(varEst + step * step / LEGO_MATCH_.uniform), z = sd ? (g - exp) / sd : 0;
+    return { typed: g, expected: exp, sd: sd, z: z, unknown: unknown, fits: Math.abs(z) <= LEGO_MATCH_.z };
+  }
+  var api = { weigh: weigh, count: count, match: match, progress: progress, key: key };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoMatch = api;
 })(this);
