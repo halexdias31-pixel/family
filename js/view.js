@@ -869,12 +869,14 @@ const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 function boardOf_(x) { const n = k => (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k, l = [].concat(x.exam_board == null ? [] : x.exam_board).map(k => String(k).trim()).filter(Boolean); return { say: l.length > 1 ? l.map(n) : l.length ? n(l[0]) : '' }; }
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
-/* ONE CHOICE PER SUBJECT (owner, model m1: no duplicated source; live 25 Dec: "Maths" beside "Mathematics"): a name is said through the one
-   subject list's own mappings (js/shared-subjects.js, generated: `says`, then the curriculum's short name `short`), never a hand list.
-   tools/checks/subject-once.js. because: should.once */
-const subjectOne_ = s => { const S = typeof SUBJECTS === 'object' && SUBJECTS || {}, a = (S.says || {})[s] || s; return (S.short || {})[a] || a; };
+/* SUBJECTS BELONG TO THEIR MAKER (owner, 25 Dec; one choice per subject, live 25 Dec): a stored name is said as its maker says it, by the one
+   subject list's generated `makers` (js/shared-subjects.js: an exam board's register names, its splits kept; @family's, '' , one per real
+   distinction), else through `says` and the curriculum's short name `short`; never a hand list. tools/checks/subject-once.js. because: should.once */
+const subjectMaker_ = x => { const b = x && x.exam_board; return String((Array.isArray(b) ? b[0] : b) || '').trim(); };
+const subjectOne_ = (s, m) => { const S = typeof SUBJECTS === 'object' && SUBJECTS || {}, k = (S.makers || {})[m || ''] || {}; if (k[s]) return k[s]; if (m && (S.makers || {})[m]) return s;
+  const a = (S.says || {})[s] || s; return (S.short || {})[a] || a; };
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
-  return { subject: subjectOne_(subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, ''))), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
+  return { subject: subjectOne_(subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), subjectMaker_(x)), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
 const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
 /* A ROW'S DATE, ONE READER (owner, 20 Dec: one function each, everything calls it): its exam year, its month (the stored month, else the month in

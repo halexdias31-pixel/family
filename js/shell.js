@@ -300,7 +300,7 @@ const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   const fn = f.read && f.read.by === 'fn' && (f[DETAIL_FN_SYM_] || (Object.isExtensible(f) ? (f[DETAIL_FN_SYM_] = String(f.read.col).split('.')) : String(f.read.col).split('.'))), /* kept on the detail itself */ c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (fnParts_(fn[0], x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
-  return fn || c == null ? detailRead_(f, w, c) : detailPlainOwn_(f, x); };
+  return fn || c == null ? detailRead_(f, w, c, x) : detailPlainOwn_(f, x); };
 /* A FUNCTION THAT ANSWERS SEVERAL PARTS (cardScore_: of, got, mark; curriculumOf_: country, skill) is asked once a record while nothing it
    reads has moved (detailVer_ and the paint, as detailOwn_ keeps), not once a part (learn-paths: a build's hottest calls). */
 const FN_PARTS_SYM_ = Symbol('fn parts');
@@ -312,14 +312,15 @@ const DETAIL_STR_ = new WeakMap(); const DETAIL_FN_SYM_ = Symbol('fn');
 /* A PLAIN DETAIL'S ANSWER, ONE WAY FOR THE COUNTS AND THE ANSWERS ALIKE (owner, 15 Dec: fewer parts): a column's words read as detailOwnNow_
    reads them, straight, without the record's own keeping around it (the counts and the answers hold their own). */
 const detailPlainOwn_ = (f, x) => { const c = x && typeof x === 'object' ? detailCol_(f, x) : undefined; if (c == null) return detailOwn_(f, x); const w = x[c];
-  if (typeof w !== 'string' || f.whole) return detailRead_(f, w, c);
-  const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; };
-const detailRead_ = (f, w, c) => {
+  if (typeof w !== 'string' || f.whole) return detailRead_(f, w, c, x);
+  const S = DETAIL_STR_.get(f) || (DETAIL_STR_.set(f, new Map()), DETAIL_STR_.get(f)); const k = f.spec ? subjectMaker_(x) + '\u0001' + w : w; /* a subject is said as its maker says it (view.js subjectSplit_) */
+  let o = S.get(k); if (!o) S.set(k, o = Object.freeze(detailRead_(f, w, undefined, x))); return o; };
+const detailRead_ = (f, w, c, x) => {
   /* one pass, the same steps in order (a subject taught said by its subject and level; nothing empty or an object; as words; its note cut; nothing empty) */
   const src = Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w], cut = f.cut ? new RegExp(f.cut) : null, l = [];
   for (let j = 0; j < src.length; j++) { let t = src[j]; if (t && typeof t === 'object' && t.subject) t = [t.subject, t.level].filter(Boolean).join(' ');
     if (t == null || t === '' || typeof t === 'object') continue; t = String(t); if (cut) t = t.replace(cut, '').trim(); if (t) l.push(t); }
-  const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
+  const m = f.spec ? l.map(t => subjectSplit_({ subject: t, exam_board: x && x.exam_board }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.detail ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
 const detailDef_ = name => (TASK_KINDS.steps || []).find(f => f.detail === name) || { detail: name };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
