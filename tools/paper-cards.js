@@ -14,6 +14,9 @@ const LIVE = process.argv.includes('--live'), PLANTS = process.argv.includes('--
 const N = process.argv.includes('--all') ? 1e9 : +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
 const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
 const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
+/* page furniture that must never reach a question's words (live, 25 Dec) */
+const JUNK = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
+  ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 async function main() {
@@ -57,8 +60,15 @@ async function main() {
   ids.filter(id => !papers.some(p => p.id === id)).forEach(id => console.log('  FAIL ' + id + ': not a past paper the site lists'));
   const list = must.concat(sample.filter(p => must.indexOf(p) === -1)).slice(0, N + must.length);
   /* EACH PAPER, A FRESH PAGE: cards within LIMIT */
-  const open = async (p, plant) => { const c = await ctx(), pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
-    const t = Date.now(); await pg.goto(base + '#' + p.at);
+  /* A WORKER'S PAGE KEPT (--jobs: a fresh page per paper loads the whole site again, and sixteen at once starve the machine into false
+     timeouts): the next paper is reached as a person goes from one to the next, the address changed in the same tab, after the last
+     paper's cards are gone; a new page every 25 papers. Pictures and fonts are not fetched (their places are still drawn). */
+  const open = async (p, plant, slot) => { let c, pg, kept = slot && slot.pg && slot.uses < 25;
+    if (kept) { c = slot.c; pg = slot.pg; slot.uses++; } else { if (slot && slot.c) await slot.c.close().catch(() => {}); c = await ctx(); pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
+      if (slot) { await pg.route(/\.(png|jpe?g|gif|webp|woff2?|ttf|mp4|mp3)(\?|$)/i, r => r.abort()); Object.assign(slot, { c, pg, uses: 1 }); } }
+    const t = Date.now();
+    if (kept) { await pg.evaluate(() => { location.hash = '#type=Task&category=Questions'; }); await pg.waitForFunction(() => !document.querySelector('#s-stuff article.card'), null, { timeout: 8000 }).catch(() => {}); await pg.evaluate(a => { location.hash = '#' + a; }, p.at); }
+    else await pg.goto(base + '#' + p.at);
     /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
     let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;
       if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: /^\s*Does not matter\s*$/ }).first();
@@ -74,17 +84,53 @@ async function main() {
         const W = w.getBoundingClientRect(), P = pr.getBoundingClientRect(), tag = d.querySelector(':scope > [data-toggles] > button'), T = tag && tag.getBoundingClientRect(), num = [...d.querySelectorAll('[data-f="questionNumber"]')].map(e => e.textContent).join('');
         const after = [...d.querySelectorAll(':scope > .words ~ *, :scope > .words ~ p > *')].filter(e => getComputedStyle(e).display !== 'contents' && e.getBoundingClientRect().height && e.getBoundingClientRect().top < W.bottom - 1);
         return after.length ? 'Q' + num + ': ' + after.map(e => e.textContent.trim().slice(0, 12)).join(' | ') + ' beside the words' : T && Math.abs(T.top - P.top) > 1 && T.top < P.top ? 'Q' + num + ': the marks not in the tag row' : ''; }).filter(Boolean)); }
-    await c.close(); return { n, ms, bad }; };
+    /* WHAT EACH CARD SAYS (owner, 25 Dec: nothing is ready unless walked): its words not empty, no page furniture copied in (JUNK), its
+       marks total, and its Mark scheme tag where the paper has one; the first scheme opened must show words. */
+    let words = null;
+    if (n && !plant && (LIVE || process.argv.includes('--words'))) { await pg.waitForFunction(() => ![...document.querySelectorAll('#s-stuff article.card .words')].some(w => !/\S/.test(w.textContent)), null, { timeout: 4000 }).catch(() => {});
+      words = await pg.evaluate(J => { const R = J.map(([k, s]) => [k, new RegExp(s, 'i')]);
+        return [...document.querySelectorAll('#s-stuff article.card')].map(a => { const d = a.firstElementChild || a, w = d.querySelector(':scope > .words'), num = [...d.querySelectorAll('[data-f="questionNumber"]')].map(e => e.textContent).join('') || '?';
+          const ps = w ? [...w.querySelectorAll('p, li')].map(e => e.textContent.trim()).filter(Boolean) : [], t = w ? w.textContent.replace(/\s+/g, ' ').trim() : '';
+          const junk = []; R.forEach(([k, r]) => { const hit = ps.find(x => r.test(x)) || (r.test(t) ? t : null); if (hit) junk.push(k + ' "' + hit.slice(0, 40) + '"'); });
+          const out = d.querySelector('[data-f="outOf"]'), sch = d.querySelector('[data-t="scheme"]');
+          return { q: num, empty: !t && !d.querySelector('.words img, .words svg, img, svg'), junk, marks: !!(out && /\d/.test(out.textContent)), scheme: !!sch }; }); }, JUNK);
+      if (words.some(x => x.scheme)) { words.schemeOpens = false; /* tapped again while not shown pressed: a tap on tags being redrawn is lost */
+        for (const t1 = Date.now(); Date.now() - t1 < 15000;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
+            return !a ? 'off' : [...a.querySelectorAll('[data-toggles] ~ *')].some(e => /\S/.test(e.textContent)) ? 'shown' : 'wait'; }).catch(() => 'off');
+          if (st === 'shown') { words.schemeOpens = true; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
+    if (!slot) await c.close(); return { n, ms, bad, words }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
-  for (const p of (ids.length ? must : list)) { const r = await open(p); console.log('  ' + (r.n ? 'ok  ' : 'FAIL') + ' ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s  #' + p.at);
-    if (!r.n) faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s');
-    if (r.bad.length) { console.log('  FAIL ' + p.id + ' card shape: ' + r.bad.join('; ')); faults.push(p.id + ' card shape: ' + r.bad.join('; ')); } }
+  /* MANY AT ONCE (--jobs, nightly paper-walk.yml walks every paper in under an hour): pages share one browser, each its own context. */
+  const walk = ids.length ? must : list, JOBS = +arg('--jobs', 1), classes = {}, cls = (k, id, why) => { (classes[k] = classes[k] || []).push(id + (why ? ': ' + why : '')); };
+  let next = 0, passed = 0, done = 0;
+  const one = async (p, slot) => { let r; try { r = await open(p, null, slot); } catch (e) { if (slot) { await (slot.c && slot.c.close().catch(() => {})); slot.pg = null; } r = { n: 0, ms: 0, bad: [], err: String(e && e.message || e).split('\n')[0] }; }
+    const f0 = faults.length, mine = [];
+    if (!r.n) { faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards'); cls(r.err ? 'walk-error' : 'no-cards', p.id, r.err); }
+    if (r.bad.length) { faults.push(p.id + ' card shape: ' + r.bad.join('; ')); cls('card-shape', p.id, r.bad[0]); }
+    const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks), j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
+      if (e.length) { faults.push(p.id + ': ' + e.length + ' question(s) with no words (Q' + e.map(x => x.q).join(', Q') + ')'); cls('empty-words', p.id, 'Q' + e.map(x => x.q).slice(0, 5).join(', Q')); }
+      if (m.length) { faults.push(p.id + ': ' + m.length + ' question(s) with no marks total'); cls('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
+      const jk = {}; j.forEach(x => x.junk.forEach(h => { const k = h.split(' ')[0]; (jk[k] = jk[k] || []).push('Q' + x.q + ' ' + h.slice(k.length + 1)); }));
+      Object.keys(jk).forEach(k => { faults.push(p.id + ': stray ' + k + ' in ' + jk[k].length + ' question(s)'); cls('junk:' + k, p.id, jk[k][0]); });
+      if (!s.length) { faults.push(p.id + ': no Mark scheme on any question'); cls('no-scheme', p.id); }
+      else if (s.length < W.length) { faults.push(p.id + ': Mark scheme missing on ' + (W.length - s.length) + ' of ' + W.length + ' questions'); cls('scheme-partial', p.id, (W.length - s.length) + ' of ' + W.length); }
+      if (s.length && W.schemeOpens === false) { faults.push(p.id + ': its Mark scheme opened to nothing'); cls('scheme-empty', p.id); } }
+    if (faults.length === f0) passed++; done++;
+    console.log('  ' + (faults.length === f0 ? 'ok  ' : 'FAIL') + ' [' + done + '/' + walk.length + '] ' + p.id + (byAt[p.at].length > 1 ? ' (with ' + (byAt[p.at].length - 1) + ' other paper(s) at its address)' : '') + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s' + (faults.length > f0 ? ' — ' + faults.slice(f0).map(f => f.replace(p.id, '').replace(/^:? */, '')).join('; ') : '') + (JOBS > 1 ? '' : '  #' + p.at)); };
+  await Promise.all([...Array(Math.max(1, JOBS)).keys()].map(async () => { const slot = JOBS > 1 ? {} : null; while (next < walk.length) await one(walk[next++], slot); if (slot && slot.c) await slot.c.close().catch(() => {}); }));
+  if (shared.length) shared.forEach(g => cls('shared-address', g[0], g.length + ' papers: ' + g.slice(0, 4).join(', ')));
+  /* THE REPORT, BY FAULT CLASS (--report FILE, markdown: the nightly issue's body) */
+  const rep = arg('--report', ''); if (rep) { const K = Object.keys(classes).sort((a, b) => classes[b].length - classes[a].length);
+    fs.writeFileSync(rep, '**' + passed + ' of ' + walk.length + ' past papers passed** (' + papers.length + ' listed), walked ' + new Date().toISOString().slice(0, 16) + 'Z on ' + base + '\n\n' +
+      (K.length ? '| fault class | papers | examples |\n|---|---|---|\n' + K.map(k => '| ' + k + ' | ' + classes[k].length + ' | ' + classes[k].slice(0, 4).map(x => '`' + x.replace(/[|`]/g, ' ') + '`').join('<br>') + ' |').join('\n') +
+        '\n\n<details><summary>every failing paper, by class</summary>\n\n' + K.map(k => '### ' + k + ' (' + classes[k].length + ')\n' + classes[k].map(x => '- ' + x.replace(/`/g, ' ')).join('\n')).join('\n\n') + '\n</details>\n' : 'No fault.\n')); }
+  console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }
   if (PLANTS) for (const plant of ['silent']) { const r = await open(list[0], plant);
     if (r.n) faults.push('plant "' + plant + '" (no words ever come) was not caught: ' + r.n + ' card(s) showed'); else console.log('  plant ' + plant + ': caught'); }
   await browser.close(); if (SB && SB.closeAll) await SB.closeAll();
-  console.log('paper-cards: ' + (faults.length ? 'FAIL: ' + faults.join('; ') : 'every sampled past paper (' + list.length + ' of ' + papers.length + ') showed its questions'));
+  console.log('paper-cards: ' + passed + ' of ' + walk.length + ' passed. ' + (faults.length ? 'FAIL: ' + faults.slice(0, 40).join('; ') + (faults.length > 40 ? ' … and ' + (faults.length - 40) + ' more' : '') : 'every sampled past paper (' + list.length + ' of ' + papers.length + ') showed its questions'));
   return faults.length ? 1 : 0;
 }
 if (require.main === module) main().then(c => process.exit(c), e => { console.log('paper-cards: FAIL: ' + (e && e.stack || e)); process.exit(1); });
