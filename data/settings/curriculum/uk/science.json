@@ -7156,11 +7156,16 @@
    "name": "define the term specific heat capacity and distinguish between it and the term specific latent heat",
    "parent": "dfe.sc.p.matter.internal",
    "levels": [
+    "GCSE Combined",
     "GCSE Separate"
    ],
    "src": [
     {
      "doc": "gcse-single",
+     "ref": "Particle model of matter – Internal energy, energy transfers and particle motions"
+    },
+    {
+     "doc": "gcse-combined",
      "ref": "Particle model of matter – Internal energy, energy transfers and particle motions"
     }
    ]
@@ -8452,20 +8457,6 @@
     {
      "doc": "gcse-combined",
      "ref": "Particle model of matter – Changes of state and the particle model"
-    }
-   ]
-  },
-  {
-   "id": "dfe.sc.p.matter.internal.s4",
-   "name": "define the term specific heat capacity and distinguish between it and the term specific latent heat",
-   "parent": "dfe.sc.p.matter.internal",
-   "levels": [
-    "GCSE Combined"
-   ],
-   "src": [
-    {
-     "doc": "gcse-combined",
-     "ref": "Particle model of matter – Internal energy, energy transfers and particle motions"
     }
    ]
   },
@@ -13503,7 +13494,6 @@
   "dfe.sc.p.matter.internal.s1": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.internal.s2": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.internal.s3": "sc.phys.changes-of-state-and-specific-latent-heat",
-  "dfe.sc.p.matter.internal.s4": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.internal.s5": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.pressure.s1": "sc.phys.increasing-the-pressure-of-a-gas",
   "dfe.sc.p.matter.pressure.s2": "sc.phys.increasing-the-pressure-of-a-gas",
@@ -13713,7 +13703,6 @@
    "sc-task"
   ],
   "dfe.sc.b.coord.homeostasis.s1": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.coord.homeostasis.s2": [
@@ -13762,7 +13751,6 @@
    "sc-task"
   ],
   "dfe.sc.b.coord.nerves.s1": [
-   "fx-an-habitat",
    "fx-organ-system",
    "sc-task"
   ],
@@ -13831,16 +13819,13 @@
    "sc-task"
   ],
   "dfe.sc.b.eco.cycles.s4": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.cycles.s5": [
    "sc-quadrat",
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.food.s1": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.food.s2": [
@@ -13858,11 +13843,9 @@
    "sc-task"
   ],
   "dfe.sc.b.eco.habitats.s2": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.habitats.s3": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.habitats.s4": [
@@ -13875,11 +13858,9 @@
   ],
   "dfe.sc.b.eco.habitats.s6": [
    "fx-an-class",
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.habitats.s7": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.eco.habitats.s8": [
@@ -13981,7 +13962,6 @@
    "sc-task"
   ],
   "dfe.sc.b.inherit.evolution.s4": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.inherit.evolution.s5": [
@@ -14013,7 +13993,6 @@
    "sc-task"
   ],
   "dfe.sc.b.inherit.genome.s4": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.inherit.genome.s5": [
@@ -14084,16 +14063,13 @@
   "dfe.sc.b.trans.heart.s1": [
    "sc-heart-rate",
    "sc-cardiac-output",
-   "fx-an-habitat",
    "fx-organ-system",
    "sc-task"
   ],
   "dfe.sc.b.trans.heart.s2": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.trans.heart.s3": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.trans.organs.s1": [
@@ -14106,7 +14082,6 @@
    "sc-task"
   ],
   "dfe.sc.b.trans.plants.s1": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.trans.plants.s2": [
@@ -14116,11 +14091,9 @@
    "sc-task"
   ],
   "dfe.sc.b.trans.plants.s4": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.b.trans.plants.s5": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.c.analysis.gases.s1": [
@@ -15219,11 +15192,6 @@
   "dfe.sc.p.matter.internal.s3": [
    "sc-task"
   ],
-  "dfe.sc.p.matter.internal.s4": [
-   "sc-shc-energy",
-   "sc-shc-c",
-   "sc-task"
-  ],
   "dfe.sc.p.matter.internal.s5": [
    "sc-task"
   ],
@@ -15517,11 +15485,9 @@
    "sc-task"
   ],
   "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s3": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s4": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s1": [
@@ -15551,7 +15517,6 @@
    "sc-task"
   ],
   "dfe.sc.x.evolution-and-inheritance.s3": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.forces-and-magnets.s1": [
@@ -15687,7 +15652,6 @@
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s6": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s7": [
@@ -15704,7 +15668,6 @@
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s3": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s1": [
@@ -15750,7 +15713,6 @@
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s1": [
-   "fx-an-habitat",
    "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s2": [
@@ -15779,7 +15741,6 @@
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s4": [
    "sc-mean",
-   "fx-an-habitat",
    "fx-organ-system",
    "sc-task"
   ],
@@ -16191,7 +16152,8 @@
  },
  "alias": {
   "dfe.sc.b.health.communicable.s5-2": "dfe.sc.b.health.communicable.s5",
-  "dfe.sc.b.inherit.genome.s10-2": "dfe.sc.b.inherit.genome.s10"
+  "dfe.sc.b.inherit.genome.s10-2": "dfe.sc.b.inherit.genome.s10",
+  "dfe.sc.p.matter.internal.s4": "dfe.sc.p.matter.internal"
  },
  "budget": 9421
 }

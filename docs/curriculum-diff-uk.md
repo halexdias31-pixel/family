@@ -20,7 +20,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | maths questions tagged | 22601 of 25313 | 22601 of 25313 |
-| distinct nodes tagged | 2509 | 2508 |
+| distinct nodes tagged | 2508 | 2508 |
 | generated questions | 3254 | 3254 |
 
 ### split (340)
@@ -696,12 +696,12 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Count |
 |---|---|
-| Hand-built nodes | 836 |
+| Hand-built nodes | 835 |
 | Generated nodes | 835 (ids kept from the hand tree: 835) |
 | identical | 41 |
 | renamed | 0 |
 | merged | 0 |
-| split | 795 |
+| split | 794 |
 | missing | 0 |
 | headings no hand node cites | 642 |
 
@@ -710,10 +710,10 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 32018 of 41439 | 32018 of 41439 |
-| distinct nodes tagged | 2509 | 2508 |
+| distinct nodes tagged | 2508 | 2508 |
 | generated questions | 6692 | 6692 |
 
-### split (795)
+### split (794)
 
 - `dfe.sc.b.cell.cells` Prokaryotic and eukaryotic cells → "Prokaryotic and eukaryotic cells"
 - `dfe.sc.b.cell.cells.s1` explain how the main sub-cellular structures of eukaryotic cells (plants and animals) and prokaryotic cells are related to their functions, including the nucleus/genetic material, plasmids, mitochondria, chloroplasts and cell membranes → "Prokaryotic and eukaryotic cells"
@@ -1221,7 +1221,6 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.magnet.details.s4` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic → "Permanent and induced magnetism, magnetic forces and fields"
 - `dfe.sc.p.magnet.motor.s6` explain how this force is used to cause rotation in electric motors → "Magnetic effects of currents and the motor effect"
 - `dfe.sc.p.matter.states.s3` describe how, when substances melt, freeze, evaporate, condense or sublimate, mass is conserved, but that these physical changes differ from chemical changes because the material recovers its original properties if the change is reversed → "Changes of state and the particle model"
-- `dfe.sc.p.matter.internal.s4` define the term specific heat capacity and distinguish between it and the term specific latent heat → "Internal energy, energy transfers and particle motions"
 - `dfe.sc.p.matter.internal.s5` explain how the motion of the molecules in a gas is related both to its temperature and its pressure: hence explain the relation between the temperature of a gas and its pressure at constant volume (qualitative only) → "Internal energy, energy transfers and particle motions"
 - `dfe.sc.p.atomic.isotopes.s6` relate differences between isotopes to differences in conventional representations of their identities, charges and masses → "Nuclear atom and isotopes"
 - `dfe.sc.p.atomic.radiation.s7` recall the differences between contamination and irradiation effects and compare the hazards associated with these two → "Absorption and emission of ionizing radiations and of electrons and nuclear particles"
@@ -2161,7 +2160,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Count |
 |---|---|
 | Hand-built nodes | 343 |
-| Generated nodes | 343 (ids kept from the hand tree: 342) |
+| Generated nodes | 343 (ids kept from the hand tree: 343) |
 | identical | 1 |
 | renamed | 0 |
 | merged | 0 |
@@ -2173,9 +2172,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| english questions tagged | 20983 of 21936 | 20983 of 21936 |
-| distinct nodes tagged | 2509 | 2508 |
-| generated questions | 6218 | 6218 |
+| english questions tagged | 21093 of 22046 | 21093 of 22046 |
+| distinct nodes tagged | 2508 | 2508 |
+| generated questions | 6228 | 6228 |
 
 ### split (342)
 
@@ -2502,25 +2501,25 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.critical-reading-and-comprehensi` Critical reading and comprehension → "Critical reading and comprehension"
 - `dfe.en.x.critical-reading-and-comprehensi.s1` critical reading and comprehension: identifying and interpreting themes, ideas and information in a range of literature and other high-quality writing; reading in different ways for different purposes, and comparing and evaluating the usefulness, relevance and presentation of content for these purposes; drawing inferences and justifying these with evidence; supporting a point of view by referring to evidence within the text; identifying bias and misuse of evidence, including distinguishing between statements that are supported by evidence and those that are not; reflecting critically and evaluatively on text, using the context of the text and drawing on knowledge and skills gained from wider reading; recognising the possibility of different responses to a text → "Critical reading and comprehension"
 - `dfe.en.x.critical-reading-and-comprehensi.s2` summary and synthesis: identifying the main theme or themes; summarising ideas and information from a single text; synthesising from more than one text → "Critical reading and comprehension"
-- `dfe.en.x.critical-reading-and-comprehensi.s3` evaluation of a writer’s choice of vocabulary, form, grammatical and structural features: explaining and illustrating how vocabulary and grammar contribute to effectiveness and impact, using linguistic and literary terminology accurately to do 5 so and paying attention to detail; analysing and evaluating how form and structure contribute to the effectiveness and impact of a text → "Critical reading and comprehension"
+- `dfe.en.x.critical-reading-and-comprehensi.s3` evaluation of a writer’s choice of vocabulary, form, grammatical and structural features: explaining and illustrating how vocabulary and grammar contribute to effectiveness and impact, using linguistic and literary terminology accurately to do so and paying attention to detail; analysing and evaluating how form and structure contribute to the effectiveness and impact of a text → "Critical reading and comprehension"
 - `dfe.en.x.critical-reading-and-comprehensi.s4` comparing texts: comparing two or more texts critically with respect to the above. → "Critical reading and comprehension"
 - `dfe.en.x.writing.s22` producing clear and coherent text: writing effectively for different purposes and audiences: to describe, narrate, explain, instruct, give and respond to information, and argue; selecting vocabulary, grammar, form, and structural and organisational features judiciously to reflect audience, purpose and context; using language imaginatively and creatively; using information provided by others to write in different forms; maintaining a consistent point of view; maintaining coherence and consistency across a text → "Writing"
 - `dfe.en.x.writing.s23` writing for impact: selecting, organising and emphasising facts, ideas and key points; citing evidence and quotation effectively and pertinently to support views; creating emotional impact; using language creatively, imaginatively and persuasively, including rhetorical devices (such as rhetorical questions, antithesis, parenthesis). → "Writing"
 - `dfe.en.x.spoken-language.s13` presenting information and ideas: selecting and organising information and ideas effectively and persuasively for prepared spoken presentations; planning effectively for different purposes and audiences; making presentations and speeches → "Spoken language"
 - `dfe.en.x.spoken-language.s14` responding to spoken language: listening to and responding appropriately to any questions and feedback → "Spoken language"
-- `dfe.en.x.spoken-language.s15` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. 6 → "Spoken language"
+- `dfe.en.x.spoken-language.s15` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. → "Spoken language"
 - `dfe.en.x.detailed-study` Detailed study → "Detailed study"
 - `dfe.en.x.detailed-study.s1` at least one play by Shakespeare → "Detailed study"
 - `dfe.en.x.detailed-study.s2` at least one 19 century novel → "Detailed study"
 - `dfe.en.x.detailed-study.s3` a selection of poetry since 1789, including representative Romantic poetry → "Detailed study"
-- `dfe.en.x.detailed-study.s4` fiction or drama from the British Isles from 1914 onwards. 5 → "Detailed study"
+- `dfe.en.x.detailed-study.s4` fiction or drama from the British Isles from 1914 onwards. → "Detailed study"
 - `dfe.en.x.reading-comprehension-and-readin` Reading comprehension and reading critically → "Reading comprehension and reading critically"
 - `dfe.en.x.reading-comprehension-and-readin.s1` literal and inferential comprehension: understanding a word, phrase or sentence in context; exploring aspects of plot, characterisation, events and settings; distinguishing between what is stated explicitly and what is implied; explaining motivation, sequence of events, and the relationship between actions or events → "Reading comprehension and reading critically"
 - `dfe.en.x.reading-comprehension-and-readin.s2` critical reading: identifying the theme and distinguishing between themes; supporting a point of view by referring to evidence in the text; recognising the possibility of and evaluating different responses to a text; using understanding of writers’ social, historical and cultural contexts to inform evaluation; making an informed personal response that derives from analysis and evaluation of the text → "Reading comprehension and reading critically"
 - `dfe.en.x.reading-comprehension-and-readin.s3` evaluation of a writer’s choice of vocabulary, grammatical and structural features: analysing and evaluating how language (including figurative language), structure, form and presentation contribute to quality and impact; using linguistic and literary terminology for such evaluation (such as, but not restricted to, phrase, metaphor, meter, irony and persona, synecdoche, pathetic fallacy) → "Reading comprehension and reading critically"
 - `dfe.en.x.reading-comprehension-and-readin.s4` comparing texts: comparing and contrasting texts studied, referring where relevant to theme, characterisation, context (where known), style and literary quality; comparing two texts critically with respect to the above. → "Reading comprehension and reading critically"
 - `dfe.en.x.writing.s24` producing clear and coherent text: writing effectively about literature for a range of purposes such as: to describe, explain, summarise, argue, analyse and evaluate; discussing and maintaining a point of view; selecting and emphasising key points; using relevant quotation and using detailed textual references → "Writing"
-- `dfe.en.x.writing.s25` accurate Standard English: accurate spelling, punctuation and grammar. 6 → "Writing"
+- `dfe.en.x.writing.s25` accurate Standard English: accurate spelling, punctuation and grammar. → "Writing"
 
 ### headings no hand node cites (329)
 
@@ -2826,7 +2825,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.writing.s20` restructuring their writing, and amending its grammar and vocabulary to improve coherence, consistency, clarity and overall effectiveness (nc-ks4: Writing)
 - `dfe.en.x.writing.s21` paying attention to the accuracy and effectiveness of grammar, punctuation and spelling. (nc-ks4: Writing)
 - `dfe.en.x.grammar-and-vocabulary.s8` studying their effectiveness and impact in the texts they read (nc-ks4: Grammar and vocabulary)
-- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English – key stage 4 7 (nc-ks4: Grammar and vocabulary)
+- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English (nc-ks4: Grammar and vocabulary)
 - `dfe.en.x.grammar-and-vocabulary.s10` using linguistic and literary terminology accurately and confidently in discussing reading, writing and spoken language. (nc-ks4: Grammar and vocabulary)
 - `dfe.en.x.spoken-english.s6` speak confidently, audibly and effectively, including through: (nc-ks4: Spoken English)
 - `dfe.en.x.spoken-english.s7` using Standard English when the context and audience require it (nc-ks4: Spoken English)
@@ -2836,25 +2835,25 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.spoken-english.s11` listening and responding in a variety of different contexts, both formal and informal, and evaluating content, viewpoints, evidence and aspects of presentation (nc-ks4: Spoken English)
 - `dfe.en.x.critical-reading-and-comprehensi.s1` critical reading and comprehension: identifying and interpreting themes, ideas and information in a range of literature and other high-quality writing; reading in different ways for different purposes, and comparing and evaluating the usefulness, relevance and presentation of content for these purposes; drawing inferences and justifying these with evidence; supporting a point of view by referring to evidence within the text; identifying bias and misuse of evidence, including distinguishing between statements that are supported by evidence and those that are not; reflecting critically and evaluatively on text, using the context of the text and drawing on knowledge and skills gained from wider reading; recognising the possibility of different responses to a text (gcse-language: Critical reading and comprehension)
 - `dfe.en.x.critical-reading-and-comprehensi.s2` summary and synthesis: identifying the main theme or themes; summarising ideas and information from a single text; synthesising from more than one text (gcse-language: Critical reading and comprehension)
-- `dfe.en.x.critical-reading-and-comprehensi.s3` evaluation of a writer’s choice of vocabulary, form, grammatical and structural features: explaining and illustrating how vocabulary and grammar contribute to effectiveness and impact, using linguistic and literary terminology accurately to do 5 so and paying attention to detail; analysing and evaluating how form and structure contribute to the effectiveness and impact of a text (gcse-language: Critical reading and comprehension)
+- `dfe.en.x.critical-reading-and-comprehensi.s3` evaluation of a writer’s choice of vocabulary, form, grammatical and structural features: explaining and illustrating how vocabulary and grammar contribute to effectiveness and impact, using linguistic and literary terminology accurately to do so and paying attention to detail; analysing and evaluating how form and structure contribute to the effectiveness and impact of a text (gcse-language: Critical reading and comprehension)
 - `dfe.en.x.critical-reading-and-comprehensi.s4` comparing texts: comparing two or more texts critically with respect to the above. (gcse-language: Critical reading and comprehension)
 - `dfe.en.x.writing.s22` producing clear and coherent text: writing effectively for different purposes and audiences: to describe, narrate, explain, instruct, give and respond to information, and argue; selecting vocabulary, grammar, form, and structural and organisational features judiciously to reflect audience, purpose and context; using language imaginatively and creatively; using information provided by others to write in different forms; maintaining a consistent point of view; maintaining coherence and consistency across a text (gcse-language: Writing)
 - `dfe.en.x.writing.s23` writing for impact: selecting, organising and emphasising facts, ideas and key points; citing evidence and quotation effectively and pertinently to support views; creating emotional impact; using language creatively, imaginatively and persuasively, including rhetorical devices (such as rhetorical questions, antithesis, parenthesis). (gcse-language: Writing)
 - `dfe.en.x.spoken-language.s13` presenting information and ideas: selecting and organising information and ideas effectively and persuasively for prepared spoken presentations; planning effectively for different purposes and audiences; making presentations and speeches (gcse-language: Spoken language)
 - `dfe.en.x.spoken-language.s14` responding to spoken language: listening to and responding appropriately to any questions and feedback (gcse-language: Spoken language)
-- `dfe.en.x.spoken-language.s15` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. 6 (gcse-language: Spoken language)
+- `dfe.en.x.spoken-language.s15` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. (gcse-language: Spoken language)
 - `dfe.en.x.detailed-study.s1` at least one play by Shakespeare (gcse-literature: Detailed study)
 - `dfe.en.x.detailed-study.s2` at least one 19 century novel (gcse-literature: Detailed study)
 - `dfe.en.x.detailed-study.s3` a selection of poetry since 1789, including representative Romantic poetry (gcse-literature: Detailed study)
-- `dfe.en.x.detailed-study.s4` fiction or drama from the British Isles from 1914 onwards. 5 (gcse-literature: Detailed study)
+- `dfe.en.x.detailed-study.s4` fiction or drama from the British Isles from 1914 onwards. (gcse-literature: Detailed study)
 - `dfe.en.x.reading-comprehension-and-readin.s1` literal and inferential comprehension: understanding a word, phrase or sentence in context; exploring aspects of plot, characterisation, events and settings; distinguishing between what is stated explicitly and what is implied; explaining motivation, sequence of events, and the relationship between actions or events (gcse-literature: Reading comprehension and reading critically)
 - `dfe.en.x.reading-comprehension-and-readin.s2` critical reading: identifying the theme and distinguishing between themes; supporting a point of view by referring to evidence in the text; recognising the possibility of and evaluating different responses to a text; using understanding of writers’ social, historical and cultural contexts to inform evaluation; making an informed personal response that derives from analysis and evaluation of the text (gcse-literature: Reading comprehension and reading critically)
 - `dfe.en.x.reading-comprehension-and-readin.s3` evaluation of a writer’s choice of vocabulary, grammatical and structural features: analysing and evaluating how language (including figurative language), structure, form and presentation contribute to quality and impact; using linguistic and literary terminology for such evaluation (such as, but not restricted to, phrase, metaphor, meter, irony and persona, synecdoche, pathetic fallacy) (gcse-literature: Reading comprehension and reading critically)
 - `dfe.en.x.reading-comprehension-and-readin.s4` comparing texts: comparing and contrasting texts studied, referring where relevant to theme, characterisation, context (where known), style and literary quality; comparing two texts critically with respect to the above. (gcse-literature: Reading comprehension and reading critically)
 - `dfe.en.x.writing.s24` producing clear and coherent text: writing effectively about literature for a range of purposes such as: to describe, explain, summarise, argue, analyse and evaluate; discussing and maintaining a point of view; selecting and emphasising key points; using relevant quotation and using detailed textual references (gcse-literature: Writing)
-- `dfe.en.x.writing.s25` accurate Standard English: accurate spelling, punctuation and grammar. 6 (gcse-literature: Writing)
+- `dfe.en.x.writing.s25` accurate Standard English: accurate spelling, punctuation and grammar. (gcse-literature: Writing)
 
 ## The switch
 
-NOT SWITCHED — the hand-built trees stay live: science: skills on no statement: fx-an-habitat.
+SWITCHED: neither tagged questions nor generated questions fell, so the generated nodes are the live tree.
 
