@@ -1087,6 +1087,11 @@ async function words_main(argv) {
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
+  /* EACH MADE PAPER'S EXAMINER REPORT (the chain's `report`), per question: R-<paper_id>-<question>, its words alone (tools/gen/paper-reports.js) */
+  { let n = 0; const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    for (const pid of new Set(paperOf.values())) { let rep = null; try { rep = await require('./paper-reports.js').reportOf(chain, pid, CACHE); } catch (err) { console.log(pid + ' report: ' + err.message); }
+      (rep || []).forEach(x => { const id = 'R-' + pid + (x.question ? '-' + x.question : ''); paperOf.set(id, pid); made_rows.push({ id, html: x.text.split(/\n\s*\n/).map(p => '<p>' + esc(p.replace(/\s+/g, ' ').trim()) + '</p>').join('') }); n++; }); }
+    if (n) console.log('paper-parse --words: examiner report words per question: ' + n); }
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets, args.length ? new Set(pids) : null);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */

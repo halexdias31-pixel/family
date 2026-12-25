@@ -36,6 +36,10 @@ function check(plant) {
   if (JSON.stringify(ft) !== JSON.stringify(['rule: ft their (a) × 3'])) out.push('follow-through rules read ' + JSON.stringify(ft) + ', not ["rule: ft their (a) × 3"]');
   const neg = m.exports.ftRules('1FT FT (–their (b) ÷ 10)', 'ci');
   if (JSON.stringify(neg) !== JSON.stringify(['rule: ft -their (b) ÷ 10'])) out.push('a follow-through with a leading minus read ' + JSON.stringify(neg));
+  /* an examiner report read per question: each "Question N (a)" line starts that question's words; a contents line or a running head never does */
+  const pg = (b, i) => 'REPORT ON THE EXAMINATION - 8300/1H\n' + b + '\n' + i + ' of 3';
+  const rep = require('./gen/paper-reports.js').split([pg('Contents\n   Question 1 (a) ......... 4', 1), pg('Question 1 (a)\nWell answered.\nQuestion 2', 2), pg('Most gave 11.', 3)].join('\f'));
+  if (JSON.stringify(rep.map(x => x.question + ':' + x.text.replace(/\s+/g, ' ').trim())) !== JSON.stringify([':Contents Question 1 (a) ......... 4', '1a:Well answered.', '2:Most gave 11.'])) out.push('an examiner report read per question as ' + JSON.stringify(rep));
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('paper-furniture: ' + b));
