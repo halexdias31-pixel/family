@@ -17,6 +17,7 @@ const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']
 /* page furniture that must never reach a question's words (live, 25 Dec) */
 const JUNK = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
   ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
+const ANY = /^\s*Does not matter\s*$/; /* the Finder's any-answer choice */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 async function main() {
@@ -71,13 +72,13 @@ async function main() {
     else await pg.goto(base + '#' + p.at);
     /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
     let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;
-      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: /^\s*Does not matter\s*$/ }).first();
+      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: ANY }).first();
         if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
       await pg.waitForTimeout(250); }
     const ms = Date.now() - t;
     /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
        offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
-    const asking = n ? 0 : await pg.evaluate(() => [...document.querySelectorAll('#s-stuff button')].filter(b => !/^\s*Does not matter\s*$/.test(b.textContent)).length).catch(() => 0);
+    const asking = n ? 0 : await pg.evaluate(() => [...document.querySelectorAll('#s-stuff button')].filter(b => !ANY.test(b.textContent)).length).catch(() => 0);
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
