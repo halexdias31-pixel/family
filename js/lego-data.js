@@ -1,14 +1,15 @@
 // LEGO PUBLIC DATA, READ CHEAPLY (LEGO check, owner 25 Dec). tools/lego-data.js derives Rebrickable's public downloads into
 // data/rebrickable/ on deploy: colors.json, sets.json, set/<shard>.json (each set's real pieces) and part/<shard>.json (part -> sets, colours).
 // One shard function here, used by the builder and the site alike, so the two can never disagree.
+const LEGO_DATA_ = { shards: 256, hex: 16 };
 (function (root) {
   'use strict';
-  var SHARDS = 256;
+  var SHARDS = LEGO_DATA_.shards;
   // FNV-1a over the key's characters, two hex digits: an even spread of ~29k sets and ~50k parts over 256 small files.
   function shardOf(key) {
     var h = 0x811c9dc5;
     for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    var s = (h % SHARDS).toString(16);
+    var s = (h % SHARDS).toString(LEGO_DATA_.hex);
     return s.length < 2 ? '0' + s : s;
   }
   // THE ONE SOURCE of the public downloads (tools/lego-data.js and tools/lego-inventories.js read it from here).
