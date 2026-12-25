@@ -1046,12 +1046,14 @@
   },
   "legoVerifier": {
    "group": "tool",
+   "make": true,
    "noun": "parts check",
    "draw": "legoTask_",
    "source": "js/view.js"
   },
   "roomOrganiser": {
    "group": "tool",
+   "make": true,
    "noun": "room",
    "draw": "roomTask_",
    "source": "js/view.js"

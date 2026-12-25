@@ -581,11 +581,14 @@ function postDocketImport_(body, action, began) {
      added (its title, the newest of that title in their own cell), `f` one of the newTask details, `v` its value; one write of the cell. */
   if (S(body.edit).trim()) {
     const f = S(body.f), v = S(body.v).trim(), plan = docketPlanOf_(false, me);
-    if (!plan || (((SHARED_SETTINGS.newTask || {}).value || {}).details || []).indexOf(f) < 0 || !v) return jsonOut({ error: text_('err-docket-saved') });
+    /* WHAT IT IS, PICKED IN MAKE (25 Dec: anyone makes their own LEGO check or room organiser): an activity whose kinds entry says `make` */
+    const mk = f === 'activity' && (((typeof TASK_KINDS === 'object' && TASK_KINDS.activity) || {})[v] || {}).make === true;
+    if (!plan || ((((SHARED_SETTINGS.newTask || {}).value || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
     const t = plan.tasks.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
     if (!t) return jsonOut({ error: text_('err-docket-saved') });
     if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return jsonOut({ error: who.error }); t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; }
     else if (f === 'notes') t.notes = v.slice(0, LINE_MAX);
+    else if (mk) t.activity = v;
     else if (TASK_FORM_.moment.test(v)) t[f] = v; else return jsonOut({ error: text_('err-docket-saved') });
     const rest = Object.assign({}, plan.got || {}); delete rest.lists;
     const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
