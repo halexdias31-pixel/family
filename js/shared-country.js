@@ -39,8 +39,15 @@ function sayWords_(s) {
   for (const [part, at] of [['month', i => Date.UTC(COUNTRY_.anyYear, i, 1)], ['weekday', i => Date.UTC(COUNTRY_.mondayYear, 0, 1 + i)]])
     for (let i = 0, first = en(part, at(0)); i === 0 || en(part, at(i)) !== first; i++) if (en(part, at(i)) === t) {
       const w = new Intl.DateTimeFormat(locale_(), { [part]: 'long', timeZone: 'UTC' }).format(at(i)); return w.charAt(0).toUpperCase() + w.slice(1); }
-  const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], w = D && D[t.toLowerCase()];
-  return typeof w !== 'string' ? t : (/^[A-Z]/.test(t) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+  const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+  const one = s => { const w = D && D[s.toLowerCase()]; if (typeof w === 'string') return cap(w, s);
+    /* a word and its number (Level 7, Reading level 3): the word's, the number as it is */
+    const n = s.match(/^(.*\D) (\d+)$/), nw = n && D && D[n[1].toLowerCase()]; if (typeof nw === 'string') return cap(nw, s) + ' ' + n[2];
+    /* an English ordinal (6th) by the language's own pattern ({n}th) */
+    const o = s.match(/^(\d+)(st|nd|rd|th)$/), ow = o && D && D['{n}th']; return typeof ow === 'string' ? ow.replace('{n}', o[1]) : null; };
+  /* a list of words (Byzantine, Cretan): each its own, only when every one has one */
+  const whole = one(t); if (whole != null || !/, /.test(t)) return whole == null ? t : whole;
+  const parts = t.split(', ').map(one); return parts.every(p => p != null) ? parts.join(', ') : t;
 }
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
