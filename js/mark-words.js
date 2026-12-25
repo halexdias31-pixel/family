@@ -37,7 +37,7 @@ const MW_SPAG = /spelling|punctuation|\bspag\b|technical accuracy|grammar|vocabu
 const MW_EFFECT = /\b(?:suggests?|implies|conveys?|emphasi[sz]es|creates?|evokes?|highlights?|reveals?|connotes?|portrays?|presents?|makes the reader|the reader feels|shows? that|symboli[sz]es)\b/g;
 const MW_ENT = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', apos: "'", rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', ndash: '–', mdash: '—', minus: '-', times: '×', divide: '÷', deg: '°', pound: '£', hellip: '...' };
 /* PLAIN TEXT: tags to line breaks or spaces, entities decoded, curly quotes straight */
-const mwText_ = h => String(h == null ? '' : h).replace(/<li\b[^>]*>/gi, '\n• ').replace(/<\s*(?:br|\/p|\/li|\/div|\/tr|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
+const mwText_ = h => String(h == null ? '' : h).replace(/<li\b[^>]*>/gi, '\n• ').replace(/<\s*(?:br|\/?p|\/li|\/?div|\/tr|\/h\d)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
   .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&([a-z]+);/gi, (m, n) => MW_ENT[n.toLowerCase()] != null ? MW_ENT[n.toLowerCase()] : ' ')
   .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/−/g, '-');
 const mwWords_ = s => String(s).toLowerCase().replace(/'s\b/g, '').match(/[a-z][a-z'-]*[a-z]|[a-z]/g) || [];
@@ -99,12 +99,29 @@ function mwMeets_(alt, A) {
   const got = alt.terms.filter(t => mwHasTerm_(A, t)).length;
   return got >= (n <= MW_.allUpTo ? n : Math.ceil(n * MW_.share));
 }
+/* QUOTATIONS FROM THE EXTRACT (owner.json: use of quotation and evidence from the extract): words between quotation marks count where
+   the extract is not held; where it is, a quotation counts when most of its word pairs stand in the extract (case, punctuation, line
+   breaks, hyphen breaks and ellipses aside: a near match counts), and a run of words the extract holds counts unquoted. A word pair is the
+   least sequence; a quotation's share is the scheme's own quoteShare; an unquoted run is the extract's own quotation length (the median of
+   the quotations the answer marks, else two pairs). */
+const mwFlat_ = t => mwWords_(mwText_(t).replace(/(\w)\s*-\s*(\w)/g, '$1 $2').replace(/\.{3}|…/g, ' ')); /* mouse-like, mouse-⏎like and mouse...like alike */
+const mwPairs_ = w => w.slice(1).map((x, i) => w[i] + ' ' + x);
+function mwQuoted_(raw, source) {
+  const marked = (String(mwText_(raw)).match(/"[^"]{3,}"|'[^']{6,}'/g) || []).map(mwFlat_).filter(w => w.length);
+  if (!source) return marked.length;
+  const sw = mwFlat_(source), sp = new Set(mwPairs_(sw)), ss = new Set(sw);
+  const found = marked.filter(w => w.length === 1 ? ss.has(w[0]) : mwPairs_(w).filter(p => sp.has(p)).length >= Math.ceil((w.length - 1) * MW_.quoteShare)).length;
+  const lens = marked.map(w => w.length).sort((a, b) => a - b), run = Math.max(3, lens.length ? lens[lens.length >> 1] : 3);
+  const aw = mwFlat_(String(raw).replace(/"[^"]*"|'[^']{6,}'/g, ' | ')); let loose = 0, i = 0;
+  while (i + run <= aw.length) { if (mwPairs_(aw.slice(i, i + run)).every(p => sp.has(p)) && aw.slice(i, i + run).some(x => !MW_STOP.has(x))) { loose++; i += run; while (i < aw.length && sp.has(aw[i - 1] + ' ' + aw[i])) i++; } /* one run, however long */ else i++; }
+  return found + loose;
+}
 /* WHAT CAN BE MEASURED OF A LONG ANSWER, each 0..1: its length against the marks; its links (because, however…) and the effects it names
    (suggests, conveys…), for an analysis; its evidence: quotations (where the source is held, only those found in it), numbers, named
    examples; its paragraphs; its accuracy: sentences begun with a capital and ended with a stop, "i" written I, no letter three times running. */
 function mwFeatures_(A, raw, of, source) {
   const links = (A.low.match(MW_LINKS) || []).length + (A.low.match(MW_EFFECT) || []).length, src = source ? ' ' + mwWords_(mwText_(source)).join(' ') + ' ' : '';
-  const qs = (String(mwText_(raw)).match(/"[^"]{3,}"|'[^']{6,}'/g) || []).filter(q => { const w = mwWords_(q); return !src || w.length && src.indexOf(' ' + w.join(' ') + ' ') !== -1; }).length;
+  const qs = mwQuoted_(raw, source);
   const named = (String(mwText_(raw)).match(/(?<![.!?]\s|^)\b[A-Z][a-z]{2,}/g) || []).length, paras = String(raw).split(/\n+/).filter(p => mwWords_(p).length >= 8).length;
   const sents = String(mwText_(raw)).split(/(?<=[.!?])\s+/).map(t => t.trim()).filter(t => mwWords_(t).length >= 3);
   const tidy = sents.length ? sents.filter(t => /^["'(]?[A-Z0-9]/.test(t) && /[.!?]["')]?$/.test(t)).length / sents.length : 0;
@@ -118,27 +135,30 @@ function mwFeatures_(A, raw, of, source) {
     accuracy: Math.max(0, tidy - slips / Math.max(4, sents.length)) * Math.min(1, A.words.length / (MW_.wordsPerMark * 2)) };
 }
 /* ONE LADDER PLACED: the measured score to a level, then within it; never above what the measures reach: a level above the share of points
-   met (one level of grace) or the top level on a short answer is not given. */
+   met reaches (no grace) or the top level on a short answer is not given. */
 function mwPlace_(L, score, share, F, of) { /* called only for a relevant attempt: the lowest level's lowest mark at least */
   if (!L.length) return { marks: 0, level: 0 };
   if (score < MW_.floor) return { marks: Math.min(of, L[0].lo), level: L[0].n };
   let at = Math.min(L.length - 1, Math.floor(score * L.length - 1e-9));
-  const reach = Math.min(L.length - 1, Math.ceil(share * L.length)); if (at > reach) at = reach;
+  const reach = Math.max(0, Math.min(L.length - 1, Math.ceil(share * L.length) - 1)); if (at > reach) at = reach;
   if (at === L.length - 1 && L.length > 1 && F.length < MW_.topLength) at--;
   const band = L[at], into = at < Math.floor(score * L.length - 1e-9) ? 1 : score * L.length - at;
   return { marks: Math.min(of, band.lo + Math.round((band.hi - band.lo) * Math.max(0, Math.min(1, into)))), level: band.n };
 }
 /* THE ENTRY: { marks, of, level, met, missed } (a blank answer 0), or null where the scheme gives nothing to check. `lex` optional; `source`
    the extract a quotation must come from, where held; `task` the question's own words, for a writing task's relevance. */
-function markWordsMark_(scheme, answer, of, lex, source, task) {
+function markWordsMark_(scheme, answer, of, lex, source, task, extra) {
   const S = mwScheme_(scheme, of); if (!S) return null;
   const A = mwSays_(answer, lex), met = [], missed = [];
   if (!A.words.length && !A.nums.length) return { marks: 0, of: S.of, level: 0, met, missed: S.points.map(p => p.says) };
   let got = 0;
   S.points.forEach(p => { if (p.alts.some(a => mwMeets_(a, A))) { got += p.weight; met.push(p.says); } else missed.push(p.says); });
+  /* EXTRAS (mark words, the scheme's points, an essay rule's indicative points): each met adds credit up to the bar, never raises it */
+  const E = extra ? mwScheme_(extra, S.of) : null, bar = S.levels.length ? Math.max(1, Math.min(S.points.length, Math.ceil(Math.min(S.of, MW_.needMax) / 2))) : S.of;
+  if (E) E.points.forEach(p => { if (got < bar && p.alts.some(a => mwMeets_(a, A))) { got = Math.min(bar, got + p.weight); met.push(p.says); } });
   if (!S.levels.length) return { marks: Math.min(S.of, got), of: S.of, level: 0, met, missed };
   /* LEVELS: the share of points met (as many as the top level's marks need, at most every point), then the measured form */
-  const need = Math.max(1, Math.min(S.points.length, Math.ceil(Math.min(S.of, MW_.needMax) / 2))), share = Math.min(1, got / need), F = mwFeatures_(A, answer, S.of, source);
+  const need = bar, share = Math.min(1, got / need), F = mwFeatures_(A, answer, S.of, source);
   /* RELEVANCE: the scheme's terms said (an attempt meeting no whole point still earns the lowest level only if it says some); a writing task
      (a scheme with no content points of its own) by the task's own terms said, and its form: length, paragraphs, links, variety */
   const said = ts => { const u = [...new Set(ts)]; return u.length ? u.filter(t => mwHasTerm_(A, t)).length / u.length : 0; };
