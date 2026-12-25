@@ -117,10 +117,10 @@ function getAsks_(out, p, askedBy_) {
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
       /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, tasks.gs postTask_), as the site asks it (js/view.js askBody_). */
       const body = Object.assign({}, a.body, { action: 'item', item: a.ask.split(':')[0], door: a.ask.split(':')[1], personId: pid, token: S(p.token) });
-      VIDEOS_LAST_OK_ = true; /* the sign-in never waits on a Drive walk (videos-drive.gs videosAll_) */
+      VIDEOS_LAST_OK_ = true; VIDEOS_COLD_ = false; /* the sign-in never waits on a Drive walk (videos-drive.gs videosAll_) */
       let got; try { got = String(timed_(a.ask, () => postRun_(body, 'item', Date.now())).getContent()); } finally { VIDEOS_LAST_OK_ = false; }
       asks[a.ask] = JSON.parse(got);
-      if (asks[a.ask] && asks[a.ask].success && !POST_WROTE) cachePut_(key + a.ask, got, GET_ASKS_TTL);
+      if (asks[a.ask] && asks[a.ask].success && !POST_WROTE && !VIDEOS_COLD_) cachePut_(key + a.ask, got, GET_ASKS_TTL);
     } catch (err) { /* not in: the site asks for it itself */ }
   });
   JSONP_CB = cb;
