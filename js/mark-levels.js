@@ -589,7 +589,8 @@ function markSteps_(scheme, typed, of, html) {
    question already gives is no step (copied, not worked); the key's own values are the accuracy mark's; lines naming a special case, an answer
    not accepted or an alternative method are not read. The steps earn at most the marks less one: full marks are the key's alone, so a wrong
    final answer earns only what its working shows, never a wrong full score. because: owner */
-const WORKED_ = { look: 20, most: 1e9, slack: 0.006 }; /* how far back a value put in is looked for; the largest value read; a calculation's rounding slack */
+/* how far back a value put in is looked for; the largest value read; a calculation's rounding slack */
+const WORKED_ = { look: 20, most: 1e9, slack: 0.006 };
 const MARK_THOU_ = /(\d),(?=\d{3}(?!\d))/g; /* a comma grouping thousands (340,000) */
 const MARK_NUM_ = '(-?\\d+(?:\\.\\d+)?)(?:\\s*⁄\\s*(\\d+(?:\\.\\d+)?))?';
 function markWorkedOf_(scheme, of, html) {
