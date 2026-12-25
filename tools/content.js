@@ -362,8 +362,8 @@ const QIDEAS = {
     if (!c.apply) { console.log('(a dry run: --apply writes data/questions.json and taxonomy.json Maths.ideaNames)'); return; }
     if (c.t.changed) IM.writeCards('questions', c.q.rows, c.q.style);
     const file = path.join(L.ROOT, 'data', 'settings', 'taxonomy.json'), tax = JSON.parse(fs.readFileSync(file, 'utf8'));
-    tax.Maths = Object.assign(tax.Maths || {}, { ideaNames: c.names, dfe: c.CU.forFind('maths') });
-    tax.Science = Object.assign(tax.Science || {}, { ideaNames: c.sciNames, dfe: c.CU.forFind('science') });
+    tax.Maths = Object.assign(tax.Maths || {}, { ideaNames: c.names });
+    tax.Science = Object.assign(tax.Science || {}, { ideaNames: c.sciNames });
     fs.writeFileSync(file, JSON.stringify(tax, null, 1) + '\n');
     console.log('qideas: written to data/questions.json and data/settings/taxonomy.json');
   },
