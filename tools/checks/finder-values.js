@@ -3,7 +3,7 @@
    on the page, at several steps under Task, the facet offered offers every value its records in view hold, none missing; and the counts that
    rank the facets (js/shell.js DETAIL_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
-const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
+const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Answer&_guest=1', '#type=Task&category=Answer&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const detailValues = (', 'const detailValues = (...a) => detailValuesAll_(...a).slice(0, 2), detailValuesAll_ = ('),
   sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffTasksBuild_) over a sample */
 async function page(plant) {

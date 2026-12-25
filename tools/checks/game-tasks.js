@@ -14,10 +14,10 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Games', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffTasksBuild_(), games = xs.filter(x => categorySay_(x).say === 'Games'), by = a => xs.find(x => x.activity === a);
+    const xs = stuffTasksBuild_(), games = xs.filter(x => ((TASK_KINDS.activity || {})[x.activity] || {}).group === 'game'), by = a => xs.find(x => x.activity === a);
     EMU_OWN_ = [{ id: 'made-up', name: 'Made-up Game.nes' }]; /* the owner's list as if it were in hand: a guest's card still shows none of it */
     const html = ['flappy', 'emulator', 'chess4'].map(a => (by(a) ? card_(by(a), null, false, xs, xs) : '')).join('\n');
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;

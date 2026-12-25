@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Task&subject=Physics&category=Questions&exam=GCSE&_guest=1' /* (Physics & Maths Tutor's papers: the company worksheets, retired 22 Dec, were the Maths names) */, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000,
+  const pg = await SB.open({ as: 'none', at: '#type=Task&subject=Physics&category=Answer&exam=GCSE&_guest=1' /* (Physics & Maths Tutor's papers: the company worksheets, retired 22 Dec, were the Maths names) */, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000,
     js: plant ? t => t.replace('const sayTidy_ = s => sayPublished_(s) ? String(s) : ', 'const sayTidy_ = s => sayPublished_(s) ? String(s).toLowerCase() : ') : undefined });
   await require('../lib/site-browser.js').settled(pg);
   const said = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="madeBy"], #s-stuff [data-do="filter"][data-f="examBoard"], #s-stuff [data-do="filter"][data-f="company"]')].map(b => b.textContent.trim()));

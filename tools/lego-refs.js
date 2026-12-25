@@ -32,5 +32,6 @@ if (require.main === module) {
     rs.forEach(m => { (bins[Rec.binOf(m.len, m.wid)] = bins[Rec.binOf(m.len, m.wid)] || []).push(Rec.pack(p, m)); n++; }); if (rs.length) k++; }
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   for (const b in bins) fs.writeFileSync(path.join(OUT, b + '.json'), JSON.stringify(bins[b]));
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(Object.keys(bins))); // the bins there are, so the page asks for no other
   console.log(`lego-refs: ${n} references for ${k} of ${parts.length} parts in ${Object.keys(bins).length} size bins -> ${OUT}`);
 }

@@ -5,7 +5,7 @@
    asked afresh after an answer.
    because: should.now+should.true */
 'use strict';
-const AT = '#type=Task&category=Questions&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1'; /* then a set of several questions, drawn whole */
+const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1'; /* then a set of several questions, drawn whole */
 /* THE PAGE IS TIME-BOXED (a broken mark can leave it busy for ever): an unplanted run takes ~10 s; a page not done in PAGE_MS is a fault. */
 const PAGE_MS = 40000;
 const PLANTS = { none: t => t.replace("w: !tr ? 'mark-unanswered' :", "w: !tr ? 'mark-none' :"), /* an untried card says another value: Unanswered holds none */

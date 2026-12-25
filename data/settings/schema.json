@@ -110,6 +110,12 @@
         "activity": "calculator",
         "sharedWith": ["$guest"]
        }, {
+        "say": "THE CHEAT SHEET MAKER IS A TOOL (owner, 25 Dec; the older site's cheat sheet tool back): one task anyone sees, under Task › Tool; a learner picks lines from the formula sheets the site holds and they are fitted onto one A4 sheet to print (js/cheatsheet.js cheatSheetBoard_, loaded on demand). Proven by tools/checks/cheat-sheet.js.",
+        "id": "cheat-sheet",
+        "title": "Cheat sheet",
+        "activity": "cheatsheet",
+        "sharedWith": ["$guest"]
+       }, {
         "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "flappy-bird",
         "title": "Flappy Bird",
@@ -220,7 +226,7 @@
         "videoYear": { "type": "word" },
         "videoCategory": { "type": "word", "say": "the subfolder the file is in (owner, 7 Dec: subfolders, e.g. Notflix kids, Documentaries, shared), derived, never typed" },
         "dfe":       { "type": "text", "say": "THE NODES A TASK TEACHES (tools/lib/curriculum.js: its first name kept, so no stored question changes): space-separated node ids of the subject trees; read only through its parts.", "parts": { "country": { "part": "country", "from": "curriculumOf_", "note": "EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language): the countries whose curriculum teaches it, derived from the views that exist (settings.json curriculumViews and the trees, js/settings.js curricula), named in the person's language" }, "skill": { "part": "skill", "from": "curriculumOf_", "step": false, "card": true, "within": "country", "says": "curricula", "note": "said on the card (`card`), never a Finder step (one value a card, nearly: a name, not a split); with a country chosen only that country's (`within`): a country's own skill codes that point at its nodes (BNCC: EF06MA01), each tag its code, tapped to say its statement as the document prints it (`says`)" } } },
-        "paperSide": { "type": "word", "say": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (kinds.json question answer.side); which one is an ordinary choice, Does not matter shows both." },
+        "paperSide": { "type": "word", "find": { "after": "set" }, "say": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (kinds.json question answer.side); which one is an ordinary choice, Does not matter shows both." },
         "paperSection": { "type": "word", "find": { "under": "set" }, "say": "A paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); asked whenever it splits (owner, 15 Nov)." },
         "paperCode": { "type": "word", "find": { "under": "set" }, "say": "THE PAPER'S OWN CODE (owner, 24 Dec: borrowed sets stay apart by source; a Finder step tells papers apart): asked whenever papers of one name split by it (OCR History A Y101/01 to Y113/01, each \"Paper 01\"), never otherwise." },
         "question":  { "type": "word", "find": { "under": "set" }, "parts": { "part": { "part": "part", "from": "qSplitOf_", "under": "question", "note": "the part's letter, as the paper prints it" }, "subPart": { "part": "sub", "from": "qSplitOf_", "under": "part", "note": "the roman numeral, as the paper prints it" } }, "say": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen." },
@@ -505,7 +511,9 @@
  },
  "activities": {
   "say": "THE ONE ACTIVITY TABLE (owner, 10 Dec: one table, activity to everything said of it): every activity an item may carry (`activity`): what it is kept in, its shelf, its facets, how its body is drawn. `library: true` marks a learning activity (js/shell.js LIBS_). THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store` says where its private half is kept, never assumed: `tab` on its own Ledger tab (`tab`; the questions, 70 MB, stay there: owner, 10 Dec), `things`, a row of kind task with that activity (backend/library-tasks.gs), not on a tab of its own. AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived). tools/checks/one-activity.js fails on a second table.",
+  "reading": {"plural": "read", "say": "WHAT YOU DO WITH A CARD (owner, 25 Dec, owner.json Model and tasks; PR #2951): the Task step offers Read, Answer and Use (games are used): each activity's `group` names which, followed to its end (js/view.js categorySay_); each said by its `plural`, the verb."},
   "question": {
+   "plural": "answer",
    "library": true,
    "store": "tab",
    "tab": "lib_questions",
@@ -772,6 +780,7 @@
    }
   },
   "content": {
+   "does": "reading",
    "library": true,
    "store": "tasks",
    "name": "textbooks",
@@ -792,6 +801,7 @@
    ]
   },
   "practical": {
+   "does": "reading",
    "library": true,
    "facetsRead": [
     "madeBy"
@@ -820,6 +830,7 @@
    ]
   },
   "insert": {
+   "does": "reading",
    "library": true,
    "store": "tasks",
    "name": "inserts",
@@ -835,6 +846,7 @@
    ]
   },
   "libcard": {
+   "does": "reading",
    "noun": "set text",
    "library": true,
    "facetsRead": [
@@ -974,10 +986,12 @@
    }
   },
   "tool": {
+   "plural": "use",
    "noun": "tool",
    "say": "A TOOL WITH NOTHING TO DRAW YET (owner, 21 Dec: no free-typed label): a stub tool is said under Tools by this activity."
   },
   "game": {
+   "does": "tool",
    "noun": "game"
   },
   "idea": {
@@ -995,6 +1009,12 @@
    "noun": "calculator",
    "draw": "calcPad_",
    "source": "js/view.js"
+  },
+  "cheatsheet": {
+   "group": "tool",
+   "noun": "cheat sheet",
+   "draw": "cheatSheetBoard_",
+   "source": "js/cheatsheet.js"
   },
   "flappy": {
    "group": "game",
@@ -1047,6 +1067,7 @@
    "source": "js/view.js"
   },
   "icon": {
+   "does": "reading",
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
    "is": "thing",
    "thing": {

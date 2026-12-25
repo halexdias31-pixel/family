@@ -19,7 +19,7 @@ async function walk(plant) {
   const row = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')];
     return { f: [...new Set(bs.map(b => b.dataset.f))], v: bs.map(b => b.dataset.v), say: bs.map(b => b.textContent.trim()), chosen: STUFF.filters.map(x => x.detail) }; });
   const tap = (v, f) => pg.evaluate(([v, f]) => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(b => (b.dataset.v === v || b.textContent.trim() === v) && (!f || b.dataset.f === f)); if (b) b.click(); return !!b; }, [v, f]);
-  const asked = [], left = ['Task', 'Questions', 'Maths', '@family', 'KS4'];
+  const asked = [], left = ['Task', 'Answer', 'Maths', '@family', 'KS4'];
   let label = null;
   for (let k = 0; k < 30; k++) { await SB.settled(pg); const r = await row(); if (!r.f.length) break;
     r.f.forEach(f => { if (asked.indexOf(f) === -1) asked.push(f); });

@@ -34,12 +34,12 @@ async function main() {
   const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
   /* WHICH PAPERS: every question set in the library, one per board and level first (seeded order), then the rest by seed */
   const p0 = await (await ctx()).newPage(); await backend(p0);
-  await p0.goto(base + '#type=Task&category=Questions'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
+  await p0.goto(base + '#type=Task&category=Answer'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
     const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
-      const q = ['type=Task', 'category=Questions'], have = {};
+      const q = ['type=Task', 'category=Answer'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
       q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); const code = (d => d && detailOwn_(d, T)[0])(typeof detailDef_ === 'function' && detailDef_('paperCode')); out.push({ id: T.paper_id, code: code == null ? '' : String(code), at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
     return out; }, FIELDS);
@@ -68,7 +68,7 @@ async function main() {
     if (kept) { c = slot.c; pg = slot.pg; slot.uses++; } else { if (slot && slot.c) await slot.c.close().catch(() => {}); c = await ctx(); pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
       if (slot) { await pg.route(/\.(png|jpe?g|gif|webp|woff2?|ttf|mp4|mp3)(\?|$)/i, r => r.abort()); Object.assign(slot, { c, pg, uses: 1 }); } }
     const t = Date.now();
-    if (kept) { await pg.evaluate(() => { location.hash = '#type=Task&category=Questions'; }); await pg.waitForFunction(() => !document.querySelector('#s-stuff article.card'), null, { timeout: 8000 }).catch(() => {}); await pg.evaluate(a => { location.hash = '#' + a; }, p.at); }
+    if (kept) { await pg.evaluate(() => { location.hash = '#type=Task&category=Answer'; }); await pg.waitForFunction(() => !document.querySelector('#s-stuff article.card'), null, { timeout: 8000 }).catch(() => {}); await pg.evaluate(a => { location.hash = '#' + a; }, p.at); }
     else await pg.goto(base + '#' + p.at);
     /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
     let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;

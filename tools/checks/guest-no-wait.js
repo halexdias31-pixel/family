@@ -6,7 +6,7 @@
 const PLANT = t => t.replace("keep_('permissions', permsOf_(p));", "void 0;");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', stall: true, at: '#type=Task&category=Questions&subject=Maths&keyStage=KS4', js: plant ? PLANT : undefined, ready: false, settle: 4000, timeout: 120000 });
+  const pg = await SB.open({ as: 'none', stall: true, at: '#type=Task&category=Answer&subject=Maths&keyStage=KS4', js: plant ? PLANT : undefined, ready: false, settle: 4000, timeout: 120000 });
   const r = await pg.evaluate(() => ({ text: document.getElementById('s-stuff').innerText.replace(/\s+/g, ' ').slice(0, 200), hash: location.hash, payload: !!window.PAYLOAD_IN }));
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
