@@ -200,8 +200,13 @@ function chOutcome_(pos) {
 /* THE GAME IN PLAY, one per device and visit (never stored: two people at one board need nothing kept). */
 const CHESS = { pos: chNewGame_(), pick: -1, promo: null, last: null };
 const CH_GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+/* each piece's words key, chess-<name> (words.json, every language) */
 const CH_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const chSide_ = s => (s === CH_WHITE ? 'White' : 'Black');
+/* each side's words key, side-<name> */
+const CH_SIDE_ = { w: 'white', b: 'black' };
+const chPiece_ = c => text_('chess-' + CH_NAME[c.toLowerCase()]);
+const chOf_ = (side, c) => text_('chess-piece-of', { side: text_('side-' + side).toLowerCase(), piece: chPiece_(c) });
+const chSide_ = s => text_('side-' + CH_SIDE_[s]);
 const chSq_ = i => CH_FILES[chFile_(i)] + (CH_SIDE - chRank_(i));
 /* THE GAME IS OVER, and why: mate, stalemate, fifty moves, or too little left to mate. */
 function chessEnd_(pos) {
@@ -212,11 +217,11 @@ function chessEnd_(pos) {
 }
 function chessSay_() {
   const p = CHESS.pos, end = chessEnd_(p), side = chSide_(p.turn), other = chSide_(p.turn === CH_WHITE ? CH_BLACK : CH_WHITE);
-  if (end === 'mate') return 'Checkmate — ' + other + ' wins';
-  if (end === 'stalemate') return 'Stalemate — a draw';
-  if (end) return 'A draw';
-  if (CHESS.promo) return side + ' — promote the pawn to';
-  return side + ' to move' + (chInCheck_(p, p.turn) ? ' — check' : '');
+  if (end === 'mate') return text_('chess-mate', { side: other });
+  if (end === 'stalemate') return text_('chess-stalemate');
+  if (end) return text_('chess-draw');
+  if (CHESS.promo) return text_('chess-promote', { side });
+  return text_(chInCheck_(p, p.turn) ? 'chess-check' : 'chess-to-move', { side });
 }
 /* ONE MOVE TRIED: played if it is legal (a promotion needs its piece), else refused and the position unchanged. */
 function chessTry_(from, to, promote) {
@@ -240,10 +245,10 @@ function chessBoard_() {
     if (i === CHESS.pick) cls.push('pick'); if (hit) cls.push(c !== '_' || hit.enpassant ? 'take' : 'can');
     if (CHESS.last && (i === CHESS.last.from || i === CHESS.last.to)) cls.push('last'); if (i === chk) cls.push('chk');
     if (c !== '_') cls.push(chIsWhite_(c) ? 'wp' : 'bp');
-    const who = c === '_' ? '' : ', ' + (chIsWhite_(c) ? 'white ' : 'black ') + CH_NAME[c.toLowerCase()];
+    const who = c === '_' ? '' : ', ' + chOf_(CH_SIDE_[chIsWhite_(c) ? CH_WHITE : CH_BLACK], c);
     return { i, cls, act: 'chess-sq', label: chSq_(i) + who, glyph: c === '_' ? '' : CH_GLYPH[c.toLowerCase()] }; });
-  const promo = CHESS.promo ? '<p class="chess-promo">' + 'QRBN'.split('').map(q => '<button type="button" class="pc ' + (p.turn === CH_WHITE ? 'wp' : 'bp') + '" data-do="chess-promo" data-p="' + q + '" aria-label="' + CH_NAME[q.toLowerCase()] + '">' + CH_GLYPH[q.toLowerCase()] + '</button>').join('') + '</p>' : '';
-  return boardDraw_(8, sq, 'chess board', end ? ' is-over' : '') + promo + '<p class="chess-say" aria-live="polite">' + chessSay_() + '</p>';
+  const promo = CHESS.promo ? '<p class="chess-promo">' + 'QRBN'.split('').map(q => '<button type="button" class="pc ' + (p.turn === CH_WHITE ? 'wp' : 'bp') + '" data-do="chess-promo" data-p="' + q + '" aria-label="' + chPiece_(q) + '">' + CH_GLYPH[q.toLowerCase()] + '</button>').join('') + '</p>' : '';
+  return boardDraw_(8, sq, text_('chess-board'), end ? ' is-over' : '') + promo + '<p class="chess-say" aria-live="polite">' + chessSay_() + '</p>';
 }
 /* A TAP ON THE BOARD: a finished game starts again; a piece of the side to move is picked; a picked piece goes to a square it may reach;
    anything else is refused and only the pick is let go. */
