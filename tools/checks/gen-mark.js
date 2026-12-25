@@ -25,7 +25,7 @@ function load(read, plant) {
   const sm = (PLANTS[plant] || (s => s))(read('js/shared-marking.js'));
   const box = { WORDS_FILE: {}, module: undefined };
   vm.runInNewContext(sm + '\n' + read('js/mark-levels.js') + '\nthis.M = markAnswer_;', box);
-  const ts = {}; vm.createContext(ts); vm.runInContext(read('js/cards-render.js') + '\n' + read('js/shared-typeset.js') + '\nthis.T = typeset_;', ts);
+  const ts = { text_: k => k }; vm.createContext(ts); vm.runInContext(read('js/cards-render.js') + '\n' + read('js/shared-typeset.js') + '\nthis.T = typeset_;', ts);
   return { M: box.M, T: ts.T, D: { rows: require('../lib/marking-rows.js')(read) } };
 }
 /* THE OTHER WAYS A CHILD TYPES THE SAME KEY (each must be right wherever the key is) */

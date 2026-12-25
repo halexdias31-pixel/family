@@ -17,7 +17,7 @@ async function page(plant) {
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let ch = read('js/chess.js'), gm = read('js/games.js'), css = read('css/030-card.css');
-  if (p === 'table') gm = gm.replace("return boardDraw_(C4_N, cells, 'chess for four')", "return '<table class=\"chess4\">' + cells.length + '</table>' + ''");
+  if (p === 'table') gm = gm.replace("return boardDraw_(C4_N, cells, text_('chess-four-board'))", "return '<table class=\"chess4\">' + cells.length + '</table>' + ''");
   if (p === 'fixed') css = css.replace('grid-template-columns: repeat(var(--n, 8), 1fr);', 'grid-template-columns: repeat(var(--n, 8), 2.5rem);');
   if (p === 'glyphs') gm = gm.replace("glyph: c ? CH_GLYPH[c.p] : ''", "glyph: c ? '\\u2654' : ''");
   { const g = got(p === 'own2' ? 'own2' : ''); if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || ''));
@@ -26,7 +26,7 @@ function run(read, tracked, plant) {
   if (!/\.card \.chess, \.card \.chess-promo \{[^}]*grid-template-columns: repeat\(var\(--n, 8\), 1fr\);[^}]*width: min\(100%,/.test(css)) out.push('the board is not --n equal columns no wider than the card');
   if (!/\.card \.chess > \*, \.card \.chess-promo > \* \{[^}]*min-width: 0;[^}]*font-size: calc\(var\(--board-fs\) \* 8 \/ var\(--n, 8\)\)/.test(css)) out.push('the board\'s cells do not shrink with the board');
   /* run the four-player board */
-  try { const box = { DO_: {}, paint() {}, CH_NAME: { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' } };
+  try { const box = { DO_: {}, paint() {}, text_: k => k, chOf_: (s, p) => s + ' ' + p };
     const src = ch.match(/const CH_GLYPH = [^\n]*/)[0] + '\n' + ch.match(/function boardDraw_\([\s\S]*?\n\}/)[0] + '\n' + gm.slice(gm.indexOf('const C4_BOARD_'), gm.indexOf("Object.assign(DO_, { 'chess4-sq'")) + '\nthis.h = chess4Board_();';
     vm.runInNewContext(src, box); const h = box.h;
     if (!/style="--n: 14"/.test(h)) out.push('chess for four is not a 14 × 14 board');

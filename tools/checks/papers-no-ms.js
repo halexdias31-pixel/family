@@ -31,6 +31,10 @@ function run(read, tracked, plant) {
   { const B = require('../lib/backend-vm.js').load({ at: true, src: plant && plant.door != null ? { 'library-machine.gs': plant.door } : {} }); let r;
     try { r = B.$('[libMachineRowOk_({ id: "Q-X-1", html: "<p>q</p>" }), libMachineRowOk_({ id: "Q-X-1", html: "<p>q</p>", answer: "7" })].join()'); } catch (e) { r = 'threw: ' + e.message; }
     if (r !== 'true,true') bad.push('the machine door refuses a question sent without its answer: ' + r); }
+  /* AN EXAMINER REPORT'S WORDS PER QUESTION GO IN BY THE SAME DOOR, never with an answer or a card */
+  { const B = require('../lib/backend-vm.js').load({ at: true, src: plant && plant.door != null ? { 'library-machine.gs': plant.door } : {} }); let r;
+    try { r = B.$('[libMachineRowOk_({ id: "R-P-AQA-8300-1906-1H-17", html: "<p>Most gave 11.</p>" }), libMachineRowOk_({ id: "R-P-AQA-8300-1906-1H", html: "<p>General</p>" }), libMachineRowOk_({ id: "R-P-AQA-8300-1906-1H-17", html: "<p>x</p>", answer: "7" }), libMachineRowOk_({ id: "R-X", html: "<p>x</p>" })].join()'); } catch (e) { r = 'threw: ' + e.message; }
+    if (r !== 'true,true,false,false') bad.push('the machine door does not take an examiner report per question (and only that): ' + r); }
   /* A QUESTION WITH NO KEY CAN NOT BE MARKED YET, RUN (js/mark-levels.js markKeyed_): no key, rule or type rule is unkeyed, a key keyed; the page
      route (a question no code can mark says so, never a number) is proven by tools/checks/answer-path.js, its break `unmarked` */
   { const ml = plant && plant.marks != null ? plant.marks : read('js/mark-levels.js'), K = { markRulesOf_: () => [], markTypeRule_: () => null };
