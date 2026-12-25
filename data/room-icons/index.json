@@ -1,4 +1,4 @@
-{"say":"THE ROOM'S PICTURES (tools/room-icons.js): [hexcode, OpenMoji annotation, OpenMoji tags, CLDR pt label, CLDR pt tags]; each picture is data/room-icons/<hexcode>.json (the inside of a 72 x 72 SVG)","source":"OpenMoji 17.0.0 (CC BY-SA 4.0); emojibase-data 18.0.0 pt (Unicode CLDR)","icons":[["1F435","monkey face","animal, banana, face, monkey","rosto de macaco","animal, macaco, rosto"],
+{"say":"THE ROOM'S PICTURES (tools/room-icons.js): [hexcode, OpenMoji annotation, OpenMoji tags, CLDR pt label, CLDR pt tags]; each picture is data/room-icons/<hexcode>.json (the inside of a 72 x 72 SVG)","source":"OpenMoji 17.0.0 (CC BY-SA 4.0); emojibase-data 18.0.0 pt (Unicode CLDR)","viewBox":"0 0 72 72","icons":[["1F435","monkey face","animal, banana, face, monkey","rosto de macaco","animal, macaco, rosto"],
 ["1F412","monkey","animal, banana","macaco","animal"],
 ["1F98D","gorilla","animal","gorila","animal, macaco"],
 ["1F9A7","orangutan","animal, ape, monkey","orangotango","macaco, primata"],

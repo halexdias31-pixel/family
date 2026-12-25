@@ -87,7 +87,7 @@ function faults(read, plant) {
   const missing = THINGS.filter(n => !T.some(x => x.name === n && x.aria === n && (x.drawn || x.faces >= 3)));
   if (missing.length) out.push('a thing has no picture or box (or no name for a screen reader): ' + JSON.stringify(missing));
   const X = JSON.parse(read('data/room-icons/index.json')), row = {}; X.icons.forEach(e => { row[e[0]] = e; });
-  const words = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean).map(w => w.replace(/s$/, ''));
+  const words = s => String(s || '').toLowerCase().split(/[\s,.:;()-]+/).filter(Boolean).map(w => w.replace(/s$/, ''));
   [['Printer', 'printer'], ['Computer', 'computer'], ['Impressora', 'printer'], ['Books', 'book']].forEach(([n, w]) => { const x = T.find(y => y.name === n), e = x && row[x.hex];
     if (!e || words(e[1]).indexOf(w) === -1) out.push(n + ' is not drawn as a picture the source annotates "' + w + '": ' + (e ? e[1] : x && x.hex)); });
   T.filter(x => x.hex).forEach(x => { const e = row[x.hex]; if (!e || !words(x.name).some(w => words(e[1]).concat(words(e[3])).indexOf(w) !== -1)) out.push('the picture for ' + x.name + ' is not one the source\'s words name: ' + (e ? e[1] : x.hex)); });

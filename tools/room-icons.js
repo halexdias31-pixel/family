@@ -18,11 +18,12 @@ const pt = {}; JSON.parse(fs.readFileSync(path.join(eb, 'pt', 'data.json'), 'utf
 const omv = JSON.parse(fs.readFileSync(path.join(om, 'package.json'), 'utf8')).version, ebv = JSON.parse(fs.readFileSync(path.join(eb, 'package.json'), 'utf8')).version;
 const rows = JSON.parse(fs.readFileSync(path.join(om, 'data', 'openmoji.json'), 'utf8')).filter(e => GROUPS.includes(e.group) && !e.skintone && !/flag/i.test(e.subgroups || ''));
 fs.readdirSync(OUT).filter(f => /\.(svg|json)$/.test(f) && f !== 'index.json').forEach(f => fs.unlinkSync(path.join(OUT, f)));
-const icons = [];
+const icons = []; let viewBox = '';
 rows.forEach(e => { const f = path.join(om, 'black', 'svg', e.hexcode + '.svg'); if (!fs.existsSync(f)) return;
-  const svg = fs.readFileSync(f, 'utf8').replace(/<\?xml[^>]*>/, '').replace(/\s+id="[^"]*"/g, '').replace(/#000000|#000\b/gi, 'currentColor').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const raw = fs.readFileSync(f, 'utf8'), vb = (/viewBox="([^"]+)"/.exec(raw) || [])[1]; if (viewBox && vb !== viewBox) throw new Error(e.hexcode + ': another viewBox ' + vb); viewBox = vb;
+  const svg = raw.replace(/<\?xml[^>]*>/, '').replace(/\s+id="[^"]*"/g, '').replace(/#000000|#000\b/gi, 'currentColor').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
   fs.writeFileSync(path.join(OUT, e.hexcode + '.json'), JSON.stringify(svg));
   const p = pt[key(e.hexcode)] || {};
   icons.push([e.hexcode, e.annotation, String(e.tags || ''), p.label || '', (p.tags || []).join(', ')]); });
-fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ say: 'THE ROOM\'S PICTURES (tools/room-icons.js): [hexcode, OpenMoji annotation, OpenMoji tags, CLDR pt label, CLDR pt tags]; each picture is data/room-icons/<hexcode>.json (the inside of a 72 x 72 SVG)', source: 'OpenMoji ' + omv + ' (CC BY-SA 4.0); emojibase-data ' + ebv + ' pt (Unicode CLDR)', icons }).replace(/\],\[/g, '],\n['));
+fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ say: 'THE ROOM\'S PICTURES (tools/room-icons.js): [hexcode, OpenMoji annotation, OpenMoji tags, CLDR pt label, CLDR pt tags]; each picture is data/room-icons/<hexcode>.json (the inside of a 72 x 72 SVG)', source: 'OpenMoji ' + omv + ' (CC BY-SA 4.0); emojibase-data ' + ebv + ' pt (Unicode CLDR)', viewBox, icons }).replace(/\],\[/g, '],\n['));
 console.log('room-icons: ' + icons.length + ' pictures');
