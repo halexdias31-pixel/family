@@ -2,7 +2,7 @@
    owner must almost never meet an error; never a wrong score"). The questions as tools/lib/qgen.js emit makes them (every one, every set) go
    to tools/gen-solve.py, which reads only their words and works each answer out again in exact fractions with its own solvers, then reads
    the words for an unfilled slot, a plural after 1, float noise, a number lost before its unit, a key that lost its number, a planted wrong
-   answer that is one of the key's own forms, and the same words twice in one set. Any disagreement is a fault: fixed in the template or
+   answer that is one of the key's own forms, the same words twice in one set, and a word twice running ("it and and", 25 Dec). Any disagreement is a fault: fixed in the template or
    the generator, never here. A floor on how many it works out (SOLVED) keeps it looking as the questions grow.
    Planted: a key one more than its answer; a key that lost its number (the 1 of 1p dropped, 25 Dec); a planted wrong answer that is the
    key; a set showing one question twice; the solvers working nothing out. because: owner (never a wrong score; every fault a permanent check) */
@@ -24,6 +24,7 @@ const PLANTS = {
   wrong: qs => { const q = qs.find(x => x.wrong != null && x.accept); q.wrong = q.accept.split('|')[0].trim(); },
   twice: qs => { const i = qs.findIndex(x => /^Q-GEN-area-rect-/.test(x.id)); qs.splice(i + 1, 0, Object.assign({}, qs[i], { id: qs[i].id + '-again' })); },
   blind: qs => { qs.forEach(x => { x.html = '<p>?</p>'; }); },
+  twiceWord: qs => { const q = qs.find(x => /^Q-GEN-cuboid-/.test(x.id)); q.html = q.html.replace(/<p>/, '<p>Distinguish between it and and the term. '); },
 };
 function faults(plant) {
   let qs; try { qs = made().map(q => Object.assign({}, q)); } catch (e) { return ['the generated questions could not be made: ' + e.message]; }
@@ -44,5 +45,5 @@ function faults(plant) {
 module.exports = { fail: 'a generated question\'s answer, worked out again apart, is not its key (or its words are not whole)', pass: 'every generated question worked out again agrees with its key, and its words are whole',
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'a key one more than its answer', p: 'off' }, { what: 'a key that lost its number (1p as p)', p: 'lost' }, { what: 'a planted wrong answer that is the key', p: 'wrong' },
-    { what: 'one question twice in a set', p: 'twice' }, { what: 'the solvers working nothing out', p: 'blind' }] };
+    { what: 'one question twice in a set', p: 'twice' }, { what: 'the solvers working nothing out', p: 'blind' }, { what: 'a word twice running ("it and and the term")', p: 'twiceWord' }] };
 if (require.main === module) { const f = faults(process.argv[2] || null); f.forEach(x => console.log('  ' + x)); process.exit(f.length ? 1 : 0); }

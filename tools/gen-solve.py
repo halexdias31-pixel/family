@@ -972,6 +972,10 @@ def word_faults(data):
             if re.search(r'\{[^}]*\}|\bundefined\b|\bNaN\b|Infinity|\[object|\bnull\b', tt): out.append((q['id'], 'an unfilled slot', tt))
             if re.search(r'(?<![\d.,])1 (boys|girls|children|people|sweets|marbles|beads|pictures|tickets|builders|cards|apples|pets|lots|groups)\b', tt): out.append((q['id'], 'a plural after 1', tt))
             if re.search(r'\d\.\d{7,}', tt) and 'standard form' not in tt and 'científica' not in tt: out.append((q['id'], 'float noise', tt))
+            # a word said twice running ("between it and and the term", 25 Dec), outside a quotation (a passage quoted as printed) and beyond one
+            # letter ("is the letter a a vowel"; Portuguese "de A a partir"); a reading lesson's drill of one word ("so, so") has a mark between
+            m = re.search(r'(?i)\b([a-zà-ÿ]{2,}) \1\b', re.sub(r'“[^”]*”?', ' ', tt))
+            if m and not re.search(r'(?i)\b(had had|that that)\b', m.group(0)): out.append((q['id'], 'a word twice running ("' + m.group(0) + '")', tt))
             if re.search(r'\b(?:go|goes|going|count|counts|jump|jumps) (?:up |down |on |back )?in s\b|\bin steps of s\b', tt): out.append((q['id'], 'a number lost before its unit', tt))
         if q.get('accept') and re.search(r'\d\.\d{7,}|\bNaN\b|undefined|Infinity', q['accept']): out.append((q['id'], 'float noise in the key', q['accept']))
         if q.get('accept') and any(re.fullmatch(r'[pms]', a) for a in alts(q)) and re.search(r'\d', t): out.append((q['id'], 'a key that lost its number', q['accept']))
