@@ -10,6 +10,8 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
 (function (root) {
   'use strict';
   var K = LEGO_RECOG_;
+  // the plain part of a printed one (js/lego-data.js, loaded before this file in the page)
+  var plainOf = (typeof module === 'object' && module.exports) ? require('./lego-data.js').plainOf : function (p) { return root.LegoData.plainOf(p); };
   function srgb2lin(c) { c /= K.byte; return c <= K.srgbKnee ? c / K.srgbLinear : Math.pow((c + K.srgbOff) / (1 + K.srgbOff), K.srgbGamma); }
   var LIN = []; for (var i = 0; i <= K.byte; i++) LIN[i] = srgb2lin(i);
   function lab(r, g, b) {
@@ -155,7 +157,7 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
   // AGAIN, KNOWING THE SET (given by the person, or worked out): only the set's parts, each in only its colours in the set.
   function again(found, refs, pal, inv) {
     // a printed part (…pr0001, …pat01) has its plain part's shape: the plain part's references stand in for it, under the printed id
-    var cols = {}, plain = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); plain[r[0].replace(/(pr|pat)\d.*$/, '')] = r[0]; });
+    var cols = {}, plain = {}; inv.p.forEach(function (r) { (cols[r[0]] = cols[r[0]] || []).push(r[1]); plain[plainOf(r[0])] = r[0]; });
     var mine = []; refs.forEach(function (r) { if (r.part in cols) mine.push(r); else if (r.part in plain && !(plain[r.part] in cols && refs.some(function (q) { return q.part === plain[r.part]; }))) mine.push(Object.assign({}, r, { part: plain[r.part] })); });
     return found.map(function (f) { var j = decide(f.m, partOf(f.m, mine, 5), pal, function (p) { return cols[p]; });
       return Object.assign({}, f, j ? { part: j.part, color: j.color } : {}); });
