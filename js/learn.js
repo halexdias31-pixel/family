@@ -482,13 +482,13 @@ function learnPad_(x, t, done) {
 }
 /* THE RULER-PROTRACTOR (owner, 25 Dec, owner.json "Diagrams and drawing": one tool, a ruler with a protractor on it, opened by a tag on the
    drawing): laid over the figure in the figure's own units (its viewBox), so its centimetres are the paper's (js/mark-draw.js rulerRead_):
-   its edge from zero `a` to `b`, marked every centimetre and numbered, a half protractor at its zero marked every ten degrees, and an arm to
+   its edge from zero `a` to `b`, marked each centimetre and numbered, a half protractor at its zero marked each ten degrees, and an arm to
    `c`; the length a to b and the angle b a c said beside its zero. A finger drags its zero, its end or its arm's end; on its body it moves
    whole. The reading is typed as the answer, marked within the scheme's tolerance as any number. */
 LEARN.rulers = {};
 const learnVb_ = svg => { const m = /viewBox\s*=\s*["']([^"']+)["']/i.exec(String(svg || '')), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : []; return v.length === 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0 ? v : null; };
 /* its sizes as shares of the figure's shorter side; `line` the site's 1.5 px, kept at any zoom */
-const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: -Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, every: 10, grip: 0.035, font: 0.035, readFont: 1.4, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
+const LEARN_RULER_ = { at: [0.15, 0.75], long: 0.6, arm: 0.45, armTurn: -Math.PI / 3, edge: 0.06, tick: 0.5, tickLong: 0.9, degStep: 10, grip: 0.035, font: 0.035, readFont: 1.4, ring: 32, cmDigits: 1, degDigits: 0, line: 1.5 };
 const learnRulerNew_ = vb => { const Q = LEARN_RULER_, W = Math.min(vb[2], vb[3]), a = [vb[0] + vb[2] * Q.at[0], vb[1] + vb[3] * Q.at[1]];
   return { a, b: [a[0] + vb[2] * Q.long, a[1]], c: [a[0] + W * Q.arm * Math.cos(Q.armTurn), a[1] + W * Q.arm * Math.sin(Q.armTurn)] }; };
 function learnRuler_(t, vb, R) {
@@ -499,7 +499,7 @@ function learnRuler_(t, vb, R) {
   for (let k = 0; k * pt / 2 <= L; k++) { const big = k % 2 === 0, q = at(k * pt / 2, 0); o.push(line([q, at(k * pt / 2, h * (big ? Q.tickLong : Q.tick))]));
     if (big) { const tq = at(k * pt / 2, h * Q.tickLong); o.push(pill_('svg-text', { attrs: { x: rd(tq[0]), y: rd(tq[1]), 'font-size': rd(W * Q.font), 'text-anchor': 'middle', fill: 'currentColor', stroke: 'none' }, text: String(k / 2) })); } }
   const r0 = h * 2, th0 = Math.atan2(u[1], u[0]); o.push(line(Array.from({ length: Q.ring + 1 }, (_, i) => { const a = th0 - Math.PI * i / Q.ring; return [R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)]; }))); /* the half protractor */
-  for (let g = 0; g <= RULER_.half; g += Q.every) { const a = th0 - g * Math.PI / RULER_.half, k = (g % 90 ? Q.tick : Q.tickLong) * h / r0; o.push(line([[R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)], [R.a[0] + r0 * (1 - k) * Math.cos(a), R.a[1] + r0 * (1 - k) * Math.sin(a)]])); }
+  for (let g = 0; g <= RULER_.half; g += Q.degStep) { const a = th0 - g * Math.PI / RULER_.half, k = (g % 90 ? Q.tick : Q.tickLong) * h / r0; o.push(line([[R.a[0] + r0 * Math.cos(a), R.a[1] + r0 * Math.sin(a)], [R.a[0] + r0 * (1 - k) * Math.cos(a), R.a[1] + r0 * (1 - k) * Math.sin(a)]])); }
   o.push(line([R.a, R.c], 'c'));
   const g = W * Q.grip; Object.keys(R).forEach(k => { const p = R[k]; o.push(pill_('rect', { attrs: Object.assign({ x: rd(p[0] - g), y: rd(p[1] - g), width: rd(2 * g), height: rd(2 * g), rx: rd(g) }, ink(k)), data: { grip: k } })); });
   const m = rulerRead_(R.a, R.b, R.c), nf = (v, unit, dg) => new Intl.NumberFormat(locale_(), { style: 'unit', unit, maximumFractionDigits: dg, minimumFractionDigits: dg }).format(v);
