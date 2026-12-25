@@ -12,6 +12,7 @@
      broken-diagram                                a drawing with NaN, undefined or Infinity in its numbers
      overflow, overlap                             the page wider than the screen, a thing past its right edge; two tap targets on top of each other
      tag-order, tag-same                           a card's tags not in the Finder's step order; a tag every card in view shares (it tells none apart)
+     choice-order, stray-tag                       a step not in natural order ("Does not matter" first, numbers by value, owner 24 Dec); a tag with no letter or digit (a lone "&")
      language                                      American spellings on a British site
      dead-tap, small-tap, slow-tap                 a tap that changes nothing, a target under 24 px, a tap whose first paint took over 300 ms
      no-op-choice, path-lost, choice-again         a choice that moves the address but not the screen; a path that shows fewer choices than
@@ -95,7 +96,15 @@ function look(o) {
     /* a detail only some hold (declared `some`: whose it is) is a choice with one value while it narrows (owner, 9 Dec; js/view.js nextStepsNow_) */
     const some = (() => { try { return typeof detailDef_ === 'function' && !!detailDef_(bs[0].dataset.f).some; } catch (e) { return false; } })();
     if (real.length === 1 && !some) say('one-choice', bs[0].dataset.f + ' offers only ' + JSON.stringify(names[0]));
-    if (names.some(n => !n)) say('empty-step', bs[0].dataset.f + ' has a choice with no words'); });
+    if (names.some(n => !n)) say('empty-step', bs[0].dataset.f + ' has a choice with no words');
+    /* NATURAL ORDER (owner, 24 Dec): "Does not matter" first, then the choices as js/shell.js byName_ sorts (numbers by value, else A to Z) */
+    const anyAt = bs.findIndex(b => b.dataset.any); if (anyAt > 0) say('choice-order', bs[0].dataset.f + ': "Does not matter" is not first');
+    /* numbers by value; words keep the site's own meaningful orders (a book's, a spec's, the calendar's: js/shell.js orderOf_) */
+    const num = names.every(n => /^\d+(?:\.\d+)?$/.test(n)), nat = (a, b) => num ? Number(a) - Number(b) : 0;
+    for (let k = 1; k < names.length; k++) if (nat(names[k - 1], names[k]) > 0) { say('choice-order', bs[0].dataset.f + ': ' + JSON.stringify(names[k - 1]) + ' before ' + JSON.stringify(names[k])); break; } });
+  /* A STRAY TAG (a lone "&" beside "Bible & Theology"): a tag or choice whose words hold no letter or digit */
+  [...S.querySelectorAll('.pill[data-f], button[data-do="filter"]')].forEach(b => { const t = (b.innerText || b.textContent || '').trim();
+    if (t && typeof CARD_WORD_GAP_ !== 'undefined' && !t.replace(CARD_WORD_GAP_, '') && !b.dataset.any && !b.querySelector('svg, img')) say('stray-tag', JSON.stringify(t) + ' beside ' + JSON.stringify(((b.parentElement || {}).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80))); });
   /* A DRAWING WITH A HOLE IN ITS NUMBERS (a line to y2="NaN" is drawn nowhere): any svg attribute that is NaN, undefined or Infinity */
   [...S.querySelectorAll('svg, svg *')].forEach(e => { for (const a of e.attributes) if (/\bNaN\b|\bundefined\b|Infinity/.test(a.value)) { say('broken-diagram', e.tagName + ' ' + a.name + '="' + a.value.slice(0, 40) + '" in ' + ((e.closest('article.card') || S).querySelector('[data-k]') || { dataset: {} }).dataset.k); break; } });
   /* PICTURES */

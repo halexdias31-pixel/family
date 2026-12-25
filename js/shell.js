@@ -608,7 +608,7 @@ const cardOwnName_ = x => (!x || learnAsk_(x) && !tickListed_(x) ? '' : String((
 const CARD_WORD_GAP_ = /[^\p{L}\p{N}]+/gu; /* what parts a card's words (tools/checks/card-tags.js reads it) */
 const cardAtoms_ = (pills, path) => { const w = t => String(t).toLowerCase().replace(CARD_WORD_GAP_, ' ').trim().split(' ').filter(Boolean), said = new Set([].concat(...(path || []).map(w))); /* the words the path chose are said there, once (sweep: a book said "Business" on every card under Business) */
   return pills.map(a => { const kept = /^\d/.test(a.say) ? a.say /* A NUMBER KEEPS ITS UNIT (owner, 13 Dec card v4): "2 h" stays whole though "h" was said before */ : a.say.split(/\s+/).filter(t => { const ks = w(t); return !ks.length || !ks.every(k => said.has(k) && !/^\d+$/.test(k)); }).join(' ').trim();
-    w(a.say).forEach(k => said.add(k)); return kept ? Object.assign({}, a, { say: kept }) : null; }).filter(Boolean); };
+    /* WHAT IS LEFT HOLDS A WORD (live 25 Dec: "Bible & Theology (A-Level)" after "Bible & Theology" left a lone "&" tag): a joining mark at either end of what was cut, or alone, goes too. tools/sweep.js stray-tag */ const trim = kept === a.say ? kept : kept.split(/\s+/).filter((t, i, ts) => w(t).length || ts.slice(0, i).some(u => w(u).length) && ts.slice(i + 1).some(u => w(u).length)).join(' '); w(a.say).forEach(k => said.add(k)); return trim ? Object.assign({}, a, { say: trim }) : null; }).filter(Boolean); };
 const cardTags_ = (x, L, all, view) => cardSplit_(x, L, all, view).pills;
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
 /* ITS NUMBER ("1(a)"), the one card's slot (view.js taskCardOf_), and ITS MARKS, its title line. because: should.word */
