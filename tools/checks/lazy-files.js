@@ -4,7 +4,7 @@
    Task › Game the cards ask for it (js/shell.js lazyJs_) and are drawn again with their boards. Planted: the card never asks; the game code fetched at boot. because: should.now */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
-const PLANTS = { noask: t => t.replace(": draw ? (lazyJs_(), '') : '';", ": '';"), boot: t => t.replace('let LAZY_IN_ = null;', "let LAZY_IN_ = null; setTimeout(() => lazyJs_(), 0);") };
+const PLANTS = { noask: t => t.replace(": draw ? (lazyJs_(), '') : '';", ": '';").replace('function legoTask_(x) {\nlazyJs_();', 'function legoTask_(x) {\n') /* every card that asks, the LEGO card too (it asks for the one lazy bundle on draw, lego-check.js), so a game card's own ask is what is tested (25 Dec: CI saw boards drawn with the plant in) */, boot: t => t.replace('let LAZY_IN_ = null;', "let LAZY_IN_ = null; setTimeout(() => lazyJs_(), 0);") };
 async function page(o) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', lazy: false, at: o.at, js: PLANTS[o.plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000, settle: 1500 });
