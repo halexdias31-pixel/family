@@ -15,6 +15,7 @@ permissions:
   checks: read
   actions: read
   pages: write
+  issues: write
   id-token: write
 # ONE AT A TIME, NEWEST WAITING: a running deploy is never cancelled (a half-finished clasp push leaves the project unknown); a newer
 # push replaces one still queued, so pushes coalesce.
@@ -105,6 +106,22 @@ jobs:
         run: |
           node tools/checks/public-words.js
           node tools/checks/listed-words.js
+      # NO ACTIVE ROW WORDLESS IN SILENCE (tools/checks/words-asked.js; 25 Dec: 860 rows the backend answered {} for, left out quietly): each
+      # active row held as {} must be of a paper a queued or running import ask names (papers.yml "[p:…]"), else one `words-missing` issue lists it.
+      - name: Wordless rows are asked for, or an issue says so
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          node tools/checks/words-asked.js --plants
+          asked=$(for s in queued in_progress waiting pending; do gh api "repos/$R/actions/workflows/papers.yml/runs?status=$s&per_page=50" --jq '.workflow_runs[].display_title' || true; done)
+          node tools/checks/words-asked.js --asked "$asked" --body body.md
+          n=$(gh api "repos/$R/issues?state=open&labels=words-missing&per_page=1" --jq '.[0].number // empty' || true)
+          if [ ! -s body.md ]; then [ -n "$n" ] && gh api -X PATCH "repos/$R/issues/$n" -f state=closed >/dev/null && echo "closed #$n"; exit 0; fi
+          sed -i "s#OWNER/REPO#$R#" body.md
+          if [ -n "$n" ]; then gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md >/dev/null && echo "updated #$n"
+          else gh api "repos/$R/issues" -f title="Active questions with no words, not asked for" -F body=@body.md -f 'labels[]=words-missing' --jq .number || echo "::warning::the words-missing issue was not filed"; fi
+          echo "::warning::$(head -c 300 body.md)"
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
         run: |

@@ -40,6 +40,13 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
+  /* A PAPER INSIDE A BOOKLET (url#pages=a-b; 25 Dec: Pearson prints its 1MA1 specimen papers and their schemes as one booklet): the booklet
+     fetched once into the cache, the paper's own pages cut from it (poppler), so the rest reads it as any paper's own file */
+  const pg = /#pages=(\d+)-(\d+)$/.exec(url);
+  if (pg) try { const src = url.replace(/#.*$/, ''), whole = path.join(CACHE, 'booklet-' + require('crypto').createHash('sha1').update(src).digest('hex').slice(0, 12) + '.pdf'), tmp = file + '.pages';
+    if (!fs.existsSync(whole)) FETCH.to(src, whole); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+    execFileSync('pdfseparate', ['-f', pg[1], '-l', pg[2], whole, path.join(tmp, 'p%04d.pdf')]); execFileSync('pdfunite', fs.readdirSync(tmp).sort().map(n => path.join(tmp, n)).concat(file));
+    fs.rmSync(tmp, { recursive: true, force: true }); return Promise.resolve(file); } catch (e) { return Promise.reject(e); }
   /* politely, through the one fetcher (tools/lib/fetch.js): a second and a half between the files fetched from a publisher */
   try { return Promise.resolve(FETCH.to(url, file)); } catch (e) { return Promise.reject(e); }
 }
