@@ -15,7 +15,7 @@ const SCALE = /numbered|Number line/;
 const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+\b|\^|\$\$|⟮|⟯/;
 const PLANTS = { fig: t => t.replace("t.content.querySelectorAll('svg').forEach(svgOwn_);", "t.content.querySelectorAll('svg').forEach(n => n.remove());") };
 /* THE MARKER TAKING ANY ANSWER, planted in the server's one mark (tools/lib/site-browser.js serverJs) */
-const SERVER_PLANTS = { any: t => t.replace('function markOne_(x, given, verdict, A, D) {', 'function markOne_(x, given, verdict, A, D) { return { ok: true };') };
+const SERVER_PLANTS = { any: t => t.replace('function markOne_(x, given, verdict, A, D, earlier) {', 'function markOne_(x, given, verdict, A, D, earlier) { return { ok: true };') };
 /* THE GENERATORS' PLANTED WRONG ANSWERS, by template id (each row's id carries its template's) */
 function wrongs() {
   const out = {}; [require('../lib/maths-derive.js').build(), require('../lib/science-derive.js').build()].forEach(W => W.questions.forEach(q => {

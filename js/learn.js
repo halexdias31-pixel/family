@@ -529,17 +529,27 @@ const LEARN_MARKS = {};
 /* WHAT THE SERVER IS TOLD OF THE ROW: its own public details (marks, answer type, paper side), short values only; its words it has. */
 const learnRowOf_ = x => { const o = {}, drop = markKeyParts_(learnAsk_(x)).concat('asks');
   Object.keys(x || {}).forEach(f => { const v = x[f]; if (drop.indexOf(f) === -1 && (v == null || typeof v !== 'object') && String(v).length <= LEARN_.rowCell) o[f] = v; }); return o; };
+/* THE SAME QUESTION'S EARLIER PARTS, AS LAST ANSWERED (owner, 25 Dec: follow-through): { a: '14', bi: '3/4' } from this person's latest answer to
+   each part before this one (ids that differ only in the part), sent with the answer so the server marks ft on their own earlier answer. */
+function learnEarlier_(x, t) {
+  const p = String(x && x.part || '').toLowerCase(); if (!p || !t || t.slice(-p.length).toLowerCase() !== p) return null;
+  const base = t.slice(0, -p.length), o = {};
+  Object.keys(LEARN.tried || {}).forEach(k => { if (k.length <= base.length || k.indexOf(base) !== 0) return; const q = k.slice(base.length).toLowerCase();
+    if (!MARK_PART_LABEL_.test(q) || q >= p) return;
+    const tr = LEARN.tried[k], w = tr && String(tr.typed != null && tr.typed !== '' ? tr.typed : tr.given == null ? '' : tr.given).split('\n')[0].trim(); if (w) o[q] = w; });
+  return Object.keys(o).length ? o : null;
+}
 function learnMark_(x, given, verdict) {
-  const t = learnWire_(x), v = markVerdict_(verdict), g = v + '\u0001' + String(given == null ? '' : given), have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
+  const t = learnWire_(x), v = markVerdict_(verdict), E = learnEarlier_(x, t), e = E ? '\u0001' + JSON.stringify(E) : '', g = v + '\u0001' + String(given == null ? '' : given) + e, have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
   if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
   /* a question whose words name no key (lib_has) or say none can mark it (asks.unmarked) is not asked: can not be marked yet */
   const A = learnAsk_(x); if (A && (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1 || (x.asks || {}).unmarked)) return { ok: null };
   if (!t || (typeof offlineNow_ === 'function' && offlineNow_()) || !askOnce_('mark:' + t + '\u0001' + g)) return undefined;
-  askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x)], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
+  askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x), E], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
     for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
-    api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row]) => ({ id, answer, verdict: vd, row })) }).then(d => {
+    api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row, , ea]) => Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})) }).then(d => {
       const m = d && d.success !== false && d.marks;
-      list.forEach(([id, answer, vd]) => { const a = vd + '\u0001' + answer; askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
+      list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''); askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
       paint(); }); }

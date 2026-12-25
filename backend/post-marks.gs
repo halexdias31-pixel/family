@@ -31,10 +31,16 @@ function marksOf_(tasks) {
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
   Object.keys(gen).forEach(pid => { const set = marksGenSet_(pid); gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
   tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
-    const x = Object.assign(marksRowOf_(t.row, A), c), given = S(t.answer), v = marksVerdictOf_(t.verdict);
-    let m; try { m = markOne_(x, given, v, A, D); } catch (err) { m = { ok: null }; }
-    out[id + '\u0001' + v + '\u0001' + given] = m; });
+    const x = Object.assign(marksRowOf_(t.row, A), c), given = S(t.answer), v = marksVerdictOf_(t.verdict), E = marksEarlierOf_(t.earlier);
+    let m; try { m = markOne_(x, given, v, A, D, E); } catch (err) { m = { ok: null }; }
+    out[id + '\u0001' + v + '\u0001' + given + (E ? '\u0001' + JSON.stringify(E) : '')] = m; });
   return out;
+}
+/* THE EARLIER PARTS' ANSWERS THE PHONE SENT (follow-through, owner 25 Dec): part letters to their first line, words only; null where none. */
+function marksEarlierOf_(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null; const o = {};
+  Object.keys(e).forEach(k => { if (MARK_PART_LABEL_.test(k)) o[k] = S(e[k]).split('\n')[0]; });
+  return Object.keys(o).length ? o : null;
 }
 /* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and data/gen/keys/<set>.json, read
    here alone), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
@@ -57,7 +63,7 @@ function postMarkTasks_(body) {
   if (!tasks.length) return jsonOut({ error: text_('msg-no-answer') });
   if (!libReady_()) return jsonOut({ error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' });
   const m = marksOf_(tasks), marks = {};
-  tasks.forEach(t => { const a = marksVerdictOf_(t.verdict) + '\u0001' + S(t.answer), k = S(t.id) + '\u0001' + a; if (m[k]) (marks[S(t.id)] = marks[S(t.id)] || {})[a] = m[k]; });
+  tasks.forEach(t => { const E = marksEarlierOf_(t.earlier), a = marksVerdictOf_(t.verdict) + '\u0001' + S(t.answer) + (E ? '\u0001' + JSON.stringify(E) : ''), k = S(t.id) + '\u0001' + a; if (m[k]) (marks[S(t.id)] = marks[S(t.id)] || {})[a] = m[k]; });
   return jsonOut({ success: true, marks: marks });
 }
 /* AN ATTEMPT'S VERDICT IS THE SERVER'S: each question among the entries marked here, its verdict right, wrong, or sent (can not be marked

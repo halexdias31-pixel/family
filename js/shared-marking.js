@@ -234,6 +234,8 @@ function markTyped_(given, key, accept, or, q) {
    no cells and no drawn key whose id is a lead-in by its own name (a 5-a-day's `-pre`, a `-stem`), or whose question number has parts held
    beside it (Q-…-3 with Q-…-3a, Q-…-7-0 with Q-…-7a, Q-…-2a with Q-…-2ai): its words introduce the parts, which are the questions. `has(id)`
    says whether a row is held. because: owner */
+/* A PART'S OWN LABEL (a, bii): follow-through's earlier parts (js/learn.js learnEarlier_, backend/post-marks.gs marksEarlierOf_) */
+const MARK_PART_LABEL_ = /^[a-h](?:i{1,3}|iv|vi{0,3})?$/;
 const MARK_PART_ = /^(?:\(?[a-z]\)?(?:\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)?|\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)$/;
 function markLeadIn_(id, x, has) {
   id = String(id || ''); const held = String(x && x.lib_has || '').split(/\s+/); /* a row whose words are not in yet: the details it has */

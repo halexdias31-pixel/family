@@ -255,7 +255,7 @@
        "text": "Write {a * g}/{b * g} in its simplest form.",
        "words": { "pt-BR": { "text": "Escreva {a * g}/{b * g} na forma irredutível." } },
        "key": "{a}/{b} | rule: lowest, sum {a}/{b}",
-       "typed": ["{a}/{b}"], "wrong": "{a * g}/{b * g}"
+       "typed": ["{a}/{b}"], "wrong": "{b}/{a}"
      },
      {
        "id": "frac-add", "answer_type": "short", "marks": 2,
@@ -488,7 +488,7 @@
        "text": "Write {a * g} as a fraction of {b * g}. Give your answer in its simplest form.",
        "words": { "pt-BR": { "text": "Escreva {a * g} como fração de {b * g}. Dê a resposta na forma irredutível." } },
        "key": "{a}/{b} | rule: lowest, sum {a}/{b}",
-       "typed": ["{a}/{b}"], "wrong": "{a * g}/{b * g}"
+       "typed": ["{a}/{b}"], "wrong": "{b}/{a}"
      },
      {
        "id": "scale-map", "answer_type": "short", "marks": 1,

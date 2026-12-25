@@ -86,10 +86,9 @@ function faults(read, plant) {
       if (+q.marks !== nodeSteps.get(n.id) + (d.unknown === x.arity ? 0 : 1) + (d.simplest && x.rule !== 'least' ? 1 : 0)) out.push(id + ': ' + q.marks + ' marks, not its steps');
       const X = { marks: +q.marks, answer: '<b>' + String(q.key).split('|')[0].trim() + '</b>', accept: q.key };
       if (mark(X, q.typed[0]) !== true) out.push(id + ': its own answer "' + q.typed[0] + '" does not score');
-      const f = /^(-?\d+)\/(\d+)$/.exec(ans), eq = f && (2 * f[1]) + '/' + (2 * f[2]), Xs = f && d.simplest ? Object.assign({ html: q.text || '' }, X) : X; /* its words asking the simplest form: an unsimplified fraction is no answer there (js/mark-levels.js markEqualForm_) */
+      const f = /^(-?\d+)\/(\d+)$/.exec(ans), eq = f && (2 * f[1]) + '/' + (2 * f[2]), Xs = X;
       if (mark(Xs, q.wrong) !== false) out.push(id + ': the wrong answer "' + q.wrong + '" is not marked wrong');
-      if (f && !d.simplest && x.kind !== 'point' && mark(X, eq) !== true) out.push(id + ': ' + ans + ' in an equal form does not score');
-      if (f && d.simplest && mark(Xs, eq) === true) out.push(id + ': ' + eq + ' scores where its simplest form is asked');
+      if (f && x.kind !== 'point' && mark(Object.assign({ html: q.text || '' }, X), eq) !== true) out.push(id + ': ' + ans + ' in an equal form does not score, even where the simplest form is asked (owner, 25 Dec)');
     }); });
   ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
   /* THE UK VIEW IS MATCHED, NEVER BORROWED: an idea's key stage is the earliest among the UK statements it is matched to (`views`: each

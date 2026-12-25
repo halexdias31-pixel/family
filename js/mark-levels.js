@@ -450,7 +450,7 @@ function markRuleSelf_(rule, x, A, D) {
   return forms.some(f => { const r = markRule_(rule, f, x, A ? A.or : '|', D, ''); return r && r.marks >= r.of; });
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
-const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
+const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn|ft)\b/i.test(s)); /* `rule: ft` is read with the earlier parts' answers alone (markFollow_) */
 /* CAN THE CODE MARK IT (ONE DECISION, owner 9 Dec: one path per job): a typed key, a rule the engine reads, or the rule its question type gives.
    The site (js/learn.js learnMarkable_, which adds drawn keys) and the importer (tools/lib/mark-import.js markable) both ask here; held by
    tools/checks/one-markable.js. `A`: the question's ask (its key and accept details); none: answer and accept. */
@@ -734,9 +734,36 @@ function markEqualForm_(x, given, A) {
   const g = markStepText_(String(given == null ? '' : given).split('\n')[0]).trim(); if (!g || !x) return false;
   const forms = [markKeyHead_(x[A.key])].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').filter(a => !/^\s*rule:/i.test(a))).map(f => markStepText_(f).trim()).filter(Boolean);
   const near = (p, q) => Math.abs(p - q) <= ALG_STEP_.tol * Math.max(1, Math.abs(q)), gv = markEqValue_(g), gl = gv == null ? markEqLabels_(g) : null;
-  /* where the simplest form is the task (simplify, lowest terms, `rule: lowest`), a fraction left unsimplified is the question back, not an answer */
-  const f = /^-?\s*(\d+)\s*\/\s*(\d+)$/.exec(g); if (f && markGcd_(+f[1], +f[2]) > 1 && (/simplif|simplest|lowest terms/i.test(markPlain_(x.html)) || /rule:\s*lowest\b/i.test(String(x[A.accept] || '')))) return false;
+  /* no exception where a form is asked (simplify, lowest terms): an equal value always counts (owner, 25 Dec) */
   return forms.some(f => { if (gv != null) { const k = markEqValue_(f); return k != null && near(gv, k); }
     const k = gl && markEqLabels_(f); return !!k && Object.keys(k).length === Object.keys(gl).length && Object.keys(k).every(c => c in gl && near(gl[c], k[c])); });
 }
 if (typeof module !== 'undefined') Object.assign(module.exports, { markEqualForm_ });
+/* FOLLOW-THROUGH (owner, 25 Dec, data/settings/owner.json: "a part that uses an earlier part's answer is marked using the student's own earlier
+   answer wherever the scheme allows follow-through (ft)"): a scheme line `rule: ft their (a) × 3` (optionally `, N` the marks it may give, never
+   above the question's) is worked out from the student's own latest answer to that part (`earlier`: { a: '14', bii: '3/4' }); a typed number
+   equal to it scores. Only numbers: an earlier answer or a line that is not one plain sum is not followed (left to the rest of the marker).
+   Only ever adds marks. tools/checks/mark-follow.js */
+const FT_PART_ = /(?:their\s*)?["“”]?\(\s*([a-h])\s*\)(?:\s*\(\s*(i{1,3}|iv|vi{0,3})\s*\))?["“”]?/gi;
+function markSum_(t) { /* + - × ÷ * / ^ and brackets over plain numbers; null where anything else is there */
+  const s = String(t).replace(/×/g, '*').replace(/÷/g, '/').replace(/\u2212|\u2013/g, '-').replace(/\s+/g, ''); if (!s || /[^0-9.+\-*/^()]/.test(s)) return null;
+  let i = 0; const peek = () => s[i], num = () => { const m = /^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0]; };
+  const atom = () => { if (peek() === '-') { i++; return -atom(); } if (peek() === '(') { i++; const v = add(); if (s[i++] !== ')') throw 0; return v; } return num(); };
+  const pow = () => { const b = atom(); if (peek() === '^') { i++; return Math.pow(b, pow()); } return b; };
+  const mul = () => { let v = pow(); while (peek() === '*' || peek() === '/') { const o = s[i++], r = pow(); v = o === '*' ? v * r : v / r; } return v; };
+  const add = () => { let v = mul(); while (peek() === '+' || peek() === '-') { const o = s[i++], r = mul(); v = o === '+' ? v + r : v - r; } return v; };
+  try { const v = add(); return i === s.length && isFinite(v) ? v : null; } catch (e) { return null; }
+}
+function markFollow_(x, given, A, earlier) {
+  if (!x || !earlier || typeof earlier !== 'object') return null;
+  const of = Number(x.marks) || 0, g = markStepText_(String(given == null ? '' : given).split('\n')[0]).trim(), gv = markEqValue_(g); if (gv == null || !of) return null;
+  const dp = (/\.(\d+)\s*%?$/.exec(g) || ['', ''])[1].length, tol = dp >= 2 ? 0.5 * Math.pow(10, -dp) + 1e-12 : ALG_STEP_.tol * Math.max(1, Math.abs(gv)); /* their value rounded to the places typed (2 or more) */
+  let best = null;
+  String(x[A.accept] == null ? '' : x[A.accept]).split(A.or || '|').map(r => /^\s*rule:\s*ft\b\s*(.*)$/i.exec(r)).filter(Boolean).forEach(m => {
+    const c = /,\s*(\d+)\s*$/.exec(m[1]), body = c ? m[1].slice(0, c.index) : m[1]; let ok = true, used = 0;
+    const sum = body.replace(FT_PART_, (w, p, r) => { used++; const e = earlier[(p + (r || '')).toLowerCase()], v = e == null ? null : markEqValue_(markStepText_(String(e).split('\n')[0]).trim()); if (v == null) { ok = false; return '0'; } return '(' + v + ')'; });
+    if (!ok || !used) return; const v = markSum_(sum); if (v == null || Math.abs(gv - v) > tol) return;
+    const n = Math.min(of, c ? +c[1] : of); if (!best || n > best.marks) best = { marks: n, of }; });
+  return best;
+}
+if (typeof module !== 'undefined') Object.assign(module.exports, { markFollow_, markSum_ });
