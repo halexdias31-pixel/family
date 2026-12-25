@@ -76,6 +76,7 @@ function emuOther_(b) {
 /* THE CONSOLE'S SCREEN: jsnes's frame size and each pixel's red, green and blue bits (its word: blue high, red low), one byte each */
 const NES_ = { w: 256, h: 240, byte: 255, shifts: [0, 8, 16] };
 /* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep */
+/* each a words key side-<colour> (words.json, every language) */
 const C4_BOARD_ = { n: 14, sides: ['red', 'blue', 'yellow', 'green'] };
 const C4_N = C4_BOARD_.n, C4_SIDES = C4_BOARD_.sides;
 const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N); return !((f < 3 || f > 10) && (r < 3 || r > 10)); };
@@ -88,9 +89,9 @@ let C4_ = null;
 const C4_INK = s => { const ink = s % 2 ? 'dark' : 'light', rim = s % 2 ? 'light' : 'dark'; /* light and dark sides take turns; the second pair tinted by the fill */
   return '--pc: ' + (s > 1 ? 'color-mix(in srgb, var(--act) 50%, var(--' + ink + '))' : 'var(--' + ink + ')') + '; --rim: var(--' + rim + ')'; };
 function chess4Board_() { const G = C4_ = C4_ || c4New_();
-  const cells = G.b.map((c, i) => (!c4On_(i) ? { off: true } : { i, act: 'chess4-sq', label: c ? C4_SIDES[c.s] + ' ' + CH_NAME[c.p] : 'empty',
+  const cells = G.b.map((c, i) => (!c4On_(i) ? { off: true } : { i, act: 'chess4-sq', label: c ? chOf_(C4_SIDES[c.s], c.p) : text_('square-empty'),
     cls: ['sq', (i % C4_N + Math.floor(i / C4_N)) % 2 ? 'dk' : 'lt'].concat(i === G.pick ? ['pick'] : []), glyph: c ? CH_GLYPH[c.p] : '', ink: c ? C4_INK(c.s) : '' }));
-  return boardDraw_(C4_N, cells, 'chess for four') + '<p class="chess-say" aria-live="polite">' + C4_SIDES[G.turn] + '</p>'; }
+  return boardDraw_(C4_N, cells, text_('chess-four-board')) + '<p class="chess-say" aria-live="polite">' + text_('side-' + C4_SIDES[G.turn]) + '</p>'; }
 const c4Tap_ = (G, i) => { if (!c4On_(i)) return G; const c = G.b[i];
   if (G.pick >= 0 && i !== G.pick && !(c && c.s === G.turn)) { G.b[i] = G.b[G.pick]; G.b[G.pick] = null; G.pick = -1; G.turn = (G.turn + 1) % 4; }
   else G.pick = c && c.s === G.turn && i !== G.pick ? i : -1; return G; };
