@@ -11,7 +11,7 @@
    Run in the sweep job (.github/workflows/checks.yml), which has the chromium. because: persons */
 'use strict';
 const ROOT = require('path').join(__dirname, '..');
-const AT = '#type=Task&category=Answer&subject=Maths', TAPS = 2; /* two steps to Questions' leaf, its info cards first (owner, 24 Dec) */
+const AT = '#type=Task&category=Answer&subject=Maths', TAPS = 1; /* one step to Answer's leaf (owner, 25 Dec: info cards are under Read) */
 const AT_OFF = AT + '&keyStage=KS4'; /* where a tap with no signal still has a slice to fetch */
 const PLANTS = {
   fade: { css: '\n#s-stuff > :not(:first-child) { animation: plantfade 400ms ease-out !important; } @keyframes plantfade { from { opacity: 0; } }',
