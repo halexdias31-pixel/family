@@ -251,9 +251,16 @@ const ANSWER_LINE = /^(?:(?:Your )?[Aa]nswer(?:\s+(?:[£$€]|[a-z%°]{1,10}[23�
 const EDGE_RUN = /([\uf020-\uf0ff])\1{2,}|\u2032{3,}|\s{3,}box\s*$/g, EDGE_ONLY = /^(?:\s*(?:\*[A-Z0-9]{6,}\*|\*\d{2,3}\*|turn over|\d{1,3}|do not write(?: in this area| outside the(?: box)?)?|outside the(?: box)?|box|question \d{1,2} continues on the next page))+\s*$/i, LEADER = /(?:[.…] ?){4,}[.…]?|…(?: ?\.)+/g;
 /* an answer line's own label: a few words (or a part's numeral) then the leader, and at most a unit after it ("Cost £ ……", "Driven gear …… RPM", "(i) ……") */
 const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£$€]+\s*){0,3}…\s*(?:[A-Za-z%°£$€/0-9²³]{1,12})?$/;
+/* THE PAPER'S END (live walk, 25 Dec: 1,581 OCR papers ended their last question with "END OF QUESTION PAPER", "Oxford Cambridge and RSA",
+   "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
+   "[Turn over]", "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
+   note where a copyright item was taken out. */
+const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
+const FURNITURE_MORE = /^(?:\[\s*turn over\s*\]|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
-  return text.split('\n').map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
-    .filter(l => l && !FURNITURE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+  const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
+  return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
+    .filter(l => l && !FURNITURE.test(l) && !FURNITURE_MORE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
@@ -572,6 +579,10 @@ function mintFrom(all, chain, school) {
     const short = (h, n) => { const a = flat(h), b = flat(n); let i = 0; for (const ch of b) if (ch === a[i]) i++; return a === b || (i === a.length && a[0] === b[0] && a.slice(-1) === b.slice(-1) && !/\s/.test(n.trim())); };
     if (sub) out.subject = [...subjects].find(h => short(h, sub)) || sub.replace(/\b[a-z]/g, c => c.toUpperCase());
     const stage = Object.keys(exams).filter(k => f.includes(flat(exams[k])) || mine.some(q => flat(q.type).includes(flat(exams[k])) && t.includes(String(q.subject).toLowerCase()) && f.includes(flat(q.type))));
+    /* AN A LEVEL COVER (live walk, 25 Dec: Pearson's 9BS0 "Level 3 GCE Business Advanced" made as GCSE): the register's GCE qualifications are
+       the A-Level's stage; a cover naming GCE (never GCSE) or Level 3 is that stage, whatever else its words hold */
+    const gce = / gce | level 3 /.test(t) && !/ gcse /.test(t) && quals.some(q => /^GCE\b/.test(q.type || '')), a = Object.keys(exams).find(k => flat(exams[k]) === 'alevel');
+    if (gce && a) stage.splice(0, stage.length, a);
     if (stage.length === 1) Object.assign(out, { key_stage: stage[0], level: exams[stage[0]], band_type: 'stage', band_value: exams[stage[0]] });
     /* else a level of the settings ladder named on the cover, of one stage ("AS GEOGRAPHY": AS, KS5); a short name only in its own capitals */
     else { const raw = String(text || '').slice(0, 4000), named = n => n.length <= 3 ? new RegExp('(?:^|[^A-Za-z])' + n.replace(/[^A-Za-z0-9]/g, '\\$&') + '(?![A-Za-z])').test(raw) : t.includes(' ' + n.toLowerCase() + ' ');
