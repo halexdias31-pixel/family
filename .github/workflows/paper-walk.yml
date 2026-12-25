@@ -1,0 +1,60 @@
+# EVERY PAST PAPER, WALKED LIVE, EACH NIGHT (owner, 25 Dec: nothing is ready unless walked exactly as he would on a phone). tools/paper-cards.js
+# --all opens every past paper the live site lists, as a guest at 390 px, several pages at once: cards within 20 s, one card shape, words on
+# every question, no page furniture in them, a marks total on each, a Mark scheme that opens. Faults, by class, go to one open issue labelled
+# paper-walk (made or updated; closed when a night is clean). Separate from the per-deploy sample (pages.yml, sweep.yml: eight papers).
+name: Paper walk
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: paper-walk
+  cancel-in-progress: false
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ steps.pw.outputs.v }}
+      - name: Chromium
+        timeout-minutes: 3
+        run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Every past paper, live
+        id: walk
+        timeout-minutes: 130
+        run: node tools/paper-cards.js --live --all --jobs 12 --report paper-walk.md > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-walk
+          path: |
+            paper-walk.md
+            paper-walk.log
+      - name: The one paper-walk issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          [ -f paper-walk.md ] || { echo "no report: the walk did not finish" > paper-walk.md; }
+          n=$(gh api "repos/$R/issues?state=open&labels=paper-walk&per_page=1" --jq '.[0].number // empty')
+          head -c 60000 paper-walk.md > body.md; printf '\n\n[run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$R" "$GITHUB_RUN_ID" >> body.md
+          if [ "${{ steps.walk.outputs.fail }}" != "1" ] && [ -f paper-walk.log ]; then
+            [ -n "$n" ] && gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md -f state=closed >/dev/null; echo "clean night"; exit 0; fi
+          gh api "repos/$R/labels/paper-walk" >/dev/null 2>&1 || gh api "repos/$R/labels" -f name=paper-walk -f color=d93f0b >/dev/null
+          if [ -n "$n" ]; then gh api -X PATCH "repos/$R/issues/$n" -F body=@body.md >/dev/null; echo "updated #$n"
+          else gh api "repos/$R/issues" -f title="Past papers walked live: faults by class" -F body=@body.md -f 'labels[]=paper-walk' --jq .number; fi
