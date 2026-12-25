@@ -6,7 +6,7 @@
 'use strict';
 const PLANTS = {
   noflap: t => t.replace('const fbFlap_ = S => { S.vy = FB_.flap; return S; };', 'const fbFlap_ = S => S;'),
-  noturn: t => t.replace('G.turn = (G.turn + 1) % 4;', ''),
+  noturn: t => t.replace('let s = G.turn; do { s = (s + 1) % 4; } while (G.out[s]); G.turn = s;', 'let s = G.turn;'),
   grass: t => t.replace('S.v *= on ? RACE_.drag : RACE_.grass;', 'S.v *= RACE_.drag;'),
   nosys: t => t.replace("gba: 'gba', z64", "z64"),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
