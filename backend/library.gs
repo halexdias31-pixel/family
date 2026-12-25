@@ -287,7 +287,7 @@ function libContent_(ids, fresh) {
   Object.keys(need).forEach(key => {
     const def = LIB_FILES[key];
     if (libInTasks_(def)) {
-      const all = libTasks_(def);
+      const all = libTasks_(def, need[key].map(d => d.id));
       need[key].forEach(d => {
         const t = def.prefix + ':' + d.id, h = all[d.id];
         let content = null;

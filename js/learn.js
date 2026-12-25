@@ -562,7 +562,7 @@ function learnAnswerPart_(x) {
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(typeof cardScore_ === 'function' && cardScore_(x).got ? [] /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(S.wait || (typeof cardScore_ === 'function' && cardScore_(x).got) ? [] /* WHILE THE SERVER MARKS IT NO WORDS (owner, 25 Dec: nothing else appears when marked but the marks tag changing; the card waits dimmed, shell.js cardScore_ `wait`) */ /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -584,6 +584,7 @@ function learnEarlier_(x, t) {
     const tr = LEARN.tried[k], w = tr && String(tr.typed != null && tr.typed !== '' ? tr.typed : tr.given == null ? '' : tr.given).split('\n')[0].trim(); if (w) o[q] = w; });
   return Object.keys(o).length ? o : null;
 }
+const LEARN_MARK_AGAIN_ = { ms: 20000, tries: 30, n: {} }; /* a question the library copy has not reached yet, asked again every 20 s for ten minutes */
 function learnMark_(x, given, verdict) {
   const t = learnWire_(x), v = markVerdict_(verdict), E = learnEarlier_(x, t), e = E ? '\u0001' + JSON.stringify(E) : '', g = v + '\u0001' + String(given == null ? '' : given) + e, have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
   if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
@@ -593,8 +594,13 @@ function learnMark_(x, given, verdict) {
   askBatch_('marks', [t, String(given == null ? '' : given), v, learnRowOf_(x), libAct_(x), E], all => { const per = SHARED_SETTINGS.storeLimits.libPerCall; /* every answer of the turn, a call per libPerCall */
     for (let i = 0; i < all.length; i += per) { const list = all.slice(i, i + per);
     api({ action: 'task', door: 'mark', what: list[0][4], tasks: list.map(([id, answer, vd, row, , ea]) => Object.assign({ id, answer, verdict: vd, row }, ea ? { earlier: ea } : {})) }).then(d => {
-      const m = d && d.success !== false && d.marks;
-      list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''); askDone_('mark:' + id + '\u0001' + a); const r = m && m[id] && m[id][a];
+      const m = d && d.success !== false && d.marks, pend = (d && d.pending) || [];
+      /* NOT COPIED YET (live 25 Dec: right after a deploy a changed question read "Can not be marked yet" for minutes): an id the server's
+         library copy does not hold yet (`pending`, backend/post-marks.gs) is asked again a little later, the card waiting dimmed meanwhile,
+         up to LEARN_MARK_AGAIN_.tries times, never said unmarkable while it may still come. */
+      list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''), ak = 'mark:' + id + '\u0001' + a, r = m && m[id] && m[id][a];
+        if (!r && m && pend.indexOf(id) !== -1 && (LEARN_MARK_AGAIN_.n[ak] = (LEARN_MARK_AGAIN_.n[ak] || 0) + 1) <= LEARN_MARK_AGAIN_.tries) { setTimeout(() => { askDone_(ak); paint(); }, LEARN_MARK_AGAIN_.ms); return; }
+        askDone_(ak);
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */
       paint(); }); }

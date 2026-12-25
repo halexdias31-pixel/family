@@ -22,7 +22,9 @@ function marksRowOf_(row, A) {
 /* a stored verdict as marked again (js/shared-mark-one.js markVerdict_) */
 function marksVerdictOf_(v) { return markVerdict_(v); }
 /* EACH ASKED ANSWER MARKED, by id, verdict and answer: `tasks` [{ id, answer, verdict, row }]; the words and the key read once for all of them (libContent_). */
-function marksOf_(tasks) {
+/* `pend`, if given, gets each id the library copy does not hold yet (a question changed by a deploy, before the copy reaches it): asked again
+   by the phone a little later, never said unmarkable (owner, 25 Dec). */
+function marksOf_(tasks, pend) {
   const want = [];
   tasks.forEach(t => { const id = S(t && t.id); if (marksDefOf_(id) && want.indexOf(id) === -1) want.push(id); });
   if (!want.length) return {};
@@ -30,6 +32,7 @@ function marksOf_(tasks) {
   /* A GENERATED QUESTION IS NOT IN THE LIBRARY (made from its template at each build): its words and key from its set's files on the site */
   const gen = {}; tasks.forEach(t => { const id = S(t && t.id), pid = S(t && t.row && t.row[colName_('paperId')]); if (!got[id] && pid && marksDefOf_(id)) (gen[pid] = gen[pid] || []).push(id); });
   Object.keys(gen).forEach(pid => { const set = marksGenSet_(pid); gen[pid].forEach(id => { const r = set[id.slice(id.indexOf(':') + 1)]; if (r) got[id] = r; }); });
+  if (pend) want.forEach(id => { if (!got[id] && pend.indexOf(id) === -1) pend.push(id); });
   tasks.forEach(t => { const id = S(t && t.id), A = marksDefOf_(id), c = got[id]; if (!A || !c) return;
     const x = Object.assign(marksRowOf_(t.row, A), c), given = S(t.answer), v = marksVerdictOf_(t.verdict), E = marksEarlierOf_(t.earlier);
     let m; try { m = markOne_(x, given, v, A, D, E); } catch (err) { m = { ok: null }; }
@@ -62,9 +65,9 @@ function postMarkTasks_(body) {
   const tasks = (Array.isArray(body.tasks) ? body.tasks : []).filter(t => t && marksDefOf_(t.id)).slice(0, LIB_PER_CALL);
   if (!tasks.length) return jsonOut({ error: text_('msg-no-answer') });
   if (!libReady_()) return jsonOut({ error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' });
-  const m = marksOf_(tasks), marks = {};
+  const pending = [], m = marksOf_(tasks, pending), marks = {};
   tasks.forEach(t => { const E = marksEarlierOf_(t.earlier), a = marksVerdictOf_(t.verdict) + '\u0001' + S(t.answer) + (E ? '\u0001' + JSON.stringify(E) : ''), k = S(t.id) + '\u0001' + a; if (m[k]) (marks[S(t.id)] = marks[S(t.id)] || {})[a] = m[k]; });
-  return jsonOut({ success: true, marks: marks });
+  return jsonOut(Object.assign({ success: true, marks: marks }, pending.length ? { pending: pending } : {}));
 }
 /* AN ATTEMPT'S VERDICT IS THE SERVER'S: each question among the entries marked here, its verdict right, wrong, or sent (can not be marked
    yet); the phone's row is taken off every entry. The request's own entries are changed in place. */
