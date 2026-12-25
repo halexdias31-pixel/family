@@ -47,6 +47,12 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 /* ONE ROW OF TAGS, TO ITS END (owner, 13 Dec card spec): the card's body flows as one row (css/020-base.css .chips): its tags, its wide tags
    (text, pictures, the pill) each the full width in the one tag look, then its action tags (Submit, Share, the more tag) at the end. tools/checks/card-spec.js */
 .card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }
+/* THE WORDS END THEIR LINE (live, 25 Dec: on AQA 2019 1H Q2 and Q18b, words of a stacked fraction or a short formula hugged narrow, and "0" "of 1"
+   floated beside them instead of opening the tag row): a zero-high break after the words, everything after them ordered past it, so every card
+   has the one shape whatever its words hold; the words still hug (tools/checks/pill-hug.js), the break's extra row gap taken back. tools/paper-cards.js */
+.card > div:has(> .words)::after { content: ''; flex: 0 0 100%; height: 0; order: 1; }
+.card > div:has(> .words) > div.words { margin-bottom: calc(-1 * var(--tag-gap)); }
+.card > div > .words ~ *, .card > div > .words ~ p:is(.item, [data-toggles]) > * { order: 2; }
 
 /* PRINT AND POST (owner, 13 Dec: the printed copy is the site's own cards, nothing invented): A4, each paper from a new page.
    The print document (js/learn.js printHtml_) applies this set as it is. because: should.once */

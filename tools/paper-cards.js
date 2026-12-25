@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const LIVE = process.argv.includes('--live'), PLANTS = process.argv.includes('--plants');
-const N = +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
+const N = process.argv.includes('--all') ? 1e9 : +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
 const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
 const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -54,10 +54,22 @@ async function main() {
       if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: /^\s*Does not matter\s*$/ }).first();
         if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
       await pg.waitForTimeout(250); }
-    const ms = Date.now() - t; await c.close(); return { n, ms }; };
+    const ms = Date.now() - t;
+    /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
+       beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
+       first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
+    let bad = [];
+    if (n) { await pg.waitForTimeout(400); if (plant === 'beside') await pg.addStyleTag({ content: '.card > div::after { display: none !important; } .card > div > * , .card > div > p > * { order: 0 !important; } .card > div > .words { margin-bottom: 0 !important; }' }).then(() => pg.evaluate(() => { const w = document.querySelector('#s-stuff article.card > div > .words'); if (w) w.textContent = 'x'; }));
+      bad = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(a => { const d = a.firstElementChild, w = d && d.querySelector(':scope > .words'), pr = d && d.querySelector(':scope > .pair'); if (!w || !pr) return '';
+        const W = w.getBoundingClientRect(), P = pr.getBoundingClientRect(), tag = d.querySelector(':scope > [data-toggles] > button'), T = tag && tag.getBoundingClientRect(), num = [...d.querySelectorAll('[data-f="questionNumber"]')].map(e => e.textContent).join('');
+        const after = [...d.querySelectorAll(':scope > .words ~ *, :scope > .words ~ p > *')].filter(e => getComputedStyle(e).display !== 'contents' && e.getBoundingClientRect().height && e.getBoundingClientRect().top < W.bottom - 1);
+        return after.length ? 'Q' + num + ': ' + after.map(e => e.textContent.trim().slice(0, 12)).join(' | ') + ' beside the words' : T && Math.abs(T.top - P.top) > 1 && T.top < P.top ? 'Q' + num + ': the marks not in the tag row' : ''; }).filter(Boolean)); }
+    await c.close(); return { n, ms, bad }; };
   const faults = [];
   for (const p of list) { const r = await open(p); console.log('  ' + (r.n ? 'ok  ' : 'FAIL') + ' ' + p.id + ': ' + r.n + ' card(s) in ' + (r.ms / 1000).toFixed(1) + ' s  #' + p.at);
-    if (!r.n) faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); }
+    if (!r.n) faults.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s');
+    if (r.bad.length) { console.log('  FAIL ' + p.id + ' card shape: ' + r.bad.join('; ')); faults.push(p.id + ' card shape: ' + r.bad.join('; ')); } }
+  if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }
   if (PLANTS) for (const plant of ['silent']) { const r = await open(list[0], plant);
     if (r.n) faults.push('plant "' + plant + '" (no words ever come) was not caught: ' + r.n + ' card(s) showed'); else console.log('  plant ' + plant + ': caught'); }
   await browser.close(); if (SB && SB.closeAll) await SB.closeAll();
