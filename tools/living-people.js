@@ -6,7 +6,7 @@
    - a run of capitalised words in a sentence of the shape a capital question takes ("Lazarus Chakwera is the current president.") whose label
      is a living human's (P31 Q5, no date of death P570) is recorded as its sha256 (no name stored), and no sentence holding it is used.
    Writes data/living-people.json with the query address and date. Read by tools/lib/english-derive.js; checked by tools/checks/living-people.js.
-   Run when the texts change: node tools/living-people.js */
+   Run by itself (.github/workflows/subjects.yml: weekly and whenever the texts change); never by hand. */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/living-people.json'), EP = require('./gen/science-tables.js').WD;
