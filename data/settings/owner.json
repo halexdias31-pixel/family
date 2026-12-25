@@ -188,7 +188,10 @@
    "Opening the Mark scheme before answering has no effect on the score and is not recorded.",
    "When every @family question in an idea is answered, nothing special happens: they stay with your marks, no message, no new questions.",
    "Figures are zoomed only by pinching the page, like anything else; no tap-to-enlarge.",
-   "A question answered both by drawing and in words or numbers is drawn on its grid and typed in the same card's one box; both are marked together."
+   "A question answered both by drawing and in words or numbers is drawn on its grid and typed in the same card's one box; both are marked together.",
+   "Every question card always shows both marks tags: the score (0 before any answer) and the total (of 3).",
+   "Extra words around an answer ('the answer is 12', '12 because…') do not cost marks unless they contradict it; the marker finds the answer within what was typed.",
+   "Giving a choice of answers where one is asked ('12 or 15') scores nothing for that mark, as in exams."
   ],
   "Diagrams and drawing": [
    "Diagrams to one rule (owner, 30 Nov): whether a figure came from a paper or the web, it is fitted when it enters the store, never by hand: a single coordinate unit, the thin stroke the whole site uses and a single text size; a figure is drawn whole and its own.",
