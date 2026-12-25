@@ -33,11 +33,10 @@ const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid) || m
 /* ANY OTHER PAPER'S PRIVATE-USE GLYPHS ARE READ BY THEIR FONT (owner, 20 Dec: ~3,400 rows withheld for a Wingdings tick or arrow, a Symbol
    times): its kept text opens with WORDS_MARK once so read; a text kept before, holding such a glyph, is read again from the PDF. */
 const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k.startsWith(WORDS_MARK) ? k.slice(WORDS_MARK.length) : k;
-/* A MARK SCHEME SET PAST ITS PAGE'S EDGE (Pearson's 2015 sample and specimen booklets: each scheme table drawn wider than its page, read
+/* A MARK SCHEME SET PAST ITS PAGE'S EDGE (a board's 2015 sample and specimen booklets: each scheme table drawn wider than its page, read
    cut at the edge, "Question Working" and nothing of the answers): read again with no edge; a text kept cut so is read again */
-const OFF_EDGE = t => /\.ms\.pdf$/.test(t[0]) && /^\s{90,}Question\s+Working/m.test(t[1]);
-/* (and any scheme whose table is set far in, "Question Working Answer" past the 30th column, as Pearson's specimen set 2: read at the margin) */
-const SET_IN = t => /\.ms\.pdf$/.test(t[0]) && /^\s{30,}Question\s+Working/m.test(t[1]);
+/* (and any scheme whose table is set far in, "Question Working Answer" past the 30th column, as a specimen set's: read at the margin) */
+const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + col + ',}Question\\s+Working', 'm').test(t[1]);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
   if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k)) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
@@ -262,7 +261,7 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
-const FURNITURE_MORE = /^(?:pearson edexcel level 1\/level 2 gcse \(9-1\) in mathematics\s*-.*(?:sample assessment|specimen).*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
   const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
@@ -346,7 +345,7 @@ const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l =>
 const pdfTextOf = (file, src) => {
   let t = PDFT.pdftotext(src, ['-layout']);
   /* (and its table brought to the margin, where a scheme's numbers are looked for: the lines set far in, on each page, by their least indent) */
-  if (OFF_EDGE([file, t])) t = PDFT.pdftotext(src, ['-layout', '-x', '0', '-y', '0', '-W', '3000', '-H', '3000']);
+  if (SET_IN([file, t], 90)) t = PDFT.pdftotext(src, ['-layout', '-x', '0', '-y', '0', '-W', '3000', '-H', '3000']);
   if (SET_IN([file, t])) t = t.split('\f').map(pg => { const hd = /^( {30,})Question\s+Working/m.exec(pg), deep = hd ? new RegExp('^\\s{' + (hd[1].length - 4) + ',}\\S') : /^\s{90,}\S/, L = pg.split('\n'), far = L.filter(l => deep.test(l));
     const m = Math.min(...far.map(l => l.match(/^\s*/)[0].length)); if (!far.length) return pg;
     /* (its heads dropped, and a fraction stacked in a cell, "37" over "1000", read as 37/1000: the lone number just under a number it ends with) */
