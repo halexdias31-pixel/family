@@ -129,8 +129,9 @@ def caption(words, clip, whole=None):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
     ws = sorted([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30], key=lambda w: (round(w[1]), w[0]))
     for i, w in enumerate(ws[:-1]):
-        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
-        if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: return m.group(0)
+        m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
+        # (and "Table 2", "Item C", as AQA's business papers name what a later part refers to)
+        if m and (re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and not m.group(0).isalpha() or re.fullmatch(r'Table|Item|Extract|Source', w[4].strip('('))): return m.group(0)
     if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
         names = set()
         ws = sorted(words, key=lambda w: (round(w[1]), w[0]))
@@ -217,7 +218,7 @@ def main(pdf, booklet=False):
             clip = fitz.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5) & page.rect
             if clip.is_empty or clip.width < 10 or clip.height < 8: continue
             for w in words:  # (a word the clip cuts is taken in whole: "Not drawn" above a figure)
-                if w[0] < clip.x1 and w[2] > clip.x0 and w[1] < clip.y1 and w[3] > clip.y0: clip |= fitz.Rect(w[:4])
+                if w[0] < clip.x1 - 2 and w[2] > clip.x0 + 2 and w[1] < clip.y1 - 2 and w[3] > clip.y0 + 2: clip |= fitz.Rect(w[:4])  # (a sliver of the margin is no cut: the line above or below, 1H 17b)
             if txt:  # (words set apart take in the rules they stand among: a table's rules, a fraction's bar)
                 for _ in range(2):
                     for d in page.get_drawings():
@@ -229,13 +230,22 @@ def main(pdf, booklet=False):
             pend.append([q, clip, eq, part_of(page, W, (at[1] + at[3]) / 2 if txt else at[1], q), txt])
         # ONE FIGURE, ONE PICTURE (owner, 22 Dec: a flow chart's boxes, set apart by its arrows' gaps, came as four pictures): drawings of one question
         # on one page lying within GAP of each other are one figure
+        # (never where together they would take in a sentence neither holds: live walk, 25 Dec, 8300 June 2019 1H 17b's fraction "x = 9/8x" and
+        # the box of working below it made one figure holding "forms another equation", "wants to work out the values of x.", the words twice)
+        def swallows(r1, r2):
+            u = r1 | r2
+            for w in words:
+                c = fitz.Rect(w[:4])
+                if not re.search(r'[A-Za-z]{3}', w[4]) or not u.intersects(c) or r1.intersects(c) or r2.intersects(c): continue
+                if len([o for o in words if abs(o[1] - w[1]) < 3 and re.search(r'[A-Za-z]{3}', o[4])]) >= 3: return True
+            return False
         merged = True
         while merged:
             merged = False
             for i in range(len(pend)):
                 for k in range(i + 1, len(pend)):
                     a, b = pend[i], pend[k]
-                    if a[0] == b[0] and not a[2] and not b[2] and a[4] == b[4] and a[1].x0 - GAP <= b[1].x1 and b[1].x0 - GAP <= a[1].x1 and a[1].y0 - GAP <= b[1].y1 and b[1].y0 - GAP <= a[1].y1:
+                    if a[0] == b[0] and not a[2] and not b[2] and a[4] == b[4] and a[1].x0 - GAP <= b[1].x1 and b[1].x0 - GAP <= a[1].x1 and a[1].y0 - GAP <= b[1].y1 and b[1].y0 - GAP <= a[1].y1 and not swallows(a[1], b[1]):
                         pend[i] = [a[0], a[1] | b[1], False, a[3], a[4] and b[4]]; del pend[k]; merged = True; break
                 if merged: break
         for q, clip, eq, part, txt in pend:
