@@ -270,15 +270,15 @@ function words(text) {
 }
 /* FOLLOW-THROUGH KEPT (owner, 25 Dec: "marked using the student's own earlier answer wherever the scheme allows follow-through"): a scheme
    line that allows ft with a sum over an earlier part ("ft their (a) × 3", "B1 ft (a) ÷ 2") becomes the part's `rule: ft their (a) × 3` (read by
-   js/mark-levels.js markFollow_); only a plain sum of numbers and parts strictly before this one, never a part's own letter or a later one */
+   js/mark-levels.js markFollow_); only a plain sum of numbers and parts strictly before this one (its leading minus kept: "–their (b) ÷ 10"), never a part's own letter or a later one */
 const FT_LINE = /(?<![a-z])ft\b|follow[- ]?through/i, FT_REF = '(?:their\\s*)?\\(\\s*([a-h])\\s*\\)(?:\\s*\\(\\s*(?:i{1,3}|iv|vi{0,3})\\s*\\))?';
-const FT_SUM = new RegExp('(?:[\\d.]+\\s*[×÷*/+\\-−]\\s*)*' + FT_REF + '(?:\\s*[×÷*/+\\-−^]\\s*(?:[\\d.]+|\\(\\s*[\\d.]+\\s*\\)))*', 'gi');
+const FT_SUM = new RegExp('(?:(?<![\\w)])[\\-−–]\\s*)?(?:[\\d.]+\\s*[×÷*/+\\-−]\\s*)*' + FT_REF + '(?:\\s*[×÷*/+\\-−^]\\s*(?:[\\d.]+|\\(\\s*[\\d.]+\\s*\\)))*', 'gi');
 function ftRules(text, part) {
   const mine = (/[a-h]/.exec(String(part || '')) || [''])[0], out = [];
   String(text || '').split('\n').filter(l => FT_LINE.test(l)).forEach(l => (l.match(FT_SUM) || []).forEach(m => {
     const refs = [...m.matchAll(new RegExp(FT_REF, 'gi'))].map(r => r[1].toLowerCase());
     if (!refs.length || !/[×÷*/+\-−^]/.test(m.replace(new RegExp(FT_REF, 'gi'), '')) || !mine || refs.some(r => r >= mine)) return;
-    const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/−/g, '-');
+    const r = 'rule: ft ' + m.replace(/\s+/g, ' ').trim().replace(/[−–]/g, '-');
     if (!out.includes(r)) out.push(r); }));
   return out;
 }

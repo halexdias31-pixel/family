@@ -376,6 +376,7 @@ function renderView(d) {
 
 function run() {
   const d = data(), text = render(d);
+  require('fs').mkdirSync(path.join(ROOT, path.dirname(VIEW)), { recursive: true });
   const vw = writeIfChanged(path.join(ROOT, VIEW), renderView(d));
   console.log('concept-web: ' + (vw ? 'wrote ' : 'unchanged ') + VIEW);
   const wrote = writeIfChanged(path.join(ROOT, OUT), text);
