@@ -285,7 +285,7 @@ const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY
 /* ONE SOURCE FOR WHAT A SUBJECT IS SAID AS (25 Dec, path-files-backed: a subject chosen with no maker, then AQA › subject kept the maker-less
    names in the answers carried from paint to paint): the record's version and whether a maker stands before the subject (view.js
    subjectMakerOn_); every keeping of a `spec` answer keys on it, the build's too (tools/learn-paths.js moves). */
-const specAt_ = () => detailVer_() + '|' + (typeof subjectMakerOn_ === 'function' && subjectMakerOn_());
+const specAt_ = () => { detailVer_(); return DETAIL_VER_N_ * 2 + (typeof subjectMakerOn_ === 'function' && subjectMakerOn_() ? 1 : 0); }; /* a number, never the version's long key: one copy a record held 1 GB and crashed a phone's page (paper-cards, 25 Dec) */
 const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x || typeof x !== 'object' || Object.isFrozen(x))) return detailOwnNow_(f, x); /* a record already holding its kept answers is not frozen: asked once, not each call */
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
