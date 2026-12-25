@@ -158,7 +158,7 @@
         "only": {"id": "speed-reader"},
         "as": {"id": "speed-reader", "title": "{name}", "activity": "speedReader", "sharedWith": ["$guest"]}
        }, {
-        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number gives the set's name and its parts checklist (data/lego/<set>.json, tools/lego-inventories.js from Rebrickable's public downloads), what is missing said first; a written parts list (one line each, a part and its count) is counted against the set's pieces in data/lego-sets.json (js/view.js legoTask_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+        "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number gives the set's name and its parts (data/rebrickable/, tools/lego-data.js from Rebrickable's public downloads, one source), what is missing said first; a written parts list (one line each, a part and its count) is counted against the set's pieces in data/lego-sets.json (js/view.js legoTask_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
         "from": "data/settings/owner.json",
         "path": "features",
         "only": {"id": "lego-verifier"},
