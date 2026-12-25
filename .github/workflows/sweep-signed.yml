@@ -1,7 +1,8 @@
 # THE LIVE SITE WALKED SIGNED IN, NIGHTLY (owner, 24 Dec: nothing is ready unless walked as he would on a phone): tools/sweep.js on
-# https://atfamily.co.uk as the made-up test adult and child (made by the site's own sign-up), read only, at 390 px. Their "handle PIN" live
-# only in the repo's secrets SWEEP_ADULT and SWEEP_CHILD, never in the repo. A red night keeps ONE open issue (label sweep-signed) up to date;
-# a green night closes it.
+# https://atfamily.co.uk as a made-up adult and child signed up FRESH each run through the site's own sign-up (owner, 25 Dec: no stored
+# secrets; tools/sweep-accounts.js: the child names the adult, the adult accepts), read only, at 390 px. They say `test`, so the backend
+# expires them by itself the next night (backend/people-sweep.gs); nothing waits on a person. A red night keeps ONE open issue (label
+# sweep-signed) up to date; a green night closes it.
 name: Sweep signed in
 on:
   schedule:
@@ -27,15 +28,15 @@ jobs:
       - name: Chromium
         timeout-minutes: 3
         run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      - name: Fresh made-up accounts
+        timeout-minutes: 5
+        run: node tools/sweep-accounts.js 2>&1 | tee walk.log
       - name: Walk signed in
         id: walk
-        env:
-          SWEEP_ADULT: ${{ secrets.SWEEP_ADULT }}
-          SWEEP_CHILD: ${{ secrets.SWEEP_CHILD }}
         run: |
-          [ -n "$SWEEP_ADULT$SWEEP_CHILD" ] || { echo "no test account secrets set; nothing to walk"; exit 1; }
+          [ -n "$SWEEP_ADULT$SWEEP_CHILD" ] || { echo "no made-up accounts were signed up; nothing to walk"; exit 1; }
           set -o pipefail
-          node tools/sweep.js --live --as adult,child --width 390 --workers 2 --budget 2400 --json signed-sweep.json 2>&1 | tee walk.log
+          node tools/sweep.js --live --as adult,child --width 390 --workers 2 --budget 2400 --json signed-sweep.json 2>&1 | tee -a walk.log
       - name: One issue
         if: always()
         env:

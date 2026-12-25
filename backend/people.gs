@@ -619,7 +619,7 @@ function netKin_(v) { return {}; }
    to is not a public card. */
 function namePrivate_(r) {
   if (!r) return false;
-  return minorName_(r) || !(holdsSite_(r) || relationsOf_(r).teaches);
+  return minorName_(r); /* owner, 25 Dec: an adult's whole name shows to everyone; only an under-18 is said by first name (owner.json People) */
 }
 /* THE ADDRESS AN EMAIL GOES TO, AS A VIEWER: § */
 function mailViewer_(to) {
@@ -679,13 +679,13 @@ function kidFirstShared_(r) {
 /* A person's name as it may leave the server, TO THIS REQUEST'S VIEWER (`NET_VIEWER_`). § */
 function nameFor_(r, cardHasHandle) {
   if (!r) return '';
-  if (!minorName_(r) && netSeesWhole_(r[colName_('personId')])) return fmtName_(r);
   return nameToOthers_(r, cardHasHandle);
 }
 /* The name as anybody who is not this person or an admin may have it: § */
 function nameToOthers_(r, cardHasHandle) {
   if (!r) return '';
-  if (!namePrivate_(r)) return fmtName_(r);
+  /* AN ADULT BY THEIR WHOLE NAME, TO EVERYONE (owner, 25 Dec): first and last; under 18 the first name only (minorName_, age from birthday). */
+  if (!namePrivate_(r)) return personDisplayName(r) || fmtName_(r);
   const first = kidFirst_(r);
   if (!cardHasHandle && firstNameOf_(r) && S(r.handle) && kidFirstShared_(r)) {
     return first + ' (@' + S(r.handle) + ')';

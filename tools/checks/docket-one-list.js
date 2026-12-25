@@ -34,7 +34,7 @@ async function page(plant, only) {
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('[data-f="got"]') || {}).textContent || '') === ((n.querySelector('[data-f="outOf"]') || {}).textContent || 'x').replace(/\D+/g, '') /* done is the mark (owner, 13 Dec: the tag is empty) */, k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > :not(.name):not(.face-photo), .card > div > .pair > [data-f="got"], .card > div > .pair > [data-f="outOf"]') /* the mark, two tags in one pair after the words (card v4, mark-pair) */].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item > .name') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, nt: !!n.querySelector('[data-sign="new"]'), at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('[data-f="got"]') || {}).textContent || '') === ((n.querySelector('[data-f="outOf"]') || {}).textContent || 'x').replace(/\D+/g, '') /* done is the mark (owner, 13 Dec: the tag is empty) */, k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > :not(.name):not(.face-photo), .card > div > .pair > [data-f="got"], .card > div > .pair > [data-f="outOf"]') /* the mark, two tags in one pair after the words (card v4, mark-pair) */].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item > .name') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
@@ -55,6 +55,8 @@ function faults(plant) {
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [];
   [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].filter(w => w[1]).forEach(([when, v]) => {
+    /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), for anyone signed in; it is no task of the list, so the rules below skip it */
+    const ni = v.rows.findIndex(x => x.nt); if (ni !== 0) out.push(when + ': the New task card is not at the top of your tasks (at ' + ni + ')'); v.rows = v.rows.filter(x => !x.nt);
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
     /* ONE FLAT LIST (owner, 13 Dec: no headings): earliest due first, the undated last in the Finder's order; no heading row */

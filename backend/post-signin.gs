@@ -64,7 +64,7 @@ function postSignUp_(body, action, began) {
     if (parents.indexOf(pidOf_(hit[0])) === -1) parents.push(pidOf_(hit[0])); }
   const handle = handleMake_(draft);
   if (!handle) return refuse_('err-no-free-handle', 'no-handle');
-  const row = addRow(t, Object.assign(draft, { handle, pin: authPinHash_(pin), came_from: 'signup' }));
+  const row = addRow(t, Object.assign(draft, { handle, pin: authPinHash_(pin), came_from: S(body.test) === '1' ? SWEEP_CAME : 'signup' })); /* a walk's made-up account expires by itself (people-sweep.gs) */
   if (!row) return jsonOut({ success: false, why: 'server', error: text_('msg-the-people-tab-could-not-be') });
   const fam = readKind_('family_link');
   parents.forEach(p => addRow(fam, { [colName_('parentId')]: p, [colName_('childId')]: pidOf_(draft) }));

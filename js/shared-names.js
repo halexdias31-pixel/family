@@ -28,14 +28,15 @@ function libTitle_(content, fallback) {
 /* NAMES (owner, 8 Nov): § */
 /* A NAME TYPED IN LOWER CASE ("fin") IS STILL SHOWN WITH ITS CAPITAL; a handle keeps its own case. */
 const capFirst_ = s => (/^@/.test(String(s || '')) ? String(s) : String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
-/* ONE PERSON NAME (owner, 4 Dec): the first name, or the handle when there is no name; never mixed, never a surname. because: should.word+persons */
+/* ONE PERSON NAME (owner, 4 Dec; 25 Dec): the name the server sent (an adult whole, an under-18 first name only), or the handle when there is none. because: should.word+persons */
 function fmtName_(person) {
   const p = person && typeof person === 'object' ? person : { name: person };
   const h = String(p.handle || '').trim().replace(/^@/, ''); /* a handle is written without the "@" marks because: should.word */
   const full = nameBesideHandle_(String(p.first_name || p.firstName || p.name || p.title || '').trim(), p.handle);
   const w = full.split(/\s+/).filter(Boolean);
   if (!w.length) return h;
-  return /^@/.test(w[0]) ? w[0].slice(1) : capFirst_(w[0].replace(/\($/, ''));
+  /* THE NAME AS THE SERVER SAID IT (owner, 25 Dec: an adult's whole name, an under-18's first name only, backend people.gs nameToOthers_). */
+  return /^@/.test(w[0]) ? w[0].slice(1) : capFirst_(w.join(' ').replace(/\s*\($/, ''));
 }
 function qualLevel_(v) {
   const t = String(v == null ? '' : v).trim(), k = x => String(x).toLowerCase().replace(/[^a-z0-9+]/g, '');
