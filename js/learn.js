@@ -566,14 +566,6 @@ const learnWait_ = (x, tr) => !!(tr && tr.given && learnMark_(x, tr.given, learn
 const learnScore_ = (x, tr) => { if (learnWait_(x, tr) && tr.was) return Object.assign({}, learnScore_(x, tr.was), { wait: true });
   const ok = learnOk_(x, tr), G = learnGot_(x, tr, ok);
   return { ok, G, wait: learnWait_(x, tr), full: G ? G.got >= G.of && G.of > 0 : ok === true, say: G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } }; };
-/* A DONE ONE-OFF LEAVES YOUR TASKS AT MIDNIGHT (owner, 24 Dec): a one-off (no repeat) the viewer ticked done stays, crossed out, until
-   the day ends in their own time, then leaves their tasks (access.js madeWhose_ says it neither Made by me nor Shared with me); the
-   Finder's Done (its outcome, tickOutcome_) still finds it. A repeat comes back undone at its next occurrence (00:00 for a daily one).
-   Only the viewer's own tick counts (done is per person, owner 25 Dec); a row ended by its status (rowDone_, a past lesson) never leaves. */
-let DONE_GONE_IN_ = false; /* its key asks tickListed_, which asks madeWhose_, which asks this: asked inside itself, not gone */
-const doneGone_ = (x, now = Date.now()) => { if (DONE_GONE_IN_ || !x || typeof x !== 'object' || (typeof tickRep_ === 'function' && tickRep_(x))) return false;
-  DONE_GONE_IN_ = true; try { const tr = LEARN.tried[learnKeyOf_(x)], at = tr && +tr.at; if (!at || !(learnDoneOf_(x, tr) >= 1)) return false;
-    const day = new Date(now); day.setHours(0, 0, 0, 0); return at < day.getTime(); } catch (e) { return false; } finally { DONE_GONE_IN_ = false; } };
 const learnDone_ = (x, t) => { if (rowDone_(x)) return 1; return learnDoneOf_(x, LEARN.tried[t]); };
 /* HOW MUCH OF ONE ANSWER IS DONE (learnDone_'s, and the card's for the answer a fresh one replaced while the server marks it, shell.js cardScore_). */
 const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; const ask = learnAsk_(x), S = ask ? learnScore_(x, tr) : { ok: tr.ok, G: null }, ok = S.ok, G = S.G;
@@ -676,7 +668,7 @@ const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds
 /* THE MINUTE, ONCE A PAINT (owner, 13 Dec: slowness; every record asked the clock): the paint's own minute for every record it lists. */
 let TICK_NOW_ = [-1, '', 0];
 const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === DETAIL_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [DETAIL_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
-const tickListed_ = x => !!(!(typeof newTaskOf_ === 'function' && newTaskOf_(x)) && listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say) || doneGone_(x))); /* gone from your tasks, still listed so the Finder's Done finds it */
+const tickListed_ = x => !!(!(typeof newTaskOf_ === 'function' && newTaskOf_(x)) && listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
    own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketTaskOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
@@ -711,7 +703,13 @@ function listRows_(all) {
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
-  return top.concat(got.map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)));
+  /* A DONE ONE-OFF LEAVES YOUR TASKS AT MIDNIGHT (owner, 24 Dec): a one-off (no repeat) the viewer ticked done stays, crossed out, until the
+     day ends in their own time, then leaves the list; a path that chose an outcome (the Finder's Done, tickOutcome_) still finds it. A repeat
+     comes back undone at its next occurrence (00:00 for a daily one). Only the viewer's own tick counts (done is per person, owner 25 Dec). */
+  const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+  const byOutcome = (STUFF.base || []).some(c => c && c.detail === 'outcome');
+  const gone = o => !byOutcome && o.done && o.t && !tickRep_(o.x) && +((LEARN.tried[o.t] || {}).at) < midnight.getTime();
+  return top.concat(got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)));
 }
 /* ONE ROW A RECORD'S OCCURRENCE, KEPT (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's details out ~497,000
    times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the

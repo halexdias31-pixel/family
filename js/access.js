@@ -73,9 +73,9 @@ function madeByName_(x, u = USER) { const id = makerId_(x); if (!id) { const s =
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
     .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
   return { say: p ? fmtName_(p) : '' }; }
-function madeWhose_(x, u = USER) { if (!u || !x || (typeof doneGone_ === 'function' && doneGone_(x))) return {}; const me = myIds_(u);
+function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u);
   /* THE NEW TASK CARD IS ONE'S OWN (owner, 24 Dec: at the top of your tasks, for anyone signed in): so Whose › Made by me is there from the
-     first sign-in, before one owns any task; it is no Docket item (learn.js tickListed_ leaves it out). */
+     first sign-in, before one owns any task; never a row of the Docket order (learn.js tickListed_, listRows_ put it on top). */
   const mine = (typeof newTaskOf_ === 'function' && newTaskOf_(x)) || (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (!!makerId_(x) && me.indexOf(makerId_(x)) !== -1)
     || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
