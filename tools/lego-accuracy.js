@@ -13,7 +13,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library(arg('--ldraw')), D = require('../js/lego-data.js');
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
-const VERBOSE = process.argv.includes('-v'), TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
+const VERBOSE = process.argv.includes('-v'), GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -36,7 +36,7 @@ console.log(`${SPLIT} half; test sets: ${test.join(' ')}; library: ${libParts.le
 // THE REFERENCES: made by tools/lego-refs.js, as the site gets them. With --refs <dir> (its built bins) the whole database is the
 // library, packed and unpacked exactly as the page reads it; otherwise only the test and distractor sets' parts.
 const REFS = arg('--refs', null), refs = [];
-if (REFS) fs.readdirSync(REFS).forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
+if (REFS) fs.readdirSync(REFS).filter(f => f !== 'index.json').forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
 else { const { refsOf } = require('./lego-refs.js'); libParts.forEach(p => refsOf(p, getTris, colours).forEach(m => refs.push(Rec.unpack(Rec.pack(p, m))))); }
 const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
 const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
@@ -44,7 +44,7 @@ console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
 
 (async () => {
-  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, whole: 0, wholeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [] };
+  const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, whole: 0, wholeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [], netS: [], agreeMin: [], decided: 0, decidedRight: 0, sureN: 0, sureRight: 0 };
   const loaders = Object.assign(D.readers(f => { try { return JSON.parse(fs.readFileSync(f)); } catch (e) { return null; } }, DATA + '/'), { total: s => total[s] });
   for (const s of test) {
     const pieces = []; inv(s).p.forEach(([part, color, q, sp]) => { if (!sp) for (let k = 0; k < q; k++) pieces.push({ part, color }); });
@@ -88,16 +88,29 @@ const pal = Rec.palette(colours);
       const wOf = p => (getShard('part', p)[p] || {}).w, trueG = Object.keys(tc).reduce((t, k) => t + (wOf(k.split('|')[0]) || 0) * tc[k], 0);
       const chk = Mat.weigh(c, trueG.toFixed(0), wOf), right = Object.keys(tc).every(k => c[k] === tc[k]) && Object.keys(c).every(k => c[k] === tc[k]);
       S.agreeS.push({ v: LC.agreement(ag), right }); S.wBatches++; if (chk && chk.fits === right) S.wAgree++; if (!right) { S.wWrong++; if (chk && !chk.fits) S.wCaught++; } });
+    const agMin = Math.min(...batches.map(ph => LC.agreement(ph.map(got => Rec.again(got, refs, pal, inv(s)))))); S.agreeMin.push(agMin);
     const counts = Mat.count(batches), ranked = await Mat.match(counts, loaders);
     // the pieces looked at again knowing the set: worked out (what the card shows with no set number) and given (with one)
     const redo = set => Mat.count(batches.map(ph => ph.map(got => Rec.again(got, refs, pal, inv(set)))));
     const worked = ranked[0] ? ranked[0].set : null, truth = Mat.progress(truthCounts, inv(s));
-    const est = worked ? Mat.progress(redo(worked), inv(worked)) : { percent: 0 }, estKnown = Mat.progress(redo(s), inv(s));
+    const TOL = GATES && GATES.tol, est = worked ? Mat.progress(redo(worked), inv(worked), null, TOL) : { percent: 0, verdict: null }, estKnown = Mat.progress(redo(s), inv(s), null, TOL);
+    S.netS.push({ net: estKnown.net, whole }); const truthV = whole ? 'complete' : 'incomplete';
+    if (TOL && estKnown.verdict != null) { S.decided++; if (estKnown.verdict === truthV) S.decidedRight++; }
+    // SURE as the card says it (no set typed): the gates measured on the tune half (--gates), the verdict decided on the set worked out
+    if (GATES && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
     S.sets++; if (worked === s) S.setRight++; S.marginS.push({ v: LC.margin(ranked), right: worked === s });
-    const again = redo(s); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === truth.complete) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
+    const again = redo(s);
+    if (DUMP) DUMPED.push({ set: s, whole, truth: truthCounts, again, photos: batches.map(ph => ph.map(got => Mat.count([[Rec.again(got, refs, pal, inv(s))]]))), ranked: ranked.slice(0, 5).map(r => [r.set, r.score]) }); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === whole) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
     console.log(`${s}: worked out ${ranked.slice(0, 3).map(r => r.set + ' ' + r.score.toFixed(2)).join(', ')}; true ${truth.percent.toFixed(1)}% (${truth.missing.length} missing), measured ${estKnown.percent.toFixed(1)}% with the set known, ${est.percent.toFixed(1)}% with the set worked out`);
   }
-  const T = { agree: LC.threshold(S.agreeS), margin: LC.threshold(S.marginS) }, fmt = v => v == null ? 'none (never sure)' : v.toFixed(3);
+  // THE TOLERANCE, from this run's sets: complete at or under one less than the smallest net shortfall any set with pieces missing had (and
+  // never above the largest a complete set had), incomplete over the largest a complete set had; between, more photos.
+  const W_ = S.netS.filter(x => x.whole).map(x => x.net), M_ = S.netS.filter(x => !x.whole).map(x => x.net);
+  const tol = W_.length && M_.length ? { completeAt: Math.min(Math.min(...M_) - 1, Math.max(...W_)), incompleteAbove: Math.max(...W_) } : null;
+  // agreement as a gate: when no right batch stands above every wrong one (photos agree on a misread too) it cannot tell them apart, so it
+  // is the batches' lowest agreement on the sets whose verdict was right, and the verdict and margin carry the gate
+  const agT = LC.threshold(S.agreeS);
+  const T = { agree: agT != null ? agT : S.agreeMin.length ? Math.min(...S.agreeMin) : null, agreeSeparates: agT != null, margin: LC.threshold(S.marginS), tol }, fmt = v => v == null ? 'none (never sure)' : v.toFixed(3);
   const above = (L, t) => t == null ? '0/' + L.filter(x => x.right).length : L.filter(x => x.right && x.v >= t).length + '/' + L.filter(x => x.right).length;
   if (arg('--sure', null)) fs.writeFileSync(arg('--sure'), JSON.stringify(Object.assign({ _about: 'tools/lego-accuracy.js: the LEGO check\'s sure gates, measured (js/lego-check.js)', sets: S.sets, batches: S.wBatches, seed: SEED, shakes: SHAKES }, T)));
   const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : 'n/a';
@@ -109,7 +122,11 @@ const pal = Rec.palette(colours);
     `weight check (typed to 1 g): agrees with the count being right/wrong in ${S.wAgree}/${S.wBatches} batches; wrong counts caught ${S.wCaught}/${S.wWrong}`,
     `set worked out (top 1 of ${sets.length}): ${S.setRight}/${S.sets}`,
     `sure gates (lowest value above every wrong answer): agreement ${fmt(T.agree)} (right batches at or above it: ${above(S.agreeS, T.agree)}), set margin ${fmt(T.margin)} (right sets at or above it: ${above(S.marginS, T.margin)})`,
+    `tolerance from this run: ${JSON.stringify(tol)}; ${GATES ? 'gates read from ' + arg('--gates') + ': ' + JSON.stringify({ agree: GATES.agree, margin: GATES.margin, tol: GATES.tol }) : 'no gates read'}`,
+    `verdict with the read tolerance (set known): decided ${S.decided}/${S.sets}, right ${S.decidedRight}/${S.decided}`,
+    `sure as the card says it (read gates, set worked out): ${S.sureN}/${S.sets} sure, right ${S.sureRight}/${S.sureN}`,
     `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets} (nothing missing, said complete: ${S.wholeRight}/${S.whole}; pieces missing, said incomplete: ${S.completeRight - S.wholeRight}/${S.sets - S.whole})`];
+  if (DUMP) fs.writeFileSync(DUMP, JSON.stringify(DUMPED));
   if (VERBOSE) console.log('part mistakes', S.wrong.join(' '));
   console.log('\nMEASURED\n' + lines.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## LEGO recogniser, measured (' + SPLIT + ' half, ' + S.sets + ' sets)\n\n' + lines.map(l => '- ' + l).join('\n') + '\n');

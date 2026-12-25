@@ -54,16 +54,17 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
         out.set = p.set; out.agree = again.map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
-        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n);
-        out.sure = sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
+        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, opt.T && opt.T.tol);
+        out.sure = out.progress.verdict != null && sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
     });
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
   function scaleOf(img) { return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4); }
   // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
-  function measures(img, mmPerPx, rect) {
-    var seg = Rr().segment(img), b = rect || [0, 0, seg.w - 1, seg.h - 1];
+  // (with the sheet: only inside it, against the sheet's own colour, so the table around it is never the background)
+  function measures(img, mmPerPx, rect, within) {
+    var seg = Rr().segment(img, within ? { within: within } : {}), b = rect || [0, 0, seg.w - 1, seg.h - 1];
     return seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
   }
   function piecesOf(ms, refs, pal, coloursOf) {
@@ -80,8 +81,8 @@ if (typeof document !== 'undefined') (function () {
   const LC = LegoCheck, ST = new WeakMap();
   let ENV = null;
   const env = () => ENV || (ENV = (() => { const R = LegoData.readers(get_), bins = {};
-    return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json')]).then(([c, s, T]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
-      return Object.assign({}, R, { pal: c ? LegoRecog.palette(c) : null, total: k => total[k], T: T || null, refs: [], have: new Set(),
+    return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json'), get_('data/rebrickable/ref/index.json')]).then(([c, s, T, ix]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
+      return Object.assign({}, R, { pal: c ? LegoRecog.palette(c) : null, total: k => total[k], T: T || null, refs: [], have: new Set(), there: ix ? new Set(ix) : null,
         bin: b => bins[b] || (bins[b] = get_('data/rebrickable/ref/' + b + '.json').then(L => (L || []).map(LegoRecog.unpack))) }); }); })());
   const stOf = f => ST.get(f) || (ST.set(f, { batches: [{ photos: [], weight: null }], n: 0, said: [] }), ST.get(f));
   const pixels = file => Promise.resolve().then(() => createImageBitmap(file)).then(bm => { const s = Math.min(1, LC.K.maxSide / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
@@ -95,7 +96,7 @@ if (typeof document !== 'undefined') (function () {
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { show(f, res); return res; }); }
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
     return Promise.all([env(), pixels(file)]).then(([E, img]) => { const sc = LC.scaleOf(img); if (!sc || !E.pal) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }
-      const ms = LC.measures(img, sc.mmPerPx, sc.rect), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b));
+      const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
