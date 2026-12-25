@@ -19,8 +19,7 @@ function run(read, tracked, plant) {
   const W = {}; try { vm.runInNewContext(subs + '\n' + src.join('\n') + '\nthis.say = (s, b) => subjectSplit_({ subject: s, exam_board: b }).subject; this.S = SUBJECTS;', W); } catch (e) { return ['subjectSplit_ does not run: ' + e.message]; }
   const reg = JSON.parse(read('data/settings/settings.json')).subjectsRegister.value, low = s => s.toLowerCase(), dfe = reg.dfe || [];
   const by = { '': new Set(W.S.list) };
-  let q = ''; try { q = read('data/questions.json'); } catch (e) { /* none */ }
-  q.split('\n').forEach(l => { const m = /"subject":"([^"]+)"/.exec(l); if (!m) return; const b = (/"exam_board":"([^"]*)"/.exec(l) || [, ''])[1].trim(); (by[b] = by[b] || new Set()).add(m[1]); });
+  Object.keys(W.S.makers || {}).forEach(b => Object.keys(W.S.makers[b]).forEach(n => (by[b] = by[b] || new Set()).add(n))); /* every stored name of each maker (tools/subjects.js) */
   const map = Object.assign({}, W.S.says, W.S.short);
   Object.keys(by).forEach(mk => { const who = mk || '@family', said = new Map();
     [...by[mk]].filter(Boolean).forEach(n => { const v = W.say(n, mk); said.set(v, (said.get(v) || new Set()).add(n)); });

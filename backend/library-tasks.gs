@@ -38,7 +38,7 @@ function libTasks_(def, only) {
    column once, then each wanted row alone; each found row kept by id and library generation (CacheService), checked against its id when read
    again. null where the tab cannot be read so (the whole read then). */
 function libTasksSome_(def, ids) {
-  const sh = findSheet_(sheetFor_(TAB.tasks)); if (!sh) return null;
+  const sh = (storeTasks_([]) || {}).sheet; if (!sh) return null; /* the store's own tasks sheet (core.gs storeImg_), no tab named here */
   const lr = sh.getLastRow(), lc = sh.getLastColumn(), H = tabHead_(sh), ic = H.indexOf('id'); if (lr < 2 || ic < 0) return null;
   const cache = CacheService.getScriptCache(), gk = id => 'lrow' + libGen_() + ':' + def.prefix + ':' + id, out = {}, rowOf = {};
   let hit = {}; try { hit = cache.getAll(ids.map(gk)) || {}; } catch (err) { hit = {}; }

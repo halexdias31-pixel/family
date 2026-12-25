@@ -180,7 +180,7 @@ function learnRowsNow_(use) {
      one whose words or figure cannot be shown, tools/question-health.js --status): no step, count or card ever holds it, so nothing offered
      vanishes once its words come (15 Dec: Edexcel 1MA1 June 2024 1H Q22a was offered, then withheld when tapped). tools/checks/withheld-never-offered.js */
   const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question' }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -219,7 +219,7 @@ function learnStems_(rows, stems, wordsOf, F) {
     const w = wordsOf(s); if (!w) return;
     /* each part shows only what sits under it (owner, 25 Dec): the shared start's words and figure stay on its own card; a part that names
        its figure is shown, the figure being on the card above it (`stemFig`, learnFigLost_) */
-    if ((w[F] && /<svg|<img/i.test(String(w[F]))) || /<svg|<img|<table/i.test(String(w.html || ''))) LEARN_STEM_FIG_.add(x.row_id); });
+    if ((w[F] && /<svg|<img/i.test(String(w[F]))) || learnFigLost_({ html: 'the diagram ' + String(w.html || '') }, '__') === false) LEARN_STEM_FIG_.add(x.row_id); });
   rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
 }
@@ -387,7 +387,7 @@ const learnPublicGroup_ = x => { if (!x) return ''; const L = libOf_(libAct_(x))
 const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
-const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.detail] === A.side.scheme)) return null;
+const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (x && x._stem) /* a shared start asks nothing (owner, 25 Dec) */ || (A.side && x[A.side.detail] === A.side.scheme)) return null;
   return markLeadIn_(x.row_id, x, learnHas_(x)) || !!(x.asks && x.asks.unmarked) ? null : A; }; /* A KEY WITH LOST MATHS MARKS NOTHING (owner, 20 Dec: showing depends only on what is shown): the question shows, "Can not be marked yet"; the server says so (`asks`, js/shared-mark-one.js markAsks_), the key never comes. */
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
@@ -589,7 +589,7 @@ function learnEarlier_(x, t) {
     const tr = LEARN.tried[k], w = tr && String(tr.typed != null && tr.typed !== '' ? tr.typed : tr.given == null ? '' : tr.given).split('\n')[0].trim(); if (w) o[q] = w; });
   return Object.keys(o).length ? o : null;
 }
-const LEARN_MARK_AGAIN_ = { ms: 20000, tries: 30, n: {} }; /* a question the library copy has not reached yet, asked again every 20 s for ten minutes */
+const LEARN_MARK_AGAIN_ = { n: {} }; /* a question the library copy has not reached yet, asked again (settings.json storeLimits) */
 function learnMark_(x, given, verdict) {
   const t = learnWire_(x), v = markVerdict_(verdict), E = learnEarlier_(x, t), e = E ? '\u0001' + JSON.stringify(E) : '', g = v + '\u0001' + String(given == null ? '' : given) + e, have = LEARN_MARKS[t] || {}; /* by verdict and answer, as the server keys it */
   if (Object.prototype.hasOwnProperty.call(have, g)) return have[g];
@@ -602,9 +602,9 @@ function learnMark_(x, given, verdict) {
       const m = d && d.success !== false && d.marks, pend = (d && d.pending) || [];
       /* NOT COPIED YET (live 25 Dec: right after a deploy a changed question read "Can not be marked yet" for minutes): an id the server's
          library copy does not hold yet (`pending`, backend/post-marks.gs) is asked again a little later, the card waiting dimmed meanwhile,
-         up to LEARN_MARK_AGAIN_.tries times, never said unmarkable while it may still come. */
+         up to storeLimits.markAgainTries times, never said unmarkable while it may still come. */
       list.forEach(([id, answer, vd, , , ea]) => { const a = vd + '\u0001' + answer + (ea ? '\u0001' + JSON.stringify(ea) : ''), ak = 'mark:' + id + '\u0001' + a, r = m && m[id] && m[id][a];
-        if (!r && m && pend.indexOf(id) !== -1 && (LEARN_MARK_AGAIN_.n[ak] = (LEARN_MARK_AGAIN_.n[ak] || 0) + 1) <= LEARN_MARK_AGAIN_.tries) { setTimeout(() => { askDone_(ak); paint(); }, LEARN_MARK_AGAIN_.ms); return; }
+        if (!r && m && pend.indexOf(id) !== -1 && (LEARN_MARK_AGAIN_.n[ak] = (LEARN_MARK_AGAIN_.n[ak] || 0) + 1) <= SHARED_SETTINGS.storeLimits.markAgainTries) { setTimeout(() => { askDone_(ak); paint(); }, SHARED_SETTINGS.storeLimits.markAgainMs); return; }
         askDone_(ak);
         if (r) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = r; else if (m) (LEARN_MARKS[id] = LEARN_MARKS[id] || {})[a] = { ok: null }; });
       if (!m) STORE.said = { w: 'no-connection-retry' }; /* no answer back: the offline tag, and the ask again once back */

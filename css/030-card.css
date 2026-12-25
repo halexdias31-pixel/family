@@ -69,4 +69,3 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content: flex-end; margin: 0; }
 .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tag-gap); }
 .calc-keys > button { justify-content: center; }
-article.card.crossed .pill.name { text-decoration: line-through; opacity: calc(var(--one) / 2); } /* a ticked one-off, crossed out until midnight (owner, 24 Dec; learn.js listRows_) */
