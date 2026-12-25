@@ -135,9 +135,7 @@ function getPayloadRest_(meAsked) {
     exams: [], birthdays: [], highlights: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
     facts: [],
-    questions: [], boxers: [], fights: [],
-    /* ---------- EMPTY FOR EVERYBODY, AND FILLED FOR ONE PERSON § */
-    cheatsheet: [],
+    questions: [],
     /* `topicTree: []` WAS THE FOURTH OF THESE, declared so `check-payload.js` would not report a key the phone filled from `data/topics.json` as read-and-never-sent. § */
     /* AND `practicals` IS THE FIFTH, for exactly the same reason. § */
     practicals: [],
@@ -147,8 +145,6 @@ function getPayloadRest_(meAsked) {
     textbooks: [],
     /* AND `inserts` IS THE EIGHTH (455): `data/inserts.json`, filled in on the phone, declared for the same reason. */
     inserts: [],
-    /* AND THE HISTORY DATABASE'S THREE (459, 461): `data/manuscripts|figures|timeline.json`, filled in on the phone, declared for the same reason. */
-    manuscripts: [], figures: [], timeline: [],
     /* AND THE SPECIFICATIONS (owner, 12 Nov): `data/specs.json`, written by tools/coverage.js from data/spec/, filled in on the phone. */
     specs: [],
     /* An object rather than an array — branding is looked up by name, never iterated. */
