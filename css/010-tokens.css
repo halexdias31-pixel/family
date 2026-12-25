@@ -52,8 +52,8 @@
      its grey subline, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
   /* EVERYTHING ELSE DERIVED (owner, 6 Dec: no arbitrary values): colours mixed from the fill (--act), the page (--bg) and the brightest
      ink; sizes from --space; type steps from --ratio. tools/checks/derived.js fails a literal outside the roots. */
-  --card-fill: color-mix(in srgb, var(--act) 9%, var(--bg));
-  --card-line: color-mix(in srgb, var(--act) 32%, var(--bg));
+  --card-fill: var(--bg); /* owner, 21 Dec: black and white only (a card is black, its edge white) */
+  --card-line: var(--light);
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
   --ink-bright: var(--light);
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));

@@ -107,6 +107,7 @@ async function run() {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   let bytes = 0;
   r.out.forEach(o => { const t = JSON.stringify(o.file); bytes += t.length; fs.writeFileSync(path.join(OUT, o.key + '.json'), t); });
+  fs.writeFileSync(path.join(OUT, 'keys.json'), JSON.stringify(r.out.map(o => o.key)));
   fs.writeFileSync(path.join(OUT, '..', 'counts.json'), JSON.stringify(r.counts));
   let sb = 0; r.slices.forEach(x => { const t = JSON.stringify(x.sets); sb += t.length; fs.writeFileSync(path.join(ROOT, x.file.replace(/\.json$/, '.counts.json')), t); });
   console.log('learn-paths: ' + r.slices.length + ' slices counted (' + Math.round(sb / 1024) + ' KB of values beside them)');

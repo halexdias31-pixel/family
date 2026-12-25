@@ -869,8 +869,12 @@ const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 function boardOf_(x) { const n = k => (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k, l = [].concat(x.exam_board == null ? [] : x.exam_board).map(k => String(k).trim()).filter(Boolean); return { say: l.length > 1 ? l.map(n) : l.length ? n(l[0]) : '' }; }
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
+/* ONE CHOICE PER SUBJECT (owner, model m1: no duplicated source; live 25 Dec: "Maths" beside "Mathematics"): a name is said through the one
+   subject list's own mappings (js/shared-subjects.js, generated: `says`, then the curriculum's short name `short`), never a hand list.
+   tools/checks/subject-once.js. because: should.once */
+const subjectOne_ = s => { const S = typeof SUBJECTS === 'object' && SUBJECTS || {}, a = (S.says || {})[s] || s; return (S.short || {})[a] || a; };
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
-  return { subject: subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
+  return { subject: subjectOne_(subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, ''))), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
 const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
 /* A ROW'S DATE, ONE READER (owner, 20 Dec: one function each, everything calls it): its exam year, its month (the stored month, else the month in
@@ -888,8 +892,12 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
    name, else its own key; a task with no activity takes no part in the step. because: word:derive */
 /* WHAT IS THIS, ONE DETAIL (owner, 21 Dec: no free-typed label; the label comes from something real): said from the task's activity
    alone, its kinds `group` (Games, Tools) else the activity's own word; a task with no activity takes no part. tools/checks/one-what.js. because: should.once */
+/* AN IDEA'S INFO CARD IS ONE OF ITS ITEMS (owner, 24 Dec, owner.json Finder "Learning web in the Finder"): no 'info or questions' step: an info
+   card (its activity's noun is schema.json details.read's) is said as the questions' activity, and comes first among them (shell.js orderOf_). */
+const isInfo_ = x => !!x && typeof x === 'object' && !!TASK_KINDS.readNoun && ((TASK_KINDS.activity || {})[x.activity] || {}).noun === TASK_KINDS.readNoun;
 function categorySay_(x) { const a = activitySay_(x).say, k = x && x.activity, g = k && ((TASK_KINDS.activity || {})[k] || {}).group;
-  return { say: g ? activityWord_(g) : a }; }
+  const q = typeof isInfo_ === 'function' && isInfo_(x) && Object.keys(LIBS_()).find(l => (LIBS_()[l] || {}).joined);
+  return { say: q ? activityWord_(q) : g ? activityWord_(g) : a }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }

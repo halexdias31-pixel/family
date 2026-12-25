@@ -4,7 +4,9 @@
    - AN INFO CARD IS DERIVED (owner, 21 Dec): schema.json details.read says what one is (a task whose details are read, not answered: its
      `lib_has` names a word detail and no answer detail) and its noun; the chapters' library (`content`, file data/textbooks.json) sets no
      noun or info flag of its own, every chapter that names its details is read, so tools/lib/site-data.js activities derives the noun and
-     the Task step offers Info cards, never Textbooks; no kind, activity, noun or door (posts.items) is named for textbooks;
+     an activity is said Info cards, never Textbooks; no kind, activity, noun or door (posts.items) is named for textbooks;
+   - NO 'INFO OR QUESTIONS' STEP (owner, 24 Dec, owner.json Finder "Learning web in the Finder"): js/view.js categorySay_ says an info card as
+     the questions' activity, so an idea's info card and its questions are items under it, and js/shell.js orderOf_ puts the info card first;
    - js/view.js activityWord_ names an activity by its `noun` (the one rule that says the step's choice);
    - schema.json task declares `book`; tools/split-library.js gives each chapter its book and the book's empty details.
    Planted: each put back. because: should.once+site.form */
@@ -20,6 +22,7 @@ function run(read, tracked, plant) {
   if (p === 'answered' && tbRows) tbRows = tbRows.map((r, i) => i === tbRows.findIndex(x => String(x.lib_has || '').trim()) ? Object.assign({}, r, { lib_has: r.lib_has + ' answer' }) : r);
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
   if (p === 'door') kinds = kinds.replace('"profile:save": {', '"textbook:get": {}, "profile:save": {');
+  if (p === 'join') view = view.replace('say: q ? activityWord_(q) : g', 'say: g');
   if (p === 'say') view = view.replace("|| {}).noun || a)));", "|| {}).name || a)));");
   if (p === 'book') split = split.replace("{ book: String(b.title || '').trim(), _at: +r.chapter || 0 }", "{ book: String(b.title || '').trim() }");
   if (p === 'schema') schema = schema.replace('"book":      {', '"bookx":     {');
@@ -39,13 +42,18 @@ function run(read, tracked, plant) {
   { const aw = (/^const activityWord_ = [^\n]*/m.exec(view) || [''])[0], W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), PLURAL_: s => s + 's', TASK_KINDS: { activity: { content: { noun: 'info card' } } } };
     try { vm.runInNewContext(aw + '; this.r = activityWord_("content");', W); } catch (e) { W.r = 'throws ' + e.message; }
     if (W.r !== 'Info cards') out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name): ' + W.r); }
+  { const g = re => (re.exec(view) || [''])[0], src = [/^const isInfo_ = [^\n]*/m, /^function categorySay_[\s\S]*?\n  return [^\n]*\n/m, /^function activitySay_[\s\S]*?\n  return [^\n]*\n/m, /^const PLURAL_ = [^\n]*/m, /^const activityWord_ = [^\n]*/m].map(g).join('\n');
+    const W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), LIBS_: () => ({ question: { joined: { kind: 'paper' } }, content: {} }), TASK_KINDS: { readNoun: 'info card', activity: { content: { noun: 'info card' }, question: {} } } };
+    try { vm.runInNewContext(src + '; this.i = categorySay_({ activity: "content" }).say; this.q = categorySay_({ activity: "question" }).say;', W); } catch (e) { W.i = 'throws ' + e.message; }
+    if (!W.i || W.i !== W.q) out.push('js/view.js categorySay_: an info card is its own choice (' + W.i + ') beside ' + W.q + ' (owner, 24 Dec: no info-or-questions step)');
+    if (!/\(info\(a\) - info\(b\)\)/.test(p === 'first' ? '' : read('js/shell.js'))) out.push('js/shell.js orderOf_: an info card does not come first among its idea\'s items'); }
   if (!(((S.kinds || {}).task || {}).details || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
   if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');
   return out;
 }
 module.exports = { run, fail: 'textbooks are a separate activity, kind or door again', pass: 'an info card is derived (read, not answered): every textbook chapter is one, an ordinary task, its book a detail',
   breaks: [{ what: 'an info flag set by hand', p: 'activity' }, { what: 'the info-card noun set by hand', p: 'hand' }, { what: 'a chapter answered, not read', p: 'answered' }, { what: 'an activity not said by its noun', p: 'noun' }, { what: 'a textbook kind', p: 'kind' }, { what: 'a textbook door', p: 'door' },
-    { what: 'Textbooks the noun again', p: 'noun' }, { what: 'the choice not said by its noun', p: 'say' }, { what: 'a chapter without its book', p: 'book' }, { what: 'no book field', p: 'schema' }] };
+    { what: 'Textbooks the noun again', p: 'noun' }, { what: 'the choice not said by its noun', p: 'say' }, { what: 'a chapter without its book', p: 'book' }, { what: 'no book field', p: 'schema' }, { what: 'Info cards its own choice again', p: 'join' }, { what: 'info card not first', p: 'first' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('info-cards: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('info-cards: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

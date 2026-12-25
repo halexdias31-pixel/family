@@ -42,7 +42,8 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   /* A QUESTION IN ITS PAPER'S ORDER (owner, 14 Dec: 9(a) and 9(b) before 1): by its number, then its part (cardNumber_), never by its words. */
   const qn = v => { const L = v && typeof v === 'object' && cardLines_(v), m = L && /^(\d+)(.*)$/.exec(cardNumber_(v, L)); return m ? [Number(m[1]), m[2]] : null; };
   const byQn = (a, b) => { const p = qn(a), q = qn(b); return p && q ? p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0) : 0; }; /* never by what an answer changed (23 Dec; owner.json "How the site moves"). tools/checks/card-marked.js § */
-  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || byQn(a, b) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
+  const info = v => (typeof isInfo_ === 'function' && isInfo_(v) ? 0 : 1); /* an idea's info card needs no steps, so first (owner, 24 Dec) */
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (info(a) - info(b)) || (src(a) - src(b)) || byQn(a, b) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only so much at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A DETAIL'S VALUES SHARE: a kind its end (TASK_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
