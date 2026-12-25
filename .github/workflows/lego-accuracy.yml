@@ -1,0 +1,31 @@
+# THE LEGO RECOGNISER, MEASURED BY ITSELF (LEGO check, owner 25 Dec: refined against rendered images of known parts and sets, numbers only).
+# Weekly and by hand: fetches the public LDraw library (library.ldraw.org, CC BY 4.0) and the derived Rebrickable data, renders the test
+# sets (tools/lego-render.js) and reports what tools/lego-accuracy.js measures in the run's summary. Nothing is committed; it never blocks.
+name: LEGO accuracy
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: test sets
+        default: '6'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: The data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" && tar -xzf rebrickable.tgz -C data || node tools/lego-data.js
+          mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
+      - name: Measure
+        run: node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '6' }}" --distract 40 --shakes 3
