@@ -17,7 +17,8 @@ const PAGE_PLANTS = {
   nosplit: t => t.replace('String(say).split(split)', '[String(say)]'),
   listone: t => t.replace(': detailOwn_(f, x)))(x && x[f.detail])).forEach(', ': [detailOwn_(f, x)[0]]))(x && x[f.detail])).forEach('),
   qualraw: t => t.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :'),
-  qualone: t => t.replace('cardParts_v_(v).filter(', "[cardParts_v_(v).join(' | ')].filter("),
+  qualsplit: t => t.replace('if (ps.length) pills.push(', 'ps.forEach(t => pills.push({ f: f.detail, v: t, say: t })); if (false) pills.push('),
+  qualboard: t => t.replace("const CARD_REC_MORE_ = ['board',", "const CARD_REC_MORE_ = ['none',"),
   fieldword: t => t.replace('const cardDetailWord_ = ', 'const cardDetailWord_ = () => false, cardFieldWordAll_ = '),
   alike: t => t.replace(' && cardAlike_(f, v, view)) return;', ' && false) return;'),
   nonote: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }") };
@@ -26,19 +27,21 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', js: PAGE_PLANTS[plant], ready: () => typeof cardSplit_ === 'function' && typeof DATA === 'object', timeout: 120000 });
   const r = await pg.evaluate(RICH_ => { const said = o => o.pills.map(h => h.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'"));
     const p = { kind: 'person', person_id: 'PX1', first_name: 'Made', last_name: 'Up', role: 'Role', teaches: ['Maths', 'English'],
-      qualsParts: [{ subject: 'Bible and Theology', level: "Bachelor's degree", kind: 'subject' }, { subject: 'Physics', level: 'A-Level', kind: 'subject' }] };
+      qualsParts: [{ subject: 'Bible and Theology', level: "Bachelor's degree", kind: 'subject' }, { subject: 'Physics', level: 'A-Level', grade: 'B', board: 'Made-up Board', received: '2019', kind: 'subject' }] };
     const q = { kind: 'person', person_id: 'PX2', first_name: 'Other', teaches: ['Maths'] };
     return { one: said(cardSplit_(p, null, [p, q], [p])), two: said(cardSplit_(p, null, [p, q], [p, q])), lesson: said(cardSplit_(RICH_[0], null, RICH_, [RICH_[0]])) }; }, require('../fixtures/rich-cards.js').RECORDS);
   await pg.close(); r.q = await require('../fixtures/rich-cards.js').question(SB, PAGE_PLANTS[plant]); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_LIST = ['', 'nosplit', 'listone', 'qualraw', 'qualone', 'fieldword', 'alike', 'nonote'];
+const PAGE_LIST = ['', 'nosplit', 'listone', 'qualraw', 'qualsplit', 'qualboard', 'fieldword', 'alike', 'nonote'];
 const pageGot = p => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(x => ({ plant: x })))[PAGE_LIST.indexOf(PAGE_PLANTS[p] ? p : '')];
 function pageFaults(p) {
   const g = pageGot(p); if (!g || g.error || !g.one) return ['the card page did not open: ' + ((g && g.error) || '')];
   const out = [], one = g.one, two = g.two;
   if (!g.lesson || !['Fri', '8th', 'Jan'].every(t => g.lesson.includes(t))) out.push('js/shell.js cardSplit_ does not draw one tag per value (a date is four): ' + (g.lesson || []).join(' | '));
   if (!(one.includes('Maths') && one.includes('English'))) out.push('js/shell.js cardSplit_ does not give a list one tag per item: ' + one.join(' | '));
-  if (!(one.includes('Bible and Theology') && one.includes("Bachelor's degree") && one.includes('Physics') && one.includes('A-Level'))) out.push('js/shell.js cardSplit_: a list of records (qualifications) is not one tag per part of each record: ' + one.join(' | '));
+  /* ONE TAG PER QUALIFICATION (owner, 24 Dec; replaces the 13 Dec split): subject, level and grade one tag; board and year only on tap */
+  if (!(one.includes("Bible and Theology Bachelor's degree") && one.includes('Physics A-Level B'))) out.push('js/shell.js cardSplit_: a qualification is not one tag (subject, level, grade): ' + one.join(' | '));
+  if (one.some(t => /Made-up Board|2019/.test(t))) out.push('js/shell.js cardSplit_: a qualification\'s board or year is a tag, not shown on tap: ' + one.join(' | '));
   if (one.includes('Role')) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Role")');
   const qb = ((g.q || {}).boxes || []).filter(b => /^q/.test(b.k));
   if (!qb.length || qb.some(b => b.label !== g.q.write)) out.push('js/learn.js tickAnswer_: the writable tag does not say the one word (Write…): ' + JSON.stringify(qb));
@@ -74,7 +77,7 @@ function run(read, tracked, plant) {
   if (!S || 'Thu \u00b7 13 \u00b7 Dec \u00b7 09:00'.split(S).length !== 4 || 'Maths & English'.split(S).length !== 1 || 'Bible and Theology'.split(S).length !== 1) out.push('js/shell.js cardSplit_ does not keep a written string one value (only a date\'s worked-out parts split)');
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
-  if (QP.r !== "Bible and Theology|Bachelor's degree") out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
+  if (QP.r !== "Bible and Theology|Bachelor's degree") out.push('js/shell.js cardParts_v_: a record\'s parts are not read in order without kind or id: ' + QP.r);
   const fw = (/^const cardDetailWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardDetailWord_({ account: {} }, { detail: "type" }, "Account"), cardDetailWord_({}, { detail: "role" }, "Role"), cardDetailWord_({ account: {} }, { detail: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false') out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
@@ -116,7 +119,7 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, ITEM_CARD_RE, CARD_SCORE_RE, tagSplit, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
-    { what: 'a date one tag', p: 'onedate' }, { what: 'a date\'s parts one tag', p: 'nosplit' }, { what: '"Bible and Theology" split', p: 'ampsplit' }, { what: 'a list one tag', p: 'listone' }, { what: 'a bare field name kept', p: 'fieldword' }, { what: 'a qualification one tag', p: 'qualone' }, { what: 'records read as words', p: 'qualraw' }, { what: 'history under a task', p: 'history' }, { what: 'the writable tag only on some cards', p: 'pillall' },
+    { what: 'a date one tag', p: 'onedate' }, { what: 'a date\'s parts one tag', p: 'nosplit' }, { what: '"Bible and Theology" split', p: 'ampsplit' }, { what: 'a list one tag', p: 'listone' }, { what: 'a bare field name kept', p: 'fieldword' }, { what: 'a qualification split into tags', p: 'qualsplit' }, { what: 'a qualification\'s board as a tag', p: 'qualboard' }, { what: 'records read as words', p: 'qualraw' }, { what: 'history under a task', p: 'history' }, { what: 'the writable tag only on some cards', p: 'pillall' },
     { what: 'tools behind a more tag', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'the writable tag a word of its own', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
