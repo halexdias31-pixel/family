@@ -211,7 +211,7 @@ const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2
    took back (shell.js paintPath_) is remembered for the visit, and its value is never offered from the path before it. tools/checks/empty-choice.js */
 const EMPTY_DOOR_ = new Set();
 const doorKey_ = F => (typeof USER === 'object' && USER ? USER.personId || '_me' : '') + JSON.stringify( /* per person: what is behind a door differs once signed in */F.map(c => [c.detail, String(c.value)]));
-const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); const at = JSON.stringify(F.slice(0, -1)); NEXT_STEPS_ = { at: -1, items: null, out: null };
+const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); const at = JSON.stringify(F.slice(0, -1)); NEXT_STEPS_.at = -1;
   [NEXT_STEPS_LIB_, NEXT_STEPS_BY_N_].forEach(M => [...M.keys()].forEach(k => { if (k === at || k.indexOf(at + '#') === 0) M.delete(k); })); };
 const doorOpen_ = (step, v) => !EMPTY_DOOR_.size || !EMPTY_DOOR_.has(doorKey_(STUFF.filters.concat([{ detail: step.detail, value: v }])));
 let NEXT_STEPS_ = { at: -1, items: null, out: null };
