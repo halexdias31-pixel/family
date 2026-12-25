@@ -107,6 +107,10 @@ function misprints(text) {
     if (a && b && b.n === a.n + 2 && x.n !== a.n + 1 && x.n < a.n) at.filter(y => y.n === x.n && y.i >= x.i && y.i < b.i).forEach(y => { L[y.i] = y.pre + String(a.n + 1) + L[y.i].slice(y.pre.length + String(y.n).length); }); });
   return L.join('\n');
 }
+/* a stem's own id where its question is one part, so never the question's (Q-…-06 and its shared start Q-…-06-s) */
+const STEM_OWN = '-s';
+/* (never a shared start: the answer space's own words, "You may use this space to plan your answer", "Extra space") */
+const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space|plan your answer|answer (?:all|the) questions?)\b/i;
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
@@ -169,8 +173,20 @@ function parts(text, paperId, loose, dotted) {
     }
     if (cur) cur.text += '\n' + line;
   });
+  /* WORDS SET AFTER A QUESTION'S MARKS, BEFORE THE NEXT NUMBER, ARE THE NEXT QUESTION'S SHARED START (walk, 25 Dec: AQA 7182 Nov 2020 Paper 1,
+     "A researcher investigated retrieval failure … Table 1" printed under 05.3's [1 mark], the start of 06 to 08, read as 05.3's words): a
+     sentence below a question's last "[n marks]" or "(Total for Question n …)" goes to the next question's stem (`from` the question it sat in) */
+  if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1]; if (!y || y.q === x.q) return;
+    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if (/\[\d{1,2} marks?\]\s*$|\(Total for Question \d+ is \d+ marks?\)/i.test(l)) e = k; });
+    const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l));
+    if (!said.length) return;
+    const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
+    x.text = L.slice(0, e + 1).concat(tail.slice(0, at)).join('\n'); tail.splice(0, at);
+    const st = out.find(z => z.q === y.q && !z.part && out.some(w => w.q === y.q && w.part));
+    if (st) { st.text = tail.join('\n') + '\n' + st.text; st.from = x.q; }
+    else out.splice(i + 1, 0, { q: y.q, part: '', id: y.id.replace(/[a-z.]*$/, '') + STEM_OWN, text: tail.join('\n'), from: x.q, stem: true }); });
   /* a question number before its parts is a stem: kept apart (S-), since where its words sit varies by transcriber */
-  return out.map(x => (!x.part && out.some(y => y.q === x.q && y.part) ? Object.assign(x, { id: 'S-' + x.id }) : x))
+  return out.map(x => (x.stem ? Object.assign(x, { id: 'S-' + x.id }) : !x.part && out.some(y => y.q === x.q && y.part) ? Object.assign(x, { id: 'S-' + x.id }) : x))
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
@@ -560,6 +576,10 @@ async function read(chain, pid) {
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
+  /* EACH QUESTION'S SHARED START, KEPT (owner, 25 Dec: the text, diagram or table above 7a and 7b is a card of its own, no answer box, no marks):
+     a stem with words of its own becomes a preamble row (stemRows), joined to its parts by its paper and question (js/learn.js learnStems_) */
+  got.stems = q.filter(x => x.id.startsWith('S-')).map(x => ({ q: x.q, id: x.id.slice(2), place: String(+x.q), words: words(x.text), from: x.from != null ? +x.from : null, stem: true }))
+    .filter(x => /[A-Za-z]{3,}(?:\s+\S+){3,}/.test(x.words));
   return got;
 }
 
@@ -824,7 +844,9 @@ function withFigs(w, g, figs, done) {
   /* EACH FIGURE ON ITS OWN PART (owner, 25 Dec: 17(b)'s working came on 17(a)): a figure the paper sets under "(b)" on the first row from (b)
      on; one in the question's own words on its first row */
   const q = parseInt(String(g.place), 10), me = partLetter(g.place);
-  let mine = figs.filter(f => f.q === q && !done.has(f) && (!f.part || !me || me >= f.part));
+  let mine = figs.filter(f => f.q === q && !done.has(f) && (g.stem ? !f.part : !f.part || !me || me >= f.part));
+  /* (a shared start read from under the question above, `from`: the figure it names there, "Table 1", is its own) */
+  if (g.stem && g.from) mine = mine.concat(figs.filter(f => f.q === g.from && !done.has(f) && f.name != null && new RegExp('\\b(?:Table|Figure|Fig\\.?)\\s+' + String(f.name).replace(/\./g, '\\.') + '\\b').test(g.words)));
   /* A FIGURE A LATER PART NAMES (walk, 25 Dec: AQA 7132 Nov 2021 17.2 "the other data in Figure 3", the decision tree given only on 17.1):
      a figure of its question, captioned with the name the part's words give it ("Figure 3", "Fig. 6.3", "Table 2", "Item C"), is shown
      on that part too */
@@ -916,10 +938,19 @@ function newPrinted(pid, heldRows, got, ids) {
   const qn = [...new Set(cards.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
   return qn.some((n, i) => n !== top + 1 + i) ? [] : cards;
 }
-function newRows(pid, got, cards, sheet) {
+/* A PAPER'S SHARED STARTS AS PREAMBLE ROWS (read: got.stems), each before the parts it stands over so its figures are its own: no marks, no
+   answer; its id the stem's, or with STEM_OWN where its question is a single part of that id */
+function stemRows(pid, got, key) {
+  const ids = new Set(got.map(g => g.id));
+  return (got.stems || []).slice().sort((a, b) => (b.from != null) - (a.from != null)).filter(st => /^P-/.test(pid) && got.some(g => +g.place.split(/[.a-z]/)[0] === +st.q)).map(st => {
+    const id = ids.has(st.id) ? st.id + STEM_OWN : st.id, w = key({ id, html: wordsHtml(st.words) }, Object.assign({}, st, { id, marks: 0 }));
+    delete w.accept; delete w.answer; delete w.draw_answer; delete w.diagram;
+    return Object.assign(w, { card: JSON.stringify({ row_id: id, paper_id: pid, question: String(+st.q), kind: 'preamble', active: 'True', lib_has: 'html' }) }); });
+}
+function newRows(pid, got, cards, sheet, stems) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
-  return cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
-    return Object.assign(w, { card: JSON.stringify(r) }); });
+  return (stems ? stemRows(pid, got, key) : []).concat(cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
+    return Object.assign(w, { card: JSON.stringify(r) }); }));
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
    reading booklets; the minted papers' count is returned (the run deploys when any went) */
@@ -992,7 +1023,7 @@ async function words_main(argv) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
-      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
+      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, true).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
     /* A HELD PAPER CARDED BELOW THE STAGE ITS COVER NAMES (live walk, 25 Dec: every 9BS0 paper carded GCSE from its first one's misread):
        its document card goes again with the cover's sixth-form stage and level and no tier (the Ledger replaces it by id) */
     { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
@@ -1043,6 +1074,7 @@ async function words_main(argv) {
     /* MARKS CORRECTED BY THE PAPER: a minted row's card goes again with the printed marks (the Ledger replaces it by id); a row of
        data/questions.json is rewritten there by --revive */
     const fixed = new Map(fix), key = keyer(pid, got, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet);
+    stemRows(pid, got, key).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
