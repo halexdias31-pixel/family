@@ -139,6 +139,14 @@ async function main() {
     fs.writeFileSync(rep, '**' + passed + ' of ' + walk.length + ' past papers passed** (' + papers.length + ' listed), walked ' + new Date().toISOString().slice(0, 16) + 'Z on ' + base + '\n\n' +
       (K.length ? '| fault class | papers | examples |\n|---|---|---|\n' + K.map(k => '| ' + k + ' | ' + classes[k].length + ' | ' + classes[k].slice(0, 4).map(x => '`' + x.replace(/[|`]/g, ' ') + '`').join('<br>') + ' |').join('\n') +
         '\n\n<details><summary>every failing paper, by class</summary>\n\n' + K.map(k => '### ' + k + ' (' + classes[k].length + ')\n' + classes[k].map(x => '- ' + x.replace(/`/g, ' ')).join('\n')).join('\n\n') + '\n</details>\n' : 'No fault.\n')); }
+  /* THE PAPERS NOT TO OFFER (--hidden FILE, the nightly walk of every paper): each failing paper's classes and its rows' checksum
+     (tools/lib/paper-hidden.js), read by the deploy, which offers none of them until a re-read changes their words */
+  const hid = arg('--hidden', ''); if (hid && LIVE) { const api = require('./lib/backend-url.js')(), J = async q => (await fetch(api + '?cards=' + q, { redirect: 'follow' })).json();
+    const failed = {}; walk.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
+    const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), held = Array.isArray(q) ? q : q.rows || [];
+    const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
+    fs.writeFileSync(hid, JSON.stringify(require('./lib/paper-hidden.js').made(failed, rows, sums)) + '\n');
+    console.log('paper-cards: ' + Object.keys(failed).length + ' failing paper(s) written to ' + hid + ' (not offered until their words change); ' + (walk.length - Object.keys(failed).length) + ' shown'); }
   console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }
   if (PLANTS) for (const plant of ['silent']) { const r = await open(list[0], plant);
