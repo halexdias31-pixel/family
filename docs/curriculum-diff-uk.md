@@ -19,9 +19,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| maths questions tagged | 22187 of 24899 | 22187 of 24899 |
-| distinct nodes tagged | 2215 | 2215 |
-| generated questions | 5350 | 5350 |
+| maths questions tagged | 22601 of 25313 | 22601 of 25313 |
+| distinct nodes tagged | 2509 | 2508 |
+| generated questions | 3254 | 3254 |
 
 ### split (340)
 
@@ -697,21 +697,21 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Count |
 |---|---|
 | Hand-built nodes | 836 |
-| Generated nodes | 836 (ids kept from the hand tree: 836) |
+| Generated nodes | 835 (ids kept from the hand tree: 835) |
 | identical | 41 |
 | renamed | 0 |
 | merged | 0 |
 | split | 795 |
 | missing | 0 |
-| headings no hand node cites | 643 |
+| headings no hand node cites | 642 |
 
 Question tagging and generated questions (tools/lib/curriculum.js assign and tools/lib/qgen.js emit on the live files, then with this subject's nodes replaced by the generated ones and every map kept where its node keeps its id):
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| science questions tagged | 25670 of 35091 | 25670 of 35091 |
-| distinct nodes tagged | 2215 | 2215 |
-| generated questions | 10213 | 10213 |
+| science questions tagged | 32018 of 41439 | 32018 of 41439 |
+| distinct nodes tagged | 2509 | 2508 |
+| generated questions | 6692 | 6692 |
 
 ### split (795)
 
@@ -1112,10 +1112,10 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.elec.static` Static electricity – forces and electric fields → "Static electricity – forces and electric fields"
 - `dfe.sc.p.elec.static.s1` describe the production of static electricity, and sparking, by rubbing surfaces, and evidence that charged objects exert forces of attraction or repulsion on one another when not in contact; explain how transfer of electrons between objects can explain the phenomena of static electricity → "Static electricity – forces and electric fields"
 - `dfe.sc.p.elec.static.s2` explain the concept of an electric field and how it helps to explain the phenomena of static electricity. → "Static electricity – forces and electric fields"
-- `dfe.sc.p.magnet.fields` Permanent and induced magnetism, magnetic forces and fields → "Permanent and induced magnetism, magnetic forces and fields"
-- `dfe.sc.p.magnet.fields.s1` describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets → "Permanent and induced magnetism, magnetic forces and fields"
-- `dfe.sc.p.magnet.fields.s2` describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another → "Permanent and induced magnetism, magnetic forces and fields"
-- `dfe.sc.p.magnet.fields.s3` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic. → "Permanent and induced magnetism, magnetic forces and fields"
+- `dfe.sc.p.magnet.details` Permanent and induced magnetism, magnetic forces and fields → "Permanent and induced magnetism, magnetic forces and fields"
+- `dfe.sc.p.magnet.details.s1` describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets → "Permanent and induced magnetism, magnetic forces and fields"
+- `dfe.sc.p.magnet.details.s2` describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another → "Permanent and induced magnetism, magnetic forces and fields"
+- `dfe.sc.p.magnet.details.s3` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic. → "Permanent and induced magnetism, magnetic forces and fields"
 - `dfe.sc.p.magnet.motor` Magnetic effects of currents and the motor effect → "Magnetic effects of currents and the motor effect"
 - `dfe.sc.p.magnet.motor.s1` describe how to show that a current can create a magnetic effect and describe the directions of the magnetic field around a conducting wire → "Magnetic effects of currents and the motor effect"
 - `dfe.sc.p.magnet.motor.s2` recall that the strength of the field depends on the current and the distance from the conductor, and explain how solenoid arrangements can enhance the magnetic effect → "Magnetic effects of currents and the motor effect"
@@ -1132,7 +1132,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.matter.states.s2` describe how, when substances melt, freeze, evaporate, condense or sublimate, mass is conserved, but that these physical changes differ from chemical changes because the material recovers its original properties if the change is reversed. → "Changes of state and the particle model"
 - `dfe.sc.p.matter.internal` Internal energy, energy transfers and particle motions → "Internal energy, energy transfers and particle motions"
 - `dfe.sc.p.matter.internal.s1` describe how heating a system will change the energy stored within the system and raise its temperature or produce changes of state → "Internal energy, energy transfers and particle motions"
-- `dfe.sc.p.matter.internal.s2` define the term specific heat capacity and distinguish between it and and the term specific latent heat → "Internal energy, energy transfers and particle motions"
+- `dfe.sc.p.matter.internal.s2` define the term specific heat capacity and distinguish between it and the term specific latent heat → "Internal energy, energy transfers and particle motions"
 - `dfe.sc.p.matter.internal.s3` explain how the motion of the molecules in a gas is related both to its temperature and its pressure: hence explain the relation between the temperature of a gas and its pressure at constant volume (qualitative only). → "Internal energy, energy transfers and particle motions"
 - `dfe.sc.p.matter.pressure` Particle model and pressure → "Particle model and pressure"
 - `dfe.sc.p.matter.pressure.s1` recall that gases can be compressed or expanded by pressure changes and that the pressure produces a net force at right angles to any surface → "Particle model and pressure"
@@ -1218,7 +1218,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.elec.series.s3` calculate the currents, potential differences and resistances in d.c. series circuits, and explain the design and use of such circuits for measurement and testing purposes; represent them with the conventions of positive and negative terminals, and the symbols that represent common circuit elements, including diodes, LDRs and thermistors → "Series and parallel circuits"
 - `dfe.sc.p.elec.mains.s3` recall the differences in function between the live, neutral and earth mains wires, and the potential differences between these wires; hence explain that a live wire may be dangerous even when a switch in a mains circuit is open, and explain the dangers of providing any connection between the live wire and earth → "Domestic uses and safety"
 - `dfe.sc.x.physics.electricity.energy-transfers.s4` recall that, in the national grid, electrical power is transferred at high voltages from power stations, and then transferred at lower voltages in each locality for domestic use, and explain how this system is an efficient way to transfer energy → "Energy transfers"
-- `dfe.sc.p.magnet.fields.s4` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic → "Permanent and induced magnetism, magnetic forces and fields"
+- `dfe.sc.p.magnet.details.s4` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic → "Permanent and induced magnetism, magnetic forces and fields"
 - `dfe.sc.p.magnet.motor.s6` explain how this force is used to cause rotation in electric motors → "Magnetic effects of currents and the motor effect"
 - `dfe.sc.p.matter.states.s3` describe how, when substances melt, freeze, evaporate, condense or sublimate, mass is conserved, but that these physical changes differ from chemical changes because the material recovers its original properties if the change is reversed → "Changes of state and the particle model"
 - `dfe.sc.p.matter.internal.s4` define the term specific heat capacity and distinguish between it and the term specific latent heat → "Internal energy, energy transfers and particle motions"
@@ -1511,7 +1511,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.x.subject-content-physics.space-physics.s3` the seasons and the Earth’s tilt, day length at different times of year, in different hemispheres → "Space physics"
 - `dfe.sc.x.subject-content-physics.space-physics.s4` the light year as a unit of astronomical distance. → "Space physics"
 
-### headings no hand node cites (643)
+### headings no hand node cites (642)
 
 - `dfe.sc.b.cell.cells.s1` explain how the main sub-cellular structures of eukaryotic cells (plants and animals) and prokaryotic cells are related to their functions, including the nucleus/genetic material, plasmids, mitochondria, chloroplasts and cell membranes (gcse-single: Cell biology – Prokaryotic and eukaryotic cells; gcse-combined: Cell biology – Prokaryotic and eukaryotic cells)
 - `dfe.sc.b.cell.cells.s2` explain how electron microscopy has increased our understanding of sub-cellular structures (gcse-single: Cell biology – Prokaryotic and eukaryotic cells)
@@ -1825,9 +1825,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.x.physics.electricity.energy-transfers.s3` recall that, in the national grid, electrical power is transferred at high voltages from power stations, and then transferred at lower voltages in each locality for domestic use, and explain how this system is an efficient way to transfer energy. (gcse-single: Electricity – Energy transfers)
 - `dfe.sc.p.elec.static.s1` describe the production of static electricity, and sparking, by rubbing surfaces, and evidence that charged objects exert forces of attraction or repulsion on one another when not in contact; explain how transfer of electrons between objects can explain the phenomena of static electricity (gcse-single: Electricity – Static electricity – forces and electric fields)
 - `dfe.sc.p.elec.static.s2` explain the concept of an electric field and how it helps to explain the phenomena of static electricity. (gcse-single: Electricity – Static electricity – forces and electric fields)
-- `dfe.sc.p.magnet.fields.s1` describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields; gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
-- `dfe.sc.p.magnet.fields.s2` describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields; gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
-- `dfe.sc.p.magnet.fields.s3` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic. (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
+- `dfe.sc.p.magnet.details.s1` describe the attraction and repulsion between unlike and like poles for permanent magnets and describe the difference between permanent and induced magnets (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields; gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
+- `dfe.sc.p.magnet.details.s2` describe the characteristics of the magnetic field of a magnet, showing how strength and direction change from one point to another (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields; gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
+- `dfe.sc.p.magnet.details.s3` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic. (gcse-single: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
 - `dfe.sc.p.magnet.motor.s1` describe how to show that a current can create a magnetic effect and describe the directions of the magnetic field around a conducting wire (gcse-single: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect; gcse-combined: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect)
 - `dfe.sc.p.magnet.motor.s2` recall that the strength of the field depends on the current and the distance from the conductor, and explain how solenoid arrangements can enhance the magnetic effect (gcse-single: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect; gcse-combined: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect)
 - `dfe.sc.p.magnet.motor.s3` describe how a magnet and a current-carrying conductor exert a force on one another and show that Fleming’s left-hand rule represents the relative orientations of the force, the conductor and the magnetic field (gcse-single: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect; gcse-combined: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect)
@@ -1839,7 +1839,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.matter.states.s1` define density and explain the differences in density between the different states of matter in terms of the arrangements of the atoms or molecules (gcse-single: Particle model of matter – Changes of state and the particle model; gcse-combined: Particle model of matter – Changes of state and the particle model)
 - `dfe.sc.p.matter.states.s2` describe how, when substances melt, freeze, evaporate, condense or sublimate, mass is conserved, but that these physical changes differ from chemical changes because the material recovers its original properties if the change is reversed. (gcse-single: Particle model of matter – Changes of state and the particle model)
 - `dfe.sc.p.matter.internal.s1` describe how heating a system will change the energy stored within the system and raise its temperature or produce changes of state (gcse-single: Particle model of matter – Internal energy, energy transfers and particle motions; gcse-combined: Particle model of matter – Internal energy, energy transfers and particle motions)
-- `dfe.sc.p.matter.internal.s2` define the term specific heat capacity and distinguish between it and and the term specific latent heat (gcse-single: Particle model of matter – Internal energy, energy transfers and particle motions)
+- `dfe.sc.p.matter.internal.s2` define the term specific heat capacity and distinguish between it and the term specific latent heat (gcse-single: Particle model of matter – Internal energy, energy transfers and particle motions; gcse-combined: Particle model of matter – Internal energy, energy transfers and particle motions)
 - `dfe.sc.p.matter.internal.s3` explain how the motion of the molecules in a gas is related both to its temperature and its pressure: hence explain the relation between the temperature of a gas and its pressure at constant volume (qualitative only). (gcse-single: Particle model of matter – Internal energy, energy transfers and particle motions)
 - `dfe.sc.p.matter.pressure.s1` recall that gases can be compressed or expanded by pressure changes and that the pressure produces a net force at right angles to any surface (gcse-single: Particle model of matter – Particle model and pressure)
 - `dfe.sc.p.matter.pressure.s2` explain how increasing the volume in which a gas is contained, at constant temperature can lead to a decrease in pressure (gcse-single: Particle model of matter – Particle model and pressure)
@@ -1918,10 +1918,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.p.elec.series.s3` calculate the currents, potential differences and resistances in d.c. series circuits, and explain the design and use of such circuits for measurement and testing purposes; represent them with the conventions of positive and negative terminals, and the symbols that represent common circuit elements, including diodes, LDRs and thermistors (gcse-combined: Electricity – Series and parallel circuits)
 - `dfe.sc.p.elec.mains.s3` recall the differences in function between the live, neutral and earth mains wires, and the potential differences between these wires; hence explain that a live wire may be dangerous even when a switch in a mains circuit is open, and explain the dangers of providing any connection between the live wire and earth (gcse-combined: Electricity – Domestic uses and safety)
 - `dfe.sc.x.physics.electricity.energy-transfers.s4` recall that, in the national grid, electrical power is transferred at high voltages from power stations, and then transferred at lower voltages in each locality for domestic use, and explain how this system is an efficient way to transfer energy (gcse-combined: Electricity – Energy transfers)
-- `dfe.sc.p.magnet.fields.s4` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic (gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
+- `dfe.sc.p.magnet.details.s4` explain how the behaviour of a magnetic compass is related to evidence that the core of the Earth must be magnetic (gcse-combined: Magnetism and electromagnetism – Permanent and induced magnetism, magnetic forces and fields)
 - `dfe.sc.p.magnet.motor.s6` explain how this force is used to cause rotation in electric motors (gcse-combined: Magnetism and electromagnetism – Magnetic effects of currents and the motor effect)
 - `dfe.sc.p.matter.states.s3` describe how, when substances melt, freeze, evaporate, condense or sublimate, mass is conserved, but that these physical changes differ from chemical changes because the material recovers its original properties if the change is reversed (gcse-combined: Particle model of matter – Changes of state and the particle model)
-- `dfe.sc.p.matter.internal.s4` define the term specific heat capacity and distinguish between it and the term specific latent heat (gcse-combined: Particle model of matter – Internal energy, energy transfers and particle motions)
 - `dfe.sc.p.matter.internal.s5` explain how the motion of the molecules in a gas is related both to its temperature and its pressure: hence explain the relation between the temperature of a gas and its pressure at constant volume (qualitative only) (gcse-combined: Particle model of matter – Internal energy, energy transfers and particle motions)
 - `dfe.sc.p.atomic.isotopes.s6` relate differences between isotopes to differences in conventional representations of their identities, charges and masses (gcse-combined: Atomic structure – Nuclear atom and isotopes)
 - `dfe.sc.p.atomic.radiation.s7` recall the differences between contamination and irradiation effects and compare the hazards associated with these two (gcse-combined: Atomic structure – Absorption and emission of ionizing radiations and of electrons and nuclear particles)
@@ -2162,7 +2161,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Count |
 |---|---|
 | Hand-built nodes | 343 |
-| Generated nodes | 343 (ids kept from the hand tree: 343) |
+| Generated nodes | 343 (ids kept from the hand tree: 342) |
 | identical | 1 |
 | renamed | 0 |
 | merged | 0 |
@@ -2174,9 +2173,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| english questions tagged | 17489 of 18033 | 17489 of 18033 |
-| distinct nodes tagged | 2215 | 2215 |
-| generated questions | 6140 | 6140 |
+| english questions tagged | 20983 of 21936 | 20983 of 21936 |
+| distinct nodes tagged | 2509 | 2508 |
+| generated questions | 6218 | 6218 |
 
 ### split (342)
 
@@ -2492,7 +2491,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.writing.s20` restructuring their writing, and amending its grammar and vocabulary to improve coherence, consistency, clarity and overall effectiveness → "Writing"
 - `dfe.en.x.writing.s21` paying attention to the accuracy and effectiveness of grammar, punctuation and spelling. → "Writing"
 - `dfe.en.x.grammar-and-vocabulary.s8` studying their effectiveness and impact in the texts they read → "Grammar and vocabulary"
-- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English English – key stage 4 7 → "Grammar and vocabulary"
+- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English → "Grammar and vocabulary"
 - `dfe.en.x.grammar-and-vocabulary.s10` using linguistic and literary terminology accurately and confidently in discussing reading, writing and spoken language. → "Grammar and vocabulary"
 - `dfe.en.x.spoken-english.s6` speak confidently, audibly and effectively, including through: → "Spoken English"
 - `dfe.en.x.spoken-english.s7` using Standard English when the context and audience require it → "Spoken English"
@@ -2827,7 +2826,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.writing.s20` restructuring their writing, and amending its grammar and vocabulary to improve coherence, consistency, clarity and overall effectiveness (nc-ks4: Writing)
 - `dfe.en.x.writing.s21` paying attention to the accuracy and effectiveness of grammar, punctuation and spelling. (nc-ks4: Writing)
 - `dfe.en.x.grammar-and-vocabulary.s8` studying their effectiveness and impact in the texts they read (nc-ks4: Grammar and vocabulary)
-- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English English – key stage 4 7 (nc-ks4: Grammar and vocabulary)
+- `dfe.en.x.grammar-and-vocabulary.s9` analysing some of the differences between spoken and written language, including differences associated with formal and informal registers, and between Standard English and other varieties of English – key stage 4 7 (nc-ks4: Grammar and vocabulary)
 - `dfe.en.x.grammar-and-vocabulary.s10` using linguistic and literary terminology accurately and confidently in discussing reading, writing and spoken language. (nc-ks4: Grammar and vocabulary)
 - `dfe.en.x.spoken-english.s6` speak confidently, audibly and effectively, including through: (nc-ks4: Spoken English)
 - `dfe.en.x.spoken-english.s7` using Standard English when the context and audience require it (nc-ks4: Spoken English)
@@ -2857,5 +2856,5 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 ## The switch
 
-SWITCHED: neither tagged questions nor generated questions fell, so the generated nodes are the live tree.
+NOT SWITCHED — the hand-built trees stay live: science: skills on no statement: fx-an-habitat.
 
