@@ -34,9 +34,9 @@ function printPagesOf_(papers) {
   return n ? Math.max(n, Number(P.minPages) || 1) : 0;
 }
 function printPriceOf_(pages, vars) {
-  const v = k => { const x = parseFloat(vars && vars[k]); return isFinite(x) && x >= 0 ? x : null; }, rate = v('print_rate_per_page');
+  const K = PRINT_().priceRows || {}, v = k => { const x = parseFloat(vars && vars[K[k]]); return isFinite(x) && x >= 0 ? x : null; }, rate = v('rate');
   if (!pages || rate == null || rate <= 0) return null;
-  return Math.round((Math.max(pages * rate, v('print_minimum') || 0) + (v('postage_flat') || 0)) * 100) / 100;
+  return Math.round((Math.max(pages * rate, v('minimum') || 0) + (v('postage') || 0)) * 100) / 100;
 }
 /* THE BINDING BY PAGE COUNT (spec): coil up to coilMaxPages, perfect bound beyond; null over the cap or under one page. */
 function printBinding_(pages) {

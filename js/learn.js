@@ -972,14 +972,18 @@ function printOwnPills_(x) {
    holds papers, for anyone signed in: "Ask for a printed copy" of the whole selection, then its step. tools/checks/print-tags.js */
 function printable_(x) { return !!(USER && x && x.paper_id != null && printSel_().length); } /* functions, not consts: an action's `when` and `draw` are found on the page's global object */
 function printPostPad_(x) { return printable_(x) ? pill_('row', { html: printPills_().join('') }) : ''; }
+/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the Order printed tag as the shop's Order tag says a price
+   (orderPad_), never in Share (its image or link): js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
+function printQuote_(papers) {
+  const pages = printPagesOf_(papers), q = printPriceOf_(pages, printVars_());
+  return [pill_('said', { text: pages === 1 ? { w: 'print-page' } : { w: 'print-pages', vars: { n: pages } } }), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
+}
 function printPills_() {
   const papers = printSel_();
   if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  const pages = printPagesOf_(papers), price = printPriceOf_(pages, printVars_());
-  return [pill_('said', { text: pages === 1 ? { w: 'print-page' } : { w: 'print-pages', vars: { n: pages } } }), pill_('said', { text: price == null ? { w: 'order-price-unset' } : orderSay_(price) }),
-    pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
+  return printQuote_(papers).concat([pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]); /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
 const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function

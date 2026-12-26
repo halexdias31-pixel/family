@@ -15,7 +15,7 @@ const PLANTS = {
 function faults(read, plant) {
   const P = PLANTS[plant], R = f => (P && P.f === f ? P.t(read(f)) : read(f)), out = [];
   const settings = JSON.parse(read('data/settings/settings.json')), print = settings.print.value, seeds = settings.configSeeds.value.map(r => r[0]);
-  ['print_rate_per_page', 'print_minimum', 'postage_flat'].forEach(k => { if (seeds.indexOf(k) === -1) out.push('the config tab has no ' + k + ' row to read'); });
+  Object.values(print.priceRows || {}).concat(['print_rate_per_page', 'print_minimum', 'postage_flat']).forEach(k => { if (seeds.indexOf(k) === -1) out.push('the config tab has no ' + k + ' row to read'); });
   const learn = R('js/learn.js'), line = name => (learn.split('\n').find(l => l.indexOf('const ' + name + ' =') === 0) || '');
   const ctx = { SHARED_SETTINGS: { print, currency: 'GBP' }, TEXT_: { idBase: 36, hex: 16 }, HTML_ENT: {}, HTML_ENTITY_REF_RE: /&(\w+);/, LEARN_HELD_: new WeakSet(), STUFF: { sel: [] } };
   vm.createContext(ctx);
