@@ -8,6 +8,7 @@ const vm = require('vm');
 const now = (ok, v) => (v && v.__now ? v : { __now: true, ok, v,
   then(f, g) { const h = ok ? f : g; if (!h) return this; try { return now(true, h(v)); } catch (e) { return now(false, e); } },
   catch(g) { return this.then(null, g); }, finally(f) { f && f(); return this; } });
+const REFUSED = 'refused';
 const NOW = { resolve: v => now(true, v), reject: e => now(false, e) };
 function check(read, plant) {
   let s = read('js/store.js');
@@ -18,9 +19,9 @@ function check(read, plant) {
   const C = { STORE: {}, SAVE: {}, WAIT: {}, STORE_: { undoMs: 1, waitMs: 1 }, stuffDirty_: () => {}, waitPaint_: () => {}, setTimeout: () => {}, Promise: NOW, Object, Error, String, Date };
   try { vm.runInNewContext(line + '\nthis.f = saved_;', C); } catch (e) { return ['saved_ does not run: ' + e.message]; }
   const out = []; let got = 'none';
-  C.f(NOW.resolve({ error: 'No account is called X.' }), { again: () => {}, undo: e => { got = e; } });
-  if (C.STORE.said !== 'No account is called X.') out.push('a refusal is said as ' + JSON.stringify(C.STORE.said) + ', not as the backend said it');
-  if (got !== 'No account is called X.') out.push('the caller\'s undo is not told the refusal');
+  C.f(NOW.resolve({ error: REFUSED }), { again: () => {}, undo: e => { got = e; } });
+  if (C.STORE.said !== REFUSED) out.push('a refusal is said as ' + JSON.stringify(C.STORE.said) + ', not as the backend said it');
+  if (got !== REFUSED) out.push('the caller\'s undo is not told the refusal');
   if (C.SAVE.again) out.push('a refusal is sent again');
   C.STORE.said = null; C.f(NOW.reject(new Error('net')), { again: () => {}, undo: () => {} });
   if (!C.STORE.said || C.STORE.said.w !== 'no-connection-retry' || !C.SAVE.again) out.push('no answer is no longer said as no connection, to be sent again');
