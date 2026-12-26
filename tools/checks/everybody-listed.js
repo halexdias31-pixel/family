@@ -11,15 +11,15 @@ const ROWS = [
   { person_id: 'P-L3', first_name: 'Bo', last_name: 'Madeup', handle: 'bo3', said_child: 'yes', notes: 'a private note' },
   { person_id: 'P-L4', first_name: 'Cy', last_name: 'Unknownage', handle: 'cy4', town: 'Secrettown', rate: '41', listed: 'TRUE', date_of_birth: '1975-02-02' },
   { person_id: 'P-L5', first_name: 'Di', last_name: 'Noagegiven', handle: 'di5' },
-  { person_id: 'PL-H1', first_name: 'Someones', last_name: 'home', handle: 'home1', goal: 'place', address: '7 Hidden Close' }];
+  { person_id: 'Q-H1', first_name: 'Someones', last_name: 'home', handle: 'home1', goal: 'place', address: '7 Hidden Close' }];
 const
-  ROWS_PLACE_BY_ID = { person_id: 'V-H2', first_name: 'Madeup', last_name: 'Community Hall', handle: 'hall2' };
-ROWS.push(ROWS_PLACE_BY_ID);
-const PLACES = ['PL-H1', 'V-H2'];
+  ROWS_PLACE_BY_ID = { person_id: 'Q-H2', first_name: 'Madeup', last_name: 'Community Hall', handle: 'hall2' };
+ROWS.push(ROWS_PLACE_BY_ID, { person_id: 'PL-wk-home', first_name: 'Someones whole home', handle: 'h3' }, { person_id: 'V0099', first_name: 'Madeup Library', handle: 'lib4' });
+const PLACES = ['Q-H1', 'Q-H2', 'PL-wk-home', 'V0099'];
 const SECRETS = ['Hidden Close', 'Secrettown', 'Noagegiven', 'example.invalid', '0700000000', 'Madeup Road', 'ZZ', 'Privatesurname', 'a private note', '2016-05-05', '1980-01-01'];
 function faults(src) {
   const B = require('../lib/backend-vm.js').load({ at: true, src: src || {} }), out = [];
-  B.$('placeImg_ = () => ({ rows: [{ kind: "person", id: "V-H2", goal: "place" }] })'); /* the one place row this check keeps */
+  B.$('placeImg_ = () => ({ rows: [{ kind: "person", id: "Q-H2", goal: "place" }] })'); /* the one place row this check keeps */
   const payload = { tutors: [], clients: [], everyone: [] };
   try { B.$('getPeople_')(null, false, null, ROWS.map(r => Object.assign({}, r)), [], payload); } catch (e) { return ['getPeople_ threw for a guest: ' + e.message]; }
   const cards = [].concat(payload.tutors || [], payload.everybody || []), by = {};
@@ -41,8 +41,9 @@ const BREAKS = [
   { what: 'the listed flag hides someone again', src: () => plant('    if (!meAsked) (payload.everybody', "    if (norm(r.listed) !== 'true') return;\n    if (!meAsked) (payload.everybody") },
   { what: 'a private fact on a card', src: () => plant("role: ROLE_LABEL, shared_with", "role: ROLE_LABEL, email: S(r.email), shared_with") },
   { what: 'a card not opened to the guest', src: () => plant('shared_with: [S(TASK_STORE_KINDS.guest)]', 'shared_with: []') },
-  { what: 'a place shown as a person', src: () => plant('    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;\n', '') },
+  { what: 'a place shown as a person', src: () => plant('    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)] || placeLike_(r)) return;\n', '') },
   { what: 'a place known by its id shown as a person', src: () => plant("S(r.goal) === PLACE_GOAL_ || ", '') },
+  { what: 'a place known only by its id start shown as a person', src: () => plant(' || placeLike_(r)) return;', ') return;') },
   { what: 'a guest sent tutor profiles', src: () => plant('    if (!meAsked) (payload.everybody', '    if (false) (payload.everybody') },
   { what: 'an unknown age taken as adult', src: () => plant('relationsOf_(r).adultAge ?', '!relationsOf_(r).cared ?') },
   { what: 'a child shows more than the first name', src: () => plant('title: publicName_(r),', 'title: personDisplayName(r),') }];

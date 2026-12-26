@@ -61,7 +61,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
    (what, when, where by area, seats, price) and its tutor by their public name (get-people.gs publicName_); no client, seat, chat, pay or
    address. `where` is a public venue's name or Online, never a home. One list, `jobs`. tools/checks/guest-lessons.js. because: should.private */
 function jobGuest_(card, x, placesTab) {
-  const o = {}; [].concat(SHARED_SETTINGS.jobGuest.value).forEach(k => { if (card[k] !== undefined) o[k] = card[k]; });
+  const o = {}; [].concat(SHARED_SETTINGS.jobGuest).forEach(k => { if (card[k] !== undefined) o[k] = card[k]; });
   const loc = S(card.location), venue = (placesTab || []).find(p => key(p.name) === key(loc));
   o.location = venue ? S(venue.name) : (norm(loc) === 'online' ? 'Online' : '');
   const t = x.confirmedTutor && x.confirmedTutor.name ? findPerson(x.confirmedTutor.name) : null;
