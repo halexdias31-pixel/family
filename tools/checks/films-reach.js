@@ -20,6 +20,8 @@ async function page(plant) {
       const film = stuffTasksBuild_().find(x => x.id === 'video-f0'), bs = [...document.querySelectorAll('#s-stuff button[data-do="filter"]:not([data-any])')];
       const b = film && bs.find(e => detailOwn_(detailDef_(e.dataset.f), film).some(v => spellKey_(v) === spellKey_(e.dataset.v)));
       const said = bs.map(e => e.dataset.f + '=' + e.dataset.v).slice(0, 12).join(', ');
+      const any = !b && film && [...document.querySelectorAll('#s-stuff button[data-do="filter"][data-any]')].find(e => (detailDef_(e.dataset.f) || {}).some && !detailOwn_(detailDef_(e.dataset.f), film).length); /* a detail only some hold (`some`) the film carries nothing of (whose it is: Made by me): Any, as a person would */
+      if (any) { any.click(); return { tap: any.dataset.f + '=Any' }; }
       if (!b) return { stuck: said || '(no step)' };
       b.click(); return { tap: b.dataset.f + '=' + b.dataset.v };
     });

@@ -5,7 +5,8 @@
    guest is asked no such step. Planted: a `some` detail counted only over the cards that hold it (Answer / Read / Use asked first again). because: should.now+persons */
 'use strict';
 const NOW = Date.UTC(2026, 11, 8, 12, 0), day = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10);
-const TODO = () => ({ v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'a2', title: 'Pay the made-up cleaner', when: day(0), time: '23:50' }, { id: 'a3', title: 'Post the made-up parcel', when: day(2), time: '10:00' }, { id: 'a4', title: 'Mend the made-up gate' }] }] });
+const OWN = ['Pay the made-up cleaner', 'Post the made-up parcel', 'Mend the made-up gate']; /* in the Docket's order: today, a later day, no date */
+const TODO = () => ({ v: 1, lists: [{ name: 'Docket', tasks: [{ id: 'a2', title: OWN[0], when: day(0), time: '23:50' }, { id: 'a3', title: OWN[1], when: day(2), time: '10:00' }, { id: 'a4', title: OWN[2] }] }] });
 const PLANTS = { cover: t => t.replace('cover: f.some ? 1 : got / (tasks.length || 1)', 'cover: got / (tasks.length || 1)') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};
@@ -26,8 +27,8 @@ function faults(plant) {
   if (!f.length || !f.every(c => /^whose=/.test(c))) out.push('signed in, Task asks first ' + (f.join(', ') || 'nothing') + ', not whose it is (Made by me)');
   const m = a.mine || { ch: [], days: [], text: '' };
   if (m.ch.length) out.push('after Made by me there is still a step: ' + m.ch.join(', '));
-  ['Pay the made-up cleaner', 'Post the made-up parcel', 'Mend the made-up gate'].forEach(t => { if (m.text.indexOf(t) === -1) out.push('Made by me does not show the own task "' + t + '"'); });
-  const at = ['Pay the made-up cleaner', 'Post the made-up parcel', 'Mend the made-up gate'].map(s => m.text.indexOf(s)); if (!(at[0] < at[1] && at[1] < at[2])) out.push('the own tasks are not in the Docket order (due first, the undated last)');
+  OWN.forEach(t => { if (m.text.indexOf(t) === -1) out.push('Made by me does not show the own task "' + t + '"'); });
+  const at = OWN.map(s => m.text.indexOf(s)); if (!(at[0] < at[1] && at[1] < at[2])) out.push('the own tasks are not in the Docket order (due first, the undated last)');
   if (g.none.first.ch.some(c => /^whose=/.test(c))) out.push('a guest is asked whose a task is');
   return out;
 }
