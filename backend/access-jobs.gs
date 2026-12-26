@@ -1,9 +1,5 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
-  /* PLACES MARKED AS PLACES (owner, 26 Dec: everybody is listed; homes were on the public Person step): each venue or home kept as a person with goal own, no sign-in on it, takes the place goal (backup first). */
-  { id: 'places-kind-26dec', proof: () => proofPlacesKind_(), backups: ['backup_places_kind_26dec'], retry: true,
-    what: 'each venue and home kept in the tasks tab as a person (goal own, nobody signs into it) marked as a place, so it is read as a place and never shown on the Person step; only that one cell changes (each old cell in the backup first)',
-    change: () => placesKindJob_() },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
   { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
     what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',
@@ -74,6 +70,8 @@ const MIGRATIONS = [
     change: () => categoryGoneJob_() },
   /* A JOB GOES ONCE PROVEN LIVE (owner, 13 Dec: fewest parts): its entry and its own file are deleted; the runner keeps no list of them. Its
      MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec, lesson-tasks-13dec, chess-key-13dec, cell-keys-gone-13dec and core-place-14dec. */
+  /* `places-kind-26dec` ran and is cut (26 Dec): its rule took a person with no login for a place and caught real people (put back by hand from
+     backup_places_kind_26dec); its id spent, never to run again. A place is known by a positive fact only (its goal `place`, or a place row). */
   /* `docket-tidy-20dec` ran (20 Dec: four of the owner's tasks gone, hand-typed categories off; backup_docket_tidy_20dec); its id spent: a
      Docket write keeps row ids in place, so the deleted tasks' ids now hold other tasks and a re-run would cut those. */
 ];
