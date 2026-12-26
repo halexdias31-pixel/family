@@ -304,6 +304,9 @@ module.exports = { ownTask, apiUrl };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
+  /* NO KEY ON THE SITE (owner, 24 Dec; 26 Dec: data/gen/keys was served): one generated set's keys path must be gone (404) */
+  { const f = (require('fs').readdirSync(require('path').join(__dirname, '..', 'data', 'gen')).find(x => /^P-FAM-GEN-.*\.json$/.test(x)) || ''), r = await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+    if (!r || r.ok) bad.push('a generated set\'s keys are served: data/gen/keys/' + f + ' answered ' + (r ? r.status : 'nothing') + ', not "not found"'); }
   /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* signed out, every person a public card (owner, 26 Dec, #3035) */]) bad.push(...await walk(p));

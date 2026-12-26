@@ -235,6 +235,14 @@ jobs:
       # The credentials are a real Google token with access to the spreadsheets and Drive. The runner
       # is thrown away regardless; removing them is cheap and means a later step added to this file
       # cannot read them by accident.
+      # THE GENERATED SETS' KEYS GO TO THE BACKEND ALONE (owner, 24 Dec: no key leaves the server; the Pages artifact never carries
+      # data/gen/keys, tools/lib/served.js): tools/gen-keys-post.js sends each changed part through the machine door (backend/gen-keys.gs).
+      - name: The generated sets' keys, to the backend
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+        run: node tools/gen-keys-post.js
+
       - name: Shred the credentials
         if: always()
         run: rm -f "$HOME/.clasprc.json" .clasp.json

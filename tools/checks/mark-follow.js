@@ -44,7 +44,7 @@ function faults(read, tracked, plant) {
   c.FT_ = { 'q:MADE-FT': { html: X.html, answer: X.answer, accept: X.accept } };
   c.SITE_FILE_ = f => { try { return fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return null; } };
   c.$('libContent_ = ids => ({ tasks: ids.reduce((t, id) => (FT_[id] && (t[id] = FT_[id]), t), {}), missing: [] }); libReady_ = () => true; jsonOut = o => ({ getContent: () => JSON.stringify(o) });'
-    + 'fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; };');
+    + 'fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; }; genKeysOf_ = p => { const t = SITE_FILE_("data/gen/keys/" + p + ".json"); return t == null ? {} : JSON.parse(t); };');
   let mk; try { mk = JSON.parse(c.$("postTask_({ door: 'mark', what: 'question', tasks: [{ id: 'q:MADE-FT', answer: '45', verdict: 'sent', row: { marks: '2' }, earlier: { a: '15' } }, { id: 'q:MADE-FT', answer: '45', verdict: 'sent', row: { marks: '2' } }], device: 'check' }).getContent()")); } catch (e) { mk = { error: e.message }; }
   const M = (mk && mk.marks && mk.marks['q:MADE-FT']) || {}, y = M['sent\u000145\u0001{"a":"15"}'], n = M['sent\u000145'];
   if (!y || y.ok !== true || y.got !== 2) out.push('the `mark` door does not follow the earlier answer it is sent: ' + JSON.stringify(mk).slice(0, 220));

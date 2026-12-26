@@ -76,7 +76,7 @@ const server = () => SERVER_ || (SERVER_ = (() => { const quiet = { log() {}, wa
   const GEN = new Set(Object.keys(require('./site-data.js').genWords()).map(id => 'q:' + id));
   c.WORDS_IN_ = ids => ({ tasks: libWords(ids.filter(id => !GEN.has(id))), missing: [] });
   c.SITE_FILE_ = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } };
-  c.$('libContent_ = ids => WORDS_IN_(ids); libReady_ = () => true; fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; };'); return c; })());
+  c.$('libContent_ = ids => WORDS_IN_(ids); libReady_ = () => true; fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; }; genKeysOf_ = p => { const t = SITE_FILE_("data/gen/keys/" + p + ".json"); return t == null ? {} : JSON.parse(t); };'); return c; })());
 function serverMarks(tasks) { const c = server(), list = (Array.isArray(tasks) ? tasks : []).filter(t => t && c.marksDefOf_(t.id)), m = JSON.parse(JSON.stringify(c.marksOf_(list))), marks = {};
   list.forEach(t => { const a = c.marksVerdictOf_(t.verdict) + '\u0001' + String(t.answer == null ? '' : t.answer), k = String(t.id) + '\u0001' + a; if (m[k]) (marks[t.id] = marks[t.id] || {})[a] = m[k]; }); return { success: true, marks }; }
 function fixtureAnswer(q, user) {
