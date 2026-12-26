@@ -697,7 +697,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A LISTED TASK (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : cardPhoto_(x, C.photo)) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
+  const u = (face ? (USER ? drivePic_(cardPhoto_(x, C.photo)) : '') /* PRIVATE UNLESS SHARED (owner, 26 Dec): a guest is shown no person's or place's photo, so never sent to a Google sign-in; tools/checks/guest-no-photo.js */ : cardPhoto_(x, C.photo)) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
