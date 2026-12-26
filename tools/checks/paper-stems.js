@@ -21,10 +21,10 @@ function faults(edit) {
   const out = [], q = load(edit).parts(TEXT, 'P-AQA-9999-2011-1'), by = id => q.find(x => x.id === id) || { text: '' };
   if (!/Which type of long-term memory/.test(by('S-Q-AQA-9999-2011-1-02').text)) out.push('question 02\'s own start is not kept apart as its stem');
   if (/researcher/.test(by('Q-AQA-9999-2011-1-022').text)) out.push('words below 02.2\'s marks are left on 02.2');
-  const st = q.find(x => /^S-Q-AQA-9999-2011-1-03/.test(x.id));
-  if (!st || !/researcher investigated/.test(st.text) || !/Table 1/.test(st.text)) out.push('words below 02.2\'s marks are not question 03\'s shared start');
+  const own = by('Q-AQA-9999-2011-1-03').text; /* (a question of one part takes them as its own words: no start card over a single card) */
+  if (!/researcher investigated/.test(own) || !/Table 1/.test(own) || q.some(x => /^S-Q-AQA-9999-2011-1-03/.test(x.id))) out.push('words below 02.2\'s marks are not question 03\'s own opening words');
   if (q.some(x => /^S-.*-02/.test(x.id) && /plan your answer/.test(x.text))) out.push('the answer space\'s own words became the next question\'s start');
-  if (/State one advantage/.test(st ? st.text : '') || !/State one advantage/.test(by('Q-AQA-9999-2011-1-03').text)) out.push('question 03\'s own words moved into its start');
+  if (!/State one advantage/.test(own) || own.indexOf('researcher') > own.indexOf('State one advantage')) out.push('question 03\'s own words lost, or set before the words above them');
   /* the next part's letter laid out far in (9BS0 June 2023 Paper 1's "(c) Using the data in Extract F" at column 68: 2c read into 2b) */
   { const t = ['1 (a) Explain one reason for the change.', '                                  (4)', '', '                                                                    (b) Using the data in Extract F, assess the decision.', '             in Japan.', '                                  (10)'].join('\n');
     if (load(edit).parts(t, 'P-9BS0-2306-P9').map(x => x.id.split('-').pop()).join() !== '1a,1b') out.push('a part\'s letter set far in is read into the part before'); }
@@ -47,7 +47,7 @@ function faults(edit) {
 }
 module.exports = { fail: 'a shared start is lost, or words under a question\'s marks stay on it', pass: 'each shared start is kept apart; words under a question\'s marks start the next question',
   run: (t, tr, p) => faults(p && p.edit), breaks: [{ what: 'nothing moved after the marks', edit: [['if (!said.length || tail.some(l => STEM_ASK.test(l))) return;', 'return;']] },
-    { what: 'within a question nothing moved', edit: [['if (same) { y.text', 'if (same) { return; y.text']] },
+    { what: 'within a question nothing moved', edit: [['if (same || !out.some(w => w.q === y.q && w.part)) { y.text', 'if (same) return; if (!out.some(w => w.q === y.q && w.part)) { y.text']] },
     { what: 'a far-set letter not read', edit: [["!loose && !dotted && (m => m &&", "false && (m => m &&"]] },
     { what: 'a part\'s answer moved on', edit: [['|| tail.some(l => STEM_ASK.test(l))', '']] },
     { what: 'the door refusing a held start', edit: [['if (/^S-Q-/.test(id)) return !!words &&', 'if (/^S-Q-/.test(id)) return false &&']] },

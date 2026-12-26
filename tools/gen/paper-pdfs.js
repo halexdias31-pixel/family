@@ -187,7 +187,8 @@ function parts(text, paperId, loose, dotted) {
     if (!said.length || tail.some(l => STEM_ASK.test(l))) return;
     const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
     x.text = L.slice(0, e + 1).concat(tail.slice(0, at)).join('\n'); tail.splice(0, at);
-    if (same) { y.text = tail.join('\n') + '\n' + y.text; return; }
+    /* (to a part of this question, or to a question of one part, its own words: never a start card over a single card, which would sort after it) */
+    if (same || !out.some(w => w.q === y.q && w.part)) { y.text = tail.join('\n') + '\n' + y.text; return; }
     const st = out.find(z => z.q === y.q && !z.part && out.some(w => w.q === y.q && w.part));
     if (st) { st.text = tail.join('\n') + '\n' + st.text; st.from = x.q; }
     else out.splice(i + 1, 0, { q: y.q, part: '', id: y.id.replace(/[a-z.]*$/, '') + STEM_OWN, text: tail.join('\n'), from: x.q, stem: true }); });
@@ -1085,7 +1086,10 @@ async function words_main(argv) {
     /* MARKS CORRECTED BY THE PAPER: a minted row's card goes again with the printed marks (the Ledger replaces it by id); a row of
        data/questions.json is rewritten there by --revive */
     const fixed = new Map(fix), key = keyer(pid, got, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet);
-    stemRows(pid, got, key, allIds).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
+    { const sent = new Set(); stemRows(pid, got, key, allIds).forEach(w => { sent.add(w.id); paperOf.set(w.id, pid); made_rows.push(w); });
+      /* A START THE MACHINE MADE BEFORE AND NO LONGER READS (7182 Nov 2020's "02-s", Q1's choices, read before the answer rule): retired, inactive */
+      [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
+        paperOf.set(c.row_id, pid); made_rows.push({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }); }); }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
