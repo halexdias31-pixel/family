@@ -525,8 +525,8 @@ const cardToolPart_ = (x, k, on) => on === 'scheme' ? schemePart_(x) : /^says:/.
   : on === 'upload' ? uploadPart_(x) : on === 'share' ? taskPills_(x) : on === 'draw' ? learnPad_(x, LEARN_SCRATCH_ + (learnPadIs_(x) ? learnWire_(x) : k)) /* on a drawn answer the pad is the answer's own (its key the answer's, js/learn.js learnGiven_) */ : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : actDraw_(x, on);
 /* AN ACTION THAT DRAWS ITS OWN PART (schema.json actions `draw`: Print, E-ink; owner, 25 Dec): opened, its function of the card. */
 const actDraw_ = (x, on) => { const d = ((((typeof TASK_KINDS === 'object' && TASK_KINDS.every) || []).find(t => t.tap === on)) || {}).draw; return d && typeof globalThis[d] === 'function' ? globalThis[d](x) : ''; };
-/* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
-const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
+/* A SWITCH OF settings.json (its value's `on`: SHARED_SETTINGS holds each entry's value, tools/checks/settings-flat.js); none named, on. Switched off is the default: a missing switch is off. */
+const switchOn_ = name => !name || !!((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).on;
 /* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
    (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one entry pill says how it went.
    tools/checks/task-files.js */

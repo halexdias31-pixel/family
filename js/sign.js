@@ -27,7 +27,7 @@ const newTaskOf_ = x => !!(x && x._sign === 'new');
    (its last day, its own detail), read by the one shared date reader (dateOf_) only, a past or unread date said, never guessed; People, a
    first name each (the task joins their tasks by the one sharing set, `people`); Link, a web address (no upload: adding files on the site is
    off, settings.json taskCreate). Held on the card as its tags until Write… adds the task with them through the one add. */
-const NEW_DETAILS_ = () => ((SHARED_SETTINGS.newTask || {}).value || {}).details || [];
+const NEW_DETAILS_ = () => (SHARED_SETTINGS.newTask || {}).details || [];
 const NEW_MAKES_ = () => Object.keys(TASK_KINDS.activity || {}).filter(a => (TASK_KINDS.activity[a] || {}).make === true); /* the activities anyone can make their own task of (schema.json `make`) */
 const NEW_ = { said: '', busy: false, has: {}, last: '' }; /* `last`: the task just added, whose optional tags follow */
 const newIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + (d.getHours() || d.getMinutes() ? 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
