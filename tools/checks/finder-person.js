@@ -9,9 +9,9 @@
 'use strict';
 const PLANTS = {
   shut: t => t.replace('if (none(step) || shut(step)) return;', 'if (none(step)) return;'),
-  any: t => t.replace("STUFF.filters.forEach(f => { if (f.detail !== but && f.value !== ANY_)", "STUFF.filters.forEach(f => { if (f.detail !== but)"),
-  place: t => t.replace("if (x && x.bestRate != null && x.kind === 'person') return label_(x.kind, 'place');", ''),
-  name: t => t.replace(" || x.first_name || x.full_name /*", " /*"),
+  any: t => t.replace("const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(", "const fixed = STUFF.filters.filter(f => true).map("),
+  place: t => t.replace("if (x && x.bestRate != null) return label_(x.kind, 'place');", ''),
+  name: t => t.replace(" || x.first_name || x.full_name || ''", " || ''"),
 };
 async function page(plant, as) {
   const SB = require('../lib/site-browser.js');
