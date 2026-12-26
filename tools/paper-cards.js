@@ -150,7 +150,9 @@ async function main() {
     const failed = {}; walk.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
     const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), held = Array.isArray(q) ? q : q.rows || [];
     const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
-    fs.writeFileSync(hid, JSON.stringify(require('./lib/paper-hidden.js').made(failed, rows, sums)) + '\n');
+    const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
+    const file = H.carried(H.made(failed, rows, sums), prev, walk.map(p => p.id)); /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
+    fs.writeFileSync(hid, JSON.stringify(file) + '\n'); if (prev) console.log('paper-cards: ' + (Object.keys(file.failed).length - Object.keys(failed).length) + ' paper(s) hidden by the last walk and not walked now kept hidden');
     console.log('paper-cards: ' + Object.keys(failed).length + ' failing paper(s) written to ' + hid + ' (not offered until their words change); ' + (walk.length - Object.keys(failed).length) + ' shown'); }
   console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }

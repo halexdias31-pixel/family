@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read
 concurrency:
   group: paper-walk
   cancel-in-progress: false
@@ -35,10 +36,19 @@ jobs:
       - name: Chromium
         timeout-minutes: 3
         run: timeout 150 npx playwright install chromium-headless-shell || timeout 150 npx playwright install chromium
+      # THE LAST WALK'S HIDDEN PAPERS (tools/lib/paper-hidden.js carried): the site no longer offers them, so this walk cannot see them; kept hidden
+      - name: The papers the last walk hid
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          # every recent walk's file, the newest last so its entries win (a paper an older walk hid is still not offered; a stale checksum shows it)
+          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5]|reverse[].id' 2>/dev/null); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
+          done
+          node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("papers-hidden.prev.json",JSON.stringify({failed:f}));console.log("last walks: "+process.argv[1]+" file(s), "+Object.keys(f).length+" hidden")' "$n"
       - name: Every past paper, live
         id: walk
         timeout-minutes: 130
-        run: node tools/paper-cards.js --live --all --jobs 12 --report paper-walk.md --hidden papers-hidden.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
+        run: node tools/paper-cards.js --live --all --jobs 12 --report paper-walk.md --hidden papers-hidden.json --prev papers-hidden.prev.json > paper-walk.log 2>&1 || echo "fail=1" >> "$GITHUB_OUTPUT"; tail -3 paper-walk.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
