@@ -250,8 +250,8 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     opt = opt || {};
     var seg = segment(img, Object.assign({}, opt, { mmPerPx: mmPerPx }, opt.sheet && opt.sheet.within ? { within: opt.sheet.within } : {}));
     var found = seg.regions.filter(function (r) { return !opt.sheet || r.pix.length < opt.sheet.area / 4; }).map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
-    found.textured = seg.textured; return found;
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
+    found.textured = seg.textured; return found;
   }
   // REFERENCES AS DATA (tools/lego-refs.js writes them, the page reads them): sorted into size bins (log length x log width), so a piece
   // needs only the bins near its own size; the small picture is packed 4 bits a value (mask high, shading low), base64.
