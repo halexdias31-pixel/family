@@ -163,7 +163,7 @@ function stuffTasksFill_(out) {
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
     /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), first under the kind whose rows a
        person owns and that is not the people (schema sheet.owner, kindSignsIn_: derived, no per-kind rule). */
-    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
+    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
     if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
