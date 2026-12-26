@@ -1,7 +1,7 @@
 /* @family. — css/020-base.css ONE LAYOUT, ONE PILL (site.form, owner 4 Dec): every part the site shows is the one pill rule below, in rows
    that wrap at the column's left edge; nothing moves, opens or changes size by itself. Elements only, never a kind. because: site.form */
 *, *::before, *::after { box-sizing: border-box; transition: none; animation: none; }
-* { margin: 0; font: inherit; text-align: start; }
+:where(:not(svg *)) { margin: 0; font: inherit; text-align: start; } /* A FIGURE'S WORDS AT THEIR DRAWN SIZE AND FACE: `font: inherit` on an svg <text> beat its font-size/font-family attributes, so every drawn label came out at the body size in the body face and labels ran into each other (walk of six papers, 26 Dec) */
 [hidden] { display: none !important; }
 /* THE PAGE ZOOMS ONLY WHEN PINCHED (owner, 23 Dec): no double-tap zoom on any tap, and a typed box large enough that focusing it never zooms (its --tag-fs, the reader's size). tools/checks/tap-still.js. because: persons */
 pre { white-space: pre-wrap; }
