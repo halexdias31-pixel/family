@@ -50,10 +50,6 @@ function tutorOut_(r, i, name, qp, placesTab) {
   };
 }
 
-/* A PLACE KEPT ON THE PEOPLE TAB, known by its id's start (settings.json placeIdStarts: PL-..., V...; 26 Dec live: venues and homes there
-   carry no goal and no place row, and reached guests as people). */
-function placeLike_(r) { const id = pidOf_(r); return [].concat(SHARED_SETTINGS.placeIdStarts).some(p => !!p && id.indexOf(p) === 0); }
-
 /* ONE PERSON'S PUBLIC CARD (owner, 25 Dec: everybody is listed): who they are, their name as anyone may have it, their handle; nothing
    else, since no other fact of theirs is public. Shared with the guest account (schema.json sees.guest), as any public row is, so the site
    draws it for anyone (js/access.js guestShared_). */
@@ -117,7 +113,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     if (!name) return;
     /* A PLACE IS NOT A PERSON CARD (owner, 26 Dec): a person row whose goal is `place`, or a people-tab row with a place row's id (store-places.gs PLACE_GOAL_: a venue, a home) goes out
        as a place (payload `venues`), a home to nobody but its keepers; never on the Person step, never its name cut to a "first name". */
-    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)] || placeLike_(r)) return;
+    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;
     /* EVERYBODY IS LISTED (owner, 25 Dec): every person's card goes to every viewer, signed out and children included; no per-person
        switch hides one. The card says only what its person made public: a tutor's profile (they made it public by teaching), else the
        name alone (nameFor_: an under-18 by first name only) and the handle. tools/checks/everybody-listed.js. because: owner */
