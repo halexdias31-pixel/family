@@ -28,7 +28,7 @@ const spellKey_ = v => {
   const raw = String(v == null ? '' : v);
   let k = SPELL_KEYS.get(raw);
   if (k === undefined) {
-    k = (typeof wordsEn_ === 'function' ? wordsEn_(raw) : raw).toLowerCase().replace(/[^a-z0-9]/g, ''); /* ONE WORD IN ANY LANGUAGE (live, 25 Dec: an English link on a pt-BR phone): "Tarefa" and "Task" are one choice (shared-country.js wordsEn_) */
+    k = (typeof wordsEn_ === 'function' ? wordsEn_(raw) : raw).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, ''); /* "&" IS "and" (audit, 26 Dec: "Arcs & Sectors" and "Arcs and sectors" were two topics; capitals never counted): tools/checks/one-key-a-value.js */ /* ONE WORD IN ANY LANGUAGE (live, 25 Dec: an English link on a pt-BR phone): "Tarefa" and "Task" are one choice (shared-country.js wordsEn_) */
     SPELL_KEYS.set(raw, k);
   }
   return k;
