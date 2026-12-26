@@ -875,7 +875,29 @@ function postTaskFile_(body) {
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   const data = S(body.data);
   if (!data || data.length > TASK_FILE_MAX_B64) return refuse_('err-not-authorised', 'size');
-  const blob = Utilities.newBlob(Utilities.base64Decode(data), S(body.mime) || 'application/octet-stream', S(body.name).slice(0, TAG_MAX) || 'file');
-  const f = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles).createFile(blob);
-  return { success: true, file: f.getId(), task: S(body.task) };
+  /* A PICTURE ON THE TASK JUST ADDED (owner, 26 Dec: a post is a task you make with a picture): `edit` names it as the New task card's
+     details do; only an image is taken there. */
+  const pic = !!S(body.edit).trim();
+  if (pic && !/^image\//.test(S(body.mime))) return refuse_('err-not-authorised', 'not-a-picture');
+  const bytes = Utilities.base64Decode(data);
+  /* KEPT ONCE BY ITS HASH (as a drawing is, library-figs.gs figsHash_): the same file sent twice is the one Drive file, named by its SHA-256. */
+  const hash = figsHash_(data), ext = (/\.([A-Za-z0-9]{1,5})$/.exec(S(body.name)) || [])[1] || '', name = hash + (ext ? '.' + ext.toLowerCase() : '');
+  const folder = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles), same = folder.getFilesByName(name);
+  const f = same.hasNext() ? same.next() : folder.createFile(Utilities.newBlob(bytes, S(body.mime) || 'application/octet-stream', name));
+  if (!pic) return { success: true, file: f.getId(), task: S(body.task) };
+  const put = taskPicturePut_(me, S(body.edit).trim(), f.getId());
+  return put.error ? put : { success: true, file: f.getId() };
 }
+/* THE PICTURE WRITTEN ONTO THE TASK (its `image`, a Drive file's address: the one photo detail every card draws, schema.json card.photo), the
+   newest task of that title in their own cell, by the one write of the cell. Who may then see it is the one rule (get-posts.gs postsPublic_). */
+function taskPicturePut_(me, title, id) {
+  const plan = docketPlanOf_(false, me), t = plan && plan.tasks.filter(x => x && S(x.title) === title).pop();
+  if (!t) return { error: text_('err-docket-saved') };
+  t.image = TASK_PIC_URL_(id);
+  const rest = Object.assign({}, plan.got || {}); delete rest.lists;
+  const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
+  if (cell.length > DOCKET_CELL_MAX) return { error: text_('err-docket-saved') };
+  const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
+  return out.success ? { success: true } : { error: text_('err-docket-saved') };
+}
+const TASK_PIC_URL_ = id => DRIVE_FILE_URL_ + id + '/view'; /* a Drive file's page (videos-drive.gs DRIVE_FILE_URL_) */

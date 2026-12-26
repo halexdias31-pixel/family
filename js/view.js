@@ -296,7 +296,9 @@ function nextStepsNow_(tasks) {
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
-  const scan = full => stepOrder_().forEach(step => { if (none(step)) return;
+  /* A STEP ONLY FOR THOSE SIGNED IN (live, 26 Dec: a guest on Person was asked "min capacity" before any card, the Sign in card among them): signed out, a detail of kinds that open to no guest (their `audience`), declaring none of its own, is asked of nobody. tools/checks/finder-person.js */
+  const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
+  const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
@@ -958,7 +960,7 @@ const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   return out; };
 /* THE FACE: its heading (a twin's named further), and its times. because: should.word (each word in one sense only: a task's own word) */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
-  let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
+  let head = (h === 'id' ? '' : sayWords_(x[h])) /* A HEADING THAT IS ONE OF THE SITE'S WORDS (Chess, Calculator, LEGO verifier) IN THE READER'S (pt-BR walk, 26 Dec): sayWords_ changes a whole word it has, nothing else */ || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
     .map(p => detailPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only so much at once) */
   if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a task's own word) */

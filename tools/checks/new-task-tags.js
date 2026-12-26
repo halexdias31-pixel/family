@@ -15,7 +15,7 @@ function run(read, tracked, plant) {
   const g = re => (re.exec(sg) || [''])[0], card = [g(/^const NEW_MAKES_ = [^\n]*/m), g(/^const NEW_DETAILS_ = [^\n]*/m), g(/^const NEW_ = [^\n]*/m), g(/^const signCard_ = [\s\S]*?\/\* NO SUBMIT TAG/m).replace(/\/\* NO SUBMIT TAG$/, '')];
   if (card.some(x => !x)) return out.concat('js/sign.js: signCard_ not found');
   const MK = { activity: { legoVerifier: { make: true, noun: 'parts check' }, roomOrganiser: { make: true, noun: 'room' }, chess: { noun: 'chess' } } };
-  const C = { TASK_KINDS: MK, SHARED_SETTINGS: { newTask: (settings.newTask || {}).value } /* as shipped: each entry's value (tools/checks/settings-flat.js) */, USER: { personId: 'P1' }, SIGN: {}, DATA: {}, NEW_TASK_ID: '_new', SIGN_ITEM_ID: '_s', newTaskOf_: () => true,
+  const C = { TASK_KINDS: MK, SHARED_SETTINGS: { newTask: (settings.newTask || {}).value } /* as shipped: each entry's value (tools/checks/settings-flat.js) */, USER: { personId: 'P1' }, SIGN: {}, DATA: {}, switchOn_: () => true, NEW_TASK_ID: '_new', SIGN_ITEM_ID: '_s', newTaskOf_: () => true,
     pill_: (is, o) => (is === 'box' ? '[box ' + ((o.data || {}).f || 'write') + ']' : is === 'choice' ? '[pick ' + (o.data || {}).v + ']' : [].concat((o || {}).html || '').join('')), say_: () => '', sayRaw_: () => '', label_: (k, f) => f, taskCardOf_: o => [].concat(o.html).join('') };
   vm.runInNewContext(card.join('\n') + '\nthis.card = signCard_; this.NEW = NEW_;', C);
   const boxes = () => (C.card({}).match(/\[box (\w+)\]/g) || []).map(b => b.slice(5, -1));
