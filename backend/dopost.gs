@@ -5,17 +5,20 @@
 /* The part of signing in that comes after the row has been found, shared by the address door and the
    handle door so the two cannot drift: no PIN set, the lock, the PIN, the unconfirmed address, the
    session. See `verifyLogin`. */
+/* HOW LONG A LOCK LASTS, IN THE ASKER'S WORDS (one sentence per count, never English joined onto a translation). because: persons */
+function pinsWaitSaid_(n) { return n === 1 ? text_('too-many-wrong-pins-wait-one') : text_('too-many-wrong-pins-wait', { n }); }
+
 function signInRow_(t0, r, body, by) {
   /* NO FORGOTTEN-PIN FEATURE (owner, 9 Dec): a row with no PIN is given one by the owner, on its card. */
   if (!hasPin_(r)) return jsonOut({ success: false, why: 'no-pin',
-    error: 'That account has no PIN set yet — ask a parent or your tutor for one.' });
+    error: text_('sign-no-pin') });
   /* LOCKED IS ANSWERED BEFORE THE PIN IS LOOKED AT, so guessing costs the same whether the
      guess was right or not — a lock that only applies to wrong answers tells a guesser when
      they have found the right one. */
   /* AND IT SAYS HOW LONG. § */
   const wait = authWaitMins_(r);
   if (wait > 0) return jsonOut({ success: false,
-    error: text_('too-many-wrong-pins-try-again-in') + wait + (wait === 1 ? ' minute.' : ' minutes.') });
+    error: pinsWaitSaid_(wait) });
   /* HASHED, AND OLD ROWS MOVED ACROSS AS THEY ARRIVE — see `authCheckPin_`. */
   const pinOk = timed_('pin', () => authCheckPin_(t0, r, body.pin));
   if (!pinOk) {

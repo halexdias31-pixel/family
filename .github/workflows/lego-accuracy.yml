@@ -17,6 +17,9 @@ on:
       table:
         description: sheet on a darker table (A4 mode)
         default: 'no'
+      surface:
+        description: what the pieces lie on (tools/lego-surfaces.json; sheet is the white box)
+        default: sheet
 permissions:
   contents: read
 env:
@@ -52,4 +55,4 @@ jobs:
         run: |
           if [ "${{ github.event.inputs.tune || '30' }}" = 0 ]; then cp data/rebrickable/sure.json ../gates.json; else
             node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.tune || '30' }}" --split tune --sure ../gates.json --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 ) > ../tune.log && tail -12 ../tune.log; fi
-          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --split test --skip $(( ${{ matrix.shard }} * ${{ github.event.inputs.sets || '30' }} )) --gates ../gates.json --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )
+          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --sets "${{ github.event.inputs.sets || '30' }}" --surface "${{ github.event.inputs.surface || 'sheet' }}" --split test --skip $(( ${{ matrix.shard }} * ${{ github.event.inputs.sets || '30' }} )) --gates ../gates.json --shakes 3 $( [ "${{ github.event.inputs.table }}" = yes ] && echo --table ) $( [ -d data/rebrickable/ref ] && echo --refs data/rebrickable/ref --distract 0 || echo --distract 40 )

@@ -69,8 +69,27 @@ function prove() {
   const tt = [{ paper_id: 'T-GL-11P-maths-8', active: 'True' }, { paper_id: 'T-GLX-1', active: 'True' }];
   if (retiredIds(tt, ['GL']) !== 1 || tt[0].active !== 'False' || tt[1].active !== 'True') throw new Error('machine-cards --prove: a retired publisher\'s practice test was offered, or another retired');
 }
+/* DERIVED ONCE A DEPLOY (deploy speed, 26 Dec: pages.yml runs this before the public words, then the build ran it again on the same files):
+   the key of everything it reads and writes is kept in data/machine/derived.txt after a run; a run whose key is the same does nothing, since
+   it would write nothing new. Any input or output changed since (a Ledger file, the questions, a status, this code), and it runs whole. */
+const DERIVED = path.join(__dirname, '..', 'data', 'machine', 'derived.txt');
+const KEYED = ['data/machine/cards.json', 'data/machine/has.json', 'data/machine/sums.json', 'data/machine/papers-hidden.json', 'data/questions.json',
+  'data/question-status.json', 'data/settings/settings.json', 'data/settings/schema.json', 'tools/machine-cards.js', 'tools/lib/import.js',
+  'tools/lib/sources.js', 'tools/lib/paper-hidden.js', 'js/shared-lost.js'];
+function inputsKey(read) {
+  const h = require('crypto').createHash('sha256');
+  KEYED.forEach(f => { const b = read(f); h.update(f + '\0' + (b == null ? '-' : b.length + ':') + '\0'); if (b != null) h.update(b); });
+  return h.digest('hex');
+}
+const readRoot_ = f => { try { return fs.readFileSync(path.join(__dirname, '..', f)); } catch (e) { return null; } };
 function run() {
   prove();
+  const was = (readRoot_('data/machine/derived.txt') || '').toString().trim();
+  if (was && was === inputsKey(readRoot_)) { console.log('machine-cards: derived already from these same files this run, nothing to do'); return; }
+  derive_();
+  fs.mkdirSync(path.dirname(DERIVED), { recursive: true }); fs.writeFileSync(DERIVED, inputsKey(readRoot_));
+}
+function derive_() {
   if (!fs.existsSync(FILE) && !fs.existsSync(HAS)) { const q = IM.cards('questions'), off = retiredIds(q.rows, require('./lib/sources.js').load().retired()); if (off) IM.writeCards('questions', q.rows, q.style); console.log('machine-cards: no minted cards here; ' + off + ' row(s) of retired sources made inactive'); return; }
   const q = IM.cards('questions'), rows = fs.existsSync(FILE) ? merged(q.rows, JSON.parse(fs.readFileSync(FILE, 'utf8'))) : q.rows;
   const had = fs.existsSync(HAS) ? withHas(rows, JSON.parse(fs.readFileSync(HAS, 'utf8'))) : 0, off = retiredIds(rows, require('./lib/sources.js').load().retired());
@@ -112,6 +131,6 @@ function wholeOrNone(rows, status) {
   return { half, more: rows.filter(r => on(r) && half.has(r.paper_id) && status[r.row_id] !== 'broken').map(r => r.row_id) };
 }
 if (require.main === module) run();
-module.exports = { run, wholeOrNone, merged, withHas, wholeAsOne, noWords, retiredIds };
+module.exports = { run, inputsKey, KEYED, wholeOrNone, merged, withHas, wholeAsOne, noWords, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };

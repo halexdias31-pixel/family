@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* DRAWINGS OUT OF THE QUESTIONS BOOK (26 Dec: 70 MB, two thirds <svg> text; every papers pack refused): each row's drawings kept once as Drive files, a reference in their place, a batch a run (backup first). */
+  { id: 'svg-out-26dec', proof: () => proofSvgOut_(), backups: ['backup_svg_out_26dec'], retry: true,
+    what: 'each library question whose words hold a drawing has it kept once as a Drive file, a short reference in its place; the words served are exactly as before (each row checked before and after)',
+    change: () => svgOutJob_() },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
   { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
     what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',

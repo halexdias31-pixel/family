@@ -14,7 +14,8 @@ const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
 const VERBOSE = process.argv.includes('-v'), WSET = arg('--weight', null), // --weight name=value: one of the recogniser's weights, for tuning on the tune half
-  GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
+  GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3), SURF = require('./lego-surfaces.js').SURFACES[arg('--surface', 'sheet')];
+if (!SURF) throw new Error('--surface: one of ' + Object.keys(require('./lego-surfaces.js').SURFACES).join(' '));
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -67,7 +68,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
         for (let tr = 0; tr < 8; tr++) { seed = SEED * 7919 + test.indexOf(s) * 131 + b * 17 + k * 1000 + tr * 100003;
           pl = R_.layout(mine, getTris, opt, seed); if (pl.length === mine.length || k === 0) break; }
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
-        const r = R_.render(pl, colours, opt, seed);
+        const r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light }), seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
         // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
@@ -103,7 +104,8 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     S.netS.push({ net: estKnown.net, whole }); const truthV = whole ? 'complete' : 'incomplete';
     if (TOL && estKnown.verdict != null) { S.decided++; if (estKnown.verdict === truthV) S.decidedRight++; }
     // SURE as the card says it (no set typed): the gates measured on the tune half (--gates), the verdict decided on the set worked out
-    if (GATES && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
+    const rough = batches.some(ph => ph.some(g => g.textured)); if (rough) S.rough = (S.rough || 0) + 1;
+    if (GATES && !(rough && !GATES.textured) && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
     S.sets++; if (worked === s) S.setRight++; S.marginS.push({ v: LC.margin(ranked), right: worked === s });
     const again = redo(s);
     if (DUMP) DUMPED.push({ set: s, whole, truth: truthCounts, again, photos: batches.map(ph => ph.map(got => Mat.count([[Rec.again(got, refs, pal, inv(s))]]))), ranked: ranked.slice(0, 5).map(r => [r.set, r.score]) }); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === whole) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
@@ -130,7 +132,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     `sure gates (lowest value above every wrong answer): agreement ${fmt(T.agree)} (right batches at or above it: ${above(S.agreeS, T.agree)}), set margin ${fmt(T.margin)} (right sets at or above it: ${above(S.marginS, T.margin)})`,
     `tolerance from this run: ${JSON.stringify(tol)}; ${GATES ? 'gates read from ' + arg('--gates') + ': ' + JSON.stringify({ agree: GATES.agree, margin: GATES.margin, tol: GATES.tol }) : 'no gates read'}`,
     `verdict with the read tolerance (set known): decided ${S.decided}/${S.sets}, right ${S.decidedRight}/${S.decided}`,
-    `sure as the card says it (read gates, set worked out): ${S.sureN}/${S.sets} sure, right ${S.sureRight}/${S.sureN}`,
+    `sure as the card says it (read gates, set worked out): ${S.sureN}/${S.sets} sure, right ${S.sureRight}/${S.sureN}; on a textured surface (never sure until gates are measured there): ${S.rough || 0}/${S.sets} sets`,
     `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets} (nothing missing, said complete: ${S.wholeRight}/${S.whole}; pieces missing, said incomplete: ${S.completeRight - S.wholeRight}/${S.sets - S.whole})`];
   if (DUMP) fs.writeFileSync(DUMP, JSON.stringify(DUMPED));
   if (VERBOSE) console.log('part mistakes', S.wrong.join(' '));
