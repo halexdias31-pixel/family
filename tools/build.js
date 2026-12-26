@@ -73,6 +73,9 @@ function unstale_() {
   SB.share();
   for (const name of ORDER) {
     if (PICK && !PICK.has(name)) continue;
+    /* THE PUBLIC WORDS, FETCHED BESIDE THE BUILD (deploy speed, 26 Dec: pages.yml fetches them in the background while the steps before run): the
+       first step that reads or writes data/q/w waits for them (tools/lib/build-wait.js; tools/checks/deploy-overlap.js). */
+    await require('./lib/build-wait.js').before(name, process.env);
     const file = path.join(__dirname, name + '.js');
     if (!fs.existsSync(file)) { console.log(name + ': gone, skipped'); continue; }
     if (NO_PRIVATE && ((require(file).io || {}).reads || []).some(r => /^data-private\//.test(r))) { console.log(name + ': skipped, no private words here (its output stays as committed)'); continue; }

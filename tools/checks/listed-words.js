@@ -27,8 +27,9 @@ function faults(plant) {
   if (!/!P\.ownFile\(r\)/.test(R('tools/public-words.js'))) out.push('tools/public-words.js asks for generated rows (no ownFile)');
   /* THE DEPLOY: the words restored and topped up before the build, which reads them */
   let pages = R('.github/workflows/pages.yml'); if (w === 'the deploy fetches the words after the build') pages = pages.replace(/(- name: The public words[\s\S]*?)(\n      - name: Build[\s\S]*?\n)(?=      - name|      #)/, '$2$1');
-  const iw = pages.search(/^\s+node tools\/public-words\.js --fetch/m), ib = pages.search(/^\s+node tools\/build\.js --fast/m);
-  if (iw < 0 || ib < 0 || iw > ib) out.push('pages.yml fetches the public words after the build, so the build cannot leave out rows with no words');
+  /* (fetched beside the build since 26 Dec: started before it, and the build waits for it before split-library: BUILD_WAIT_FILE, tools/checks/deploy-overlap.js) */
+  const iw = pages.search(/node tools\/public-words\.js --fetch/), ib = pages.search(/^\s+(BUILD_WAIT_FILE=\S+ )?node tools\/build\.js --fast/m);
+  if (iw < 0 || ib < 0 || iw > ib || !/^\s+BUILD_WAIT_FILE=\S+ node tools\/build\.js --fast/m.test(pages)) out.push('pages.yml fetches the public words after the build, so the build cannot leave out rows with no words');
   if (!/node tools\/checks\/listed-words\.js/.test(pages)) out.push('pages.yml no longer checks the listed rows before serving them');
   /* THE BUILT FILES, where words were fetched: no listed row held as {}, every generated row in its own file */
   let held = {}; try { held = J(P.DIR + '/index.json'); } catch (e) { held = {}; }
