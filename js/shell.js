@@ -397,7 +397,7 @@ const kept_ = (tasks, but) => { const by = new Map(); STUFF.filters.forEach(f =>
   /* each chosen detail found once, not once a record (a detail not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [detailDef_(fd), vs]);
   const A = defs.map(([F]) => detailAnswers_(tasks, F));
-  return tasks.filter((x, i) => !isDeleted_(x) && !(typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x)) /* a wholly withheld paper (learn.js) */ && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
+  return tasks.filter((x, i) => !(typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x)) /* a wholly withheld paper (learn.js) */ && !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.detail, v: ANY_, any: '1' }, text: sayRaw_({ w: 'any' }) }); /* just Any (owner, 25 Dec: the word `any`), first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS DETAIL (owner, 9 Dec): "set" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose tasks are all questions the person has answered is filled too. because: site.form+should.true */
