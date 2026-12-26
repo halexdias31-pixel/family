@@ -485,7 +485,7 @@ function build(S) {
       if (CFG.lang === 'en') { let born = true; while (born) { born = false;
         CONCEPTS.forEach(c => { if (have.has(c.id) || (c.on && !have.has(c.on))) return; const mine = templates[id].filter(q => c.kinds.includes(questions.find(y => y.id === q).kind)); if (!mine.length) return;
           const cid = CFG.stem + 'c-' + c.id; have.add(c.id); born = true;
-          nodes.push({ id: cid, name: say('rd-c-' + c.id), parent: CFG.stem + 'premise', rule: 'concept', from: [tail], def: say('rd-c-' + c.id + '-claim'), steps: L, level_word: nodes[nodes.length - 1].level_word, ladder_born: nodes[nodes.length - 1].ladder_born, levels: ['KS1'], words: [], tricky: [] });
+          nodes.push({ id: cid, name: say('rd-c-' + c.id + '-claim'), parent: CFG.stem + 'premise', rule: 'concept', from: [tail], def: say('rd-c-' + c.id + '-claim'), steps: L, level_word: nodes[nodes.length - 1].level_word, ladder_born: nodes[nodes.length - 1].ladder_born, levels: ['KS1'], words: [], tricky: [] });
           templates[cid] = mine; templates[id] = templates[id].filter(q => !mine.includes(q)); tail = cid; }); } }
       if (!templates[id].length) delete templates[id]; }
     else tail = id;
