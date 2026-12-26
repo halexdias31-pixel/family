@@ -105,8 +105,8 @@ function ledgerMoveDoor_(p) {
           if (/"active"\s*:\s*"?(?:False|false)"?/.test(x.json)) { inactive++; inactiveChars += n; }
           const pre = x.id.split('-').slice(0, 3).join('-'); by[pre] = (by[pre] || 0) + n; });
         Object.assign(t, { ids: seen.size, dup: dup, dupChars: dupChars, inactive: inactive, inactiveChars: inactiveChars, blank: blank, cellsPastParts: wideCells,
-          top: Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 25).map(k => k + ' ' + by[k]) }); }
-      else if (r > 0 && c > 0 && r * c < 2e6) t.chars = sh.getRange(1, 1, r, c).getValues().reduce((a, row) => a + row.reduce((b, v) => b + String(v).length, 0), 0);
+          top: Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, LM_.confirm * LM_.confirm).map(k => k + ' ' + by[k]) }); }
+
       out.tabs.push(t); });
     return out;
   }
