@@ -7,9 +7,9 @@ const GUARD = "if (m && typeof USER !== 'undefined' && !USER) return '';";
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 4000, js: plant ? t => t.replace(GUARD, '') : undefined });
-  try { return await pg.evaluate(() => { const L = 'https://meet.google.com/abc-defg-hij';
+  try { return await pg.evaluate(L => {
       const html = [{ kind: 'task', link: L, title: 'A lesson' }, { kind: 'person', link: L, title: 'Online' }].map(x => tickJoinPill_(x)).join('');
-      return { meet: html.indexOf('meet.google.com') !== -1 }; });
+      return { meet: html.indexOf(new URL(L).hostname) !== -1 }; }, require('../lib/made-up.js').MEET_URL);
   } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
