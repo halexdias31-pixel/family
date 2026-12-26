@@ -90,8 +90,25 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
   pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_.last ? [pill_('line', { text: NEW_.last })] : [], NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
   [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],
+  NEW_.last && !NEW_.has.image && switchOn_('taskCreate') ? [pill_('row', { html: pill_('typed', { attrs: { type: 'file', accept: 'image/*', class: 'new-task-pic', 'aria-label': sayRaw_({ w: 'new-task-picture' }) } }) })] : [], /* a picture makes it a post (newTaskPic_) */
   NEW_.last && !NEW_.has.activity ? [pill_('row', { html: NEW_MAKES_().map(a => pill_('choice', { do: 'new-activity', data: { v: a }, text: TASK_KINDS.activity[a].noun })) })] : [], /* what it is: a LEGO check, a room organiser (kinds `make`) */
   (NEW_.last ? NEW_DETAILS_() : []).map(f => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID + f, sign: 'new', f }, label: label_('task', f), hint: label_('task', f) + '\u2026' }) }) }))) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
+/* A PICTURE ON THE TASK JUST ADDED (owner, 26 Dec: "you create a task, but it's basically a post. So you can post a picture"): chosen on the
+   New task card once Write… has added it, made no bigger than the screen ever shows it (MEASURE_.picLong, one JPEG), sent through the one file
+   door with `edit` naming the task, as its other details are (backend post-account.gs postTaskFile_, kept in the site's Drive by its hash),
+   then the tasks loaded again: the card wears it (shell.js taskPic_). tools/checks/posts.js */
+function newTaskPic_(file) {
+  if (!USER || NEW_.busy || !NEW_.last || !file || !/^image\//.test(file.type || '') || !switchOn_('taskCreate')) return;
+  const last = NEW_.last; NEW_.busy = true; NEW_.said = file.name || { w: 'new-task-picture' }; paint(); /* what was chosen stays in view while it is sent */
+  const send = data => saved_(api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || USER.person_id || '', edit: last, name: (file.name || 'picture').replace(/\.[^.]*$/, '') + '.jpg', mime: 'image/jpeg', data }), { again: () => send(data), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
+    .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) NEW_.has.image = [file.name || '']; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => { const L = MEASURE_.picLong, k = Math.min(1, L / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); send(String(c.toDataURL('image/jpeg', MEASURE_.picQuality)).split(',')[1] || ''); };
+  img.onerror = () => { URL.revokeObjectURL(url); NEW_.busy = false; NEW_.said = { w: 'no-connection-retry' }; paint(); };
+  img.src = url;
+}
+document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('new-task-pic') && b.files && b.files[0]) { newTaskPic_(b.files[0]); b.value = ''; } });
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t, t.dataset.f); else signAnswer_(t.value, t); } });
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }

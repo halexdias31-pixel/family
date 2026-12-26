@@ -181,6 +181,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
   getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload);
   getPersonRows_(meAsked, payload);
+  getPosts_(meAsked, people, payload);
 
   getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload);
 
