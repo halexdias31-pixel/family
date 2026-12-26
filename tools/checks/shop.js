@@ -9,11 +9,11 @@ function faults(read, plant) {
   if (plant === 'public') ln = ln.replace("shared_with: orderWho_(x),", "shared_with: orderWho_(x).concat('$guest'),");
   if (plant === 'avatar') shop = shop.replace('[', '[{"item_id":"AV-hair-curls","name":"Curls","kind":"avatar","price":""},');
   if (plant === 'zero') ln = ln.replace("p == null ? sayRaw_({ w: 'order-price-unset' }) :", "p == null ? '\\u00a30.00' :");
-  const a = ln.indexOf('const ORDER = '), b = ln.indexOf('function orderPad_(');
-  if (a < 0 || b < 0) return ['js/learn.js has no order code (ORDER … orderPad_)'];
+  const a = ln.indexOf('const SHOP_ORDER = '), b = ln.indexOf('function orderPad_(');
+  if (a < 0 || b < 0) return ['js/learn.js has no order code (SHOP_ORDER … orderPad_)'];
   const items = [{ activity: 'item', item_id: 'I063', title: 'Boxing gloves', price: '15', made_by: 'P001' }, { activity: 'item', item_id: 'I001', title: 'Pencil', price: '', made_by: 'P001' }];
   const c = vm.createContext({ USER: { personId: 'P9' }, sayRaw_: o => o.w === 'order-price-unset' ? 'Price to be set' : o.w, stuffTasksBuild_: () => items });
-  vm.runInContext(ln.slice(a, b) + ';this.o = { orderOf_, orderSay_, orderPounds_ };', c);
+  vm.runInContext(ln.slice(a, b) + ';this.o = { orderOf_: shopOrderOf_, orderSay_, orderPounds_ };', c);
   const O = c.o, ord = O.orderOf_(items[0], 'P9');
   if (JSON.stringify([].concat(ord.shared_with)) !== '["P001"]') out.push('an order is not shared with exactly the seller: ' + JSON.stringify(ord.shared_with));
   if (O.orderSay_(O.orderPounds_('')) !== 'Price to be set') out.push('an empty price is not said as "Price to be set": ' + O.orderSay_(O.orderPounds_('')));
