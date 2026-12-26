@@ -297,7 +297,8 @@ function nextStepsNow_(tasks) {
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   /* A STEP ONLY FOR THOSE SIGNED IN (live, 26 Dec: a guest on Person was asked "min capacity" before any card, the Sign in card among them): signed out, a detail of kinds that open to no guest (their `audience`), declaring none of its own, is asked of nobody. tools/checks/finder-person.js */
-  const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
+  const guestIn = new Set(USER ? [] : tasks.filter(guestShared_).map(detailKind_)); /* a kind the guest holds a card of here, shared with the guest account (a post, owner 26 Dec), opens to them. tools/checks/posts.js */
+  const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => !guestIn.has(k) && [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
   const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
@@ -701,7 +702,7 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    height, so a printer is a printer's few boxes at the printer's own size. Of two objects whose outlines would fall on each other the larger
    (both, when alike) is made smaller about its foot till they fall on none. Each object says its name to a screen reader and, tapped, under
    the view. Pure. tools/checks/room-organiser.js */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, tapSrc: 'a fingertip at iPhone 13 card width (tools/checks/room-organiser.js MIN_TAP, owner 26 Dec)', gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
 const roomShape_ = (R, t) => { const S = (R && R.shapes) || {}; return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box || [['b', 0, 0, 0, 1, 1, 1]]; };
 const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
