@@ -1212,4 +1212,15 @@ function padFigOf_(key) {
   for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * MARK_DRAW_.figBack) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '" data-cm="' + sq + '">' + o.join('') + '</svg>';
 }
-if (typeof module !== 'undefined') module.exports = { padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };
+/* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec: on the figure and on the pad alike; it draws nothing): `s` the stroke just lifted (in
+   thousandths), `prev` the surface's last tap ({ at, p, made: the strokes that tap became }), `now` the time, `ms` how long the second may
+   wait (the pen's rest, js/learn.js LEARN_INK_REST_MS: before the drawing is sent). A tap is a stroke too small to tidy (PAD_TIDY_.least);
+   a second as near the first is a double tap: the strokes are `all` without this tap, without what the first became, and without the last
+   line before them. { all, tap, undone }: `tap` this one, to remember, when it is not. */
+function padTapUndo_(all, s, prev, now, ms) {
+  const far = PAD_TIDY_.least, p = s && s[0], tap = p && s.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= far) ? { at: now, p, made: [] } : null;
+  if (!tap || !prev || now - prev.at > ms || Math.hypot(p[0] - prev.p[0], p[1] - prev.p[1]) > far) return { all, tap, undone: false };
+  const rest = all.filter(x => x !== s && (prev.made || []).indexOf(x) === -1); rest.pop();
+  return { all: rest, tap: null, undone: true };
+}
+if (typeof module !== 'undefined') module.exports = { padTapUndo_, padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };

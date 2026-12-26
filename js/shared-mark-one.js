@@ -42,14 +42,15 @@ function markSchemeWords_(x, A) {
   const o = {}; (A.side.shows || []).forEach(f => { if (x[f] != null && x[f] !== '') o[f] = x[f]; });
   return o;
 }
-/* A DRAWN ANSWER (js/mark-draw.js, the one geometric marker): its strokes are the last line of what was given; a key whose own example does
+/* A DRAWN ANSWER (js/mark-draw.js, the one geometric marker): its strokes are the last lines of what was given; a key whose own example does
    not score (markDrawnSound_) marks nothing. */
 function markDrawnOf_(x, given, F) {
   const raw = x[F.drawn]; let sound = false;
   try { sound = !!markDrawnSound_(raw, x[F.figure], x.marks); } catch (e) { sound = false; }
   if (!sound) return { sound: false, C: null };
-  const L = String(given || '').split('\n'), ink = L[L.length - 1];
-  return { sound: true, C: markDrawn_(/^\d+,\d+/.test(ink) ? ink : '', raw, x[F.figure], x.marks) };
+  /* one line of strokes per surface drawn on (givenInks_: the figure, the Draw tool's pad); the best of them stands (owner, 26 Dec) */
+  const inks = givenInks_(given).inks, all = (inks.length ? inks : ['']).map(ink => markDrawn_(ink, raw, x[F.figure], x.marks));
+  return { sound: true, C: all.reduce((b, c) => (c && (!b || c.marks > b.marks) ? c : b), all[0]) };
 }
 /* A STORED VERDICT IS MARKED AGAIN (owner, 14 Dec): right or wrong as stored, else sent; the phone keys its asked marks by it as the server does. */
 const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? String(v) : 'sent');

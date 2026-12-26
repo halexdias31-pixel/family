@@ -525,4 +525,14 @@ function algKeyOf_(form, text) {
       if (algPk_(D)) s = algPrint_(algPmul_(N, algPc_(algQ_(1, algPk_(D)[0])))); else s = (N.size > 1 ? '(' + algPrint_(N) + ')' : algPrint_(N)) + '/' + (D.size > 1 ? '(' + algPrint_(D) + ')' : '(' + algPrint_(D) + ')'); } }
   if (!s) return null; const K = algParse_(s); if (!K || algSame_(K, e) !== true || markAlgebra_('simplest', form + ' ' + s, s, 1) === null || markAlgebra_('simplest', form + ' ' + s, s, 1).marks !== 1) return null; return s;
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markKeyFirm_, markKeyForms_, markAlgebra_, algSame_, algKeyOf_ });
+/* THE DRAWINGS IN AN ANSWER (owner, 26 Dec, owner.json "Drawing answers": a card whose figure is the drawing space keeps the figure AND the
+   Draw tool's pad, a copy of it; a drawing on either is marked, right on either is right): what was given is what was typed, then one line of
+   strokes per surface drawn on. The last line is strokes when it starts as a point does (`strict`: only when it is surely two points or more);
+   a line before it only when it is surely strokes, so a typed 60,000 stays words. { typed, inks }. */
+function givenInks_(given, strict) {
+  const L = String(given == null ? '' : given).split('\n'), sure = l => /^\d+,\d+[ ;]\d/.test(l), inks = [];
+  if (L.length > 0 && (strict ? sure(L[L.length - 1]) : /^\d+,\d+/.test(L[L.length - 1]))) inks.unshift(L.pop());
+  while (inks.length && L.length && sure(L[L.length - 1])) inks.unshift(L.pop());
+  return { typed: L.join('\n'), inks };
+}
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { givenInks_, markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markKeyFirm_, markKeyForms_, markAlgebra_, algSame_, algKeyOf_ });

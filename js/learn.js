@@ -447,8 +447,8 @@ function learnFill_(t) {
   askOnce_('entry:' + t);
   askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && (r.tasks || r.items)) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { ENTRY_FILL[k] = ENTRY_FILL[k] || []; return; } /* none sent back (a guest, a key it does not keep): asked, so never asked again this visit, or every paint asks and paints again for ever (23 Dec, 5,000 changes in 3 s after a guest's answer). tools/checks/card-marked.js */ ENTRY_FILL[k] = g.entries || [];
-        const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-          Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
+        const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const G = givenInks_(g.answer);
+          Object.assign(tr, { typed: G.typed, ink: G.inks[0] || '', given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
       paint(); }, () => keys.forEach(k => askDone_('entry:' + k))));
 }
 const entryKeyOf_ = x => learnKeyOf_(x) || ''; /* a task's key (a Docket line's, chess's), and a question's: its earlier answers are its attempts (owner, 13 Dec tag rule; backend doget.gs entryKey_) */
@@ -467,8 +467,8 @@ function learnSeed_() {
   Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict;
     if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     if (v === 'back' || v === 'forgot' || v === 'said') return; /* taken back, an older forget row, or a note: nothing stands said. because: persons */
-    const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-    LEARN.tried[t] = Object.assign({ lazy: !given, typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
+    const given = String(r.answer || ''), G = givenInks_(given), ink = G.inks[0] || '';
+    LEARN.tried[t] = Object.assign({ lazy: !given, typed: G.typed, ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
 /* A SHARED TASK'S ROWS CAME: its done is still the person's own; the one reader again. */
 const sharedSeed_ = () => learnSeed_();
@@ -480,6 +480,10 @@ const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWING PAD ONLY WHERE THE ANSWER IS DRAWN: the server says a drawn key is there (`asks.pad`, js/shared-mark-one.js markAsks_); the key never comes. because: should.grow */
 const learnDrawKey_ = x => !!(x && x.asks && x.asks.pad);
+/* THE ANSWER IS DRAWN (kinds.json question answer.form.pad): its figure the drawing space. There the Draw tool's pad, a copy of the figure, is
+   a drawing space too, sent and marked as the figure's is (owner, 26 Dec, owner.json "Drawing answers"); on any other card it is scratch. */
+const learnPadIs_ = x => { const P = learnForm_(x).pad || {}; return !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; };
+const LEARN_SCRATCH_ = 'scratch:';
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
 const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>/gi) || []).concat(s.match(SVG_ALL_) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
@@ -503,7 +507,7 @@ function learnPad_(x, t, done) {
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
   const vb = fig && done == null && (typeof rulerToScale_ !== 'function' || rulerToScale_(own ? x[F.figure] : made, ...Object.values(x).filter(v => typeof v === 'string'))) ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t]; /* no ruler on a figure not drawn to scale (owner, 25 Dec; mark-draw.js rulerToScale_) */
-  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
+  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null, sends: done == null && String(t).indexOf(LEARN_SCRATCH_) === 0 && learnPadIs_(x) ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }
 /* THE RULER-PROTRACTOR (owner, 25 Dec, owner.json "Diagrams and drawing": one tool, a ruler with a protractor on it, opened by a tag on the
@@ -577,7 +581,7 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (something false shown makes a person know less) */
   if (learnShown_(x).some(f => x[f] == null || x[f] === '')) return ''; /* what marks it stays on the server (owner, 24 Dec) */
   const tr = LEARN.tried[t];
-  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
+  const pad = learnPadIs_(x); /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
@@ -653,10 +657,10 @@ const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; 
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
-  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
+  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', fig = learnInk_(t), pad = learnPadIs_(x) ? learnInk_(LEARN_SCRATCH_ + t) : '', ink = fig || pad; /* the figure's strokes, then the Draw pad's on a drawn answer: one line each (js/shared-marking.js givenInks_) */
   /* ENTER ON AN EMPTY BOX IS AN ATTEMPT SCORING 0 (owner, 25 Dec, owner.json PR #2944): kept as answered, nothing given, wrong */
   if (!typed && !ink) return { typed: '', ink: '', given: '', ok: false, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
-  const given = [typed, ink].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
+  const given = [typed, fig, pad].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
   learnMark_(x, given, 'sent'); /* asked now, so the mark is on its way as the screen shows the answer */
   return { typed, ink, given, ok: null, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
 }
@@ -672,7 +676,13 @@ const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) 
   P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* each pen point kept in thousandths of the pad. because: should.grow (a person answers by drawing) */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null; learnSnapLift_(P, t); learnInkSoon_(t); } }));
+/* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec), on every surface alike (js/mark-draw.js padTapUndo_): the two taps draw nothing, the
+   surface is drawn again from what is kept, and the answer is sent again. */
+LEARN.taps = {};
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null;
+  const all = LEARN.strokes[t] || [], U = typeof padTapUndo_ === 'function' ? padTapUndo_(all, P.s, LEARN.taps[t], Date.now(), LEARN_INK_REST_MS) : { all, tap: null };
+  if (U.undone) { LEARN.strokes[t] = U.all; LEARN.taps[t] = null; [].slice.call(P.pad.querySelectorAll('polyline')).forEach(l => l.remove()); U.all.forEach(s => pillStroke_(P.pad).setAttribute('points', learnLine_(s))); learnInkSoon_(t, P.pad); return; }
+  const had = all.filter(s => s !== P.s); learnSnapLift_(P, t); if (U.tap) U.tap.made = (LEARN.strokes[t] || []).filter(s => had.indexOf(s) === -1); LEARN.taps[t] = U.tap; learnInkSoon_(t, P.pad); } }));
 /* THE STROKE LIFTED, SNAPPED (js/mark-draw.js padSnap_): on a pad that snaps, the stroke just ended becomes its exact lines on the grid's points
    (a tap a cross; a cross already there adds nothing), drawn in its place; the strokes kept are the snapped ones, so what is sent is what shows. */
 /* ELSE THE STROKE TIDIED BY WHAT IT MEANS (js/mark-draw.js padTidy_; owner, 25 Dec): nearly straight a line, a closing curve a circle, an even
@@ -1067,7 +1077,8 @@ function taskSetPerson_(el) {
 const LEARN_INK_REST_MS = LEARN_.inkRestMs; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer) asked_(() => DO_.answer({ dataset: { k: t } })); }; /* every Enter sends: the tag is empty again, so an answer may be given again (owner, 13 Dec) */
-function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
+function learnInkSoon_(t, pad) { if (String(t).indexOf(LEARN_SCRATCH_) === 0) { if (!(pad && pad.dataset.sends)) return; t = String(t).slice(LEARN_SCRATCH_.length); } /* the Draw tool's own pad: scratch, never sent, but where the answer is drawn (learnPadIs_), sent as the figure's is */
+  clearTimeout(learnInkT_); if (!learnInk_(t) && !learnInk_(LEARN_SCRATCH_ + t)) return; /* nothing drawn (a double tap took the last line back): no empty attempt */ learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); else learnSend_(t); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
 /* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
    (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
 function taskSaid_(t, v) { const x = stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
