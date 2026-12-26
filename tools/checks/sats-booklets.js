@@ -70,6 +70,10 @@ function run(read, tracked, plant) {
   const M = (plant.mintFrom || P.mintFrom)([{ row_id: 'D-P-STA-KS2-2018-P1', paper_id: 'P-STA-KS2-2018-P1', kind: 'document', subject: 'Maths', level: 'SATs', key_stage: 'KS2', exam_board: 'STA' }], { qualifications: [] }, {});
   const few = M.mint('P-STA-KS2-2005-P1', [{ place: '1', id: 'Q-STA-KS2-2005-P1-1', marks: 18, words: 'Work out', answer: '' }, { place: '2', id: 'Q-STA-KS2-2005-P1-2', marks: 18, words: 'Work out', answer: '' }], '', true);
   if (!few.why) bad.push('a SATs paper read as two questions of 18 marks was made');
+  /* (5b) the subject the cover names first, never a longer or equal name further down (KS1 2024 reading Paper 2 carded History from a story's "history") */
+  { const S = (plant.mintFrom || P.mintFrom)([{ row_id: 'D-P-AQA-8145-2306-1A', paper_id: 'P-AQA-8145-2306-1A', kind: 'document', subject: 'History', level: 'GCSE', key_stage: 'KS4', exam_board: 'AQA' }, { row_id: 'D-P-STA-KS1-2023-P1', paper_id: 'P-STA-KS1-2023-P1', kind: 'document', subject: 'Maths', level: 'SATs', key_stage: 'KS1', exam_board: 'STA' }, { row_id: 'D-P-W-1', paper_id: 'P-W-1', kind: 'document', subject: 'English', level: 'GCSE', key_stage: 'KS4', exam_board: 'AQA' }], { qualifications: [] }, {});
+    const r = S.mint('P-STA-KS1-2024-R2', [1, 2, 3, 4, 5, 6].map(n => ({ place: String(n), id: 'Q-STA-KS1-2024-R2-' + n, marks: 2, words: 'Why did the boy smile?', answer: 'happy' })), '2024 key stage 1 English reading Paper 2: reading answer booklet. The history of the old train.', true);
+    if (((r.rows || []).find(x => x.kind === 'document') || {}).subject !== 'English') bad.push('a paper is carded the subject a later word of its cover names, not the one it is headed with'); }
   /* (4) the second source's layouts */
   const B = (plant.boards || require(path.join(__dirname, '../lib/sources.js')).load(read).boards());
   if (!B.SPG2 || got(B.SPG2, KS2) !== WANT2) bad.push('the SATs Papers Guide KS2 layout reads ' + (B.SPG2 ? got(B.SPG2, KS2) : 'nothing') + ', want ' + WANT2);
@@ -106,6 +110,7 @@ module.exports = { run,
     { what: 'a booklet with no card', inserts: JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/inserts.json'), 'utf8')).filter(r => r.insert_id !== 'INS-STA-P-STA-KS2-2024-R') },
     { what: 'the reader sends a booklet under another id', idOf: pid => 'INS-' + pid },
     { what: 'a picture read as one line kept', bookletText: s => P.bookletText(s.replace(/Downloaded from[^\n]*\n/, '')) + '\nKod ORE' },
+    { what: 'the longest subject name anywhere on the cover', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: (pid, rows, t, x) => M.mint(pid, rows, String(t).replace('English', 'Eng.'), x) }); } },
     { what: 'page furniture kept', bookletText: s => String(s).replace(/\f/g, '\n\n') },
     { what: 'a door that takes anything as a booklet', door: 'function libMachineInsertOk_(r) { return true; }' },
     { what: 'a door with no booklets', door: 'function libMachineRowOk_(r) { return true; }' },

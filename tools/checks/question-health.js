@@ -18,7 +18,7 @@ function made(plant) {
   /* THE ONE WITHHOLD RULE (js/learn.js learnWordsLost_): a placeholder left in, or words saying nothing, is withheld; sound words are not */
   const L = require('../question-health.js').learnBox(f => require('fs').readFileSync(require('path').join(__dirname, '../..', f), 'utf8'));
   const wl = plant && plant.off === 'withhold' ? () => false : L.wordsLost;
-  [[{ html: '<p>[FUNCTION NOT EXTRACTED] Find k.</p>' }, true], [{ html: '<p>&#9744; &times; &#9744; = &#9744;</p>' }, true], [{ html: '<p>6&sup3;</p>' }, false], [{ html: '<p>Find k.</p>' }, false], [{ html: '<p>Which sentence uses a comma? Tick <b>one</b>.</p>' }, true], [{ html: '<p>Which sentence uses a comma? Tick one.</p>', choices: 'A | B' }, false]]
+  [[{ html: '<p>[FUNCTION NOT EXTRACTED] Find k.</p>' }, true], [{ html: '<p>Figure 2 cannot be reproduced here due to third-party copyright restrictions.</p><p>Name part X.</p>' }, true], [{ html: '<p>&#9744; &times; &#9744; = &#9744;</p>' }, true], [{ html: '<p>6&sup3;</p>' }, false], [{ html: '<p>Find k.</p>' }, false], [{ html: '<p>Which sentence uses a comma? Tick <b>one</b>.</p>' }, true], [{ html: '<p>Which sentence uses a comma? Tick one.</p>', choices: 'A | B' }, false]]
     .forEach(([x, want]) => { if (!!wl(x) !== want) out.push('js/learn.js learnWordsLost_ ' + (want ? 'shows ' : 'withholds ') + JSON.stringify(x.html)); });
   return out;
 }
