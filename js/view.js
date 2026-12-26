@@ -305,7 +305,9 @@ function nextStepsNow_(tasks) {
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
-    if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
+    /* A VALUE BESIDE ONE EVERY CARD HOLDS NARROWS ALONE (live walk, 26 Dec: under Maths › @family › KS3 every card is the UK's, so only Brazil was
+       left and the country step was dropped as one value: Brazil offered nowhere): with a held-by-all value set aside (`every`), one left is a choice. tools/checks/country-some.js */
+    if ((at.size < (every && every.size ? 1 : 2) && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
     const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v))) && doorOpen_(step, v)); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
