@@ -1126,41 +1126,50 @@ function orderTap_(el) {
   entry_(() => api({ action: 'task', mode: 'write', kind: 'task', task: shopOrderOf_(x, USER.personId || '') }), () => { SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); kindAsks_(); })
     .then(() => { delete SHOP_ORDER.busy[k]; paint(); });
 }
-/* CALL IS AN ACTION TAG (owner, 26 Dec: video lessons inside the lesson task; settings.json video): on a lesson task (its activity
-   settings.json video.activity) one Call tag; opened, it asks the backend for this person's way in (backend/video.gs callAnswer_: only the
-   people on the lesson, each their own signed pass) and opens the room in the page, its name derived from the lesson task's id. The room
-   lives in its own place on the page (never repainted), closed by the call's own hang-up. The provider is settings.json video.provider;
-   each provider ONE ADAPTER here (CALL_ADAPTERS_: open, and `record` for the follow-up), beside its backend adapter. tools/checks/video-call.js */
-const CALL = { said: {}, asked: {}, open: null };
-/* the room's own place: the lower part of the screen, over the page, so the lesson task stays in view above it */
-const CALL_ROOM_LOOK_ = 'position:fixed;left:0;right:0;bottom:0;height:70vh;z-index:50';
+/* A VIDEO LESSON'S PICTURE IS ITS CALL (owner, 26 Dec: no Call tag; a video lesson's card is its title and the video where a question's
+   picture goes; tapping that picture joins, as tapping a film's play picture plays it). On a lesson task (its activity settings.json
+   video.activity) the picture place holds the call's picture (callPic_, shell.js card_); tapped, it asks the backend for this person's way in
+   (backend/video.gs callAnswer_: only the people on the lesson, each their own signed pass) and the room opens in that picture's place, its
+   name derived from the lesson task's id. The room is one element kept out of the repaint (a repainted frame would drop the call), laid over
+   the picture's place on every frame and hidden while that place is not on screen; the call's own hang-up ends it. The provider is
+   settings.json video.provider; each provider ONE ADAPTER here (CALL_ADAPTERS_: open, and `record` for the follow-up), beside its backend
+   adapter. tools/checks/video-call.js */
+const CALL = { said: {}, busy: {}, open: null, k: '' };
 const callVideo_ = () => (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.video) || {};
 function callable_(x) { return !!(x && callVideo_().activity && String(x.activity || '') === callVideo_().activity); }
+const CALL_PIC_LOOK_ = 'aspect-ratio:16/9;width:100%;display:flex;align-items:center;justify-content:center';
+function callPic_(x) {
+  const k = pickKey_(x), on = CALL.open && CALL.k === k;
+  return pill_('choice', { do: on ? null : 'task-call', data: { k, callRoom: k }, attrs: { style: CALL_PIC_LOOK_, 'aria-label': String(x.title || '') },
+    text: on ? '\u00a0' : CALL.said[k] || '\u25b6' });
+}
 const callScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-const callHost_ = () => { let h = document.getElementById('call-room'); if (!h) { h = document.createElement('div'); h.id = 'call-room'; h.style.cssText = CALL_ROOM_LOOK_; document.body.appendChild(h); } return h; };
-/* THE ADAPTERS, by provider: `open(answer, host)` opens the room the backend answered into the host and gives back its handle (close: what ends it). */
+/* THE ROOM LAID OVER ITS PICTURE'S PLACE, each frame while the call is open */
+function callPlace_() {
+  const h = document.getElementById('call-room'); if (!h || !CALL.open) return;
+  const at = document.querySelector('[data-call-room="' + CALL.k.replace(/["\\]/g, '') + '"]'), r = at && at.getBoundingClientRect();
+  if (!r || !r.width) h.style.visibility = 'hidden';
+  else Object.assign(h.style, { visibility: 'visible', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  requestAnimationFrame(callPlace_);
+}
+const callHost_ = () => { let h = document.getElementById('call-room'); if (!h) { h = document.createElement('div'); h.id = 'call-room'; h.style.cssText = 'position:fixed;z-index:50;visibility:hidden'; document.body.appendChild(h); } return h; };
+/* THE ADAPTERS, by provider: `open(answer, host)` opens the room the backend answered into the host and gives back its handle. */
 const CALL_ADAPTERS_ = {
   jaas: { open: (a, host) => (typeof JitsiMeetExternalAPI === 'function' ? Promise.resolve() : callScript_(a.script)).then(() => {
     const api = new JitsiMeetExternalAPI(a.domain, { roomName: a.room, jwt: a.jwt, parentNode: host, width: '100%', height: '100%' });
     return { close: () => api.dispose(), ended: f => api.addListener('readyToClose', f) }; }), record: null }
 };
-function callPad_(x) {
-  if (!callable_(x)) return '';
-  const k = pickKey_(x);
-  if (!USER) return pill_('row', { html: pill_('said', { text: { w: 'call-signin' } }) });
-  if (!CALL.asked[k]) { CALL.asked[k] = 1; CALL.said[k] = sayRaw_({ w: 'call-joining' }); setTimeout(() => callJoin_(x, k), 0); }
-  return pill_('row', { html: pill_('said', { text: CALL.said[k] || ' ' }) });
-}
-function callJoin_(x, k) {
-  const A = CALL_ADAPTERS_[String(callVideo_().provider || '')];
-  const done = w => { CALL.said[k] = w; paint(); }; /* asked stays: no asking again on every paint; closing after the call ends asks afresh */
-  if (!A) return done(sayRaw_({ w: 'call-off' }));
+function callTap_(el) {
+  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || CALL.busy[k]) return;
+  const A = CALL_ADAPTERS_[String(callVideo_().provider || '')], done = w => { delete CALL.busy[k]; CALL.said[k] = w; paint(); };
+  if (!A) return; /* no adapter on this side for the provider: the picture stays a picture */
+  CALL.busy[k] = 1; CALL.said[k] = '\u2026'; paint();
   asked_(() => api({ action: 'task', mode: 'call', id: String(x.id || k) })).then(r => {
     if (!r || !r.success) return done(answerSaid_(r));
     if (CALL.open) { try { CALL.open.close(); } catch (e) { /* already gone */ } }
     const host = callHost_();
-    return A.open(r, host).then(h => { CALL.open = h; CALL.said[k] = sayRaw_({ w: 'call-open' }); paint();
-      h.ended(() => { try { h.close(); } catch (e) { /* already gone */ } host.remove(); CALL.open = null; delete CALL.asked[k]; delete CALL.said[k]; if (typeof CARD_TOOL_ === 'object') delete CARD_TOOL_[k]; paint(); }); });
+    return A.open(r, host).then(h => { CALL.open = h; CALL.k = k; delete CALL.busy[k]; delete CALL.said[k]; paint(); requestAnimationFrame(callPlace_);
+      h.ended(() => { try { h.close(); } catch (e) { /* already gone */ } host.remove(); CALL.open = null; CALL.k = ''; paint(); }); });
   }).catch(() => done(answerLost_()));
 }
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and

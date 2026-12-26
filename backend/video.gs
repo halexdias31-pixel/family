@@ -42,10 +42,10 @@ function videoLesson_(id) {
 function callAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const A = videoAdapter_();
-  if (!A) return errOf_('call-off', 'provider');
+  if (!A) return errOf_('call-keys', 'provider', { provider: S(VIDEO_().provider) });
   const j = videoLesson_(body.id);
-  if (!j) return errOf_('err-call-no-lesson', 'lesson');
-  if (bookingWho_(j).indexOf(S(v.id)) === -1) return errOf_('err-call-not-on', 'member');
+  if (!j) return errOf_('err-not-authorised', 'lesson');
+  if (bookingWho_(j).indexOf(S(v.id)) === -1) return errOf_('err-not-authorised', 'member');
   const keys = videoKeys_(A);
   if (!keys) return errOf_('call-keys', 'keys', { provider: VIDEO_().providers[S(VIDEO_().provider)].say });
   const me = findPerson(S(v.id)) || v.row, room = A.room(S(j.id) || jobIdOf_(j), keys);

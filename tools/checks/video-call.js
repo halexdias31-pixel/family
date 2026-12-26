@@ -4,6 +4,7 @@
      Script Properties only (backend/access-job-videoKeys26Dec.gs makes their places as PASTE_HERE).
    - THE PROVIDER ONLY IN ITS ADAPTER: no js/*.js or backend/*.gs names a provider (jaas, 8x8, jitsi) outside its adapter (backend/video.gs,
      and js/learn.js between `const CALL_ADAPTERS_ = {` and its close); settings.json video.provider has an adapter on both sides.
+   - NO CALL TAG: no schema.json card action is a call; a video lesson's picture is its call (js/shell.js card_ draws callPic_).
    - ONLY THE LESSON'S PEOPLE GET A PASS: backend/video.gs callAnswer_ run in the VM on a made-up lesson: a member gets a signed pass for
      the room derived from the task's id; a non-member, a guest and anyone while a key is PASTE_HERE get none. because: owner+should.private */
 'use strict';
@@ -23,6 +24,10 @@ function textFaults(read, tracked, plant) {
     const s = f === ADAPTER_JS ? outsideAdapters(get(f)) : get(f), m = PROVIDERS.exec(s);
     if (m) out.push(f + ' names the video provider (' + m[0] + ') outside its adapter (backend/video.gs VIDEO_ADAPTERS_, js/learn.js CALL_ADAPTERS_)');
   });
+  /* NO CALL TAG (owner, 26 Dec): no card action opens the call; the picture does (js/learn.js callPic_, drawn in the picture place) */
+  const acts = JSON.parse(read('data/settings/schema.json')).actions.value.concat(plant && plant.action ? [plant.action] : []);
+  acts.filter(a => /call|video/i.test(a.word + ' ' + a.tap + ' ' + (a.draw || ''))).forEach(a => out.push('a Call tag is drawn on cards (schema.json actions ' + a.tap + '); the lesson\'s picture is its call'));
+  if (!/photo: typeof callable_ === 'function' && callable_\(x\) \? callPic_\(x\)/.test(get('js/shell.js'))) out.push('js/shell.js card_ does not draw a video lesson\'s picture as its call (callPic_)');
   const S = JSON.parse(read('data/settings/settings.json')).video, p = S && S.value && S.value.provider;
   if (!p) out.push('settings.json has no video.provider');
   else {
@@ -67,9 +72,10 @@ function vmFaults(read, plant) {
 module.exports = {
   fail: 'a video key is in the repository, the provider is named outside its adapter, or someone not on a lesson gets a pass to its call',
   pass: 'video keys only in Script Properties; the provider only in its adapter; only the lesson\'s people get a pass to its room',
-  run: (read, tracked, plant) => (plant && plant.gs ? [] : textFaults(read, tracked, plant)).concat(plant && plant.file ? [] : vmFaults(read, plant)),
+  run: (read, tracked, plant) => (plant && plant.gs ? [] : textFaults(read, tracked, plant)).concat(plant && (plant.file || plant.action) ? [] : vmFaults(read, plant)),
   breaks: [
     { what: 'a JaaS key typed into the code', file: 'backend/video.gs', add: "\nconst JAAS_KEY_ = 'vpaas-magic-cookie-0123456789abcdef0123456789abcdef/abc123';\n" },
     { what: 'the provider hard-coded outside its adapter', file: 'js/view.js', add: "\nconst callDomain_ = () => '8x8.vc';\n" },
-    { what: 'a non-member gets a token', gs: s => s.replace("if (bookingWho_(j).indexOf(S(v.id)) === -1) return errOf_('err-call-not-on', 'member');", '') }]
+    { what: 'a Call tag rendered', action: { word: 'call', tap: 'call', when: 'callable_', draw: 'callPad_' } },
+    { what: 'a non-member gets a token', gs: s => s.replace("if (bookingWho_(j).indexOf(S(v.id)) === -1) return errOf_('err-not-authorised', 'member');", '') }]
 };
