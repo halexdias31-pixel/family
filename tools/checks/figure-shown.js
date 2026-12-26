@@ -35,13 +35,13 @@ async function page(plant) {
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
+const BELOW = (src => (/\.replace\(\/\(\?<=\[a-z\] \)shown below[^\n]*?\/g, ''\)/.exec(src) || [''])[0])(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-lost.js'), 'utf8')); /* the one rule's own text, read from it */
 function faults(read, plant) {
   let ln = read('js/learn.js') + '\n' + read('js/shared-lost.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
   if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
-  if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/shown below/gi, '')");
-  if (plant === 'later') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')").replace('|\\b(?:the|this) (?:grid|graph|axes|chart|figure|picture) (?:below|above|opposite)\\b|', '|');
-  if (plant === 'later') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')").replace('|\\b(?:the|this) (?:grid|graph|axes|chart|figure|picture) (?:below|above|opposite)\\b|', '|');
+  if (plant === 'below') ln = ln.replace(BELOW, ".replace(/shown below/gi, '')");
+  if (plant === 'later') ln = ln.replace(BELOW, ".replace(/shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')").replace('|\\b(?:the|this) (?:grid|graph|axes|chart|figure|picture) (?:below|above|opposite)\\b|', '|');
   if (plant === 'drawn') ln = ln.replace("m => (/\\b(?:on|in|onto) (?:the|this) (?:diagram|grid|figure)\\b/i.test(m) ? m : ' ')", "' '");
   if (plant === 'shape') ln = ln.replace('(?:the|this) shape\\b', '(?:the|this) shapeless\\b');
   if (plant === 'number') ln = ln.replace('|\\b(?:Figure|Fig\\.) ?\\d+[a-z]?\\b|', '|');
