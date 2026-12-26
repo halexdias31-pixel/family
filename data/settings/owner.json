@@ -457,7 +457,7 @@
   {
    "id": "media",
    "area": "Learn and content",
-   "status": "live",
+   "status": "progress",
    "name": "Media",
    "say": "Reels (short portrait videos in his Drive) become media tasks like films, imported the same way (owner, 13 Dec: infrastructure now, not perfect). Later: any file type (music, audio, clips) with one player; icons are media with an image.",
    "where": ""
@@ -641,7 +641,7 @@
   {
    "id": "games",
    "area": "Tutoring and students",
-   "status": "live",
+   "status": "progress",
    "name": "More games",
    "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
    "where": ""
