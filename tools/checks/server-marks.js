@@ -25,7 +25,7 @@ function backend(words, src) {
   c.WORDS_ = ids => { const t = {}; ids.forEach(id => { if (words[id]) t[id] = words[id]; }); return { tasks: t, missing: ids.filter(id => !words[id]) }; };
   c.SITE_FILE_ = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } };
   c.$('libContent_ = ids => WORDS_(ids); libReady_ = () => true; jsonOut = o => ({ getContent: () => JSON.stringify(o) });'
-    + 'fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; };');
+    + 'fetchSiteThenRaw_ = (f, take) => { const t = SITE_FILE_(f); return { got: t == null ? null : take(t), url: f, said: [] }; }; genKeysOf_ = p => { const t = SITE_FILE_("data/gen/keys/" + p + ".json"); return t == null ? {} : JSON.parse(t); };');
   return c;
 }
 /* THE ONE MARK RUN APART: the marker's files in their own vm, with the marking data as the backend builds it (settings markRows, word-freq). */
