@@ -880,7 +880,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
 const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
-   subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
+   subscription with the backend's public key (the one action `task`, mode `push`), and the secret address token the service worker (sw.js)
    asks with, kept in the device's cache, never in the page's storage. Each person is sent their own tasks only (backend/push.gs). */
 const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
@@ -1049,7 +1049,7 @@ const printTap_ = el => { const op = el.dataset.op;
   return op === 'ask' ? printAskTap_(el) : op === 'status' ? printCheckTap_(el) : printDeclineTap_(el); };
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
    papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
-   chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
+   chosen, the backend (backend/email-sheet.gs, the one action `task`, mode sheet) emails them the sheet with its PDF. Then it says so, and
    "Mark the emailed answers" reads the entries and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
 function sheetPills_(x) {
@@ -1074,7 +1074,7 @@ function sheetTap_(el) {
 }
 /* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
    sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
-   (backend/eink.gs, the one action `item`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
+   (backend/eink.gs, the one action `task`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
    address (the backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
    the key. because: should.once+owner */
 const EINK = { said: '', key: '' };
