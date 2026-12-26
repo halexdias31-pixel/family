@@ -975,7 +975,11 @@ function printPills_() {
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
-const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+/* EVERY REPLY SAYS SOMETHING (sweep, 26 Dec: a print reply with neither `error` nor `said` left the card silent): what the backend said, its
+   error, else that no answer came; and no connection is said on the card too. tools/checks/reply-said.js. because: site.form */
+const replySaid_ = r => String((r && (r.error || r.said)) || '') || sayRaw_({ w: 'reply-unsaid' });
+const replyLost_ = () => sayRaw_({ w: 'no-connection-retry' });
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = replySaid_(r); paint(); }, () => { PRINT_SAID[key] = replyLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
    (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
    (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
@@ -1011,7 +1015,7 @@ function sheetPills_(x) {
   return sharePeople_().map(p => pill_('choice', { do: 'task-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
-  SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+  SHEET.said[key] = replySaid_(r); if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { SHEET.said[key] = replyLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 function sheetTap_(el) {
   const key = el.dataset.key, op = el.dataset.op;
   if (op === 'pick') { SHEET.pick = key; paint(); return; }
@@ -1068,7 +1072,7 @@ const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head
 function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
   asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
-    EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
+    EINK.said = replySaid_(r); if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = replyLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function taskSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
