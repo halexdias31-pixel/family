@@ -11,14 +11,15 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 120000, settle: 3000,
     js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x)', '!lostGlyphs_(x) && !!x.dfe'));
       return plant ? t.replace(PLANT, PLANT.replace('every && every.size ? 1 : 2', '2')) : t; } });
-  try { await SB.settled(pg, { timeout: 30000 });
+  try { for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 500)); if (await pg.evaluate(() => !!LEARN.index && !Object.values(LEARN.slices).some(s => s && s.coming) && !!document.querySelector('#s-stuff button[data-do="filter"]'))) break; }
+    await SB.settled(pg, { timeout: 30000 });
     return await pg.evaluate(() => ({ shown: [...new Set([...document.querySelectorAll('#s-stuff button[data-do="filter"]')].map(b => b.dataset.f))], offered: [...document.querySelectorAll('#s-stuff button[data-do="filter"][data-f="country"]')].map(b => b.dataset.v), at: location.hash }));
   } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
   const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'all' }])[plant ? 1 : 0];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
-  return g.offered.indexOf('Brazil') === -1 ? ['Brazil is not offered where every card is the UK\'s (' + g.at + '; country offered: ' + JSON.stringify(g.offered) + ')'] : [];
+  return g.offered.indexOf('Brazil') === -1 ? ['Brazil is not offered where every card is the UK\'s (' + g.at + '; country offered: ' + JSON.stringify(g.offered) + ', steps shown: ' + JSON.stringify(g.shown) + ')'] : [];
 }
 module.exports = { fail: 'a country is offered only where another is not every card\'s', pass: 'Brazil is offered wherever its cards are, even where every card is the UK\'s',
   run: (t, tr, p) => faults(!!(p && p.p)), breaks: [{ what: 'one value beside a held-by-all value is no choice', p: 'all' }] };
