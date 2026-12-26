@@ -11006,8 +11006,8 @@
     "premise": {
      "because": "persons",
      "id": "en.sign",
-     "name": "Sounds",
-     "statement": "English is spoken as sounds, one after another; the sounds stand for meaning, and marks stand for the sounds."
+     "name": "Signs",
+     "statement": "Sounds stand for meaning, and marks stand for sounds."
     },
     "defs": {
      "en.phoneme": {
@@ -21333,7 +21333,7 @@
     "rd-c-forms-claim": "Adding an ending changes a word but keeps its meaning: s or es makes more than one, ing says it is happening.",
     "rd-c-sentence-claim": "Words said in a usual order make a sentence; it starts with a capital letter, a name has one too, and it ends with a full stop, or a question mark when it asks.",
     "rd-c-verb-claim": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
-    "rd-c-meaning-claim": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some are kinds of one thing, some share a root, and some sound alike but are spelled apart.",
+    "rd-c-meaning-claim": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some name kinds of one wider word, some share a root, and some sound alike but are spelled apart.",
     "rd-c-days-claim": "The seven days come in one order, Monday to Sunday, then again.",
     "rd-c-comprehension-claim": "Reading sentences one after another tells you things: who did what, and which word fits.",
     "rd-set-sounds": "sounds and letters",
@@ -22228,7 +22228,7 @@
      "rd-c-forms-claim": "Um final muda a palavra mas guarda o seu sentido: s ou es faz mais de um, ing diz que está acontecendo.",
      "rd-c-sentence-claim": "Palavras ditas numa ordem usual fazem uma frase; ela começa com letra maiúscula, um nome também, e termina com ponto final, ou ponto de interrogação quando pergunta.",
      "rd-c-verb-claim": "Numa frase, uma palavra diz o que se faz ou o que acontece: o dicionário a registra como verbo.",
-     "rd-c-meaning-claim": "O dicionário registra como os sentidos das palavras se encontram: algumas querem dizer o mesmo, algumas o contrário, algumas são tipos de uma coisa, algumas têm a mesma raiz, e algumas soam igual mas se escrevem diferente.",
+     "rd-c-meaning-claim": "O dicionário registra como os sentidos das palavras se encontram: algumas querem dizer o mesmo, algumas o contrário, algumas nomeiam tipos de uma palavra mais larga, algumas têm a mesma raiz, e algumas soam igual mas se escrevem diferente.",
      "rd-c-days-claim": "Os sete dias vêm numa só ordem, de segunda a domingo, e de novo.",
      "rd-c-comprehension-claim": "Ler frases uma depois da outra diz coisas: quem fez o quê, e que palavra cabe.",
      "rd-set-sounds": "sons e letras",
