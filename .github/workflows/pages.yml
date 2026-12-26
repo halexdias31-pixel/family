@@ -194,21 +194,22 @@ jobs:
           timeout 240 sudo env PATH="$PATH" npx playwright install-deps webkit || echo "::warning::WebKit system deps not installed"
           timeout 90 npx playwright install webkit
       # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
-      - name: Live is this deploy
+      # THE LIVE WALK AND THE PAPERS, SIDE BY SIDE (26 Dec: one after the other they held the deploy queue ~8 of its ~15 minutes while
+      # merges came every few minutes, so live fell behind): the papers (tools/paper-cards.js --live: eight papers, each must show its cards
+      # within 20 s as a guest's phone) start once live serves this commit, while tools/live-check.js walks; red if either is.
+      - name: Live is this deploy, and its papers open
         timeout-minutes: 30 # a hang can never block later deploys (13 Dec: one sat 70+ minutes); the script's own ceiling is 25
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
-        run: node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)"
-      # EVERY PAST PAPER OPENS FAST, LIVE (tools/paper-cards.js --live: eight papers of the library, each must show its question cards within
-      # 20 s, a fresh page each, as a guest's phone): red otherwise, so a slow paper is never live unseen (24 Dec: 20-25 s while the words
-      # waited on Apps Script). Runs whatever the walk above said.
-      - name: Live papers open
-        if: success() || failure()
-        timeout-minutes: 15
         run: |
-          timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium
-          node tools/paper-cards.js --live --sample 8 --unique
+          ( { timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium; } >/dev/null 2>&1
+            for i in $(seq 1 30); do [ "$(curl -sL "https://$(cat CNAME)/commit.txt?t=$(date +%s)")" = "$(cat commit.txt)" ] && break; sleep 30; done
+            node tools/paper-cards.js --live --sample 8 --unique ) > ../papers.log 2>&1 & P=$!
+          L=0; node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)" || L=$?
+          Q=0; wait $P || Q=$?; echo "::group::Live papers open"; cat ../papers.log; echo "::endgroup::"
+          [ "$Q" = 0 ] || echo "::error::Live papers open failed (see the group above)"
+          [ "$L" = 0 ] && [ "$Q" = 0 ]
       # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
       # commit whose Checks had passed): the walk above checks what was published; this fails the run, after publishing, when that is older
       # than the run's head and the head's Checks passed (a stale live is never green); a head not green is named in a warning.
