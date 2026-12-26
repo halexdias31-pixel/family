@@ -24,7 +24,7 @@ function faults(read, plant) {
   if (rows.length < 1) out.push('no product in schema.json activities.shop');
   /* A PRODUCT IS ORDERED, NEVER ANSWERED OR TICKED (owner, 26 Dec): js/shell.js cardDoable_ says no for an activity that `sells`, so no "0 of 1" pill */
   let sh = read('js/shell.js'); if (plant === 'mark') sh = sh.replace(' && !(x && x.activity && ((TASK_KINDS.activity || {})[x.activity] || {}).sells)', '');
-  { const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { TASK_KINDS: { schema: { can: { signIn: 'account', noMark: 'tool' }, kinds: { task: {} } }, activity: { shop: { does: 'tool', sells: true }, chess: { does: 'tool' } } } };
+  { const dd = sh.split('\n').find(l => l.indexOf('const cardDoable_ = ') === 0) || '', DC = { TASK_KINDS: { schema: { can: { signIn: 'account', noMark: 'tool' }, kinds: { task: {} } }, activity: { shop: { does: 'tool', sells: true }, chess: { does: 'tool' } } } };
     try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "task", activity: "shop" }), cardDoable_({ kind: "task", activity: "chess" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
     if (DC.r !== 'false,true') out.push('a product can be marked, or a game no longer (js/shell.js cardDoable_): ' + DC.r); }
   return out;
