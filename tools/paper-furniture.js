@@ -6,9 +6,10 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'tools/gen/paper-pdfs.js');
-const KEEP = ['Evaluate the impact of Jewish feminism on Jewish society.', '3D shapes have faces.', 'Item C shows the firm\'s sales.'];
+const KEEP = ['Evaluate the impact of Jewish feminism on Jewish society.', '3D shapes have faces.', 'Item C shows the firm\'s sales.',
+  /* a figure taken out for copyright: its note stays, so js/shared-lost.js LEARN_LOST_MARK_ withholds the question (26 Dec) */ 'Item removed due to third party copyright restrictions'];
 const JUNK = ['[Turn over]', 'PLEASE TURN OVER FOR SECTION C', 'NFER Unique ID: OCT10                   ', '5N1 Hundred Counting', '5N5 Hot_cold', '•', '●',
-  'Item removed due to third party copyright restrictions', '*P66557A0524*                                Turn over', 'PLEASE DO NOT WRITE ON THIS PAGE', 'Do not write', '*03*',
+  '*P66557A0524*                                Turn over', 'PLEASE DO NOT WRITE ON THIS PAGE', 'Do not write', '*03*',
   'END OF QUESTION PAPER', 'Oxford Cambridge and RSA', 'Copyright Information', 'OCR is committed to seeking permission to reproduce all third-party content.'];
 const PLANTS = {
   end: s => s.replace("end = all.findIndex(l => PAPER_END.test(l.trim()))", 'end = -1'),
@@ -23,7 +24,7 @@ function check(plant) {
   if (plant) { const t = PLANTS[plant](src); if (t === src) return ['plant ' + plant + ' did not apply']; src = t; }
   const m = { exports: {} };
   vm.runInNewContext(src, { module: m, exports: m.exports, require: x => require(x.startsWith('.') ? path.join(ROOT, 'tools/gen', x) : x), __dirname: path.dirname(SRC), __filename: SRC, process, console, Buffer, setTimeout, URL });
-  const got = m.exports.words(KEEP.slice(0, 2).join('\n') + '\n' + KEEP[2] + '\n' + JUNK.join('\n')).split('\n'), out = [];
+  const got = m.exports.words(KEEP.slice(0, 2).join('\n') + '\n' + KEEP.slice(2).join('\n') + '\n' + JUNK.join('\n')).split('\n'), out = [];
   KEEP.forEach(k => { if (!got.includes(k)) out.push('the question\'s words lost: ' + k); });
   got.filter(l => !KEEP.includes(l)).forEach(l => out.push('furniture kept as words: ' + JSON.stringify(l)));
   /* an A Level cover is the A-Level's stage (Pearson 9BS0 was minted as GCSE); a GCSE cover stays GCSE */
