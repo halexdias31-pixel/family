@@ -28,8 +28,11 @@ const pool = shuffle(sets.filter(s => s[3] >= 30 && s[3] <= 150).map(s => s[0]))
 // HELD OUT: every set belongs for good to one half, by a hash of its number, never by the seed: --split tune for working on the
 // recogniser, --split test (the default) for reporting, so nothing is tuned and reported on the same sets. Distractors come from either.
 const SPLIT = arg('--split', 'test'), half = s => [...s].reduce((h, c) => h + c.charCodeAt(0), 0) % 2 ? 'test' : 'tune';
+// --skip n: leave out the first n test sets, so shards of one run measure different sets
+const SKIP = +arg('--skip', 0); let skipped = 0;
 const test = [], distract = [], NSETS = +arg('--sets', 6), NDIS = +arg('--distract', 40);
 for (const s of pool) { if (test.length >= NSETS && distract.length >= NDIS) break; if (!drawable(s)) continue;
+  if (half(s) === SPLIT && skipped < SKIP) { skipped++; continue; }
   if (test.length < NSETS && half(s) === SPLIT) test.push(s); else if (distract.length < NDIS) distract.push(s); }
 const libParts = [...new Set([...test, ...distract].flatMap(s => inv(s).p.map(r => r[0])))];
 console.log(`${SPLIT} half; test sets: ${test.join(' ')}; library: ${libParts.length} parts from ${test.length + distract.length} sets`);
