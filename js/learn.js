@@ -969,8 +969,8 @@ function printOwnPills_(x) {
     pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
 }
-/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the order task (orderTask_) as the shop's Order tag says a
-   price (orderPad_): js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
+/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the order task (orderTask_) beside its products'
+   prices: js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
 const PRINT_PAGE_ = '\u{1F4C4} '; /* the page mark (Unicode PAGE FACING UP) */
 function printQuote_(papers) {
   const pages = printPagesOf_(papers), q = printPriceOf_(pages, printVars_());
@@ -981,20 +981,36 @@ function printQuote_(papers) {
    selection (PRINT_SEEN_: its papers and its products): "+ one" puts it in, "x one" takes it out. It says a past paper bundle's pages and
    price (printQuote_, as derived for any bundle) and its products' prices (orderSay_), and Order it sends them: the papers as the one print ask,
    fulfilled through Lulu once the owner approves (backend/print-post.gs printAsk_, `task`: this task follows that order), the products as this
-   task shared with their seller (as the Order tag's order, shopOrderOf_). No tag opens more tags. Held this visit (ORDER_PICK_) until ordered.
-   tools/checks/print-tags.js */
+   task shared with their seller (orderGoodsOf_). No tag opens more tags, and no card carries an ordering tag: a product is put in here as a paper is.
+   KEPT ON THE TASK ITSELF (owner, 26 Dec: the task is the one store): each take or drop saves the picks as the task's notes, one line each ending
+   in its unit ([p:paper] or [x:product key]), so a reload reads them back from the task (orderNotesRows_). tools/checks/print-tags.js */
 const ORDER_PICK_ = {}, PRINT_SEEN_ = { rows: [] };
 const printTid_ = t => String((t && (t.task_id || t.id)) || '');
 const orderOne_ = x => !!x && (x.paper_id != null || orderable_(x));
 const printSeen_ = shown => { const r = printRows_(shown).filter(orderOne_); if (r.length) PRINT_SEEN_.rows = r; }; /* js/shell.js, each Finder draw */
-const orderPicked_ = id => ORDER_PICK_[id] || [];
-const orderUnit_ = x => (x.paper_id != null ? 'p:' + x.paper_id : 'x:' + pickKey_(x)); /* a paper is taken whole; a product one by one */
-const orderTake_ = (id, unit) => { if (orderPicked_(id).some(x => orderUnit_(x) === unit)) return; ORDER_PICK_[id] = orderPicked_(id).concat(PRINT_SEEN_.rows.filter(x => orderUnit_(x) === unit)); };
-const orderDrop_ = (id, unit) => { ORDER_PICK_[id] = orderPicked_(id).filter(x => orderUnit_(x) !== unit); };
-const orderUnits_ = rows => { const seen = {}, out = []; rows.forEach(x => { const u = orderUnit_(x); if (!seen[u]) { seen[u] = 1; out.push({ u, name: x.paper_id != null ? ((printPapersOf_([x])[0] || {}).name || String(x.paper_id)) : (x.title || '') }); } }); return out; };
+const ORDER_UNIT_RE_ = /\s*\[([px]):([^\]]+)\]\s*$/;
+const orderName_ = x => x.paper_id != null ? ((printPapersOf_([x])[0] || {}).name || String(x.paper_id)) : (x.title || '');
+/* the picks the task's notes hold: each unit's rows from what is loaded (the Finder's last selection, the task store), else a stand-in by its unit and name */
+function orderNotesRows_(notes) {
+  const all = PRINT_SEEN_.rows.concat(typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []), out = [];
+  String(notes || '').split('\n').forEach(l => { const m = ORDER_UNIT_RE_.exec(l); if (!m) return; const u = m[1] + ':' + m[2], name = l.replace(ORDER_UNIT_RE_, '');
+    const rows = all.filter(x => orderOne_(x) && orderUnit_(x) === u), seen = {};
+    rows.filter(x => { const k = x.paper_id != null ? String(x.row_id) : pickKey_(x); return seen[k] ? false : (seen[k] = 1); }).forEach(x => out.push(x));
+    if (!rows.length) out.push(m[1] === 'p' ? { _u: u, paper_id: m[2], row_id: m[2], name } : { _u: u, title: name }); });
+  return out;
+}
+const orderNotes_ = rows => orderUnits_(rows).map(h => h.name + ' [' + h.u + ']').join('\n');
+const ORDER_TASK_ = {}; /* id: the order task as drawn, so a take or drop saves onto it */
+const orderPicked_ = id => ORDER_PICK_[id] || (ORDER_PICK_[id] = orderNotesRows_((ORDER_TASK_[id] || {}).notes));
+const orderSave_ = id => { const notes = orderNotes_(orderPicked_(id)); if (ORDER_TASK_[id]) ORDER_TASK_[id].notes = notes; return writeTask_('task', { id, notes }); };
+const orderUnit_ = x => x._u || (x.paper_id != null ? 'p:' + x.paper_id : 'x:' + pickKey_(x)); /* a paper is taken whole; a product one by one */
+const orderTake_ = (id, unit) => { if (orderPicked_(id).some(x => orderUnit_(x) === unit)) return; ORDER_PICK_[id] = orderPicked_(id).concat(PRINT_SEEN_.rows.filter(x => orderUnit_(x) === unit)); orderSave_(id); };
+const orderDrop_ = (id, unit) => { ORDER_PICK_[id] = orderPicked_(id).filter(x => orderUnit_(x) !== unit); orderSave_(id); };
+const orderUnits_ = rows => { const seen = {}, out = []; rows.forEach(x => { const u = orderUnit_(x); if (!seen[u]) { seen[u] = 1; out.push({ u, name: orderName_(x) }); } }); return out; };
 function orderTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   const id = printTid_(x), key = (/^print:(\w+)$/.exec(String(x.target_id || '')) || [])[1];
   if (key) return pill_('row', { html: [pill_('said', { text: PRINT_SAID[key] || x.notes || { w: 'print-requested' } }), pill_('choice', { do: 'task-print', data: { op: 'status', key }, text: { w: 'print-check' } })].join('') });
+  if (id) ORDER_TASK_[id] = x;
   const rows = orderPicked_(id), have = orderUnits_(rows), hasU = new Set(have.map(h => h.u)), papers = printPapersOf_(rows.filter(r => r.paper_id != null)), goods = rows.filter(r => r.paper_id == null);
   const adds = orderUnits_(PRINT_SEEN_.rows).filter(h => !hasU.has(h.u)).map(h => pill_('choice', { do: 'task-print', data: { op: 'add', t: id, u: h.u }, text: ['+ ', h.name] }));
   const said = PRINT_SAID['task:' + id];
@@ -1023,8 +1039,8 @@ function printAskTap_(el) {
   if (!id || !USER || !rows.length) return;
   PRINT_SAID['task:' + id] = sayRaw_({ w: papers.length ? 'print-requested' : 'order-pay' }); paint();
   const sends = [];
-  if (goods.length) { const sum = goods.reduce((n, g) => n + (orderPounds_(g.price) || 0), 0); /* the products: this task shared with their seller, as the Order tag's order (shopOrderOf_) */
-    sends.push(asked_(() => api({ action: 'task', mode: 'write', kind: 'task', task: Object.assign({ id, shared_with: [...new Set([].concat(...goods.map(orderWho_)))], notes: goods.map(g => g.title || '').join(', ') }, sum > 0 ? { price: sum.toFixed(SHOP_.places) } : {}) }))
+  if (goods.length) { /* the products: this task shared with their seller (orderGoodsOf_) */
+    sends.push(asked_(() => api({ action: 'task', mode: 'write', kind: 'task', task: orderGoodsOf_(id, goods, orderNotes_(rows)) }))
       .then(r => (r && (r.ok || r.success) ? sayRaw_({ w: 'order-pay' }) : answerSaid_(r)), answerLost_)); }
   if (papers.length) { PRINT_SAID[key] = PRINT_SAID['task:' + id]; /* the papers: the one print ask, with this task */
     sends.push(printSend_(key, { op: 'ask', task: id, papers, ms: false, html: printHtml_(prows), words: papers.map(p => p.name).join(' \u203a ') }).then(() => PRINT_SAID[key])); }
@@ -1077,30 +1093,19 @@ function einkPills_(x) {
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
 }
-/* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
-   never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the
-   owner alone see it. Paid by bank transfer to the owner; nothing here moves money. tools/checks/shop.js */
-const SHOP_ORDER = { said: {}, busy: {} };
-/* pence are two decimal places of a pound; an order id in the queue's own base (store.js STORE_.idBase). because: world:standards */
+/* A PRODUCT IS ORDERED FROM THE ONE SHOP ORDER TASK (owner, 26 Dec: no card carries an ordering tag; orderTask_ "+ product" as "+ paper"):
+   its price said there (none "Price to be set", never \u00a30). Order it writes the order: that task, shared with the products' sellers alone
+   (so the buyer and the seller alone see it, backend/items.gs taskMaySee_), its price their sum, its notes the picks. Paid by bank transfer to
+   the owner; nothing here moves money. tools/checks/shop.js */
+/* pence are two decimal places of a pound. because: world:standards */
 const SHOP_ = { places: 2 };
 function orderable_(x) { return !!(x && (((typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {})[x.activity] || {}).sells); } /* its activity sells (schema.json activities.shop `sells`) */
 const orderPounds_ = v => { const p = parseFloat(v); return isFinite(p) && p > 0 ? p : null; };
 const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(SHOP_.places);
 const orderWho_ = x => [...new Set([].concat(x.seller || []).map(String).filter(Boolean))].filter(p => p !== String((USER && USER.personId) || ''));
-const shopOrderOf_ = (x, me) => Object.assign({ id: 'order-' + Date.now().toString(STORE_.idBase), title: sayRaw_({ w: 'order' }) + ': ' + (x.title || ''),
-  shared_with: orderWho_(x), person_id: me }, orderPounds_(x.price) != null ? { price: orderPounds_(x.price).toFixed(SHOP_.places) } : {});
-function orderPad_(x) {
-  if (!orderable_(x)) return '';
-  const k = pickKey_(x);
-  return pill_('row', { html: [pill_('said', { text: orderSay_(orderPounds_(x.price)) }),
-    SHOP_ORDER.said[k] ? pill_('said', { text: SHOP_ORDER.said[k] }) : USER ? pill_('choice', { do: 'task-order', data: { k }, text: { w: 'order-place' } }) : pill_('said', { text: { w: 'order-signin' } })].join('') });
-}
-function orderTap_(el) {
-  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || !USER) return;
-  /* ORDERED ONLY ONCE SAVED (live walk, 26 Dec: a refused save still said "Ordered. Pay the owner…" beside "Not saved"): the pay words wait for the one save's yes */
-  if (SHOP_ORDER.busy[k]) return; SHOP_ORDER.busy[k] = 1; paint();
-  entry_(() => api({ action: 'task', mode: 'write', kind: 'task', task: shopOrderOf_(x, USER.personId || '') }), () => { SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); kindAsks_(); })
-    .then(() => { delete SHOP_ORDER.busy[k]; paint(); });
+function orderGoodsOf_(id, goods, notes) {
+  const sum = goods.reduce((n, g) => n + (orderPounds_(g.price) || 0), 0);
+  return Object.assign({ id, shared_with: [...new Set([].concat(...goods.map(orderWho_)))], notes }, sum > 0 ? { price: sum.toFixed(SHOP_.places) } : {});
 }
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
    the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */

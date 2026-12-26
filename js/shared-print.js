@@ -13,6 +13,7 @@ function printPapersOf_(tasks) {
   [].concat(tasks || []).forEach(x => { const p = x && x.paper_id != null ? String(x.paper_id) : ''; const id = x && x.row_id != null ? String(x.row_id) : '';
     if (!p || !id) return;
     if (!at[p]) { at[p] = { paper: p, name: String(x.name || x.title || p).slice(0, PRINT_SHARED_.nameMax), rows: [] }; out.push(at[p]); }
+    { const n = Math.floor(Number(x.pages)); if (n > 0 && !(at[p].pages >= n)) at[p].pages = n; } /* the paper's own PDF page count (its joined `pages`) */
     if (!at[p].rows.some(r => r.id === id)) at[p].rows.push({ id, marks: Number(x.marks) || 0 }); });
   return out;
 }
@@ -25,12 +26,15 @@ function printKey_(papers, ms) {
   return h.toString(TEXT_.idBase);
 }
 /* A BUNDLE'S PAGES AND PRICE (owner, 26 Dec: past paper bundles; data/settings/owner.json): a bundle is a Finder selection's papers, never a typed
-   list; its pages derive from its questions (each paper from a new page, settings print.questionsPerPage a page, at least print.minPages), and
+   list; each paper's pages are the real paper's: its PDF's page count (`pages`, joined from the paper's row), else its questions laid out as
+   printed (print.questionLines for each question's head, print.linesPerMark answer lines a mark, print.linesPerPage a page, and a front page;
+   owner, 26 Dec: a full AQA Biology paper is never "2 pages"); each paper from a new page, at least print.minPages in all; and
    its price from its pages by the Ledger's config rows (print_rate_per_page, print_minimum, postage_flat: read, never written here): the larger
    of pages x rate and the minimum, then one postage for the whole bundle. No rate set: null, said "Price to be set". tools/checks/print-bundle.js */
 function printPagesOf_(papers) {
-  const P = PRINT_(), per = Math.max(1, Number(P.questionsPerPage) || 1);
-  const n = [].concat(papers || []).reduce((a, p) => a + Math.max(1, Math.ceil(((p && p.rows) || []).length / per)), 0);
+  const P = PRINT_(), page = Math.max(1, Number(P.linesPerPage) || 1), head = Number(P.questionLines) || 0, per = Number(P.linesPerMark) || 0;
+  const laid = p => 1 + Math.ceil(((p && p.rows) || []).reduce((a, r) => a + head + per * (Number(r.marks) || 0), 0) / page);
+  const n = [].concat(papers || []).reduce((a, p) => a + (p && p.pages > 0 ? p.pages : laid(p)), 0);
   return n ? Math.max(n, Number(P.minPages) || 1) : 0;
 }
 function printPriceOf_(pages, vars) {
