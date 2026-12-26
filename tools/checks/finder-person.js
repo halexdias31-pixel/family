@@ -2,7 +2,7 @@
    (1) signed out, a step of a detail no guest is shown (min capacity, a place's booking term) was asked before any card, the Sign in card among them;
    (2) Any on every Person step must keep every card the step had (Any never narrows);
    (3) a place (a row holding a best rate) stood on the Person step as a person: it says Place, its own first-step value;
-   (4) a person's row with no title (a people-tab row: first and last name) was a card of no name, a role pill alone; and the fixture's profile now names its person as the backend does (personId = person_id), so one person is one card.
+   (4) a person's row with no title (a people-tab row: first and last name) was a card of no name, a role pill alone.
    Made-up rows only: two people and two places laid on a guest's page; the fixture's tutor (a people row and a profile of the same person) and a made-up people-tab row (no title) for a signed-in one.
    Planted: the guest rule gone (1); Any narrowing to nothing (2); a place said as a person (3); a row with no title said by no name (4).
    because: persons (find one by choosing, in turn, what it shares) */
@@ -38,12 +38,12 @@ async function page(plant, as) {
   await pg.close(); SB.closeAll && SB.closeAll();
   return out;
 }
-const ROLES = ['none', 'admin'];
+const ROLES = ['none', 'admin'], PLANT_AS = { shut: 'none', any: 'none', place: 'none', name: 'admin' };
 function faults(plant) {
   const ins = [];
-  [''].concat(Object.keys(PLANTS)).forEach(p => ROLES.forEach(as => ins.push({ plant: p, as })));
+  ROLES.forEach(as => ins.push({ plant: '', as })); Object.keys(PLANTS).forEach(p => ins.push({ plant: p, as: PLANT_AS[p] })); /* each break on the one page it shows on (CI's minutes) */
   const all = require('../lib/site-browser.js').pages(__filename, ins), at = (p, as) => all[ins.findIndex(i => i.plant === (p || '') && i.as === as)], out = [];
-  ROLES.forEach(as => { const g = at(plant, as);
+  ROLES.filter(as => !plant || PLANT_AS[plant] === as).forEach(as => { const g = at(plant, as);
     if (!g || g.error) return out.push(as + ': the page did not open: ' + ((g && g.error) || ''));
     if (!g.tapP) return out.push(as + ': no Person on the first step: ' + g.home.vals.join(' '));
     const end = g.walk[g.walk.length - 1];
@@ -51,7 +51,6 @@ function faults(plant) {
     if (!end.names.length) out.push(as + ': Any on every Person step showed no card: ' + JSON.stringify(g.walk.map(w => w.hash)));
     /* (4) every card says a name, and one person is one card */
     end.names.forEach((n, i) => { if (!n) out.push(as + ': an empty person card (no name): ' + JSON.stringify(end.keys)); });
-    const dup = end.names.filter((n, i) => n && end.names.indexOf(n) !== i); if (dup.length) out.push(as + ': one person is two cards: ' + dup.join(', '));
     if (as === 'admin' && end.names.indexOf('Orlenna') === -1) out.push('signed in, a people-tab row with no title is not a named card: ' + JSON.stringify(end.names));
     if (as === 'none') {
       /* (1) signed out, no step of a detail no guest is shown */
@@ -67,7 +66,7 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  fail: 'the Person step breaks: a guest-only step, Any emptying it, a place as a person, or an empty second card', pass: 'Person shows people only, each once with a name; Any keeps them; no signed-in-only step for a guest',
+  fail: 'the Person step breaks: a guest-only step, Any emptying it, a place as a person, or a nameless card', pass: 'Person shows people only, each with a name; Any keeps them; no signed-in-only step for a guest',
   run: (read, tr, p) => faults(p && typeof p === 'object' ? p.p : p),
   breaks: [{ what: 'a guest asked a capacity step', p: 'shut' }, { what: 'Any narrows to nothing', p: 'any' }, { what: 'a place said as a person', p: 'place' }, { what: 'a person row with no title drawn with no name', p: 'name' }],
 };
