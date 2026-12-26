@@ -59,7 +59,10 @@ function libRowIn_(cells) {
 }
 /* THE TAB, MADE WITH ITS HEADER IF IT IS NOT THERE YET — and as tall as `rows` needs, because a range past the grid throws. */
 function libSheet_(def, rows) {
-  const ss = SpreadsheetApp.openById(WHERE[def.tab] ? FILES[WHERE[def.tab].file] : ledgerId_()); /* (its own book where it has one: constants.gs WHERE) */
+  return libSheetIn_(SpreadsheetApp.openById(WHERE[def.tab] ? FILES[WHERE[def.tab].file] : ledgerId_()), def, rows); /* (its own book where it has one: constants.gs WHERE) */
+}
+/* (the same in a given book: a questions book of its own, backend/question-books.gs) */
+function libSheetIn_(ss, def, rows) {
   let sh = storeSheetIn_(ss, def.tab);
   if (!sh) {
     sh = ss.insertSheet(def.tab);
@@ -257,8 +260,8 @@ function libCacheGet_(cache, keys) {
   return out;
 }
 /* WHERE EACH ID IS: column A read once, kept as {id: row}. */
-function libIndex_(def, sh, gen, cache, fresh) {
-  const key = 'lbi' + gen + ':' + def.tab;
+function libIndex_(def, sh, gen, cache, fresh, book) {
+  const key = 'lbi' + gen + ':' + def.tab + (book ? ':' + book : '');
   const had = cache && !fresh ? libCacheGet_(cache, [key])[key] : null;
   if (had) { try { return JSON.parse(had); } catch (err) { /* a malformed stored value counts as absent */ } }
   const last = sh.getLastRow();
@@ -298,11 +301,10 @@ function libContent_(ids, fresh) {
       });
       return;
     }
-    const sh = storeSheet_(def.tab);
-    if (!sh) { need[key].forEach(d => missing.push(d.def.prefix + ':' + d.id)); return; }
-    const at = libIndex_(def, sh, gen, cache, fresh);
-    const rows = [];
-    need[key].forEach(d => { if (at[d.id]) rows.push({ row: at[d.id], d: d }); else missing.push(def.prefix + ':' + d.id); });
+    /* (each id from the book that holds it: backend/question-books.gs) */
+    const where = libWhere_(def, gen, cache, fresh, need[key].map(d => d.id)), byBook = {};
+    need[key].forEach(d => { const x = where.at[d.id]; if (x) (byBook[x.key] = byBook[x.key] || []).push({ row: x.row, d: d }); else missing.push(def.prefix + ':' + d.id); });
+    Object.keys(byBook).forEach(bk => { const sh = where.sheets[bk], rows = byBook[bk];
     rows.sort((a, b) => a.row - b.row);
     /* NEIGHBOURS IN ONE READ: a question's parts are rows side by side, so a run of rows is one range. */
     for (let i = 0; i < rows.length; ) {
@@ -322,6 +324,7 @@ function libContent_(ids, fresh) {
       }
       i = j + 1;
     }
+    });
   });
   return { tasks: tasks, missing: missing };
 }
@@ -340,19 +343,23 @@ function libExport_(fileKey, from, count) {
       let content = null; try { content = JSON.parse(all[id].json); } catch (err) { content = null; }
       return { id: id, sum: all[id].sum, content: content }; }) };
   }
-  const sh = storeSheet_(def.tab);
-  if (!sh) return { error: text_('msg-there-is-no-tab-yet', { v1: def.tab }) };
-  const total = Math.max(0, sh.getLastRow() - 1);
+  /* (every book's rows one after another, a row counted once, from the book that holds it: backend/question-books.gs) */
+  const where = libWhere_(def, '', null, true);
+  if (!where.shelves.length) return { error: text_('msg-there-is-no-tab-yet', { v1: def.tab }) };
+  const total = where.shelves.reduce((t, x) => t + Math.max(0, x.sh.getLastRow() - 1), 0);
   const a = Math.max(0, Math.floor(Number(from) || 0));
   const n = Math.max(0, Math.min(LIB_EXPORT_MAX, Math.floor(Number(count) || LIB_EXPORT_MAX), total - a));
   const rows = [];
-  if (n) sh.getRange(2 + a, 1, n, 3 + LIB_PARTS).getValues().forEach(c => {
-    const have = libRowIn_(c);
-    if (!have.id) return;
+  let skip = a, take = n;
+  where.shelves.forEach(x => { const m = Math.max(0, x.sh.getLastRow() - 1); if (!take || skip >= m) { skip = Math.max(0, skip - m); return; }
+    const k = Math.min(take, m - skip), r0 = 2 + skip; skip = 0; take -= k;
+    x.sh.getRange(r0, 1, k, 3 + LIB_PARTS).getValues().forEach((c, i) => {
+    const have = libRowIn_(c), w = have.id && where.at[have.id];
+    if (!w || w.key !== x.key || w.row !== r0 + i) return;
     let content = null;
     try { content = JSON.parse(figsIn_(have.json)); } catch (err) { content = null; }
     rows.push({ id: have.id, sum: have.sum, content: content });
-  });
+    }); });
   return { success: true, file: S(fileKey), total: total, from: a, rows: rows };
 }
 /* A TASK'S OWN ANSWER AGAINST ITS OWN SHAPE (457): § */
