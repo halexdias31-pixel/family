@@ -40,7 +40,7 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   function evaluate(batches, D, opt) {
     opt = opt || {};
     var used = batches.filter(function (b) { return b.photos.length; }), counts = Mm().count(used.map(function (b) { return b.photos; }));
-    var typed = String(opt.set || '').trim(), out = { sure: false, set: null, margin: 0, agree: [], weights: [], progress: null };
+    var typed = String(opt.set || '').trim(), out = { sure: false, set: null, margin: 0, agree: [], weights: [], progress: null, left: 0, leftPhotos: [] };
     if (!Object.keys(counts).length) return Promise.resolve(out);
     var pick = typed ? D.loadSet(typed).then(function (inv) { return inv ? { set: typed, inv: inv, typed: true } : null; }) : Promise.resolve(null);
     return pick.then(function (p) {
@@ -49,13 +49,15 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
         return D.loadSet(ranked[0].set).then(function (inv) { return inv ? { set: ranked[0].set, inv: inv, typed: false } : null; }); });
     }).then(function (p) {
       if (!p) return out;
-      var again = used.map(function (b) { return b.photos.map(function (g) { return Rr().again(g, D.refs, D.pal, p.inv); }); });
+      // looked at again knowing the set; a figure-sized lump becomes the figure's parts, and a photo with any other lump is left out
+      var again = used.map(function (b) { return b.photos.map(function (g) { var r = figsIn(Rr().again(g, D.refs, D.pal, p.inv), p.inv.f); r.n = g.n; return r; })
+        .filter(function (r) { if (r.left) { out.left++; out.leftPhotos.push(r.n); } return !r.left; }).map(function (r) { return r.list; }); });
       var parts = {}; p.inv.p.forEach(function (r) { parts[r[0]] = 1; }); var W = {};
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
-        out.set = p.set; out.agree = again.map(agreement);
+        out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
         out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, opt.T && opt.T.tol);
-        out.sure = out.progress.verdict != null && sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
+        out.sure = !out.left && out.progress.verdict != null && sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
     });
   }
@@ -74,7 +76,17 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   // JOINED LUMPS (owner: pieces are taken apart first): a found piece no LEGO part's reference comes near in size or shape is pieces still
   // joined (or not one piece at all); the card says so, photo by photo
   function lumps(found) { return found.filter(function (g) { return !g.parts.length; }).length; }
-  var api = { K: K, lumps: lumps, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  // AN ASSEMBLED MINIFIGURE (owner: it counts as its pieces at once): a lump the size of one of the set's figures (tools/lego-data.js:
+  // [fig, qty, its parts, length mm, width mm], derived from its parts' LDraw models) is that figure's parts; each figure as often as the set holds it
+  function figsIn(list, figs) {
+    var used = {}, left = 0, out = [];
+    list.forEach(function (g) { if (g.parts.length || !g.m) { out.push(g); return; }
+      var gate = Rr().K.sizeGate, f = (figs || []).find(function (F) { return (used[F[0]] || 0) < F[1] && F[3] && Math.abs(Math.log(g.m.len / F[3])) <= gate[0] && Math.abs(Math.log(g.m.wid / F[4])) <= gate[1]; });
+      if (!f) { left++; out.push(g); return; } used[f[0]] = (used[f[0]] || 0) + 1;
+      f[2].forEach(function (r) { for (var q = 0; q < r[2]; q++) out.push({ x: g.x, y: g.y, part: r[0], color: r[1], parts: [[r[0], 0]], fig: f[0] }); }); });
+    return { list: out, left: left };
+  }
+  var api = { K: K, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 
@@ -96,14 +108,14 @@ if (typeof document !== 'undefined') (function () {
     at.innerHTML = said + (res && res.sure && P ? [pill_('said', { text: P.complete && !P.missing.length ? { w: 'lego-complete' } : { w: 'lego-pc', vars: { p: String(+P.percent.toFixed(LC.K.pc)) } } })]
       .concat(P.missing.map(m => pill_('said', { text: String(m.name || m.part) }))).join('') : pill_('said', { text: { w: 'lego-more-photos' } })); }
   function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
-    return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { show(f, res); return res; }); }
+    return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { (res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
     return Promise.all([env(), pixels(file)]).then(([E, img]) => { const sc = LC.scaleOf(img); if (!sc || !E.pal) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }
       const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
-          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); if (LC.lumps(got)) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); } // a joined lump: the photo is left out
+          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); got.n = n; // a lump: the photo is left out unless it is one of the set's figures (evaluate)
           st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); })
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
