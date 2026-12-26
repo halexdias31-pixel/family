@@ -45,7 +45,7 @@ const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&su
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
 /* 13 Dec: a scripted choice not offered fails the walk; Ideas are the owner's own tasks (a child sees none), so 791915 walks Task › Questions; the level step is keyStage now (KS5, not A-Level). */
-const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Answer', 'seed 337453: words short hid a row': 'at=type=%E2%88%97&category=Read&subject=%E2%88%97,choose=KS5,off,choose=KS2',
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'guest,choose=Task,choose=Answer' /* as a guest: signed in, Task asks whose first once the Docket is in (tools/checks/made-me-first.js) */, 'seed 337453: words short hid a row': 'at=type=%E2%88%97&category=Read&subject=%E2%88%97,choose=KS5,off,choose=KS2',
   /* SEED 370886 (CI, 13 Dec, and 541043, 1494): Texts drew every chapter of every work, 8.5 MB of words, and never settled; the writing facet read no column */ 'seed 370886: Texts split by work': 'guest,at=type=Task&category=Read&subject=English&keyStage=%E2%88%97&exam=%E2%88%97,choose=__writing',
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_); the maker is chosen first, as the subject is said by it (owner, 25 Dec) */
