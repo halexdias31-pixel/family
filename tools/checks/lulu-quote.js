@@ -5,7 +5,7 @@
 'use strict';
 const FILE = 'backend/access-job-luluQuote26Dec.gs', FILE2 = 'backend/print-post.gs';
 function faults(read, plant) {
-  const out = [], props = { LULU_CLIENT_KEY: 'KEYk3y', LULU_CLIENT_SECRET: 'SECRETs3c' }, calls = [];
+  const out = [], props = { LULU_API: 'https://api.sandbox.lulu.invalid', LULU_CLIENT_KEY: 'KEYk3y', LULU_CLIENT_SECRET: 'SECRETs3c' }, calls = [];
   const text = read(FILE) + read(FILE2).split('OUTSIDE PDFS: A PRICE')[1].split('THE PDF: THE SITE')[0] + (plant && plant.text ? plant.text : '');
   if (/print-jobs/.test(text)) out.push('the Lulu price job names the print-jobs endpoint');
   const google = {
