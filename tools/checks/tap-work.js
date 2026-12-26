@@ -37,6 +37,9 @@ async function page(plant, file) {
     ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 2000 });
   const n = {};
   for (const step of ['Task', 'clear', 'Task', 'Read']) {
+    /* WHOSE FIRST, WHEN THE DOCKET IS IN (tools/checks/made-me-first.js): signed in, Task may ask whose it is before Read; passed by Any, untimed */
+    if (step === 'Read' && await pg.evaluate(() => !document.querySelector('#s-stuff [data-do="filter"][data-v="Read"]') && !!document.querySelector('#s-stuff [data-do="filter"][data-f="whose"][data-any]'))) {
+      await pg.evaluate(() => document.querySelector('#s-stuff [data-do="filter"][data-f="whose"][data-any]').click()); await SB.settled(pg, { timeout: 60000 }).catch(() => {}); }
     await pg.evaluate(t => { window.DN_ = 0; ANS_ASKED_ = 0; LIST_RUNS_ = 0; DETAIL_DECIDE_N_ = 0; if (t === 'clear') { pathGo_({ t: 'clear' }); return; } const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === t); if (b) b.click(); }, step);
     await SB.settled(pg, { timeout: 60000 }).catch(() => {});
     const k = step + (n[step] != null ? '2' : ''); [n[k], n[k + 'Asked'], n[k + 'Lists'], n[k + 'Decided']] = await pg.evaluate(() => [window.DN_ || 0, ANS_ASKED_, LIST_RUNS_, DETAIL_DECIDE_N_]); /* the records asked a detail too (shell.js detailAnswers_): each paint of a tap asking them all again counts */
