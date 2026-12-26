@@ -15,6 +15,7 @@ const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PL
 function faults(plant) {
   const g = got(plant); if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   if (g.payload) return ['the backend answered, so nothing was proven (it must be stalled)'];
+  if (!/subject=Maths/.test(g.hash)) return ['the address lost Questions › Maths: the library was not in hand, so the door stepped back: ' + g.hash];
   return /@family/.test(g.text) ? [] : ['with the backend not answering, a guest at Questions › Maths is not offered the library\'s choices: ' + g.text];
 }
 module.exports = { fail: 'a guest\'s library waits on the backend', pass: 'a guest at Questions › Maths is offered the library\'s choices with the backend not answering',
