@@ -167,9 +167,10 @@ function look(o) {
     const steps = [...S.querySelectorAll('[data-do="card-tool"], [data-any], [placeholder]')] /* the site's own words only: a step's choices are records' names ("Paper 1: Marketing, People and …"), said as their source wrote them */.map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
     const m = /(?:^|[^-])\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
     if (m) say('english-shown', JSON.stringify(m[1]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
-  /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
-  S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
-    if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
+  /* A CARD WITH NOTHING IN IT: not even a name or title (a person who made only their name public shows a name and Share: by design) */
+  S.querySelectorAll('article.card').forEach(c => { const tools = [...c.querySelectorAll('[data-do="card-tool"]')].map(b => (b.innerText || '').replace(/\s+/g, ''));
+    const t = tools.reduce((a, w) => a.replace(w, ''), (c.innerText || '').replace(/\s+/g, ''));
+    if (!t && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no name or title: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
   return out;
 }
 
@@ -198,7 +199,7 @@ async function run() {
     pg.on('request', r => inflight.add(r)); pg.on('requestfinished', r => inflight.delete(r));
     pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!NOT_A_FAULT_URL.test(u)) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
     pg.on('response', r => { if (r.status() >= 400 && !NOT_A_FAULT_URL.test(r.url())) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
-    pg.on('pageerror', e => fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, e.message));
+    pg.on('pageerror', e => /^bundle \w+ under page \w+/.test(e.message) ? null /* the build-stamp guard, thrown on purpose mid-deploy (an old page meeting a new bundle) */ : fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, e.message));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fault('console-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, m.text()); });
     if (!LIVE) {
       const body = SB.shaped(SB.PAYLOAD(), user);
