@@ -657,7 +657,15 @@ const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a 
 const cardFilePic_ = x => { const l = String((x && sees_(x, 'link') && x.link) || ''), t = /^https:\/\/drive\.google\.com\//.test(l) ? photoUrl_(playHref_(l)) : ''; return /\/thumbnail\?/.test(t) ? t : ''; };
 /* A PERSON'S PHOTO IS A DRIVE PHOTO ONLY (owner, 25 Dec): one uploaded through the site, kept in Drive and asked at sz=w400; any other link is
    ignored, and no photo draws nothing (no initial, no placeholder). tools/checks/face-crop.js */
-const drivePic_ = t => ((typeof USER === 'undefined' || USER) && /^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? t : ''); /* a person's or place's photo; PRIVATE UNLESS SHARED (owner, 26 Dec): a guest is shown none, so never sent to a Google sign-in (tools/checks/guest-no-photo.js) */
+const drivePic_ = t => ((typeof USER === 'undefined' || USER) && /^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? photoKept_(t) : ''); /* a person's or place's photo; PRIVATE UNLESS SHARED (owner, 26 Dec): a guest is shown none, so never sent to a Google sign-in (tools/checks/guest-no-photo.js) */
+/* A PHOTO BY THE BACKEND, NEVER BY DRIVE'S OWN ADDRESS (owner, 26 Dec: private unless shared; Drive's address sent a phone to a Google sign-in):
+   signed in, the photo is asked of backend/photo-drive.gs (`photo:fetch`, sent only if the viewer may see that card) and drawn from the small
+   picture it sends, kept for the visit; until it is in, nothing. Off the page (no USER at all, a check's stand-in) the address is as it was.
+   tools/checks/photo-signed-in.js */
+const PHOTO_KEPT_ = {};
+const photoKept_ = t => { const id = (/[?&]id=([\w-]+)/.exec(t) || [])[1]; if (typeof USER === 'undefined') return t; if (!id || !USER || !USER.token) return '';
+  if (PHOTO_KEPT_[id] === undefined) { PHOTO_KEPT_[id] = ''; api({ action: 'task', what: 'photo', door: 'fetch', personId: USER.personId || '', file: id }).then(d => { if (d && d.success && /^data:image\//.test(String(d.src || ''))) { PHOTO_KEPT_[id] = d.src; waitPaint_(); } }).catch(() => {}); }
+  return PHOTO_KEPT_[id]; };
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
@@ -669,7 +677,7 @@ const ownCardOf_ = x => !!(USER && x && kindSignsIn_(x.kind) && String(x.person_
    photo, name and body details are its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own. tools/checks/one-card.js */
 /* A PICTURE'S TAP SHOWS IT FULL SIZE (owner, 13 Dec tag rule): the picture tag is a link to the picture at its full size (Drive's thumbnail asked
    large), opened in its own tab. tools/checks/tag-taps.js */
-const cardPicTag_ = u => pill_('picture', { attrs: { href: u.replace(/([?&]sz=)w\d+/, '$1w2000'), style: 'background-image:url("' + u.replace(/["\\()]/g, '') + '")', 'aria-label': sayRaw_({ w: 'full-size' }) } });
+const cardPicTag_ = u => pill_('picture', { attrs: { href: /^data:/.test(u) ? null : u.replace(/([?&]sz=)w\d+/, '$1w2000'), style: 'background-image:url("' + u.replace(/["\\()]/g, '') + '")', 'aria-label': sayRaw_({ w: 'full-size' }) } });
 /* ONE CARD RULE FOR EVERY KIND (owner, 13 Dec card v4; kinds.json details.card): its picture, words and hidden details read alike for every
    kind; a kind's own card (an activity's `play`, `lines`) adds to it. A name the schema says (schema.json kinds.<k>.name: a person's first
    name) is said that way, never more. tools/checks/card-derived.js */
