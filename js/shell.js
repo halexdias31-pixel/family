@@ -851,7 +851,8 @@ function* nextWarmSteps_(base, field, value) {
 const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   /* AN ADDRESS NAMING A VALUE NOTHING HOLDS DROPS IT (owner's link to a withheld paper, 26 Dec: "Any set", and Any never moved on): on the
      address's own first paint, a step it named that empties the screen leaves the address too, so what it says is what shows. tools/checks/addr-drop.js */
-  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+  const wait_ = L && ((TASK_KINDS.steps || []).find(f => f.detail === L.detail) || {}).after; /* a step that waits for another (paperSide after its set) is kept till that one comes */
+  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
