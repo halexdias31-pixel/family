@@ -12,6 +12,9 @@ function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_P
 
 /* Find a person by ID FIRST, then by name. § */
 function findPerson(nameOrId, altId) {
+  /* NOBODY ASKED FOR, NO READ (live 26 Dec: a guest's Mark scheme ask, findPerson('', ''), read the whole people tab, 1.2 s of its 2 s, and the
+     scheme tool took 4-24 s): with no name and no id the answer is nobody, before the tab is read. tools/checks/find-nobody.js */
+  if (!key(nameOrId) && !((altId && typeof altId !== 'object') ? key(altId) : '')) return null;
   const rows = readKind_('person').rows;
   /* The id, if one was passed and it is an id rather than something else handed in by mistake —
      a caller that passes the whole tab object as the second argument must not have it stringified
