@@ -4,11 +4,7 @@
  "shape": "ministry",
  "isced": [
   {
-   "stage": "Ensino Fundamental anos iniciais",
-   "isced": 1
-  },
-  {
-   "stage": "Ensino Fundamental anos finais",
+   "stage": "Ensino Fundamental",
    "isced": 2
   },
   {

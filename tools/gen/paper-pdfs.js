@@ -741,6 +741,9 @@ function mintFrom(all, chain, school) {
     /* A SOURCE THAT SAYS WHAT ITS PAPERS ARE (its `card`, settings.json contentSources: a country whose covers name no register's subject,
        OBMEP's "Nível 2"): its card, and each `by` pattern's fields where the paper's id matches it, over what the cover reads */
     const sc = sourceOf(pid).card, own = sc ? Object.assign({}, ...Object.entries(sc).filter(([f]) => f !== 'by').map(([f, v]) => ({ [f]: v })), ...(sc.by || []).filter(([re]) => new RegExp(re).test(pid)).map(([, v]) => v)) : null;
+    /* (a tier's level is the one settings.json levels lists it under, of the source's country: never typed on the source) */
+    const tierOf = own && own.tier && !own.level && (require('../lib/one-settings.js').values().levels.list || []).find(e => (e.tiers || []).indexOf(own.tier) !== -1 && e.country === ((require('../lib/one-settings.js').values().examCountries.countries || {})[sourceOf(pid).country] || {}).iso);
+    if (tierOf) Object.assign(own, { level: tierOf.level, band_type: 'stage', band_value: tierOf.level });
     if (own && got.short) return { why: 'the questions read are not the paper\'s whole run' };
     const k = kin.get(m[1] + '-' + m[2]), seen = Object.assign(cover(m[1], coverText), own || {}), from = Object.assign({}, k || seen);
     /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */

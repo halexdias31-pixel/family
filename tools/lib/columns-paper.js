@@ -22,7 +22,7 @@ function readPaper(pdf, layout) {
   const keep = pdf + '.cols.json';
   try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v === 6 && k.layout === JSON.stringify(layout)) return k; } catch (e) { /* not read yet */ }
   const lay = pdf + '.layout.json'; fs.writeFileSync(lay, JSON.stringify(layout));
-  const r = spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), pdf, lay], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  const r = spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), pdf, lay], { encoding: 'utf8', maxBuffer: Infinity });
   if (r.status) throw new Error('columns-paper: ' + String(r.stderr || '').trim().split('\n').pop());
   const out = Object.assign(JSON.parse(r.stdout), { layout: JSON.stringify(layout) });
   fs.writeFileSync(keep, JSON.stringify(out));
@@ -48,7 +48,7 @@ function read(qpPdf, msPdf, pid, layout, schemeText) {
   fs.writeFileSync(qpPdf + '.figs.json', JSON.stringify({ v: 6, figs: paper.figs }));
   /* (the scheme's text read once, kept beside it: <ms>.key.txt) */
   const text = schemeText != null ? schemeText : !msPdf ? '' : fs.existsSync(msPdf + '.key.txt') ? fs.readFileSync(msPdf + '.key.txt', 'utf8') : !fs.existsSync(msPdf) ? ''
-    : (t => (fs.writeFileSync(msPdf + '.key.txt', t), t))(execFileSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), '--text', msPdf], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+    : (t => (fs.writeFileSync(msPdf + '.key.txt', t), t))(execFileSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), '--text', msPdf], { encoding: 'utf8', maxBuffer: Infinity }));
   const got = parts(paper, keyOf(text, layout), pid, layout);
   got.facts = {}; got.stems = [];
   /* (the questions read must be the paper's own run, 1 to the last, with a key for each: else nothing of it is made) */
