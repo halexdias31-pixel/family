@@ -32,6 +32,13 @@ function langNow_(u) {
 function inLang_(lang, fn) { const was = langPick_; langPick_ = String(lang || ''); try { return fn(); } finally { langPick_ = was; langAt_ = null; } }
 /* A DERIVED WORD IN THE PERSON'S LANGUAGE (owner, 22 Dec: any language): a detail's name, a kind, an end or a subject, said by its rule in
    English, then looked up by its English (settings.json words.derived, DERIVED_LANG); none there, the English. A capital stays. because: persons */
+/* A COUNTRY'S NAME IN ONE LANGUAGE AND BACK (live walk, 26 Dec: under pt-BR the country step wrote country=Brasil, so an English page dropped it,
+   and an English link's country=Brazil fell off on a pt-BR phone): a country is held by its English name (shell.js countryName_), said in the
+   phone's language here (Intl, every two-letter region once per language), and written back by wordsEn_. tools/checks/link-lang.js */
+function regionWords_(L) { const R = regionWords_.at || (regionWords_.at = {}); if (R[L]) return R[L]; const to = new Map(), back = new Map();
+  try { const en = new Intl.DisplayNames(['en'], { type: 'region' }), me = new Intl.DisplayNames([L], { type: 'region' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (const a of A) for (const b of A) { const c = a + b, e = en.of(c), m = me.of(c); if (e && m && e !== c && !to.has(e)) { to.set(e, m); if (!back.has(m.toLowerCase())) back.set(m.toLowerCase(), e); } } } catch (e) { /* no Intl: names stay English */ }
+  return (R[L] = { to, back }); }
 function sayWords_(s) {
   const WORD_NUM_ = sayWords_.num || (sayWords_.num = /^(.*\D) (\d+)$/); /* a word and its number (Level 7), kept on the function (wordsEn_ reads it) */
   const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
@@ -44,6 +51,7 @@ function sayWords_(s) {
       for (let i = 0, first = en.format(at(0)); i === 0 || en.format(at(i)) !== first; i++) { const w = me.format(at(i)); m.set(en.format(at(i)), w.charAt(0).toUpperCase() + w.slice(1)); } }
     return m; })());
   if (M.has(t)) return M.get(t);
+  { const rw = regionWords_(L).to.get(t); if (rw) return rw; }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
   /* AND A WHOLE TEXT OF THE WORDS FILE (pt-BR walk, 26 Dec: a site-made card headed "Chess for four"): its key's text in the reader's words, a text with no slot only */
   const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WB = WL && (sayWords_.wb || (sayWords_.wb = {}))[l] || (WL && (sayWords_.wb[l] = (() => { const m = new Map();
@@ -66,6 +74,7 @@ function wordsEn_(s) {
   const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WF = typeof WORDS_FILE === 'object' ? WORDS_FILE : {};
   const S = wordsEn_.said || (wordsEn_.said = {}), RS = S[l] || (S[l] = Object.keys(WL || {}).reduce((m, k) => { const v = WL[k]; if (typeof v === 'string' && typeof WF[k] === 'string' && !/[{}]/.test(v) && !(v.toLowerCase() in m)) m[v.toLowerCase()] = WF[k]; return m; }, {}));
   if (t.toLowerCase() in RS) return RS[t.toLowerCase()];
+  { const rw = regionWords_(locale_()).back.get(t.toLowerCase()); if (rw) return rw; }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l]; if (!D) return t;
   const E = wordsEn_.once || (wordsEn_.once = {}), R = E[l] || (E[l] = Object.keys(D).reduce((m, k) => { if (typeof D[k] === 'string' && !(D[k].toLowerCase() in m)) m[D[k].toLowerCase()] = k; return m; }, {}));
   const cap = w => w.charAt(0).toUpperCase() + w.slice(1), one = x => { const k = R[x.toLowerCase()]; if (k) return /^[A-Z]/.test(x) ? cap(k) : k;

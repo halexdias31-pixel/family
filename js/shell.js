@@ -522,9 +522,9 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
 /* EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language; content is stored once): the countries whose curriculum teaches a task,
    derived from its nodes (`dfe`) and the views that exist (SHARED_SETTINGS.curricula, built from settings.json curriculumViews and the subject
    trees by tools/cards-gen.js), never a typed list: a tree's own country teaches every node of it, a view's country each node a skill points at.
-   Each named in the person's language (Intl, lang_), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
+   Each named in English, the records' language, and said in the person's by sayWords_ (Intl), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
 const CURRIC_NAME_ = new Map();
-const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
+const countryName_ = c => { const k = c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames(['en'], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
 const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
 /* (A PAST PAPER OF A COUNTRY'S OWN EXAM is that country's whatever its nodes, `boards`: its exam maker's country, owner 26 Dec: Brazil's OBMEP under Brazil) */
 function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()]; if ((!d && !own) || !C) return {};
