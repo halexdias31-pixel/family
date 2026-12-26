@@ -5,15 +5,15 @@
    backend (photo:fetch), never Drive's address; and under Task the step "Picture" (schema.json task image `pictured`) is offered only where the
    cards in view differ on it. (2) THE ONE STORE PATH (backend/post-account.gs postTaskFile_ on stand-ins): a picture on the task just added is
    kept in the site's Drive folder by its hash (the same picture twice is one file), only an image is taken, and the task's `image` is that
-   file. (3) WHO POSTS PUBLICLY (backend/get-posts.gs getPosts_ on stand-ins): only a known adult's picture tasks are public; a child's, an
-   unknown age's, a deleted one, a walk's made-up account's and the viewer's own are not sent.
-   Planted: a feed list read by name; the picture kept by its own name (outside the hash path); a child's post sent publicly. because: owner+should.private */
+   file. (3) WHO POSTS PUBLICLY (backend/get-posts.gs getPosts_ on stand-ins): anyone's picture task is public (owner, 26 Dec: "Anyone",
+   "Every picture task"); a deleted one, a walk's made-up account's and the viewer's own are not sent.
+   Planted: a feed list read by name; the picture kept by its own name (outside the hash path); a picture task kept from public (an age gate). because: owner+should.private */
 'use strict';
 const vm = require('vm');
 const PLANTS = {
   feed: t => t.replace('function pictureSay_(x) {', 'const postsFeed_ = () => DATA.postTasks;\nfunction pictureSay_(x) {'),
   name: t => t.replace("name = hash + (ext ? '.' + ext.toLowerCase() : '')", "name = S(body.name) || 'file'"),
-  child: t => t.replace(' && relationsOf_(r).adultAge)', ')'),
+  private: t => t.replace(" !== SWEEP_CAME)", " !== SWEEP_CAME && relationsOf_(r).adultAge)"),
 };
 const ID = '1PoStPiCtUrEaaaaaaaaaaaaaaaaaaaa1', PIC = 'https://' + 'drive.google.com/file/d/' + ID + '/view';
 async function page() {
@@ -60,7 +60,7 @@ function door(read, plant) {
 }
 /* (3) who posts publicly, on stand-ins */
 function pub(read, plant) {
-  const out = [], P = plant === 'child' ? PLANTS.child : (t => t), src = read('backend/get-posts.gs');
+  const out = [], P = plant === 'private' ? PLANTS.private : (t => t), src = read('backend/get-posts.gs');
   const fns = ['getPosts_', 'postsPublicPure_'].map(n => (src.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}\\n', 'm')) || [''])[0]);
   if (fns.some(f => !f)) return ['no public posts in the payload (backend/get-posts.gs getPosts_)'];
   const pic = 'https://drive.google.com/file/d/FILEPUBLIC0001/view', cell = (id, extra) => JSON.stringify({ lists: [{ tasks: [Object.assign({ id, title: 'T ' + id, image: pic }, extra || {})] }] });
@@ -71,8 +71,8 @@ function pub(read, plant) {
     relationsOf_: r => ({ adultAge: r.age !== null && r.age >= 18 }), docketTasksOf_: r => [].concat(...JSON.parse(r.todo).lists.map(l => l.tasks)), TASK_STORE_KINDS: { guest: '$guest' }, DELETED_F: 'deleted' };
   vm.runInNewContext(fns.map(P).join('\n') + '\nthis.run = (me) => { const p = {}; getPosts_(me, people, p); return p.postTasks; };', Object.assign(box, { people }));
   const ids = me => (box.run(me) || []).map(r => r.made_by).sort().join(',');
-  if (ids(null) !== 'AD,ME') out.push('a guest is sent posts other than the known adults\' (' + ids(null) + ')');
-  if (ids({ person_id: 'ME' }) !== 'AD') out.push('a signed-in viewer is sent posts other than the other known adults\' (' + ids({ person_id: 'ME' }) + ')');
+  if (ids(null) !== 'AD,CH,ME,UN') out.push('a guest is not sent every picture task but the deleted and walk ones (' + ids(null) + ')');
+  if (ids({ person_id: 'ME' }) !== 'AD,CH,UN') out.push('a signed-in viewer is not sent everyone else\'s picture tasks (' + ids({ person_id: 'ME' }) + ')');
   const r = (box.run(null) || [])[0] || {};
   if ([].concat(r.shared_with || []).indexOf('$guest') === -1 || r.image !== pic) out.push('a public post is not shared with the guest with its picture: ' + JSON.stringify(r));
   return out;
@@ -90,7 +90,7 @@ function feed(read, plant) {
 }
 function faults(read, plant) {
   if (plant === 'name') return door(read, plant);
-  if (plant === 'child') return pub(read, plant);
+  if (plant === 'private') return pub(read, plant);
   if (plant === 'feed') return feed(read, plant);
   const out = feed(read).concat(door(read), pub(read));
   const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }])[0];
@@ -104,10 +104,10 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
-  fail: 'posts are not tasks found through the Finder, or a picture leaves the one store path, or a child posts publicly',
-  pass: 'a post is a task with a picture, kept in Drive by its hash, public only for known adults, found under Task by a derived Picture step',
+  fail: 'posts are not tasks found through the Finder, or a picture leaves the one store path, or a picture task is not public',
+  pass: 'a post is a task with a picture, kept in Drive by its hash, public for anyone, found under Task by a derived Picture step',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a feed list read by name', p: 'feed' }, { what: 'the picture kept by its own name', p: 'name' }, { what: 'a child\'s post sent publicly', p: 'child' }],
+  breaks: [{ what: 'a feed list read by name', p: 'feed' }, { what: 'the picture kept by its own name', p: 'name' }, { what: 'a picture task kept from public', p: 'private' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page().then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
