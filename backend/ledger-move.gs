@@ -110,7 +110,8 @@ function ledgerMoveDoor_(p) {
       out.tabs.push(t); });
     return out;
   }
-  return { error: 'ledger=move|status|switch|compare|byid|sizes' };
+  if (what === 'svgout') return svgOutBatch_();
+  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {

@@ -115,6 +115,22 @@ jobs:
               # CHROMIUM TOO, while the backend is pushed (the live step installs it again: a no-op once here)
               { timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium; } >/dev/null 2>&1 || echo "::warning::Chromium not installed early"'
             touch "$RUNNER_TEMP/webkit.done" ) > "$RUNNER_TEMP/webkit.log" 2>&1 &
+      # NOTHING HERE READS THE LEDGER OR THE BACKEND (deploy speed, 26 Dec: they waited behind the backend job, which can take 3 minutes), so they
+      # run before "The back end is live": the public words as last kept (git, the `public-words` branch) and the last walk's failing papers.
+      - name: The public words as kept
+        run: |
+          mkdir -p data/q/w
+          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; else echo "::warning::no public-words branch yet"; fi
+      # THE PAPERS NOT OFFERED (tools/lib/paper-hidden.js): the newest nightly walk's failing papers, so machine-cards offers none still failing
+      - name: The papers the last walk failed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          # the newest walk's file alone: it already carries every paper it could not walk (tools/lib/paper-hidden.js carried), and a paper it
+          # walked again and passed (paper-cards.js --unhide) must not come back from an older file (26 Dec)
+          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:1][].id' 2>/dev/null); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
+          done
+          mkdir -p data/machine; if [ "$n" -gt 0 ]; then node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("data/machine/papers-hidden.json",JSON.stringify({failed:f}));console.log("papers-hidden.json: "+process.argv[1]+" walk(s), "+Object.keys(f).length+" hidden")' "$n"; else echo "::warning::no recent walk holds papers-hidden.json"; fi
       - name: The back end is live
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,16 +150,6 @@ jobs:
       # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
       - name: The minted cards, from the Ledger
         run: bash tools/ledger-cards.sh
-      # THE PAPERS NOT OFFERED (tools/lib/paper-hidden.js): the newest nightly walk's failing papers, so machine-cards offers none still failing
-      - name: The papers the last walk failed
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          # the newest walk's file alone: it already carries every paper it could not walk (tools/lib/paper-hidden.js carried), and a paper it
-          # walked again and passed (paper-cards.js --unhide) must not come back from an older file (26 Dec)
-          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:1][].id' 2>/dev/null); do
-            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
-          done
-          mkdir -p data/machine; if [ "$n" -gt 0 ]; then node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("data/machine/papers-hidden.json",JSON.stringify({failed:f}));console.log("papers-hidden.json: "+process.argv[1]+" walk(s), "+Object.keys(f).length+" hidden")' "$n"; else echo "::warning::no recent walk holds papers-hidden.json"; fi
       # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
       # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
       # paper newer than that branch), before the build, which leaves out every row they say the backend holds no words for
@@ -155,12 +161,11 @@ jobs:
       - name: The public words, fetched beside the build
         run: |
           node tools/machine-cards.js   # the minted papers' rows first, so their words are asked too
-          mkdir -p data/q/w
-          if git fetch -q --depth=1 origin public-words; then git archive FETCH_HEAD | tar -x -C data/q/w; else echo "::warning::no public-words branch yet"; fi
+          echo "rows derived $(date +%T)"
           rm -f "$RUNNER_TEMP/words.read" "$RUNNER_TEMP/words.done"
           ( env -u GITHUB_OUTPUT PUBLIC_WORDS_READ="$RUNNER_TEMP/words.read" node tools/public-words.js --fetch --budget 120 || { rm -rf data/q/w; echo "::warning::the public words were not written"; }
             touch "$RUNNER_TEMP/words.read" "$RUNNER_TEMP/words.done" ) > "$RUNNER_TEMP/words.log" 2>&1 &
-          for i in $(seq 1 600); do [ -e "$RUNNER_TEMP/words.read" ] && exit 0; sleep 0.5; done
+          for i in $(seq 1 600); do [ -e "$RUNNER_TEMP/words.read" ] && { echo "rows read by the fetch $(date +%T)"; exit 0; }; sleep 0.5; done
           echo "::error::the public words fetch did not read the rows in 5 minutes"; cat "$RUNNER_TEMP/words.log"; exit 1
       - name: Build (generators, bundles, stamp)
         env:

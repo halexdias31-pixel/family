@@ -15,7 +15,7 @@ function run(read, tracked, plant) {
   const g = re => (re.exec(sg) || [''])[0], card = [g(/^const NEW_MAKES_ = [^\n]*/m), g(/^const NEW_DETAILS_ = [^\n]*/m), g(/^const NEW_ = [^\n]*/m), g(/^const signCard_ = [\s\S]*?\/\* NO SUBMIT TAG/m).replace(/\/\* NO SUBMIT TAG$/, '')];
   if (card.some(x => !x)) return out.concat('js/sign.js: signCard_ not found');
   const MK = { activity: { legoVerifier: { make: true, noun: 'parts check' }, roomOrganiser: { make: true, noun: 'room' }, chess: { noun: 'chess' } } };
-  const C = { TASK_KINDS: MK, SHARED_SETTINGS: { newTask: settings.newTask }, USER: { personId: 'P1' }, SIGN: {}, DATA: {}, NEW_TASK_ID: '_new', SIGN_ITEM_ID: '_s', newTaskOf_: () => true,
+  const C = { TASK_KINDS: MK, SHARED_SETTINGS: { newTask: (settings.newTask || {}).value } /* as shipped: each entry's value (tools/checks/settings-flat.js) */, USER: { personId: 'P1' }, SIGN: {}, DATA: {}, NEW_TASK_ID: '_new', SIGN_ITEM_ID: '_s', newTaskOf_: () => true,
     pill_: (is, o) => (is === 'box' ? '[box ' + ((o.data || {}).f || 'write') + ']' : is === 'choice' ? '[pick ' + (o.data || {}).v + ']' : [].concat((o || {}).html || '').join('')), say_: () => '', sayRaw_: () => '', label_: (k, f) => f, taskCardOf_: o => [].concat(o.html).join('') };
   vm.runInNewContext(card.join('\n') + '\nthis.card = signCard_; this.NEW = NEW_;', C);
   const boxes = () => (C.card({}).match(/\[box (\w+)\]/g) || []).map(b => b.slice(5, -1));
@@ -27,7 +27,7 @@ function run(read, tracked, plant) {
   const i = be.indexOf('function postDocketImport_('), j = be.indexOf('\n}\n', i), k = be.indexOf('function docketPeopleOf_('), l = be.indexOf('\n}\n', k);
   if (i < 0 || k < 0) return out.concat('backend/post-account.gs: postDocketImport_ or docketPeopleOf_ not found');
   const B = { S: x => (x == null ? '' : String(x)), key: x => String(x).toLowerCase(), findPerson: () => ({ person_id: 'P1' }), pidOf_: r => r && r.person_id, refuse_: () => ({ refused: true }), text_: k => k,
-    jsonOut: o => o, TASK_KINDS: MK, SHARED_SETTINGS: { newTask: settings.newTask }, TASK_FORM_: { moment: /^\d{4}-\d{2}-\d{2}/ }, LINE_MAX: 500, DOCKET_CELL_MAX: 50000, TICK_TYPE_OK: { link: () => true },
+    jsonOut: o => o, TASK_KINDS: MK, SHARED_SETTINGS: { newTask: (settings.newTask || {}).value } /* as shipped: each entry's value (tools/checks/settings-flat.js) */, TASK_FORM_: { moment: /^\d{4}-\d{2}-\d{2}/ }, LINE_MAX: 500, DOCKET_CELL_MAX: 50000, TICK_TYPE_OK: { link: () => true },
     readKind_: () => ({ rows: [{ person_id: 'P2', first_name: 'Ada', handle: 'ada' }] }), firstNameOf_: r => r.first_name,
     docketPlanOf_: () => { const t = [{ id: 't1', title: 'Read a chapter' }]; return { got: { v: 1 }, items: t, tasks: t }; }, taskTidy_: c => c, docketTidy_: () => [], postSavePerson_: (w, f, cell) => ({ saved: JSON.parse(cell) }) };
   vm.runInNewContext(be.slice(k, l + 2) + be.slice(i, j + 2) + '\nthis.f = postDocketImport_;', B);
