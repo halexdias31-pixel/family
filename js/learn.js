@@ -483,7 +483,7 @@ LEARN.snaps = {};
 const LEARN_SNAP_OF_ = new Map();
 /* AN @family QUESTION WITH NO FIGURE is answered on a grid worked out from its answer's coordinates (js/mark-draw.js padFigOf_; owner, 24 Dec);
    an exam question keeps its own figure. The marker works the same grid out by itself, so what is drawn on is what is marked. */
-const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (x.asks || {}).fig || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : ''); };
+const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (x.asks || {}).fig || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : '') || sketchAxes_(x.html); };
 const learnSnapOf_ = x => { if ((x.asks || {}).snap) return x.asks.snap; /* the server's, worked out from the key (js/shared-mark-one.js markAsks_) */ const F = learnForm_(x), svg = learnFigOf_(x), key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
   const k = key + '\u0000' + svg; if (!LEARN_SNAP_OF_.has(k)) LEARN_SNAP_OF_.set(k, padSnapGrid_(svg, key)); return LEARN_SNAP_OF_.get(k); };
 function learnPad_(x, t, done) {
