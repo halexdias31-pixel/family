@@ -81,7 +81,8 @@ function doPost(e) {
       const all = S(body.payload) === '1' ? timed_('payload', () => signInWithPayload_(body, action, out)) : out;
       const c = all && all.getContent ? S(all.getContent()) : '';
       return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c), bytes: c.length, cached: /"cached":true/.test(c) }); }
-    return signInWithPayload_(body, action, postRun_(body, action, began));
+    /* IN THE ASKER'S LANGUAGE (js/store.js apiSend_ sends the phone's): every word the answer says (text_) is in it. tools/checks/backend-lang.js */
+    return inLang_(S(body.lang), () => signInWithPayload_(body, action, postRun_(body, action, began)));
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });

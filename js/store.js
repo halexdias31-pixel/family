@@ -151,6 +151,9 @@ function apiSend_(body) {
   if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }), offline: true }); } /* (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
+  /* THE PHONE'S LANGUAGE GOES WITH EVERY ASK (live walk, pt-BR, 26 Dec: New task answered "Added … to Docket." in English, as the backend said
+     its words in the record's language only): the backend says its answer in it (backend/dopost.gs). tools/checks/backend-lang.js. because: persons */
+  if (!b.lang && typeof lang_ === 'function' && lang_() !== 'en') b.lang = lang_();
   return get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
     if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
     return d || {}; });
