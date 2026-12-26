@@ -1095,7 +1095,7 @@ function einkPills_(x) {
 }
 /* A PRODUCT IS ORDERED FROM THE ONE SHOP ORDER TASK (owner, 26 Dec: no card carries an ordering tag; orderTask_ "+ product" as "+ paper"):
    its price said there (none "Price to be set", never \u00a30). Order it writes the order: that task, shared with the products' sellers alone
-   (so the buyer and the seller alone see it, backend/items.gs taskMaySee_), its price their sum, its notes the picks. Paid by bank transfer to
+   (so the buyer and the seller alone see it: the backend's taskMaySee_), its price their sum, its notes the picks. Paid by bank transfer to
    the owner; nothing here moves money. tools/checks/shop.js */
 /* pence are two decimal places of a pound. because: world:standards */
 const SHOP_ = { places: 2 };

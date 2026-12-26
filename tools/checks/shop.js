@@ -16,10 +16,10 @@ function faults(read, plant) {
   const a = ln.indexOf('const SHOP_ = '), b = ln.indexOf('\n}', ln.indexOf('function orderGoodsOf_(')) + 2;
   if (a < 0 || b < 2) return ['js/learn.js has no order code (SHOP_ … orderGoodsOf_)'];
   /* THE PRODUCT ORDER PATH (owner, 26 Dec): Order it on one's order task writes that task (its id), shared with the sellers alone, its price the products' sum, its notes the picks */
-  const items = [{ item_id: 'I063', title: 'Boxing gloves', price: 15, seller: 'P001' }, { item_id: 'I001', title: 'Pencil', price: '0.3', seller: 'P001' }, { item_id: 'I002', title: 'Pen', price: '', seller: 'P001' }];
+  const goods = [{ id: 'I063', title: 'Boxing gloves', price: 15, seller: 'P001' }, { id: 'I001', title: 'Pencil', price: '0.3', seller: 'P001' }, { id: 'I002', title: 'Pen', price: '', seller: 'P001' }];
   const c = vm.createContext({ TASK_KINDS: { kinds: { shop: { sells: true } } }, USER: { personId: 'P9' }, sayRaw_: o => o.w });
   vm.runInContext(ln.slice(a, b) + ';this.o = { orderGoodsOf_, orderSay_, orderPounds_ };', c);
-  const O = c.o, ord = O.orderGoodsOf_('T-ORDER', items, 'Boxing gloves [x:I063]');
+  const O = c.o, ord = O.orderGoodsOf_('T-ORDER', goods, 'Boxing gloves [x:I063]');
   if (ord.id !== 'T-ORDER') out.push('a product order is not written onto its order task (id ' + JSON.stringify(ord.id) + ')');
   if (JSON.stringify([].concat(ord.shared_with || [])) !== '["P001"]') out.push('an order is not shared with exactly the seller: ' + JSON.stringify(ord.shared_with));
   if (ord.price !== '15.30') out.push('an order\'s price is not its products\' sum (15.30): ' + JSON.stringify(ord.price));
