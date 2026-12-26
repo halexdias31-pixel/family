@@ -91,8 +91,9 @@ jobs:
       - name: The papers the last walk failed
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          # every recent walk's file, newest last so its entries win (26 Dec: a paper hidden by one walk is not offered, so the next could not see it)
-          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5]|reverse[].id' 2>/dev/null); do
+          # the newest walk's file alone: it already carries every paper it could not walk (tools/lib/paper-hidden.js carried), and a paper it
+          # walked again and passed (paper-cards.js --unhide) must not come back from an older file (26 Dec)
+          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:1][].id' 2>/dev/null); do
             gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
           done
           mkdir -p data/machine; if [ "$n" -gt 0 ]; then node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("data/machine/papers-hidden.json",JSON.stringify({failed:f}));console.log("papers-hidden.json: "+process.argv[1]+" walk(s), "+Object.keys(f).length+" hidden")' "$n"; else echo "::warning::no recent walk holds papers-hidden.json"; fi

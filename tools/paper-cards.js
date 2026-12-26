@@ -26,7 +26,17 @@ async function main() {
   const SB = LIVE ? null : require('./lib/site-browser.js');
   const base = LIVE ? SITE : await SB.serve();
   let browser = await chromium.launch(); /* relaunched if it dies mid-walk */
-  const ctx = async () => browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
+  /* THE PAPERS THE LAST WALK HID, WALKED AGAIN (owner, 26 Dec: 2,364 papers hidden by older walks were never seen again, a hidden paper not being
+     offered): with --prev, every one of them is offered on this walk's own pages
+     only, their rows' `broken` dropped from the slices it fetches, so a paper that passes now leaves the file; the deploy's own rules
+     (machine-cards.js) still withhold any row of it that cannot be shown whole. */
+  const UNHIDE = (() => { const pf = LIVE && arg('--prev', ''); if (!pf || !fs.existsSync(pf)) return new Set(); const all = Object.keys(JSON.parse(fs.readFileSync(pf, 'utf8')).failed || {});
+    return new Set(all); })();
+  const ctx = async () => { const c = await browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
+    if (UNHIDE.size) await c.route('**/data/q/**/*.json*', async r => { try { const res = await r.fetch(), j = await res.json();
+      if (j && j.status && Array.isArray(j.rows)) j.rows.forEach(x => { if (x && UNHIDE.has(x.paper_id)) delete j.status[x.row_id]; });
+      await r.fulfill({ response: res, body: JSON.stringify(j), headers: Object.assign({}, res.headers(), { 'content-type': 'application/json' }) }); } catch (e) { await r.continue().catch(() => {}); } });
+    return c; };
   /* the backend: live, reads go and writes are refused; locally, the stand-in. A plant may hold the words back. */
   const backend = async (pg, plant) => pg.route('**://script.google.com/**', async r => { const q = r.request(); let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch (e) { b = {}; }
     if (plant === 'silent' && b.door === 'get' && b.ids) return; /* never answered */
@@ -153,6 +163,7 @@ async function main() {
     const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
     const file = H.carried(H.made(failed, rows, sums), prev, walk.map(p => p.id)); /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
     fs.writeFileSync(hid, JSON.stringify(file) + '\n'); if (prev) console.log('paper-cards: ' + (Object.keys(file.failed).length - Object.keys(failed).length) + ' paper(s) hidden by the last walk and not walked now kept hidden');
+    if (UNHIDE.size) console.log('paper-cards: ' + walk.filter(p => UNHIDE.has(p.id)).length + ' of ' + UNHIDE.size + ' paper(s) hidden by the last walk walked again; ' + walk.filter(p => UNHIDE.has(p.id) && !failed[p.id]).length + ' passed and are shown again');
     console.log('paper-cards: ' + Object.keys(failed).length + ' failing paper(s) written to ' + hid + ' (not offered until their words change); ' + (walk.length - Object.keys(failed).length) + ' shown'); }
   console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }
