@@ -281,7 +281,7 @@ function keptKept_(all) {
   return out;
 }
 function nextStepsNow_(tasks) {
-  const asked = STUFF.filters.map(f => f.detail), ends = TASK_KINDS.ends || [], rows = new Map();
+  const asked = STUFF.filters.map(f => f.detail), ends = TASK_KINDS.ends || [], rows = new Map(), aside = new Set(); /* steps with a held-by-all value set aside: one value left is a choice (country-some) */
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
   const heads = new Set(stepOrder_().map(f => f.under).filter(Boolean));
@@ -297,7 +297,8 @@ function nextStepsNow_(tasks) {
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   /* A STEP ONLY FOR THOSE SIGNED IN (live, 26 Dec: a guest on Person was asked "min capacity" before any card, the Sign in card among them): signed out, a detail of kinds that open to no guest (their `audience`), declaring none of its own, is asked of nobody. tools/checks/finder-person.js */
-  const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
+  const guestIn = new Set(USER ? [] : tasks.filter(guestShared_).map(detailKind_)); /* a kind the guest holds a card of here, shared with the guest account (a post, owner 26 Dec), opens to them. tools/checks/posts.js */
+  const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => !guestIn.has(k) && [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
   const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
@@ -307,8 +308,12 @@ function nextStepsNow_(tasks) {
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
-    if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
+    const alone = !!(every && every.size) && covered === tasks.length; /* a value held by EVERY card in view, not only by those answering */
+    /* A VALUE BESIDE ONE EVERY CARD HOLDS NARROWS ALONE (live walk, 26 Dec: under Maths › @family › KS3 every card is the UK's, so only Brazil was
+       left and the country step was dropped as one value: Brazil offered nowhere): with a held-by-all value set aside (`every`), one left is a choice. tools/checks/country-some.js */
+    if ((at.size < (alone ? 1 : 2) && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
     const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v))) && doorOpen_(step, v)); if (!vals.length) return;
+    if (alone) aside.add(step);
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
   });
@@ -320,7 +325,7 @@ function nextStepsNow_(tasks) {
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.step) || by.set(c.step, []).get(c.step)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
   order.forEach(f => { if (f.attempt) attemptAsked_(f, (by.get(f) || []).length); }); /* what each attempt step was at its first look, held */
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) && (!f.attempt || attemptAsked_(f, v.length)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some || aside.has(f)) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) && (!f.attempt || attemptAsked_(f, v.length)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
@@ -356,7 +361,7 @@ function nextStepsNow_(tasks) {
   const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
   const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || x.groups - y.groups || y.even - x.even; };
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
-  return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.step === best[0])) || { end: 0 }).end })] : [];
+  return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])], aside: aside.has(best[0]) }], { end: (groups.find(g => g.some(c => c.step === best[0])) || { end: 0 }).end })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextStep = tasks => ((nextSteps(tasks)[0] || [])[0] || {}).step || null;
@@ -701,7 +706,7 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    height, so a printer is a printer's few boxes at the printer's own size. Of two objects whose outlines would fall on each other the larger
    (both, when alike) is made smaller about its foot till they fall on none. Each object says its name to a screen reader and, tapped, under
    the view. Pure. tools/checks/room-organiser.js */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, tapSrc: 'a fingertip at iPhone 13 card width (tools/checks/room-organiser.js MIN_TAP, owner 26 Dec)', gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
 const roomShape_ = (R, t) => { const S = (R && R.shapes) || {}; return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box || [['b', 0, 0, 0, 1, 1, 1]]; };
 const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
