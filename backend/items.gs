@@ -649,7 +649,13 @@ function sharedTasksOf_(v) {
      New task never reached the parent): each accepted child's list tasks (docketTasksOf_), shared by the link alone, each one's own id. */
   const kids = (v.family || []).map(c => findPerson('', c)).filter(Boolean)
     .map(k => docketTasksOf_(k).filter(t => t && S(t.id) && !S(t[DELETED_F])).map(t => sharedRowPure_(pidOf_(k) + ':' + S(t.id), Object.assign({ [colName_('madeBy')]: pidOf_(k) }, t), name, v.id)));
-  return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)).concat(...kids); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
+  /* AND EVERY TASK ON ANOTHER'S LIST THAT NAMES THE VIEWER IN ITS PEOPLE (live walk, 26 Dec: an adult's New task › People named the child, and the
+     child never saw it): the New task card's one sharing set (`people`, post-account.gs) reaches each person it names, with its maker, under the
+     maker's id and the task's own, as a child's list reaches the parent. tools/checks/child-shared.js. because: persons */
+  const fam = (v.family || []).map(S), named = readKind_('person').rows.filter(p => pidOf_(p) && pidOf_(p) !== S(v.id) && fam.indexOf(pidOf_(p)) === -1)
+    .map(p => docketTasksOf_(p).filter(t => t && S(t.id) && !S(t[DELETED_F]) && listOf_(t.people).indexOf(S(v.id)) !== -1)
+      .map(t => sharedRowPure_(pidOf_(p) + ':' + S(t.id), Object.assign({ [colName_('madeBy')]: pidOf_(p), person_id: listOf_(t.people) }, t), name, v.id)));
+  return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)).concat(...kids, ...named); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* `sharedEntryAdd_`, `taskTasksOf_` AND `taskEntryAdd_` WERE HERE: the Entry button and its store (a task's `replies` detail) folded into the
    one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old entries converted by job replies-entries-9dec. */

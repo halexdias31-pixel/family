@@ -8,7 +8,7 @@
 const { spawnSync } = require('child_process');
 const FAST_RE = /outboxTries: \d+, outboxWaitMs: \[[^\]]*\]/, FAST = t => t.replace(FAST_RE, 'outboxTries: 3, outboxWaitMs: [20, 20, 20, 20, 20, 20]');
 const PLANTS = {
-  undo: t => t.replace('.catch(() => { if (o.undo) o.undo();', '.catch(() => {'),
+  undo: t => t.replace('.catch(e => { const said = e && e.said; if (o.undo) o.undo(said);', '.catch(e => { const said = e && e.said;'),
   guest: t => t.replace("const k = USER ? DATA_KEEP_ : GUEST_KEEP_;", "const k = USER ? DATA_KEEP_ : GUEST_KEEP_; if (!USER) return;"),
   outbox: t => t.replace('outboxWrite_(outboxRead_().concat(e));', ''),
   said: t => t.replace('if (n >= OUTBOX_TRIES) { delete OUTBOX.live[e.id];', 'if (n >= 1e9) { delete OUTBOX.live[e.id];'),
