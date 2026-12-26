@@ -8,8 +8,8 @@ on an ESP32-S3 board with Wi-Fi) shows **any card, as it looks**, sent from the 
 
 The screen has two buttons: **☀ (BOOT)** and **⏻ (PWR)**.
 
-1. **The screen's keys.** On the site, signed in as the owner, open **your own card** (People › you) and tap **E-ink screen**. It shows
-   the **screen address** (for step 5) and the **send key** (for the Shortcut). Tap "A new send key" the first time to make one.
+1. **The screen's keys.** On the site, signed in as the owner, open **your own card** (People › you) and tap **E-ink**. It shows
+   the **screen address** (for step 5) and the **send key** (for the Shortcut). Tap "New send key" the first time to make one.
 2. On a **Chromebook** or computer, open **https://atfamily.co.uk/tools/eink/install.html** in Chrome.
 3. **Install.** Unplug the screen. Hold **☀**, plug it in while holding ☀, let go. Press **Install** and choose the screen
    (in this mode Chrome calls it "USB JTAG/serial debug unit"). About a minute. "Installed."
@@ -42,14 +42,14 @@ In the **Shortcuts** app: **+** (new shortcut), name it **Send to e-ink**, then 
 6. **Show Notification** — Contents of URL (it says "On the e-ink screen." or why not).
 
 Then on any card tap **Send**: the phone's share sheet opens with the card's picture; scroll the actions and tap **Send to e-ink**
-(Edit Actions can pin it near the top). **A new send key** on your card stops the old one; put the new key in step 5.
+(Edit Actions can pin it near the top). **New send key** on your card stops the old one; put the new key in step 5.
 
 ---
 
 ## Technical notes
 
 - **Site**: every card's one **Send** tag (`js/learn.js` `sendTap_`) hands the phone's share sheet the card's PNG and link; the owner's
-  own card's **E-ink screen** (`einkPad_`) shows the screen address and the Shortcut's send key (ops `keys`, `renew`, `sendkey`).
+  own card's **E-ink** tag (`einkPad_`) shows the screen address and the Shortcut's send key (ops `keys`, `renew`, `sendkey`).
 - **A sent card**: the Shortcut posts op `pic` with `key` (the send key, Script Property `EINK_SEND`) and `png` (base64). The backend
   derives the panel's 5000 bytes (`einkPicOf_`, js/shared-eink.js), keeps them as `EINK_PIC` and answers the screen `eink-pic`,
   `~ <minutes>`, `* <base64>`; the firmware's `fit::parsePic` reads exactly that and draws it whole (`drawBitmap`). `tools/checks/eink-look.js`

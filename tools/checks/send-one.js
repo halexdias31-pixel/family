@@ -13,7 +13,7 @@ function faults(read, plant) {
   let K = require('../lib/kinds-text.js').text(read), L = read('js/learn.js'), V = read('js/view.js'), H = read('js/shell.js');
   if (plant === 'second') K = K.replace('{"word": "send", "tap": "send"}', '{"word": "share-image", "tap": "image"}, {"word": "send", "tap": "send"}');
   if (plant === 'opens') K = K.replace('{"word": "send", "tap": "send"}', '{"word": "send", "tap": "send", "draw": "taskPills_"}');
-  if (plant === 'eink') K = K.replace('{"word": "eink-setup", "tap": "eink", "self": true,', '{"word": "eink-setup", "tap": "eink",');
+  if (plant === 'eink') K = K.replace('{"word": "eink", "tap": "eink", "self": true,', '{"word": "eink", "tap": "eink",');
   if (plant === 'notnow') V = V.replace("if (t === 'send') { sendTap_(el); return; }", '');
   if (plant === 'price') L = L.replace(', [data-f*="price" i], [data-f*="pence" i]', ', [data-f*="pence" i]');
   if (plant === 'nosheet') L = L.replace('return n.share({ files: [f], title: name, url })', 'return null');
@@ -26,7 +26,11 @@ function faults(read, plant) {
   if (last.draw || last.when) out.push('Send opens something or is offered only somewhere (`draw`/`when`): it hands the phone\'s share sheet the card at once, on every card');
   const ek = A.find(a => a.tap === 'eink');
   if (ek && !ek.self) out.push('an E-ink tag on cards other than the owner\'s own: a card reaches the screen by Send > "Send to e-ink"');
-  if (!/if \(t === 'send'\) \{ sendTap_\(el\); return; \}/.test(V)) out.push('js/view.js cardTool_ does not send at once on the Send tag');
+  /* RUN: js/view.js cardTool_ tapped on Send calls sendTap_ at once and opens no part (CARD_TOOL_ untouched) */
+  { const i = V.indexOf('const cardTool_ = el => {'); let j = V.indexOf('{', i), d = 0; for (; j < V.length; j++) { if (V[j] === '{') d++; else if (V[j] === '}' && !--d) break; }
+    const C = { CARD_TOOL_: {}, sent: 0, sendTap_: () => { C.sent++; }, paint: () => {}, window: {} };
+    try { vm.runInNewContext(V.slice(i, j + 1) + ';cardTool_({ dataset: { k: "T1", t: "send" }, closest: () => null });', C); } catch (e) { /* a branch past Send reached: counted below */ }
+    if (i < 0 || C.sent !== 1 || C.CARD_TOOL_.T1) out.push('js/view.js cardTool_ does not send at once on the Send tag (or opens a part for it)'); }
   if (/'task-(image|link)'\s*:/.test(H) || /do: 'task-(image|link)'/.test(L)) out.push('a second way out of a card (task-image or task-link) is back');
   if (/op: 'sync', k:/.test(L)) out.push('"Show on e-ink" (a text sync from a card) is back; the e-ink gets the card by Send');
   /* (2) RUN: the made-up card, its price taken out, shared with its picture and link */

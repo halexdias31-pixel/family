@@ -48,7 +48,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'Print and E-ink are not action tags as Shareable is',
-  pass: 'Print on every card of a paper selection (signed in), opening to "Order printed" of the whole selection; the e-ink setup the owner's alone; no tool cards',
+  pass: 'Print on every card of a paper selection (signed in), opening to "Order printed" of the whole selection; the e-ink setup the owner\'s alone; no tool cards',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'Print offered where there are no papers', p: 'anywhere' }, { what: 'E-ink offered to anyone', p: 'anyone' }, { what: 'Print opening to nothing', p: 'blank' }],
 };

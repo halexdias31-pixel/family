@@ -1057,7 +1057,7 @@ function einkPad_(x) {
 function einkTap_(el) {
   const op = el.dataset.op === 'sendkey' ? 'sendkey' : 'renew';
   asked_(() => api({ action: 'task', mode: 'eink', op })).then(r => {
-    EINK.said = answerSaid_(r); if (r && r.key) EINK.key = r.key; if (r && r.send) EINK.send = r.send; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
+    EINK.said = (r && r.error) || (r ? '' : answerSaid_(r)); /* a new key is shown in its box: nothing more to say */ if (r && r.key) EINK.key = r.key; if (r && r.send) EINK.send = r.send; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 /* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
    never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the

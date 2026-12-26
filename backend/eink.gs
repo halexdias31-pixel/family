@@ -70,9 +70,9 @@ function einkAnswer_(body, v) {
     const key = einkProps_().getProperty(EINK_KEY_PROP_) || einkNewKey_();
     return { success: true, said: text_('eink-synced', { what: src.words }), key: key };
   }
-  if (op === 'sendkey') { const k = secretKey_(); einkProps_().setProperty(EINK_SEND_PROP_, k); return { success: true, said: text_('eink-send-key-new'), send: k, key: einkProps_().getProperty(EINK_KEY_PROP_) || einkNewKey_() }; }
+  if (op === 'sendkey') { const k = secretKey_(); einkProps_().setProperty(EINK_SEND_PROP_, k); return { success: true, send: k, key: einkProps_().getProperty(EINK_KEY_PROP_) || einkNewKey_() }; }
   if (op === 'keys') return { success: true, send: einkProps_().getProperty(EINK_SEND_PROP_) || '', key: einkProps_().getProperty(EINK_KEY_PROP_) || '' };
-  if (op === 'renew') return { success: true, said: text_('eink-renewed'), key: einkNewKey_() };
+  if (op === 'renew') return { success: true, key: einkNewKey_() };
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
 }
 /* THE SHORTCUT'S POST (pure but for the properties): the right send key (every character compared), a PNG no larger than EINK_PIC_MAX_,
@@ -85,7 +85,7 @@ function einkPicAnswer_(body) {
   let bits;
   try { bits = einkPicOf_(png); } catch (e) { return { error: text_('err-eink-pic'), why: 'png' }; }
   einkProps_().setProperty(EINK_PIC_PROP_, bits);
-  einkProps_().setProperty(EINK_PROP_, JSON.stringify({ pic: true, words: einkLine_(body.words) || text_('eink-pic-words'), at: Date.now() }));
+  einkProps_().setProperty(EINK_PROP_, JSON.stringify({ pic: true, words: einkLine_(body.words) || text_('eink'), at: Date.now() }));
   if (!einkProps_().getProperty(EINK_KEY_PROP_)) einkNewKey_();
-  return { success: true, said: text_('eink-pic-sent') };
+  return { success: true, said: text_('eink-synced', { what: einkSource_().words }) };
 }
