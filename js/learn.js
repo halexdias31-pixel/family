@@ -1065,13 +1065,13 @@ function sheetTap_(el) {
 /* THE E-INK SCREEN'S SETUP, ON THE OWNER'S OWN CARD (owner, 26 Dec: a card reaches the screen by Send > "Send to e-ink", the iPhone Shortcut;
    no E-ink tag on cards): the screen's address (typed into its installer, tools/eink/install.html), the Shortcut's send key, a new key of
    either, and how to add the Shortcut (tools/eink/README.md). The keys are asked when opened, never kept on the page. because: should.once+owner */
-const EINK = { said: '', key: '', send: '', asked: false };
+const EINK = { said: '', key: '', send: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
 const EINK_HOW_ = 'https://github.com/halexdias31-pixel/family/blob/main/tools/eink/README.md#send-to-e-ink-the-iphone-shortcut';
 function einkable_(x) { return !!(USER && x && may_('site')); }
 function einkPad_(x) {
   if (!einkable_(x)) return '';
-  if (!EINK.asked) { EINK.asked = true; asked_(() => api({ action: 'task', mode: 'eink', op: 'keys' })).then(r => { if (r) { EINK.key = r.key || ''; EINK.send = r.send || ''; } paint(); }, () => {}); }
+  if (askOnce_('eink:keys')) { asked_(() => api({ action: 'task', mode: 'eink', op: 'keys' })).then(r => { if (r) { EINK.key = r.key || ''; EINK.send = r.send || ''; } paint(); }, () => {}); }
   const typed = (w, v) => pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w }), value: v } });
   return pill_('form', { html: [EINK.said ? pill_('said', { text: EINK.said }) : '',
     pill_('said', { text: { w: 'eink-address' } }), EINK.key ? typed('eink-address', einkAddr_(EINK.key)) : '', pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } }),

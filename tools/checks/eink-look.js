@@ -31,7 +31,7 @@ function faults(read, plant) {
   let S = read('data/settings/settings.json'), E = read('js/shared-eink.js'), F = read('tools/eink/fit.h');
   if (plant === 'size') S = S.replace('"panel":{"w":200,"h":200,"bits":1,', '"panel":{"w":296,"h":128,"bits":1,');
   if (plant === 'depth') S = S.replace('"panel":{"w":200,"h":200,"bits":1,', '"panel":{"w":200,"h":200,"bits":2,');
-  if (plant === 'threshold') E = E.replace('if (x + 1 < W) s2[i + 1] += e * 7 / 16;', 'if (false) s2[i + 1] += e * 7 / 16;').replace('if (y + 1 < H) { if (x)', 'if (false) { if (x)');
+  if (plant === 'threshold') E = E.replace('if (x + 1 < W) s2[i + 1] += e * fr / fn;', 'if (false) s2[i + 1] += e * fr / fn;').replace('if (y + 1 < H) { if (x)', 'if (false) { if (x)');
   if (plant === 'dark') E = E.replace('if (+L.light > 0)', 'if (false)');
   if (plant === 'hand') F += '\nstatic const unsigned char HAND_BITMAP[] = { 0x00, 0xff };\n';
   let set; try { set = JSON.parse(S).eink.value; } catch (e) { return ['settings.json eink does not parse']; }

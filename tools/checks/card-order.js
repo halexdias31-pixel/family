@@ -42,7 +42,7 @@ function run(read, tracked, plant) {
   if (p === 'soonfirst') sh = sh.replace(' + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000;', ';');
   if (p === 'noweekword') ln = ln.replace("x ? tickDayWord_(x, m, t0, d0) : ", '');
   if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*').replace('while (i < ts.length && gone(ts[i])) i++; return ts.slice(i).join', 'return ts.filter(t => !gone(t)).join') /* a said unit cut from anywhere */;
-  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "share", "tap": "share"}]', ']').replace('"value": [{"word": "read-aloud"', '"value": [{"word": "share", "tap": "share"}, {"word": "read-aloud"');
+  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "send", "tap": "send"}]', ']').replace('"value": [{"word": "read-aloud"', '"value": [{"word": "send", "tap": "send"}, {"word": "read-aloud"');
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
   const O = (K.details || {}).cardOrder || {};
   if (JSON.stringify(O.order) !== JSON.stringify(['picture', 'name', 'when', 'length', 'people', 'place', 'subject', 'link', 'words', 'done', 'notes', 'share'])) out.push('kinds.json details.cardOrder is not the one order');
@@ -69,7 +69,7 @@ function run(read, tracked, plant) {
   return out.concat(PAGE_PLANTS[p] || !p ? pageFaults(p) : []);
 }
 module.exports = { run, fail: 'a card\'s tags are not in the one order, or a value\'s parts are one tag', pass: 'one order on every card (pictures first, when, length, people, place, subject, link, …, Send last); a length one tag per part with its unit',
-  breaks: [{ what: 'the Finder\'s order kept', p: 'finder' }, { what: 'today said as its weekday', p: 'noday' }, { what: 'a card not ordered by cardOrdered_', p: 'unordered' }, { what: 'pictures not passed first', p: 'nolead' }, { what: 'pictures not drawn first', p: 'leadlast' }, { what: 'a length one tag', p: 'lenone' }, { what: 'Share first', p: 'sharefirst' }, { what: 'a unit dropped', p: 'unitdrop' }, { what: 'how soon before the date', p: 'soonfirst' }, { what: 'how soon back', p: 'soonback' }, { what: 'the weekday never Today', p: 'noweekword' }] };
+  breaks: [{ what: 'the Finder\'s order kept', p: 'finder' }, { what: 'today said as its weekday', p: 'noday' }, { what: 'a card not ordered by cardOrdered_', p: 'unordered' }, { what: 'pictures not passed first', p: 'nolead' }, { what: 'pictures not drawn first', p: 'leadlast' }, { what: 'a length one tag', p: 'lenone' }, { what: 'Send first', p: 'sharefirst' }, { what: 'a unit dropped', p: 'unitdrop' }, { what: 'how soon before the date', p: 'soonfirst' }, { what: 'how soon back', p: 'soonback' }, { what: 'the weekday never Today', p: 'noweekword' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
