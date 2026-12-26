@@ -260,7 +260,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-function kindSay_(x) { const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind detail reads it by name (kinds.json read.by fn) */
+function kindSay_(x) { if (x && x.bestRate != null) return label_(x.kind, 'place'); /* A PLACE IS NOT A PERSON CARD (owner, 26 Dec; live: The Wimbledon Quarter on the Person step): a row holding a place's own detail (its best rate, as cardName_ tells a place) says Place, its own first-step value. tools/checks/finder-person.js */ const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind detail reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a detail marked `primary` (the schema) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (something false shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each detail four or five times over, by the row, its ends,
@@ -669,9 +669,16 @@ const drivePic_ = t => ((typeof USER === 'undefined' || USER) && /^https:\/\/dri
    picture it sends, kept for the visit; until it is in, nothing. Off the page (no USER at all, a check's stand-in) the address is as it was.
    tools/checks/photo-signed-in.js */
 const PHOTO_KEPT_ = {};
-const photoKept_ = t => { const id = (/[?&]id=([\w-]+)/.exec(t) || [])[1]; if (typeof USER === 'undefined') return t; if (!id || !USER || !USER.token) return '';
-  if (PHOTO_KEPT_[id] === undefined) { PHOTO_KEPT_[id] = ''; api({ action: 'task', what: 'photo', door: 'fetch', personId: USER.personId || '', file: id }).then(d => { if (d && d.success && /^data:image\//.test(String(d.src || ''))) { PHOTO_KEPT_[id] = d.src; waitPaint_(); } }).catch(() => {}); }
-  return PHOTO_KEPT_[id]; };
+const photoId_ = t => (/[?&]id=([\w-]+)/.exec(t) || [])[1];
+const photoAsk_ = (id, who) => { if (PHOTO_KEPT_[id] === undefined) { PHOTO_KEPT_[id] = ''; api({ action: 'task', what: 'photo', door: 'fetch', personId: who || '', file: id }).then(d => { if (d && d.success && /^data:image\//.test(String(d.src || ''))) { PHOTO_KEPT_[id] = d.src; waitPaint_(); } }).catch(() => {}); } };
+const photoKept_ = t => { const id = photoId_(t); if (typeof USER === 'undefined') return t; if (!id || !USER || !USER.token) return '';
+  photoAsk_(id, USER.personId); return PHOTO_KEPT_[id]; };
+/* A TASK'S OWN PICTURE (owner, 26 Dec: a post is a task you make with a picture; its `image`, schema.json): a Drive picture on any card but a
+   person's or place's is asked of the backend too (photo:fetch), a guest included, never by Drive's own address; the backend sends it only
+   where the viewer's own payload carries it (a public post to anyone). Off the page (no USER at all) the address is as it was. tools/checks/posts.js */
+const taskPic_ = t => { const id = /thumbnail\?id=/.test(t) && photoId_(t); /* Drive's thumbnail, as photoUrl_ makes it */ if (!id || typeof USER === 'undefined') return t; photoAsk_(id, USER && USER.personId); return PHOTO_KEPT_[id]; };
+/* WITH A PICTURE (schema.json task image `pictured`): what the Finder steps on where the cards in view differ on it; none, nothing. */
+function pictureSay_(x) { return x && /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(String(x.image || '')) && sees_(x, 'image') ? { say: label_('task', 'pictured') } /* the step's own word (settings.json words.derived): no word of its own */ : {}; }
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
@@ -689,7 +696,7 @@ const cardPicTag_ = u => pill_('picture', { attrs: { href: /^data:/.test(u) ? nu
    name) is said that way, never more. tools/checks/card-derived.js */
 const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, (defOf_(x) || {}).card || {});
 const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
-const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
+const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || x.first_name || x.full_name /* A PERSON'S ROW WITH NO TITLE STILL SAYS WHO (live walk, 26 Dec: a card of no name, a role pill alone): its own name columns (the people tab's), the first word only. tools/checks/finder-person.js */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
 const cardEarly_ = (x, f) => false; /* NO CARD BEFORE ITS BRANCH, THE SIGN IN CARD TOO (owner, 15 Dec: no exception; it is reached through Person's steps like one's own card): tools/checks/leaf-cards.js */
 const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); if (x.answer_type === 'spoken' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) return ''; /* a question said aloud, only where the browser can listen (Speakable); the typed kinds ask the same word */ /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
@@ -711,7 +718,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A LISTED TASK (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : cardPhoto_(x, C.photo)) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
+  const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : taskPic_(cardPhoto_(x, C.photo))) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */

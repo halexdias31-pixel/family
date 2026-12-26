@@ -38,7 +38,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
 const detailServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'object' && TASK_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = detailRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (detailRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = myIds_(u); /* every id a signed-in viewer carries, personId too (owner, 22 Dec: everybody on a task sees all its money) */
-  return partyTo_(x, ids) || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
+  return partyTo_(x, ids) || guestShared_(x) /* A PUBLIC ROW IS PUBLIC WHOLE (owner, 26 Dec: posts are public): the backend sends a row shared with the guest with only its public details (get-posts.gs, get-people.gs) */ || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
    does not answer it is. None is no limit. because: persons (a person notices only so much at once) */
