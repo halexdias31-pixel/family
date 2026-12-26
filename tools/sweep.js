@@ -162,7 +162,7 @@ function look(o) {
   /* ENGLISH UNDER ANOTHER LANGUAGE (the phone set to pt-BR): the site's own words (steps, tags, buttons) in English. Words no language
      changes (a record's own title, quoted under a card) are not in `own` */
   if (!/^en/i.test(document.documentElement.lang || 'en')) {
-    const steps = [...S.querySelectorAll(':scope > p.chips button, [data-do="card-tool"], [placeholder]')].map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
+    const steps = [...S.querySelectorAll('[data-do="card-tool"], [data-any], [placeholder]')] /* the site's own words only: a step's choices are records' names ("Paper 1: Marketing, People and …"), said as their source wrote them */.map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
     const m = /(?:^|[^-])\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
     if (m) say('english-shown', JSON.stringify(m[1]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
   /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
