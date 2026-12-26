@@ -702,11 +702,8 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    height, so a printer is a printer's few boxes at the printer's own size. Of two objects whose outlines would fall on each other the larger
    (both, when alike) is made smaller about its foot till they fall on none. Each object says its name to a screen reader and, tapped, under
    the view. Pure. tools/checks/room-organiser.js */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, tapSrc: 'a fingertip at iPhone 13 card width (tools/checks/room-organiser.js MIN_TAP, owner 26 Dec)', gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
 const roomShape_ = (R, t) => { const S = (R && R.shapes) || {}; return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box || [['b', 0, 0, 0, 1, 1, 1]]; };
-/* the one fingertip (css --target), measured once from the stylesheet; 0 where nothing lays out */
-let ROOM_TARGET_PX_ = null;
-const roomTargetPx_ = () => { if (ROOM_TARGET_PX_ !== null) return ROOM_TARGET_PX_; const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:var(--target)'; document.body.appendChild(d); ROOM_TARGET_PX_ = d.getBoundingClientRect().width || 0; d.remove(); return ROOM_TARGET_PX_; };
 const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
@@ -728,8 +725,8 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
   const xs = [], ys = []; (bare ? [].concat(...Pl.places.filter(p => !p.holds.length).map(p => [].concat(...faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab)))) : [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]]).forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
   const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
-  /* a finger's worth round every object (owner, 26 Dec: small objects hard to tap on an iPhone): an unseen tap area at least SHARED_SETTINGS.roomTap of the drawing's I.width */
-  const u = (SHARED_SETTINGS.roomTap || 0) * (r - l) / I.width;
+  /* a finger's worth round every object (owner, 26 Dec: small objects hard to tap on an iPhone): an unseen tap area at least I.tap of the drawing's I.width */
+  const u = I.tap * (r - l) / I.width;
   objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t), hw = Math.max(r.w, u), hh = Math.max(r.h, u), hit = [r.x + (r.w - hw) / 2, r.y + (r.h - hh) / 2, hw, hh];
     over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape), 'data-room-hit': bare ? null : hit.map(n1).join(' ') },
       html: (bare ? '' : '<rect x="' + n1(hit[0]) + '" y="' + n1(hit[1]) + '" width="' + n1(hw) + '" height="' + n1(hh) + '" fill="transparent" stroke="none"></rect>') + solid(boxOf(o), shape) }) }); });
