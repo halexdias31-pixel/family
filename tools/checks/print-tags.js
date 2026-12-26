@@ -1,14 +1,14 @@
 /* @family. — tools/checks/print-tags.js PRINT AND E-INK ARE ACTION TAGS, AS SHAREABLE IS (owner, 25 Dec: no tool cards of their own; replaces
    print-first.js). On made-up pages (tools/lib/site-browser.js), each card's one row (js/view.js actsPart_) drawn for made-up papers' questions
    in view: signed in as a child, every card of a selection holding papers has Print, a card of none does not, and signed out no card has it;
-   Print opened says "Ask for a printed copy" (never blank), and tapped asks for the whole selection as one bundle (the request caught before any
+   Print opened says "Order printed" (never blank), and tapped asks for the whole selection as one bundle (the request caught before any
    backend). E-ink: on any card for the site's holder, opened "Show on e-ink"; never for a child. No task under Task › Tool is print and post or
    the e-ink. Planted: Print offered where there are no papers; E-ink offered to anyone; Print opening to nothing. because: should.once+owner */
 'use strict';
 const PLANTS = {
   anywhere: t => t.replace('return !!(USER && x && x.paper_id != null && printSel_().length);', 'return !!x;'),
   anyone: t => t.replace("function einkable_(x) { return !!(USER && x && may_('site')); }", 'function einkable_(x) { return !!x; }'),
-  blank: t => t.replace("return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })];", 'return [];'),
+  blank: t => t.replace("data: { op: 'ask' }, text: { w: 'print-ask' } })]);", "data: { op: 'ask' }, text: '' })]);"),
 };
 async function page(o) {
   const SB = require('../lib/site-browser.js');
@@ -47,7 +47,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'Print and E-ink are not action tags as Shareable is',
-  pass: 'Print on every card of a paper selection (signed in), opening to "Ask for a printed copy" of the whole selection; E-ink on any card for the owner; no tool cards',
+  pass: 'Print on every card of a paper selection (signed in), opening to "Order printed" of the whole selection; E-ink on any card for the owner; no tool cards',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'Print offered where there are no papers', p: 'anywhere' }, { what: 'E-ink offered to anyone', p: 'anyone' }, { what: 'Print opening to nothing', p: 'blank' }],
 };
