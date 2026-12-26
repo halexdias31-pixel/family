@@ -11,11 +11,12 @@ const ROWS = [
   { person_id: 'P-L3', first_name: 'Bo', last_name: 'Madeup', handle: 'bo3', said_child: 'yes', notes: 'a private note' },
   { person_id: 'P-L4', first_name: 'Cy', last_name: 'Unknownage', handle: 'cy4', town: 'Secrettown', rate: '41', listed: 'TRUE', date_of_birth: '1975-02-02' },
   { person_id: 'P-L5', first_name: 'Di', last_name: 'Noagegiven', handle: 'di5' },
+  { person_id: 'P-T1', first_name: 'Walkadultzz', last_name: '', handle: 'walk1', came_from: 'sweep-test' },
   { person_id: 'Q-H1', first_name: 'Someones', last_name: 'home', handle: 'home1', goal: 'place', address: '7 Hidden Close' }];
 const
   ROWS_PLACE_BY_ID = { person_id: 'Q-H2', first_name: 'Madeup', last_name: 'Community Hall', handle: 'hall2' };
 ROWS.push(ROWS_PLACE_BY_ID);
-const PLACES = ['Q-H1', 'Q-H2'];
+const PLACES = ['Q-H1', 'Q-H2'], TESTS = ['P-T1']; /* a walk's made-up account (backend/people-sweep.gs SWEEP_CAME): on nobody's Person step */
 const SECRETS = ['Hidden Close', 'Secrettown', 'Noagegiven', 'example.invalid', '0700000000', 'Madeup Road', 'ZZ', 'Privatesurname', 'a private note', '2016-05-05', '1980-01-01'];
 function faults(src) {
   const B = require('../lib/backend-vm.js').load({ at: true, src: src || {} }), out = [];
@@ -24,7 +25,8 @@ function faults(src) {
   try { B.$('getPeople_')(null, false, null, ROWS.map(r => Object.assign({}, r)), [], payload); } catch (e) { return ['getPeople_ threw for a guest: ' + e.message]; }
   const cards = [].concat(payload.tutors || [], payload.everybody || []), by = {};
   cards.forEach(c => { by[c.personId] = c; });
-  ROWS.filter(r => PLACES.indexOf(r.person_id) === -1).forEach(r => { if (!by[r.person_id]) out.push('a person (' + r.person_id + ') has no card for a signed-out viewer: something hides them'); });
+  TESTS.forEach(id => { if (by[id]) out.push('a walk\'s made-up account (' + id + ') is on the Person step'); });
+  ROWS.filter(r => PLACES.indexOf(r.person_id) === -1 && TESTS.indexOf(r.person_id) === -1).forEach(r => { if (!by[r.person_id]) out.push('a person (' + r.person_id + ') has no card for a signed-out viewer: something hides them'); });
   (payload.everybody || []).forEach(c => { const extra = Object.keys(c).filter(k => PUBLIC.indexOf(k) === -1); if (extra.length) out.push('a card carries a detail its person never made public: ' + extra.join(', ')); });
   const said = JSON.stringify(cards);
   SECRETS.forEach(s => { if (said.indexOf(s) !== -1) out.push('a private fact is on a card ("' + s + '")'); });
@@ -44,6 +46,7 @@ const BREAKS = [
   { what: 'a place shown as a person', src: () => plant('    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;\n', '') },
   { what: 'a place known by its id shown as a person', src: () => plant("S(r.goal) === PLACE_GOAL_ || ", '') },
   { what: 'a guest sent tutor profiles', src: () => plant('    if (!meAsked) (payload.everybody', '    if (false) (payload.everybody') },
+  { what: 'a walk\'s made-up account listed', src: () => plant("    if (S(r[colName_('cameFrom')]) === SWEEP_CAME && ", '    if (false && ') },
   { what: 'a guest shown more than a first name', src: () => plant('title: guest ? kidFirst_(r) : publicName_(r),', 'title: personDisplayName(r),') }];
 module.exports = {
   fail: 'a person is hidden, a private fact shows on a card, or a child shows more than their first name',
