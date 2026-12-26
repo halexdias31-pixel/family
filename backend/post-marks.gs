@@ -98,6 +98,7 @@ function marksPublicTasks_(ids, tasks) {
    paper (`papers`, id -> paper id, the generated file it is in), read from that set; any other id as the Ledger gave it. */
 function marksGenTasks_(ids, tasks, papers) {
   const out = Object.assign({}, tasks || {}), P = papers && typeof papers === 'object' ? papers : {};
-  ids.forEach(id => { const b = marksSchemeBase_(id); if (!b || out[b] != null || !P[id]) return; const x = marksGenSet_(P[id])[b.slice(b.indexOf(':') + 1)]; if (x) out[b] = x; });
+  const sets = {}; /* each set read once a request, however many of its questions are asked (26 Dec: one read per scheme asked) */
+  ids.forEach(id => { const b = marksSchemeBase_(id); if (!b || out[b] != null || !P[id]) return; const g = sets[P[id]] || (sets[P[id]] = marksGenSet_(P[id])), x = g[b.slice(b.indexOf(':') + 1)]; if (x) out[b] = x; });
   return out;
 }
