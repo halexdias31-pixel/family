@@ -902,11 +902,14 @@ function pushTap_() {
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
    goes into it (children never see prices): any price pill or detail is taken out first. Nothing is sent. */
 const imagePills_ = x => (x ? [pill_('choice', { do: 'task-image', text: { w: 'share-image' } })] : []);
+/* A VALUE INSIDE THE PICTURE'S XML ATTRIBUTE, ESCAPED (live walk, 26 Dec: the page's font list holds "SF Mono" in double quotes, which closed
+   the style attribute, so the SVG never loaded and Share as image did nothing on every card). tools/checks/share-image.js */
+const imageAttr_ = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const imageOf_ = card => { const c = card.cloneNode(true);
   c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
   const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || LEARN_.shotW), h = Math.max(1, Math.ceil(r.height) || LEARN_.shotH), cs = getComputedStyle(document.body);
   const css = [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(q => q.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="' + imageAttr_('background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily) + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
   return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); if (!g) return no(new Error('no canvas')); g.scale(2, 2); g.drawImage(im, 0, 0); cv.toBlob(b => (b ? ok(b) : no(new Error('no png'))), 'image/png'); }; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); };
 function imageTap_(el) {
   const card = el.closest && el.closest('article.card'); if (!card) return;
@@ -1036,7 +1039,7 @@ function einkPills_(x) {
 /* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
    never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the
    owner alone see it. Paid by bank transfer to the owner; nothing here moves money. tools/checks/shop.js */
-const SHOP_ORDER = { said: {} };
+const SHOP_ORDER = { said: {}, busy: {} };
 /* pence are two decimal places of a pound; an order id in the queue's own base (store.js STORE_.idBase). because: world:standards */
 const SHOP_ = { places: 2 };
 function orderable_(x) { return !!(x && (((typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {})[x.activity] || {}).sells); } /* its activity sells (schema.json activities.shop `sells`) */
@@ -1053,7 +1056,10 @@ function orderPad_(x) {
 }
 function orderTap_(el) {
   const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || !USER) return;
-  SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); writeTask_('task', shopOrderOf_(x, USER.personId || '')); paint();
+  /* ORDERED ONLY ONCE SAVED (live walk, 26 Dec: a refused save still said "Ordered. Pay the owner…" beside "Not saved"): the pay words wait for the one save's yes */
+  if (SHOP_ORDER.busy[k]) return; SHOP_ORDER.busy[k] = 1; paint();
+  entry_(() => api({ action: 'task', mode: 'write', kind: 'task', task: shopOrderOf_(x, USER.personId || '') }), () => { SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); kindAsks_(); })
+    .then(() => { delete SHOP_ORDER.busy[k]; paint(); });
 }
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
    the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
