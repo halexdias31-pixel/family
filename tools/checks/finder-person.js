@@ -9,7 +9,7 @@
 'use strict';
 const PLANTS = {
   shut: t => t.replace('if (none(step) || shut(step)) return;', 'if (none(step)) return;'),
-  any: t => t.replace("const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(", "const fixed = STUFF.filters.filter(f => true).map("),
+  any: t => t.replace("STUFF.filters.forEach(f => { if (f.detail !== but && f.value !== ANY_)", "STUFF.filters.forEach(f => { if (f.detail !== but)"),
   place: t => t.replace("if (x && x.bestRate != null) return label_(x.kind, 'place');", ''),
   name: t => t.replace(" || x.first_name || x.full_name || ''", " || ''"),
 };
@@ -38,7 +38,7 @@ async function page(plant, as) {
   await pg.close(); SB.closeAll && SB.closeAll();
   return out;
 }
-const ROLES = ['none', 'admin'], PLANT_AS = { shut: 'none', any: 'none', place: 'none', name: 'admin' };
+const ROLES = ['none', 'admin'], PLANT_AS = { shut: 'none', any: 'admin' /* signed in, Person has steps to choose Any on */, place: 'none', name: 'admin' };
 function faults(plant) {
   const ins = [];
   ROLES.forEach(as => ins.push({ plant: '', as })); Object.keys(PLANTS).forEach(p => ins.push({ plant: p, as: PLANT_AS[p] })); /* each break on the one page it shows on (CI's minutes) */
