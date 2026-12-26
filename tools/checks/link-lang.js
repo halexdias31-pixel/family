@@ -6,17 +6,17 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   let c = read('js/shared-country.js'), sh = read('js/shell.js'); const out = [];
-  if (plant && plant.p === 'noreverse') c = c.replace("const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;\n  const D = typeof DERIVED_LANG", "const t = String(s ?? ''), l = lang_(); return t;\n  const D = typeof DERIVED_LANG");
+  if (plant && plant.p === 'noreverse') c = c.replace("const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;", "const t = String(s ?? ''), l = lang_(); return t;");
   if (plant && plant.p === 'nosaid') c = c.replace("if (t.toLowerCase() in RS) return RS[t.toLowerCase()];", '');
   let lv = read('js/shared-levels.js'); if (plant && plant.p === 'astyped') lv = lv.replace(/\(typeof wordsEn_ === 'function' \? wordsEn_\(raw\) : raw\)/, 'raw');
-  const C = { DERIVED_LANG: { 'pt-BR': { task: 'tarefa', answer: 'responder' } }, lang_: () => 'pt-BR', locale_: () => 'pt-BR', Intl, String, Object, Date, WORDS_LANG: { 'pt-BR': { 'made-mine': 'Feito por mim' } }, WORDS_FILE: { 'made-mine': 'Made by me' }, SHARED_SETTINGS: { country: 'BR' }, navigator: { language: 'pt-BR' } };
+  const C = { DERIVED_LANG: { 'pt-BR': { task: 'tarefa', answer: 'responder' } }, lang_: () => 'pt-BR', locale_: () => 'pt-BR', Intl, String, Object, Date, WORDS_LANG: { 'pt-BR': { 'a-key': 'Palavra do site' } }, WORDS_FILE: { 'a-key': 'Site word' } /* a word said by key (as made-mine) */, SHARED_SETTINGS: { country: 'BR' }, navigator: { language: 'pt-BR' } };
   try { vm.runInNewContext(c.replace(/^\/\*[\s\S]*?\*\//, ''), C); } catch (e) { return ['js/shared-country.js did not run alone: ' + e.message]; }
   C.lang_ = () => 'pt-BR'; C.phoneRegion_ = () => ''; /* the phone's language, set after the file declares its own */
   if (typeof C.wordsEn_ !== 'function') return ['js/shared-country.js: no wordsEn_'];
   const said = v => C.sayWords_(C.wordsEn_(v));
   if (C.wordsEn_('Tarefa') !== 'Task') out.push('under pt-BR "Tarefa" is not written back as "Task" (wordsEn_ gave "' + C.wordsEn_('Tarefa') + '")');
   if (said('Task') !== 'Tarefa' || said('Tarefa') !== 'Tarefa') out.push('an English or pt-BR link is not read in the phone\'s words');
-  if (C.wordsEn_('Feito por mim') !== 'Made by me') out.push('under pt-BR a word said by key, "Feito por mim", is written back as "' + C.wordsEn_('Feito por mim') + '", not its English "Made by me" (whose=Feito+por+mim)');
+  if (C.wordsEn_('Palavra do site') !== 'Site word') out.push('under pt-BR a word said by key is written back as "' + C.wordsEn_('Palavra do site') + '", not its English (live: whose=Feito+por+mim)');
   if (C.wordsEn_('Novembro') !== 'November') out.push('a month is not written back in English');
   const pa = /function pathAddr_\(\)[^\n]*/.exec(sh); if (!pa) return out.concat('js/shell.js: no pathAddr_');
   C.STUFF = { base: [{ detail: 'type', value: 'Tarefa' }] }; C.URLSearchParams = URLSearchParams; vm.runInContext(pa[0] + '; this.pathAddr_ = pathAddr_;', C);
