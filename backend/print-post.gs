@@ -141,12 +141,12 @@ function printAsk_(body, v) {
   const id = 'PR' + Date.now().toString(PRINT_LIMITS_.idBase), pdf = printPdf_(body.html, id), pages = Math.max(pdf.pages, P.minPages || 2);
   if (!printBinding_(pages)) return { error: text_('print-too-long', { n: pages, max: P.capPages }), why: 'pages' };
   const file = DriveApp.createFile(pdf.blob);
-  const cost = printCost_(pages, ship), owner = siteHolderRow_();
+  const cost = printCost_(pages, ship), owner = siteHolderRow_(), quote = printPriceOf_(pages, config()); /* the bundle's price by the Ledger's own rows (js/shared-print.js), from the PDF's own pages */
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
-    cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
+    cost, quote, file: file.getId(), step: 'requested', at: new Date().toISOString() };
   const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), target_id: 'print:' + key, person_id: [v.id] } }, v);
-  const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, target_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
+  const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: (quote != null ? 'Price £' + quote.toFixed(2) + '. ' : '') + 'Tick to approve; Share, Decline to decline. ' + id, target_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
   return { ok: true, key, step: o.step, said: printNotesPure_(o.step) };

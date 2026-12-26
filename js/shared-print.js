@@ -24,6 +24,20 @@ function printKey_(papers, ms) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(TEXT_.idBase);
 }
+/* A BUNDLE'S PAGES AND PRICE (owner, 26 Dec: past paper bundles; data/settings/owner.json): a bundle is a Finder selection's papers, never a typed
+   list; its pages derive from its questions (each paper from a new page, settings print.questionsPerPage a page, at least print.minPages), and
+   its price from its pages by the Ledger's config rows (print_rate_per_page, print_minimum, postage_flat: read, never written here): the larger
+   of pages x rate and the minimum, then one postage for the whole bundle. No rate set: null, said "Price to be set". tools/checks/print-bundle.js */
+function printPagesOf_(papers) {
+  const P = PRINT_(), per = Math.max(1, Number(P.questionsPerPage) || 1);
+  const n = [].concat(papers || []).reduce((a, p) => a + Math.max(1, Math.ceil(((p && p.rows) || []).length / per)), 0);
+  return n ? Math.max(n, Number(P.minPages) || 1) : 0;
+}
+function printPriceOf_(pages, vars) {
+  const v = k => { const x = parseFloat(vars && vars[k]); return isFinite(x) && x >= 0 ? x : null; }, rate = v('print_rate_per_page');
+  if (!pages || rate == null || rate <= 0) return null;
+  return Math.round((Math.max(pages * rate, v('print_minimum') || 0) + (v('postage_flat') || 0)) * 100) / 100;
+}
 /* THE BINDING BY PAGE COUNT (spec): coil up to coilMaxPages, perfect bound beyond; null over the cap or under one page. */
 function printBinding_(pages) {
   const P = PRINT_(), n = Number(pages) || 0;

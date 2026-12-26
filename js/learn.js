@@ -953,7 +953,11 @@ function taskPills_(x) {
    task (target_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
-const printSel_ = () => printPapersOf_(STUFF.sel);
+/* A BUNDLE IS THE SELECTION (owner, 26 Dec): what the Finder path shows, less any paper or question withheld, hidden or retired (never in a bundle). */
+const printOut_ = x => !x || String(x.active) === 'False' || x.withheld || x.hidden || (typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x));
+const printRows_ = sel => [].concat(sel || []).filter(x => !printOut_(x));
+const printSel_ = () => printPapersOf_(printRows_(STUFF.sel));
+const printVars_ = () => ((typeof DATA === 'object' && DATA && DATA.constants) || {}).vars || {};
 const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.target_id || '') === 'print:' + key) || null; };
 /* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
 function printOwnPills_(x) {
@@ -973,7 +977,9 @@ function printPills_() {
   if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
+  const pages = printPagesOf_(papers), price = printPriceOf_(pages, printVars_());
+  return [pill_('said', { text: pages === 1 ? { w: 'print-page' } : { w: 'print-pages', vars: { n: pages } } }), pill_('said', { text: price == null ? { w: 'order-price-unset' } : orderSay_(price) }),
+    pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
 const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
@@ -990,7 +996,7 @@ function printAskTap_(el) {
   const papers = printSel_(), ms = false, key = printKey_(papers, ms);
   if (!papers.length) return;
   PRINT_SAID[key] = sayRaw_({ w: 'print-requested' }); paint();
-  printSend_(key, { op: 'ask', papers, ms, html: printHtml_(STUFF.sel), words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  printSend_(key, { op: 'ask', papers, ms, html: printHtml_(printRows_(STUFF.sel)), words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
