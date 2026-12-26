@@ -438,8 +438,10 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrder
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.detail === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
-const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f).flatMap(c => c.values));
-  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
+/* A VALUE BESIDE ONE EVERY CARD HOLDS (view.js nextStepsNow_ `aside`: Brazil where every card is also the UK's) is a real choice with the
+   held-by-all one as its other: never passed as one choice. tools/checks/country-some.js */
+const rowReal_ = (all, tasks, f) => { const cs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f)), vs = cs.flatMap(c => c.values);
+  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length + (cs.some(c => c.aside) ? 1 : 0); };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
 const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => {
@@ -448,7 +450,7 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, tasks, f) { const out = [];
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();

@@ -1,16 +1,16 @@
 /* @family. — tools/checks/country-some.js A COUNTRY NARROWS EVEN WHERE ONE IS EVERY CARD'S (live walk, 26 Dec: Questions › Brazil offered nowhere).
    Under Maths › @family › KS3 live, every card has curriculum nodes, so every card is the UK's (its trees') and the country step had one value
-   left, Brazil, and was dropped as no choice. On the guest's page at that path, only cards with nodes kept (as live): Brazil must be offered.
-   Planted: a value beside a held-by-all one needing a second (js/view.js nextStepsNow_). because: should.true+persons */
+   left, Brazil, and was dropped as no choice. On the guest's page at that path, only Maths KS3 cards with nodes kept (as live; all others stay, so above it no country is every card's): Brazil must be offered.
+   Planted: that one value passed by itself as one choice (js/shell.js rowReal_). because: should.true+persons */
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS3';
-const PLANT = 'if ((at.size < (every && every.size ? 1 : 2) && !some && '; /* js/view.js nextStepsNow_ */
+const PLANT = "+ (cs.some(c => c.aside) ? 1 : 0)"; /* js/shell.js rowReal_: where one row is passed by itself */
 const ALL = 'const out = listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 120000, settle: 3000,
-    js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x)', '!lostGlyphs_(x) && !!x.dfe'));
-      return plant ? t.replace(PLANT, PLANT.replace('every && every.size ? 1 : 2', '2')) : t; } });
+    js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x)', '!lostGlyphs_(x) && (!!x.dfe || x.subject !== \'Maths\' || x.keyStage !== \'KS3\')'));
+      return plant ? t.replace(PLANT, '') : t; } });
   try { for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 500)); if (await pg.evaluate(() => !!LEARN.index && !Object.values(LEARN.slices).some(s => s && s.coming) && !!document.querySelector('#s-stuff button[data-do="filter"]'))) break; }
     await SB.settled(pg, { timeout: 30000 });
     return await pg.evaluate(() => ({ shown: [...new Set([...document.querySelectorAll('#s-stuff button[data-do="filter"]')].map(b => b.dataset.f))], offered: [...document.querySelectorAll('#s-stuff button[data-do="filter"][data-f="country"]')].map(b => b.dataset.v), at: location.hash }));
