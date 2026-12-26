@@ -2,7 +2,7 @@
 // THE RECOGNISER'S REFERENCES FOR EVERY PART (LEGO check, owner 25 Dec: any set can be recognised, the whole public parts database).
 // Every part held in any set (data/rebrickable/part/) that the LDraw library can draw is rendered alone, in each rest, in one grey,
 // exactly as tools/lego-render.js draws a photo, measured by js/lego-recog.js, packed, and filed by size bin: data/rebrickable/ref/<bin>.json.
-// Built with the data (weekly, .github/workflows/lego-data.yml); never committed. The page fetches only the bins near a piece's size.
+// Built with the data (by hand, .github/workflows/lego-data.yml); never committed. The page fetches only the bins near a piece's size.
 // Usage: node tools/lego-refs.js --ldraw <dir> [--data data/rebrickable] [--parts a,b,c] [--out dir]
 'use strict';
 const fs = require('fs'), path = require('path');

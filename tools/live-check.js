@@ -122,10 +122,16 @@ async function walk(path, signed, own) {
     b.click(); await wait(2500);
     { const why = await settledBody(w); if (why) missed.push(why + ' "' + t + '"' + at); }
   }
-  /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person, by its `teaches`): under Person, cards drawn and a person who teaches among them. */
+  /* UNDER PERSON, EVERY DERIVED STEP ANSWERED UNTIL CARDS DRAW */
   if ((path || [])[0] === 'Person' && !missed.length) for (let k = 0; k < 8; k++) { /* the Sign in card draws at once (#2145): answer every derived step, not just until a first card; a slow paint is waited for */ let any = null; for (let i = 0; i < 10 && !(any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]')) && !w.eval('screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length) && document.querySelectorAll("#s-stuff article.card").length > 1'); i++) await wait(500); if (!any) break; any.click(); await wait(2500); } /* each derived step answered Does not matter until none is left */
-  if ((path || [])[0] === 'Person' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
-    missed.push('no tutor (a person who teaches) drawn' + at);
+  /* SIGNED OUT, EVERY PERSON A PUBLIC CARD (owner, 26 Dec, #3035; backend/get-people.gs personPublic_): Person draws person cards, and no
+     tutor profile or private fact reaches a guest: a card carries its id, public name, handle, role and sharing, nothing a profile adds. */
+  if ((path || [])[0] === 'Person' && !missed.length) {
+    const g = w.eval('(() => { const P = typeof screenAll_ === "function" ? screenAll_().filter(x => x.kind === "person") : []; const PRIV = ["teaches", "town", "rate", "price", "quals", "qualifications", "photo", "photos", "venues", "availability", "dbs", "manager", "email", "phone", "dob", "date_of_birth", "last_name", "lastName", "address", "postcode"];'
+      + ' const has = v => v != null && v !== "" && !(Array.isArray(v) && !v.length); return { cards: document.querySelectorAll("#s-stuff article.card").length, people: P.length, leak: P.map(x => PRIV.filter(k => has(x[k])).map(k => (x.handle || x.personId) + "." + k)).flat().slice(0, 5) }; })()');
+    if (!g.cards || !g.people) missed.push('no person card drawn for a guest' + at);
+    if (g.leak.length) missed.push('a tutor profile or private fact reached a guest: ' + g.leak.join(', ') + at);
+  }
   /* ONE'S OWN TASKS SHOW, SELF-CONTAINED (owner, 10 Dec: his Tasks said "Nothing here yet"; the test account owns none of its own): signed
      in, under Task › Made by me, a task made by the site's own make pill, found under Task › Whose › Made by me, then deleted by its card's Delete. */
   if (signed && own && !missed.length) missed.push(...(await ownTask(w)).map(m => m + at));
@@ -300,7 +306,7 @@ if (require.main === module) (async () => {
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* a tutor is a person (owner, 10 Dec): Person's cards hold the tutors */]) bad.push(...await walk(p));
+  if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* signed out, every person a public card (owner, 26 Dec, #3035) */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   /* WARM THE NEW DEPLOYMENT FIRST (11 Dec, run 48816679877: the first sign-in after a new Apps Script version took 12.1 s, the next 5.2 s):
      one unmeasured sign-in so the timed one below meets a started backend, as a person does; the 10 s limit is unchanged. */

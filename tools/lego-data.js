@@ -78,7 +78,9 @@ async function rows(name, each) {
     const real = p.reduce((t, r) => t + (r[3] ? 0 : r[2]), 0);
     list.push([...sets[sn], real]);
     const sh = setShards[shardOf(sn)] = setShards[shardOf(sn)] || { _n: {} };
-    sh[sn] = { p };
+    // its minifigures as figures (owner: an assembled figure counts as its pieces at once): [fig, qty, its real parts]
+    const f = (invFigs[inv] || []).map(([fig, fq]) => [fig, fq, ((invOf[fig] && invParts[invOf[fig]]) || []).filter(r => !r[3]).map(r => [r[0], r[1], r[2]])]).filter(F => F[2].length);
+    sh[sn] = f.length ? { p, f } : { p };
     const per = {};
     p.forEach(r => { sh._n[r[0]] = names[r[0]] || r[0]; if (!r[3]) per[r[0]] = (per[r[0]] || 0) + r[2];
       const ps = partShards[shardOf(r[0])] = partShards[shardOf(r[0])] || {}, e = ps[r[0]] = ps[r[0]] || { s: [], c: {} }; e.c[r[1]] = (e.c[r[1]] || 0) + 1; });
@@ -98,7 +100,16 @@ async function rows(name, each) {
   if (LDRAW) { const lib = require('./lego-ldraw.js').library(LDRAW); let n = 0;
     for (const k in partShards) for (const part in partShards[k]) { let v = null; try { v = lib.volume(part) || lib.volume(require('../js/lego-data.js').plainOf(part)); } catch (e) { v = null; } // a print weighs as its plain part
       if (v) { partShards[k][part].w = Math.round(v * LEGO_DATA_TOOL_.absDensity * LEGO_DATA_TOOL_.grams) / LEGO_DATA_TOOL_.grams; n++; } }
-    console.log('lego-data: weights for ' + n + ' parts'); }
+    console.log('lego-data: weights for ' + n + ' parts');
+    // A FIGURE'S SIZE lying on its back, from its parts' models: the parts at least half as wide as its widest are stacked head to foot (their
+    // heights add to its length); its width is its widest part's. Arms and hands, narrower, add neither.
+    const R_ = require('./lego-render.js'), sized = {}, sizeOf = parts => { const b = parts.map(r => { let t = null; try { t = lib.part(r[0]) || lib.part(require('../js/lego-data.js').plainOf(r[0])); } catch (e) { t = null; }
+      if (!t || !t.length) return null; const q = R_.bounds(t); return [q.mx[0] - q.mn[0], q.mx[1] - q.mn[1]]; });
+      if (b.some(x => !x)) return null; const W = Math.max(...b.map(x => x[0]));
+      return [b.filter(x => x[0] * 2 >= W).reduce((t, x) => t + x[1], 0) * R_.LDU_MM, W * R_.LDU_MM].map(v => Math.round(v * LEGO_DATA_TOOL_.grams) / LEGO_DATA_TOOL_.grams); };
+    for (const k in setShards) for (const sn in setShards[k]) (setShards[k][sn].f || []).forEach(F => { const z = sized[F[0]] !== undefined ? sized[F[0]] : (sized[F[0]] = sizeOf(F[2])); if (z) F.push(z[0], z[1]); });
+    for (const k in setShards) fs.writeFileSync(path.join(OUT, 'set', k + '.json'), JSON.stringify(setShards[k]));
+    console.log('lego-data: sizes for ' + Object.values(sized).filter(Boolean).length + ' figures'); }
   for (const k in partShards) fs.writeFileSync(path.join(OUT, 'part', k + '.json'), JSON.stringify(partShards[k]));
   console.log(`lego-data: ${list.length} sets, ${Object.keys(colors).length} colours, ${Object.keys(partShards).reduce((t, k) => t + Object.keys(partShards[k]).length, 0)} parts -> ${OUT}`);
 })().catch(e => { console.error(e); process.exit(1); });

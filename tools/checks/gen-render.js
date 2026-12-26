@@ -13,14 +13,17 @@ const RAW = /\{[^}]*\}|\bNaN\b|\bundefined\b|\[object |\\[a-z]+|\^|\$/;
 const PLANTS = { box: t => t.replace("box: ['input', { class: 'ans-box', type: 'text' }]", "box: ['input', { class: 'ans-gone', type: 'text' }]").replace("'long-box': ['textarea', { class: 'ans-box', rows: '1' }]", "'long-box': ['textarea', { class: 'ans-gone', rows: '1' }]"),
   send: t => t.replace('const learnSend_ = t => {', 'const learnSend_ = t => { return;') };
 /* WHICH TEMPLATES: each with a figure or a drawing, and the first of each subject (data/questions.json order) */
-function picks(few) {
+/* IN TWO HALVES (26 Dec: one page walking every template took 302 s on the runner, past a shard's share of its 6 minutes): this rule opens
+   the first half, tools/checks/gen-render-2.js the second, each its own pages; together every template, as before. */
+function picks(few, half) {
   const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), seen = new Set(), subj = new Set(), out = [];
   QG.bindings(QG.table(), CU.entries()).filter(x => x.b).forEach(x => { const t = x.b; if (seen.has(t.id)) return;
     const s = String(x.e.subject || x.e.file); if (t.diagram || t.draw || !subj.has(s)) { out.push(t.id); subj.add(s); } seen.add(t.id); });
-  return few ? out.slice(0, 3) : out;
+  const mid = Math.ceil(out.length / 2), part = half === 2 ? out.slice(mid) : out.slice(0, mid);
+  return few ? part.slice(0, 3) : part;
 }
-async function page(plant) {
-  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant));
+async function page(plant, half) {
+  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant, half));
   const ready = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 };
   /* FIRST, EACH PICKED TEMPLATE'S FIRST QUESTION AND THE ADDRESS OF ITS SET (every slice in hand, once) */
   const pg = await SB.open(ready);
@@ -73,19 +76,20 @@ async function page(plant) {
   await p2.close(); SB.closeAll && SB.closeAll();
   return { n: Object.keys(ONE).length, faults };
 }
-function faults(plant) {
-  const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p })))); /* every page at once */
+function faults(plant, file, half) {
+  const r = require('../lib/pages-at-once.js').page(file || __filename, { plant: plant ? plant.p : '', half: half || 1 }, [{ plant: '', half: half || 1 }].concat(BREAKS.map(b => ({ plant: b.p, half: half || 1 })))); /* every page at once */
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('gen-render: ' + o.n + ' generated templates opened on their cards');
+  if (!plant) console.log('gen-render: ' + o.n + ' generated templates opened on their cards (half ' + (half || 1) + ')');
   return o.faults;
 }
+const BREAKS = [{ what: 'the answer box not drawn', p: 'box' }, { what: 'Enter sends nothing', p: 'send' }];
 module.exports = { RAW,
   fail: 'a generated question is not whole on its card, or its key does not score there',
   pass: 'each generated template with a figure or drawing, and one per subject, whole on its card and its key scoring full marks',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the answer box not drawn', p: 'box' }, { what: 'Enter sends nothing', p: 'send' }],
-  ADDR_FIELDS,
+  breaks: BREAKS,
+  ADDR_FIELDS, page, faults,
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (j => page(j.plant, j.half))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('gen-render: ' + x)); process.exit(f.length ? 1 : 0); }
