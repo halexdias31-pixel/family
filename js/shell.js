@@ -670,15 +670,15 @@ const drivePic_ = t => ((typeof USER === 'undefined' || USER) && /^https:\/\/dri
    tools/checks/photo-signed-in.js */
 const PHOTO_KEPT_ = {};
 const photoId_ = t => (/[?&]id=([\w-]+)/.exec(t) || [])[1];
-const photoAsk_ = id => { if (PHOTO_KEPT_[id] === undefined) { PHOTO_KEPT_[id] = ''; api({ action: 'task', what: 'photo', door: 'fetch', personId: (USER && USER.personId) || '', file: id }).then(d => { if (d && d.success && /^data:image\//.test(String(d.src || ''))) { PHOTO_KEPT_[id] = d.src; waitPaint_(); } }).catch(() => {}); } };
+const photoAsk_ = (id, who) => { if (PHOTO_KEPT_[id] === undefined) { PHOTO_KEPT_[id] = ''; api({ action: 'task', what: 'photo', door: 'fetch', personId: who || '', file: id }).then(d => { if (d && d.success && /^data:image\//.test(String(d.src || ''))) { PHOTO_KEPT_[id] = d.src; waitPaint_(); } }).catch(() => {}); } };
 const photoKept_ = t => { const id = photoId_(t); if (typeof USER === 'undefined') return t; if (!id || !USER || !USER.token) return '';
-  photoAsk_(id); return PHOTO_KEPT_[id]; };
+  photoAsk_(id, USER.personId); return PHOTO_KEPT_[id]; };
 /* A TASK'S OWN PICTURE (owner, 26 Dec: a post is a task you make with a picture; its `image`, schema.json): a Drive picture on any card but a
    person's or place's is asked of the backend too (photo:fetch), a guest included, never by Drive's own address; the backend sends it only
    where the viewer's own payload carries it (a public post to anyone). Off the page (no USER at all) the address is as it was. tools/checks/posts.js */
-const taskPic_ = t => { const id = /thumbnail\?id=/.test(t) && photoId_(t); /* Drive's thumbnail, as photoUrl_ makes it */ if (!id || typeof USER === 'undefined') return t; photoAsk_(id); return PHOTO_KEPT_[id]; };
+const taskPic_ = t => { const id = /thumbnail\?id=/.test(t) && photoId_(t); /* Drive's thumbnail, as photoUrl_ makes it */ if (!id || typeof USER === 'undefined') return t; photoAsk_(id, USER && USER.personId); return PHOTO_KEPT_[id]; };
 /* WITH A PICTURE (schema.json task image `pictured`): what the Finder steps on where the cards in view differ on it; none, nothing. */
-function pictureSay_(x) { return x && /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(String(x.image || '')) && sees_(x, 'image') ? { say: text_('with-picture') } : {}; }
+function pictureSay_(x) { return x && /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(String(x.image || '')) && sees_(x, 'image') ? { say: label_('task', 'pictured') } /* the step's own word (settings.json words.derived): no word of its own */ : {}; }
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
