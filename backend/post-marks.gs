@@ -58,7 +58,9 @@ function marksGenSet_(pid, fresh) {
   if (Object.keys(out).length && Object.keys(keys).length) try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }
   return out;
 }
-const MARKS_GEN_KEEP_S = CORE_.settingsS; /* a set kept as long as the settings: a deploy's new keys are read within that */
+/* KEPT THE CACHE'S LONGEST (26 Dec: reading a set from the site took Apps Script 20-35 s live, and a set kept 10 minutes was read again that
+   often): a set's question ids carry their own hash, so a deploy's new question is not in the kept copy and is read afresh (marksGenTasks_). */
+const MARKS_GEN_KEEP_S = CORE_.cacheS;
 /* THE `mark` DOOR: anyone, a guest too (kinds.json `see.who: anyone`, as the `get` door reads questions); a dead token is signed out. Nothing stored. */
 function postMarkTasks_(body) {
   const who = S(body.token) ? authWhoIs_(body.token) : null;
@@ -99,6 +101,8 @@ function marksPublicTasks_(ids, tasks) {
 function marksGenTasks_(ids, tasks, papers) {
   const out = Object.assign({}, tasks || {}), P = papers && typeof papers === 'object' ? papers : {};
   const sets = {}; /* each set read once a request, however many of its questions are asked (26 Dec: one read per scheme asked) */
-  ids.forEach(id => { const b = marksSchemeBase_(id); if (!b || out[b] != null || !P[id]) return; const g = sets[P[id]] || (sets[P[id]] = marksGenSet_(P[id])), x = g[b.slice(b.indexOf(':') + 1)]; if (x) out[b] = x; });
+  ids.forEach(id => { const b = marksSchemeBase_(id); if (!b || out[b] != null || !P[id]) return; const q = b.slice(b.indexOf(':') + 1); let g = sets[P[id]] || (sets[P[id]] = marksGenSet_(P[id]));
+    if (!g[q] && !g.__fresh) { g = sets[P[id]] = Object.assign(marksGenSet_(P[id], true), { __fresh: true }); } /* a kept set without this question (a deploy's new one): read again once */
+    const x = g[q]; if (x) out[b] = x; });
   return out;
 }
