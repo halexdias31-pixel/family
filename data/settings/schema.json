@@ -183,7 +183,7 @@
         "from"
        ],
       "sheet": {"tab": "tasks", "owner": ["person_id"]},
-      "with": {"lists": ["posts"], "say": "POSTS ARE TASKS (owner, 26 Dec): the payload's public posts (backend get-posts.gs) are this kind's rows, as tutors are people's."},
+      "with": {"lists": ["postTasks"], "say": "POSTS ARE TASKS (owner, 26 Dec): the payload's public posts (`postTasks`; the old feed's `posts` key is not read) (backend get-posts.gs) are this kind's rows, as tutors are people's."},
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",
       "find": "EVERY DETAIL THE SCHEMA DECLARES IS A STEP (owner, 13 Dec: no arbitrary steps): a field is a Finder step of its kind when its value is a word from a set (type word, a repeat, or a list of words), it is not the system's own (`system`), and, beyond a task, it is a shown detail (`show`); free text, ids, times and money are never steps by this rule (tools/lib/site-data.js ruleFacets). `find` on a field adds a step's extras.",

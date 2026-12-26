@@ -1,6 +1,6 @@
 /* @family. — tools/checks/posts.js POSTS ARE TASKS, FOUND THROUGH THE FINDER (owner, 26 Dec: "you create a task, but it's basically a post. So
    you can post a picture, and then when people want to see that post or see the feed of the post, they navigate to it through the Finder...
-   derived"). (1) THE PAGE (a guest's made-up page, tools/lib/site-browser.js): a public post the backend sends (payload `posts`) is a task
+   derived"). (1) THE PAGE (a guest's made-up page, tools/lib/site-browser.js): a public post the backend sends (payload `postTasks`) is a task
    among the tasks, read through the kind's own `with.lists` (no js file reads the list by name: no feed list); its picture is asked of the
    backend (photo:fetch), never Drive's address; and under Task the step "Picture" (schema.json task image `pictured`) is offered only where the
    cards in view differ on it. (2) THE ONE STORE PATH (backend/post-account.gs postTaskFile_ on stand-ins): a picture on the task just added is
@@ -11,7 +11,7 @@
 'use strict';
 const vm = require('vm');
 const PLANTS = {
-  feed: t => t.replace('function pictureSay_(x) {', 'const postsFeed_ = () => DATA.posts;\nfunction pictureSay_(x) {'),
+  feed: t => t.replace('function pictureSay_(x) {', 'const postsFeed_ = () => DATA.postTasks;\nfunction pictureSay_(x) {'),
   name: t => t.replace("name = hash + (ext ? '.' + ext.toLowerCase() : '')", "name = S(body.name) || 'file'"),
   child: t => t.replace(' && relationsOf_(r).adultAge)', ')'),
 };
@@ -22,7 +22,7 @@ async function page() {
   try { return await pg.evaluate(async ([id, pic]) => { const asked = [], was = api;
       api = b => { if (b && b.what === 'photo') { asked.push(b.file); return Promise.resolve({ success: true, src: 'data:image/png;base64,iVBORw0KGgo=' }); } return was(b); }; // eslint-disable-line no-global-assign
       const g = TASK_KINDS.schema.guest, post = { id: 'P9:t1', task_id: 'P9:t1', title: 'Made-up post', image: pic, made_by: 'P9', shared_with: [g] }, plain = { id: 'P9:t2', task_id: 'P9:t2', title: 'Made-up plain', made_by: 'P9', shared_with: [g] };
-      const stepOn = rows => { DATA.posts = rows; if (typeof STUFF_V_ === 'number') STUFF_V_++; DETAIL_PAINT_++; const all = stuffTasksBuild_(), tasks = all.filter(x => x.kind === 'task');
+      const stepOn = rows => { DATA.postTasks = rows; if (typeof STUFF_V_ === 'number') STUFF_V_++; DETAIL_PAINT_++; const all = stuffTasksBuild_(), tasks = all.filter(x => x.kind === 'task');
         STUFF.filters = [{ detail: 'type', value: kindSay_({ kind: 'task' }) }]; const steps = [].concat(...nextSteps(tasks.filter(x => /^Made-up/.test(x.title)))).map(c => c.step.detail); /* the Finder's one row over the posts in view */ STUFF.filters = []; return { n: tasks.filter(x => /^Made-up/.test(x.title)).length, steps, tasks }; };
       const mixed = stepOn([post, plain]), x = mixed.tasks.find(t => t.title === 'Made-up post');
       const first = x ? card_(x) : ''; await new Promise(r => setTimeout(r, 300)); const then = x ? card_(x) : '';
@@ -35,13 +35,12 @@ async function page() {
 function door(read, plant) {
   const out = [], made = [], P = plant === 'name' ? PLANTS.name : (t => t), src = read('backend/post-account.gs');
   const grab = n => (src.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}\\n', 'm')) || src.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0];
-  const fns = ['postTaskFile_', 'taskFileHash_', 'taskPicturePut_', 'TASK_PIC_URL_'].map(grab);
-  if (fns.some(f => !f)) return ['the file door or its picture path is missing (backend/post-account.gs postTaskFile_, taskFileHash_, taskPicturePut_)'];
+  const fns = ['postTaskFile_', 'taskPicturePut_', 'TASK_PIC_URL_'].map(grab);
+  if (fns.some(f => !f)) return ['the file door or its picture path is missing (backend/post-account.gs postTaskFile_, taskPicturePut_)'];
   let cell = { lists: [{ name: 'Docket', tasks: [{ id: 'a', title: 'My post' }] }] }, saved = null;
-  const box = { S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, DOCKET_CELL_MAX: 1e6, pidOf_: r => r.person_id, FOLDERS_: { taskFiles: 'Task files' },
+  const box = { DRIVE_FILE_URL_: (read('backend/videos-drive.gs').match(/DRIVE_FILE_URL_ = '([^']+)'/) || [])[1], S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, DOCKET_CELL_MAX: 1e6, pidOf_: r => r.person_id, FOLDERS_: { taskFiles: 'Task files' },
     findPerson: (n, id) => (id === 'P1' ? { person_id: 'P1' } : null), refuse_: (k, why) => ({ error: k, why }), text_: k => k,
-    Utilities: { newBlob: (d, m, n) => ({ n, m }), base64Decode: s => Array.from(Buffer.from(s, 'base64')), DigestAlgorithm: { SHA_256: 1 },
-      computeDigest: (a, b) => Array.from(require('crypto').createHash('sha256').update(Buffer.from(b)).digest()).map(x => (x > 127 ? x - 256 : x)) },
+    Utilities: { newBlob: (d, m, n) => ({ n, m }), base64Decode: s => Array.from(Buffer.from(s, 'base64')) }, figsHash_: b64 => require('crypto').createHash('sha256').update(b64).digest('hex'),
     propFolder_: () => ({ getFilesByName: n => { const f = made.find(m => m.n === n); let d = !f; return { hasNext: () => !d, next: () => { d = true; return { getId: () => f.id }; } }; },
       createFile: b => { const f = { n: b.n, id: 'NEWFILE' + made.length }; made.push(f); return { getId: () => f.id }; } }),
     docketPlanOf_: () => { const c = JSON.parse(JSON.stringify(cell)); return { got: c, tasks: c.lists[0].tasks }; },
@@ -50,11 +49,11 @@ function door(read, plant) {
   vm.runInNewContext(fns.map(P).join('\n') + '\nthis.go = b => postTaskFile_(b);', box);
   const body = (data, mime, name) => ({ personId: 'P1', edit: 'My post', data, mime, name });
   const a = box.go(body('aGVsbG8=', 'image/jpeg', 'IMG_1.jpg')), b = box.go(body('aGVsbG8=', 'image/jpeg', 'IMG_2.jpg'));
-  const hash = require('crypto').createHash('sha256').update('hello').digest('hex');
+  const hash = require('crypto').createHash('sha256').update('aGVsbG8=').digest('hex');
   if (!a || !a.success) out.push('a picture on the task just added is not kept: ' + JSON.stringify(a));
   else if (!made.length || made[0].n !== hash + '.jpg') out.push('the picture is not kept by its hash in the site\'s Drive folder (kept as ' + (made[0] && made[0].n) + ')');
   if (made.length !== 1 || (b && b.file) !== (a && a.file)) out.push('the same picture sent twice is not the one Drive file (' + made.length + ' made)');
-  if (!saved || (JSON.parse(saved).lists[0].tasks[0] || {}).image !== 'https://drive.google.com/file/d/' + (a && a.file) + '/view') out.push('the task\'s image is not the kept file');
+  if (!saved || !String((JSON.parse(saved).lists[0].tasks[0] || {}).image || '').endsWith('/file/d/' + (a && a.file) + '/view')) out.push('the task\'s image is not the kept file');
   const n = made.length, t = box.go(body('aGk=', 'text/plain', 'a.txt'));
   if (!t || !t.error || made.length !== n) out.push('the picture path takes a file that is not an image');
   return out;
@@ -70,7 +69,7 @@ function pub(read, plant) {
     { person_id: 'NP', age: 30, todo: JSON.stringify({ lists: [{ tasks: [{ id: '7', title: 'No picture' }] }] }) }];
   const box = { S: v => (v == null ? '' : String(v)), pidOf_: r => r.person_id, colName_: n => ({ cameFrom: 'came_from', madeBy: 'made_by' })[n] || n, SWEEP_CAME: 'sweep',
     relationsOf_: r => ({ adultAge: r.age !== null && r.age >= 18 }), docketTasksOf_: r => [].concat(...JSON.parse(r.todo).lists.map(l => l.tasks)), TASK_STORE_KINDS: { guest: '$guest' }, DELETED_F: 'deleted' };
-  vm.runInNewContext(fns.map(P).join('\n') + '\nthis.run = (me) => { const p = {}; getPosts_(me, people, p); return p.posts; };', Object.assign(box, { people }));
+  vm.runInNewContext(fns.map(P).join('\n') + '\nthis.run = (me) => { const p = {}; getPosts_(me, people, p); return p.postTasks; };', Object.assign(box, { people }));
   const ids = me => (box.run(me) || []).map(r => r.made_by).sort().join(',');
   if (ids(null) !== 'AD,ME') out.push('a guest is sent posts other than the known adults\' (' + ids(null) + ')');
   if (ids({ person_id: 'ME' }) !== 'AD') out.push('a signed-in viewer is sent posts other than the other known adults\' (' + ids({ person_id: 'ME' }) + ')');
@@ -83,10 +82,10 @@ function feed(read, plant) {
   const out = [], fs = require('fs'), path = require('path');
   fs.readdirSync(path.join(__dirname, '../../js')).filter(f => /\.js$/.test(f) && f !== 'settings.js' && f !== 'kinds.js').forEach(f => {
     const t = plant === 'feed' && f === 'shell.js' ? PLANTS.feed(read('js/' + f)) : read('js/' + f);
-    if (/DATA\s*(?:\.\s*posts\b|\[\s*['"]posts['"])/.test(t)) out.push('js/' + f + ' reads the posts list by name: a feed list made by hand');
+    if (/DATA\s*(?:\.\s*postTasks\b|\[\s*['"]postTasks['"])/.test(t)) out.push('js/' + f + ' reads the posts list by name: a feed list made by hand');
   });
   const S = JSON.parse(read('data/settings/schema.json'));
-  if ((((S.kinds.task || {}).with || {}).lists || []).indexOf('posts') === -1) out.push('the task kind does not take the public posts as its rows (schema.json kinds.task with.lists)');
+  if ((((S.kinds.task || {}).with || {}).lists || []).indexOf('postTasks') === -1) out.push('the task kind does not take the public posts as its rows (schema.json kinds.task with.lists postTasks)');
   return out;
 }
 function faults(read, plant) {

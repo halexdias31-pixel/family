@@ -94,7 +94,7 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
   NEW_.last && !NEW_.has.activity ? [pill_('row', { html: NEW_MAKES_().map(a => pill_('choice', { do: 'new-activity', data: { v: a }, text: TASK_KINDS.activity[a].noun })) })] : [], /* what it is: a LEGO check, a room organiser (kinds `make`) */
   (NEW_.last ? NEW_DETAILS_() : []).map(f => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID + f, sign: 'new', f }, label: label_('task', f), hint: label_('task', f) + '\u2026' }) }) }))) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
 /* A PICTURE ON THE TASK JUST ADDED (owner, 26 Dec: "you create a task, but it's basically a post. So you can post a picture"): chosen on the
-   New task card once Write… has added it, made no bigger than the screen ever shows it (MEASURE_.picLong, one JPEG), sent through the one file
+   New task card once Write… has added it, made no bigger than the screen ever shows it (settings.json postPicture), sent through the one file
    door with `edit` naming the task, as its other details are (backend post-account.gs postTaskFile_, kept in the site's Drive by its hash),
    then the tasks loaded again: the card wears it (shell.js taskPic_). tools/checks/posts.js */
 function newTaskPic_(file) {
@@ -103,8 +103,8 @@ function newTaskPic_(file) {
   const send = data => saved_(api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || USER.person_id || '', edit: last, name: (file.name || 'picture').replace(/\.[^.]*$/, '') + '.jpg', mime: 'image/jpeg', data }), { again: () => send(data), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
     .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) NEW_.has.image = [file.name || '']; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
   const img = new Image(), url = URL.createObjectURL(file);
-  img.onload = () => { const L = MEASURE_.picLong, k = Math.min(1, L / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); send(String(c.toDataURL('image/jpeg', MEASURE_.picQuality)).split(',')[1] || ''); };
+  img.onload = () => { const P = SHARED_SETTINGS.postPicture || {}, L = P.width * P.ratio, k = Math.min(1, L / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); send(String(c.toDataURL('image/jpeg', P.quality)).split(',')[1] || ''); };
   img.onerror = () => { URL.revokeObjectURL(url); NEW_.busy = false; NEW_.said = { w: 'no-connection-retry' }; paint(); };
   img.src = url;
 }

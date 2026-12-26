@@ -35,9 +35,9 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
 function getPosts_(meAsked, people, payload) {
   try {
     const me = meAsked ? pidOf_(meAsked) : '';
-    payload.posts = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && S(r[colName_('cameFrom')]) !== SWEEP_CAME && relationsOf_(r).adultAge)
+    payload.postTasks = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && S(r[colName_('cameFrom')]) !== SWEEP_CAME && relationsOf_(r).adultAge)
       .map(r => ({ id: pidOf_(r), tasks: docketTasksOf_(r) })), S(TASK_STORE_KINDS.guest), DELETED_F, colName_('madeBy'));
-  } catch (err) { payload.posts = []; }
+  } catch (err) { payload.postTasks = []; }
 }
 /* Pure. Each grown-up's (`people`, already only those who may post publicly) tasks holding a Drive picture and not deleted, as public rows:
    its title, picture and when, made by them, shared with the guest; its id the maker's and the task's own (as shared tasks are). */

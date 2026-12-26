@@ -880,17 +880,13 @@ function postTaskFile_(body) {
   const pic = !!S(body.edit).trim();
   if (pic && !/^image\//.test(S(body.mime))) return refuse_('err-not-authorised', 'not-a-picture');
   const bytes = Utilities.base64Decode(data);
-  /* KEPT ONCE BY ITS HASH (as a drawing is, library-figs.gs): the same file sent twice is the one Drive file, named by its SHA-256. */
-  const hash = taskFileHash_(bytes), ext = (/\.([A-Za-z0-9]{1,5})$/.exec(S(body.name)) || [])[1] || '', name = hash + (ext ? '.' + ext.toLowerCase() : '');
+  /* KEPT ONCE BY ITS HASH (as a drawing is, library-figs.gs figsHash_): the same file sent twice is the one Drive file, named by its SHA-256. */
+  const hash = figsHash_(data), ext = (/\.([A-Za-z0-9]{1,5})$/.exec(S(body.name)) || [])[1] || '', name = hash + (ext ? '.' + ext.toLowerCase() : '');
   const folder = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles), same = folder.getFilesByName(name);
   const f = same.hasNext() ? same.next() : folder.createFile(Utilities.newBlob(bytes, S(body.mime) || 'application/octet-stream', name));
   if (!pic) return { success: true, file: f.getId(), task: S(body.task) };
   const put = taskPicturePut_(me, S(body.edit).trim(), f.getId());
   return put.error ? put : { success: true, file: f.getId() };
-}
-/* A FILE'S NAME, ITS HASH: SHA-256 of its bytes, in hex. */
-function taskFileHash_(bytes) {
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
 }
 /* THE PICTURE WRITTEN ONTO THE TASK (its `image`, a Drive file's address: the one photo detail every card draws, schema.json card.photo), the
    newest task of that title in their own cell, by the one write of the cell. Who may then see it is the one rule (get-posts.gs postsPublic_). */
@@ -904,4 +900,4 @@ function taskPicturePut_(me, title, id) {
   const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
   return out.success ? { success: true } : { error: text_('err-docket-saved') };
 }
-const TASK_PIC_URL_ = id => 'https://drive.google.com/file/d/' + id + '/view';
+const TASK_PIC_URL_ = id => DRIVE_FILE_URL_ + id + '/view'; /* a Drive file's page (videos-drive.gs DRIVE_FILE_URL_) */
