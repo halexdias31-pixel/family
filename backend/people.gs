@@ -800,8 +800,7 @@ function kidNamesOff_(v, idx) {
     const sp = kidNamesSpans_(s, i, i.wholeAny && kidWholeOk_(field));
     return sp.length ? kidSpansApply_(s, sp) : s;
   };
-  /* ONCE PER OBJECT. `jobs`, `liveJobs` and `clientClasses` are one array under three names, and a walk
-     that followed every reference would do the rosters three times. */
+  /* ONCE PER OBJECT. an array met twice is walked once. */
   const seen = new Set();
   const walk = (x, field) => {
     if (typeof x === 'string') return fix(x, field);
