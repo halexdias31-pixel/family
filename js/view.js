@@ -679,8 +679,8 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
 /* ITS ISOMETRIC VIEW (owner, 25 Dec: "the text is covering everyobject; use pictures: a standard printer for a printer"): x along the back
    wall, y out from it, z up; the room and every place a box (top, front and side faces), drawn back to front. Every object is a picture, never
    words: its OpenMoji picture (roomIconFind_, black and white in currentColor: the page's light or dark), standing on its place's top, as wide
-   as its share of the place and no taller than itself; an object with no picture is a plain box of its size. Two objs whose outlines would fall on
-   each other are both made smaller about their feet till they fall on none. Each object says its name to a screen reader and, tapped, under the view
+   as its share of the place and no taller than itself; an object with no picture is a plain box of its size. Of two objects whose outlines would fall
+   on each other the larger (both, when alike) is made smaller about its foot till they fall on none: a small one keeps its fingertip. Each object says its name to a screen reader and, tapped, under the view
    (roomTapped). Pure: `pics` is an object's name -> { hex, svg: its picture's inside, box: the source's viewBox }. */
 const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25 };
 const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, LEAST = least || 0, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
@@ -696,7 +696,7 @@ const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, L
     const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
     const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
   const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-  objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.concat(o).forEach(p => { p.g *= I.shrink; p.r = rectOf(p); }); });
+  objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.forEach(p => [p, o].filter(q => q.r.w >= Math.max(p.r.w, o.r.w) * I.shrink).forEach(q => { q.g *= I.shrink; q.r = rectOf(q); })); });
   objs.forEach(o => { const r = o.r, name = String(o.t.name), at = { x: n1(r.x), y: n1(r.y), width: n1(r.w), height: n1(r.h) };
     over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-pic': o.pic ? o.pic.hex : null },
       html: o.pic ? pill_('rect', { attrs: Object.assign({ style: 'fill:var(--bg);stroke:none' }, at) }) + pill_('pic', { attrs: Object.assign({ viewBox: o.pic.box }, at), html: o.pic.svg })
