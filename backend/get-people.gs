@@ -162,7 +162,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       postcode: S(r.postcode), lat: N(r.lat) || 0, lng: N(r.lng) || 0,
       focus: focusOf_(r.focus),
       subtitle: S(r.borough) || S(r.city) || 'London',
-      image: meAsked ? S(r.photo) : '' /* PRIVATE UNLESS SHARED (owner, 26 Dec): a guest gets no photo; a Drive photo would only send them to a Google sign-in */, link: S(r.link), description: S(r.description),
+      image: meAsked ? S(r.photo) : '' /* PRIVATE UNLESS SHARED (owner, 26 Dec): a guest gets no photo; a Drive photo would only send them to a Google sign-in */, link: meAsked ? S(r.link) : '' /* a place's link (an online meeting room) is for those it is shared with, never a guest */, description: S(r.description),
       bestRate: rate, actionText: text_('act-book-session'),
       tags: [S(r.town), rate > 0 ? '+£' + rate + '/h' : ''].filter(Boolean),
       /* One is the floor everywhere. A blank minimum used to mean zero, so a venue nobody had
