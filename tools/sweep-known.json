@@ -21,19 +21,19 @@
   },
   {
    "cls": "path-lost",
-   "match": "paperCode=",
+   "match": "(examYear|paperCode)=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
    "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   },
   {
    "cls": "no-op-choice",
-   "match": "^paperCode=",
+   "match": "^(examYear|paperCode)=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
    "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   },
   {
    "cls": "choice-again",
-   "match": "holds paperCode=",
+   "match": "holds (examYear|paperCode)=",
    "route": "Finder steps (js/view.js nextStepsNow_), unverified",
    "why": "paperCode only now: a year (or any value) whose rows are papers with nothing behind them is no longer offered again (js/view.js doorEmpty_, #3017); a paper code offered before the set (Greek 1GK0/1F on CI) still moves the address but not the path"
   }
