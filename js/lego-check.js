@@ -103,7 +103,7 @@ if (typeof document !== 'undefined') (function () {
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
-          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]), k = LC.lumps(got); if (k) st.said.push({ w: 'lego-apart', vars: { n, k } });
+          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); if (LC.lumps(got)) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); } // a joined lump: the photo is left out
           st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); })
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
