@@ -21,9 +21,9 @@ const LEGO_DATA_ = { shards: 256, shardsSrc: 'two hex digits: 16 x 16 files, eac
     var cache = {};
     var json = function (p) { return cache[p] || (cache[p] = Promise.resolve(get(base + p)).then(function (j) { if (!j) delete cache[p]; return j; })); };
     return {
-      // a set's pieces: {p: [[part, colour, qty, spare 0/1]...], n: {part: name}}, or null
+      // a set's pieces: {p: [[part, colour, qty, spare 0/1]...], n: {part: name}, f: its minifigures [[fig, qty, [[part, colour, qty]...], length mm, width mm]...]}, or null
       loadSet: function (setNum) { return json('set/' + shardOf(setNum) + '.json').then(function (sh) {
-        var s = sh && sh[setNum]; if (!s) return null; var n = {}; s.p.forEach(function (r) { n[r[0]] = sh._n[r[0]]; }); return { p: s.p, n: n }; }); },
+        var s = sh && sh[setNum]; if (!s) return null; var n = {}; s.p.forEach(function (r) { n[r[0]] = sh._n[r[0]]; }); return { p: s.p, n: n, f: s.f || [] }; }); },
       // the sets a part is in, [[setNum, non-spare qty in any colour]...], and the colours it has come in
       setsWithPart: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].s) || []; }); },
       coloursOf: function (part) { return json('part/' + shardOf(part) + '.json').then(function (sh) { return (sh && sh[part] && sh[part].c) || []; }); },

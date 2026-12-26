@@ -1019,6 +1019,28 @@ function einkPills_(x) {
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
 }
+/* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
+   never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the
+   owner alone see it. Paid by bank transfer to the owner; nothing here moves money. tools/checks/shop.js */
+const SHOP_ORDER = { said: {} };
+/* pence are two decimal places of a pound; an order id in the queue's own base (store.js STORE_.idBase). because: world:standards */
+const SHOP_ = { places: 2 };
+function orderable_(x) { return !!(x && (((typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {})[x.activity] || {}).sells); } /* its activity sells (schema.json activities.shop `sells`) */
+const orderPounds_ = v => { const p = parseFloat(v); return isFinite(p) && p > 0 ? p : null; };
+const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(SHOP_.places);
+const orderWho_ = x => [...new Set([].concat(x.seller || []).map(String).filter(Boolean))].filter(p => p !== String((USER && USER.personId) || ''));
+const shopOrderOf_ = (x, me) => Object.assign({ id: 'order-' + Date.now().toString(STORE_.idBase), title: sayRaw_({ w: 'order' }) + ': ' + (x.title || ''),
+  shared_with: orderWho_(x), person_id: me }, orderPounds_(x.price) != null ? { price: orderPounds_(x.price).toFixed(SHOP_.places) } : {});
+function orderPad_(x) {
+  if (!orderable_(x)) return '';
+  const k = pickKey_(x);
+  return pill_('row', { html: [pill_('said', { text: orderSay_(orderPounds_(x.price)) }),
+    SHOP_ORDER.said[k] ? pill_('said', { text: SHOP_ORDER.said[k] }) : USER ? pill_('choice', { do: 'task-order', data: { k }, text: { w: 'order-place' } }) : pill_('said', { text: { w: 'order-signin' } })].join('') });
+}
+function orderTap_(el) {
+  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || !USER) return;
+  SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); writeTask_('task', shopOrderOf_(x, USER.personId || '')); paint();
+}
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
    the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
 const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head || x.title || '').split('\n')[0];
