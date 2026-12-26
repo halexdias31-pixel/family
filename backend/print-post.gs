@@ -83,6 +83,55 @@ function printCost_(pages, ship) {
   } catch (e) { return null; }
 }
 
+/* ---------- OUTSIDE PDFS: A PRICE (owner, 26 Dec: "print PDFs with it as well … the original PDF") ----------
+   Each PDF its own book, A4 black and white: padded to a multiple of four and saddle-stitched (pod.saddle) from saddleMinPages to
+   saddleMaxPages, else coil or perfect as printBinding_. This asks Lulu's cost calculation alone, on Lulu's live base (a price charges
+   nothing, so print.live does not gate it); no print job is made here (tools/checks/lulu-quote.js). Ordering stays the approve path above,
+   behind print.live. The key, the secret and the token are never kept or said. */
+const PRINT_QUOTE_BASE_ = 'https://api.lulu.com';
+const PRINT_QUOTE_PATHS_ = [PRINT_TOKEN_PATH_, '/print-job-cost-calculations/', '/cover-dimensions/'];
+function printPdfBindPure_(pages, P) {
+  const n = Number(pages) || 0; if (n < 1) return null;
+  const s = Math.max(P.saddleMinPages || 4, Math.ceil(n / 4) * 4);
+  if (P.pod && P.pod.saddle && s <= (P.saddleMaxPages || 0)) return { binding: 'saddle', pages: s, pod: P.pod.saddle };
+  const m = Math.max(n, P.minPages || 2), b = printBinding_(m);
+  return b ? { binding: b, pages: m, pod: P.pod[b] } : null;
+}
+function printQuoteFetch_(path, opts) {
+  if (PRINT_QUOTE_PATHS_.indexOf(path) === -1) throw new Error('print-quote: ' + path + ' is not a path a price may ask');
+  return urlFetch_(PRINT_QUOTE_BASE_ + path, Object.assign({ muteHttpExceptions: true }, opts));
+}
+/* pages: each PDF's page count; ship: printShipTo_. Returns numbers and Lulu's words (address words blanked), never a secret. */
+function printPdfQuote_(pages, ship) {
+  const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
+  const js = r => { try { return JSON.parse(r.getContentText()); } catch (e) { return {}; } }, num = v => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
+  if (!id || !secret) return { accepted: false, why: 'LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set' };
+  const tr = printQuoteFetch_(PRINT_QUOTE_PATHS_[0], { method: 'post', contentType: 'application/x-www-form-urlencoded',
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + secret) }, payload: 'grant_type=client_credentials' });
+  const token = js(tr).access_token;
+  if (!token) return { accepted: false, code: tr.getResponseCode() };
+  if (!ship) return { accepted: true, why: 'no address' };
+  const call = (path, body) => { const r = printQuoteFetch_(path, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body),
+    headers: { Authorization: 'Bearer ' + token, 'Cache-Control': 'no-cache' } }); return { code: r.getResponseCode(), j: js(r), text: S(r.getContentText()) }; };
+  const bare = t => [ship.street1, ship.street2, ship.city, ship.postcode, ship.phone_number, ship.email, ship.name].filter(x => S(x).length > 2)
+    .reduce((s, x) => s.split(S(x)).join('…'), S(t)).slice(0, PRINT_LIMITS_.saidMax);
+  const books = pages.map(n => printPdfBindPure_(n, PRINT_()));
+  if (books.some(b => !b)) return { accepted: true, why: 'a PDF is over the page cap' };
+  const addr = { street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code };
+  if (ship.street2) addr.street2 = ship.street2;
+  if (ship.phone_number) addr.phone_number = ship.phone_number;
+  const cost = call(PRINT_QUOTE_PATHS_[1], { line_items: books.map(b => ({ page_count: b.pages, pod_package_id: b.pod, quantity: 1 })), shipping_address: addr, shipping_option: PRINT_().shipping });
+  const pods = books.map(b => b.pod).filter((x, i, a) => a.indexOf(x) === i);
+  const covers = books.map(b => b.pages).filter((x, i, a) => a.indexOf(x) === i).map(n => { const c = call(PRINT_QUOTE_PATHS_[2], { pod_package_id: books.find(b => b.pages === n).pod, interior_page_count: n, unit: 'pt' });
+    return { pages: n, code: c.code, width: num(c.j.width), height: num(c.j.height), unit: S(c.j.unit) }; });
+  const j = cost.j || {}, sc = j.shipping_cost || {}, ok = urlFetchOk_(cost.code);
+  return { accepted: true, code: cost.code, ok, pods, pages: books.map(b => b.pages), bindings: books.map(b => b.binding), currency: S(j.currency),
+    total_incl_tax: num(j.total_cost_incl_tax), total_excl_tax: num(j.total_cost_excl_tax), total_tax: num(j.total_tax),
+    shipping_incl_tax: num(sc.total_cost_incl_tax), shipping_excl_tax: num(sc.total_cost_excl_tax), shipping_tax: num(sc.total_tax),
+    fulfillment_incl_tax: num((j.fulfillment_cost || {}).total_cost_incl_tax),
+    items: (j.line_item_costs || []).map(x => num(x.total_cost_incl_tax)), covers, said: ok ? '' : bare(cost.text) };
+}
+
 /* ---------- THE PDF: THE SITE'S OWN CARDS (owner, 13 Dec: exactly the site's cards, nothing invented; no PDF engine of our own) ----------
    The page sends the selection drawn by the one card function (js/learn.js printHtml_ → js/shell.js card_) with the site's stylesheet and
    its @media print set (A4, each paper from a new page). Here it is made safe, each picture inlined as a data: address (the converter fetches

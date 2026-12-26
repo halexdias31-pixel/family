@@ -3,10 +3,10 @@
    never the print-jobs endpoint; the key, the secret and the token are in nothing it keeps; the kept answer holds no part of the address. Its
    text never names the print-jobs path. Planted: a print job asked; the path written in. because: owner+should.safe */
 'use strict';
-const FILE = 'backend/access-job-luluQuote26Dec.gs';
+const FILE = 'backend/access-job-luluQuote26Dec.gs', FILE2 = 'backend/print-post.gs';
 function faults(read, plant) {
   const out = [], props = { LULU_CLIENT_KEY: 'KEYk3y', LULU_CLIENT_SECRET: 'SECRETs3c' }, calls = [];
-  const text = read(FILE) + (plant && plant.text ? plant.text : '');
+  const text = read(FILE) + read(FILE2).split('OUTSIDE PDFS: A PRICE')[1].split('THE PDF: THE SITE')[0] + (plant && plant.text ? plant.text : '');
   if (/print-jobs/.test(text)) out.push('the Lulu price job names the print-jobs endpoint');
   const google = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, getProperties: () => Object.assign({}, props) }) },
