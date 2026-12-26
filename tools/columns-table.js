@@ -44,21 +44,21 @@ function check(plant) {
   fs.writeFileSync(py, src); fs.writeFileSync(path.join(tmp, 'make.py'), MAKE);
   fs.writeFileSync(lay, JSON.stringify({ layout: 'columns', columns: 2, start: '^(\\d{1,2})\\.(?:\\s|$)' }));
   const m = spawnSync('python3', [path.join(tmp, 'make.py'), pdf], { encoding: 'utf8' });
-  if (m.status) return ['the made-up paper was not drawn: ' + m.stderr.slice(-200)];
-  const r = spawnSync('python3', [py, pdf, lay], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (m.status) return ['the made-up paper was not drawn: ' + m.stderr];
+  const r = spawnSync('python3', [py, pdf, lay], { encoding: 'utf8', maxBuffer: Infinity });
   fs.rmSync(tmp, { recursive: true, force: true });
-  let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the made-up paper was not read: ' + String(r.stderr).slice(-300)]; }
+  let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the made-up paper was not read: ' + String(r.stderr)]; }
   const Q = n => o.questions.find(q => q.q === n) || { lines: [], withheld: [], figs: 0 }, out = [];
   const want = ['Quantidade   Custo', '30   1 050,00', '50   1 650,00'], q1 = Q(1);
   if (want.some(w => !q1.lines.includes(w))) out.push('question 1\'s ruled table not read as its rows: ' + JSON.stringify(q1.lines));
   if (q1.figs || q1.lines.some(l => /^(30|50|1 050,00)$/.test(l))) out.push('question 1\'s table cut as a picture or its numbers loose: ' + JSON.stringify(q1.lines));
   if (q1.withheld.length) out.push('question 1 withheld: ' + q1.withheld.join('; '));
   if (!Q(2).withheld.some(w => /table/.test(w))) out.push('question 2\'s table, its heading across two columns, not withheld: ' + JSON.stringify(Q(2).lines));
-  if (Q(3).figs !== 1 || Q(3).lines.some(l => /   /.test(l))) out.push('question 3\'s picture not kept a picture: ' + JSON.stringify(Q(3)).slice(0, 200));
+  if (Q(3).figs !== 1 || Q(3).lines.some(l => /   /.test(l))) out.push('question 3\'s picture not kept a picture: ' + JSON.stringify(Q(3)));
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('columns-table: ' + b));
 let missed = 0;
-if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('columns-table: planted break "' + p + '" was NOT caught'); } else console.log('columns-table: planted "' + p + '" caught: ' + g[0].slice(0, 160)); }
+if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('columns-table: planted break "' + p + '" was NOT caught'); } else console.log('columns-table: planted "' + p + '" caught: ' + g[0]); }
 console.log('columns-table: ' + (bad.length || missed ? 'FAIL' : 'a ruled table read as its rows, one not read sure withheld'));
 process.exit(bad.length || missed ? 1 : 0);
