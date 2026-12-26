@@ -1,13 +1,13 @@
 /* @family. — js/games.js @lazy (loaded when a game card is first drawn: tools/files-order.js, js/shell.js lazyJs_) GAMES ARE TASKS (owner, 13 Dec: each game its own card under games; bare-bones on the one core). Each a task under
    Task › Game (kinds.json tasks), drawn by the one card_ through its activity's `draw`: Flappy Bird (back from games.js before 1cbc137f,
-   one canvas, a tap or the space bar, nothing kept), the game console (NES by jsnes, Game Boy to DS by EmulatorJS, fetched only when a game file is chosen; the file is
-   the person's own and stays on this device), and chess for four (four armies on the 14 × 14 board in chess.js's pieces, played by the rules round one device). Proven by tools/checks/game-tasks.js and chess-four.js. */
+   one canvas, a tap or the space bar, nothing kept), the owner's own games (each its own card, its file in the owner's Drive: NES by jsnes, Game Boy to DS by EmulatorJS, fetched only
+   when played; an Xbox disc linked to its browser port), and chess for four (four armies on the 14 × 14 board in chess.js's pieces, played by the rules round one device). Proven by tools/checks/game-tasks.js and chess-four.js. */
 
 /* ---------- FLAPPY BIRD: the bird falls, a tap flaps; pipes come every FB_.spawn frames; a hit ends the round, a tap starts another. */
 const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400, pipeTop: 40, pipeRoom: 110, scoreY: 42 };
 let FB_RUN_ = null;
-function flappyBoard_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  return '<canvas class="flappy" style="touch-action:none;max-height:none" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="Flappy Bird"></canvas>';
+function flappyBoard_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return '<canvas class="flappy" style="touch-action:none;max-height:none" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
 }
 /* ONE ROUND'S STATE, pure (tools/checks/game-tasks.js steps it): a new round, one frame, a flap. */
 const fbNew_ = () => ({ y: FB_.h / 2, vy: 0, pipes: [], score: 0, frame: 0, dead: false });
@@ -37,21 +37,27 @@ document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Arr
 const EMU_LIB_ = 'https://cdn.jsdelivr.net/npm/jsnes@2.1.0/dist/jsnes.min.js';
 const EMU_KEYS_ = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 1, ShiftLeft: 2, ShiftRight: 2, Enter: 3 };
 let EMU_ = null;
-/* THE OWNER'S OWN GAMES (owner, 25 Dec): for the site's owner alone, the game files in the owner's own Drive, each a choice named by its file
-   (backend/games-drive.gs, which refuses every other account); a tap fetches its bytes into memory and plays it as a chosen file would. */
+/* THE OWNER'S OWN GAMES (owner, 25 Dec; each its own card, 26 Dec): a task of activity ownGame names in its `file` the owner's own copy in the
+   owner's Drive. The card is shared with no one, and the backend (backend/games-drive.gs) refuses every other account, so a guest never
+   reaches a byte. The list of the owner's files comes once from the backend; a file small enough is fetched with a tap into memory and
+   played here; one too big (a disc image) is linked in the owner's Drive, beside the card's `link`, the browser port that reads it on the device. */
 let EMU_OWN_ = null;
 const emuOwn_ = () => { if (!may_('site')) return [];
   if (!EMU_OWN_) { EMU_OWN_ = []; api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_OWN_ = (d && d.success && d.games) || []; paint(); }).catch(() => {}); }
   return EMU_OWN_; };
-function emulatorBoard_(x) {
-  const own = emuOwn_();
-  return (own.length ? pill_('row', { html: own.map((g, i) => pill_('choice', { attrs: { class: 'emu-own' }, data: { i }, text: String(g.name || '') })).join('') }) : '')
-    + pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: EMU_ACCEPT_, 'aria-label': String((x && x.title) || '') } })] })
-    + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas><div class="emu-host"></div>';
+/* THE NES'S OWN BUTTONS ON THE GLASS (a phone has no keys): each pressed and let go as its key would be (EMU_KEYS_'s codes). */
+const EMU_PAD_ = [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['B', 'KeyZ'], ['A', 'KeyX'], ['Select', 'ShiftLeft'], ['Start', 'Enter']];
+function ownGameBoard_(x) {
+  if (!x || !may_('site')) return '';
+  const g = emuOwn_().filter(f => String(f.name) === String(x.ownFile || ''))[0], title = String(x.title || '');
+  if (!g) return '';
+  if (g.big) return pill_('row', { html: pill_('go', { attrs: { href: driveOpen_(g.id), target: '_blank', rel: 'noopener' }, text: String(g.name) }) }); /* the player is the card's own `link` */
+  return pill_('row', { html: pill_('choice', { attrs: { class: 'emu-own' }, data: { id: g.id }, text: title }) })
+    + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(title) + '"></canvas><div class="emu-host"></div>'
+    + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: EMU_PAD_.map(p => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: p[1] }, text: p[0] })).join('') }));
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
-document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return; emuPlay_(b, b.files[0]); });
-document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || [])[Number(el.dataset.i)]; if (!g || !may_('site')) return;
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || []).filter(f => f.id === el.dataset.id)[0]; if (!g || !may_('site')) return;
   api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) return;
     const raw = atob(d.bytes), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
     emuPlay_(el, new File([u8], String(d.name || g.name))); }).catch(() => {}); });
@@ -66,7 +72,6 @@ function emuPlay_(b, file) {
 /* THE OTHER SYSTEMS (owner, 13 Dec: back as the older site had them): Game Boy and Color, Advance, N64 and DS, by EmulatorJS (GPL-3.0) and its
    cores, pinned, fetched only when such a file is chosen; the file is the person's own, read on this device and never sent. Its own keys play it. */
 const EMU_SYS_ = SHARED_SETTINGS.games.systems; /* each file ending's system, said once (settings.json games) */
-const EMU_ACCEPT_ = Object.keys(EMU_SYS_).map(e => '.' + e).join(',');
 const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: 'melonds' };
 const EMU_JS_SRC_ = { ver: '4.2.3', cdn: 'https://cdn.jsdelivr.net/npm/', src: ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'] };
 const EMU_VER_ = EMU_JS_SRC_.ver, EMU_CDN_ = EMU_JS_SRC_.cdn, EMU_SRC_ = EMU_JS_SRC_.src;
@@ -81,6 +86,8 @@ function emuOther_(b, file) {
     new window.EmulatorJS('#emu-host', { gameUrl: url, system: core, dataPath: EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/', startOnLoad: true, disableLocalStorage: true,
       filePaths: { [core + '.json']: pkg + 'reports/' + core + '.json', [core + '-wasm.data']: pkg + core + '-wasm.data', [core + '-legacy-wasm.data']: pkg + core + '-legacy-wasm.data' } }); }).catch(() => {});
 }
+const emuKey_ = (down, code) => { const k = EMU_KEYS_[code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return false; EMU_.nes[down ? 'buttonDown' : 'buttonUp'](1, k); return true; };
+['pointerdown', 'pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, e => { const el = e.target && e.target.closest && e.target.closest('.emu-pad'); if (el && emuKey_(t === 'pointerdown', el.dataset.key)) e.preventDefault(); }, true));
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = EMU_KEYS_[e.code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return; e.preventDefault(); EMU_.nes[t === 'keydown' ? 'buttonDown' : 'buttonUp'](1, k); }));
 
 /* ---------- CHESS FOR FOUR (owner, 25 Dec: built, playable on one device): the 14 × 14 board less its four 3 × 3 corners, four armies on

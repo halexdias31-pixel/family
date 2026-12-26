@@ -4,11 +4,14 @@
    (ownerOnly_), whatever the page shows. Nothing is cached, copied, shared or published; it never moves, renames or deletes a file.
    Proven by tools/checks/game-tasks.js. */
 
-/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over storeLimits.taskFileMaxB64 once sent as base64. */
-function gameOwnOk_(f) {
+/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over games.sendMaxB64 once sent as base64. */
+function gameOwnOk_(f) { return gameOwnMine_(f) && !gameBig_(f); }
+/* TOO BIG TO SEND (an Xbox disc image): listed, so its card can link the owner to it in Drive, but its bytes are never sent. */
+const gameBig_ = f => Math.ceil(f.getSize() / 3) * 4 > Number(SHARED_SETTINGS.games.sendMaxB64 || 0);
+function gameOwnMine_(f) {
   const me = S(Session.getEffectiveUser().getEmail()).toLowerCase();
   let owner = ''; try { owner = S(f.getOwner() && f.getOwner().getEmail()).toLowerCase(); } catch (err) { owner = ''; }
-  return !!me && owner === me && !f.isTrashed() && !!gameSys_(f.getName()) && Math.ceil(f.getSize() / 3) * 4 <= Number(SHARED_SETTINGS.storeLimits.taskFileMaxB64 || 0);
+  return !!me && owner === me && !f.isTrashed() && !!gameSys_(f.getName());
 }
 const gameSys_ = name => (SHARED_SETTINGS.games.systems || {})[S(name).toLowerCase().replace(/^.*\./, '')] || '';
 
@@ -16,7 +19,7 @@ const gameSys_ = name => (SHARED_SETTINGS.games.systems || {})[S(name).toLowerCa
 function gameOwnList_() {
   const exts = Object.keys(SHARED_SETTINGS.games.systems || {}), out = [], seen = {};
   const it = DriveApp.searchFiles('trashed = false and \'me\' in owners and (' + exts.map(e => 'title contains \'.' + e + '\'').join(' or ') + ')');
-  while (it.hasNext()) { const f = it.next(); if (seen[f.getId()] || !gameOwnOk_(f)) continue; seen[f.getId()] = 1; out.push({ id: f.getId(), name: f.getName() }); }
+  while (it.hasNext()) { const f = it.next(); if (seen[f.getId()] || !gameOwnMine_(f)) continue; seen[f.getId()] = 1; out.push({ id: f.getId(), name: f.getName(), big: gameBig_(f) }); }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
