@@ -137,7 +137,7 @@ function printPdfQuote_(pages, ship) {
     total_incl_tax: num(j.total_cost_incl_tax), total_excl_tax: num(j.total_cost_excl_tax), total_tax: num(j.total_tax),
     shipping_incl_tax: num(sc.total_cost_incl_tax), shipping_excl_tax: num(sc.total_cost_excl_tax), shipping_tax: num(sc.total_tax),
     fulfillment_incl_tax: num((j.fulfillment_cost || {}).total_cost_incl_tax),
-    books: (j.line_item_costs || []).map(x => num(x.total_cost_incl_tax)), covers, refused, said: ok ? '' : bare(cost.text) };
+    covers, refused, said: ok ? '' : bare(cost.text) };
 }
 
 /* ---------- THE PDF: THE SITE'S OWN CARDS (owner, 13 Dec: exactly the site's cards, nothing invented; no PDF engine of our own) ----------
