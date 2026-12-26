@@ -9,16 +9,22 @@
 const PLANTS = {
   longbox: t => t.replace("pill_('row', { attrs: { class: 'room-adds' }, html: '' }),", "pill_('long-box', { attrs: { class: 'room-text' } }), pill_('row', { attrs: { class: 'room-adds' }, html: '' }),"),
   nopill: t => t.replace("class: ['pill', 'room-out'], style", "class: 'room-out', style"),
-  image: t => t.replace("html: solid(boxOf(o), shape) })", "html: '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
-  flat: t => t.replace("html: solid(boxOf(o), shape) })", "html: faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
+  image: t => t.replace("+ solid(boxOf(o), shape) })", "+ '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
+  flat: t => t.replace("+ solid(boxOf(o), shape) })", "+ faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
   same: t => t.replace("return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box", 'return S.box'),
   noadd: t => t.replace("r.objects.push(Object.assign({}, R.objects[+a.slice(1)], { on: null }));", ''),
   nopin: t => t.replace("pin = its.map(it => (it.on >= 1 && it.on <= P.length ? it.on - 1 : null))", 'pin = its.map(() => null)'),
   bigger: t => t.replace("else roomSize_(r, s, a === 'bigger');", ''),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
   bad: t => t.replace('bad.push(i + 1); });', '});'),
+  depth: t => t.replace('return { room: { w: Math.max(gapX, x - gapX), d, h }', 'return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }'),
+  outline: t => t.replace('holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R, true);', 'holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R);'),
+  above: t => t.replace('key: [p.x, p.z, 1 + tx]', 'key: [1e9, 0, 0]'),
+  tiny: t => t.replace('tap: 26,', 'tap: 2,'),
   overlap: t => t.replace('for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i)', 'for (let n = 0, hit; n < 0 && (hit = objs.slice(0, i)'),
 };
+/* iPhone 13: 390 px wide, less the page's side margins, is the card the drawing fills; a finger needs at least MIN_TAP px of an object */
+const PHONE_CARD = 390 - 2 * 16, MIN_TAP = 24;
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nsurface Desk: 120 x 60 at 75\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily\nPrinter: 45 x 35 x 25 heavy weekly';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -32,6 +38,10 @@ async function page(plant) {
     const f = q('.room-out').closest('form'), R = await roomRoom_();
     const look = () => { const fig = q('.room-out .room-fig'); return { label: fig ? fig.getAttribute('aria-label') : '', flat: fig ? fig.querySelectorAll('image, use, svg svg, foreignObject, text').length : -1,
       things: fig ? [...fig.querySelectorAll('[data-room-name]')].map(g => ({ name: g.getAttribute('data-room-name'), i: +g.getAttribute('data-room-i'), polys: g.querySelectorAll('polygon').length, shape: g.getAttribute('data-room-shape'), size: (g.getAttribute('data-room-size') || '').split(' ').map(Number), box: (g.getAttribute('data-room-box') || '').split(' ').map(Number) })) : [] }; };
+    const vb = (q('.room-out svg').getAttribute('viewBox') || '').split(' ').map(Number);
+    const taps = [...q('.room-out svg').querySelectorAll('[data-room-name]')].map(g => { const h = (g.getAttribute('data-room-hit') || '0 0 0 0').split(' ').map(Number); return { name: g.getAttribute('data-room-name'), w: h[2] / vb[2], h: h[3] / vb[2] }; });
+    const Pl = roomPlacement_(roomNow_(R).R, roomBest_(roomNow_(R).R).lay), deep = Math.max(0, ...Pl.places.map(p => Math.max(p.d, ...p.holds.map(t => t.d))));
+    const outlines = [...f.querySelectorAll('.room-adds [data-room-add]')].map(b => ({ a: b.getAttribute('data-room-add'), loose: [...b.querySelectorAll('polygon')].filter(g => !g.closest('[data-room-name], .room-place')).length, slab: /^o/.test(b.getAttribute('data-room-add')) ? b.querySelectorAll('.room-place').length : 0 }));
     const first = look(), form = { longBox: f.querySelectorAll('textarea').length, how: /One line each|shelves Name/.test(f.textContent), firstIsPill: !!(f.firstElementChild && f.firstElementChild.matches('.pill.room-out') && f.firstElementChild.querySelector('.room-fig')), notYet: /not built yet/.test(f.textContent), photos: !!f.querySelector('.task-photos') };
     const shapes = (R.objects || []).map(o => JSON.stringify(roomShape_(R, o))), want = (R.objects || []).map(o => JSON.stringify(roomShape_(R, o)));
     const n0 = roomNow_(R).R.objects.length, pi = R.objects.findIndex(o => o.name === 'Printer'), add = q('[data-room-add="o' + pi + '"]'); if (add) add.click(); await sleep(300);
@@ -46,7 +56,11 @@ async function page(plant) {
     const tapped = ((q('.room-tapped') || {}).textContent || '').trim(), toolsShown = !!(q('.room-tools') && !q('.room-tools').hidden), pw = roomNow_(R).R.objects.find(o => o.name === 'Printer').w;
     const big = q('[data-room-act="bigger"]'); if (big) big.click(); await sleep(300); const pw2 = (roomNow_(R).R.objects[ROOM_SEL_ ? ROOM_SEL_.i : 0] || {}).w;
     roomSet_(f, lines); await sleep(400); const typed = look();
-    return { form, first, shapes, want, added, moved, saved: saved.slice(0, 2000), tapped, toolsShown, pw, pw2, typed, bad: ((q('.room-say') || {}).textContent || '') };
+    const TP = roomNow_(R).R, TPl = roomPlacement_(TP, roomBest_(TP).lay), kids = [...q('.room-out .room-fig').children], bb = g => { const v = [].concat(...[...g.querySelectorAll('polygon')].map(p => p.getAttribute('points').split(' ').map(s => s.split(',').map(Number)))); const xs = v.map(a => a[0]), ys = v.map(a => a[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const under = []; kids.forEach((g, io) => { if (!g.hasAttribute('data-room-i')) return; const i = +g.getAttribute('data-room-i'), on = TPl.places.find(p => p.holds.some(h => h.i === i)); if (!on) return; const a = bb(g);
+      kids.forEach((b, ip) => { if (ip >= io || !b.classList.contains('room-place')) return; const pl = TPl.places.find(p => p.k === +b.getAttribute('data-room-place')); if (!pl || pl.x !== on.x || pl.z <= on.z) return; const c = bb(b);
+        if (a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3]) under.push(g.getAttribute('data-room-name') + ' over ' + pl.name); }); });
+    return { under, taps, roomD: Pl.room.d, deep, outlines, form, first, shapes, want, added, moved, saved: saved.slice(0, 2000), tapped, toolsShown, pw, pw2, typed, bad: ((q('.room-say') || {}).textContent || '') };
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
@@ -65,6 +79,10 @@ function faults(read, plant) {
   const S = JSON.parse(read('data/room.json')), dup = g.shapes.filter((s, i) => g.shapes.indexOf(s) !== i);
   if (dup.length) out.push('kinds of object in data/room.json share one shape: ' + S.objects.filter((o, i) => g.shapes.indexOf(g.shapes[i]) !== i).map(o => o.name).join(', '));
   T.forEach(t => { const o = S.objects[t.i]; if (o && t.size[2] > o.h + 0.2) out.push(t.name + ' is drawn taller than its own height'); });
+  if (!(g.roomD <= g.deep + 0.01)) out.push('the room is drawn deeper than the places and objects it holds: ' + g.roomD + ' cm for ' + g.deep);
+  (g.outlines || []).filter(o => o.loose || o.slab).forEach(o => out.push('the add picture ' + o.a + ' draws more than the thing itself (room or shelf outline)'));
+  (g.taps || []).map(t => ({ name: t.name, w: t.w * PHONE_CARD, h: t.h * PHONE_CARD })).filter(t => Math.max(t.w, t.h) < MIN_TAP || Math.min(t.w, t.h) < MIN_TAP / 2).forEach(t => out.push(t.name + ' is drawn under a finger\'s size at iPhone 13 width: ' + t.w.toFixed(0) + ' x ' + t.h.toFixed(0) + ' px'));
+  if ((g.under || []).length) out.push('an object is drawn over the shelf above it: ' + g.under.join(', '));
   if (!g.added) out.push('an add tag tapped does not add the object to the saved room');
   if (!g.moved) out.push('an object dragged onto a place does not stay there in the saved room: ' + g.saved.split('\n').filter(l => /Laptop|, on/.test(l)).join(' | '));
   if (g.tapped !== 'Printer' || !g.toolsShown) out.push('an object tapped does not say its name with its tags: "' + g.tapped + '"');

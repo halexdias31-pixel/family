@@ -636,6 +636,9 @@ const SHARED_FIELDS_ = TASK_SHARED; /* schema.json kinds.task.details `shared: t
 function sharedRowPure_(id, data, nameOf, viewerId) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
+  /* AND WHO THAT IS, BY HANDLE (live walk, 26 Dec: a child's shared-with-me task named no maker, the adult being in none of the child's lists):
+     said by the server, which knows every account, so Made by reads it where the phone holds no row for them. tools/checks/made-by-shared.js */
+  if (S(data[by]) && nameOf) { const h = S(nameOf(S(data[by]))); if (h && h !== S(data[by])) o.made_by_name = h; }
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   return o;
 }
