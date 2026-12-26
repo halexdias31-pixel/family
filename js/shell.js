@@ -657,7 +657,7 @@ const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a 
 const cardFilePic_ = x => { const l = String((x && sees_(x, 'link') && x.link) || ''), t = /^https:\/\/drive\.google\.com\//.test(l) ? photoUrl_(playHref_(l)) : ''; return /\/thumbnail\?/.test(t) ? t : ''; };
 /* A PERSON'S PHOTO IS A DRIVE PHOTO ONLY (owner, 25 Dec): one uploaded through the site, kept in Drive and asked at sz=w400; any other link is
    ignored, and no photo draws nothing (no initial, no placeholder). tools/checks/face-crop.js */
-const drivePic_ = t => (/^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? t : '');
+const drivePic_ = t => ((typeof USER === 'undefined' || USER) && /^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? t : ''); /* a person's or place's photo; PRIVATE UNLESS SHARED (owner, 26 Dec): a guest is shown none, so never sent to a Google sign-in (tools/checks/guest-no-photo.js) */
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
