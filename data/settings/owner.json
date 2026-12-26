@@ -143,7 +143,8 @@
    "E-ink shows the card as it looks (owner, 26 Dec): tapping e-ink on any card (image, question, task) draws that card in black and white on the Waveshare screen.",
    "Games are each their own card (owner, 26 Dec): no console card holding games; each game is a card reached through the Finder like any other (replaces the earlier one-console idea).",
    "Speed reader is a task (owner, 26 Dec): you make a task and choose the text to read in it; it reads with you, with play and pause as tags. Not a button.",
-   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap."
+   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap.",
+   "The learning web can always get deeper without breaking (owner, 26 Dec): arbitrariness is killed in rounds, never all at once, so the web is built so a premise can later be derived from something deeper without rebuilding anything above it. Each step rests on what earlier steps say (their claims), never on how those were reached; turning a premise into a derived step only adds steps underneath it, and everything that follows stays as it is. The same holds for merging two premises into one or renaming one."
   ],
   "Docket": [
    "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
