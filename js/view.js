@@ -779,6 +779,11 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
   return pill_('row', { html: dots(0).concat(dots(SIGN_PIN_LEN), SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }) + signKeys_(); };
 let CARD_LISTEN_ = null; /* the one listening in progress (Speak), stopped by its tag */
+/* READ ALOUD SAYS THE WORDS, NEVER A DRAWING (feature audit, 26 Dec: "ABC19 cm10 cm. ABC is…": a figure's labels were spoken, run together, before
+   the stem): a figure, picture or drawing (figure, svg, img, canvas, math's hidden copy, aria-hidden) is left out of what is spoken.
+   tools/checks/read-aloud-words.js. because: should.word */
+const CARD_SAID_SKIP_ = 'figure, svg, img, canvas, picture, [aria-hidden="true"], .katex-mathml, .ans-fig';
+const cardSaid_ = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; if (k.matches && k.matches(CARD_SAID_SKIP_)) return ''; k.querySelectorAll(CARD_SAID_SKIP_).forEach(e => e.remove()); k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
@@ -793,8 +798,8 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if ((t === 'read' || t === 'speak') && CARD_TOOL_[k] === t) { if (t === 'read' && window.speechSynthesis) window.speechSynthesis.cancel(); if (t === 'speak' && CARD_LISTEN_) { try { CARD_LISTEN_.abort(); } catch (e) { /* already ended */ } CARD_LISTEN_ = null; } toolOff_(); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) sp.cancel();
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
-    const said = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset.say) return k.dataset.say; k.querySelectorAll('[data-say]').forEach(e => { e.textContent = e.dataset.say; }); return k.textContent; };
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = toolOff_; /* let go when read through; a voice that fails keeps it pressed until tapped again */ CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
+    const said = cardSaid_;
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).filter(x => x.trim()).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = toolOff_; /* let go when read through; a voice that fails keeps it pressed until tapped again */ CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
