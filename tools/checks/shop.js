@@ -11,7 +11,7 @@ function faults(read, plant) {
   if (plant === 'zero') ln = ln.replace("p == null ? sayRaw_({ w: 'order-price-unset' }) :", "p == null ? '\\u00a30.00' :");
   const a = ln.indexOf('const SHOP_ORDER = '), b = ln.indexOf('function orderPad_(');
   if (a < 0 || b < 0) return ['js/learn.js has no order code (SHOP_ORDER … orderPad_)'];
-  const items = [{ item_id: 'I063', title: 'Boxing gloves', price: 15, made_by: 'P001' }, { item_id: 'I001', title: 'Pencil', price: '', made_by: 'P001' }];
+  const items = [{ item_id: 'I063', title: 'Boxing gloves', price: 15, seller: 'P001' }, { item_id: 'I001', title: 'Pencil', price: '', seller: 'P001' }];
   const c = vm.createContext({ TASK_KINDS: { kinds: { shop: { sells: true } } }, STORE_: { idBase: 36 }, USER: { personId: 'P9' }, sayRaw_: o => o.w, stuffTasksBuild_: () => items });
   vm.runInContext(ln.slice(a, b) + ';this.o = { orderOf_: shopOrderOf_, orderSay_, orderPounds_ };', c);
   const O = c.o, ord = O.orderOf_(items[0], 'P9');
