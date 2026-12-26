@@ -61,6 +61,11 @@ function sayWords_(s) {
    reverse of sayWords_, so the address is one language (the records' own) and opens on any phone. js/shell.js addrRead_, pathAddr_ */
 function wordsEn_(s) {
   const t = String(s ?? ''), l = lang_(); if (l === 'en' || !t) return t;
+  /* A SITE WORD SAID IN THE PHONE'S LANGUAGE IS WRITTEN BACK AS ITS ENGLISH (live, 26 Dec: signed in under pt-BR, "Made by: Me" wrote
+     whose=Feito+por+mim): every word the site says by key (WORDS_LANG, text_), whole, as WORDS_FILE says it, as a derived word is. tools/checks/link-lang.js */
+  const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WF = typeof WORDS_FILE === 'object' ? WORDS_FILE : {};
+  const S = wordsEn_.said || (wordsEn_.said = {}), RS = S[l] || (S[l] = Object.keys(WL || {}).reduce((m, k) => { const v = WL[k]; if (typeof v === 'string' && typeof WF[k] === 'string' && !/[{}]/.test(v) && !(v.toLowerCase() in m)) m[v.toLowerCase()] = WF[k]; return m; }, {}));
+  if (t.toLowerCase() in RS) return RS[t.toLowerCase()];
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l]; if (!D) return t;
   const E = wordsEn_.once || (wordsEn_.once = {}), R = E[l] || (E[l] = Object.keys(D).reduce((m, k) => { if (typeof D[k] === 'string' && !(D[k].toLowerCase() in m)) m[D[k].toLowerCase()] = k; return m; }, {}));
   const cap = w => w.charAt(0).toUpperCase() + w.slice(1), one = x => { const k = R[x.toLowerCase()]; if (k) return /^[A-Z]/.test(x) ? cap(k) : k;
