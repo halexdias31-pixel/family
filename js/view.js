@@ -947,7 +947,7 @@ const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   return out; };
 /* THE FACE: its heading (a twin's named further), and its times. because: should.word (each word in one sense only: a task's own word) */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
-  let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
+  let head = (h === 'id' ? '' : sayWords_(x[h])) /* A HEADING THAT IS ONE OF THE SITE'S WORDS (Chess, Calculator, LEGO verifier) IN THE READER'S (pt-BR walk, 26 Dec): sayWords_ changes a whole word it has, nothing else */ || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
     .map(p => detailPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only so much at once) */
   if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a task's own word) */
