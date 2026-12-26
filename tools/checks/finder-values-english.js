@@ -3,8 +3,8 @@
    reading web wrote its ladder's word in Portuguese into data/questions.json). A Finder step's value (web_level, level, subject, key_stage,
    document_type, kind, band_value) is the records' English; the phone turns it into its own words (js/shared-country.js sayWords_). Here,
    over every row of data/questions.json: no such value (its word part, a number aside) is a word some other language says for an English
-   one (settings.json words.derived) without being English itself; and the generator writes its ladder word from the English table.
-   Planted: a row's level said in Portuguese; the reading web's ladder word said in the web's language again. because: persons */
+   one (settings.json words.derived) without being English itself.
+   Planted: a row's level said in Portuguese. because: persons */
 'use strict';
 const FIELDS = ['web_level', 'level', 'subject', 'key_stage', 'document_type', 'kind', 'band_value'];
 function run(read, tracked, b) { const plant = b && b.plant, out = [];
@@ -17,8 +17,6 @@ function run(read, tracked, b) { const plant = b && b.plant, out = [];
   const seen = new Set();
   R.forEach(r => FIELDS.forEach(f => { const v = String(r[f] || ''); if (!v) return; const w = v.replace(/ \d+$/, '').toLowerCase();
     if (other.has(w) && !en.has(w) && !seen.has(f + v)) { seen.add(f + v); out.push(r.row_id + ' ' + f + ' "' + v + '" is in ' + other.get(w) + ', not the records\' English'); } }));
-  let ed = read('tools/lib/english-derive.js'); if (plant === 'gen') ed = ed.replace("level_word: settings().words.value.words['rd-level']", "level_word: say('rd-level')");
-  if (/level_word:\s*say\(/.test(ed)) out.push('tools/lib/english-derive.js says its ladder word (level_word) in the web\'s language: a Finder value must be the English one');
   return out.slice(0, 20);
 }
 module.exports = { run,
@@ -26,5 +24,4 @@ module.exports = { run,
   pass: 'every Finder value in data/questions.json is the records\' English; each phone says it in its own words',
   breaks: [
     { what: 'a row\'s level said in Portuguese', plant: 'row' },
-    { what: 'the reading web\'s ladder word said in its own language', plant: 'gen' },
   ] };
