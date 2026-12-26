@@ -96,11 +96,14 @@ function render(placed, colours, opt, seed) {
         if (h - h0 > 2) occ += Math.min(1, (h - h0) / 8); } }
     ao[i] = occ / (dirs * 2);
   }
+  // THE SURFACE (opt.surface, tools/lego-surfaces.js): what the pieces lie on, if not the white sheet; opt.light dims the whole photo.
+  if (opt.surface) { const mm = LDU_MM / s; for (let i = 0; i < W * H; i++) if (id[i] < 0) { const c = opt.surface((i % W) * mm, Math.floor(i / W) * mm); col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; } }
+  const LIGHT = opt.light || 1, NOISE = 3 / Math.sqrt(LIGHT);
   const out = new Uint8Array((W / SS) * (H / SS) * 3), w = W / SS, h = H / SS, R2 = rng(seed ^ 0x9e3779b9);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
     let v = 0; for (let j = 0; j < SS; j++) for (let ii = 0; ii < SS; ii++) { const i = (y * SS + j) * W + x * SS + ii; v += col[i * 3 + k] * (1 - (id[i] < 0 ? 0.35 : 0.55) * ao[i]); }
-    const noise = (R2() + R2() + R2() - 1.5) * 3;
-    out[(y * w + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(v / (SS * SS) + noise)));
+    const noise = (R2() + R2() + R2() - 1.5) * NOISE;
+    out[(y * w + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(LIGHT * v / (SS * SS) + noise)));
   }
   // TRUTH: each piece's pixels' centre in the output image.
   const truth = placed.map((pl, pi) => { let sx = 0, sy = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (id[y * W + x] === pi) { sx += x; sy += y; n++; }

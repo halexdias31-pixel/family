@@ -7,7 +7,7 @@
 //   4. its colour: the median CIELAB of its inner, lit pixels, nearest of the palette (every Rebrickable colour, trans ones as seen on white);
 //   5. its part: the nearest of the reference pieces (measures of known parts, made the same way), size first, then the small picture.
 // Pure functions over an RGB(A) pixel array, the same in the page and in node (tools/lego-accuracy.js measures it).
-const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, srgbKneeSrc: 'IEC 61966-2-1 (sRGB)', srgbLinearSrc: 'IEC 61966-2-1 (sRGB)', srgbOffSrc: 'IEC 61966-2-1 (sRGB)', srgbGammaSrc: 'IEC 61966-2-1 (sRGB)', rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labKneeSrc: 'CIE 1976 L*a*b* (CIE 15)', labSlopeSrc: 'CIE 1976 L*a*b* (CIE 15)', labL: [116, 16], labA: 500, labB: 200, labASrc: 'CIE 1976 L*a*b*', labBSrc: 'CIE 1976 L*a*b*', sheetDelta: 3.5, minPx: 40, grid: 20, shadeSpan: 2, shadeFloor: 3, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16, hexSrc: 'base 16', bin: 0.15, binSrc: 'half the size gate (0.25-0.3): a piece needs its own bin and its neighbours only', levels: 15, levelsSrc: '4 bits a value: 2^4 - 1', sizeDp: 100, shadeWeight: 0.5, nibble: 4, sextet: 6, wallShare: 0.6, rub9: [335, 210], rub9Src: 'Really Useful Box 9 L clear (9C): internal 335 x 210 x 140 mm, external 395 x 255 x 155 (Cromwell, Viking listings)', a4: [297, 210], a4Src: 'ISO 216 A4', wallShareSrc: 'a wall runs most of the box side; pieces in one row cover far less' };
+const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, srgbLinear: 12.92, srgbOff: 0.055, srgbGamma: 2.4, srgbKneeSrc: 'IEC 61966-2-1 (sRGB)', srgbLinearSrc: 'IEC 61966-2-1 (sRGB)', srgbOffSrc: 'IEC 61966-2-1 (sRGB)', srgbGammaSrc: 'IEC 61966-2-1 (sRGB)', rgbX: [0.4124, 0.3576, 0.1805], rgbY: [0.2126, 0.7152, 0.0722], rgbZ: [0.0193, 0.1192, 0.9505], white: [0.95047, 1, 1.08883], labKnee: 0.008856, labSlope: 7.787, labKneeSrc: 'CIE 1976 L*a*b* (CIE 15)', labSlopeSrc: 'CIE 1976 L*a*b* (CIE 15)', labL: [116, 16], labA: 500, labB: 200, labASrc: 'CIE 1976 L*a*b*', labBSrc: 'CIE 1976 L*a*b*', sheetDelta: 3.5, surfaceK: 3, surfaceShare: 0.1, surfaceShareSrc: 'a surface colour is a tenth of its samples or more (a pattern’s ink), less is a speck', surfaceQ: 0.8, surfaceQSrc: 'tools/lego-accuracy.js --surface counter, 26 Dec: speckles are 14% of a granite’s samples, so its spread is read below them', surfaceMargin: 1.2, surfaceMarginSrc: 'tools/lego-accuracy.js --surface, 26 Dec: a fifth above the surface’s own spread', surfaceGain: 0.7, surfaceGainSrc: 'tools/lego-accuracy.js --surface bedsheet, 26 Dec: one more colour kept only if it cuts the spread by 30%', dimFloor: 0.38, dimFloorSrc: 'tools/lego-accuracy.js --surface dim (0.45 of the light) and counter (a grey near 0.34), 26 Dec: between them', dimTop: 0.9, dimTopSrc: 'a sheet in full light reads above 0.9 of white (tools/lego-render.js)', greyShare: 0.08, greyShareSrc: 'a light-grey surface: its channels within 8% of each other', shadowL: 0.85, shadowLSrc: 'tools/lego-render.js occlusion darkens the sheet by at most 0.35 of its light, L* (a cube root) by about 15%', ringShare: 1, ringMm: 1.3, ringMmSrc: 'tools/lego-accuracy.js, 26 Dec: a 2 x 4 brick measures 6761 px on the white sheet (ring and all) and 5257 on wood without it; 1.3 mm grown back matches', mmPerPx: 0.32, mmPerPxSrc: 'tools/lego-render.js DEFAULTS: 1 LDU = 0.4 mm at scale 1.25', minPx: 40, grid: 20, shadeSpan: 2, shadeFloor: 3, coreLeft: 0.2, coreMin: 6, lit: [0.8, 0.88, 0.95, 1], transSheet: 0.45, lightnessWeight: 0.6, sizeGate: [0.25, 0.3], weights: { len: 2, wid: 2, fill: 1.5, holes: 0.5, pic: 2 }, colourPerShape: 12, rareColour: 0.05, hex: 16, hexSrc: 'base 16', bin: 0.15, binSrc: 'half the size gate (0.25-0.3): a piece needs its own bin and its neighbours only', levels: 15, levelsSrc: '4 bits a value: 2^4 - 1', sizeDp: 100, shadeWeight: 0.5, nibble: 4, sextet: 6, wallShare: 0.6, rub9: [335, 210], rub9Src: 'Really Useful Box 9 L clear (9C): internal 335 x 210 x 140 mm, external 395 x 255 x 155 (Cromwell, Viking listings)', a4: [297, 210], a4Src: 'ISO 216 A4', wallShareSrc: 'a wall runs most of the box side; pieces in one row cover far less' };
 (function (root) {
   'use strict';
   var K = LEGO_RECOG_;
@@ -25,20 +25,100 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
   function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (p, q) { return p - q; }); return s[s.length >> 1]; }
   function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
 
+  function near(cs, l, a, b) { var m = Infinity; for (var k = 0; k < cs.length; k++) { var dl = l - cs[k][0], da = a - cs[k][1], db = b - cs[k][2], v = Math.sqrt(dl * dl + da * da + db * db); if (v < m) m = v; } return m; }
+  // the surface: k-means (k = 1..K.surfaceK, each centre holding at least K.surfaceShare of the samples); the k kept is the first whose spread
+  // (the K.surfaceQ quantile of each sample's distance to its nearest centre, times K.surfaceMargin) is not much bettered by one more centre
+  function surface(S) {
+    var med = [0, 1, 2].map(function (k) { return median(S.map(function (q) { return q[k]; })); }), best = null;
+    for (var k = 1; k <= K.surfaceK; k++) {
+      var c = [med]; while (c.length < k) { var far = null, fd = -1; S.forEach(function (q) { var v = near(c, q[0], q[1], q[2]); if (v > fd) { fd = v; far = q; } }); c.push(far.slice()); }
+      for (var it = 0; it < 8; it++) { var acc = c.map(function () { return [[], [], []]; });
+        S.forEach(function (q) { var bi = 0, bd = Infinity; c.forEach(function (cc, ci) { var v = near([cc], q[0], q[1], q[2]); if (v < bd) { bd = v; bi = ci; } }); acc[bi][0].push(q[0]); acc[bi][1].push(q[1]); acc[bi][2].push(q[2]); });
+        c = acc.map(function (a, ci) { return a[0].length ? [median(a[0]), median(a[1]), median(a[2])] : c[ci]; }); var n = acc.map(function (a) { return a[0].length; }); }
+      if (k > 1 && Math.min.apply(null, n) < S.length * K.surfaceShare) break;
+      var dd = S.map(function (q) { return near(c, q[0], q[1], q[2]); }).sort(function (p, q) { return p - q; }), sp = dd[Math.floor(dd.length * K.surfaceQ)] * K.surfaceMargin;
+      if (best && sp > best.spread * K.surfaceGain) break;
+      var order = n.map(function (v, i) { return i; }).sort(function (p, q) { return n[q] - n[p]; });
+      best = { c: order.map(function (i) { return c[i]; }), spread: sp };
+      if (sp <= K.sheetDelta) break;                                                       // as even as a sheet: one colour is enough
+    }
+    return best;
+  }
+  function shade(cs, l, a, b, T) { for (var k = 0; k < cs.length; k++) { var da = a - cs[k][1], db = b - cs[k][2]; if (l < cs[k][0] && l >= cs[k][0] * K.shadowL && Math.sqrt(da * da + db * db) <= T) return true; } return false; }
+  // a patch of shade is a shadow when the pieces it touches outweigh it (a ring round a piece); else it is a piece seen by its shading
+  // (white on white, trans-clear), with the bits of edge it touches
+  function unshadow(fg, sh, w, h) {
+    var lab = new Int32Array(w * h).fill(-1), size = [], st = [], i, p, px, py, dx, dy, qx, qy, q;
+    for (i = 0; i < w * h; i++) { if (!fg[i] || lab[i] >= 0) continue; var id = size.length, n = 0; st.push(i); lab[i] = id;
+      while (st.length) { p = st.pop(); n++; px = p % w; py = (p - px) / w;
+        for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { qx = px + dx; qy = py + dy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue; q = qy * w + qx; if (fg[q] && lab[q] < 0) { lab[q] = id; st.push(q); } } }
+      size.push(n); }
+    var seen = new Uint8Array(w * h), comp, kept = [], widths = [];
+    for (i = 0; i < w * h; i++) { if (!sh[i] || seen[i]) continue; var touched = {}, tsum = 0, inner = 0; comp = []; st.push(i); seen[i] = 1;
+      while (st.length) { p = st.pop(); px = p % w; py = (p - px) / w; comp.push(p); var by = false;
+        for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { qx = px + dx; qy = py + dy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue; q = qy * w + qx;
+          if (fg[q]) { by = true; if (!touched[lab[q]]) { touched[lab[q]] = 1; tsum += size[lab[q]]; } } else if (sh[q] && !seen[q]) { seen[q] = 1; st.push(q); } }
+        if (by) inner++; }
+      if (comp.length > tsum * K.ringShare) kept.push(comp); else if (inner) widths.push(comp.length / inner); }
+    // the shadow's own width, from this photo's rings (area over inner edge): a piece seen by its shading loses that much of its outside,
+    // so it measures as a coloured piece does, without its shadow
+    var rw = widths.length ? Math.round(median(widths)) : 0, mk = new Uint8Array(w * h);
+    kept.forEach(function (c) { c.forEach(function (q) { fg[q] = 1; mk[q] = 1; }); });
+    for (var it = 0; it < rw; it++) { var off = [];
+      for (i = 0; i < w * h; i++) if (mk[i]) { px = i % w; py = (i - px) / w; var edge = px === 0 || py === 0 || px === w - 1 || py === h - 1 || !fg[i - 1] || !fg[i + 1] || !fg[i - w] || !fg[i + w]; if (edge) off.push(i); }
+      off.forEach(function (q) { fg[q] = 0; mk[q] = 0; }); }
+  }
+  function grow(m, w, h, r, within) {
+    for (var it = 0; it < r; it++) { var o = m.slice(), diag = it % 2 === 1;
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = y * w + x; if (m[i]) continue;
+        var on = (x > 0 && m[i - 1]) || (x < w - 1 && m[i + 1]) || (y > 0 && m[i - w]) || (y < h - 1 && m[i + w]) ||
+          (diag && ((x > 0 && y > 0 && m[i - w - 1]) || (x < w - 1 && y > 0 && m[i - w + 1]) || (x > 0 && y < h - 1 && m[i + w - 1]) || (x < w - 1 && y < h - 1 && m[i + w + 1])));
+        if (on && (!within || within[i])) o[i] = 1; }
+      m = o; }
+    return m;
+  }
+  function specks(m, w, h, n) {
+    var seen = new Uint8Array(w * h), st = [], comp;
+    for (var i = 0; i < w * h; i++) { if (!m[i] || seen[i]) continue; comp = []; st.push(i); seen[i] = 1;
+      while (st.length) { var p = st.pop(), px = p % w, py = (p - px) / w; comp.push(p);
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var qx = px + dx, qy = py + dy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue; var q = qy * w + qx; if (m[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
+      if (comp.length < n) comp.forEach(function (q) { m[q] = 0; }); }
+    return m;
+  }
+  function open1(m, w, h) {
+    var e = new Uint8Array(w * h), o = new Uint8Array(w * h), x, y, dx, dy, ok;
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { ok = 1; for (dy = -1; dy <= 1 && ok; dy++) for (dx = -1; dx <= 1; dx++) if (!m[(y + dy) * w + x + dx]) { ok = 0; break; } e[y * w + x] = ok; }
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) if (e[y * w + x]) for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) o[(y + dy) * w + x + dx] = 1;
+    return o;
+  }
   // 1-2. THE PIECES' REGIONS. img: {w, h, data, ch (3 or 4)}. Returns [{pix: [indices], x0, y0, x1, y1}].
   function segment(img, opt) {
     opt = opt || {};
     var w = img.w, h = img.h, d = img.data, ch = img.ch || 3, T = opt.delta || K.sheetDelta, minPx = opt.minPx || K.minPx;
-    var L = new Float32Array(w * h), A = new Float32Array(w * h), B = new Float32Array(w * h);
-    for (var i = 0; i < w * h; i++) { var c = lab(d[i * ch], d[i * ch + 1], d[i * ch + 2]); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }
-    var bl = [], ba = [], bb = [], within = opt.within;
-    // ON A SHEET (scaleFromSheet's region): the sheet's own colour is the median inside it, and only it is looked at; the table is not the sheet
-    if (within) { for (i = 0; i < w * h; i += 3) if (within[i]) { bl.push(L[i]); ba.push(A[i]); bb.push(B[i]); } }
-    else for (var x = 0; x < w; x += 2) [x, (h - 1) * w + x].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
-    if (!within) for (var y = 0; y < h; y += 2) [y * w, y * w + w - 1].forEach(function (j) { bl.push(L[j]); ba.push(A[j]); bb.push(B[j]); });
-    var sl = median(bl), sa = median(ba), sb = median(bb);
+    var within = opt.within, edge = [];
+    // THE SURFACE'S SAMPLES: inside the sheet when there is one, else the photo's border (pieces are placed away from it)
+    if (within) { for (var i = 0; i < w * h; i += 3) if (within[i]) edge.push(i); }
+    else { for (var x = 0; x < w; x += 2) edge.push(x, (h - 1) * w + x); for (var y = 0; y < h; y += 2) edge.push(y * w, y * w + w - 1); }
+    // EXPOSURE FROM THE PHOTO: a plain light-grey surface is a white sheet in less light, so the photo is brought up until it is white
+    // (a dim room); a coloured or dark surface says nothing about the light and is left as it is.
+    var g = [0, 1, 2].map(function (k) { return median(edge.map(function (j) { return d[j * ch + k]; })); }), gm = (g[0] + g[1] + g[2]) / 3, gain = [1, 1, 1];
+    if (gm > K.byte * K.dimFloor && gm < K.byte * K.dimTop && Math.max(g[0], g[1], g[2]) - Math.min(g[0], g[1], g[2]) < gm * K.greyShare) gain = g.map(function (c) { return K.byte / c; });
+    var L = new Float32Array(w * h), A = new Float32Array(w * h), B = new Float32Array(w * h), cl = function (v) { return v > K.byte ? K.byte : Math.round(v); };
+    for (i = 0; i < w * h; i++) { var c = lab(cl(d[i * ch] * gain[0]), cl(d[i * ch + 1] * gain[1]), cl(d[i * ch + 2] * gain[2])); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }
+    // THE SURFACE'S OWN COLOURS AND SPREAD (a patterned sheet has two, wood a band of browns, carpet a speckle): up to K.surfaceK centres
+    // by k-means over the samples; a pixel is a piece where it is farther from every centre than the samples themselves mostly are.
+    var cs = surface(edge.map(function (j) { return [L[j], A[j], B[j]]; }));
+    T = Math.max(T, cs.spread);
     var fg = new Uint8Array(w * h);
-    for (i = 0; i < w * h; i++) { var dl = L[i] - sl, da = A[i] - sa, db = B[i] - sb; if ((!within || within[i]) && Math.sqrt(dl * dl + da * da + db * db) > T) fg[i] = 1; }
+    // a SHADOW is the surface a little darker, the same hue: not a piece, on any surface (so a piece measures the same on white or wood)
+    // A white piece on a white sheet is all such shade: a patch of shade that touches no piece is a piece itself; one that does is its shadow.
+    // A PLAIN SURFACE (one colour, as even as a sheet) shows each piece's shadow ring, and the references (drawn on white) carry it: kept.
+    // A TEXTURED ONE hides the ring in its grain: shadows go, specks go (opened by a pixel), and each piece is grown back by the ring's
+    // width (K.ringMm, as the references measure it), so a piece measures alike on the sheet and on the wood.
+    var textured = cs.spread > K.sheetDelta || cs.c.length > 1, sh = new Uint8Array(w * h);
+    for (i = 0; i < w * h; i++) if ((!within || within[i]) && near(cs.c, L[i], A[i], B[i]) > T) { if (textured && shade(cs.c, L[i], A[i], B[i], T)) sh[i] = 1; else fg[i] = 1; }
+    if (textured) { unshadow(fg, sh, w, h); fg = specks(open1(fg, w, h), w, h, minPx); fg = grow(fg, w, h, Math.round(K.ringMm / (opt.mmPerPx || K.mmPerPx)), within); }
+    var sl = cs.c[0][0], sa = cs.c[0][1], sb = cs.c[0][2];
     var lab_ = new Int32Array(w * h).fill(-1), regions = [], stack = [];
     for (i = 0; i < w * h; i++) {
       if (!fg[i] || lab_[i] >= 0) continue;
@@ -53,7 +133,7 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
       }
       regions.push({ id: id, pix: pix, x0: x0, y0: y0, x1: x1, y1: y1 });
     }
-    return { regions: regions.filter(function (r) { return r.pix.length >= minPx; }), L: L, A: A, B: B, sheet: [sl, sa, sb], label: lab_, w: w, h: h };
+    return { textured: textured, regions: regions.filter(function (r) { return r.pix.length >= minPx; }), L: L, A: A, B: B, sheet: [sl, sa, sb], label: lab_, w: w, h: h };
   }
 
   // 3-4. ONE REGION'S MEASURES.
@@ -168,8 +248,9 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
   // A whole photo: every piece with its best part and colour.
   function recognise(img, mmPerPx, refs, pal, opt) {
     opt = opt || {};
-    var seg = segment(img, opt.sheet && opt.sheet.within ? Object.assign({}, opt, { within: opt.sheet.within }) : opt);
-    return seg.regions.filter(function (r) { return !opt.sheet || r.pix.length < opt.sheet.area / 4; }).map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
+    var seg = segment(img, Object.assign({}, opt, { mmPerPx: mmPerPx }, opt.sheet && opt.sheet.within ? { within: opt.sheet.within } : {}));
+    var found = seg.regions.filter(function (r) { return !opt.sheet || r.pix.length < opt.sheet.area / 4; }).map(function (r) { var m = measure(seg, r, mmPerPx), p = partOf(m, refs, 5), c = colourOf(m, pal), j = decide(m, p, pal, opt.coloursOf);
+    found.textured = seg.textured; return found;
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
   }
   // REFERENCES AS DATA (tools/lego-refs.js writes them, the page reads them): sorted into size bins (log length x log width), so a piece

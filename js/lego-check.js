@@ -33,7 +33,9 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   }
   // sure: every batch's photos agree at least as the measured gate, the set typed or ahead by its measured margin, every weighed batch fits
   function sure(st, T) {
-    if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length) return false;
+    // SURE ONLY WHERE MEASURED: the gates are measured on a plain sheet; photos on a textured surface (wood, carpet, a pattern) are counted,
+    // but sure only once gates measured on such surfaces say so (T.textured)
+    if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length || (st.textured && !T.textured)) return false;
     return st.agree.every(function (a) { return a >= T.agree; }) && (st.typed || st.margin >= T.margin) && st.weights.every(function (w) { return !w || w.fits; });
   }
   // THE CHECK: batches [{photos: [pieces found...], weight: typed or null}]; D: readers (js/lego-data.js) with total(set), refs, pal; opt {set, T}
@@ -57,7 +59,9 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
         out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
         out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, opt.T && opt.T.tol);
-        out.sure = !out.left && out.progress.verdict != null && sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
+        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); });
+        out.textured = rough;
+        out.sure = !out.left && out.progress.verdict != null && sure({ textured: rough, agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
     });
   }
@@ -66,12 +70,14 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
   // (with the sheet: only inside it, against the sheet's own colour, so the table around it is never the background)
   function measures(img, mmPerPx, rect, within) {
-    var seg = Rr().segment(img, within ? { within: within } : {}), b = rect || [0, 0, seg.w - 1, seg.h - 1];
-    return seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+    var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx } : { mmPerPx: mmPerPx }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
+    var ms = seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+    ms.textured = seg.textured; return ms;
   }
   function piecesOf(ms, refs, pal, coloursOf) {
-    return ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
+    var got = ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
+    got.textured = !!ms.textured; return got;
   }
   // JOINED LUMPS (owner: pieces are taken apart first): a found piece no LEGO part's reference comes near in size or shape is pieces still
   // joined (or not one piece at all); the card says so, photo by photo
