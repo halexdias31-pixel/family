@@ -51,6 +51,13 @@ jobs:
           # yet and 737c678 was published): the API's list lags the event that started this run.
           [ "${{ github.event.workflow_run.conclusion }}" = success ] && green="$green
           ${{ github.event.workflow_run.head_sha }}"
+          # A HAND-STARTED RUN'S OWN HEAD TOO, when its Checks passed (26 Dec, run 51928537824: dispatched on 9b89a86, green, but the list above
+          # lagged and db4b852 was published, so "Live is the run's head" went red): asked by its sha, which the list's lag does not touch.
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            h=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?head_sha=${{ github.sha }}&status=success&per_page=5" --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].head_sha // empty' || true)
+            [ -n "$h" ] && green="$green
+          $h"
+          fi
           green=$(echo "$green" | sed 's/^ *//')
           git fetch -q --depth=200 origin main
           sha=$(git rev-list origin/main | grep -m1 -xF -f <(echo "$green") || true)
@@ -68,8 +75,11 @@ jobs:
     with:
       sha: ${{ needs.tip.outputs.sha }}
     secrets: inherit
+  # THE FRONT END STARTS BESIDE THE BACK END (deploy speed, 26 Dec: it waited ~3 minutes for the backend job, then a runner, before its own
+  # checkout, install and browsers): those run at once, then "The back end is live" waits for the backend job and stops red unless it passed,
+  # so nothing read from the Ledger or the backend, and nothing published, comes before the new backend, as before.
   deploy:
-    needs: [tip, backend]
+    needs: [tip]
     if: needs.tip.outputs.go == '1'
     runs-on: ubuntu-latest
     environment:
@@ -85,6 +95,35 @@ jobs:
           node-version: '22'
       - name: Install the build tools
         run: npm ci --no-audit --no-fund
+      # WEBKIT FOR THE IPHONE SIGN-IN (live-check webkitSignIn); a failed install only skips that step, said.
+      # 11 Dec (run 48816679877): --with-deps sat ~30 min in apt before the download. Now: the browser cached by Playwright's pinned
+      # version, apt deps bounded on their own, and the whole step capped, so it can never hang the deploy.
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-webkit-${{ steps.pw.outputs.v }}
+      - name: WebKit
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          timeout 240 sudo env PATH="$PATH" npx playwright install-deps webkit || echo "::warning::WebKit system deps not installed"
+          timeout 90 npx playwright install webkit
+          # CHROMIUM TOO, while the backend is pushed (the live step installs it again: a no-op once here)
+          { timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium; } >/dev/null 2>&1 || echo "::warning::Chromium not installed early"
+      - name: The back end is live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 120); do
+            r=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?filter=latest&per_page=50" --jq '[.jobs[] | select(.name | startswith("backend"))] | map(.status + ":" + (.conclusion // "")) | join(" ")' || echo "")
+            case "$r" in
+              "") ;;
+              *in_progress*|*queued*|*waiting*|*pending*) ;;
+              *) echo "backend: $r"; case "$r" in *completed:failure*|*completed:cancelled*|*completed:timed_out*|*completed:skipped*) echo "::error::the backend did not go live ($r)"; exit 1;; esac; exit 0;;
+            esac; sleep 10
+          done; echo "::error::the backend job did not finish in 20 minutes"; exit 1
       # THE ONE-OFF JOBS FIRST (tools/jobs-wait.js; owner 8 Dec): those booked by `?ping=setup` run a moment later, so their Ledger changes reach this deploy; bounded, never fails.
       - name: Wait for the one-off jobs
         timeout-minutes: 7
@@ -176,21 +215,6 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-      # WEBKIT FOR THE IPHONE SIGN-IN (live-check webkitSignIn); a failed install only skips that step, said.
-      # 11 Dec (run 48816679877): --with-deps sat ~30 min in apt before the download. Now: the browser cached by Playwright's pinned
-      # version, apt deps bounded on their own, and the whole step capped, so it can never hang the deploy.
-      - id: pw
-        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-webkit-${{ steps.pw.outputs.v }}
-      - name: WebKit
-        continue-on-error: true
-        timeout-minutes: 6
-        run: |
-          timeout 240 sudo env PATH="$PATH" npx playwright install-deps webkit || echo "::warning::WebKit system deps not installed"
-          timeout 90 npx playwright install webkit
       # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
       # THE LIVE WALK AND THE PAPERS, SIDE BY SIDE (26 Dec: one after the other they held the deploy queue ~8 of its ~15 minutes while
       # merges came every few minutes, so live fell behind): the papers (tools/paper-cards.js --live: eight papers, each must show its cards
