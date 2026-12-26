@@ -256,7 +256,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
      (sweep, 22 Dec: Info cards › any › KS4 offered A-Level, and choosing it turned a card's stated KS4 into KS5 alone, so the screen emptied) */
   const stated = all.filter(v => schoolSense_(v) === 'stage'), from = (chosen.length ? chosen : exams).map(examStages_);
   /* (and only it: STA's KS2 English papers, stated KS2 and holding SATs, which spans KS1 and KS2, were listed under KS1, live 26 Dec) */
-  return stated.length ? stated : [...new Set([].concat(...from))]; };
+  return [...new Set(stated.concat(...from.map(e => (e.some(v => stated.indexOf(v) !== -1) ? e.filter(v => stated.indexOf(v) !== -1) : e))))]; }; /* (an exam narrowed to the stages the record states where it spans them, else whole: a practical stating 'SATs, KS3, GCSE' spans KS1 to KS4) */
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
