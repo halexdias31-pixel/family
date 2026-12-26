@@ -343,7 +343,7 @@ function nextStepsNow_(tasks) {
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
   const split = new Map(ok.map(([f]) => { const n = new Map(); let got = 0; vals.get(f).forEach(s => { if (s.size) got++; s.forEach(v => n.set(v, (n.get(v) || 0) + 1 / s.size)); });
     const p = [...n.values()].map(c => c / (got || 1)), h = -p.reduce((a, q) => a + (q > 0 ? q * Math.log2(q) : 0), 0);
-    return [f, { cover: got / (tasks.length || 1), even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
+    return [f, { cover: f.some ? 1 : got / (tasks.length || 1) /* A DETAIL ONLY SOME HOLD (`some`: whose it is) SPLITS EVERY CARD, holding it or not (owner, 26 Dec: find your own tasks by Made by: Me, early): it covers all. tools/checks/made-me-first.js */, even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
   const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
   const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || x.groups - y.groups || y.even - x.even; };
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
