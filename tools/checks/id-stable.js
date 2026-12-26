@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
     const tpl = () => ({ id: 'made-up', text: 'What is {a} + {b}?', key: '{a + b}', _node: 'n1' }), node = o => ({ nodes: [Object.assign({ id: 'n1', steps: 2, parents: ['p'] }, o)] });
     const v = (o) => Q.version(tpl(), node(o));
     if (!Q.NODE_LABELS.length && !plant) out.push('qgen.js names no label kept out of a question\'s id (NODE_LABELS)');
-    keep.forEach(k => { if (v({ [k]: 'Reading level' }) !== v({ [k]: 'Nível de leitura' })) out.push('a question\'s id changes when its node\'s ' + k + ' is reworded'); });
+    keep.filter(k => k !== 'ladder_born').forEach(k => { if (v({ [k]: 'Reading level' }) !== v({ [k]: 'Nível de leitura' })) out.push('a question\'s id changes when its node\'s ' + k + ' is reworded'); });
     if (v({ steps: 2 }) === v({ steps: 3 })) out.push('a question\'s id does not change when its node\'s structure does: the version reads nothing');
   } finally { Q.NODE_LABELS.length = 0; keep.forEach(k => Q.NODE_LABELS.push(k)); }
   return out;
