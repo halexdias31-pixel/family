@@ -43,9 +43,9 @@ function check(plant) {
   if (plant) { const [a, b] = PLANTS[plant]; if (!src.includes(a)) return ['plant ' + plant + ' did not apply']; src = src.replace(a, b); }
   fs.writeFileSync(py, src); fs.writeFileSync(path.join(tmp, 'make.py'), MAKE);
   fs.writeFileSync(lay, JSON.stringify({ layout: 'columns', columns: 2, start: '^(\\d{1,2})\\.(?:\\s|$)' }));
-  const m = spawnSync('python3', ['-I', path.join(tmp, 'make.py'), pdf], { encoding: 'utf8' });
+  const m = spawnSync('python3', [path.join(tmp, 'make.py'), pdf], { encoding: 'utf8' });
   if (m.status) return ['the made-up paper was not drawn: ' + m.stderr.slice(-200)];
-  const r = spawnSync('python3', ['-I', py, pdf, lay], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('python3', [py, pdf, lay], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   fs.rmSync(tmp, { recursive: true, force: true });
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the made-up paper was not read: ' + String(r.stderr).slice(-300)]; }
   const Q = n => o.questions.find(q => q.q === n) || { lines: [], withheld: [], figs: 0 }, out = [];
