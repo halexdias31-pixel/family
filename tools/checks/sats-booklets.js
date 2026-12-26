@@ -53,6 +53,9 @@ function run(read, tracked, plant) {
   const t = (plant.bookletText || P.bookletText)(BOOKLET), ps = t.split('\n\n');
   if (ps.length !== 3 || !/^Are tenrecs social\?/.test(ps[2])) bad.push('bookletText did not keep the booklet\'s three paragraphs (' + ps.length + ')');
   if (/Contents|For more copies|Crown copyright|Third-party|^\s*4\s*$/m.test(t)) bad.push('bookletText kept the cover, a page number or the publisher\'s back page');
+  /* (2b) a picture read as one long line of letters, on an otherwise clean page, and a scan site's stamp, are not words (KS2 2016) */
+  { const t2 = (plant.bookletText || P.bookletText)(BOOKLET.replace(/\f/, '\fDownloaded from www.example.co.uk\n6 . > ®V v2 “ , ! : 7 >= ae : Kod ORE Ga walk . Bg ae —- we 4 ~ * "a ’ Pat wa\n'));
+    if (/Kod ORE|Downloaded from/.test(t2) || t2.split('\n\n').length !== 3) bad.push('bookletText kept a picture read as a line of letters, or a scan site\'s stamp'); }
   /* (3) the door takes a booklet, id and text only */
   const ctx = {}; vm.createContext(ctx);
   try { vm.runInContext(plant.door != null ? plant.door : read('backend/library-machine.gs'), ctx); } catch (e) { bad.push('backend/library-machine.gs did not load: ' + e.message); return bad; }
@@ -102,6 +105,7 @@ module.exports = { run,
     { what: 'a SATs paper of two parts made', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: () => ({ rows: [] }) }); } },
     { what: 'a booklet with no card', inserts: JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/inserts.json'), 'utf8')).filter(r => r.insert_id !== 'INS-STA-P-STA-KS2-2024-R') },
     { what: 'the reader sends a booklet under another id', idOf: pid => 'INS-' + pid },
+    { what: 'a picture read as one line kept', bookletText: s => P.bookletText(s.replace(/Downloaded from[^\n]*\n/, '')) + '\nKod ORE' },
     { what: 'page furniture kept', bookletText: s => String(s).replace(/\f/g, '\n\n') },
     { what: 'a door that takes anything as a booklet', door: 'function libMachineInsertOk_(r) { return true; }' },
     { what: 'a door with no booklets', door: 'function libMachineRowOk_(r) { return true; }' },
