@@ -7,7 +7,7 @@
    must be caught. because: owner+should.once */
 'use strict';
 const vm = require('vm');
-const SENDISH = /^(send|share-image|share-link|eink|eink-show|print-own|airprint|email|mail)$/;
+const SENDISH = /^(send|share-image|share-link|eink|eink-show|print|print-own|airprint|email|mail)$/; /* a Print tag too (owner, 26 Dec: a bundle is a shop order task) */;
 function faults(read, plant) {
   const out = [];
   let K = require('../lib/kinds-text.js').text(read), L = read('js/learn.js'), V = read('js/view.js'), H = read('js/shell.js');
