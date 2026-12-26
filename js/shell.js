@@ -190,6 +190,7 @@ let DETAIL_N_ = {};
    learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. DETAIL_N_ is every detail's
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
 let DETAIL_C_ = null;
+const heldOut_ = x => typeof LEARN_HELD_ === 'object' && (LEARN_HELD_.has(x) || LEARN_HELD_.has(recSrc_(x))); /* a paper never offered: withheld whole, or nothing to answer (learn.js) */
 function stepCount_(out) {
   const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.steps || []).filter(f => f.active !== false);
   const FS = TASK_KINDS.steps || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
@@ -198,6 +199,7 @@ function stepCount_(out) {
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.detail) === -1 && !((L.tried || []).indexOf(f.detail) !== -1 && tried)), plain: stepPlain_(f) }; };
     DETAIL_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
     if (L) F.forEach(f => { if (DETAIL_C_.rule.get(f).pre) (L.sets[f.detail] || []).forEach(t => detailBump_(f, t, 1)); }); }
+  out = out.filter(x => !heldOut_(x)); /* a paper never offered (learn.js LEARN_HELD_) is never counted, as the build's counts leave it */
   const C = DETAIL_C_, now = new Set(out);
   C.recs.forEach((c, x) => { if (!now.has(x)) { detailRecAdd_(c, -1); C.recs.delete(x); } });
   out.forEach(x => { if (!C.recs.has(x)) { const c = stepRecOf_(x, L, F); C.recs.set(x, c); detailRecAdd_(c, 1); } });
@@ -397,7 +399,7 @@ const kept_ = (tasks, but) => { const by = new Map(); STUFF.filters.forEach(f =>
   /* each chosen detail found once, not once a record (a detail not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [detailDef_(fd), vs]);
   const A = defs.map(([F]) => detailAnswers_(tasks, F));
-  return tasks.filter((x, i) => !(typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x)) /* a wholly withheld paper (learn.js) */ && !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
+  return tasks.filter((x, i) => !(typeof heldOut_ === 'function' && heldOut_(x)) /* a wholly withheld paper (learn.js) */ && !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.detail, v: ANY_, any: '1' }, text: sayRaw_({ w: 'any' }) }); /* just Any (owner, 25 Dec: the word `any`), first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS DETAIL (owner, 9 Dec): "set" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose tasks are all questions the person has answered is filled too. because: site.form+should.true */
@@ -849,7 +851,7 @@ function* nextWarmSteps_(base, field, value) {
 const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   /* AN ADDRESS NAMING A VALUE NOTHING HOLDS DROPS IT (owner's link to a withheld paper, 26 Dec: "Any set", and Any never moved on): on the
      address's own first paint, a step it named that empties the screen leaves the address too, so what it says is what shows. tools/checks/addr-drop.js */
-  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length) STUFF.base.pop(); if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */

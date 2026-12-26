@@ -31,7 +31,7 @@ async function walk() {
   const facets = (TASK_KINDS.steps || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
-  const look1 = keep => { DETAIL_PAINT_++; if (typeof ANS_V_ === 'number') ANS_V_++; /* LEARN.tried set whole here, past its Proxy */ const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, recSrc_(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
+  const look1 = keep => { DETAIL_PAINT_++; if (typeof ANS_V_ === 'number') ANS_V_++; /* LEARN.tried set whole here, past its Proxy */ const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, recSrc_(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => (LIB_ROW_.has(r) || SLICE_ROW_.has(r)) && !LEARN_HELD_.has(r)) /* nor a paper offered with nothing to answer (learn.js) */, per = {}, o = {}, sl = {};
     /* each record's kind, slice and place in it asked once a pass, not once a facet (the same answers, a fraction of the lookups) */
     const meta = recs.map(([x, r]) => { const sIn = SLICE_ROW_.has(r), i = sIn ? SLICE_ROW_.get(r) : -1; let at = -1;
       if (keep && sIn) { const c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size); at = c.ids.get(r.row_id); }

@@ -21,7 +21,7 @@ async function page(plant) {
       const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.step.detail).map(b => b.dataset.v);
       const offered = c ? nextRowsData_(all, items, c.step).filter(r => r.f === c.step.detail).flatMap(r => r.v) : [];
       const held = c ? [...new Set([].concat(...items.map(x => detailOwn_(c.step, x))))] : [];
-      const exact = {}; if (whole) (TASK_KINDS.steps || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.detail] = v.size; });
+      const exact = {}; if (whole) (TASK_KINDS.steps || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.filter(x => !heldOut_(x)) /* a paper never offered is never counted */.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.detail] = v.size; });
       /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
          facetsRead name it) answers it, so counting only those kinds' records skips nothing */
       const skipped = !whole ? [] : (TASK_KINDS.steps || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.detail + ' (carried by ' + f.kinds.join(', ') + ')'));

@@ -4,7 +4,7 @@
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question';
 const NAMED = h => h.indexOf('set=Paper+2') !== -1; /* the address still names the withheld set */
-const KEEP = 'if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length) STUFF.base.pop();';
+const KEEP = "if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop();";
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 8000,
