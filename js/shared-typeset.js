@@ -359,7 +359,7 @@ function mmlParse_(toks) {
     /* TERMS SET APART STAY APART (owner, 25 Dec: Edexcel 2025 P2 Q29's "a, 3a, 4a" read "a3a4a"): a space between two terms with no sign
        between them is a gap, drawn and read as one, never a product. tools/checks/math-render.js */
     if (t.k === 'sp') { const L = it[it.length - 1], R = nb(i, 1);
-      if (L && /^(num|id|fn|grp|frac|txt)$/.test(L.k) && R && /^(num|id|fn|open|frac|rad|brk)$/.test(R.k)) it.push(atom('gap', '<mspace width="0.8em"></mspace>', ','));
+      if (L && /^(num|id|fn|grp|frac|txt)$/.test(L.k) && R && /^(num|id|fn|open|frac|rad|brk)$/.test(R.k)) it.push(atom('gap', '<mtext>\u2003</mtext>', ','));
       continue; }
     if (t.k === 'open') {
       const shut = { '(': ')', '[': ']', '{': '}' }[t.v]; let d = 0, j = i;

@@ -27,7 +27,7 @@ const SAMPLES = [
   { what: 'a unit upright, a variable italic (owner, 25 Dec: Edexcel 2025 P2 Q22b "11m²")', key: '11', accept: '',
     html: '<p>Each bag covers an area of 11m<sup>2</sup>. Simplify 3<i>m</i> + 2</p>', want: [/<msup><mi mathvariant="normal">m<\/mi><mn>2<\/mn><\/msup>/, /<mn>3<\/mn><mi>m<\/mi><mo>\+/] },
   { what: 'terms set apart stay apart (owner, 25 Dec: Edexcel 2025 P2 Q29 "a3a4a")', key: '13', accept: '',
-    html: '<p>The first three terms are <i>a</i> &nbsp; 3<i>a</i> &nbsp; 4<i>a</i></p>', want: [/<mi>a<\/mi><mspace[^>]*><\/mspace><mn>3<\/mn><mi>a<\/mi><mspace[^>]*><\/mspace><mn>4<\/mn>/] },
+    html: '<p>The first three terms are <i>a</i> &nbsp; 3<i>a</i> &nbsp; 4<i>a</i></p>', want: [/<mi>a<\/mi><mtext>\u2003<\/mtext><mn>3<\/mn><mi>a<\/mi><mtext>\u2003<\/mtext><mn>4<\/mn>/] },
 ];
 /* a part's label is words, never the maths face (owner, 25 Dec: "part (a)" italic) */
 const PART = '<p>How does this affect your answer to part (<i>a</i>)? And (<i>ii</i>)?</p>', PART_UP = '<p>How does this affect your answer to part (a)? And (ii)?</p>';
