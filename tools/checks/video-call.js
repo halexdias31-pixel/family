@@ -64,7 +64,7 @@ function vmFaults(read, plant) {
   if (n && (n.jwt || n.why !== 'member')) out.push('someone not on the lesson got a pass: ' + JSON.stringify(n).slice(0, 200));
   const g = ask('');
   if (g && g.jwt) out.push('a guest got a pass');
-  props.JAAS_PRIVATE_KEY = 'PASTE_HERE';
+  props.JAAS_PRIVATE_KEY = JSON.parse(read('data/settings/settings.json')).video.value.unset; /* the placeholder, as settings.json says it */
   const u = ask('P2');
   if (u && (u.jwt || u.why !== 'keys')) out.push('a key still PASTE_HERE was used as set: ' + JSON.stringify(u).slice(0, 200));
   return out;
