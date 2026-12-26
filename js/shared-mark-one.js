@@ -57,6 +57,8 @@ const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? 
    `verdict` what was stored ('sent', 'right', 'wrong': a stored one is marked again by the marker as it is now), `A` the question's answer
    definition, `D` the marking data (rows and word frequencies). { ok: true | false | null, got, of } — got/of absent where no marks apply;
    ok null is "Can not be marked yet". */
+const markLeadKey_ = (key, of) => { const m = /^\s*(\S+)\s+(\d{1,2})(?=[A-Za-z]|\s|$)/.exec(String(key == null ? '' : key).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '));
+  return m && of && +m[2] === of && /\d/.test(m[1]) ? m[1] : null; };
 function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */
   if (!x || !A || markIsScheme_(x, A) || markKeyLost_(x, A)) return { ok: null };
   const F = A.form || {}, g = String(given == null ? '' : given), of = Number(x.marks) || 0;
@@ -79,6 +81,10 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
   /* FOLLOW-THROUGH (owner, 25 Dec): marked on their own earlier answer where the scheme says ft; only ever more, never above the scheme's */
   const ft = ok !== true && g.trim() && typeof markFollow_ === 'function' ? markFollow_(x, g, A, earlier) : null;
   if (ft && (!G || ft.marks > G.got)) { G = { got: ft.marks, of: ft.of }; if (ft.marks >= ft.of) ok = true; }
+  /* THE SCHEME LINE'S OWN VALUE (25 Dec: OCR's key cells hold the whole line, "–3 1FT FT (–their (b) ÷ 10)", "30 5 B1 for 1350 …", so a plain
+     right answer never matched it): the one value before the line's marks figure, where that figure is the question's own marks, is a key */
+  const lead = ok !== true && g.trim() ? markLeadKey_(x[A.key], of) : null;
+  if (lead && markAnswer_(Object.assign({}, x, { [A.key]: lead }), g, verdict, A, D) === true) { ok = true; G = { got: of, of }; }
   return G ? { ok, got: G.got, of: G.of } : { ok };
 }
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markVerdict_, markKeyParts_, markIsScheme_, markAsks_, markPublic_, markSchemeWords_, markOne_ });

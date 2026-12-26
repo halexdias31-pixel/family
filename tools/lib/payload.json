@@ -66,7 +66,6 @@
    "full_name": "Test Admin",
    "first_name": "Test",
    "last_name": "Admin",
-   "listed": "yes",
    "city": "London",
    "headline": "Runs the place"
   },
@@ -76,7 +75,6 @@
    "full_name": "Ada Tutor",
    "first_name": "Ada",
    "last_name": "Tutor",
-   "listed": "yes",
    "city": "London",
    "headline": "Maths and further maths, GCSE to A-Level",
    "adjective_1": "patient",
@@ -92,7 +90,6 @@
    "titles": [
     "Head of Boxing"
    ],
-   "listed": true,
    "pending": false,
    "title": "Ada Tutor",
    "handle": "ada",

@@ -11,13 +11,14 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const LIVE = process.argv.includes('--live'), PLANTS = process.argv.includes('--plants');
+const SCHEME_MS = 60 * 1000; /* the longest a Mark scheme's words may be asked before it is a fault (a backend's cold start and retries) */
 const N = process.argv.includes('--all') ? 1e9 : +arg('--sample', LIVE ? 8 : 4), LIMIT = +arg('--limit', LIVE ? 20 : 12) * 1000, SEED = arg('--seed', String(Date.now() / 864e5 | 0));
 const SITE = LIVE ? (process.env.LIVE_SITE || 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/') : null;
 const FIELDS = ['subject', 'madeBy', 'exam', 'examYear', 'month', 'tier', 'set']; /* the Finder's own steps, as a person's tapped address holds them */
 /* page furniture that must never reach a question's words (live, 25 Dec) */
 const JUNK = [['item-code', '\\b[A-Z]{1,2}\\d{6}\\b'], ['bullet', '^[•·▪●]$'], ['turn-over', '\\bturn\\s+over\\b'], ['copyright', '©|\\bcopyright\\b|\\bucles\\b|\\bpearson education ltd\\b'],
   ['do-not-write', 'do\\s+not\\s+write\\s+(outside|in\\s+this|in\\s+the)|\\bdo not write\\b'], ['page-footer', '^page\\s+\\d+(\\s+of\\s+\\d+)?$|\\*[A-Z]?\\d{5,}[A-Z0-9]*\\*|\\b(IB|WMP|SP)\\/[A-Z0-9]+\\/[A-Z][a-z]{2}\\d{2}\\b|^blank page$|^end of questions$']];
-const ANY = /^\s*Does not matter\s*$/; /* the Finder's any-answer choice */
+const ANY = '[data-any="1"]'; /* the Finder's any-answer choice, by what it is (js/shell.js anyPill_ data any), never by its word (owner, 25 Dec: Any) */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 async function main() {
@@ -34,12 +35,12 @@ async function main() {
   const files = async (pg, plant) => { if (plant === 'silent') await pg.route('**/data/q/w/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })); };
   /* WHICH PAPERS: every question set in the library, one per board and level first (seeded order), then the rest by seed */
   const p0 = await (await ctx()).newPage(); await backend(p0);
-  await p0.goto(base + '#type=Task&category=Questions'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
+  await p0.goto(base + '#type=Task&category=Answer'); await p0.waitForFunction(() => typeof learnLoad_ === 'function', null, { timeout: 60000 });
   const papers = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
     const qs = new Set(); Object.keys(LEARN.slices).forEach(i => ((LEARN.slices[i] || {}).rows || []).forEach(x => { if (x && x.kind === 'question' && x.paper_id && x.active !== 'False' && /\S/.test(String(x.lib_has || '')) && ((LEARN.slices[i] || {}).status || {})[x.row_id] !== 'broken') qs.add(x.paper_id); })); /* (a withheld row is never offered: js/learn.js gone) */
     const C = LEARN.index.cards || [], out = []; (Array.isArray(C) ? C : Object.values(C)).forEach(T => { if (/^@?family$/i.test(String(T.company || ''))) return; /* a past paper, never an @family set */ if (T.kind !== 'document' || !qs.has(T.paper_id) || !/question/i.test(String(T.document_type || ''))) return;
-      const q = ['type=Task', 'category=Questions'], have = {};
+      const q = ['type=Task', 'category=Answer'], have = {};
       F.forEach(f => { const d = typeof detailDef_ === 'function' && detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') { q.push(f + '=' + encodeURIComponent(w).replace(/%20/g, '+')); have[f] = w; } });
       q.push('paperSide=Question', 'question=%E2%88%97', 'outOf=%E2%88%97'); const code = (d => d && detailOwn_(d, T)[0])(typeof detailDef_ === 'function' && detailDef_('paperCode')); out.push({ id: T.paper_id, code: code == null ? '' : String(code), at: q.join('&'), group: [have.madeBy || T.exam_board, have.exam || have.keyStage || T.level].join('|') }); });
     return out; }, FIELDS);
@@ -68,17 +69,17 @@ async function main() {
     if (kept) { c = slot.c; pg = slot.pg; slot.uses++; } else { if (slot && slot.c) await slot.c.close().catch(() => {}); c = await ctx(); pg = await c.newPage(); await backend(pg, plant); await files(pg, plant);
       if (slot) { await pg.route(/\.(png|jpe?g|gif|webp|woff2?|ttf|mp4|mp3)(\?|$)/i, r => r.abort()); Object.assign(slot, { c, pg, uses: 1 }); } }
     const t = Date.now();
-    if (kept) { await pg.evaluate(() => { location.hash = '#type=Task&category=Questions'; }); await pg.waitForFunction(() => !document.querySelector('#s-stuff article.card'), null, { timeout: 8000 }).catch(() => {}); await pg.evaluate(a => { location.hash = '#' + a; }, p.at); }
+    if (kept) { await pg.evaluate(() => { location.hash = '#type=Task&category=Answer'; }); await pg.waitForFunction(() => !document.querySelector('#s-stuff article.card'), null, { timeout: 8000 }).catch(() => {}); await pg.evaluate(a => { location.hash = '#' + a; }, p.at); }
     else await pg.goto(base + '#' + p.at);
     /* the leaf is reached as a person would: any further step (its marks, a part) answered "Does not matter" once it is offered */
     let n = 0, taps = 0; while (Date.now() - t < LIMIT) { n = await pg.evaluate(() => document.querySelectorAll('#s-stuff article.card').length).catch(() => 0); if (n) break;
-      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])', { hasText: ANY }).first();
+      if (taps < 6) { const b = pg.locator('#s-stuff button:not([disabled]):not([aria-busy="true"])' + ANY).first();
         if (await b.count().catch(() => 0)) { const was = await pg.evaluate(() => location.hash); await b.click({ timeout: 1000 }).catch(() => {}); if (await pg.evaluate(() => location.hash) !== was) taps++; } }
       await pg.waitForTimeout(250); }
     const ms = Date.now() - t;
     /* no card, but the Finder still asking a step: the paper's own answer to that step is not among its choices (live, 25 Dec: KS2 2019 papers
        offered only under KS1 names). A class of its own: the paper cannot be reached, not a slow one. */
-    const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !new RegExp(a).test(b.textContent)).length, ANY.source).catch(() => 0);
+    const asking = n ? 0 : await pg.evaluate(a => [...document.querySelectorAll('#s-stuff button')].filter(b => !b.matches(a)).length, ANY).catch(() => 0);
     /* ONE SHAPE FOR EVERY CARD (live, 25 Dec: Q2 and Q18b of AQA 2019 1H, words of a stacked fraction hugged narrow and "0" "of 1" floated
        beside them): on every question card, nothing drawn after the words sits on the words' line, and the marks open the tag row with the
        first action tag. Plant "beside": the words' line break taken away (css/030-card.css) and a card's words made short, as Q2's were. */
@@ -99,12 +100,16 @@ async function main() {
           const out = d.querySelector('[data-f="outOf"]'), sch = d.querySelector('[data-t="scheme"]');
           return { q: num, empty: !t && !d.querySelector('.words img, .words svg, img, svg'), junk, marks: !!(out && /\d/.test(out.textContent)), scheme: !!sch }; }); }, JUNK);
       if (words.some(x => x.scheme)) { words.schemeOpens = false; /* tapped again while not shown pressed: a tap on tags being redrawn is lost */
-        for (const t1 = Date.now(); Date.now() - t1 < 15000;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
-            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return 'wait';
+        /* WAITED ON THE LOAD ITSELF, NOT A CLOCK (25 Dec: deploys red on "opened to nothing" that opened when walked again: the scheme's words
+           are asked of the backend when it opens, and a slow answer outran a fixed 15 s): while its words are still asked (store.js askCount_
+           'words:') it waits, up to SCHEME_MS; asked and answered with nothing drawn, it is empty at once (a quiet second after the last ask). */
+        let quiet = 0; for (const t1 = Date.now(); Date.now() - t1 < SCHEME_MS;) { const st = await pg.evaluate(() => { const a = [...document.querySelectorAll('#s-stuff article.card')].find(a => a.querySelector('[data-t="scheme"][aria-pressed="true"]'));
+            if (!a) return 'off'; const sc = [...a.querySelectorAll('[data-toggles] ~ *')].map(e => e.textContent).join(' '); if (!/\S/.test(sc)) return typeof askCount_ === 'function' && askCount_('words:') ? 'wait' : 'answered';
             /* THE SCHEME IS NOT THE QUESTION (coordinator gap audit, 25 Dec: Edexcel A Level 2017 P1 Q11d(i) showed its stem as its scheme) */
             const n = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), w = n(sc), q = n((a.querySelector('.words') || {}).textContent);
             return w.length > 20 && q && (q.includes(w) || w.includes(q)) ? 'stem' : 'shown'; }).catch(() => 'off');
-          if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; } if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
+          if (st === 'shown' || st === 'stem') { words.schemeOpens = true; words.schemeStem = st === 'stem'; break; }
+          if (st === 'answered') { if ((quiet += 500) > 1000) break; } else quiet = 0; if (st === 'off') await pg.locator('#s-stuff [data-t="scheme"]').first().click({ timeout: 2000 }).catch(() => {}); await pg.waitForTimeout(500); } } }
     if (!slot) await c.close(); return { n, ms, bad, words, asking }; };
   const faults = ids.filter(id => !papers.some(p => p.id === id)).map(id => id + ': not listed');
   if (process.argv.includes('--unique') && shared.length) faults.push(sharedN + ' papers share ' + shared.length + ' addresses: a Finder step does not tell them apart');
@@ -115,7 +120,7 @@ async function main() {
     const F = [], C = [], c = (k, id, why) => C.push([k, id, why]), f0 = 0, mine = [];
     if (!r.n) { F.push(p.id + ': no question card within ' + LIMIT / 1000 + ' s'); mine.push('no-cards');c(r.err ? 'walk-error' : r.asking ? 'not-in-finder' : 'no-cards', p.id, r.err || (r.asking ? 'a step still asked, ' + r.asking + ' choice(s), none its own' : '')); }
     if (r.bad.length) { F.push(p.id + ' card shape: ' + r.bad.join('; '));c('card-shape', p.id, r.bad[0]); }
-    const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks && !W.some(y => y.q !== x.q && String(y.q).startsWith(x.q) && /^[a-z]/.test(String(y.q).slice(String(x.q).length)))) /* (a shared start, "6c" over 6c(i), (ii), asks nothing and has no marks: owner, 25 Dec) */, j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
+    const W = r.words; if (W) { const e = W.filter(x => x.empty), m = W.filter(x => !x.marks && !W.some(y => y !== x && String(y.q).startsWith(x.q) && (y.q === x.q ? !!y.marks : /^[a-z.(]/.test(String(y.q).slice(String(x.q).length)) || (/^\d$/.test(String(y.q).slice(String(x.q).length)) && !!y.marks && W.filter(z => String(z.q).startsWith(x.q) && String(z.q).length === String(x.q).length + 1).length >= 2)))) /* (a shared start, "6c" over 6c(i), (ii), "5" over 5.1, or set over a one-part question of its number, AQA 7182 Nov 2020 06, asks nothing and has no marks: owner, 25 Dec) */, j = W.filter(x => x.junk.length), s = W.filter(x => x.scheme);
       if (e.length) { F.push(p.id + ': ' + e.length + ' question(s) with no words (Q' + e.map(x => x.q).join(', Q') + ')');c('empty-words', p.id, 'Q' + e.map(x => x.q).slice(0, 5).join(', Q')); }
       if (m.length) { F.push(p.id + ': ' + m.length + ' question(s) with no marks total');c('no-marks', p.id, 'Q' + m.map(x => x.q).slice(0, 5).join(', Q')); }
       const jk = {}; j.forEach(x => x.junk.forEach(h => { const k = h.split(' ')[0]; (jk[k] = jk[k] || []).push('Q' + x.q + ' ' + h.slice(k.length + 1)); }));
@@ -145,7 +150,9 @@ async function main() {
     const failed = {}; walk.forEach(p => { if (res[p.id].F.length) failed[p.id] = res[p.id].C.map(x => x[0]); });
     const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), held = Array.isArray(q) ? q : q.rows || [];
     const machine = await J('machine'), rows = held.concat(Array.isArray(machine) ? machine : machine.cards || []), sums = await J('sums');
-    fs.writeFileSync(hid, JSON.stringify(require('./lib/paper-hidden.js').made(failed, rows, sums)) + '\n');
+    const H = require('./lib/paper-hidden.js'), pf = arg('--prev', ''), prev = pf && fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : null;
+    const file = H.carried(H.made(failed, rows, sums), prev, walk.map(p => p.id)); /* the papers this walk could not see stay hidden (paper-hidden.js carried) */
+    fs.writeFileSync(hid, JSON.stringify(file) + '\n'); if (prev) console.log('paper-cards: ' + (Object.keys(file.failed).length - Object.keys(failed).length) + ' paper(s) hidden by the last walk and not walked now kept hidden');
     console.log('paper-cards: ' + Object.keys(failed).length + ' failing paper(s) written to ' + hid + ' (not offered until their words change); ' + (walk.length - Object.keys(failed).length) + ' shown'); }
   console.log('paper-cards: classes: ' + Object.keys(classes).map(k => k + ' ' + classes[k].length).join(', '));
   if (PLANTS) { const r = await open(list[0], 'beside'); if (!r.bad.length) faults.push('plant "beside" (the marks beside short words) was not caught'); else console.log('  plant beside: caught (' + r.bad[0] + ')'); }

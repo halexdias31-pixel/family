@@ -10,7 +10,7 @@ function needed(rd) {
   const S = {}; vm.runInNewContext(rd('js/shared-subjects.js') + ';this.S = SUBJECTS;', S);
   const vw = rd('js/view.js'), pl = vw.match(/^const PLURAL_ = [^\n]*$/m), P = {}; vm.runInNewContext((pl ? pl[0] : 'const PLURAL_ = w => w;') + 'this.P = PLURAL_;', P);
   const K = require('../lib/site-data.js').json('data/settings/kinds.json'), out = new Set(S.S.list);
-  Object.keys(K.activities || {}).filter(a => a !== 'say').forEach(a => out.add(P.P(String(K.activities[a].noun || a))));
+  Object.keys(K.activities || {}).filter(a => a !== 'say').forEach(a => out.add(K.activities[a].plural ? String(K.activities[a].plural) : P.P(String(K.activities[a].noun || a))) /* its own plural where given (view.js activityWord_) */);
   Object.values(K.kinds || {}).forEach(k => { const it = k.items; if (!it || !it.from || !it.as || !/\.json$/.test(it.from)) return;
     let rows; try { const j = JSON.parse(fs.readFileSync(path.join(R, it.from), 'utf8')); rows = Array.isArray(j) ? j : Object.values(j).find(Array.isArray); } catch (e) { return; }
     if (!rows) return;

@@ -15,7 +15,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const OUT = path.resolve(arg('out', path.join(require('os').tmpdir(), 'spot-sample'))), N = +arg('n', 40), RND = +arg('random', 2);
 const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/');
 const API = require('./live-check.js').apiUrl(), M = require('./lib/paper-maths.js'), PDFT = require('./lib/pdf-text.js');
-const ANY = (s => { const f = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'doesnt-matter' && typeof o[k] === 'string') return o[k]; const r = f(o[k]); if (r) return r; } return ''; }; return f(s); })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))); /* the site's own words for no choice */
+const ANY = (s => { const f = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'any' && typeof o[k] === 'string') return o[k]; const r = f(o[k]); if (r) return r; } return ''; }; return f(s); })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))); /* the site's own words for no choice */
 
 /* WHAT MAKES A QUESTION ODD, read from its public card alone (weights: the likelier a fault, the higher) */
 const ODD = [
@@ -77,14 +77,14 @@ async function cardShot(br, s, png) {
     /* THE CARD'S OWN ADDRESS FIRST (a walk through the choices could not reach Corbett or a board's paper): its paper as the site names it
        (js/view.js paperName_, the board said for a publisher's sheet), its number and part; the walk below only where that shows no card */
     const nm = String(s.d.name || '').replace(/ \u2014 .*$/, ''), b = String(s.d.exam_board || '').trim(), mk = String(s.d.company || '').trim();
-    const direct = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', set: b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && nm.indexOf('(' + b + ')') < 0 ? nm + ' (' + b + ')' : nm, question: String(s.q.question) });
+    const direct = new URLSearchParams({ type: 'Task', category: 'Answer', subject: s.d.subject || '', set: b && mk && mk.indexOf(b) < 0 && b.indexOf(mk) < 0 && nm.indexOf('(' + b + ')') < 0 ? nm + ' (' + b + ')' : nm, question: String(s.q.question) });
     if (s.q.part) direct.set('part', String(s.q.part));
     await pg.goto(SITE + '#' + direct.toString(), { waitUntil: 'load' });
     for (let k = 0; k < 25 && !(await pg.locator('article.card').count()); k++) await pg.waitForTimeout(1000);
     if (await pg.locator('article.card').count()) { await pg.waitForTimeout(4000); await pg.screenshot({ path: png, fullPage: true }); return await pg.evaluate(() => location.hash); }
     /* AN ADDRESS THE SITE DROPS (its paper is not among the shown: withheld, tools/lib/library-schema.js) is said as withheld, never walked to another card */
     if (!new URLSearchParams(String(await pg.evaluate(() => location.hash)).slice(1)).get('set')) { await pg.screenshot({ path: png, fullPage: true }); return 'withheld'; }
-    const p = new URLSearchParams({ type: 'Task', category: 'Questions', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || '') });
+    const p = new URLSearchParams({ type: 'Task', category: 'Answer', subject: s.d.subject || '', madeBy: s.d.company === 'Corbett Maths' ? 'Corbettmaths' : (s.d.company || '') });
     await pg.goto(SITE + '#' + p.toString(), { waitUntil: 'load' }); await pg.waitForTimeout(15000);
     const want = [s.d.name, s.d.worksheet, String(s.q.question), s.q.part ? String(s.q.part) : '', s.q.marks ? 'of ' + s.q.marks : '', s.d.exam_board, s.d.year, s.d.level, s.d.paper_code, 'Question'].concat(String(s.d.key_stage || '').split(/,\s*/).reverse()).filter(Boolean).map(String);
     /* a choice tapped once is not tapped again (one that changes nothing is passed over for the next) */

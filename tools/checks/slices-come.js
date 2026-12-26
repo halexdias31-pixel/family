@@ -4,7 +4,7 @@
    fitting GCSE: 7 slices over the limit, none fetched). because: site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const AT = '#type=Task&category=Questions&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97&topic=%E2%88%97'; /* any topic: the topics are asked before the sets (owner, 22 Dec) */
+const AT = '#type=Task&category=Answer&exam=GCSE&subject=Maths&madeBy=Edexcel&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97&topic=%E2%88%97'; /* any topic: the topics are asked before the sets (owner, 22 Dec) */
 const WANT = 3; /* Edexcel GCSE Maths' three papers, each a choice (the company worksheets this once counted, 84 at GCSE, were retired 22 Dec) */
 const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
   /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */

@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const STILL = '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }';
 /* each screen: the pills tapped from home ("@key" the site's own words for key, text_; "x?" only where it shows; "*" the first choice of each facet until a card shows) */
 /* the first screen is the first split of the stored data (owner, 10 Dec: Task | Person); one's own list is Task › Made by me (the Docket) */
-const SCREENS = [['home', []], ['task', ['Task']], ['questions', ['Task', 'GCSE?', 'Questions', 'Maths?', '*']], ['docket', ['Task', '@made-mine']], ['person', ['Person']]];
+const SCREENS = [['home', []], ['task', ['Task']], ['questions', ['Task', 'GCSE?', 'Answer', 'Maths?', '*']], ['docket', ['Task', '@made-mine']], ['person', ['Person']]];
 const WIDTHS = [390, 1280], WHO = ['guest', 'admin'], SCHEMES = ['dark', 'light'], NOW = 1796900000000; /* both screens' colours (15 Dec) */
 
 async function shoot(out) {
@@ -36,7 +36,7 @@ async function shoot(out) {
       let ok = true;
       for (const s of steps) {
         if (s === '*') { for (let k = 0; k < 12 && !(await pg.locator('article.card .item').count()); k++) {
-          const d = pg.locator('#s-stuff > p.chips:not(:first-child) button').filter({ hasNotText: /^\s*Does not matter\s*$/ });
+          const d = pg.locator('#s-stuff > p.chips:not(:first-child) button:not([data-any="1"])');
           if (!(await d.count())) break; await d.first().click(); await pg.waitForTimeout(1200); } continue; }
         const opt = s.endsWith('?'), t = s[0] === '@' ? await pg.evaluate(k => text_(k), s.slice(1)) : s.replace(/\?$/, ''), b = pills(pg).filter({ hasText: new RegExp('^\\s*' + t + '\\s*$') });
         if (!(await b.count())) { if (opt) continue; ok = false; break; }

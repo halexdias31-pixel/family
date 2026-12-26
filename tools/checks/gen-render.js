@@ -27,7 +27,7 @@ async function page(plant) {
   const ONE = await pg.evaluate(async ([W, F]) => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
     const one = {}; learnRows_().forEach(x => { const m = /^Q-GEN-(?:[A-Z]+-)*(.+?)-[0-9a-f]{8}-/.exec(x.row_id || ''); if (m && W.indexOf(m[1]) !== -1 && !one[m[1]]) one[m[1]] = x; });
-    const out = {}; Object.keys(one).forEach(k => { const T = one[k], q = ['type=Task', 'category=Questions'];
+    const out = {}; Object.keys(one).forEach(k => { const T = one[k], q = ['type=Task', 'category=Answer'];
       F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
       q.push('paperSide=Question'); out[k] = { row_id: T.row_id, question: String(T.question), marks: Number(T.marks) || 1, at: q.join('&') }; });
     return out; }, [[...want], ADDR_FIELDS]);

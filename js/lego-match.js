@@ -1,3 +1,4 @@
+// @lazy (loaded with js/lego-check.js when a LEGO check card is first drawn)
 // THE SET FROM ITS PIECES, AND WHAT IS MISSING (LEGO check, owner 25 Dec). Pure, with the data passed in (js/lego-data.js in the page,
 // files in node), so the same code runs in both.
 //   count(batches): each batch photographed several times ("shaken"): a part/colour's count in the batch is its median over the photos,
@@ -37,14 +38,20 @@ const LEGO_MATCH_ = { rel: 0.15, relSrc: 'tools/lego-data.js weights vs public w
         return { set: c[0], partScore: c[1], score: got / Math.sqrt(sum(counts) * (sum(need) || 1)) }; }); }));
     }).then(function (l) { return l.sort(function (a, b) { return b.score - a.score; }); });
   }
-  function progress(counts, inv, names) {
+  // THE VERDICT (complete / incomplete / not sure yet): with tol (measured on the tune half by tools/lego-accuracy.js, in sure.json) the
+  // net shortfall (pieces short less pieces counted beyond the set's need: a misread piece is one short and one over, a missing one only
+  // short) is complete at or under tol.completeAt, incomplete over tol.incompleteAbove, and between them null: more photos. Without tol,
+  // complete only when no shortfall goes beyond the spares.
+  function progress(counts, inv, names, tol) {
     var need = {}, spare = {};
     inv.p.forEach(function (r) { var k = key(r[0], r[1]); if (r[3]) spare[k] = (spare[k] || 0) + r[2]; else need[k] = (need[k] || 0) + r[2]; });
     var total = sum(need), missing = [], short = 0, uncovered = false;
     Object.keys(need).forEach(function (k) { var m = need[k] - Math.min(need[k], counts[k] || 0); if (!m) return; short += m;
       if (m > (spare[k] || 0)) uncovered = true;
       var pc = k.split('|'); for (var i = 0; i < m; i++) missing.push({ part: pc[0], color: +pc[1], name: names ? names[pc[0]] : pc[0] }); });
-    return { total: total, missing: missing, percent: total ? 100 * (total - short) / total : 0, complete: !uncovered };
+    var extra = 0; Object.keys(counts).forEach(function (k) { extra += Math.max(0, counts[k] - (need[k] || 0)); });
+    var net = short - extra, verdict = !tol ? (uncovered ? 'incomplete' : 'complete') : net <= tol.completeAt ? 'complete' : net > tol.incompleteAbove ? 'incomplete' : null;
+    return { total: total, missing: tol && verdict === 'complete' ? [] : missing, percent: total ? 100 * (total - short) / total : 0, complete: verdict === 'complete', verdict: verdict, net: net };
   }
   // THE WEIGHT CHECK (owner: each batch weighed, box tared): the batch's counted pieces x their estimated grams against the typed grams.
   // The typed number's own resolution says how exact it is ("152" = to 1 g, "152.4" = to 0.1 g); each estimate is allowed LEGO_MATCH_.rel.

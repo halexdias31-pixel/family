@@ -107,6 +107,12 @@ function misprints(text) {
     if (a && b && b.n === a.n + 2 && x.n !== a.n + 1 && x.n < a.n) at.filter(y => y.n === x.n && y.i >= x.i && y.i < b.i).forEach(y => { L[y.i] = y.pre + String(a.n + 1) + L[y.i].slice(y.pre.length + String(y.n).length); }); });
   return L.join('\n');
 }
+/* a stem's own id where its question is one part, so never the question's (Q-…-06 and its shared start Q-…-06-s) */
+const STEM_OWN = '-s';
+/* (never a shared start: the answer space's own words, "You may use this space to plan your answer", "Extra space") */
+/* (nor a part's own answer, set after its marks as AQA sets it: "[1 mark]" then "Tick (✓) one box" and its choices, 8461 June 2025 1F; its lettered choices "A It is an emotional … process", 7182 Nov 2020 01) */
+const STEM_ASK = /^\s*(?:(?:[Tt]ick|[Cc]ircle|[Ss]hade|[Dd]raw|[Cc]omplete|[Ww]rite|[Cc]hoose|[Ll]abel|[Uu]nderline|[Jj]oin|[Mm]atch|[Ff]ill|[Pp]ut|[Cc]ross)\b|[A-E]\s+[A-Z][a-z])/;
+const STEM_NOT = /\b(?:use this space|space (?:for|to) (?:plan|your)|extra space|plan your answer|answer (?:all|the) questions?)\b/i;
 function parts(text, paperId, loose, dotted) {
   if (!loose && !dotted) text = misprints(text);
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
@@ -156,7 +162,9 @@ function parts(text, paperId, loose, dotted) {
     /* a part printed on its own, "(b)" or "(ii)", belongs to the question above: a letter is its next part, a roman numeral a part of that */
     const k = cur && (/^\s{0,14}((?:\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?\s*)+)(?=\s*\S|\s*$)/.exec(line) ||
       /* a mark scheme's table may print a part bare, "    b    ..." or "          ii   ..." */
-      (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)));
+      (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)) ||
+      /* (the very next letter, set in however far, before its words: 9BS0 June 2023 Paper 1's "(c) Using the data in Extract F" laid out at column 68) */
+      (!loose && !dotted && (m => m && m[1].slice(1, 2) === String.fromCharCode(((/\d([a-h])$/.exec(cur.id) || [])[1] || '`').charCodeAt(0) + 1) ? m : null)(/^\s*(\([a-h]\))(?=\s+[A-Z])/.exec(line))));
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -169,8 +177,23 @@ function parts(text, paperId, loose, dotted) {
     }
     if (cur) cur.text += '\n' + line;
   });
+  /* WORDS SET AFTER A QUESTION'S MARKS, BEFORE THE NEXT NUMBER, ARE THE NEXT QUESTION'S SHARED START (walk, 25 Dec: AQA 7182 Nov 2020 Paper 1,
+     "A researcher investigated retrieval failure … Table 1" printed under 05.3's [1 mark], the start of 06 to 08, read as 05.3's words): a
+     sentence below a question's last "[n marks]" or "(Total for Question n …)" goes to the next question's stem (`from` the question it sat in) */
+  if (!loose && !dotted) out.forEach((x, i) => { const y = out[i + 1], same = y && y.q === x.q; if (!y || (same && (!x.part || !y.part))) return;
+    /* (within a question too, a part's marks line "(4)" (marks set last, never AQA's "[2 marks]", set before the part's answer space) then the next part's context: 9BS0 June 2023 Paper 1's "Deliveroo could adopt …" read as 1d's, the start of 1e) */
+    const L = x.text.split('\n'); let e = -1; L.forEach((l, k) => { if ((!same && /\[\d{1,2}(?: marks?)?\]\s*$/i.test(l)) || /\(Total for Question \d+ is \d+ marks?\)/i.test(l) || /^\s*\(\d{1,2}\)\s*$/.test(l)) e = k; });
+    const tail = e < 0 ? [] : L.slice(e + 1), said = tail.filter(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /^\s*[A-Z][a-z]*(?:\s+[A-Za-z,'’]+){4,}/.test(l));
+    if (!said.length || tail.some(l => STEM_ASK.test(l))) return;
+    const at = tail.findIndex(l => !FURNITURE.test(l.trim()) && !FURNITURE_MORE.test(l.trim()) && !STEM_NOT.test(l) && /[A-Za-z]{2,}(?:\s+\S+){2,}/.test(l));
+    x.text = L.slice(0, e + 1).concat(tail.slice(0, at)).join('\n'); tail.splice(0, at);
+    /* (to a part of this question, or to a question of one part, its own words: never a start card over a single card, which would sort after it) */
+    if (same || !out.some(w => w.q === y.q && w.part)) { y.text = tail.join('\n') + '\n' + y.text; return; }
+    const st = out.find(z => z.q === y.q && !z.part && out.some(w => w.q === y.q && w.part));
+    if (st) { st.text = tail.join('\n') + '\n' + st.text; st.from = x.q; }
+    else out.splice(i + 1, 0, { q: y.q, part: '', id: y.id.replace(/[a-z.]*$/, '') + STEM_OWN, text: tail.join('\n'), from: x.q, stem: true }); });
   /* a question number before its parts is a stem: kept apart (S-), since where its words sit varies by transcriber */
-  return out.map(x => (!x.part && out.some(y => y.q === x.q && y.part) ? Object.assign(x, { id: 'S-' + x.id }) : x))
+  return out.map(x => (x.stem ? Object.assign(x, { id: 'S-' + x.id }) : !x.part && out.some(y => y.q === x.q && y.part) ? Object.assign(x, { id: 'S-' + x.id }) : x))
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
@@ -260,10 +283,12 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    "Copyright Information" and its paragraph): nothing after the end line is a question's words. The page's other furniture said once here:
    "[Turn over]", "Question 4 continued" (Pearson's page head, 25 Dec), "PLEASE TURN OVER FOR SECTION C", a SATs item's code ("NFER Unique ID: OCT10", "5N1 Hundred Counting"), a lone bullet, and the
    note where a copyright item was taken out. */
-const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b/i;
-const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
+/* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
+const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
 function words(text) {
-  const all = text.split('\n'), end = all.findIndex(l => PAPER_END.test(l.trim()));
+  const all = text.split('\n'); let end = all.findIndex(l => PAPER_END.test(l.trim()));
+  if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !FURNITURE_MORE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
@@ -560,6 +585,10 @@ async function read(chain, pid) {
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
+  /* EACH QUESTION'S SHARED START, KEPT (owner, 25 Dec: the text, diagram or table above 7a and 7b is a card of its own, no answer box, no marks):
+     a stem with words of its own becomes a preamble row (stemRows), joined to its parts by its paper and question (js/learn.js learnStems_) */
+  got.stems = q.filter(x => x.id.startsWith('S-')).map(x => ({ q: x.q, id: x.id.slice(2), place: String(+x.q), words: words(x.text), from: x.from != null ? +x.from : null, stem: true }))
+    .filter(x => /[A-Za-z]{3,}(?:\s+\S+){3,}/.test(x.words));
   return got;
 }
 
@@ -725,7 +754,7 @@ function mintFrom(all, chain, school) {
 /* A READING BOOKLET AS AN INSERT'S TEXT (docs/library.md: paragraphs, a blank line between): its pages less the cover and contents (a
    page of few words), the page numbers, and the publisher's notes (copyright, acknowledgements, product codes); each paragraph one line. */
 function bookletText(raw) {
-  const furniture = new RegExp(['©', 'crown copyright', 'acknowledg', 'product code', 'isbn', 'this page is intentionally', 'open government licence', '^\\s*(?:page\\s*)?\\d{1,3}\\s*$']
+  const furniture = new RegExp(['©', 'crown copyright', 'acknowledg', 'product code', 'isbn', 'this page is intentionally', 'open government licence', 'downloaded from www\\.', '^\\s*(?:page\\s*)?\\d{1,3}\\s*$']
     .concat(...require('../lib/sources.js').load().list.map(s => (s.read || {}).furniture || [])).join('|'), 'i');
   /* A PICTURE READ AS LETTERS (walk, 25 Dec: the KS1 reading booklets' illustrations OCR'd as "ee a ye Lie Sd : Bah de MonyaRoss <5. y="):
      on a page where more than a fifth of the lines do not read as words, only the lines that do are kept (a clean page is never touched) */
@@ -734,7 +763,9 @@ function bookletText(raw) {
     const ws = t.filter(w => /[A-Za-z]/.test(w)), len = ws.reduce((n, w) => n + w.replace(/[^A-Za-z]/g, '').length, 0) / (ws.length || 1);
     return t.length < 4 ? ok.length === t.length && ws.some(w => w.replace(/[^A-Za-z]/g, '').length >= 3) : ok.length / t.length >= 0.8 && len >= 2.5; };
   const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()))
-    .map(L => { const full = L.filter(Boolean); return full.filter(l => !reads(l)).length > full.length / 5 ? L.map(l => (reads(l) ? l : '')) : L; });
+    .map(L => { const full = L.filter(Boolean); return full.filter(l => !reads(l)).length > full.length / 5 ? L.map(l => (reads(l) ? l : '')) : L; })
+    /* (and a long line of them anywhere, a whole picture read as one line: KS2 2016's "6 . > ®V v2 … Kod ORE Ga walk", on a page otherwise clean) */
+    .map(L => L.map(l => (l.split(' ').length >= 12 && !reads(l) ? '' : l)));
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
   pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
@@ -817,14 +848,17 @@ const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_
 const figLen = f => (f.svg || f.png || '').length;
 /* A FIGURE AS THE CARD SHOWS IT: redrawn by the site (tools/pdf_redraw.py: its lines, shapes and words in the site's look, full width, a grid
    keeping its coordinates), else -- a photograph, scanned art the tracer can not read -- its picture */
-const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
+/* (a private-use code a redrawing kept from before tools/pdf_redraw.py glyphs, Wingdings' pen U+F0C0, is dropped: a lost glyph withholds the paper whole) */
+const figHtml = (f, alt) => (f.svg ? '<div class="paper-fig">' + f.svg.replace(new RegExp(require('../../js/shared-lost.js').LOST_GLYPH_.source, 'g'), '') + '</div>' : '<p><img src="data:image/' + (f.mime || 'png') + ';base64,' + f.png + '" alt="' + alt + '"></p>');
 /* the part a row is (its place's letter: "17b" b), '' for a whole question */
 const partLetter = place => (/^\d+(?:\.\d+)?([a-z]*)/.exec(String(place)) || [])[1] || '';
 function withFigs(w, g, figs, done) {
   /* EACH FIGURE ON ITS OWN PART (owner, 25 Dec: 17(b)'s working came on 17(a)): a figure the paper sets under "(b)" on the first row from (b)
      on; one in the question's own words on its first row */
   const q = parseInt(String(g.place), 10), me = partLetter(g.place);
-  let mine = figs.filter(f => f.q === q && !done.has(f) && (!f.part || !me || me >= f.part));
+  let mine = figs.filter(f => f.q === q && !done.has(f) && (g.stem ? !f.part : !f.part || !me || me >= f.part));
+  /* (a shared start read from under the question above, `from`: the figure it names there, "Table 1", is its own) */
+  if (g.stem && g.from) mine = mine.concat(figs.filter(f => f.q === g.from && !done.has(f) && f.name != null && new RegExp('\\b(?:Table|Figure|Fig\\.?)\\s+' + String(f.name).replace(/\./g, '\\.') + '\\b').test(g.words)));
   /* A FIGURE A LATER PART NAMES (walk, 25 Dec: AQA 7132 Nov 2021 17.2 "the other data in Figure 3", the decision tree given only on 17.1):
      a figure of its question, captioned with the name the part's words give it ("Figure 3", "Fig. 6.3", "Table 2", "Item C"), is shown
      on that part too */
@@ -916,10 +950,21 @@ function newPrinted(pid, heldRows, got, ids) {
   const qn = [...new Set(cards.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
   return qn.some((n, i) => n !== top + 1 + i) ? [] : cards;
 }
-function newRows(pid, got, cards, sheet) {
+/* A PAPER'S SHARED STARTS AS PREAMBLE ROWS (read: got.stems), each before the parts it stands over so its figures are its own: no marks, no
+   answer; its id the stem's, or with STEM_OWN where its question is a single part of that id */
+function stemRows(pid, got, key, held) {
+  const ids = new Set(got.map(g => g.id));
+  return (got.stems || []).slice().sort((a, b) => (b.from != null) - (a.from != null)).filter(st => /^P-/.test(pid) && got.some(g => +g.place.split(/[.a-z]/)[0] === +st.q)).map(st => {
+    /* (a start the Ledger already holds, S-Q-… from before the machine read papers: its words go under that id, no card, so no second start) */
+    const old = held && held.has('S-' + st.id), id = old ? 'S-' + st.id : ids.has(st.id) ? st.id + STEM_OWN : st.id, w = key({ id, html: wordsHtml(st.words) }, Object.assign({}, st, { id, marks: 0 }));
+    delete w.accept; delete w.answer; delete w.draw_answer; delete w.diagram;
+    if (old) return w;
+    return Object.assign(w, { card: JSON.stringify({ row_id: id, paper_id: pid, question: String(+st.q), kind: 'preamble', active: 'True', lib_has: 'html' }) }); });
+}
+function newRows(pid, got, cards, sheet, stems) {
   const word = new Map(got.map(g => [g.id, g])), key = keyer(pid, got, sheet);
-  return cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
-    return Object.assign(w, { card: JSON.stringify(r) }); });
+  return (stems ? stemRows(pid, got, key, stems instanceof Set ? stems : null) : []).concat(cards.map(r => { const g = word.get(r.row_id), w = key(g ? rowOf(r.row_id, g) : { id: r.row_id }, g);
+    return Object.assign(w, { card: JSON.stringify(r) }); }));
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
    reading booklets; the minted papers' count is returned (the run deploys when any went) */
@@ -970,7 +1015,7 @@ async function words_main(argv) {
   const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
   const held = new Map();
-  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), allIds = new Set(all.map(r => r.row_id)), M = mintFrom(all, chain, (require('../lib/one-settings.js').values().iscedLevels.school || {}).uk);
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && MATHS_SUBJECTS.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
@@ -987,12 +1032,13 @@ async function words_main(argv) {
   const hasMs = pid => chain.papers.some(x => x.paper_id === pid && x.role === 'ms');
   /* a row's words, and its answer only where there is one: a row sent without `answer` keeps the one it holds, and gains it when the scheme comes */
   const row = rowOf;
+  const pidsRead = [];
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
+    pidsRead.push(pid); let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
-      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
+      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, allIds).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
     /* A HELD PAPER CARDED BELOW THE STAGE ITS COVER NAMES (live walk, 25 Dec: every 9BS0 paper carded GCSE from its first one's misread):
        its document card goes again with the cover's sixth-form stage and level and no tier (the Ledger replaces it by id) */
     { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
@@ -1043,6 +1089,10 @@ async function words_main(argv) {
     /* MARKS CORRECTED BY THE PAPER: a minted row's card goes again with the printed marks (the Ledger replaces it by id); a row of
        data/questions.json is rewritten there by --revive */
     const fixed = new Map(fix), key = keyer(pid, got, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet);
+    { const sent = new Set(); stemRows(pid, got, key, allIds).forEach(w => { sent.add(w.id); paperOf.set(w.id, pid); made_rows.push(w); });
+      /* A START THE MACHINE MADE BEFORE AND NO LONGER READS (7182 Nov 2020's "02-s", Q1's choices, read before the answer rule): retired, inactive */
+      [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
+        paperOf.set(c.row_id, pid); made_rows.push({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }); }); }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
@@ -1090,16 +1140,16 @@ async function words_main(argv) {
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* EACH MADE PAPER'S READING BOOKLET (the chain's `insert`): its text rides with the paper's words, under its insert's id */
   const booklets = new Map(), noCard = [];
-  for (const pid of new Set(paperOf.values())) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+  /* (every paper read this run, made or held back: 25 Dec, the SATs reading booklets kept their old scanned garbage live, never sent again
+     because their papers' questions were held back) */
+  /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
+  for (const pid of new Set([...paperOf.values(), ...pidsRead])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
     try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
-  /* EACH MADE PAPER'S EXAMINER REPORT (the chain's `report`), per question: R-<paper_id>-<question>, its words alone (tools/gen/paper-reports.js) */
-  { let n = 0; const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    for (const pid of new Set(paperOf.values())) { let rep = null; try { rep = await require('./paper-reports.js').reportOf(chain, pid, CACHE); } catch (err) { console.log(pid + ' report: ' + err.message); }
-      (rep || []).forEach(x => { const id = 'R-' + pid + (x.question ? '-' + x.question : ''); paperOf.set(id, pid); made_rows.push({ id, html: x.text.split(/\n\s*\n/).map(p => '<p>' + esc(p.replace(/\s+/g, ' ').trim()) + '</p>').join('') }); n++; }); }
-    if (n) console.log('paper-parse --words: examiner report words per question: ' + n); }
+  /* (EACH MADE PAPER'S EXAMINER REPORT is not packed yet: the Ledger takes a row only under a card the site holds, and a report has none
+     yet, so run 51830016337's pack of papers was refused over R-P-OCR-H156-1806-02; tools/gen/paper-reports.js reads them per question) */
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets, args.length ? new Set(pids) : null);
   /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */

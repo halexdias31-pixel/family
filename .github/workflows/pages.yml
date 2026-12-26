@@ -27,7 +27,9 @@ jobs:
   # ran (backend last live 1eb62bc, 3 Dec 23:18). Now every run deploys the newest main commit whose Checks passed, so a run is never
   # wasted and live never goes back (an older run finishing late still picks the newest green). It stops only when live already serves it.
   tip:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # EVERY RUN DEPLOYS THE NEWEST GREEN, whatever Checks run started it (26 Dec: 99b60db's Checks passed, but its queued deploy was replaced by the
+    # one abab541's cancelled Checks started, which then skipped, so nothing deployed and live stayed on 36ab871): one queued at a time
+    # (concurrency), so the one left must deploy; it stops when live already serves the newest green.
     runs-on: ubuntu-latest
     outputs:
       go: ${{ steps.tip.outputs.go }}
@@ -89,8 +91,11 @@ jobs:
       - name: The papers the last walk failed
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][0].id' 2>/dev/null || true)
-          if [ -n "$id" ] && [ "$id" != null ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -o -q /tmp/pw.zip papers-hidden.json -d data/machine/ || echo "::warning::the last walk holds no papers-hidden.json yet"; fi
+          # every recent walk's file, newest last so its entries win (26 Dec: a paper hidden by one walk is not offered, so the next could not see it)
+          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5]|reverse[].id' 2>/dev/null); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
+          done
+          mkdir -p data/machine; if [ "$n" -gt 0 ]; then node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("data/machine/papers-hidden.json",JSON.stringify({failed:f}));console.log("papers-hidden.json: "+process.argv[1]+" walk(s), "+Object.keys(f).length+" hidden")' "$n"; else echo "::warning::no recent walk holds papers-hidden.json"; fi
       # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
       # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
       # paper newer than that branch), before the build, which leaves out every row they say the backend holds no words for
@@ -198,6 +203,20 @@ jobs:
         run: |
           timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium
           node tools/paper-cards.js --live --sample 8 --unique
+      # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
+      # commit whose Checks had passed): the walk above checks what was published; this fails the run, after publishing, when that is older
+      # than the run's head and the head's Checks passed (a stale live is never green); a head not green is named in a warning.
+      - name: Live is the run's head
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          pub=$(cat commit.txt); git fetch -q origin main
+          if [ "$pub" = "$HEAD_SHA" ] || git merge-base --is-ancestor "$HEAD_SHA" "$pub"; then echo "live ${pub:0:7} holds the run's head ${HEAD_SHA:0:7}"; exit 0; fi
+          st=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?head_sha=$HEAD_SHA&per_page=5" --jq '[.workflow_runs[]|.event+" "+.status+" "+(.conclusion//"")]|join("; ")')
+          case "$st" in *"completed success"*) echo "::error::published ${pub:0:7}, older than this run's head ${HEAD_SHA:0:7}, whose Checks passed: ${st}"; exit 1;; esac
+          echo "::warning::published ${pub:0:7}, the newest main commit with green Checks; this run's head ${HEAD_SHA:0:7} is not green: ${st:-no Checks run}"
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

@@ -48,7 +48,7 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'],
-  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], poly: ['polygon', { style: 'fill:var(--bg)', 'vector-effect': 'non-scaling-stroke' }] /* a face hides what is behind it, in the page's own colour */, 'svg-text': ['text'] }; /* a room's isometric view (roomIso_) */ /* the pills. because: site.form */
+  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], poly: ['polygon', { style: 'fill:var(--bg)', 'vector-effect': 'non-scaling-stroke' }] /* a face hides what is behind it, in the page's own colour */, obj: ['g', { class: 'room-obj', role: 'img', tabindex: '0' }], pic: ['svg', { class: 'room-pic', stroke: 'none' }], 'svg-text': ['text'] }; /* a room's isometric view (roomIso_): every object a picture, never words */ /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
@@ -206,6 +206,14 @@ const underOpen_ = (f, tasks) => !f.under || STUFF.filters.some(c => c.detail ==
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js DETAIL_PAINT_ counts paints). */
+/* A CHOICE WITH NOTHING BEHIND IT IS NO CHOICE (live, 25 Dec, #2997: Bengali › June and Sociology AQA › A-Level offered a value whose rows were
+   only papers with no questions; chosen, the screen was empty, the Finder stepped back and offered it again, for ever): a path the empty door
+   took back (shell.js paintPath_) is remembered for the visit, and its value is never offered from the path before it. tools/checks/empty-choice.js */
+const EMPTY_DOOR_ = new Set();
+const doorKey_ = F => (typeof USER === 'object' && USER ? USER.personId || '_me' : '') + JSON.stringify( /* per person: what is behind a door differs once signed in */F.map(c => [c.detail, String(c.value)]));
+const doorEmpty_ = F => { const k = doorKey_(F); if (EMPTY_DOOR_.has(k)) return; EMPTY_DOOR_.add(k); const at = JSON.stringify(F.slice(0, -1)); NEXT_STEPS_.at = -1;
+  [NEXT_STEPS_LIB_, NEXT_STEPS_BY_N_].forEach(M => [...M.keys()].forEach(k => { if (k === at || k.indexOf(at + '#') === 0) M.delete(k); })); };
+const doorOpen_ = (step, v) => !EMPTY_DOOR_.size || !EMPTY_DOOR_.has(doorKey_(STUFF.filters.concat([{ detail: step.detail, value: v }])));
 let NEXT_STEPS_ = { at: -1, items: null, out: null };
 function nextSteps(items) {
   if (typeof DETAIL_PAINT_ !== 'number') return nextStepsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
@@ -286,6 +294,7 @@ function nextStepsNow_(tasks) {
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => stepOrder_().forEach(step => { if (none(step)) return;
+    if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
@@ -294,7 +303,7 @@ function nextStepsNow_(tasks) {
     /* A DETAIL ONLY SOME TASKS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = step.some && covered && covered < tasks.length;
     if ((at.size < 2 && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
-    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)))); if (!vals.length) return;
+    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v))) && doorOpen_(step, v)); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
   });
@@ -319,10 +328,12 @@ function nextStepsNow_(tasks) {
   /* A DETAIL OF EACH PART COMES AFTER ITS WHOLE (owner, 22 Dec: "out of" was asked before the set): a detail that is not itself a whole
      (a parent of parts, declared `under`) and takes more than one value inside most values of an outermost whole (marks inside a set) says a part,
      so it is asked once its whole is chosen. */
-  const within = (g, f) => { const a = vals.get(g), b = vals.get(f), by = new Map();
+  const cov = f => vals.get(f).reduce((n, s) => n + (s.size ? 1 : 0), 0);
+  const within = (g, f) => { if (cov(f) === tasks.length && cov(g) < tasks.length) return false; /* a detail every card answers is never a part of a whole some cards lack (task-first) */ const a = vals.get(g), b = vals.get(f), by = new Map();
     for (let i = 0; i < tasks.length; i++) { if (a[i].size !== 1 || !b[i].size) continue; const k = [...a[i]][0], s = by.get(k) || by.set(k, new Set()).get(k); b[i].forEach(v => s.add(v)); }
     const G = [...by.values()], many = G.filter(s => s.size > 1).length, same = G.every(s => s.size === G[0].size && [...s].every(v => G[0].has(v)));
     return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
+  /* A PART IS NEVER WIDER THAN ITS WHOLE (live, 25 Dec: under Task the full library put Subject before Read/Answer/Use, since Read and Answer both sit inside most subjects; but tools have no subject, so the category covers more): a detail every card answers is never held behind a whole some cards lack. tools/checks/task-first.js */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
@@ -572,6 +583,7 @@ function photosTaken_(b, fs) {
   const f = b.closest('form'), P = photosOf_(f), k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
   const tags = f.querySelector('.photo-tags'), at = f.querySelector('.photo-at'), m = P.names.length - P.from + fs.length; let n = P.names.length - P.from;
   fs.forEach(file => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: file.name })); });
+  if (f.querySelector('.lego-set')) lazyJs_().then(() => fs.reduce((p, file) => p.then(() => legoPhoto_(f, file)), Promise.resolve())); /* the LEGO check's own photos: its pieces found (js/lego-check.js) */
   const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { n += 1; if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });
       if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
       next(i + 1); }; rd.readAsDataURL(fs[i]); };
@@ -579,9 +591,10 @@ function photosTaken_(b, fs) {
 /* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/lego-sets.json), photos in batches, and each batch closed
    by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */
 function legoTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  lazyJs_(); /* the recogniser (js/lego-*.js, @lazy) asked for now, while photos are chosen: never in the first screen's bytes */
   return pill_('form', { html: [pill_('row', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': sayRaw_({ w: 'lego-set-hint' }) }, hint: { w: 'lego-set-hint' } }), pill_('said', { attrs: { class: ['pill', 'lego-name'] }, text: '\u00a0' })] }),
     photoRow_(x), pill_('row', { html: pill_('typed', { attrs: { class: 'lego-weight', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'lego-weight-hint' }) }, hint: { w: 'lego-weight-hint' } }) }),
-    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-recog-not-yet' } }) })] });
+    pill_('row', { attrs: { class: 'lego-batches' }, html: '' }), pill_('row', { attrs: { class: 'task-result' }, html: pill_('said', { text: { w: 'lego-more-photos' } }) })] });
 }
 /* a typed weight: its grams and its resolution (one unit of its last typed digit), in the unit it was typed in; null when not a weight */
 const legoWeight_ = s => { const m = /^\s*(\d+(?:[.,](\d+))?)\s*(kg|g)?\s*$/i.exec(String(s || '')); if (!m) return null;
@@ -595,6 +608,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('lego-weight')) return; const W = legoWeight_(b.value); if (!W) return;
   const f = b.closest('form'), P = photosOf_(f), at = f.querySelector('.lego-batches'), tags = f.querySelector('.photo-tags'), pr = f.querySelector('.photo-at');
   if (at) at.insertAdjacentHTML('beforeend', pill_('said', { text: { w: 'lego-batch', vars: { b: P.batch, w: { num: W.value, unit: W.cldr }, r: { num: W.res, unit: W.cldr } } } }));
+  if (typeof legoWeighed_ === 'function') legoWeighed_(f, W.cldr === 'kilogram' ? W.grams.toFixed(Math.max(0, String(W.value).split('.').concat('')[1].length - 3)) : String(W.value)); /* grams, at the resolution typed */
   P.batch += 1; P.from = P.names.length; if (tags) tags.innerHTML = ''; if (pr) pr.textContent = '\u00a0'; b.value = ''; });
 /* THE ROOM ORGANISER IS A TOOL (owner, 21 Dec; Task › Tool, no AI when it runs): one room in plain numbers (data/room.json: stacks of
    shelves, surfaces, objects), every arrangement scored by ROOM_RULES_ (each one small pure function of a laid-out room, a penalty, times its
@@ -665,32 +679,66 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
     ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
   const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
   return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
-/* ITS ISOMETRIC VIEW: x along the back wall, y out from it, z up; every box its top, front and side faces, drawn back to front; each place
-   with holds one label, "place: holds", on its own ground (never over a line), moved down till it overlaps no other, never wider than the
-   view (smaller type instead) and the view grown to hold them all: never cut. Pure. */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, font: 10, char: 0.6, padX: 3, padY: 2, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 500 };
-const roomIso_ = Pl => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
-  const poly = (ps, more) => pill_('poly', { attrs: Object.assign({ points: ps.map(p => pt(...p).map(v => v.toFixed(1)).join(',')).join(' ') }, more || {}) }), all = [];
-  const box = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]].forEach(f => all.push(f)); return [x0, y0, z0]; };
-  const { w: W, d: D, h: H } = Pl.room, keyed = [];
-  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, b: [p.x, 0, p.z - I.slab, p.w, p.d, I.slab] }); let tx = p.x; p.holds.forEach(t => { keyed.push({ key: tx + p.z + 1, b: [tx, 0, p.z, Math.min(t.w, p.w), Math.min(t.d, p.d), t.h] }); tx += t.w; }); });
-  const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(f => poly(f));
-  keyed.sort((a, b) => a.key - b.key).forEach(o => { all.length = 0; box(...o.b); all.forEach(f => parts.push(poly(f))); });
+/* ITS ISOMETRIC VIEW (owner, 25 Dec: "the text is covering everyobject; use pictures: a standard printer for a printer"): x along the back
+   wall, y out from it, z up; the room and every place a box (top, front and side faces), drawn back to front. Every object is a picture, never
+   words: its OpenMoji picture (roomIconFind_, black and white in currentColor: the page's light or dark), standing on its place's top, as wide
+   as its share of the place and no taller than itself; an object with no picture is a plain box of its size. Of two objects whose outlines would fall
+   on each other the larger (both, when alike) is made smaller about its foot till they fall on none: a small one keeps its fingertip. Each object says its name to a screen reader and, tapped, under the view
+   (roomTapped). Pure: `pics` is an object's name -> { hex, svg: its picture's inside, box: the source's viewBox }. */
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25 };
+const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, LEAST = least || 0, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
+  const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
+  const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
+  const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
+  const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
+  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') });
+    const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
+    p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, pic: PIC[t.name] || null, key: tx + p.z + 1, x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
+  const boxOf = o => { const w = o.w * o.g, d = o.d * o.g; return [o.x + (o.w - w) / 2, (o.d - d) / 2, o.z, w, d, o.t.h * o.g]; };
+  const rectOf = o => { if (o.pic) { const s2 = Math.max(Math.max(Math.min(o.w * I.c, o.t.h), (o.w + o.d) * I.c / 2) * k, LEAST) * o.g, b = pt(o.x + o.w / 2, o.d / 2, o.z); return { x: b[0] - s2 / 2, y: b[1] - s2, w: s2, h: s2 }; }
+    const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
+    const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+  const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.forEach(p => [p, o].filter(q => q.r.w >= Math.max(p.r.w, o.r.w) * I.shrink).forEach(q => { q.g *= I.shrink; q.r = rectOf(q); })); });
+  objs.forEach(o => { const r = o.r, name = String(o.t.name), at = { x: n1(r.x), y: n1(r.y), width: n1(r.w), height: n1(r.h) };
+    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-pic': o.pic ? o.pic.hex : null },
+      html: o.pic ? pill_('rect', { attrs: Object.assign({ style: 'fill:var(--bg);stroke:none' }, at) }) + pill_('pic', { attrs: Object.assign({ viewBox: o.pic.box }, at), html: o.pic.svg })
+        : faces(...boxOf(o)).map(poly).join('') }) }); });
+  keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));
+  over.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); /* the objects over every place: a shelf never hides what stands on the one below */
   const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), boxes = [];
-  Pl.places.filter(p => p.holds.length).sort((a, b) => b.z - a.z || a.x - b.x).forEach(p => { const text = p.name + ': ' + p.holds.map(t => t.name).join(', '), a = pt(p.x + p.w / 2, p.d, p.z);
-    const size = Math.min(I.font, (x1 - x0 - 2 * I.padX) / Math.max(1, text.length * I.char)), w = text.length * I.char * size + 2 * I.padX, h = size + 2 * I.padY;
-    const b = { text, size, w, h, x: Math.min(Math.max(a[0] - w / 2, x0), x1 - w), y: a[1] };
-    for (let n = 0; n < I.tries && boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); n++) b.y += h / 4;
-    boxes.push(b); });
-  boxes.forEach(b => parts.push(pill_('rect', { attrs: { class: 'room-label', style: 'fill:var(--bg);stroke:none', x: b.x.toFixed(1), y: b.y.toFixed(1), width: b.w.toFixed(1), height: b.h.toFixed(1) } }),
-    pill_('svg-text', { attrs: { x: (b.x + b.w / 2).toFixed(1), y: (b.y + b.h / 2).toFixed(1), style: 'font-size:' + b.size.toFixed(2) + 'px', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none' }, text: b.text })));
-  const top = Math.min(...ys, ...boxes.map(b => b.y)) - I.margin, bot = Math.max(...ys, ...boxes.map(b => b.y + b.h)) + I.margin, l = x0 - I.margin, r = x1 + I.margin;
-  return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(v => v.toFixed(1)).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
-const roomHtml_ = (R, bad, example) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
+  objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
+  const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
+  return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
+/* AN OBJECT'S PICTURE, FROM THE SOURCE'S OWN WORDS (owner, 25 Dec; no hand-typed name -> picture table): data/room-icons/index.json (made by
+   tools/room-icons.js) holds each OpenMoji picture's English annotation and tags and Unicode CLDR's Portuguese label and tags. A name's words
+   (accents and a plural "s" set aside) are looked for in a picture's names (annotation, Portuguese label), whole words only:
+   - a name the object's words cover whole (Printer: "printer"; Cables tub: "cable") scores first, more the more of the object's words it uses;
+   - a longer name of which only some words are the object's (desktop computer) scores less, and only when every word of the object is in it
+     (Gym kit is no "first aid kit") and its other words name nothing else in the source (no other picture's names or tags use "beer", so
+     a Mug is no "beer mug"; "desktop" only the desktop computer's): a word the source uses elsewhere makes it another object's picture;
+   - a tag only breaks ties; a match by tags alone is none.
+   None, null (a plain box). Pure (the source's word counts kept on the index once). */
+const roomWords_ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2);
+const roomIconFind_ = (name, X) => { const icons = (X && X.icons) || [], forms = roomWords_(name).map(w => [w, w.replace(/s$/, ''), w.replace(/es$/, '')]), same = (t, f) => f.includes(t) || f.includes(t.replace(/s$/, ''));
+  const uses = X ? X.uses_ || (X.uses_ = icons.reduce((u, e) => { new Set(roomWords_(e.slice(1).join(' '))).forEach(w => { u[w] = (u[w] || 0) + 1; }); return u; }, {})) : {};
+  let best = null, top = 0; icons.forEach(e => { let s = 0;
+    [e[1], e[3]].forEach(n => { const ts = roomWords_(n), hit = forms.filter(f => ts.some(t => same(t, f))); if (!ts.length || !hit.length) return;
+      const extra = ts.filter(t => !forms.some(f => same(t, f)));
+      if (!extra.length) s = Math.max(s, ROOM_ISO_.whole + hit.length / forms.length);
+      else if (hit.length === forms.length && extra.every(w => (uses[w] || 0) <= 1)) s = Math.max(s, ROOM_ISO_.word + 1 / ts.length); });
+    if (!s) return; forms.forEach(f => [e[2], e[4]].forEach(g => String(g || '').split(',').forEach(p => { const ts = roomWords_(p); if (ts.length === 1 && same(ts[0], f)) s += ROOM_ISO_.tag; })));
+    if (s > top) { top = s; best = e[0]; } }); return best; };
+/* the pictures a room needs, fetched when a room is first drawn (the index once, each picture once; noobject in the first bytes): name -> { hex, svg, box } */
+let ROOM_ICONS_ = null; const ROOM_PICS_ = {};
+const roomPics_ = names => (ROOM_ICONS_ || (ROOM_ICONS_ = get_('data/room-icons/index.json').then(X => { if (!X) ROOM_ICONS_ = null; return X; }))).then(X => {
+  const hex = {}; names.forEach(n => { const h = roomIconFind_(n, X); if (h) hex[n] = h; });
+  return Promise.all(Object.keys(hex).map(n => (ROOM_PICS_[hex[n]] || (ROOM_PICS_[hex[n]] = get_('data/room-icons/' + hex[n] + '.json').then(s => { if (typeof s !== 'string') delete ROOM_PICS_[hex[n]]; return s; })))
+    .then(s => [n, typeof s === 'string' ? s : null]))).then(ps => { const o = {}; ps.forEach(([n, s]) => { if (s) o[n] = { hex: hex[n], svg: s, box: X.viewBox }; }); return o; }); });
+const roomHtml_ = (R, bad, example, pics, least) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
   const top = [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : ''];
   if (!roomPlaces_(R).length || !(R.objects || []).length) return top.concat(said({ w: 'room-empty' })).join('');
-  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay))).join(''); };
+  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay), pics, least)).join(''); }; /* the pictures' licence is said in room-how */
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
 /* one's own room's lines: kept in one's own Docket cell (`room`, the one Docket save) when signed in; a guest's stay on this page */
@@ -698,7 +746,14 @@ let ROOM_TEXT_ = null;
 const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; if (typeof c.room === 'string' && c.room.trim()) ROOM_TEXT_ = c.room; } return ROOM_TEXT_; };
 const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
   const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
-  const p = roomParse_(box.value, R); o.innerHTML = roomHtml_(p.R, p.bad, box.value.trim() === roomText_(R).trim()); };
+  const p = roomParse_(box.value, R), v = box.value, names = [...new Set((p.R.objects || []).map(x => x.name))];
+  roomPics_(names).catch(() => ({})).then(pics => { if (box.value === v) o.innerHTML = roomHtml_(p.R, p.bad, v.trim() === roomText_(R).trim(), pics, roomLeast_(o)); }); };
+/* the least a picture is drawn: one fingertip (css --target), in the view's own units (it is drawn ROOM_ISO_.width units across the box's width) */
+const roomLeast_ = o => { const t = document.createElement('div'); t.style.width = 'var(--target)'; o.appendChild(t); const px = t.offsetWidth; t.remove(); return o.clientWidth ? px * ROOM_ISO_.width / o.clientWidth : 0; };
+/* an object tapped says its name under the view (the drawing itself carries no words) */
+document.addEventListener('click', e => { const g = e.target && e.target.closest && e.target.closest('.room-out [data-room-name]'); if (!g) return; const o = g.closest('.room-out');
+  let at = o.querySelector('.room-tapped'); if (!at) { o.insertAdjacentHTML('beforeend', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-tapped'], 'aria-live': 'polite' }, html: '&nbsp;' }) })); at = o.querySelector('.room-tapped'); }
+  at.textContent = g.getAttribute('data-room-name'); });
 /* THE ROOM ORGANISER IS A TASK (owner, 25 Dec): walk-round photos on its photo tag; until holds are recognised from them the card says so,
    and the room is placed from the lines written in its box (one's own kept in one's Docket cell `room`). */
 function roomTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
@@ -785,7 +840,7 @@ const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
     : [...new Set(stuffTasksBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
-  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, detailWords_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'any' })]) }) /* the pills. because: site.form */
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
@@ -917,16 +972,16 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* AN IDEA'S INFO CARD IS ONE OF ITS ITEMS (owner, 24 Dec, owner.json Finder "Learning web in the Finder"): no 'info or questions' step: an info
    card (its activity's noun is schema.json details.read's) is said as the questions' activity, and comes first among them (shell.js orderOf_). */
 const isInfo_ = x => !!x && typeof x === 'object' && !!TASK_KINDS.readNoun && ((TASK_KINDS.activity || {})[x.activity] || {}).noun === TASK_KINDS.readNoun;
-function categorySay_(x) { const a = activitySay_(x).say, k = x && x.activity, g = k && ((TASK_KINDS.activity || {})[k] || {}).group;
-  const q = typeof isInfo_ === 'function' && isInfo_(x) && Object.keys(LIBS_()).find(l => (LIBS_()[l] || {}).joined);
-  return { say: q ? activityWord_(q) : g ? activityWord_(g) : a }; }
+function categorySay_(x) { const A = TASK_KINDS.activity || {}, up = a => (A[a] || {}).does || (A[a] || {}).group; let g = x && x.activity && up(x.activity);
+  for (let n = 0; g && up(g) && n < 9; n++) g = up(g); /* WHAT YOU DO WITH IT (owner, 25 Dec): a group's own group, to its end (a game is a tool) */
+  return { say: g ? activityWord_(g) : activitySay_(x).say }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }
 /* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one task it holds,
    its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
 const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
-const activityWord_ = a => capFirst_(PLURAL_(String(((TASK_KINDS.activity || {})[a] || {}).noun || a)));
+const activityWord_ = a => { const d = (TASK_KINDS.activity || {})[a] || {}; return capFirst_(d.plural ? String(d.plural) : PLURAL_(String(d.noun || a))); };
 /* THE ONE DONE RECORD: who, task, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (entries.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'task', door: 'save', what: 'attempt', personId: USER.personId, sent: Date.now(),

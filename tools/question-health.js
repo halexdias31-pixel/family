@@ -11,7 +11,7 @@ const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, '
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 function learnBox(read) { const ln = read('js/learn.js') + '\n' + read('js/shared-lost.js'), box = {}, wl = read('js/shared-lost.js').replace(/^const learnFigNeed_ = [^\n]*\n/m, '').replace(/^if \(typeof module[^\n]*$/m, '') /* the whole shared rule, as the site and the deploy read it */;
-  vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + wl + fnSrc(ln, 'learnStems_') + '\nthis.lost = learnFigLost_; this.stems = learnStems_; this.wordsLost = learnWordsLost_; this.PIC = LEARN_PIC_;', box); return box; }
+  vm.runInNewContext('var LEARN_STEM_FIG_ = new Set();\n' + lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + wl + fnSrc(ln, 'learnStems_') + '\nthis.lost = learnFigLost_; this.stems = learnStems_; this.wordsLost = learnWordsLost_; this.PIC = LEARN_PIC_;', box); return box; }
 /* THE CLASSES: each a test of one question with its words merged in (x), true when it is broken that way. */
 const NUM = /-?\d+(?:[.,]\d+)?/g;
 /* ONE DECODE OF THE ENTITIES A BROWSER WOULD TURN INTO TEXT (the entities package jsdom uses): what is left after it is what a reader sees literally */

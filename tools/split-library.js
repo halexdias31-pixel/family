@@ -39,8 +39,9 @@ const clean = (rs, what) => { const c = CLEAN.rows(rs); c.held.forEach(h => HELD
 function split(rows, status, tax) {
   const names = TOPIC.ideaNames(tax || require('./lib/one-settings.js').values().taxonomy);
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
-  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? [] : levelOf(r), t = tierOf(r);
-    cards.set(r.paper_id, lv.length || (t && t !== r.tier) ? Object.assign({}, r, lv.length ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
+  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? [] : levelOf(r), t = tierOf(r), mk = r.exam_board || r.company ? {} : { company: FACETS.source(r) };
+    /* EVERY CARD SAYS WHO MADE IT (owner, 11 Dec: made by, automatically): a card naming no board or company is its slice's source, @family */
+    cards.set(r.paper_id, lv.length || (t && t !== r.tier) || mk.company ? Object.assign({}, r, lv.length ? { level: lv } : {}, t ? { tier: t } : {}, mk) : r); });
   rows.forEach(r => {
     if (!r || r.kind === 'document') return;
     const c = cards.get(r.paper_id) || {};

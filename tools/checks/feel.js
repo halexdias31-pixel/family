@@ -14,7 +14,7 @@ async function page(plant) {
   const at = await p0.evaluate(async F => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
     const T = learnRows_().find(x => /^Q-GEN-hcf-/.test(x.row_id || '')) || learnRows_().find(x => /^Q-GEN-/.test(x.row_id || '')); if (!T) return null;
-    const q = ['type=Task', 'category=Questions']; F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    const q = ['type=Task', 'category=Answer']; F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
     q.push('paperSide=Question'); return { h: q.join('&'), id: 'q:' + T.row_id, n: String(T.question) }; }, require('./gen-render.js').ADDR_FIELDS);
   await p0.close();
   const pg = await SB.open({ as: 'student', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 });

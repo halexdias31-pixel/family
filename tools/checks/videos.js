@@ -63,7 +63,7 @@ function nested(rule, src, V) {
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
     taskViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
     DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root', reels_folder: 'REELROOT' }), VIDEOS_FOLDER_KEY: 'videos_folder', REELS_FOLDER_KEY: 'reels_folder', SHARED_SETTINGS: { videos: V },
-    ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
+    CORE_: { cacheS: 21600 }, quotaUse_: () => {}, ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
     CacheService: { getScriptCache: () => ({ get: () => null, put: (k, b) => { if (b.length > 100000) throw new Error('Argument too large'); } }) },
     UrlFetchApp: { fetch: u => { const id = (decodeURIComponent(u).match(/'([^']+)' in parents/) || [])[1];
       const files = (tree[id] || []).map(([t, fid, name]) => (t === 'f' ? { id: fid, name, mimeType: 'application/vnd.google-apps.folder' } : { id: fid, name, mimeType: 'video/x-matroska', permissions: [] }));

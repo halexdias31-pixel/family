@@ -27,7 +27,9 @@ async function page(mode) {
         const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => { const f = e.dataset.f, v = e.dataset.v; if (!f || v == null || e.dataset.any) return false; return detailOwn_(detailDef_(f), x0).some(t => spellKey_(t) === spellKey_(v)); });
         /* a step the card answers with several values (a country: it is taught in more than one) does not single it out: Does not matter */
         const many = b && detailOwn_(detailDef_(b.dataset.f), x0).length > 1, b2 = many ? document.querySelector('#s-stuff [data-do="filter"][data-any][data-f="' + b.dataset.f + '"]') || b : b;
-        if (!b2) break; const was = JSON.stringify(STUFF.filters); b2.click(); await until(() => JSON.stringify(STUFF.filters) !== was); await until(() => !!document.querySelector('#s-stuff [data-do="filter"]')); }
+        /* a step the card does not answer at all (a paper with no year): Does not matter */
+        const b3 = b2 || (() => { const a = document.querySelector('#s-stuff > p.chips:not(:first-child) [data-do="filter"][data-any]'); return a && !detailOwn_(detailDef_(a.dataset.f), x0).length && !STUFF.filters.some(f => f.detail === a.dataset.f) ? a : null; })();
+        if (!b3) break; const was = JSON.stringify(STUFF.filters); b3.click(); await until(() => JSON.stringify(STUFF.filters) !== was); await until(() => { const e = document.querySelector('#s-stuff [data-do="filter"][data-f="question"]') || document.querySelector('#s-stuff [data-do="filter"]'); return !!e && !STUFF.filters.some(f => f.detail === e.dataset.f); }); } /* the next row drawn, not the one just answered */
       if (!row) continue; out.papers++;
       const at = STUFF.filters.slice(), vals = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="question"]')].map(e => e.dataset.v).filter(v => v && v !== ANY_);
       for (const v of vals) { STUFF.filters = at.slice(); STUFF.base = at.slice(); paint(); await wait(30);

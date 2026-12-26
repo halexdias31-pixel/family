@@ -24,7 +24,7 @@ const CASES = {
   'tag-same': CLEAN.replace('data-f="subject">Science', 'data-f="subject">Maths'),
 };
 /* the address beside the screen: a path that shows fewer choices than the address holds; an address holding one choice twice */
-const HASHED = [['path-lost', '#type=Task&category=Practicals&subject=Biology'], ['choice-again', '#type=Task&keyStage=KS1&keyStage=KS1']];
+const HASHED = [['path-lost', '#type=Task&category=Read&subject=Biology'], ['choice-again', '#type=Task&keyStage=KS1&keyStage=KS1']];
 function run(read, tracked, plant) {
   const { JSDOM } = require('jsdom');
   let src = read('tools/sweep.js');

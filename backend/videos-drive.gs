@@ -90,6 +90,13 @@ function videoShareSync_(f, row) {
   } catch (err) { Logger.log('videos: sharing not changed for ' + f.id + ': ' + err); }
 }
 
+let VIDEOS_LAST_OK_ = false, VIDEOS_COLD_ = false;
+/* IS THE SHORT COPY STILL KEPT? (25 Dec: the daily UrlFetch quota ran out; keepWarm walked the whole Drive tree every 5 minutes, one fetch
+   per folder, 288 walks a day): keepWarm walks again only once it has lapsed, so Drive is walked once per `keepMinutes`. */
+function videosKept_() {
+  const cfg = config(), roots = [S(cfg[VIDEOS_FOLDER_KEY] || '').trim(), S(cfg[REELS_FOLDER_KEY] || '').trim()].filter(r => DRIVE_ID_RE.test(r));
+  return !roots.length || !!cacheGet_('videos:' + roots.join('+'));
+}
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
 function videosAll_(fresh) {
   /* HIS REELS (owner, 13 Dec): a second folder (config `reels_folder`, private) walked the same way, each file under it as if in a folder
@@ -102,9 +109,15 @@ function videosAll_(fresh) {
   const V = SHARED_SETTINGS.videos, key = 'videos:' + roots.map(r => r[0]).join('+');
   const kept = fresh ? null : cacheGet_(key); /* fresh: the keep-awake walks it before it lapses, so no sign-in walks Drive (live 25 Dec: video:fetch 3.7 s of a 12 s sign-in) */
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }
+  /* THE LAST WALK, KEPT LONGER, FOR THE SIGN-IN (live 25 Dec: a sign-in waited 9.7 s of its 15 s on video:fetch walking Drive, the short copy
+     lapsed): the sign-in's own asks (doget.gs getAsks_ sets VIDEOS_LAST_OK_) take the last walk while keepWarm walks again; with none kept
+     the sign-in carries no videos (VIDEOS_COLD_: that answer is not kept) and never walks Drive (live 25 Dec, run 51844149826: still 9.7 s). */
+  const last = !fresh && VIDEOS_LAST_OK_ ? cacheGet_(key + ':last') : null;
+  if (last) { try { return JSON.parse(last); } catch (err) { /* read again */ } }
+  if (!fresh && VIDEOS_LAST_OK_) { VIDEOS_COLD_ = true; return []; }
   const rows = [].concat(...roots.map(([id, pre]) => videosDriveList_(id).map(e => ({ f: e.f, path: pre.concat(e.path) }))))
     .map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });
-  if (rows.length) cachePut_(key, JSON.stringify(rows), Math.max(1, Number(V.keepMinutes) || 1) * 60);
+  if (rows.length) { const j = JSON.stringify(rows); cachePut_(key, j, Math.max(1, Number(V.keepMinutes) || 1) * 60); cachePut_(key + ':last', j, CORE_.cacheS); }
   return rows;
 }
 

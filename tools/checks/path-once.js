@@ -3,7 +3,7 @@
    activity beside a value of the same word) and every tag a path keeps says something no earlier tag said.
    Planted: the path drawn unfiltered; a meaning that ignores plurals. because: word:word */
 'use strict';
-const PATHS = [['@f.', 'Task', 'Questions', 'Maths', '1st Class Maths', 'KS4', 'Question', 'Iteration'], ['Task', 'Videos', 'Video', 'Maths'], ['Task', 'Tools', 'Tool'], ['Task', 'Questions', 'Mark scheme']];
+const PATHS = [['@f.', 'Task', 'Answer', 'Maths', '1st Class Maths', 'KS4', 'Question', 'Iteration'], ['Task', 'Videos', 'Video', 'Maths'], ['Task', 'Use', 'Tool'], ['Task', 'Answer', 'Mark scheme']];
 function run(read, tracked, b) { const plant = b && b.p;
   const out = []; let s = read('js/shell.js');
   if (plant === 'plural') s = s.replace(".replace(/(es|s)$/, '')", '');

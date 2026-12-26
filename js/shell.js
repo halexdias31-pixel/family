@@ -8,7 +8,7 @@ const STUFF = { base: [], filters: [] };
    alone, a Does not matter too (each is its own pill, owner 7 Dec). Pure. because: site.form */
 function pathReduce_(st, act) {
   const base = (st.base || []).slice();
-  if (act.t === 'add') { base.push({ detail: String(act.detail), value: String(act.value) }); }
+  if (act.t === 'add') { for (let j = base.length - 1; j >= 0; j--) if (base[j].detail === String(act.detail)) base.splice(j, 1); base.push({ detail: String(act.detail), value: String(act.value) }); } /* ONE VALUE A DETAIL (live, 25 Dec: a year the empty door took back stayed in the address, the next year was added after it, examYear=2022&examYear=2023&…, until a pt-BR walk's page ran out of memory): a detail chosen again replaces its value. tools/checks/one-value.js */
   else if (act.t === 'remove') { const i = Number(act.i); if (i >= 0 && i < base.length) base.splice(i, 1); } /* that pill alone: every step, a Does not matter too, is its own pill (owner, 7 Dec) */
   else if (act.t === 'clear') { base.length = 0; }
   /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,
@@ -275,23 +275,29 @@ const DETAIL_SYM_ = Symbol('steps'), DETAIL_NO_ = Symbol('detail'), DETAIL_PURE_
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const DETAIL_PURE_SRC_ = Symbol('pure answers'); /* kept on the row itself (never enumerable): a property read, not a WeakMap's lookup, once per record per detail (learn-paths: detailOwn_ the build's hottest line) */
-const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
+const detailPure_ = f => !f.school && !f.money && !f.spec && !(f.read && f.read.by === 'fn'); /* a subject (`spec`) is said by the maker chosen before it on the path (view.js subjectMakerOn_), so never kept past a paint */
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
 /* A SCHOOL DETAIL IS STILL WHILE NOTHING IT READS IS CHOSEN (schoolOwn_: a record's stages narrow only by a chosen exam, its exams only by a
    chosen stage, its qualifications by nothing): its answer then reads only the record, so it is kept with the row as a steady detail's is, and asked afresh only once one is chosen. */
 const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
+/* ONE SOURCE FOR WHAT A SUBJECT IS SAID AS (25 Dec, path-files-backed: a subject chosen with no maker, then AQA › subject kept the maker-less
+   names in the answers carried from paint to paint): the record's version and whether a maker stands before the subject (view.js
+   subjectMakerOn_); every keeping of a `spec` answer keys on it, the build's too (tools/learn-paths.js moves). */
+const specAt_ = () => { detailVer_(); return DETAIL_VER_N_ * 2 + (typeof subjectMakerOn_ === 'function' && subjectMakerOn_() ? 1 : 0); }; /* a number, never the version's long key: one copy a record held 1 GB and crashed a phone's page (paper-cards, 25 Dec) */
 const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x || typeof x !== 'object' || Object.isFrozen(x))) return detailOwnNow_(f, x); /* a record already holding its kept answers is not frozen: asked once, not each call */
   const i = f[DETAIL_NO_] != null ? f[DETAIL_NO_] : (f[DETAIL_NO_] = STEP_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const pure = f[DETAIL_PURE_SYM_] !== undefined ? f[DETAIL_PURE_SYM_] : (f[DETAIL_PURE_SYM_] = detailPure_(f)); /* a detail's own nature, asked once */
   let s = s0;
   if (!s) { s = { at: '', v: [], pat: -1, p: [], src: undefined }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own); its row read once with it, not a WeakMap's lookup a detail */
-  const src = (pure || detailSteady_(f) || schoolStill_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
+  const src = (pure || (!f.spec && detailSteady_(f)) || schoolStill_(f)) && (s.src !== undefined ? s.src : (s.src = recSrc_(x))); /* a row not yet known is asked again */
   if (src && (pure || s.lib === src || ((LIB_ROW_.has(src) || SLICE_ROW_.has(src)) && (s.lib = src)))) { /* a library row once known stays one: asked once a record, not each detail */ let p = src[DETAIL_PURE_SRC_]; if (!p || p.u !== USER) { p = Object.assign([], { u: USER }); if (Object.isExtensible(src)) Object.defineProperty(src, DETAIL_PURE_SRC_, { value: p, writable: true, configurable: true, enumerable: false }); } const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
+  if (f.spec) { const k = specAt_(); /* A SUBJECT (`spec`) is said by the maker on the path (view.js subjectMakerOn_): kept while the record's version and that are */
+    const sp = s.sp && s.sp.at === k ? s.sp : (s.sp = { at: k, v: [] }); const o = sp.v[i]; return o !== undefined ? o : (sp.v[i] = detailOwnNow_(f, x)); }
   if (!f.school && !f.money) { const ver = detailVer_(); /* a function-read detail too: its inputs (answers, marking data, rows) all move detailVer_ */ if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
   if (s.pat !== DETAIL_PAINT_) { s.pat = DETAIL_PAINT_; s.p = []; }
   const o = s.p[i]; return o !== undefined ? o : (s.p[i] = detailOwnNow_(f, x)); };
@@ -351,7 +357,7 @@ const booksSet_ = () => { const b = typeof LEARN === 'object' && LEARN.books; if
 function detailAnswersOf_(tasks, f) {
   let c = DETAIL_ANS_.get(tasks);
   if (!c || c.at !== DETAIL_PAINT_) { const ver = detailVer_(), keep = DETAIL_ANS_LAST_.find(L => L.ver === ver && sameList_(L.list, tasks)) || null;
-    c = { at: DETAIL_PAINT_, ver, list: tasks, m: new Map(keep ? [...keep.m].filter(([g]) => !g.school && !g.money) : []), slots: keep ? keep.slots : null };
+    const sa = specAt_(); c = { at: DETAIL_PAINT_, ver, sa, list: tasks, m: new Map(keep ? [...keep.m].filter(([g]) => !g.school && !g.money && (!g.spec || keep.sa === sa)) : []), slots: keep ? keep.slots : null };
     DETAIL_ANS_.set(tasks, c); DETAIL_ANS_LAST_ = [c].concat(DETAIL_ANS_LAST_.filter(L => L !== keep)).slice(0, 4); } /* the last four lists asked (a tap and the way back) */
   const had = c.m.get(f); if (had) return had;
   ANS_ASKED_ += tasks.length; /* the records asked, counted (tools/checks/tap-work.js) */
@@ -392,7 +398,7 @@ const kept_ = (tasks, but) => { const by = new Map(); STUFF.filters.forEach(f =>
   const defs = [...by].map(([fd, vs]) => [detailDef_(fd), vs]);
   const A = defs.map(([F]) => detailAnswers_(tasks, F));
   return tasks.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
-const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.detail, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
+const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.detail, v: ANY_, any: '1' }, text: sayRaw_({ w: 'any' }) }); /* just Any (owner, 25 Dec: the word `any`), first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS DETAIL (owner, 9 Dec): "set" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose tasks are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
@@ -435,7 +441,7 @@ function nextRowsData_(all, tasks, f) { const out = [];
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, step) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(step)); }; /* one per detail, after its values: its place says which. because: should.still */
-  (pv ? pv.rows : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
+  (pv ? pv.rows.map(r => Object.assign({}, r, { v: r.v.filter(v => typeof doorOpen_ !== 'function' || doorOpen_(detailDef_(r.f), v)) })) : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
@@ -582,7 +588,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
      its level), so a set of one question says none of them again on its card. tools/checks/card-own.js */
   const setOnly = one && vs.length === 1 && STUFF.filters.some(c => c.detail === 'set' && c.value !== ANY_), setCard = setOnly ? cardSetOf_(x) : null;
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per task, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
-  (typeof cardStepOrder_ === 'function' ? cardStepOrder_() : stepOrder_()).filter(f => ((open.has(f.detail) || f.card) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && (!stepNot_(f) || f.card)).forEach(f => { /* `card`: said on the card though never a step (a country's skill) */
+  (typeof cardStepOrder_ === 'function' ? cardStepOrder_() : stepOrder_()).filter(f => ((open.has(f.detail) || f.card) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !CARD_KIND_.test(f.detail) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !(f.web && !!(defOf_(x) || {}).answer) && !(f.before && STUFF.filters.some(c => c.detail === f.before && c.value !== ANY_)) /* a detail asked only before a paper (`before`) is not said under it */ && !(f.within && !STUFF.filters.some(c => c.detail === f.within && c.value !== ANY_)) /* a country's skill only under a chosen country (an Edexcel question said "Brazil EF08MA11") */ /* NO TOPIC ON A QUESTION (owner, 25 Dec: as on a real past paper, a question card never says its topic; the web's topics stay Finder steps). tools/checks/card-no-topic.js */ && (!stepNot_(f) || f.card)).forEach(f => { /* `card`: said on the card though never a step (a country's skill) */
     const inOf = f.within && f.read && f.read.by === 'fn' ? (() => { const ch = STUFF.filters.filter(c => c.detail === f.within && c.value !== ANY_).map(c => spellKey_(String(c.value))), [fn, part] = String(f.read.col).split('.'); if (!ch.length || typeof self[fn] !== 'function') return null; const m = (self[fn](x) || {})[part + 'In'] || {}; return v => ch.indexOf(spellKey_(String(m[v] || ''))) !== -1; })() : null; /* `within`: under a chosen value of that detail, only the values that are its (a UK path shows no BNCC skill) */
     ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.detail])).forEach(v => { /* every task of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
       /* A RECORD IS ONE TAG (owner, 24 Dec; replaces the 13 Dec split into a subject tag and a level tag): a qualification says its
@@ -645,6 +651,9 @@ const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a 
 /* A FILE'S OWN PICTURE (owner, 13 Dec: films and videos show a poster or the Drive thumbnail of the video file; no invented pictures): a
    record whose link is a Drive file wears that file's thumbnail; any other link no picture. tools/checks/card-derived.js */
 const cardFilePic_ = x => { const l = String((x && sees_(x, 'link') && x.link) || ''), t = /^https:\/\/drive\.google\.com\//.test(l) ? photoUrl_(playHref_(l)) : ''; return /\/thumbnail\?/.test(t) ? t : ''; };
+/* A PERSON'S PHOTO IS A DRIVE PHOTO ONLY (owner, 25 Dec): one uploaded through the site, kept in Drive and asked at sz=w400; any other link is
+   ignored, and no photo draws nothing (no initial, no placeholder). tools/checks/face-crop.js */
+const drivePic_ = t => (/^https:\/\/drive\.google\.com\/thumbnail\?/.test(t) ? t : '');
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
@@ -684,7 +693,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   /* A LISTED TASK (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  const u = cardPhoto_(x, C.photo) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
+  const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : cardPhoto_(x, C.photo)) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
@@ -754,7 +763,7 @@ const screenAll_ = () => { const b = stuffTasksBuild_(), k = localMinIso_() + '|
 /* THE KINDS ONE MAY ADD HERE: those of the tasks shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
-function paint() { STUFF.filters = STUFF.base.slice(); if (typeof attemptArrive_ === 'function') attemptArrive_(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
+function paint() { STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); if (typeof attemptArrive_ === 'function') attemptArrive_(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
 /* A DRAW THAT THROWS IS NEVER A DEAD SCREEN (owner, 11 Dec: signed in on his iPhone, Person showed its step row and nothing under it, and no
    tap did anything): the reason is drawn with Sign in again, the screen is live to the touch (no data-was), and the backend's log is told
    once what threw and where (backend postClientError_), so the cause is read, never guessed. tools/checks/signed-person.js. because: should.now+persons */
@@ -836,6 +845,9 @@ function* nextWarmSteps_(base, field, value) {
     path.push({ detail: f.detail, value: ANY_ });
   }
 }
+/* the empty door's step back, remembered (view.js doorEmpty_): always true, so the door still steps back */
+const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1]; if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+  return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
   addrWrite_();
@@ -907,7 +919,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   const offline = typeof offlineNow_ === 'function' && offlineNow_(); /* no signal: what it needs could not come yet, so nothing is taken back (store.js backOnline_ retries) */
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
-  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
+  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
@@ -980,6 +992,7 @@ const DO_ = {
   change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-digit': el => signDigit_(el.dataset.d),
+  'new-activity': el => newTaskEdit_('activity', el.dataset.v), /* Make: what the task just added is (js/sign.js NEW_MAKES_) */
   'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
@@ -1020,7 +1033,13 @@ const tapsNow_ = () => { while (TAPS_.length) TAPS_.shift()(); };
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, f.value)); const q = p.toString(); return q ? '#' + q : ''; }
+/* ONE ORDER FOR AN ADDRESS (25 Dec: an early paperSide dropped every fact after it, since no path file or slice answers a mark scheme before
+   its set): a fact whose step is asked after another (`after`, schema.json find) and stands before it, or without it, moves to just after it
+   (or to the end); read and written the same, so a link typed in any order is the Finder's own path. tools/path-walk.js */
+const addrOrder_ = base => { const S = new Map((TASK_KINDS.steps || []).filter(f => f.after).map(f => [f.detail, f.after])); let out = base.slice();
+  base.forEach(c => { const a = S.get(c.detail); if (!a) return; const i = out.indexOf(c), j = out.findIndex(x => x.detail === a); if (j !== -1 && j < i) return;
+    out.splice(i, 1); const k = out.findIndex(x => x.detail === a); out.splice(k === -1 ? out.length : k + 1, 0, c); }); return out; };
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, typeof wordsEn_ === 'function' ? wordsEn_(f.value) : f.value)); /* in English, whatever the phone's language (wordsEn_) */ const q = p.toString(); return q ? '#' + q : ''; }
 /* ONE KEPT PATH PER PERSON (owner, 21 Dec): each person (or the guest) has their own last path on this device; one never opens another's. */
 function pathKey_() { return 'familyPath:' + (USER ? (USER.personId || '_me') : '_guest'); }
 let PATH_MOVED_ = false;
@@ -1028,7 +1047,7 @@ function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = fals
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); /* a value in any language: chosen by its English word (shared-levels.js spellKey_) */ STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
 /* NO LINK, THE FIRST FINDER STEP (owner, 4, 21 and 24 Dec; replaces reopening where you left off): atfamily.co.uk with no #path opens on the
