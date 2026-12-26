@@ -289,6 +289,7 @@ const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !mark
   return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
+const LEARN_QONLY_ = new WeakMap(); /* per index: the details its paper cards never carry the source of */
 function learnSlicesAt_() {
   const ix = LEARN.index;
   if (!ix || !ix.at) return { use: [], want: [] };
@@ -304,7 +305,8 @@ function learnSlicesAt_() {
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); recE_(x).src = x; LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.detail] != null ? S[f.detail] : (S[f.detail] = cards.some(c => detailOwn_(f, c).length)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; }); /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
+  const Q = LEARN_QONLY_.get(ix) || LEARN_QONLY_.set(ix, {}).get(ix), qOnly = F => (Q[F.detail] != null ? Q[F.detail] : (Q[F.detail] = !!F.of && F.of !== F.detail && !cards.some(c => c[F.of] != null)));
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web || qOnly(F); }); /* A DETAIL READ FROM WHAT ONLY QUESTIONS HOLD (its `of`, a question's nodes: country from `dfe`; finder-country, 26 Dec: with AQA's papers carded the UK, an @family paper holding no country put Brazil's slices out) is asked of the questions, as a topic is */ /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
   if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
@@ -986,7 +988,11 @@ function printPills_() {
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
   return printQuote_(papers).concat([pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]); /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
-const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+/* EVERY ANSWER SAYS SOMETHING (sweep, 26 Dec: a print answer with neither `error` nor `said` left the card silent): what the backend said, its
+   error, else Try again; and no connection is said on the card too. tools/checks/answer-said.js. because: site.form */
+const answerSaid_ = r => String((r && (r.error || r.said)) || '') || sayRaw_({ w: 'try-again' });
+const answerLost_ = () => sayRaw_({ w: 'no-connection-retry' });
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = answerSaid_(r); paint(); }, () => { PRINT_SAID[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
    (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
    (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
@@ -1022,7 +1028,7 @@ function sheetPills_(x) {
   return sharePeople_().map(p => pill_('choice', { do: 'task-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
-  SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+  SHEET.said[key] = answerSaid_(r); if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { SHEET.said[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 function sheetTap_(el) {
   const key = el.dataset.key, op = el.dataset.op;
   if (op === 'pick') { SHEET.pick = key; paint(); return; }
@@ -1079,7 +1085,7 @@ const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head
 function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
   asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
-    EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
+    EINK.said = answerSaid_(r); if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function taskSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);

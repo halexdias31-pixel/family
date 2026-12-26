@@ -19,7 +19,7 @@ const PLANTS = {
   data: [F.settings, '"void": "^Anulad[oa]$"', '"voidless": "^Anulad[oa]$"'],
 };
 const PID = 'P-ENEM-MT-2411-2';
-const PAPER = { v: 6, questions: [
+const PAPER = { v: 7, questions: [
   { q: 136, lines: ['O custo total, em real, será', '(A) 2 400,00.', '(B) 2 520,00.', '(C) 2 550,00.', '(D) 2 700,00.', '(E) 2 800,00.'], figs: 0, withheld: [], ocr: 0 },
   { q: 137, lines: ['A mediana foi', '(A) 56.', '(B) 58.', '(C) 59.', '(D) 60.', '(E) 62.'], figs: 0, withheld: [], ocr: 0 },
   { q: 138, lines: ['A área será k²/16 .', '(A) 1', '(B) 2', '(C) 3', '(D) 4', '(E) 5'], figs: 0, withheld: [], ocr: 0 }], figs: [] };

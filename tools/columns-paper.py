@@ -29,7 +29,7 @@ import sys, json, re, base64, io, subprocess, difflib, os
 import pymupdf
 from PIL import Image
 
-V = 6
+V = 7
 SUP = {'2': '²', '3': '³'}
 
 
@@ -228,6 +228,79 @@ def clusters(rects, gap=8):
     return [b for b in boxes if b.width >= 12 and b.height >= 12]
 
 
+def merged(vs, tol=3.0):
+    out = []
+    for v in sorted(vs):
+        if out and v - out[-1][-1] <= tol:
+            out[-1].append(v)
+        else:
+            out.append([v])
+    return [sum(g) / len(g) for g in out]
+
+
+def tables_in(page, rect, band):
+    """A TABLE RULED IN LINES (owner, 26 Dec: ENEM 2024 136's "Custo total" table came as a cut of its shaded column and loose rows "30 / 50 /
+    100"): rules across (three or more heights) and an upright, touching, in a question's band of a column, are a table. Its cells are where
+    its rules (an upright, a rule's end, a shaded cell's edge) part it; each word of the page inside it falls in one cell. Read sure, it is its
+    rows, cells apart by three spaces (the site's own table form, tools/gen/paper-pdfs.js wordsHtml; two rows of three or more cells are set
+    as columns, so it has three rows); a word across a cell's edge, a cell left empty (but the corner over the headings) or a cell no rule
+    bounds is not sure, and its question is withheld. -> [(Rect, lines or None)], lines None for a table not read sure."""
+    area = rect.width * rect.height
+    H, V, Fl = [], [], []
+    for d in page.get_drawings():
+        r = d['rect']
+        if not (rect.x0 - 2 <= r.x0 and r.x1 <= rect.x1 + 2) or not (r.y1 >= band.y0 - 1 and r.y0 <= band.y1 + 1):
+            continue
+        if r.height < 1.5 and r.width >= 6 and r.width < 0.95 * rect.width:
+            H.append(pymupdf.Rect(r.x0, r.y0 - 0.5, r.x1, r.y1 + 0.5))  # (a rule drawn as a line has no height: an empty box joins nothing)
+        elif r.width < 1.5 and r.height >= 6 and r.height < 0.5 * rect.height:
+            V.append(pymupdf.Rect(r.x0 - 0.5, r.y0, r.x1 + 0.5, r.y1))
+        elif d.get('fill') is not None and r.width >= 6 and r.height >= 6 and r.width * r.height < 0.4 * area:
+            Fl.append(pymupdf.Rect(r))
+    out = []
+    for b in clusters(H + V + Fl, gap=2):
+        h = [r for r in H if b.contains(r)]
+        v = [r for r in V if b.contains(r)]
+        fl = [r for r in Fl if b.contains(r)]
+        ys = merged([(r.y0 + r.y1) / 2 for r in h] + [y for r in fl for y in (r.y0, r.y1)])
+        if len(merged([(r.y0 + r.y1) / 2 for r in h])) < 3 or not v:
+            continue
+        xs = merged([(r.x0 + r.x1) / 2 for r in v] + [x for r in h for x in (r.x0, r.x1)] + [x for r in fl for x in (r.x0, r.x1)])
+        ws = [w for w in page.get_text('words') if b.x0 <= (w[0] + w[2]) / 2 <= b.x1 and b.y0 <= (w[1] + w[3]) / 2 <= b.y1 and w[4].strip()]
+        nr, nc = len(ys) - 1, len(xs) - 1
+        if nr < 2 or nc < 2 or len(ws) < 2:
+            continue
+        cells, sure = [[[] for _ in range(nc)] for _ in range(nr)], True
+        for w in ws:
+            cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
+            i = next(k for k in range(nr) if cy <= ys[k + 1] or k == nr - 1)
+            j = next(k for k in range(nc) if cx <= xs[k + 1] or k == nc - 1)
+            if w[0] < xs[j] - 2 or w[2] > xs[j + 1] + 2:
+                sure = False  # (a word across a cell's edge: cells joined, a heading over two columns)
+            cells[i][j].append(w)
+        # (each edge between two cells a rule makes, in that row: an upright, a rule's end, a shaded cell's edge)
+        for i in range(nr):
+            y0, y1 = ys[i], ys[i + 1]
+            for x in xs[1:-1]:
+                if not (any(abs((r.x0 + r.x1) / 2 - x) <= 3 and r.y0 <= y0 + 3 and r.y1 >= y1 - 3 for r in v)
+                        or any((abs(r.x0 - x) <= 3 or abs(r.x1 - x) <= 3) and (abs((r.y0 + r.y1) / 2 - y0) <= 3 or abs((r.y0 + r.y1) / 2 - y1) <= 3) for r in h)
+                        or any((abs(r.x0 - x) <= 3 or abs(r.x1 - x) <= 3) and r.y0 <= y0 + 3 and r.y1 >= y1 - 3 for r in fl)):
+                    sure = False
+        said = [[' '.join(w[4] for w in sorted(c, key=lambda w: (round((w[1] + w[3]) / 2 / 4), w[0]))) for c in row] for row in cells]
+        filled = sum(1 for row in said for c in row if c)
+        if filled < 0.5 * nr * nc:
+            continue  # (rules with few words among them: a chart's grid, a figure, never a table)
+        if any(not c for i, row in enumerate(said) for j, c in enumerate(row) if (i, j) != (0, 0)):
+            sure = False
+        if nr < 3 and nc >= 3:
+            said = [list(col) for col in zip(*said)]
+        if len(said) < 3:
+            sure = False
+        lines = ['   '.join(c for c in row if c) for row in said]
+        out.append((b, lines if sure else None))
+    return out
+
+
 def ocr_lines(page, clip, lang, dpi=300):
     """[(y0, y1, x0, x1, text, conf)] in the page's own units"""
     pix = page.get_pixmap(clip=clip, dpi=dpi)
@@ -359,7 +432,13 @@ def main():
             glyph = lambda r: r.height < 14 and any(w[0] - 3 <= r.x0 and r.x1 <= w[2] + 3 and w[1] - 3 <= r.y0 and r.y1 <= w[3] + 3 for w in sureL)
             # (a fraction's bar and a root's sign are the words' own (maths), never a figure)
             mine = lambda s: any(abs(s.x0 - u.x0) < 0.5 and abs(s.y0 - u.y0) < 0.5 and abs(s.x1 - u.x1) < 0.5 and abs(s.y1 - u.y1) < 0.5 for u in c['used'])
-            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s)]) if b.height >= 12]
+            # (a table ruled in lines is read as its rows, never cut as a picture with its numbers loose: tables_in)
+            tabs = tables_in(page, c['rect'], band)
+            sureT = [t for t, tl in tabs if tl]
+            withheld += ['a table not read sure' for t, tl in tabs if not tl]
+            inT = lambda x, y: any(t.x0 - 2 <= x <= t.x1 + 2 and t.y0 - 2 <= y <= t.y1 + 2 for t in sureT)
+            rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]
+            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s) and not inT((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2)]) if b.height >= 12]
             withheld += ['maths not read sure: ' + p[4][:20] for p in c['unsure'] if y0 - 1 <= p[1] and p[3] <= y1 + 1
                          and not any(b.x0 - 2 <= (p[0] + p[2]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (p[1] + p[3]) / 2 <= b.y1 + 2 for b in boxes)]
             # (a figure's label: a short row, a letter or a number or two, set within a few points of the drawing)
@@ -374,10 +453,11 @@ def main():
                     i = boxes.index(b)
                     boxes[i] = b | pymupdf.Rect(r[2], r[0], r[3], r[1])
             got = [[r[0], r[1], r[4], 'text', r[2], id(r)] for r in words]
+            got += [[t.y0, t.y1, '\n'.join(tl), 'table', t.x0, 0] for t, tl in tabs if tl]
             if ocr:
                 for o in [o for o in c['ocr'] if y0 - 1 <= (o[0] + o[1]) / 2 <= y1 + 1]:
                     # (each OCR word inside a figure is the figure's: a line read across a drawing keeps only its words outside it)
-                    ws = [w for w in o[6] if not any(b.x0 - 2 <= (w[0] + w[2]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (w[1] + w[3]) / 2 <= b.y1 + 2 for b in boxes)]
+                    ws = [w for w in o[6] if not inT((w[0] + w[2]) / 2, (w[1] + w[3]) / 2) and not any(b.x0 - 2 <= (w[0] + w[2]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (w[1] + w[3]) / 2 <= b.y1 + 2 for b in boxes)]
                     if not ws:
                         continue
                     oy0, oy1, ox0, ox1, t, conf, _ = line_of(ws)
@@ -434,7 +514,7 @@ def main():
             if cur:
                 rows2.append(cur)
             got = [g for r2 in rows2 for g in sorted(r2, key=lambda g: g[4])]
-            lines += [g[2] for g in got]
+            lines += [l for g in got for l in g[2].split('\n')]
             recovered += sum(1 for g in got if g[3] == 'ocr')
         if lines:
             lines[0] = start.sub('', lines[0], count=1).strip()
