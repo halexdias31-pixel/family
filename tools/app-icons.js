@@ -79,4 +79,4 @@ function run() {
   console.log('app-icons: ' + MADE.map(x => x[0]).join(', ') + ' from mark.svg on ' + bg.hex);
 }
 if (require.main === module) run();
-module.exports = { run, io: { reads: ['mark.svg', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['favicon.png', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };
+module.exports = { run, io: { reads: ['index.html#page', 'mark.svg', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['favicon.png', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };

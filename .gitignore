@@ -28,6 +28,8 @@ data-private/
 /style.css
 /style.min.css
 /stamp.txt
+# the page, built from index.src.html by tools/page.js (FILES, icon hashes, BUILD_STAMP filled in)
+/index.html
 
 # the tab and home-screen icons, made by tools/app-icons.js on every build from icon.png
 /favicon.png
