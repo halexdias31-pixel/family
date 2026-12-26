@@ -1213,14 +1213,14 @@ function padFigOf_(key) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '" data-cm="' + sq + '">' + o.join('') + '</svg>';
 }
 /* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec: on the figure and on the pad alike; it draws nothing): `s` the stroke just lifted (in
-   thousandths), `prev` the surface's last tap ({ at, p, made: the strokes that tap became }), `now` the time. A tap is a stroke that never
-   leaves `far` of where it began; a second within `ms` and `far` of the first (a finger's width is more: points plotted side by side stay points) is a double tap: the strokes are `all` without this tap,
-   without what the first became, and without the last line before them. { all, tap, undone }: `tap` this one, to remember, when it is not. */
-const PAD_TAP_ = { ms: 400, far: 20 };
-function padTapUndo_(all, s, prev, now) {
-  const p = s && s[0], tap = p && s.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= PAD_TAP_.far) ? { at: now, p, made: [] } : null;
-  if (!tap || !prev || now - prev.at > PAD_TAP_.ms || Math.hypot(p[0] - prev.p[0], p[1] - prev.p[1]) > PAD_TAP_.far) return { all, tap, undone: false };
+   thousandths), `prev` the surface's last tap ({ at, p, made: the strokes that tap became }), `now` the time, `ms` how long the second may
+   wait (the pen's rest, js/learn.js LEARN_INK_REST_MS: before the drawing is sent). A tap is a stroke too small to tidy (PAD_TIDY_.least);
+   a second as near the first is a double tap: the strokes are `all` without this tap, without what the first became, and without the last
+   line before them. { all, tap, undone }: `tap` this one, to remember, when it is not. */
+function padTapUndo_(all, s, prev, now, ms) {
+  const far = PAD_TIDY_.least, p = s && s[0], tap = p && s.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= far) ? { at: now, p, made: [] } : null;
+  if (!tap || !prev || now - prev.at > ms || Math.hypot(p[0] - prev.p[0], p[1] - prev.p[1]) > far) return { all, tap, undone: false };
   const rest = all.filter(x => x !== s && (prev.made || []).indexOf(x) === -1); rest.pop();
   return { all: rest, tap: null, undone: true };
 }
-if (typeof module !== 'undefined') module.exports = { padTapUndo_, PAD_TAP_, padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };
+if (typeof module !== 'undefined') module.exports = { padTapUndo_, padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };

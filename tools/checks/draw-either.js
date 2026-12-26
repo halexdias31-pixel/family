@@ -25,11 +25,11 @@ function faults(read, plant) {
   if (B.G('60,000').inks.length !== 1 || B.G('60,000\n' + RIGHT).typed !== '60,000' || B.G('60,000', true).inks.length) out.push('typed numbers taken for strokes');
   /* (b) a double tap removes exactly one line and draws nothing */
   const L1 = [[0, 0], [500, 500]], L2 = [[100, 900], [900, 900]], t1 = [[300, 300]], cross = [[290, 290], [310, 310]], t2 = [[305, 302], [306, 303]];
-  const a = B.T([L1, L2, t1], t1, null, 1000); if (!a.tap || a.undone) out.push('a single tap was taken for a double tap');
-  const all = [L1, L2, cross, t2], b = B.T(all, t2, { at: 1000, p: [300, 300], made: [cross] }, 1200);
+  const a = B.T([L1, L2, t1], t1, null, 1000, 1500); if (!a.tap || a.undone) out.push('a single tap was taken for a double tap');
+  const all = [L1, L2, cross, t2], b = B.T(all, t2, { at: 1000, p: [300, 300], made: [cross] }, 1200, 1500);
   if (!b.undone || b.all.length !== 1 || b.all[0] !== L1) out.push('a double tap left ' + (b.all || []).length + ' strokes, not exactly the line before the last');
   if ((b.all || []).some(s => s === t2 || s === cross)) out.push('a double tap drew a dot');
-  if (B.T(all, t2, { at: 1000, p: [300, 300], made: [cross] }, 5000).undone) out.push('two taps seconds apart taken for a double tap');
+  if (B.T(all, t2, { at: 1000, p: [300, 300], made: [cross] }, 5000, 1500).undone) out.push('two taps seconds apart taken for a double tap');
   /* (c) the pad on a card whose answer is not drawn stays scratch */
   const L = src('js/learn.js'), sent = [], m = /function learnInkSoon_[^\n]*\n[^\n]*/.exec(L);
   if (!m) return out.concat(['js/learn.js has no learnInkSoon_']);

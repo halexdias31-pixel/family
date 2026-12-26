@@ -680,7 +680,7 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
    surface is drawn again from what is kept, and the answer is sent again. */
 LEARN.taps = {};
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null;
-  const all = LEARN.strokes[t] || [], U = typeof padTapUndo_ === 'function' ? padTapUndo_(all, P.s, LEARN.taps[t], Date.now()) : { all, tap: null };
+  const all = LEARN.strokes[t] || [], U = typeof padTapUndo_ === 'function' ? padTapUndo_(all, P.s, LEARN.taps[t], Date.now(), LEARN_INK_REST_MS) : { all, tap: null };
   if (U.undone) { LEARN.strokes[t] = U.all; LEARN.taps[t] = null; [].slice.call(P.pad.querySelectorAll('polyline')).forEach(l => l.remove()); U.all.forEach(s => pillStroke_(P.pad).setAttribute('points', learnLine_(s))); learnInkSoon_(t, P.pad); return; }
   const had = all.filter(s => s !== P.s); learnSnapLift_(P, t); if (U.tap) U.tap.made = (LEARN.strokes[t] || []).filter(s => had.indexOf(s) === -1); LEARN.taps[t] = U.tap; learnInkSoon_(t, P.pad); } }));
 /* THE STROKE LIFTED, SNAPPED (js/mark-draw.js padSnap_): on a pad that snaps, the stroke just ended becomes its exact lines on the grid's points

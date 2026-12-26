@@ -51,9 +51,9 @@ function book(plant, read) {
   if (rowsA.some(x => x.sharedId === 'T2' && /habit:docket:shared-T2/.test(JSON.stringify(Object.assign({}, x, { ticks: undefined }))))) out.push('a shared row sends another member\'s done (backend items.gs sharedTasksOf_)');
   const one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
   if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
-  else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
+  else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), gi = /function givenInks_\([^)]*\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
     const C = vm.createContext({ LEARN: { tried: {} }, DATA: { entries: { mine: { 'habit:docket:shared-T1@once': { answer: '1', verdict: 'right', at: 1 } } }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
-    vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
+    vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + (gi ? gi[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
     if (C.LEARN.tried['habit:docket:shared-T2@once']) out.push('one member\'s done on a shared task is done on another\'s card: everyone ticks their own (js/learn.js doneOf_)');
     const own = C.LEARN.tried['habit:docket:shared-T1@once'];
     if (!own || own.got !== 1 || own.of !== 1) out.push('a person\'s own done is not read as a mark, 1 of 1 (js/shared-marking.js doneScore_): ' + JSON.stringify(own)); }
