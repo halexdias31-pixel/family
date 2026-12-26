@@ -45,14 +45,13 @@ function marksEarlierOf_(e) {
   Object.keys(e).forEach(k => { if (MARK_PART_LABEL_.test(k)) o[k] = S(e[k]).split('\n')[0]; });
   return Object.keys(o).length ? o : null;
 }
-/* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and data/gen/keys/<set>.json, read
-   here alone), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
+/* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and its keys, kept by the backend alone, gen-keys.gs), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
 function marksGenSet_(pid, fresh) {
   const p = S(pid).replace(/[^A-Za-z0-9_.-]/g, ''); if (!p) return {};
   const cache = CacheService.getScriptCache(), k = 'mg1:' + p;
   if (!fresh) try { const hit = cache.get(k); if (hit) return JSON.parse(hit); } catch (err) { /* read again */ }
   const read = f => fetchSiteThenRaw_(f, t => { const j = JSON.parse(t); return j && typeof j === 'object' ? j : null; }).got || {};
-  const words = read('data/gen/' + p + '.json'), keys = read('data/gen/keys/' + p + '.json'), out = {};
+  const words = read('data/gen/' + p + '.json'), keys = genKeysOf_(p), out = {};
   Object.keys(words).forEach(id => { out[id] = Object.assign({}, words[id], keys[id] || {}); });
   /* NEVER KEEP A SET NOT YET READ WHOLE (live 25 Dec: a fetch that failed, or a deploy's new set not yet served, was kept empty for the settings' time, so its questions read "Can not be marked yet"): only a set with its keys is kept */
   if (Object.keys(out).length && Object.keys(keys).length) try { cache.put(k, JSON.stringify(out), MARKS_GEN_KEEP_S); } catch (err) { /* too big to keep: read again next time */ }

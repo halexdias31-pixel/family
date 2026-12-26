@@ -11,7 +11,8 @@ function run(read, tracked, plant) {
   const kept = {}, site = {};
   const C = { S: x => (x == null ? '' : String(x)), MARKS_GEN_KEEP_S: 60,
     CacheService: { getScriptCache: () => ({ get: k => kept[k] || null, put: (k, v) => { kept[k] = v; } }) },
-    fetchSiteThenRaw_: (f, take) => ({ got: site[f] == null ? null : take(site[f]) }) };
+    fetchSiteThenRaw_: (f, take) => ({ got: site[f] == null ? null : take(site[f]) }),
+    genKeysOf_: p => (site['data/gen/keys/' + p + '.json'] == null ? {} : JSON.parse(site['data/gen/keys/' + p + '.json'])) }; /* the backend's own keys (gen-keys.gs) */
   vm.runInNewContext(b.slice(i, j + 2) + '\nthis.f = marksGenSet_;', C);
   site['data/gen/P-X.json'] = JSON.stringify({ q1: { html: 'Gradient?' } });
   C.f('P-X'); if (Object.keys(kept).length) out.push('a set read without its keys is kept (its questions would read "Can not be marked yet" until it expires)');

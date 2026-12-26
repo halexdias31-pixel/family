@@ -147,16 +147,14 @@ jobs:
         run: |
           gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" 2>/dev/null && tar -xzf rebrickable.tgz -C data && rm rebrickable.tgz \
             || node tools/lego-data.js || echo "::warning::no LEGO public data this deploy"
-      # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
+      # WHAT IS SERVED: one list (tools/lib/served.js): the committed and built files less the tools, the backend, the notes, and every answer
+      # (data/gen/keys goes to the backend alone, tools/gen-keys-post.js). The built artifact is then scanned: any answer field fails the deploy.
       - name: The site's files
         run: |
-          { git ls-files; git ls-files --others --ignored --exclude-standard; echo commit.txt; } \
-            | grep -vE '^(\.github/|\.claude/|css/|tools/|backend/|attic/|shots/|node_modules/|data-private/|\.cache/|out/|check/|__pycache__/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
-            | grep -vE '(^|/)\.gitignore$' | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
-          # THE E-INK SCREEN'S INSTALLER (tools/eink/README.md): its page, script and firmware are served at /tools/eink/, the rest of tools/ never.
-          git ls-files tools/eink | grep -E '^tools/eink/(install\.(html|js)|eink\.(bin|md5))$' >> ../served.txt
+          node tools/lib/served.js > ../served.txt
           mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site
           echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
+          node tools/artifact-answers.js _site
       - uses: actions/configure-pages@v5
       # THE ARTIFACT, ONE PER ATTEMPT (runs 46732961859, 46798865231, 1-2 Dec): deploy-pages asked for it under a second after a ~158 MB upload
       # finalised and the run's artifact list did not show it yet ("none found"); the re-run then found attempt 1's too ("multiple found").

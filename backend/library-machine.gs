@@ -14,6 +14,7 @@ function postLibImportMachine_(body) {
     const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(body.ciKey || ''), Utilities.Charset.UTF_8)
       .map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
+    if (body.genKeys || body.genKeysHashes) return genKeysDoor_(body); /* a generated set's keys, kept where only the backend reads (gen-keys.gs) */
     const pack = body.pack || {}, files = pack.files || {}, rows = files.questions || [];
     const vouch = pack.cards ? pack.cards.questions : [], carded = {};
     rows.forEach(r => { if (r && r.card != null) carded[String(r.id)] = 1; });
