@@ -25,9 +25,9 @@ function faults(p) {
   const text = f => (src && src[path.basename(f)] && f.startsWith('backend/')) ? src[path.basename(f)] : fs.readFileSync(path.join(ROOT, f), 'utf8');
   files.forEach(f => { if (KEY.test(text(f))) out.push(f + ': a Stripe or Twilio key is written in the code (it belongs in Script Properties)'); });
   const owner = { row: { person_id: 'P-O' }, id: 'P-O', site: true }, kid = { row: { person_id: 'P-K' }, id: 'P-K', site: false };
-  const body = { id: 'T1', who: 'P-K', file: 'f'.repeat(24), lines: [{ sku: 'K1', quantity: 2 }] };
-  const MODES = { pay: ['payAnswer_', ['STRIPE_KEY']], text: ['textAnswer_', ['TWILIO_SID', 'TWILIO_TOKEN', 'TWILIO_FROM']],
-    print3d: ['print3dAnswer_', ['CRAFTCLOUD_KEY']], supplier: ['supplierAnswer_', ['SUPPLIER_API', 'SUPPLIER_KEY']] };
+  const body = { back: 'https://example.invalid/', id: 'T1', who: 'P-K', file: 'f'.repeat(24), lines: [{ sku: 'K1', quantity: 2 }] };
+  const KEYS = back(src, {}).B.$('ADAPT_.keys'), FN = { pay: 'payAnswer_', text: 'textAnswer_', print3d: 'print3dAnswer_', supplier: 'supplierAnswer_' };
+  const MODES = {}; Object.keys(FN).forEach(m => { MODES[m] = [FN[m], KEYS[m] || []]; if (!(KEYS[m] || []).length) out.push(m + ' names no key'); });
   const FULL = { STRIPE_KEY: 'sk_' + 'test_madeup', TWILIO_SID: 'AC' + '0'.repeat(32), TWILIO_TOKEN: 'madeup', TWILIO_FROM: 'Family',
     CRAFTCLOUD_KEY: 'madeup', SUPPLIER_API: 'https://supplier.invalid', SUPPLIER_KEY: 'madeup' };
   Object.keys(MODES).forEach(m => { const [fn, keys] = MODES[m];
@@ -47,7 +47,7 @@ const BREAKS = [
   { what: 'a key written in code', src: () => ({ 'adapters.gs': AD() + "\nconst STRIPE_OWN_ = 'sk_" + "live_abcdefghijklmnop';" }) },
   { what: 'a non-owner able to send', src: () => ({ 'adapters.gs': AD().replace("!v.site ? { error: text_('err-not-authorised'), why: 'owner' } : null", 'null') }) }];
 module.exports = { fail: 'a service adapter runs without its key, lets someone but the owner send, or a key is in the code', pass: 'the service adapters are off until their keys are set, and the owner\'s alone',
-  run: () => faults(), breaks: BREAKS };
+  run: (t, tr, p) => faults(p), breaks: BREAKS };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('adapters: ' + x));
   const missed = BREAKS.filter(b => !faults(b).length); missed.forEach(b => console.error('adapters: planted break not caught: ' + b.what));
