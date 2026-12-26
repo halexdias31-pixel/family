@@ -438,8 +438,10 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrder
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.detail === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
-const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f).flatMap(c => c.values));
-  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
+/* A VALUE BESIDE ONE EVERY CARD HOLDS (view.js nextStepsNow_ `aside`: Brazil where every card is also the UK's) is a real choice with the
+   held-by-all one as its other: never passed as one choice. tools/checks/country-some.js */
+const rowReal_ = (all, tasks, f) => { const cs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f)), vs = cs.flatMap(c => c.values);
+  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length + (cs.some(c => c.aside) ? 1 : 0); };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
 const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => {
@@ -447,8 +449,10 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
   return [...at].sort((a, b) => a[1] - b[1]); };
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
-function nextRowsData_(all, tasks, f) { const out = [];
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+const ROW_ASIDE_ = new Set(); /* the details last drawn as one value beside a held-by-all one (tools/sweep.js one-choice reads it) */
+function nextRowsData_(all, tasks, f) { const out = []; ROW_ASIDE_.clear();
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    if (aside) ROW_ASIDE_.add(step.detail);
     const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
@@ -518,9 +522,9 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
 /* EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language; content is stored once): the countries whose curriculum teaches a task,
    derived from its nodes (`dfe`) and the views that exist (SHARED_SETTINGS.curricula, built from settings.json curriculumViews and the subject
    trees by tools/cards-gen.js), never a typed list: a tree's own country teaches every node of it, a view's country each node a skill points at.
-   Each named in the person's language (Intl, lang_), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
+   Each named in English, the records' language, and said in the person's by sayWords_ (Intl), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
 const CURRIC_NAME_ = new Map();
-const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
+const countryName_ = c => { const k = c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames(['en'], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
 const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
 /* (A PAST PAPER OF A COUNTRY'S OWN EXAM is that country's whatever its nodes, `boards`: its exam maker's country, owner 26 Dec: Brazil's OBMEP under Brazil) */
 function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()]; if ((!d && !own) || !C) return {};
@@ -597,6 +601,11 @@ const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
+/* EVERY DATED TASK SAYS ITS DATE (owner's Docket order; live walk, 26 Dec: a Made by me card and a shared one showed their notes but not their
+   When, every sibling task being due that day): on a card shown alone, a detail read from its when or deadline is said even where every
+   sibling (none of them in view) shares it; among cards in view, a tag they all say is still said by none (tools/checks/tag-shared.js).
+   tools/checks/card-dated.js */
+const cardDated_ = f => /^(when|deadline)$/.test(String((f && f.of) || ''));
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
   /* A CARD SAYS ITS OWN DETAILS ONLY (owner, 22 Dec): with its set on the path, what every question of the set shares is the set's (its topics,
      its level), so a set of one question says none of them again on its card. tools/checks/card-own.js */
@@ -616,7 +625,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
-    if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
@@ -784,7 +793,11 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 /* ONE MEANING, ONE STEP ON THE PATH (owner, 21 Dec: "Task › Questions › … › Question › …"): a path tag whose words say again what an earlier
    tag says (the same words, a plural alike: Questions and Question, Videos and Video) is drawn once, at its LAST place (the later, narrower
    step speaks for both; taken off, the earlier comes back, so no chosen step is ever hidden for good). Derived from the words, never a hand list. tools/checks/path-once.js. because: word:word */
-const meaning_ = h => String(h).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(es|s)$/, '');
+/* A VALUE'S MEANING, THE SAME WHETHER READ AS A TAG'S MARKUP OR AS THE ADDRESS HOLDS IT (sweep, 26 Dec: a topic holding "&", Atomic Structure &
+   the Periodic Table, read as "&amp;" in its tag, whose entity was dropped, and as "&" in the address, so the path and the address disagreed on
+   what it said once): an escaped "&" is the "&" it stands for, and "&" is "and", as the Finder keys a value (shared-levels.js spellKey_).
+   tools/checks/path-amp.js */
+const meaning_ = h => String(h).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/&/g, ' and ').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(es|s)$/, '');
 const pathOnce_ = () => (h, i, all) => { const m = h && meaning_(h); return !m || !all.slice(i + 1).some(g => g && meaning_(g) === m); };
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's tasks as its rows (learn.js listRows_). */
 /* THE SCREEN'S RECORDS, ONCE A BUILD AND MINUTE (15 Dec: a tap built the listed order of ~8,000 records several times, once for the path file's

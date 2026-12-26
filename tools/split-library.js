@@ -156,6 +156,11 @@ function run() {
   /* THE PRACTICALS AND THE INSERTS (owner, 10 Dec: activity values like any other, reached under Task by `activity`): their public rows as
      they are kept (their private half is the Ledger's), read with the textbooks. */
   ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; }); /* each detail list an array (tools/lib/clean.js lists) */
+  /* THE RECORDED COLLECTIONS (owner, 26 Dec: taxonomy is knowledge too): each library activity naming a `collection` (schema.json), its rows as
+     records under their subject and collection (tools/lib/collection-rows.js), read with the practicals. tools/checks/collections.js */
+  const CR = require('./lib/collection-rows.js'), CR_GEN = {};
+  CR.collections().forEach(c => { const S = CR.split(clean(CR.rows(c), c.name)), w = REL + 'texts/' + CR.inOf(c) + '.json'; fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
+    fs.writeFileSync(path.join(OUT, c.name + '.json'), JSON.stringify(S.rows.map(CLEAN.lists))); fs.writeFileSync(path.join(ROOT, w), JSON.stringify(S.words)); index.slim[c.name] = REL + c.name + '.json'; CR_GEN[CR.inOf(c)] = w; });
   /* EACH PAPER'S SLICE (its place in index.slices) and, for a generated set, the file of its words (tools/gen-questions.js, data/gen/<set>.json),
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};
@@ -165,6 +170,7 @@ function run() {
   Object.assign(at, placeOf(index.slices, slices));
   const genDir = path.join(ROOT, 'data/gen');
   index.gen = Object.fromEntries((fs.existsSync(genDir) ? fs.readdirSync(genDir) : []).filter(f => /\.json$/.test(f)).map(f => [f.slice(0, -5), 'data/gen/' + f]));
+  Object.assign(index.gen, CR_GEN); /* each collection's words (above) */
   /* THE TEXTS (owner, 4 Dec: the Bible read by the one path; 6 Dec: the set texts by the same): their chapters as records the boot reads
      (index.slim.texts), each book's words a file fetched once a chapter of it is shown (index.gen, by the book's key). tools/lib/bible-rows.js,
      tools/lib/text-rows.js. because: site.form */
@@ -197,5 +203,5 @@ function run() {
 function placeOf(list, slices) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if ((S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

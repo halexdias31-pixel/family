@@ -1,0 +1,1 @@
+{"say": "CAR PARTS (owner, 26 Dec: a mechanic sees each part, the models it fits, its price and the manual). One row a part: id, name, category, fits (model ids of models.json, \" | \" between), price (as the source said it), price_source (its address and the day read), manual (a public manual or workshop page). Filled only from public cited sources; none yet.", "parts": []}
