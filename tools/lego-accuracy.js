@@ -13,7 +13,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library(arg('--ldraw')), D = require('../js/lego-data.js');
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
-const VERBOSE = process.argv.includes('-v'), GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
+const VERBOSE = process.argv.includes('-v'), WSET = arg('--weight', null), // --weight name=value: one of the recogniser's weights, for tuning on the tune half
+  GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3);
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -42,6 +43,7 @@ const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
 const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
 console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
+if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; console.log('weight', k, '=', v); }
 
 (async () => {
   const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, whole: 0, wholeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [], netS: [], agreeMin: [], decided: 0, decidedRight: 0, sureN: 0, sureRight: 0 };

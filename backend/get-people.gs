@@ -107,9 +107,13 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
 
 function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   // --- people -> tutors + students ---------------------------------------------------------
+  let placeIds = {}; try { placeRows_(placeImg_()).forEach(p => { placeIds[S(p.id)] = true; }); } catch (e) { placeIds = {}; } /* the place rows' ids: a people-tab row of the same id is that place */
   people.forEach((r, i) => {
     const name = personDisplayName(r);
     if (!name) return;
+    /* A PLACE IS NOT A PERSON CARD (owner, 26 Dec): a person row whose goal is `place`, or a people-tab row with a place row's id (store-places.gs PLACE_GOAL_: a venue, a home) goes out
+       as a place (payload `venues`), a home to nobody but its keepers; never on the Person step, never its name cut to a "first name". */
+    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;
     /* EVERYBODY IS LISTED (owner, 25 Dec): every person's card goes to every viewer, signed out and children included; no per-person
        switch hides one. The card says only what its person made public: a tutor's profile (they made it public by teaching), else the
        name alone (nameFor_: an under-18 by first name only) and the handle. tools/checks/everybody-listed.js. because: owner */

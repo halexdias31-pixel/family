@@ -167,6 +167,7 @@ function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* no
 const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 /* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.detail] === S.question) delete x[S.detail]; return learnScheme_(x); };
+const LEARN_HELD_ = new WeakSet(); /* the cards of papers whose every question is withheld */
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -184,6 +185,11 @@ function learnRowsNow_(use) {
      one whose words or figure cannot be shown, tools/question-health.js --status): no step, count or card ever holds it, so nothing offered
      vanishes once its words come (15 Dec: Edexcel 1MA1 June 2024 1H Q22a was offered, then withheld when tapped). tools/checks/withheld-never-offered.js */
   const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';
+  /* A PAPER WHOSE EVERY QUESTION IS WITHHELD IS NOT OFFERED EITHER (live, 26 Dec: Edexcel GCSE 2025 June Paper 2, all 43 withheld, still named
+     its month and year from its card, so a year was offered whose rows were all withheld and the path kept a value the screen dropped): once its
+     slice is in hand, its card goes with its questions. tools/checks/withheld-never-offered.js */
+  const held = new Set(), live = new Set(); Object.keys(LEARN.slices).forEach(i => { if (use.has(i)) (LEARN.slices[i].rows || []).forEach(r => (gone(i, r) ? held : live).add(r[J.by])); });
+  out.forEach(x => { const id = x[J.by]; if (id != null && held.has(id) && !live.has(id)) LEARN_HELD_.add(x); else LEARN_HELD_.delete(x); }); /* counted still (counts.json counts every card), never kept (shell.js kept_) */
   Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
@@ -483,7 +489,7 @@ LEARN.snaps = {};
 const LEARN_SNAP_OF_ = new Map();
 /* AN @family QUESTION WITH NO FIGURE is answered on a grid worked out from its answer's coordinates (js/mark-draw.js padFigOf_; owner, 24 Dec);
    an exam question keeps its own figure. The marker works the same grid out by itself, so what is drawn on is what is marked. */
-const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (x.asks || {}).fig || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : ''); };
+const learnFigOf_ = x => { const F = learnForm_(x); return (F.figure && x[F.figure]) || (x.asks || {}).fig || (F.drawn && x[F.drawn] && typeof padFigOf_ === 'function' ? padFigOf_(x[F.drawn]) : '') || sketchAxes_(x.html); };
 const learnSnapOf_ = x => { if ((x.asks || {}).snap) return x.asks.snap; /* the server's, worked out from the key (js/shared-mark-one.js markAsks_) */ const F = learnForm_(x), svg = learnFigOf_(x), key = F.drawn && x[F.drawn]; if (!svg || !key || typeof padSnapGrid_ !== 'function') return null;
   const k = key + '\u0000' + svg; if (!LEARN_SNAP_OF_.has(k)) LEARN_SNAP_OF_.set(k, padSnapGrid_(svg, key)); return LEARN_SNAP_OF_.get(k); };
 function learnPad_(x, t, done) {

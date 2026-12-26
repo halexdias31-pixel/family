@@ -15,7 +15,7 @@ function faults(plant) {
   got.filter(l => KEEP.indexOf(l) < 0).forEach(l => out.push('a page\'s edge or answer line kept as words: ' + JSON.stringify(l)));
   if (/\uf0a2/.test(words('The tank \uf0a2\uf0a2\uf0a2 holds water.'))) out.push('a margin hatch run kept inside a line');
   if (fig('Evaluate, using an appropriate diagram(s) and the information in Extract 2, the impact.')) out.push('"using an appropriate diagram(s)" read as a figure shown');
-  if (plant !== 'ask' && !fig('<p>Sketch the graph of <i>y</i> = <i>x</i><sup>2</sup> + 2</p>')) out.push('a graph to sketch on the paper\'s axes is offered with no axes (an empty box: 1MA1 June 2025 2F 28)');
+  if (!/<line[\s\S]*<line[\s\S]*>x<[\s\S]*>y</.test(plant === 'ask' ? '' : L.sketchAxes_('<p>Sketch the graph of <i>y</i> = <i>x</i><sup>2</sup> + 2</p>')) || L.sketchAxes_('<p>Work out the area.</p>')) out.push('a graph to sketch is given no axes to sketch on (an empty box: 1MA1 June 2025 2F 28), or another question is');
   if (fig('Discuss whether or not a frequency polygon would be an appropriate diagram to use.')) out.push('"an appropriate diagram" weighed in the words read as a figure shown');
   if (plant !== 'ask' && (!P.MATHS_PRINT.test('Every 1 mm2 of surface area requires 2 \u00d7 10\u20134 cm3 of paint.') || P.MATHS_PRINT.test('The policy changed in 2010 for 3 regions.'))) out.push('a paper of another subject that prints maths ("2 × 10–4 cm3") is not read with its maths');
   { const pg = P.picturedPages('page   num  type   width height\n----\n   2     0 stencil   396 12696\n   3     1 image    1654  2339'); if (plant !== 'edge' && (pg.has(1) || !pg.has(2))) out.push('a page holding only a margin strip is read by OCR (junk words), or a scanned page is not'); }

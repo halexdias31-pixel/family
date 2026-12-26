@@ -12,6 +12,9 @@ function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_P
 
 /* Find a person by ID FIRST, then by name. § */
 function findPerson(nameOrId, altId) {
+  /* NOBODY ASKED FOR, NO READ (live 26 Dec: a guest's Mark scheme ask, findPerson('', ''), read the whole people tab, 1.2 s of its 2 s, and the
+     scheme tool took 4-24 s): with no name and no id the answer is nobody, before the tab is read. tools/checks/find-nobody.js */
+  if (!key(nameOrId) && !((altId && typeof altId !== 'object') ? key(altId) : '')) return null;
   const rows = readKind_('person').rows;
   /* The id, if one was passed and it is an id rather than something else handed in by mistake —
      a caller that passes the whole tab object as the second argument must not have it stringified
@@ -647,10 +650,25 @@ function kidFirst_(r) {
 }
 
 /* ---------- WHAT EVERY ROW OF THE PEOPLE TAB SAYS ABOUT CHILDREN, WORKED OUT ONCE § */
+/* THE ROWS THE NET READS, KEPT ACROSS REQUESTS under the Ledger's generation (payloadGen_: any write, any edit by hand, a new key) (live 26 Dec:
+   every guest's Mark scheme ask read the whole people tab for the names net, 0.9-1.5 s of a 1.5-3.4 s answer): a request that has read the tab
+   already uses its own read. tools/checks/kid-rows-kept.js */
+let KID_ROWS_WROTE_ = false; /* this request wrote the people tab: its own read, never a kept copy */
+function kidRows_() {
+  if (KID_ROWS_WROTE_ || _cache[storeTabOf_('person')]) return readKind_('person').rows; /* read already this request (a signed-in one): its own */
+  /* only a guest viewer's request takes the kept copy (a signed-in one reads the tab for who they are anyway) */
+  if (NET_VIEWER_) return readKind_('person').rows;
+  if (_cache['~kidRows']) return _cache['~kidRows'];
+  const k = 'kidRows|' + payloadGen_(), kept = cacheGet_(k);
+  if (kept) { try { return (_cache['~kidRows'] = JSON.parse(kept)); } catch (err) { /* read again */ } }
+  const rows = readKind_('person').rows;
+  try { cachePut_(k, JSON.stringify(rows), CORE_.cacheS); } catch (err) { /* kept next time */ }
+  return (_cache['~kidRows'] = rows);
+}
 function kidMemo_() {
   let rows = [];
-  try { rows = readKind_('person').rows; } catch (err) { rows = []; }
-  if (KID_MEMO_ && KID_MEMO_.rows === rows && KID_MEMO_.n === rows.length) return KID_MEMO_;
+  try { rows = kidRows_(); } catch (err) { rows = []; }
+  if (KID_MEMO_ && KID_MEMO_.rows === rows) return KID_MEMO_;
   const firsts = {};
   /* EVERYBODY CALLED BY A FIRST NAME, not only the children (342): a child Sam and a parent Sam on one
      roster are two people who both read "Sam", so both are told apart by their handles. */
@@ -664,7 +682,7 @@ function kidMemo_() {
 }
 /* A WRITE TO THE PEOPLE TAB — any table with a first and a last name — retires what was worked out. */
 function kidMemoDrop_(t) {
-  if (KID_MEMO_ && t && t.headers && t.headers.indexOf(colName_('firstName')) !== -1 && t.headers.indexOf(colName_('lastName')) !== -1) KID_MEMO_ = null;
+  if (t && t.headers && t.headers.indexOf(colName_('firstName')) !== -1 && t.headers.indexOf(colName_('lastName')) !== -1) { KID_MEMO_ = null; KID_ROWS_WROTE_ = true; }
   /* AND A WRITE TO THE FAMILY TAB retires which grown-ups this viewer sees whole (`netKin_`). */
   if (NET_VIEWER_ && t && t.headers && t.headers.indexOf(colName_('childId')) !== -1 && t.headers.indexOf(colName_('parentId')) !== -1) NET_VIEWER_.kin = null;
 }
@@ -797,8 +815,7 @@ function kidNamesOff_(v, idx) {
     const sp = kidNamesSpans_(s, i, i.wholeAny && kidWholeOk_(field));
     return sp.length ? kidSpansApply_(s, sp) : s;
   };
-  /* ONCE PER OBJECT. `jobs`, `liveJobs` and `clientClasses` are one array under three names, and a walk
-     that followed every reference would do the rosters three times. */
+  /* ONCE PER OBJECT. an array met twice is walked once. */
   const seen = new Set();
   const walk = (x, field) => {
     if (typeof x === 'string') return fix(x, field);
