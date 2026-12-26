@@ -48,7 +48,7 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'],
-  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], poly: ['polygon', { style: 'fill:var(--bg)', 'vector-effect': 'non-scaling-stroke' }] /* a face hides what is behind it, in the page's own colour */, obj: ['g', { class: 'room-obj', role: 'img', tabindex: '0' }], pic: ['svg', { class: 'room-pic', stroke: 'none' }], 'svg-text': ['text'] }; /* a room's isometric view (roomIso_): every object a picture, never words */ /* the pills. because: site.form */
+  fig: ['svg', { class: 'room-fig', role: 'img', fill: 'none', stroke: 'currentColor' }], rect: ['rect', { 'vector-effect': 'non-scaling-stroke' }], poly: ['polygon', { style: 'fill:var(--bg)', 'vector-effect': 'non-scaling-stroke' }] /* a face hides what is behind it, in the page's own colour */, obj: ['g', { class: 'room-obj', role: 'img', tabindex: '0' }], 'svg-text': ['text'] }; /* a room's isometric view (roomIso_): every object a picture, never words */ /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
@@ -539,7 +539,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomMs: 300, roomShelvesMax: 20 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomShelvesMax: 20, roomDragPx: 8 };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -621,7 +621,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
    weight in the json), the best found by greedy placing then moves and swaps, and drawn as each stack's shelves top down with what is on them
    and the suggested height of each adjustable shelf. A new principle is one more line in ROOM_RULES_. tools/checks/tool-tasks.js */
 const roomPlaces_ = R => [].concat(...(R.units || []).map((u, ui) => (u.shelves || []).map((s, si) => Object.assign({ ui, si, stack: u.name }, s))),
-  (R.surfaces || []).map(s => Object.assign({ stack: s.name, fixedTop: true }, s)));
+  (R.surfaces || []).map((s, fi) => Object.assign({ stack: s.name, fixedTop: true, fi }, s)));
 /* a room laid out: each place's objects, its gap (an adjustable shelf: its tallest object plus the headroom) and the height of its floor */
 function roomLay_(R, P, at) {
   const kg = it => (R.kg || {})[it.weight] || 0, L = P.map(p => ({ p, objs: [], gap: p.gap, top: p.top || 0 }));
@@ -643,13 +643,13 @@ const ROOM_RULES_ = [
 const roomScore_ = (R, P, at) => { const lay = roomLay_(R, P, at); return ROOM_RULES_.reduce((n, r) => n + ((R.weights || {})[r.id] || 0) * r.f(lay), 0); };
 /* the best arrangement found: the heaviest first, each where it costs least, then every move and swap that lowers the score, till none */
 function roomBest_(R) {
-  const P = roomPlaces_(R), its = R.objects || [], at = its.map(() => null), kg = it => (R.kg || {})[it.weight] || 0;
-  its.map((it, i) => i).sort((a, b) => kg(its[b]) - kg(its[a]) || its[b].w * its[b].h - its[a].w * its[a].h).forEach(i => {
+  const P = roomPlaces_(R), its = R.objects || [], pin = its.map(it => (it.on >= 1 && it.on <= P.length ? it.on - 1 : null)), at = pin.slice(), kg = it => (R.kg || {})[it.weight] || 0;
+  its.map((it, i) => i).filter(i => pin[i] == null).sort((a, b) => kg(its[b]) - kg(its[a]) || its[b].w * its[b].h - its[a].w * its[a].h).forEach(i => {
     let best = Infinity, bp = 0; P.forEach((p, k) => { at[i] = k; const s = roomScore_(R, P, at); if (s < best) { best = s; bp = k; } }); at[i] = bp; });
   let now = roomScore_(R, P, at), better = true;
   for (let pass = 0; better && pass < (R.passes || 0); pass++) { better = false;
-    its.forEach((it, i) => { P.forEach((p, k) => { const was = at[i]; if (was === k) return; at[i] = k; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else at[i] = was; });
-      its.forEach((jt, j) => { if (j <= i || at[i] === at[j]) return; [at[i], at[j]] = [at[j], at[i]]; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else [at[i], at[j]] = [at[j], at[i]]; }); }); }
+    its.forEach((it, i) => { if (pin[i] != null) return; P.forEach((p, k) => { const was = at[i]; if (was === k) return; at[i] = k; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else at[i] = was; });
+      its.forEach((jt, j) => { if (j <= i || at[i] === at[j] || pin[i] != null || pin[j] != null) return; [at[i], at[j]] = [at[j], at[i]]; const s = roomScore_(R, P, at); if (s < now) { now = s; better = true; } else [at[i], at[j]] = [at[j], at[i]]; }); }); }
   return { at, score: now, lay: roomLay_(R, P, at) };
 }
 /* THE ROOM AS LINES (owner, 21 Dec: photos/measurements in, no AI): a person writes their own room, one object a line, in cm; data/room.json is
@@ -662,13 +662,13 @@ const ROOM_SURFACE_ = new RegExp('^surface\\s+(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X
 const ROOM_OBJECT_ = new RegExp('^(.+?)\\s*:\\s*' + ROOM_N_ + ROOM_X_ + ROOM_N_ + ROOM_X_ + ROOM_N_ + '\\s+(\\w+)\\s+(\\w+)(?:\\s+(.+))?$', 'i');
 function roomParse_(text, R) {
   const out = Object.assign({}, R, { units: [], surfaces: [], objects: [], placeholder: false }), bad = [], D = R.defaults || {};
-  String(text || '').split('\n').forEach((raw, i) => { const l = raw.trim(); if (!l || l[0] === '#') return; let m;
+  String(text || '').split('\n').forEach((raw, i) => { let l = raw.trim(), m; if (!l || l[0] === '#') return; const on = /\s*,\s*on\s+(\d+)\s*$/i.exec(l); if (on) l = l.slice(0, on.index);
     if ((m = ROOM_SHELVES_.exec(l))) { const n = Math.min(Number(m[2]), MEASURE_.roomShelvesMax), base = m[6] != null ? +m[6] : (D.base || 0), h = +m[5];
       if (n < 1 || h <= base) { bad.push(i + 1); return; }
       out.units.push({ name: m[1], base, height: h, shelves: Array.from({ length: n }, () => ({ w: +m[3], d: +m[4], gap: (h - base) / n, adjustable: true, maxKg: m[7] != null ? +m[7] : D.shelfKg })) }); return; }
     if ((m = ROOM_SURFACE_.exec(l))) { out.surfaces.push({ name: m[1], w: +m[2], d: +m[3], top: +m[4], gap: m[5] != null ? +m[5] : D.clear, maxKg: m[6] != null ? +m[6] : D.surfaceKg }); return; }
     if ((m = ROOM_OBJECT_.exec(l)) && (R.kg || {})[m[5].toLowerCase()] != null && (R.uses || {})[m[6].toLowerCase()] != null) {
-      out.objects.push({ name: m[1], w: +m[2], d: +m[3], h: +m[4], weight: m[5].toLowerCase(), use: m[6].toLowerCase(), group: (m[7] || m[1]).trim().toLowerCase() }); return; }
+      out.objects.push({ name: m[1], w: +m[2], d: +m[3], h: +m[4], weight: m[5].toLowerCase(), use: m[6].toLowerCase(), group: (m[7] || m[1]).trim().toLowerCase(), on: on ? +on[1] : null }); return; }
     bad.push(i + 1); });
   return { R: out, bad };
 }
@@ -676,104 +676,115 @@ function roomParse_(text, R) {
 const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null && k !== d ? ', holds ' + k + ' kg' : '');
   return [].concat((R.units || []).map(u => { const s = (u.shelves || [])[0] || {}; return 'shelves ' + u.name + ': ' + (u.shelves || []).length + ' x ' + s.w + ' x ' + s.d + ', ' + u.height + ' tall' + ((u.base || 0) !== (D.base || 0) ? ', from ' + u.base : '') + kg(s.maxKg, D.shelfKg); }),
     (R.surfaces || []).map(s => 'surface ' + s.name + ': ' + s.w + ' x ' + s.d + ' at ' + s.top + (s.gap !== D.clear ? ', ' + s.gap + ' clear' : '') + kg(s.maxKg, D.surfaceKg)),
-    (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : ''))).join('\n'); };
+    (R.objects || []).map(o => o.name + ': ' + o.w + ' x ' + o.d + ' x ' + o.h + ' ' + o.weight + ' ' + o.use + (o.group && o.group !== o.name.toLowerCase() ? ' ' + o.group : '') + (o.on ? ', on ' + o.on : ''))).join('\n'); };
 /* THE ROOM, ONE PLACEMENT (owner, 25 Dec: the result is a 3D view of the room, isometric, black and white): the arrangement laid out as places
    along the back wall (each stack's shelves, then each surface), every place's box and the holds on it, in cm. Pure; recognised photos will
    fill the same structure. */
 const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; const stacks = [...new Set(lay.L.map(l => l.p.stack))], places = [];
   stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
-    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
+    ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, k: lay.L.indexOf(l), ui: l.p.ui, fi: l.p.fi, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, group: o.group, i: (lay.R.objects || []).indexOf(o), w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
   const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
   return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
-/* ITS ISOMETRIC VIEW (owner, 25 Dec: "the text is covering everyobject; use pictures: a standard printer for a printer"): x along the back
-   wall, y out from it, z up; the room and every place a box (top, front and side faces), drawn back to front. Every object is a picture, never
-   words: its OpenMoji picture (roomIconFind_, black and white in currentColor: the page's light or dark), standing on its place's top, as wide
-   as its share of the place and no taller than itself; an object with no picture is a plain box of its size. Of two objects whose outlines would fall
-   on each other the larger (both, when alike) is made smaller about its foot till they fall on none: a small one keeps its fingertip. Each object says its name to a screen reader and, tapped, under the view
-   (roomTapped). Pure: `pics` is an object's name -> { hex, svg: its picture's inside, box: the source's viewBox }. */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25 };
-const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, LEAST = least || 0, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
+/* ITS ISOMETRIC VIEW (owner, 25 Dec: a 3D view of the room, black and white; 26 Dec: every thing in it drawn the same 3D way as the room,
+   never a flat picture on top): x along the back wall, y out from it, z up; the room, every place and every object solid faces (top, front,
+   side) in the page's own colour, drawn back to front. An object is its kind's shape (data/room.json `shapes`: its name's, else its group's,
+   else `box`): a few primitives, each a box `b` or an upright cylinder `c` at [x, y, z, w, d, h] as parts of the object's own width x depth x
+   height, so a printer is a printer's few boxes at the printer's own size. Of two objects whose outlines would fall on each other the larger
+   (both, when alike) is made smaller about its foot till they fall on none. Each object says its name to a screen reader and, tapped, under
+   the view. Pure. tools/checks/room-organiser.js */
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
+const roomShape_ = (R, t) => { const S = (R && R.shapes) || {}; return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box || [['b', 0, 0, 0, 1, 1, 1]]; };
+const roomIso_ = (Pl, R) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
+  const cyl = (x0, y0, z0, w, d, h) => { const cx = x0 + w / 2, cy = y0 + d / 2, ring = z => Array.from({ length: I.sides }, (_, i) => { const a = 2 * Math.PI * i / I.sides; return [cx + Math.cos(a) * w / 2, cy + Math.sin(a) * d / 2, z]; });
+    const lo = ring(z0), hi = ring(z0 + h), side = lo.map((p, i) => { const j = (i + 1) % I.sides; return { f: [p, lo[j], hi[j], hi[i]], v: Math.cos(2 * Math.PI * (i + 0.5) / I.sides) + Math.sin(2 * Math.PI * (i + 0.5) / I.sides) }; });
+    return side.filter(q => q.v > 0).map(q => q.f).concat([hi]); };
+  const solid = (box, parts) => { const [x0, y0, z0, w, d, h] = box; return parts.map(p => ({ p, at: [x0 + p[1] * w, y0 + p[2] * d, z0 + p[3] * h, p[4] * w, p[5] * d, p[6] * h] }))
+    .sort((a, b) => (a.at[0] + a.at[1] + a.at[2]) - (b.at[0] + b.at[1] + b.at[2])).map(q => (q.p[0] === 'c' ? cyl : faces)(...q.at).map(poly).join('')).join(''); };
   const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
   const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
-  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') });
+  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, html: pill_('obj', { attrs: { class: 'room-place', role: null, tabindex: null, 'data-room-place': p.k, 'data-room-u': p.ui, 'data-room-f': p.fi }, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') }) });
     const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
-    p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, pic: PIC[t.name] || null, key: tx + p.z + 1, x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
+    p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, key: tx + p.z + 1, x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
   const boxOf = o => { const w = o.w * o.g, d = o.d * o.g; return [o.x + (o.w - w) / 2, (o.d - d) / 2, o.z, w, d, o.t.h * o.g]; };
-  const rectOf = o => { if (o.pic) { const s2 = Math.max(Math.max(Math.min(o.w * I.c, o.t.h), (o.w + o.d) * I.c / 2) * k, LEAST) * o.g, b = pt(o.x + o.w / 2, o.d / 2, o.z); return { x: b[0] - s2 / 2, y: b[1] - s2, w: s2, h: s2 }; }
-    const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
+  const rectOf = o => { const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
     const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
   const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.forEach(p => [p, o].filter(q => q.r.w >= Math.max(p.r.w, o.r.w) * I.shrink).forEach(q => { q.g *= I.shrink; q.r = rectOf(q); })); });
-  objs.forEach(o => { const r = o.r, name = String(o.t.name), at = { x: n1(r.x), y: n1(r.y), width: n1(r.w), height: n1(r.h) };
-    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-pic': o.pic ? o.pic.hex : null, 'data-room-by': o.pic ? o.pic.by || 'name' : null },
-      html: o.pic ? pill_('rect', { attrs: Object.assign({ style: 'fill:var(--bg);stroke:none' }, at) }) + pill_('pic', { attrs: Object.assign({ viewBox: o.pic.box }, at), html: o.pic.svg })
-        : faces(...boxOf(o)).map(poly).join('') }) }); });
+  objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t);
+    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape) },
+      html: solid(boxOf(o), shape) }) }); });
   keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));
   over.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); /* the objects over every place: a shelf never hides what stands on the one below */
   const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
   const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
   return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
-/* AN OBJECT'S PICTURE, FROM THE SOURCE'S OWN WORDS (owner, 25 Dec; no hand-typed name -> picture table): data/room-icons/index.json (made by
-   tools/room-icons.js) holds each OpenMoji picture's English annotation and tags and Unicode CLDR's Portuguese label and tags. A name's words
-   (accents and a plural "s" set aside) are looked for in a picture's names (annotation, Portuguese label), whole words only:
-   - a name the object's words cover whole (Printer: "printer"; Cables tub: "cable") scores first, more the more of the object's words it uses;
-   - a longer name of which only some words are the object's (desktop computer) scores less, and only when every word of the object is in it
-     (Gym kit is no "first aid kit") and its other words name nothing else in the source (no other picture's names or tags use "beer", so
-     a Mug is no "beer mug"; "desktop" only the desktop computer's): a word the source uses elsewhere makes it another object's picture;
-   - a tag only breaks ties; a match by tags alone is none.
-   None, null (roomPics_ then gives its group's picture, else the generic package). Pure (the source's word counts kept on the index once). */
-const roomWords_ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2);
-const roomIconFind_ = (name, X) => { const icons = (X && X.icons) || [], forms = roomWords_(name).map(w => [w, w.replace(/s$/, ''), w.replace(/es$/, '')]), same = (t, f) => f.includes(t) || f.includes(t.replace(/s$/, ''));
-  const uses = X ? X.uses_ || (X.uses_ = icons.reduce((u, e) => { new Set(roomWords_(e.slice(1).join(' '))).forEach(w => { u[w] = (u[w] || 0) + 1; }); return u; }, {})) : {};
-  let best = null, top = 0; icons.forEach(e => { let s = 0;
-    [e[1], e[3]].forEach(n => { const ts = roomWords_(n), hit = forms.filter(f => ts.some(t => same(t, f))); if (!ts.length || !hit.length) return;
-      const extra = ts.filter(t => !forms.some(f => same(t, f)));
-      if (!extra.length) s = Math.max(s, ROOM_ISO_.whole + hit.length / forms.length);
-      else if (hit.length === forms.length && extra.every(w => (uses[w] || 0) <= 1)) s = Math.max(s, ROOM_ISO_.word + 1 / ts.length); });
-    if (!s) return; forms.forEach(f => [e[2], e[4]].forEach(g => String(g || '').split(',').forEach(p => { const ts = roomWords_(p); if (ts.length === 1 && same(ts[0], f)) s += ROOM_ISO_.tag; })));
-    if (s > top) { top = s; best = e[0]; } }); return best; };
-/* the pictures a room needs, fetched when a room is first drawn (the index once, each picture once; noobject in the first bytes): name -> { hex, svg, box } */
-let ROOM_ICONS_ = null; const ROOM_PICS_ = {};
-/* EVERY OBJECT A PICTURE, NEVER A PLAIN BOX (owner, 26 Dec): an object whose own words name no picture wears its group's (books: the books
-   picture), else the source's generic one (ROOM_ANY_); `by` says which ('name', 'kind'), so only a picture found by name must be one its words name. */
-const ROOM_ANY_ = 'package';
-const roomPics_ = (names, groups) => (ROOM_ICONS_ || (ROOM_ICONS_ = get_('data/room-icons/index.json').then(X => { if (!X) ROOM_ICONS_ = null; return X; }))).then(X => {
-  const hex = {}, by = {}; names.forEach(n => { const h = roomIconFind_(n, X); if (h) hex[n] = h; else { const k = roomIconFind_((groups || {})[n] || '', X) || roomIconFind_(ROOM_ANY_, X); if (k) { hex[n] = k; by[n] = 'kind'; } } });
-  return Promise.all(Object.keys(hex).map(n => (ROOM_PICS_[hex[n]] || (ROOM_PICS_[hex[n]] = get_('data/room-icons/' + hex[n] + '.json').then(s => { if (typeof s !== 'string') delete ROOM_PICS_[hex[n]]; return s; })))
-    .then(s => [n, typeof s === 'string' ? s : null]))).then(ps => { const o = {}; ps.forEach(([n, s]) => { if (s) o[n] = { hex: hex[n], svg: s, box: X.viewBox, by: by[n] || 'name' }; }); return o; }); });
-const roomHtml_ = (R, bad, example, pics, least) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
-  const top = [example ? said({ w: 'room-example' }) : '', bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : ''];
-  if (!roomPlaces_(R).length || !(R.objects || []).length) return top.concat(said({ w: 'room-empty' })).join('');
-  return top.concat(roomIso_(roomPlacement_(R, roomBest_(R).lay), pics, least)).join(''); }; /* the pictures' licence is said in room-how */
+/* one thing alone, as its own picture for the add tags: an object on nothing, a set of shelves, a surface */
+const roomOne_ = (R, t) => roomIso_({ room: { w: t.w, d: t.d, h: t.h }, places: t.shelves ? Array.from({ length: t.shelves }, (_, i) => ({ name: '', k: null, x: 0, z: i * t.h / t.shelves + ROOM_ISO_.slab, w: t.w, d: t.d, holds: [] }))
+  : [{ name: '', k: null, x: 0, z: t.at || 0, w: t.w, d: t.d, holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R);
+const roomHtml_ = (R, bad) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
+  return (bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : '') + (roomPlaces_(R).length ? roomIso_(roomPlacement_(R, roomBest_(R).lay), R) : ''); };
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));
-/* one's own room's lines: kept in one's own Docket cell (`room`, the one Docket save) when signed in; a guest's stay on this page */
-let ROOM_TEXT_ = null;
+/* ONE'S OWN ROOM, BY PICTURES (owner, 26 Dec: done visually, no lines typed): the room stays plain numbers (roomText_, kept in one's own
+   Docket cell `room` when signed in; a guest's stay on this page) and every tap changes those numbers: an add tag adds a set of shelves, a
+   surface or one of the example's kinds of thing; a thing dragged onto a place stays there (", on N"); the one tapped is said, and its - and +
+   tags make it smaller or bigger (a set of shelves: one shelf fewer or more), its remove tag takes it away. tools/checks/room-organiser.js */
+let ROOM_TEXT_ = null, ROOM_SEL_ = null, ROOM_DRAG_ = null, ROOM_SAVE_T_ = 0;
 const roomOwn_ = () => { if (ROOM_TEXT_ == null) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; if (typeof c.room === 'string' && c.room.trim()) ROOM_TEXT_ = c.room; } return ROOM_TEXT_; };
-const roomDraw_ = (f, R) => { const box = f.querySelector('.room-text'), o = f.querySelector('.room-out'); if (!box || !o) return;
-  const own = roomOwn_(); if (!box.dataset.filled) { box.value = own != null ? own : roomText_(R); box.dataset.filled = '1'; }
-  const p = roomParse_(box.value, R), v = box.value, names = [...new Set((p.R.objects || []).map(x => x.name))], groups = {}; (p.R.objects || []).forEach(x => { if (x.group) groups[x.name] = x.group; });
-  roomPics_(names, groups).catch(() => ({})).then(pics => { if (box.value === v) o.innerHTML = roomHtml_(p.R, p.bad, v.trim() === roomText_(R).trim(), pics, roomLeast_(o)); }); };
-/* the least a picture is drawn: one fingertip (css --target), in the view's own units (it is drawn ROOM_ISO_.width units across the box's width) */
-const roomLeast_ = o => { const t = document.createElement('div'); t.style.width = 'var(--target)'; o.appendChild(t); const px = t.offsetWidth; t.remove(); return o.clientWidth ? px * ROOM_ISO_.width / o.clientWidth : 0; };
-/* an object tapped says its name under the view (the drawing itself carries no words) */
-document.addEventListener('click', e => { const g = e.target && e.target.closest && e.target.closest('.room-out [data-room-name]'); if (!g) return; const o = g.closest('.room-out');
-  let at = o.querySelector('.room-tapped'); if (!at) { o.insertAdjacentHTML('beforeend', pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-tapped'], 'aria-live': 'polite' }, html: '&nbsp;' }) })); at = o.querySelector('.room-tapped'); }
-  at.textContent = g.getAttribute('data-room-name'); });
-/* THE ROOM ORGANISER IS A TASK (owner, 25 Dec): walk-round photos on its photo tag; until holds are recognised from them the card says so,
-   and the room is placed from the lines written in its box (one's own kept in one's Docket cell `room`). */
+const roomNow_ = R => roomParse_(roomOwn_() != null ? roomOwn_() : roomText_(R), R);
+const roomName_ = (R, s) => !s ? '' : s.k === 'o' ? ((R.objects || [])[s.i] || {}).name : s.k === 'u' ? ((R.units || [])[s.i] || {}).name : ((R.surfaces || [])[s.i] || {}).name;
+const roomDraw_ = (f, R) => { const o = f.querySelector('.room-out'); if (!o) return; const p = roomNow_(R), name = roomName_(p.R, ROOM_SEL_);
+  if (!name) ROOM_SEL_ = null;
+  o.innerHTML = roomHtml_(p.R, p.bad);
+  if (ROOM_SEL_) o.querySelectorAll(ROOM_SEL_.k === 'o' ? '[data-room-i="' + ROOM_SEL_.i + '"]' : '[data-room-' + ROOM_SEL_.k + '="' + ROOM_SEL_.i + '"]').forEach(g => g.classList.add('room-sel'));
+  const tools = f.querySelector('.room-tools'), at = f.querySelector('.room-tapped'); if (tools) tools.hidden = !ROOM_SEL_; if (at) at.textContent = name || '\u00a0';
+  const adds = f.querySelector('.room-adds'); if (adds && !adds.firstChild) { const E = (R.units || [])[0], S = (R.surfaces || [])[0], add = (a, label, html) => pill_('choice', { attrs: { class: ['pill', 'room-add'], type: 'button', 'data-room-add': a, 'aria-label': label }, html });
+    adds.innerHTML = [E ? add('u', E.name, roomOne_(R, { w: E.shelves[0].w, d: E.shelves[0].d, h: E.height - (E.base || 0), shelves: E.shelves.length })) : '', S ? add('s', S.name, roomOne_(R, { w: S.w, d: S.d, h: S.top || S.gap, at: S.top })) : '']
+      .concat((R.objects || []).map((t, i) => add('o' + i, t.name, roomOne_(R, t)))).join(''); } };
+const roomSet_ = (f, text) => { ROOM_TEXT_ = text; roomRoom_().then(R => { if (R && f && f.isConnected) roomDraw_(f, R); });
+  if (!USER) return; clearTimeout(ROOM_SAVE_T_); ROOM_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.room = text; return c; }), MEASURE_.legoSaveMs); };
+const roomEdit_ = (f, change) => roomRoom_().then(R => { if (!R) return; const p = roomNow_(R); change(p.R, R); roomSet_(f, roomText_(p.R)); });
+const ROOM_STEP_ = 1.25, roomCm_ = v => Math.max(1, Math.round(v));
+const roomSize_ = (r, s, up) => { const x = s.k === 'o' ? r.objects[s.i] : s.k === 'u' ? r.units[s.i] : r.surfaces[s.i]; if (!x) return;
+  if (s.k === 'o') ['w', 'd', 'h'].forEach(a => { x[a] = roomCm_(up ? x[a] * ROOM_STEP_ : x[a] / ROOM_STEP_); });
+  else if (s.k === 'u') { const n = x.shelves.length, g = (x.height - (x.base || 0)) / n; if (up ? n >= MEASURE_.roomShelvesMax : n <= 1) return; if (up) x.shelves.push(Object.assign({}, x.shelves[0])); else x.shelves.pop(); x.height = roomCm_((x.base || 0) + g * x.shelves.length); }
+  else x.w = roomCm_(up ? x.w * ROOM_STEP_ : x.w / ROOM_STEP_); };
+document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target; if (!t) return; const f = t.closest('form'); if (!f || !f.querySelector('.room-out')) return;
+  const add = t.closest('[data-room-add]'), act = t.closest('[data-room-act]'), g = t.closest('.room-out [data-room-name], .room-out [data-room-place]');
+  if (add) { e.preventDefault(); const a = add.getAttribute('data-room-add'); roomEdit_(f, (r, R) => { const n = k => (r[k] || []).length + 1;
+      if (a === 'u') { r.units.push(JSON.parse(JSON.stringify(Object.assign({}, R.units[0], { name: R.units[0].name + ' ' + n('units') })))); ROOM_SEL_ = { k: 'u', i: r.units.length - 1 }; }
+      else if (a === 's') { r.surfaces.push(Object.assign({}, R.surfaces[0], { name: R.surfaces[0].name + ' ' + n('surfaces') })); ROOM_SEL_ = { k: 'f', i: r.surfaces.length - 1 }; }
+      else { r.objects.push(Object.assign({}, R.objects[+a.slice(1)], { on: null })); ROOM_SEL_ = { k: 'o', i: r.objects.length - 1 }; } }); return; }
+  if (act && ROOM_SEL_) { e.preventDefault(); const s = ROOM_SEL_, a = act.getAttribute('data-room-act');
+    roomEdit_(f, r => { if (a === 'remove') { (s.k === 'o' ? r.objects : s.k === 'u' ? r.units : r.surfaces).splice(s.i, 1); ROOM_SEL_ = null; if (s.k === 'o') return;
+      const P = roomPlaces_(r); r.objects.forEach(o => { if (o.on > P.length) o.on = null; }); } else roomSize_(r, s, a === 'bigger'); }); return; }
+  if (!g || ROOM_DRAG_ && ROOM_DRAG_.moved) { ROOM_DRAG_ = null; return; }
+  ROOM_SEL_ = g.hasAttribute('data-room-i') ? { k: 'o', i: +g.getAttribute('data-room-i') } : g.getAttribute('data-room-u') ? { k: 'u', i: +g.getAttribute('data-room-u') } : { k: 'f', i: +g.getAttribute('data-room-f') };
+  roomRoom_().then(R => { if (R) roomDraw_(f, R); }); });
+/* a thing dragged by finger or mouse: dropped on a place (or the nearest one), it stays there */
+document.addEventListener('pointerdown', e => { const g = e.target && e.target.closest && e.target.closest('.room-out [data-room-i]'); ROOM_DRAG_ = g ? { i: +g.getAttribute('data-room-i'), x: e.clientX, y: e.clientY, g, moved: false } : null;
+  if (g && e.pointerId != null && g.setPointerCapture) try { g.setPointerCapture(e.pointerId); } catch (x) {} });
+document.addEventListener('pointermove', e => { const d = ROOM_DRAG_; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > MEASURE_.roomDragPx) d.moved = true;
+  if (d.moved) d.g.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
+document.addEventListener('pointerup', e => { const d = ROOM_DRAG_; if (!d || !d.moved) return; const o = d.g.closest('.room-out'), f = o && o.closest('form'); if (!f) return;
+  const ps = [...o.querySelectorAll('[data-room-place]')]; let best = null, near = Infinity;
+  ps.forEach(p => { const b = p.getBoundingClientRect(), m = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); if (m < near) { near = m; best = p; } });
+  const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY), at = (e.target && e.target.closest && e.target.closest('.room-out [data-room-place]')) || (hit && hit.closest && hit.closest('.room-out [data-room-place]')) || best;
+  if (at) roomEdit_(f, r => { const x = r.objects[d.i]; if (x) { x.on = +at.getAttribute('data-room-place') + 1; ROOM_SEL_ = { k: 'o', i: d.i }; } });
+  setTimeout(() => { ROOM_DRAG_ = null; }, 0); });
+/* THE ROOM ORGANISER IS A TASK (owner, 25 Dec; 26 Dec: done visually): its drawing first, the whole card wide, in a pill like every other
+   thing; the one tapped said with its -, + and remove tags; the add tags, each a picture; then walk-round photos (until things are recognised
+   from them the card says so). No lines to type, no how-to words. */
 function roomTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   roomRoom_().then(R => { if (R) document.querySelectorAll('form .room-out').forEach(o => { if (!o.firstChild) roomDraw_(o.closest('form'), R); }); });
-  return pill_('form', { html: [photoRow_(x), pill_('row', { html: pill_('said', { text: { w: 'room-recog-not-yet' } }) }), pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-how'] }, text: { w: 'room-how' } }) }),
-    pill_('long-box', { attrs: { class: 'room-text', rows: '8', 'aria-label': String((x && x.title) || '') }, hint: { w: 'room-how' } }), pill_('body', { attrs: { class: 'room-out' } })] });
+  const act = (a, t, w) => pill_('choice', { attrs: { class: 'pill', type: 'button', 'data-room-act': a, 'aria-label': sayRaw_({ w }) }, text: t });
+  return pill_('form', { html: [pill_('body', { attrs: { class: ['pill', 'room-out'] } }),
+    pill_('row', { attrs: { class: 'room-tools', hidden: true }, html: [pill_('said', { attrs: { class: ['pill', 'room-tapped'], 'aria-live': 'polite' }, html: '&nbsp;' }), act('smaller', '\u2212', 'room-smaller'), act('bigger', '+', 'room-bigger'), act('remove', '\u00d7', 'remove')] }),
+    pill_('row', { attrs: { class: 'room-adds' }, html: '' }), photoRow_(x), pill_('row', { html: pill_('said', { text: { w: 'room-recog-not-yet' } }) })] });
 }
-let ROOM_T_ = 0, ROOM_SAVE_T_ = 0;
-document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('room-text')) return; const f = b.closest('form');
-  ROOM_TEXT_ = b.value; clearTimeout(ROOM_T_); ROOM_T_ = setTimeout(() => roomRoom_().then(R => { if (R && f && f.isConnected) roomDraw_(f, R); }), MEASURE_.roomMs);
-  if (!USER) return; clearTimeout(ROOM_SAVE_T_); ROOM_SAVE_T_ = setTimeout(() => docketCellSave_(c => { c.room = b.value; return c; }), MEASURE_.legoSaveMs); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
