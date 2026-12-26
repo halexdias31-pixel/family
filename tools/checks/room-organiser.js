@@ -1,14 +1,14 @@
 /* @family. — tools/checks/room-organiser.js THE ROOM ORGANISER, BY PICTURES AND IN 3D (owner, 21 Dec; 26 Dec: "done visually"; "each thing a
    3D thing, like the rest of the room, not a flat image on top"). As a guest at Task › Tool, the room card (js/view.js roomTask_): no long box
    and no how-to words; its drawing first, inside a pill (.pill.room-out); every object drawn by the 3D primitive code (roomIso_ solid: its
-   kind's parts from data/room.json `shapes`, at its own size), never an <image>, <use>, inner <svg> or text; every kind of thing in the example
-   a shape of its own; an add tag tapped adds that thing to the saved room's numbers (ROOM_TEXT_); a thing dragged onto a place stays there
-   (", on N" round-trips through roomParse_); a thing tapped says its name and + makes it bigger; heavy books low; a saved line not understood
-   named; things apart. Planted breaks: each of those undone. */
+   kind's parts from data/room.json `shapes`, at its own size), never an <image>, <use>, inner <svg> or text; every kind of object in the example
+   a shape of its own; an add tag tapped adds that object to the saved room's numbers (ROOM_TEXT_); an object dragged onto a place stays there
+   (", on N" round-trips through roomParse_); an object tapped says its name and + makes it bigger; heavy books low; a saved line not understood
+   named; objects apart. Planted breaks: each of those undone. */
 'use strict';
 const PLANTS = {
   longbox: t => t.replace("pill_('row', { attrs: { class: 'room-adds' }, html: '' }),", "pill_('long-box', { attrs: { class: 'room-text' } }), pill_('row', { attrs: { class: 'room-adds' }, html: '' }),"),
-  nopill: t => t.replace("pill_('body', { attrs: { class: ['pill', 'room-out'] } })", "pill_('body', { attrs: { class: 'room-out' } })"),
+  nopill: t => t.replace("class: ['pill', 'room-out'], style", "class: 'room-out', style"),
   image: t => t.replace("html: solid(boxOf(o), shape) })", "html: '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
   flat: t => t.replace("html: solid(boxOf(o), shape) })", "html: faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
   same: t => t.replace("return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box", 'return S.box'),
@@ -60,24 +60,24 @@ function faults(read, plant) {
   if (!F.notYet || !F.photos) out.push('the room card has no photo tag or does not say recognition is not built yet');
   const T = g.first.things || [];
   if (g.first.flat !== 0) out.push('the room drawing holds a flat picture or text (image, use, inner svg, text): ' + g.first.flat);
-  if (!T.length) out.push('no thing drawn in the room');
+  if (!T.length) out.push('no object drawn in the room');
   T.forEach(t => { const parts = JSON.parse(t.shape || '[]'); if (t.polys < parts.length * 2) out.push(t.name + ' is not drawn by the 3D parts of its shape (' + t.polys + ' faces for ' + parts.length + ' parts)'); });
   const S = JSON.parse(read('data/room.json')), dup = g.shapes.filter((s, i) => g.shapes.indexOf(s) !== i);
-  if (dup.length) out.push('kinds of thing in data/room.json share one shape: ' + S.objects.filter((o, i) => g.shapes.indexOf(g.shapes[i]) !== i).map(o => o.name).join(', '));
+  if (dup.length) out.push('kinds of object in data/room.json share one shape: ' + S.objects.filter((o, i) => g.shapes.indexOf(g.shapes[i]) !== i).map(o => o.name).join(', '));
   T.forEach(t => { const o = S.objects[t.i]; if (o && t.size[2] > o.h + 0.2) out.push(t.name + ' is drawn taller than its own height'); });
-  if (!g.added) out.push('an add tag tapped does not add the thing to the saved room');
-  if (!g.moved) out.push('a thing dragged onto a place does not stay there in the saved room: ' + g.saved.split('\n').filter(l => /Laptop|, on/.test(l)).join(' | '));
-  if (g.tapped !== 'Printer' || !g.toolsShown) out.push('a thing tapped does not say its name with its tags: "' + g.tapped + '"');
-  if (!(g.pw2 > g.pw)) out.push('the + tag does not make the thing tapped bigger: ' + g.pw + ' -> ' + g.pw2);
+  if (!g.added) out.push('an add tag tapped does not add the object to the saved room');
+  if (!g.moved) out.push('an object dragged onto a place does not stay there in the saved room: ' + g.saved.split('\n').filter(l => /Laptop|, on/.test(l)).join(' | '));
+  if (g.tapped !== 'Printer' || !g.toolsShown) out.push('an object tapped does not say its name with its tags: "' + g.tapped + '"');
+  if (!(g.pw2 > g.pw)) out.push('the + tag does not make the object tapped bigger: ' + g.pw + ' -> ' + g.pw2);
   const low = /(?:^|; )Bookcase 3: ([^;]*)/.exec(g.typed.label || ''); if (!low || !/\bBooks\b/.test(low[1])) out.push('the heavy books are not on the lowest shelf: ' + g.typed.label);
   if (!/not understood: 3(?!\d)/.test(g.bad)) out.push('a saved line not understood is not named: ' + g.bad);
   const U = g.typed.things || [], hit = U.filter(a => U.some(b => b !== a && a.box[0] < b.box[0] + b.box[2] - 0.2 && b.box[0] < a.box[0] + a.box[2] - 0.2 && a.box[1] < b.box[1] + b.box[3] - 0.2 && b.box[1] < a.box[1] + a.box[3] - 0.2)).map(x => x.name);
-  if (hit.length) out.push('things in the room view overlap: ' + JSON.stringify(hit));
+  if (hit.length) out.push('objects in the room view overlap: ' + JSON.stringify(hit));
   return out;
 }
 module.exports = {
   fail: 'the room organiser is not done by pictures in 3D',
-  pass: 'Room organiser: no lines box, drawing first in a pill, every thing a 3D shape of its own kind at its size, add and drag saved, tap names, + grows, heavy low, apart',
+  pass: 'Room organiser: no lines box, drawing first in a pill, every object a 3D shape of its own kind at its size, add and drag saved, tap names, + grows, heavy low, apart',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: Object.keys(PLANTS).map(p => ({ what: p, p })),
 };

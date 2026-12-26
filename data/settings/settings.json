@@ -21322,7 +21322,7 @@
     "lego-pc": "{p}% complete",
     "lego-complete": "Complete",
     "lego-no-box": "Photo {n} was left out: the box was not found, or some pieces are still joined (take everything apart first).",
-    "room-recog-not-yet": "Recognising things from photos is not built yet: build the room from the pictures.",
+    "room-recog-not-yet": "Recognising objects from photos is not built yet: build the room from the pictures.",
     "room-smaller": "Smaller",
     "room-bigger": "Bigger",
     "lego-no-set": "No set {s} on file",
