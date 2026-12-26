@@ -1033,7 +1033,7 @@ function printAskTap_(el) {
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
 const printTap_ = el => { const op = el.dataset.op;
-  if (op === 'add') { orderTake_(el.dataset.t, el.dataset.u); paint(); return; } /* a thing of the Finder's last selection put into one's own order task */
+  if (op === 'add') { orderTake_(el.dataset.t, el.dataset.u); paint(); return; } /* one of the Finder's last selection put into one's own order task */
   if (op === 'drop') { orderDrop_(el.dataset.t, el.dataset.u); paint(); return; }
   return op === 'ask' ? printAskTap_(el) : op === 'status' ? printCheckTap_(el) : printDeclineTap_(el); };
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
