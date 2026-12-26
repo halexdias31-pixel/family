@@ -69,3 +69,10 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content: flex-end; margin: 0; }
 .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tag-gap); }
 .calc-keys > button { justify-content: center; }
+/* THE ROOM ORGANISER, BY PICTURES (owner, 26 Dec): its drawing a pill the whole card wide, first; a finger drags a thing (no page scroll
+   under it); the one tapped drawn bolder; each add tag a small picture. js/view.js roomTask_ */
+.pill.room-out { display: block; flex: 1 1 100%; width: 100%; }
+.room-out .room-fig { display: block; width: 100%; height: auto; }
+.room-out [data-room-i] { touch-action: none; cursor: grab; }
+.room-out .room-sel polygon { stroke-width: calc(var(--hair) * 3); }
+.room-add > svg { width: calc(var(--target) * 1.5); height: var(--target); }

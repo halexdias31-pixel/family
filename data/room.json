@@ -1,5 +1,5 @@
 {
- "say": "THE ROOM ORGANISER'S EXAMPLE ROOM AND RULES (owner, 21 Dec): plain numbers (cm, kg) read by js/view.js roomTask_. Its objects, units and surfaces are the example a person's box starts with (written out by roomText_); each person writes their own room over it. kg, uses, reach, headroom, weights and defaults are the rules every room is arranged by.",
+ "say": "THE ROOM ORGANISER'S EXAMPLE ROOM AND RULES (owner, 21 Dec): plain numbers (cm, kg) read by js/view.js roomTask_. Its objects, units and surfaces are the example a person's box starts with (written out by roomText_); each person writes their own room over it. kg, uses, reach, headroom, weights and defaults are the rules every room is arranged by. shapes: each kind of thing as a few 3D parts (b a box, c an upright cylinder) at [x, y, z, w, d, h] as parts of its own width, depth and height; a name's, else its group's, else box.",
  "kg": {"light":1,"medium":5,"heavy":15},
  "uses": {"daily":3,"weekly":1,"rarely":0},
  "reach": {"low":70,"high":165},
@@ -45,5 +45,28 @@
   {"name":"Desk lamp","w":20,"d":20,"h":45,"weight":"light","group":"desk","use":"daily"},
   {"name":"Board games","w":40,"d":30,"h":30,"weight":"medium","group":"games","use":"rarely"},
   {"name":"Keepsakes box","w":30,"d":25,"h":20,"weight":"light","group":"keepsakes","use":"rarely"}
- ]
+ ],
+ "shapes": {
+  "box": [["b",0,0,0,1,1,1]],
+  "laptop": [["b",0,0,0,1,1,0.35],["b",0,0,0.35,1,0.12,0.65]],
+  "monitor": [["b",0.35,0.35,0,0.3,0.4,0.06],["b",0.45,0.45,0.06,0.1,0.1,0.3],["b",0,0.4,0.3,1,0.12,0.7]],
+  "chargers box": [["b",0,0,0,1,1,0.8],["b",-0.02,-0.02,0.8,1.04,1.04,0.2],["c",0.2,0.3,1,0.15,0.15,0.15],["c",0.6,0.3,1,0.15,0.15,0.15]],
+  "headphones": [["c",0,0.3,0,0.3,0.4,0.35],["c",0.7,0.3,0,0.3,0.4,0.35],["b",0.1,0.45,0.35,0.1,0.1,0.55],["b",0.8,0.45,0.35,0.1,0.1,0.55],["b",0.1,0.45,0.9,0.8,0.1,0.1]],
+  "printer": [["b",0,0,0,1,1,0.7],["b",0.15,0.05,0.7,0.7,0.25,0.3],["b",0.1,0.85,0.25,0.8,0.3,0.08],["b",0.2,0.4,0.7,0.6,0.4,0.06]],
+  "cables tub": [["c",0,0,0,1,1,1],["c",0.25,0.25,1,0.5,0.5,0.05]],
+  "textbooks": [["b",0,0,0,0.3,1,1],["b",0.32,0,0,0.3,1,0.85],["b",0.64,0,0,0.36,1,0.95]],
+  "novels": [["b",0,0,0,0.2,1,1],["b",0.2,0,0,0.2,1,0.8],["b",0.4,0,0,0.2,1,0.9],["b",0.6,0,0,0.2,1,0.75],["b",0.8,0,0,0.2,1,0.95]],
+  "notebooks": [["b",0,0,0,1,1,0.3],["b",0.05,0.05,0.3,0.9,0.9,0.3],["b",0,0,0.6,1,1,0.4]],
+  "files and papers": [["b",0,0,0,0.45,1,1],["b",0.55,0,0,0.45,1,0.7],["b",0.6,0.1,0.7,0.35,0.8,0.3]],
+  "folded t-shirts": [["b",0,0,0,1,1,0.25],["b",0.03,0.03,0.25,0.94,0.94,0.25],["b",0,0,0.5,1,1,0.25],["b",0.03,0.03,0.75,0.94,0.94,0.25]],
+  "jumpers": [["b",0,0,0,1,1,0.5],["b",0.05,0,0.5,0.9,1,0.5]],
+  "gym kit": [["c",0,0,0,1,1,0.8],["c",0.35,0.35,0.8,0.3,0.3,0.2]],
+  "shoes box": [["b",0,0,0,1,1,0.85],["b",-0.03,-0.03,0.85,1.06,1.06,0.15]],
+  "dumbbells": [["c",0,0,0,0.25,1,0.6],["b",0.25,0.4,0.2,0.5,0.2,0.2],["c",0.75,0,0,0.25,1,0.6]],
+  "toolbox": [["b",0,0,0,1,1,0.75],["b",0,0,0.75,1,1,0.1],["b",0.3,0.45,0.85,0.05,0.1,0.15],["b",0.65,0.45,0.85,0.05,0.1,0.15],["b",0.3,0.45,0.95,0.4,0.1,0.05]],
+  "stationery pot": [["c",0,0,0,1,1,0.6],["b",0.3,0.4,0.6,0.05,0.05,0.4],["b",0.55,0.3,0.6,0.05,0.05,0.35],["b",0.45,0.6,0.6,0.05,0.05,0.3]],
+  "desk lamp": [["c",0,0,0,1,1,0.06],["b",0.45,0.45,0.06,0.1,0.1,0.55],["b",0.45,0.45,0.55,0.45,0.1,0.08],["c",0.6,0.3,0.35,0.4,0.4,0.25]],
+  "board games": [["b",0,0,0,1,1,0.3],["b",0.05,0.05,0.3,0.9,0.9,0.25],["b",0,0,0.55,1,1,0.45]],
+  "keepsakes box": [["b",0,0,0,1,1,0.6],["b",0,0.2,0.6,1,0.6,0.4]]
+ }
 }
