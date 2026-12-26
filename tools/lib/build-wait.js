@@ -12,10 +12,10 @@ const ahead = order => order.slice(0, Math.min(...STEPS.map(s => (order.indexOf(
 const mustWait = (name, env, exists) => !!env.BUILD_WAIT_FILE && STEPS.indexOf(name) >= 0 && !exists(env.BUILD_WAIT_FILE);
 async function before(name, env) {
   if (done || !mustWait(name, env, fs.existsSync)) { if (env.BUILD_WAIT_FILE && STEPS.indexOf(name) >= 0) done = true; return; }
-  const t0 = Date.now(), max = (+env.BUILD_WAIT_S || 600) * 1000;
+  const t0 = Date.now(), max = (+env.BUILD_WAIT_S || 10 * 60) * 1000;
   while (!fs.existsSync(env.BUILD_WAIT_FILE)) {
     if (Date.now() - t0 > max) throw new Error('build: ' + env.BUILD_WAIT_FILE + ' not written in ' + max / 1000 + ' s (the public words beside the build)');
-    await new Promise(r => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 1000 / 2));
   }
   done = true;
   console.log('build: waited ' + ((Date.now() - t0) / 1000).toFixed(1) + 's for ' + env.BUILD_WAIT_FILE + ' before ' + name);
