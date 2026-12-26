@@ -1,6 +1,6 @@
 {
  "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
- "fetched": "2026-12-20",
+ "fetched": "2026-12-26",
  "source": "SELECT ?a ?n WHERE { ?a wdt:P171+ wd:<class> . hint:Prior hint:gearing \"reverse\" .\n  ?a wikibase:sitelinks ?n FILTER(?n >= 40) ?a wdt:P105 wd:Q7432 } ORDER BY DESC(?n) LIMIT 60",
  "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
  "rows": [
@@ -119,6 +119,12 @@
    "sitelinks": 123
   },
   {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "class": "mammal",
+   "sitelinks": 123
+  },
+  {
    "id": "Q29995",
    "name": "Eurasian otter",
    "class": "mammal",
@@ -129,12 +135,6 @@
    "name": "Neanderthal",
    "class": "mammal",
    "sitelinks": 122
-  },
-  {
-   "id": "Q39624",
-   "name": "Rangifer tarandus",
-   "class": "mammal",
-   "sitelinks": 121
   },
   {
    "id": "Q83310",
@@ -163,12 +163,6 @@
   {
    "id": "Q43375",
    "name": "Eurasian lynx",
-   "class": "mammal",
-   "sitelinks": 115
-  },
-  {
-   "id": "Q15083",
-   "name": "northern giraffe",
    "class": "mammal",
    "sitelinks": 115
   },
@@ -383,6 +377,12 @@
    "sitelinks": 97
   },
   {
+   "id": "Q81214",
+   "name": "sperm whale",
+   "class": "mammal",
+   "sitelinks": 97
+  },
+  {
    "id": "Q165278",
    "name": "pike",
    "class": "fish",
@@ -548,7 +548,7 @@
    "id": "Q188212",
    "name": "tiger shark",
    "class": "fish",
-   "sitelinks": 67
+   "sitelinks": 68
   },
   {
    "id": "Q217129",

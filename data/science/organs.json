@@ -1,14 +1,9 @@
 {
  "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
- "fetched": "2026-12-20",
+ "fetched": "2026-12-26",
  "source": "SELECT ?o ?oLabel ?s ?sLabel WHERE {\n  ?s wdt:P361* wd:Q23852; rdfs:label ?sl. FILTER(lang(?sl) = \"en\" && STRENDS(?sl, \" system\"))\n  ?o wdt:P361 ?s; wikibase:sitelinks ?n. FILTER(?n >= 15)\n  ?o rdfs:label ?oLabel FILTER(lang(?oLabel) = \"en\") ?s rdfs:label ?sLabel FILTER(lang(?sLabel) = \"en\") }",
  "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
  "rows": [
-  {
-   "id": "Q9621",
-   "name": "human skeleton",
-   "system": "human musculoskeletal system"
-  },
   {
    "id": "Q3562150",
    "name": "biliary tract",
@@ -20,9 +15,9 @@
    "system": "human digestive system"
   },
   {
-   "id": "Q497",
-   "name": "anus",
-   "system": "human digestive system"
+   "id": "Q502730",
+   "name": "cartilage",
+   "system": "human musculoskeletal system"
   },
   {
    "id": "Q9368",
@@ -30,13 +25,13 @@
    "system": "human digestive system"
   },
   {
-   "id": "Q502730",
-   "name": "cartilage",
+   "id": "Q9621",
+   "name": "human skeleton",
    "system": "human musculoskeletal system"
   },
   {
-   "id": "Q11090",
-   "name": "small intestine",
+   "id": "Q497",
+   "name": "anus",
    "system": "human digestive system"
   },
   {
@@ -50,9 +45,14 @@
    "system": "human musculoskeletal system"
   },
   {
-   "id": "Q64386",
-   "name": "gallbladder",
+   "id": "Q11090",
+   "name": "small intestine",
    "system": "human digestive system"
+  },
+  {
+   "id": "Q1737968",
+   "name": "germinal center",
+   "system": "lymphatic system"
   },
   {
    "id": "Q179422",
@@ -65,19 +65,19 @@
    "system": "lymphatic system"
   },
   {
-   "id": "Q3258546",
-   "name": "human anus",
+   "id": "Q64386",
+   "name": "gallbladder",
    "system": "human digestive system"
-  },
-  {
-   "id": "Q1737968",
-   "name": "germinal center",
-   "system": "lymphatic system"
   },
   {
    "id": "Q11238641",
    "name": "lymphatic vessel",
    "system": "lymphatic system"
+  },
+  {
+   "id": "Q3258546",
+   "name": "human anus",
+   "system": "human digestive system"
   }
  ]
 }
