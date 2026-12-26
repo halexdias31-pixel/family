@@ -189,7 +189,11 @@ async function ownTask(w) {
     if (q.mode === 'write' && q.kind === 'task' && (q.task || q.item) && (q.task || q.item).deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
   /* ITS DELETE: nothing is deleted on the site (owner, 13 Dec, no Delete tag); the one write marks it deleted (js/view.js taskDelete_), as Siri's would */
   w.eval('(t => { const x = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) taskDelete_(x); })(' + JSON.stringify(title) + ')');
-  for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
+  /* THE DELETE'S ANSWER FIRST, THEN ITS LISTS ASKED AGAIN EVERY 5 S (deploy 51905635469, 26 Dec: the write answered ok, but the one re-ask at 5 s
+     went out before the backend held the delete; its stale lists put the task back and nothing asked again, so "not deleted" while it was).
+     The same as the make above: a list asked before the write landed is no failure of the site. */
+  for (let i = 0; i < (FETCH_MS + 30000) / 500 && !gone.length && held(); i++) await wait(500);
+  for (let i = 0; i < 60 && held(); i++) { if (i % 10 === 0) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
   if (held()) out.push('the task made was not deleted by the one write (' + JSON.stringify(gone).slice(0, 200) + ')');
   /* AND ANY LEFT BY AN EARLIER RUN (one whose Delete failed), deleted the same way: one's own, titled as this check titles them */
   const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : [])'
@@ -306,9 +310,14 @@ if (require.main === module) (async () => {
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* NO KEY ON THE SITE (owner, 24 Dec; 26 Dec: data/gen/keys was served): one generated set's keys path must be gone (404) */
   { const f = (require('fs').readdirSync(require('path').join(__dirname, '..', 'data', 'gen')).find(x => /^P-FAM-GEN-.*\.json$/.test(x)) || ''), r = await fetch(SITE + 'data/gen/keys/' + f + '?_=' + Date.now(), { cache: 'no-store' }).catch(() => null);
-    if (!r || r.ok) bad.push('a generated set\'s keys are served: data/gen/keys/' + f + ' answered ' + (r ? r.status : 'nothing') + ', not "not found"'); }
+    /* ONLY A 404 PASSES (no set named, a 403, a 5xx or no answer proves nothing about the path) */
+    if (!f) bad.push('no generated set (data/gen/P-FAM-GEN-*.json) to ask the keys path of');
+    else if (!r || r.status !== 404) bad.push('a generated set\'s keys are served: data/gen/keys/' + f + ' answered ' + (r ? r.status : 'nothing') + ', not 404'); }
   /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
+  /* WEBKIT'S SIGN-IN ALONGSIDE (deploy speed, 26 Dec): its own process (Playwright) with a made-up handle, so it walks while the jsdom walks below
+     do, not after them; it still runs whole and its faults count as before. The speed runs stay last and alone: they time taps, so nothing shares the CPU. */
+  const browsers = bad.length ? Promise.resolve([]) : webkitSignIn().catch(e => ['WebKit sign-in: ' + String(e).slice(0, 200)]);
   if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* signed out, every person a public card (owner, 26 Dec, #3035) */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   /* WARM THE NEW DEPLOYMENT FIRST (11 Dec, run 48816679877: the first sign-in after a new Apps Script version took 12.1 s, the next 5.2 s):
@@ -319,7 +328,7 @@ if (require.main === module) (async () => {
   if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Task'], ['Task', '~Maths']]) bad.push(...await walk(p, true));
-  if (!bad.length) bad.push(...await webkitSignIn());
+  bad.push(...await browsers);
   if (!bad.length) bad.push(...await speed());
   if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
