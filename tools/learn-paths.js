@@ -50,14 +50,19 @@ async function walk() {
   ctx.push(look1(false)); LEARN.tried = {};
   /* AND IN EACH OTHER LANGUAGE THE SITE SPEAKS (pt-BR walk, 26 Dec: Answer › Edexcel offered "Reino Unido" and "United Kingdom", the build's English
      country name kept in a slice's column): a facet whose words change with the phone's language moves, so it is said afresh in the reader's. */
+  const LANG_CTX_ = [];
   { const was = Object.getOwnPropertyDescriptor(navigator, 'languages'); Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).forEach(l => {
-    Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [l] }); ctx.push(look1(false)); });
+    Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [l] }); ctx.push(look1(false)); LANG_CTX_.push(ctx.length - 1); });
     if (was) Object.defineProperty(navigator, 'languages', was); else delete navigator.languages; DETAIL_PAINT_++; }
   const was = STUFF.filters; facets.filter(f => f.school).forEach(f => (sets[f.detail] || []).forEach(e => { STUFF.filters = [{ detail: f.detail, value: e }]; ctx.push(look1(false)); })); STUFF.filters = was; /* each school word chosen in turn (an exam narrows a record's stages, a stage its exams: shell.js schoolOwn_) */
   const moves = facets.filter(f => f.money || f.spec /* a subject: said by the maker chosen before it (js/view.js subjectMakerOn_) */ || ctx.some(c => c.per[f.detail] !== base0.per[f.detail])).map(f => f.detail);
   /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
   const tried = facets.filter(f => !f.money && ctx[0].per[f.detail] !== base0.per[f.detail] && ctx.slice(1).every(c => c.per[f.detail] === base0.per[f.detail])).map(f => f.detail);
   /* a facet of a value per paper or so (set: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
+  /* ONE MOVED ONLY BY THE READER'S LANGUAGE (and perhaps their answers): its answer is still the record's own in one language, so the page keeps it
+     with the row by language (js/shell.js detailLang_), never works it out again each paint (tap-work, 26 Dec: country, outOf, yourMark, type asked twice a task) */
+  const langOnly = (f, t) => !f.money && !f.spec && LANG_CTX_.some(j => ctx[j].per[f.detail] !== base0.per[f.detail]) && ctx.every((c, j) => j === 0 ? (t || c.per[f.detail] === base0.per[f.detail]) : LANG_CTX_.indexOf(j) !== -1 || c.per[f.detail] === base0.per[f.detail]);
+  const lang = facets.filter(f => langOnly(f, false)).map(f => f.detail), langTried = facets.filter(f => !langOnly(f, false) && langOnly(f, true)).map(f => f.detail);
   const live = facets.filter(f => (moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1) || (sets[f.detail] || []).length > 500).map(f => f.detail);
   const sliceLive = facets.filter(f => moves.indexOf(f.detail) !== -1 && tried.indexOf(f.detail) === -1).map(f => f.detail); /* each slice's own lists are short */
   live.forEach(k => { delete sets[k]; });
@@ -68,7 +73,7 @@ async function walk() {
     Object.keys(c.f).forEach(k => { if (moves.indexOf(k) !== -1) return; const a = c.f[k]; cols[k] = [[...a.at.keys()].map(j => JSON.parse(j)), Array.from({ length: c.ids.size }, (_, p) => a.v[p] || 0)]; });
     return { file: s.file, sets: { sets: o, ids: [...c.ids.keys()], cols, moves } }; });
   LEARN.slices = {}; LEARN.sliceCounts = {}; DETAIL_PAINT_++;
-  const counts = { sets, live, sliceLive, moves, tried };
+  const counts = { sets, live, sliceLive, moves, tried, lang, langTried };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */
   const shelf = kindSay_({ kind: 'task', activity: 'question' }), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)

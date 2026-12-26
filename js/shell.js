@@ -283,6 +283,11 @@ const detailPure_ = f => !f.school && !f.money && !f.spec && !(f.read && f.read.
 let STEADY_ = [null, null], DETAIL_DECIDE_N_ = 0; /* a detail's steadiness decided, counted (tools/checks/tap-work.js): once a detail, never once an ask */
 const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; const n = triedKeys_().length ? 1 : 0; if (STEADY_[0] !== L || STEADY_[3] !== n) STEADY_ = [L, new Set(L.moves), new Set(L.tried || []), n, new Map()];
   let v = STEADY_[4].get(f); if (v === undefined) { DETAIL_DECIDE_N_++; STEADY_[4].set(f, v = !STEADY_[1].has(f.detail) || (STEADY_[2].has(f.detail) && !n)); } return v; }; /* once a detail while the counts and whether there are answers are the same */ /* one moved only by answers is steady while the viewer has none */
+/* ONE MOVED ONLY BY THE READER'S LANGUAGE (tools/learn-paths.js `lang`; `langTried` too while the viewer has no answers): kept with its row by
+   language, never worked out again each paint or for each listed copy (tap-work, 26 Dec: country, outOf, yourMark and type asked twice a task). */
+let LANG_STEADY_ = [null, -1, null], DETAIL_LANG_SRC_ = Symbol('language answers'), DETAIL_SPEC_SRC_ = Symbol('subject answers');
+const detailLang_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.lang) return false; const n = triedKeys_().length ? 1 : 0;
+  if (LANG_STEADY_[0] !== L || LANG_STEADY_[1] !== n) LANG_STEADY_ = [L, n, new Set(L.lang.concat(n ? [] : L.langTried || []))]; return LANG_STEADY_[2].has(f.detail); };
 /* A SCHOOL DETAIL IS STILL WHILE NOTHING IT READS IS CHOSEN (schoolOwn_: a record's stages narrow only by a chosen exam, its exams only by a
    chosen stage, its qualifications by nothing): its answer then reads only the record, so it is kept with the row as a steady detail's is, and asked afresh only once one is chosen. */
 const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
@@ -300,8 +305,12 @@ const detailOwn_ = (f, x) => { const s0 = x && x[DETAIL_SYM_]; if (!s0 && (!x ||
   if (src && (pure || s.lib === src || ((LIB_ROW_.has(src) || SLICE_ROW_.has(src)) && (s.lib = src)))) { /* a library row once known stays one: asked once a record, not each detail */ let p = src[DETAIL_PURE_SRC_]; if (!p || p.u !== USER) { p = Object.assign([], { u: USER }); if (Object.isExtensible(src)) Object.defineProperty(src, DETAIL_PURE_SRC_, { value: p, writable: true, configurable: true, enumerable: false }); } const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
+  if (!f.spec && !f.school && !f.money && detailLang_(f)) { const src = s.src !== undefined ? s.src : (s.src = recSrc_(x)); /* a row not yet known: kept with the record itself */
+    const h = src && Object.isExtensible(src) ? src : x; let m = h[DETAIL_LANG_SRC_]; if (!m || m.u !== USER) { m = { u: USER }; Object.defineProperty(h, DETAIL_LANG_SRC_, { value: m, writable: true, configurable: true, enumerable: false }); }
+    const a = m[lang_()] || (m[lang_()] = []), o = a[i]; return o !== undefined ? o : (a[i] = detailOwnNow_(f, x)); }
   if (f.spec) { const k = specAt_(); /* A SUBJECT (`spec`) is said by the maker on the path (view.js subjectMakerOn_): kept while the record's version and that are */
-    const sp = s.sp && s.sp.at === k ? s.sp : (s.sp = { at: k, v: [] }); const o = sp.v[i]; return o !== undefined ? o : (sp.v[i] = detailOwnNow_(f, x)); }
+    const src = s.src !== undefined ? s.src : (s.src = recSrc_(x)), h = src && Object.isExtensible(src) ? (src[DETAIL_SPEC_SRC_] || (Object.defineProperty(src, DETAIL_SPEC_SRC_, { value: {}, writable: true, configurable: true, enumerable: false }), src[DETAIL_SPEC_SRC_])) : s; /* on the row, so every listed copy of a record shares it (tap-work, 26 Dec: subject asked twice a task) */
+    const sp = h.sp && h.sp.at === k ? h.sp : (h.sp = { at: k, v: [] }); const o = sp.v[i]; return o !== undefined ? o : (sp.v[i] = detailOwnNow_(f, x)); }
   if (!f.school && !f.money) { const ver = detailVer_(); /* a function-read detail too: its inputs (answers, marking data, rows) all move detailVer_ */ if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
   if (s.pat !== DETAIL_PAINT_) { s.pat = DETAIL_PAINT_; s.p = []; }
   const o = s.p[i]; return o !== undefined ? o : (s.p[i] = detailOwnNow_(f, x)); };
