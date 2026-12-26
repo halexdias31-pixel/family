@@ -977,16 +977,16 @@ function printQuote_(papers) {
   return [pill_('said', { text: [PRINT_PAGE_, pages] } /* its pages: a page and a number, no new word (tools/checks/schema.js words ratchet) */), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
 }
 /* ANYTHING IS ORDERED BY MAKING A SHOP ORDER TASK (owner, 26 Dec: "you make a task, and that task is how you order"; one shop, many
-   fulfillers): New task, then Make > order (schema.json activity `order`, `make`). The task holds its own things, picked from the Finder's last
-   selection (PRINT_SEEN_: its papers and its products): "+ thing" puts one in, "x thing" takes it out. It says a past paper bundle's pages and
+   fulfillers): New task, then Make > order (schema.json activity `order`, `make`). The task holds its own tasks (papers, products), picked from the Finder's last
+   selection (PRINT_SEEN_: its papers and its products): "+ one" puts it in, "x one" takes it out. It says a past paper bundle's pages and
    price (printQuote_, as derived for any bundle) and its products' prices (orderSay_), and Order it sends them: the papers as the one print ask,
    fulfilled through Lulu once the owner approves (backend/print-post.gs printAsk_, `task`: this task follows that order), the products as this
    task shared with their seller (as the Order tag's order, shopOrderOf_). No tag opens more tags. Held this visit (ORDER_PICK_) until ordered.
    tools/checks/print-tags.js */
 const ORDER_PICK_ = {}, PRINT_SEEN_ = { rows: [] };
 const printTid_ = t => String((t && (t.task_id || t.id)) || '');
-const orderThing_ = x => !!x && (x.paper_id != null || orderable_(x));
-const printSeen_ = shown => { const r = printRows_(shown).filter(orderThing_); if (r.length) PRINT_SEEN_.rows = r; }; /* js/shell.js, each Finder draw */
+const orderOne_ = x => !!x && (x.paper_id != null || orderable_(x));
+const printSeen_ = shown => { const r = printRows_(shown).filter(orderOne_); if (r.length) PRINT_SEEN_.rows = r; }; /* js/shell.js, each Finder draw */
 const orderPicked_ = id => ORDER_PICK_[id] || [];
 const orderUnit_ = x => (x.paper_id != null ? 'p:' + x.paper_id : 'x:' + pickKey_(x)); /* a paper is taken whole; a product one by one */
 const orderTake_ = (id, unit) => { if (orderPicked_(id).some(x => orderUnit_(x) === unit)) return; ORDER_PICK_[id] = orderPicked_(id).concat(PRINT_SEEN_.rows.filter(x => orderUnit_(x) === unit)); };
