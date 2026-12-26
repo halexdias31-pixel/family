@@ -54,8 +54,8 @@ function run(read, tracked, plant) {
   if (ps.length !== 3 || !/^Are tenrecs social\?/.test(ps[2])) bad.push('bookletText did not keep the booklet\'s three paragraphs (' + ps.length + ')');
   if (/Contents|For more copies|Crown copyright|Third-party|^\s*4\s*$/m.test(t)) bad.push('bookletText kept the cover, a page number or the publisher\'s back page');
   /* (2b) a picture read as one long line of letters, on an otherwise clean page, and a scan site's stamp, are not words (KS2 2016) */
-  { const t2 = (plant.bookletText || P.bookletText)(BOOKLET.replace('Are tenrecs social? ', 'Downloaded from www.example.co.uk\n6 . > ®V v2 “ , ! : 7 >= ae : Kod ORE Ga walk . Bg ae —- we 4 ~ * "a ’ Pat wa\nAre tenrecs social? '));
-    if (/Kod ORE|Downloaded from/.test(t2) || !/Are tenrecs social\?/.test(t2)) bad.push('bookletText kept a picture read as a line of letters, or a scan site\'s stamp'); }
+  { const t2 = (plant.bookletText || P.bookletText)(BOOKLET.replace(/\f/, '\fDownloaded from www.example.co.uk\n6 . > ®V v2 “ , ! : 7 >= ae : Kod ORE Ga walk . Bg ae —- we 4 ~ * "a ’ Pat wa\n'));
+    if (/Kod ORE|Downloaded from/.test(t2) || t2.split('\n\n').length !== 3) bad.push('bookletText kept a picture read as a line of letters, or a scan site\'s stamp'); }
   /* (3) the door takes a booklet, id and text only */
   const ctx = {}; vm.createContext(ctx);
   try { vm.runInContext(plant.door != null ? plant.door : read('backend/library-machine.gs'), ctx); } catch (e) { bad.push('backend/library-machine.gs did not load: ' + e.message); return bad; }
