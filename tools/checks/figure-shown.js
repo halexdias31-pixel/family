@@ -39,7 +39,9 @@ function faults(read, plant) {
   let ln = read('js/learn.js') + '\n' + read('js/shared-lost.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
   if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
-  if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')", ".replace(/shown below/gi, '')");
+  if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/shown below/gi, '')");
+  if (plant === 'later') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')").replace('|\\b(?:the|this) (?:grid|graph|axes|chart|figure|picture) (?:below|above|opposite)\\b|', '|');
+  if (plant === 'later') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[.:,]?\\s*(?:<[^>]+>\\s*)*(?:[\\d£$(−-]|[a-z]))/g, '')", ".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')").replace('|\\b(?:the|this) (?:grid|graph|axes|chart|figure|picture) (?:below|above|opposite)\\b|', '|');
   if (plant === 'drawn') ln = ln.replace("m => (/\\b(?:on|in|onto) (?:the|this) (?:diagram|grid|figure)\\b/i.test(m) ? m : ' ')", "' '");
   if (plant === 'shape') ln = ln.replace('(?:the|this) shape\\b', '(?:the|this) shapeless\\b');
   if (plant === 'number') ln = ln.replace('|\\b(?:Figure|Fig\\.) ?\\d+[a-z]?\\b|', '|');
@@ -56,6 +58,9 @@ function faults(read, plant) {
     { row_id: 'Q-X-5', paper_id: P, question: '5', html: '<p>Phil works out the mean. His working is shown below.</p><p>3 + 5 + 7 = 15</p><p>What mistake has he made?</p>' },
     /* A FIGURE NAMED BY ITS NUMBER (26 Dec, 1BS0 Nov 2021 3b "Using the information in Figure 2" with no chart) */
     { row_id: 'Q-X-5f', paper_id: P, question: '5', html: '<p>Using the information in Figure 2, calculate the market share of Business E.</p>' },
+    /* a new sentence after "shown below" is not what is shown; "the grid below" is a figure (26 Dec, H556 June 2025 18, 7366 2D 2a) */
+    { row_id: 'Q-X-5g', paper_id: P, question: '5', html: '<p>The cross-section is shown below. The height of the drum is 2.0 m.</p>' },
+    { row_id: 'Q-X-5h', paper_id: P, question: '5', html: '<p>Construct a Cayley table, using the grid below, for S.</p>' },
     { row_id: 'Q-X-6', paper_id: P, question: '6', html: '<p>Shown below is a 2 pence coin.</p><p>Each 2 pence coin is 0.185cm thick. How tall is a tower of 450 coins?</p>' },
     /* THE ANSWER'S OWN DRAWING AND DATA IN WORDS (14 Dec): a sketch asked for, sections labelled in numbers, points in order on a line; a drawing on the diagram still needs it */
     { row_id: 'Q-X-7', paper_id: P, question: '7', html: '<p>Draw a sketch of circle <b>B</b>.</p><p>Type the coordinates your sketch would be labelled with. Your diagram should show the centre.</p>' },
@@ -72,7 +77,7 @@ function faults(read, plant) {
   const miss = missing(L, rows, stems, words, 'diagram');
   /* EACH PART ONLY WHAT SITS UNDER IT (owner, 25 Dec): the shared start is its own card above the parts, so a part is lent neither its words nor its figure, and is not withheld for naming the figure that card shows */
   rows.slice(0, 2).forEach(x => { if (x.diagram === svg) out.push(x.row_id + ' is drawn its shared start\'s figure (it is on the card above)'); if (x.stem != null) out.push(x.row_id + ' is drawn its shared start\'s words (they are on the card above)'); });
-  if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-5f,Q-X-6,Q-X-10,Q-X-11') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-5f,Q-X-5g,Q-X-5h,Q-X-6,Q-X-10,Q-X-11') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
   { const g = got(plant === 'shown' ? 'shown' : ''); if (!g || g.error) out.push('the question leaf did not open: ' + ((g && g.error) || ''));
     else if (!g.before || g.after) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show: ' + JSON.stringify(g)); }
   if (plant) return out;
@@ -91,7 +96,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'a figure named by its number read as words', p: 'number' }, { what: '"the shape" with no picture read as words', p: 'shape' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }, { what: 'every drawing asked for taken as the answer: Draw the line of symmetry on the diagram, with no diagram, shown', p: 'drawn' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'a figure named by its number read as words', p: 'number' }, { what: 'shown below then a new sentence, or the grid below, read as words', p: 'later' }, { what: 'shown below then a new sentence, or the grid below, read as words', p: 'later' }, { what: '"the shape" with no picture read as words', p: 'shape' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }, { what: 'every drawing asked for taken as the answer: Draw the line of symmetry on the diagram, with no diagram, shown', p: 'drawn' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 }
