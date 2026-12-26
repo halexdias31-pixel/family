@@ -642,6 +642,36 @@ function markAnswer_(x, given, verdict, A, D) { /* 3,5 and 3.5 alike: right when
   const rs = markReadings_(given == null ? '' : given), first = markAnswerAs_(x, rs[0], verdict, A, D);
   return first === true || rs.slice(1).some(r => markAnswerAs_(x, r, verdict, A, D) === true) ? true : first;
 }
+/* A CHOICE NAMED EITHER WAY (owner: never a wrong score; "(D)" and "7" were marked wrong where the key is D and D is 7): where the key is one
+   choice's letter, the answer names a choice by its letter in any common wrapping ("D", "(D)", "D)", "D.", "option D", "alternativa D",
+   "(D) 7") or by that choice's exact value as the question prints it ("7", "2 400,00"). The choice named is right where it is the key's and
+   wrong where it is another's; an answer naming two choices ("A or D", "(A) (D)") is wrong. Anything else is left to the marker below.
+   The choices are the question's own lines that start with a letter, "(A) …", "A) …", "A. …". tools/checks/mark-choice.js. because: owner */
+const MARK_CHOICE_WRAP_ = /^(?:(?:the\s+)?(?:answer|option|choice|alternativ[ea]|letra|resposta)\s*(?:is|é|:|=)?\s*)?\(?([A-H])\)?[.):]?$/i;
+const markChoiceVal_ = t => String(t == null ? '' : t).replace(/&nbsp;/g, ' ').replace(/(\d)\s+(?=\d{3}(?!\d))/g, '$1').replace(/\s+/g, ' ').replace(/[\s.;]+$/, '').trim().toLowerCase();
+function markChoices_(html) { /* the question's choices: letter -> its value as printed */
+  const lines = String(html == null ? '' : html).replace(/<br\s*\/?>|<\/(?:p|li|div|tr)>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+    .split('\n').flatMap(l => l.split(/\s+(?=\([A-H]\)\s)/)), C = {};
+  lines.forEach(l => { const m = /^\s*(?:\(([A-H])\)|([A-H])[).])\s+(\S.*)$/.exec(l); if (m) { const k = m[1] || m[2]; if (!(k in C)) C[k] = m[3]; } });
+  return C;
+}
+function markChoice_(x, g, A) {
+  const key = (MARK_CHOICE_WRAP_.exec(String(markKeyHead_(x[A.key]) || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim()) || [])[1];
+  if (!key || key !== key.toUpperCase()) return undefined; /* a choice's letter is a capital: a key of "a" is algebra */
+  const K = key, C = markChoices_(x.html), t = String(g == null ? '' : g).trim(), named = new Set();
+  /* by letter: the whole answer one letter wrapped, or each of its pieces one (two named) */
+  const one = (MARK_CHOICE_WRAP_.exec(t) || [])[1];
+  if (one) named.add(one.toUpperCase());
+  else { const P = t.split(/\s*(?:[,;/&]|\b(?:and|or|ou|e)\b)\s*|\s+(?=\()/i).filter(Boolean);
+    if (P.length > 1 && P.every(p => MARK_CHOICE_WRAP_.test(p.trim()))) P.forEach(p => named.add(MARK_CHOICE_WRAP_.exec(p.trim())[1].toUpperCase())); }
+  /* by letter then its value: "(D) 7" names D where D's value is 7 */
+  const lv = !named.size && /^\(?([A-H])\)?[.):]?\s+(\S.*)$/i.exec(t);
+  if (lv && C[lv[1].toUpperCase()] != null && markChoiceVal_(C[lv[1].toUpperCase()]) === markChoiceVal_(lv[2])) named.add(lv[1].toUpperCase());
+  /* by value: the answer is exactly one choice's value */
+  if (!named.size && t) { const v = markChoiceVal_(t), hit = Object.keys(C).filter(k => markChoiceVal_(C[k]) === v); if (hit.length === 1) named.add(hit[0]); }
+  if (!named.size) return undefined;
+  return named.size === 1 && named.has(K);
+}
 function markAnswerAs_(x, given, verdict, A, D) {
   /* A STORED "RIGHT" IS MARKED AGAIN TOO (owner, 14 Dec: answers "don't always work out"): it shows right only while the marker today says so;
      one whose words have not come yet stands as stored. tools/checks/answer-path.js */
@@ -651,6 +681,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (!markKeyed_(x, A, D)) return null;
   const g = String(given || ''), C = markCriteria_(x, g, A, D);
   if (verdict === 'wrong' && !g.trim()) return false;
+  const ch = g.trim() ? markChoice_(x, g, A) : undefined; if (ch !== undefined) return ch; /* a choice named by its letter or its value */
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   if (!g.trim()) return false;
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
@@ -660,7 +691,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
   const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */
 }
-if (typeof module !== 'undefined') module.exports = { markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markChoice_, markChoices_, markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
 function markShows_(typed) {
   const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(MARK_TIMES_X_, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');

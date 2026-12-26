@@ -13,6 +13,11 @@ layout.json (the source's `read` block, data/settings/settings.json contentSourc
             question withheld, never published short. Without it, no line is recovered and none is looked for.
   lang      the OCR's language (tesseract's code: por, eng)
   sure      the least mean confidence (0-100) an OCR line needs to stand in a question's words
+  wide      a page with at least this many lines across its middle is read as one column (a paper whose pages differ; absent, every page has `columns`)
+  icons     a font pattern: a choice's letter printed as an icon in it is said "(A)"
+  symbols   {font, say}: a piece in a symbol font is read sure only where it says one of `say`'s characters (its other glyphs map to wrong letters)
+  maths     true: stacked fractions kept on their line (top/bottom), root signs read as √, low digits as subscripts; a private glyph withholds
+  first     the paper's first question number (default 1; ENEM's day 2 Matemática runs 136 to 180)
 
 Each question's region runs from its number to the next number (on to the next column and page). In it: the text layer's pieces, joined
 into lines by height and read left to right (a small raised digit 2 or 3 is a power, cm²); the drawings and pictures, gathered into
@@ -26,6 +31,69 @@ from PIL import Image
 
 V = 6
 SUP = {'2': '²', '3': '³'}
+
+
+SUB = {'-': '₋', '−': '₋', '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉'}
+POW = dict(zip('0123456789-−', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁻'))
+# (a glyph of a private font: a brace, a bracket, a symbol the text layer holds as no character a reader can say)
+PRIVATE = re.compile('[\x00-\x08\x0b-\x1f\ue000-\uf8ff\ufffd]')
+
+
+def maths(pieces, drawings, layout):
+    """a column's typeset maths read onto its lines (`read.maths`): a stacked fraction (a short bar with its top and bottom over and under it)
+    becomes one piece, top/bottom, set on its line; a root sign (a small filled shape) over what follows it becomes √; a small digit set low is
+    a subscript (M₁). -> (pieces, the drawings used, the lines left unsure: a private glyph, a bar or sign whose parts are not found)"""
+    sym = layout.get('symbols') or {}
+    # (a glyph read as no character, or a symbol font's glyph that is not one of the characters it is known to say: `read.symbols`)
+    unsure = [p for p in pieces if PRIVATE.search(p[4]) or (sym and re.search(sym['font'], p[6] if len(p) > 6 else '') and re.search('[^' + sym['say'] + '\\s]', p[4]))]
+    used = []
+    body = sorted(p[5] for p in pieces)[len(pieces) // 2] if pieces else 10
+    tall = lambda p: p[3] - p[1] > 1.6 * (body * 1.35) and not p[4].strip()
+    pieces = [p for p in pieces if not tall(p)]  # (a root's long stroke, held as a tall blank)
+    roots = [d for d in drawings if getattr(d, 'filled', False) and 6 <= d.width <= 30 and 6 <= d.height <= 22]
+    # a root's index: a small figure over the sign's left part (∛)
+    index = {}
+    for r in roots:
+        k = next((p for p in pieces if p[5] < 0.75 * body and p[4].strip() and r.x0 - 2 <= (p[0] + p[2]) / 2 <= r.x0 + 0.5 * r.width and (p[1] + p[3]) / 2 < (r.y0 + r.y1) / 2), None)
+        if k:
+            index[id(r)] = k[4].strip(); pieces.remove(k)
+    # a small piece beside a piece, so a fraction's top or bottom holds it: its baseline above its host's, a power (k², bᵗ); below, a subscript (M₁)
+    base = lambda p: p[7] if len(p) > 7 else p[3]
+    for p in sorted([p for p in pieces if p[5] < 0.75 * body and re.fullmatch(r'\s*(?:[-−]|[-−]?\w+)\s*', p[4])], key=lambda p: p[0]):
+        hosts = [q for q in pieces if q is not p and q[5] >= 0.75 * body and q[4].strip() and q[2] - 1.5 <= p[0] <= q[2] + 4 and min(q[3], p[3]) - max(q[1], p[1]) > 0]
+        if not hosts:
+            continue
+        q = max(hosts, key=lambda q: min(q[3], p[3]) - max(q[1], p[1]))
+        low, t = base(p) > base(q) + 0.5, p[4].strip()
+        say = ''.join((SUB if low else POW)[d] for d in t) if re.fullmatch(r'[-−]?\d*', t) else ('_' if low else '^') + (t if len(t) == 1 else '(' + t + ')')
+        i = pieces.index(q)
+        pieces[i] = q[:2] + (p[2], q[3], q[4].rstrip() + say) + q[5:]
+        pieces.remove(p)
+    word = lambda ps: ' '.join(t for t in (re.sub(r'\s+', ' ', p[4]).strip() for p in sorted(ps, key=lambda p: p[0])) if t)
+    vert = [d for d in drawings if d.width < 1.5 and d.height > 4]
+    # root signs first: their radicand may sit over a bar
+    for r in roots:
+        under = [p for p in pieces if r.x0 + 0.35 * r.width <= (p[0] + p[2]) / 2 <= r.x1 + 1 and min(p[3], r.y1) - max(p[1], r.y0) > 0.4 * (p[3] - p[1]) and p[4].strip()]
+        if not under:
+            continue
+        t = word(under)
+        pieces = [p for p in pieces if p not in under] + [(r.x0, min(p[1] for p in under), max(p[2] for p in under), max(p[3] for p in under), {'3': '∛', '4': '∜'}.get(index.get(id(r)), (index.get(id(r)) or '') and '(' + index[id(r)] + ')') + '√' * (index.get(id(r)) not in ('3', '4')) + (t if re.fullmatch(r'[\w²³,.]+', t) else '(' + t + ')'), body)]
+        used.append(r)
+    for b in sorted([d for d in drawings if d.height < 1.2 and 4 <= d.width <= 90], key=lambda d: d.width):
+        if any(v.x0 - 2 <= b.x0 <= v.x1 + 2 or v.x0 - 2 <= b.x1 <= v.x1 + 2 for v in vert if v.y0 - 2 <= b.y0 <= v.y1 + 2):
+            continue  # (a table's rule meets its uprights)
+        inside = lambda p: b.x0 - 3 <= p[0] and p[2] <= b.x1 + 3
+        top = [p for p in pieces if inside(p) and b.y0 - 15 <= p[1] and p[3] <= b.y0 + 2 and (p[1] + p[3]) / 2 < b.y0 and p[4].strip()]
+        bot = [p for p in pieces if inside(p) and b.y0 - 2 <= p[1] and p[3] <= b.y0 + 15 and (p[1] + p[3]) / 2 > b.y0 and p[4].strip()]
+        if not top or not bot:
+            continue
+        wrap = lambda t: t if re.fullmatch(r'[\w²³√.,]+', t) else '(' + t + ')'
+        pieces = [p for p in pieces if p not in top and p not in bot] + [(b.x0, b.y0 - 3 - body * 0.65, b.x1, b.y0 - 3 + body * 0.65, wrap(word(top)) + '/' + wrap(word(bot)), body)]
+        used.append(b)
+    out = pieces
+    # (a small piece left over is maths not read: a power over a power, a fraction in an exponent)
+    unsure += [p for p in out if 0.4 * body <= p[5] < 0.75 * body and re.search(r'\w', p[4]) and len(p[4].strip()) <= 3]
+    return out, used, unsure
 
 
 def rows_of(pieces, tol=3.0):
@@ -80,12 +148,20 @@ def rows_of(pieces, tol=3.0):
     return sorted([o for o in out if o[4]], key=lambda o: (o[0], o[2]))
 
 
+def across(page):
+    """how many of the page's body lines (its running head and foot aside) run across its middle: a page set in one column has many"""
+    w, h = page.rect.width, page.rect.height
+    return sum(1 for b in page.get_text('dict')['blocks'] if b.get('type') == 0 for l in b['lines'] for s in l['spans']
+               if s['text'].strip() and 0.08 * h < s['bbox'][1] < 0.92 * h and s['bbox'][0] < w / 2 - 3 and s['bbox'][2] > w / 2 + 3)
+
+
 def column_rects(page, n):
     w, h = page.rect.width, page.rect.height
     return [pymupdf.Rect(w * i / n, 0, w * (i + 1) / n, h) for i in range(n)]
 
 
-def pieces_in(page, rect):
+def pieces_in(page, rect, icons=None):
+    """the text layer's pieces in a column; with `icons` (a font pattern), a choice's letter printed as an icon in that font is said "(A)" """
     out = []
     for b in page.get_text('dict')['blocks']:
         if b.get('type') != 0:
@@ -96,8 +172,12 @@ def pieces_in(page, rect):
                 if not s['text'].strip() and not s['text']:
                     continue
                 cx = (x0 + x1) / 2
-                if rect.x0 <= cx < rect.x1:
-                    out.append((x0, y0, x1, y1, s['text'], s['size']))
+                t = s['text']
+                if icons and re.search(icons, s['font']) and re.fullmatch(r'\s*[A-Z]\s*', t):
+                    t = '(' + t.strip() + ') '
+                # (a piece printed twice over itself, as ENEM 2023 prints its choice icons, is one piece)
+                if rect.x0 <= cx < rect.x1 and not any(abs(o[0] - x0) < 0.5 and abs(o[1] - y0) < 0.5 and o[4] == t for o in out):
+                    out.append((x0, y0, x1, y1, t, s['size'], s['font'], s['origin'][1]))
     return out
 
 
@@ -212,8 +292,18 @@ def main():
     # every column of every page, in reading order, with its rows and its question starts
     cols = []
     for pn, page in enumerate(doc):
-        for ci, rect in enumerate(column_rects(page, n)):
-            rows = rows_of(pieces_in(page, rect))
+        # (a paper set in columns on some pages and across the page on others, ENEM's: a page with `wide` lines or more across its middle is one column)
+        for ci, rect in enumerate(column_rects(page, 1 if layout.get('wide') and across(page) >= int(layout['wide']) else n)):
+            ps, used, unsure = pieces_in(page, rect, layout.get('icons')), [], []
+            if layout.get('maths'):
+                ds = []
+                for d in page.get_drawings():
+                    r = pymupdf.Rect(d['rect'])
+                    if rect.x0 - 2 <= r.x0 and r.x1 <= rect.x1 + 2:
+                        r.filled = d.get('fill') is not None
+                        ds.append(r)
+                ps, used, unsure = maths(ps, ds, layout)
+            rows = rows_of(ps)
             # (the column's left edge: where most of its rows start, never a heading run across the page)
             xs = [round(r[2]) for r in rows]
             left = max(set(xs), key=lambda x: sum(1 for y in xs if abs(y - x) <= 2)) if xs else rect.x0
@@ -222,15 +312,16 @@ def main():
             # (a number drawn as outlines, which the text layer lacks: read from the OCR, at the same edge)
             have = set(q for _, q in st)
             st += [(o[0], int(start.match(o[4]).group(1))) for o in seen if start.match(o[4]) and abs(o[2] - left) < 12 and int(start.match(o[4]).group(1)) not in have]
-            cols.append({'pn': pn, 'rect': rect, 'rows': rows, 'ocr': seen, 'starts': st})
+            cols.append({'pn': pn, 'rect': rect, 'rows': rows, 'ocr': seen, 'starts': st, 'used': used, 'unsure': unsure})
     # the run of numbers 1, 2, 3 ... in reading order (a stray number elsewhere is never a question)
     # (a cover's own numbered instructions are a run too: the longest run is the paper's)
     order = [(k, y, q) for k, c in enumerate(cols) for y, q in sorted(c['starts'])]
     marks = []
+    first = int(layout.get('first', 1))  # (a paper whose numbering runs on from an earlier one: ENEM's day 2 opens at 136)
     for i, (k, y, q) in enumerate(order):
-        if q != 1:
+        if q != first:
             continue
-        run, want = [], 1
+        run, want = [], first
         for e in order[i:]:
             if e[2] == want:
                 run.append(e); want += 1
@@ -266,7 +357,11 @@ def main():
                 if ws:
                     sureL.append((min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws)))
             glyph = lambda r: r.height < 14 and any(w[0] - 3 <= r.x0 and r.x1 <= w[2] + 3 and w[1] - 3 <= r.y0 and r.y1 <= w[3] + 3 for w in sureL)
-            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s)]) if b.height >= 12]
+            # (a fraction's bar and a root's sign are the words' own (maths), never a figure)
+            mine = lambda s: any(abs(s.x0 - u.x0) < 0.5 and abs(s.y0 - u.y0) < 0.5 and abs(s.x1 - u.x1) < 0.5 and abs(s.y1 - u.y1) < 0.5 for u in c['used'])
+            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s)]) if b.height >= 12]
+            withheld += ['maths not read sure: ' + p[4][:20] for p in c['unsure'] if y0 - 1 <= p[1] and p[3] <= y1 + 1
+                         and not any(b.x0 - 2 <= (p[0] + p[2]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (p[1] + p[3]) / 2 <= b.y1 + 2 for b in boxes)]
             # (a figure's label: a short row, a letter or a number or two, set within a few points of the drawing)
             near = lambda r, b, g: b.x0 - g <= (r[2] + r[3]) / 2 <= b.x1 + g and b.y0 - g <= (r[0] + r[1]) / 2 <= b.y1 + g
             label = lambda r: len(r[4]) <= 4 and not re.match(r'^\([A-E]\)', r[4])
