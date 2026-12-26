@@ -867,8 +867,11 @@ function* nextWarmSteps_(base, field, value) {
 const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   /* AN ADDRESS NAMING A VALUE NOTHING HOLDS DROPS IT (owner's link to a withheld paper, 26 Dec: "Any set", and Any never moved on): on the
      address's own first paint, a step it named that empties the screen leaves the address too, so what it says is what shows. tools/checks/addr-drop.js */
+  /* AND ON ANY PAINT, NOT ONLY THE FIRST (Finder sweep, 26 Dec: STA KS2 2013 SPaG Q39, AQA 8464/B/2F Q5: a question offered before its words
+     came, tapped, its words unshowable, the screen stepped back and the address kept question=39, so back seemed to do nothing and a fresh load
+     came elsewhere): the value leaves the address too, and the entry its tap pushed is gone back over (addrWrite_). tools/checks/addr-follows.js */
   const wait_ = L && ((TASK_KINDS.steps || []).find(f => f.detail === L.detail) || {}).after; /* a step that waits for another (paperSide after its set) is kept till that one comes */
-  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+  if (L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
@@ -899,7 +902,7 @@ function paintPath_() {
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
   const cards = listed ? { some: tasks } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? tasks.filter(x => cardEarly_(x, f)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the one exception, the Sign in task (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec), is drawn under the row at once; one's own card waits for its branch like any card (owner, 14 Dec: no own-card exception; its Sign out, Change PIN and Siri address are reached through Person's steps). tools/checks/leaf-cards.js */ : rowOf_('cards', tasks.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
-  STUFF.shown = shown.filter(x => !signTaskOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
+  STUFF.shown = shown.filter(x => !signTaskOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); if (typeof printSeen_ === 'function') printSeen_(shown); /* the selection in view; its papers and products what an order task offers (learn.js printSeen_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
   learnWords_(shown); learnPrefetch_(tasks, f);
   const coming = learnComing_(tasks, shown); /* because: should.now (show only what a person needs now; fewest parts) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only so much at once) */
@@ -1033,7 +1036,7 @@ const DO_ = {
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
   'task-set': taskSetPerson_,
-  'task-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
+  'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
   'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */
@@ -1067,17 +1070,25 @@ let ADDR_TAP_ = false;
 const addrOrder_ = base => { const S = new Map((TASK_KINDS.steps || []).filter(f => f.after).map(f => [f.detail, f.after])); let out = base.slice();
   base.forEach(c => { const a = S.get(c.detail); if (!a) return; const i = out.indexOf(c), j = out.findIndex(x => x.detail === a); if (j !== -1 && j < i) return;
     out.splice(i, 1); const k = out.findIndex(x => x.detail === a); out.splice(k === -1 ? out.length : k + 1, 0, c); }); return out; };
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, typeof wordsEn_ === 'function' ? wordsEn_(f.value) : f.value)); /* in English, whatever the phone's language (wordsEn_) */ const q = p.toString(); return q ? '#' + q : ''; }
+/* AN ADDRESS SPELT AS IT READS (Finder sweep, 26 Dec: "Any" came back as %E2%88%97): a letter beyond ASCII (∗, ê) is written as itself, never
+   %-escaped (pathAddr_); only the marks the address itself uses (& = + # %) and ASCII stay escaped. addrSame_ compares two spellings of one address. */
+const addrSame_ = (a, b) => { const n = x => { try { return decodeURIComponent(String(x || '').replace(/\+/g, ' ')); } catch (e) { return String(x || ''); } }; return n(a) === n(b); };
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.detail, typeof wordsEn_ === 'function' ? wordsEn_(f.value) : f.value)); /* in English, whatever the phone's language (wordsEn_) */ const q = p.toString().replace(/(?:%[C-F][0-9A-F](?:%[89AB][0-9A-F])+)+/g, m => { try { return decodeURIComponent(m); } catch (e) { return m; } }); return q ? '#' + q : ''; }
 /* ONE KEPT PATH PER PERSON (owner, 21 Dec): each person (or the guest) has their own last path on this device; one never opens another's. */
 function pathKey_() { return 'familyPath:' + (USER ? (USER.personId || '_me') : '_guest'); }
 let PATH_MOVED_ = false;
-function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (tap) { PATH_MOVED_ = true; STUFF.fresh = false; /* a tap: the address is the person's own now */ } keepSet_(pathKey_(), { a }); if (a === (location.hash || '')) return;
-  try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
+/* THE LAST ENTRY A TAP PUSHED (from, to): a paint that takes the address straight back to `from` (its value held nothing) goes back over the
+   entry, never replaces it, so no two entries are the same place and back is never a tap that does nothing. */
+let ADDR_PUSH_ = null;
+function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (tap) { PATH_MOVED_ = true; STUFF.fresh = false; /* a tap: the address is the person's own now */ } keepSet_(pathKey_(), { a }); if (addrSame_(a, location.hash || '')) return;
+  const P = ADDR_PUSH_; ADDR_PUSH_ = null;
+  if (!tap && P && addrSame_(P.to, location.hash || '') && addrSame_(P.from, a)) { try { history.back(); return; } catch (e) { /* replaced below */ } }
+  try { if (tap) ADDR_PUSH_ = { from: location.hash || '', to: a }; history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.fresh = true; /* its first paint may drop what nothing holds (doorTaken_) */
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); /* a value in any language: chosen by its English word (shared-levels.js spellKey_) */ STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
-window.addEventListener('popstate', () => { PATH_MOVED_ = true; });
+window.addEventListener('popstate', () => { PATH_MOVED_ = true; ADDR_PUSH_ = null; });
 /* NO LINK, THE FIRST FINDER STEP (owner, 4, 21 and 24 Dec; replaces reopening where you left off): atfamily.co.uk with no #path opens on the
    first step only, signed in or not; a #path is always honoured. Kept as a name sign.js asks; it never moves you. tools/sweep.js back-lost */
 function pathRestore_() { return false; }
