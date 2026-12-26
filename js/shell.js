@@ -622,7 +622,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
-    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
+    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? sayWords_(v) /* a detail worked out as words (a Docket task's time) is said as it is, in the reader's words (pt-BR walk, 26 Dec: a library card's category said "Read"; sayWords_ changes only a whole word it has) */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
     if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
