@@ -159,7 +159,10 @@ function run() {
   /* EACH PAPER'S SLICE (its place in index.slices) and, for a generated set, the file of its words (tools/gen-questions.js, data/gen/<set>.json),
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};
-  index.slices.forEach((s, i) => { (slices[s.file.slice(REL.length, -5)] || { rows: [] }).rows.forEach(r => { at[r.paper_id] = i; }); });
+  /* A PAPER WHOSE EVERY QUESTION IS WITHHELD HAS NO PLACE (live, 26 Dec: STA KS1 2024 Maths, all withheld at the deploy, its subject offered
+     from its card before its slice came, then dropped when tapped): only a question that is not `broken` gives its paper a slice, so the card
+     alone says it holds nothing to answer (js/learn.js bare_) before any slice is asked. tools/checks/withheld-never-offered.js */
+  Object.assign(at, placeOf(index.slices, slices));
   const genDir = path.join(ROOT, 'data/gen');
   index.gen = Object.fromEntries((fs.existsSync(genDir) ? fs.readdirSync(genDir) : []).filter(f => /\.json$/.test(f)).map(f => [f.slice(0, -5), 'data/gen/' + f]));
   /* THE TEXTS (owner, 4 Dec: the Bible read by the one path; 6 Dec: the set texts by the same): their chapters as records the boot reads
@@ -190,7 +193,9 @@ function run() {
   console.log('split-library: ' + HELD.length + ' row(s) held back (data/q/held.json)' + HELD.slice(0, 5).map(h => '; ' + h.id + ': ' + h.why).join(''));
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
-module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
+/* each paper's slice, by a question of it not withheld (above, in run). because: word:shows */
+function placeOf(list, slices) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if ((S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
+module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
