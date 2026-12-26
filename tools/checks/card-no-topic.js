@@ -4,10 +4,10 @@
    a web topic, a country or a country's skill (js/shell.js cardSplit_). Planted: the country asked under a paper; a question's topic said on its card. because: word:shows */
 'use strict';
 const AT = 'type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question';
-/* The country gate is asserted on itself (26 Dec): boards now make a board paper's questions UK-only, so no page under a paper can show the gate
-   working; the step must say `before: set` (schema.json) and the step scan must honour a step's `before` (js/view.js nextStepsNow_). */
-const GATE = "if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return;";
-const PLANTS = { country: t => t.replace(GATE, ''),
+/* 26 Dec: a board paper's questions are its maker's country alone (curricula.boards, tools/cards-gen.js), which keeps Brazil off the paper before the
+   step scan's `before` gate is reached (measured: with the gate gone, or the makers' countries gone, no row under a paper offers country), so the
+   gate is held where the page itself declares it: the country step, as the page holds it, is asked only before a paper. Planted: that `before` dropped. */
+const PLANTS = { country: t => t.replace('{"detail":"country","before":"set",', '{"detail":"country",'),
   topic: t => t.replace("&& !(f.web && !!(defOf_(x) || {}).answer)", '') };
 async function page(o) {
   const SB = require('../lib/site-browser.js'), out = {};
@@ -22,11 +22,10 @@ async function page(o) {
   SB.closeAll && SB.closeAll(); return out;
 }
 function run(read, tracked, plant) {
-  const r = require('../lib/site-browser.js').pages(__filename, [{}, { plant: 'topic' }])[plant && plant.p === 'topic' ? 1 : 0];
+  const r = require('../lib/site-browser.js').pages(__filename, [{}, { plant: 'country' }, { plant: 'topic' }])[plant ? (plant.p === 'country' ? 1 : 2) : 0];
   if (!r || r.error || !r.cards) return ['the page did not open: ' + ((r && r.error) || '')];
-  const out = [], view = plant && plant.p === 'country' ? PLANTS.country(read('js/view.js')) : read('js/view.js');
+  const out = [];
   if (r.row.before !== 'set') out.push('the country step is not asked only before a paper (schema.json dfe part country `before: set`)');
-  if (view.indexOf(GATE) === -1) out.push('the step scan no longer honours a step\'s `before` (js/view.js nextStepsNow_)');
   if (r.row.country) out.push('a country step is offered under a chosen Edexcel paper');
   if (!r.cards.cards) out.push('the paper drew no question card');
   if (r.cards.tags.length || r.cards.words) out.push('a question card says a topic or a country: ' + (r.cards.tags.join(', ') || 'Brazil'));
