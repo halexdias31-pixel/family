@@ -3,9 +3,6 @@
 # SUBJECTS block in js/shared.js (tools/gen.js from its card in data/settings/settings.json sources); committed to main when it changed. Nothing waits on a person.
 name: subjects
 on:
-  schedule:
-    # the owner's settled way (data/settings/settings.json choices): choices:refetch. because: owner
-    - cron: '41 3 * * 1'
   push:
     branches: [main]
     paths: ['tools/subjects.js', 'tools/gen.js', 'tools/content.js', 'data/settings/settings.json', 'tools/gen/**', 'tools/living-people.js', 'data/pdtexts-wiki-en/**', 'data/pdtexts-wiki-pt/**']

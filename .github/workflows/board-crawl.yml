@@ -3,8 +3,6 @@
 # Every board in the register at once, so one with few known papers learns from all (owner, 1 Dec). Weekly; it reports how much of the already-found list it finds again (tools/board-crawl.js), and keeps its result as a run artifact.
 name: board-crawl
 on:
-  schedule:
-    - cron: '23 4 * * 0'
   push:
     branches: [main]
     paths: ['tools/gen/board-sitemaps.js']
