@@ -327,7 +327,8 @@ function nextStepsNow_(tasks) {
   const splitOf_ = f => detailAnswers_(tasks, f).map(l => l.map(spellKey_).sort().join('|'));
   const sameSplit_ = (a, b) => { const ab = new Map(), ba = new Map(); for (let i = 0; i < a.length; i++) { if ((ab.has(a[i]) && ab.get(a[i]) !== b[i]) || (ba.has(b[i]) && ba.get(b[i]) !== a[i])) return false; ab.set(a[i], b[i]); ba.set(b[i], a[i]); } return true; };
   const pathSplits_ = [...new Set(STUFF.filters.map(c => c.detail))].map(d => detailDef_(d)).filter(Boolean).map(splitOf_);
-  for (let i = ok.length - 1; i >= 0; i--) { const s = splitOf_(ok[i][0]); if (pathSplits_.some(p => sameSplit_(p, s))) ok.splice(i, 1); }
+  const holds_ = new Set((TASK_KINDS.steps || []).map(f => f.under).filter(Boolean)); /* a step others are asked under (a set, its questions) is how they are reached: never dropped (path-walk: KS2 Science sets named by their topic) */
+  for (let i = ok.length - 1; i >= 0; i--) { if (holds_.has(ok[i][0].detail)) continue; const s = splitOf_(ok[i][0]); if (pathSplits_.some(p => sameSplit_(p, s))) ok.splice(i, 1); }
   const vals = new Map(ok.map(([f]) => [f, detailAnswers_(tasks, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
     for (let i = 0; i < tasks.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
