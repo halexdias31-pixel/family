@@ -28,7 +28,7 @@ function faults(src) {
 const GS = () => require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'backend', 'get-shop.gs'), 'utf8');
 const plant = (a, b) => ({ 'get-shop.gs': GS().replace(a, b) });
 const BREAKS = [
-  { what: 'a client field reaches a guest', src: () => plant("const JOB_GUEST_KEYS = ['id',", "const JOB_GUEST_KEYS = ['client', 'id',") },
+  { what: 'a client field reaches a guest', src: () => plant('[].concat(SHARED_SETTINGS.jobGuest.value)', "[].concat(SHARED_SETTINGS.jobGuest.value, 'client')") },
   { what: 'a guest sent the whole card', src: () => plant('payload.jobs.push(meAskedName ? card : jobGuest_(card, x, placesTab))', 'payload.jobs.push(card)') },
   { what: 'a home address as the place', src: () => plant("o.location = venue ? S(venue.name) :", "o.location = venue ? S(venue.name) : loc ||") }];
 module.exports = { fail: 'a signed-out viewer is sent a lesson\'s private facts', pass: 'a signed-out viewer sees an open class by its public facts only, in one list',
