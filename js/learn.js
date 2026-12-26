@@ -187,7 +187,7 @@ function learnRowsNow_(use) {
   /* A PAPER WHOSE EVERY QUESTION IS WITHHELD IS NOT OFFERED EITHER (live, 26 Dec: Edexcel GCSE 2025 June Paper 2, all 43 withheld, still named
      its month and year from its card, so a year was offered whose rows were all withheld and the path kept a value the screen dropped): once its
      slice is in hand, its card goes with its questions. tools/checks/withheld-never-offered.js */
-  const held = new Set(), live = new Set(); Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => (gone(i, r) ? held : live).add(r[J.by])));
+  const held = new Set(), live = new Set(); Object.keys(LEARN.slices).forEach(i => { if (use.has(i)) (LEARN.slices[i].rows || []).forEach(r => (gone(i, r) ? held : live).add(r[J.by])); });
   for (let n = out.length - 1; n >= 0; n--) { const id = out[n][J.by]; if (id != null && held.has(id) && !live.has(id)) out.splice(n, 1); }
   Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
