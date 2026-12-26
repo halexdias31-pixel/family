@@ -35,7 +35,7 @@ async function inner(files) {
   const qp = path.join(tmp, PID + '.pdf'); fs.writeFileSync(qp, 'made up');
   fs.writeFileSync(qp + '.cols.json', JSON.stringify(Object.assign({}, PAPER, { layout: JSON.stringify(layout) })));
   let got = null; try { got = C.read(qp, null, PID, layout, KEY); } catch (e) { out.readErr = String(e.message).slice(0, 120); }
-  out.got = got ? { short: !!got.short, parts: got.map(g => ({ place: g.place, answer: g.answer, lost: /\[[^\]]*\bMISSING\b[^\]]*\]/.test(g.words) })) } : null;
+  out.got = got ? { short: !!got.short, parts: got.map(g => ({ place: g.place, answer: g.answer, lost: g.words.indexOf(C.VOID_LINE) >= 0 })) } : null;
   out.chain = (await MC.makerPapers(Object.assign({}, src, { id: 'ENEM' }), async () => { throw new Error('no page should be read'); })).map(f => f.paper_id + ' ' + f.role + ' ' + f.url);
   fs.rmSync(tmp, { recursive: true, force: true });
   return out;
