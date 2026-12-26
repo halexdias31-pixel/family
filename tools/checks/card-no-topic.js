@@ -5,7 +5,7 @@
 'use strict';
 const AT = 'type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question';
 const PLANTS = { country: t => t.replace('if (step.before && STUFF.filters.some(', 'if (false && STUFF.filters.some('),
-  topic: t => t.replace("&& !(f.web && libAct_(x) === 'question')", '') };
+  topic: t => t.replace("&& !(f.web && !!(defOf_(x) || {}).answer)", '') };
 async function page(o) {
   const SB = require('../lib/site-browser.js'), out = {};
   for (const [k, at] of [['row', AT + '&question=%E2%88%97&topic=%E2%88%97'], ['cards', AT + '&question=%E2%88%97&topic=%E2%88%97&outOf=%E2%88%97']]) {
