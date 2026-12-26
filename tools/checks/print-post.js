@@ -35,7 +35,7 @@ function faults(read, plant) {
   /* the made-up people: a child (no address), their parent (the address), the owner */
   $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student', shared_with: 'PPAR' }, { person_id: 'PPAR', first_name: 'Made', last_name: 'Parent', address: '1 Made Up Road, Nowhere Town', postcode: 'ZZ1 1ZZ', email: 'parent@example.invalid', phone: '00000' },
       { person_id: 'POWN', first_name: 'Made', last_name: 'Owner', email: 'owner@example.invalid', role: 'admin' }];
-    globalThis.__tasks = { 'T-KID': { task_id: 'T-KID', title: 'Made-up bundle', activity: 'print', person_id: ['PKID'] } }; globalThis.__gone = []; /* the printed-copy task the child made (js/learn.js printTask_) */
+    globalThis.__tasks = { 'T-KID': { task_id: 'T-KID', title: 'Made-up bundle', activity: 'order', person_id: ['PKID'] } }; globalThis.__gone = []; /* the order task the child made (js/learn.js printTask_) */
     taskRows_ = () => Object.keys(__tasks).map(id => ({ id, data: __tasks[id] }));
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
