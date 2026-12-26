@@ -46,6 +46,7 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
 /* --lang en-GB,pt-BR: each walk again with the phone set to that language (owner, 25 Dec: the phone's language alone picks the site's); under a
    language not English, the site's own words in English are a fault (english-shown). --answers N: on N question cards per walk an answer is
    typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
+const LOAD_MS = 60000; /* a fresh load's ceiling */
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
 const SEED_ARG = arg('--seed', String(Date.now() % 1e6));
@@ -162,8 +163,8 @@ function look(o) {
      changes (a record's own title, quoted under a card) are not in `own` */
   if (!/^en/i.test(document.documentElement.lang || 'en')) {
     const steps = [...S.querySelectorAll(':scope > p.chips button, [data-do="card-tool"], [placeholder]')].map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
-    const m = /\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
-    if (m) say('english-shown', JSON.stringify(m[0]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
+    const m = /(?:^|[^-])\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
+    if (m) say('english-shown', JSON.stringify(m[1]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
   /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
   S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
     if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
@@ -220,8 +221,8 @@ async function run() {
     await pg.addInitScript(() => { document.addEventListener('pointerdown', () => { window.__t0 = performance.now(); window.__t1 = 0;
       const s = document.getElementById('s-stuff'); if (!s) return; const mo = new MutationObserver(() => { if (!window.__t1) requestAnimationFrame(() => { window.__t1 = window.__t1 || performance.now(); }); mo.disconnect(); }); mo.observe(s, { childList: true, subtree: true, attributes: true, characterData: true }); }, true); });
     /* a fresh load of an address (the first page loads home; each queued address is opened as a person opening that link would) */
-    const open = async (at) => { where = at; await pg.goto(base + '/' + (at === '#' ? '' : at), { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: 60000 }).catch(() => fault('empty-screen', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
+    const open = async (at) => { where = at; await pg.goto(base + '/' + (at === '#' ? '' : at), { waitUntil: 'domcontentloaded', timeout: LOAD_MS });
+      await pg.waitForFunction(() => document.querySelector('#s-stuff [data-do]'), null, { timeout: LOAD_MS }).catch(() => fault('empty-screen', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never drew a choice'));
       if (!(await settle(30000))) fault('never-settled', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(at), 'a fresh load never settled');
       if (!order) console.log('sweep: ' + who + '@' + width + ' the page reads ' + (await pg.evaluate(() => JSON.stringify(navigator.languages) + ', site language ' + (typeof lang_ === 'function' ? lang_() : '?')))); /* the phone's language as the page sees it: a walk's faults read with it */
       if (!order) order = await pg.evaluate(() => { const o = {}; try { (TASK_KINDS.steps || []).forEach((s, i) => { if (!(s.detail in o)) o[s.detail] = i; }); } catch (e) { /* no steps */ } return o; }); };
@@ -304,8 +305,11 @@ async function run() {
     if (LIVE && who !== 'guest') { /* SIGN IN ONCE, as a person does: the Sign in card under Person, "handle PIN", Enter; the context keeps it */
       const pg = await ctx.newPage(); await pg.route('**://script.google.com/**', r => { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) { b = {}; }
         return r.request().method() === 'GET' || b.action === 'verifyLogin' || (b.action === 'task' && !b.what && /^(get|fetch)$/.test(b.door)) || /^get/i.test(String(b.action || '')) ? r.continue() : r.abort(); });
-      await pg.goto(base + '/#type=Person', { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await pg.waitForFunction(() => typeof SIGN === 'object' && document.querySelector('#s-stuff input, #s-stuff textarea'), null, { timeout: 60000 }).catch(() => {});
+      /* PERSON IN THE PHONE'S WORDS (live walk, 25 Dec: under pt-BR #type=Person opened the home, the address holding "Pessoa", so no Sign in card was there) */
+      await pg.goto(base + '/', { waitUntil: 'domcontentloaded' });
+      await pg.waitForFunction(() => typeof kindSay_ === 'function').catch(() => {});
+      await pg.evaluate(() => { location.hash = '#' + new URLSearchParams({ type: kindSay_({ kind: 'person' }) }).toString(); });
+      await pg.waitForFunction(() => typeof SIGN === 'object' && document.querySelector('#s-stuff input, #s-stuff textarea'), null, { timeout: LOAD_MS }).catch(() => {});
       const sb = pg.locator('#s-stuff .card', { hasText: /PIN/ }).locator('input, textarea').first(), ok = await sb.count().then(n => n > 0, () => false); /* the card whose words say how: a handle and a PIN */
       if (ok) { await sb.fill(LIVE_SIGN(who)); await sb.press('Enter'); }
       const inn = ok && await pg.waitForFunction(() => typeof USER === 'object' && USER && USER.handle, null, { timeout: 45000 }).then(() => true, () => false);
