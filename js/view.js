@@ -39,7 +39,7 @@ const say_ = v => esc(sayRaw_(v));
    made (or a record's own markup made safe by safeHtml_), o.do/o.data/o.on/o.attrs its data. tools/checks/one-pill.js proves no other code makes
    an element or sets a class or a style. (pills) because: site.form */
 /* PILL: begin */
-const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden': 'true' }], choice: ['button'], send: ['button', { type: 'submit' }], said: ['span', { class: 'pill' }], mark: ['span', { class: ['pill', 'logo'] }],
+const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden': 'true' }], choice: ['button'], send: ['button', { type: 'submit' }], said: ['span', { class: 'pill' }], mark: ['button', { class: ['pill', 'logo'] }] /* the brand pill: tapped, home (shell.js `home`) */,
   name: ['input', { class: 'sign-box', type: 'text', autocomplete: 'username', enterkeyhint: 'go' }], lang: ['button', { class: 'lang-pick' }],
   box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box', rows: '1' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
