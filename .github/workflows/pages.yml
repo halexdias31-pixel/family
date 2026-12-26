@@ -27,7 +27,9 @@ jobs:
   # ran (backend last live 1eb62bc, 3 Dec 23:18). Now every run deploys the newest main commit whose Checks passed, so a run is never
   # wasted and live never goes back (an older run finishing late still picks the newest green). It stops only when live already serves it.
   tip:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # EVERY RUN DEPLOYS THE NEWEST GREEN, whatever Checks run started it (26 Dec: 99b60db's Checks passed, but its queued deploy was replaced by the
+    # one abab541's cancelled Checks started, which then skipped, so nothing deployed and live stayed on 36ab871): one queued at a time
+    # (concurrency), so the one left must deploy; it stops when live already serves the newest green.
     runs-on: ubuntu-latest
     outputs:
       go: ${{ steps.tip.outputs.go }}
@@ -203,7 +205,7 @@ jobs:
           node tools/paper-cards.js --live --sample 8 --unique
       # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
       # commit whose Checks had passed): the walk above checks what was published; this fails the run, after publishing, when that is older
-      # than the commit the run was started for, naming that commit's Checks state, so a stale live is never green.
+      # than the run's head and the head's Checks passed (a stale live is never green); a head not green is named in a warning.
       - name: Live is the run's head
         if: success()
         env:
@@ -213,7 +215,8 @@ jobs:
           pub=$(cat commit.txt); git fetch -q origin main
           if [ "$pub" = "$HEAD_SHA" ] || git merge-base --is-ancestor "$HEAD_SHA" "$pub"; then echo "live ${pub:0:7} holds the run's head ${HEAD_SHA:0:7}"; exit 0; fi
           st=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?head_sha=$HEAD_SHA&per_page=5" --jq '[.workflow_runs[]|.event+" "+.status+" "+(.conclusion//"")]|join("; ")')
-          echo "::error::published ${pub:0:7}, the newest main commit with green Checks, not this run's head ${HEAD_SHA:0:7}: its Checks: ${st:-none}"; exit 1
+          case "$st" in *"completed success"*) echo "::error::published ${pub:0:7}, older than this run's head ${HEAD_SHA:0:7}, whose Checks passed: ${st}"; exit 1;; esac
+          echo "::warning::published ${pub:0:7}, the newest main commit with green Checks; this run's head ${HEAD_SHA:0:7} is not green: ${st:-no Checks run}"
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
