@@ -6,7 +6,7 @@
    proves the sure case); no parts list, no checklist. The Room
    organiser card has the same photo tag, says recognition is not built yet, names a line not understood, and draws an isometric view
    (polygons) where the heavy books are on the lowest shelf and every thing is a picture, never words (owner, 25 Dec: "the text is covering
-   everything; use pictures"): no text drawn in the view; each thing an OpenMoji picture or, with none, a plain box; no two things' outlines
+   everything; use pictures"): no text drawn in the view; each thing an OpenMoji picture, never a plain box (owner, 26 Dec: one its words name, else its group's, else the generic package); no two things' outlines
    overlapping; each picture one the source's own words name (Printer a picture annotated "printer", Computer "computer", the Portuguese
    "Impressora" the printer's picture through CLDR's label), its name on tap, and the pictures' licence said.
    Gmail sync (settings.json gmailSync.on, off) is not shown. Planted breaks: each of those undone. */
@@ -28,6 +28,7 @@ const PLANTS = {
   wholeFirst: t => t.replace('s = Math.max(s, ROOM_ISO_.word + 1 / ts.length)', 's = Math.max(s, ROOM_ISO_.whole + 2)'),
   footprint: t => t.replace('(o.w + o.d) * I.c / 2) * k, LEAST)', '0) * k, LEAST)'),
   least: t => t.replace('(o.w + o.d) * I.c / 2) * k, LEAST)', '(o.w + o.d) * I.c / 2) * k, 0)'),
+  boxed: t => t.replace("|| roomIconFind_(ROOM_ISO_.any, X);", ';'),
   keywords: t => t.replace('const h = roomIconFind_(n, X);', 'const h = X && X.icons[0] && X.icons[0][0];'),
 };
 const ROOM_LINES = 'shelves Bookcase: 3 x 70 x 30, 150 tall\nsurface Desk: 120 x 60 at 75\nnot a line\nBooks: 60 x 20 x 25 heavy weekly\nLamp: 15 x 15 x 40 light daily\nA very long name for a desk lamp: 15 x 15 x 40 light daily\nLaptop: 35 x 25 x 3 light daily\nPrinter: 45 x 35 x 25 heavy weekly\nComputer: 40 x 20 x 40 medium daily\nImpressora: 40 x 30 x 20 medium rarely\nXqzv: 20 x 20 x 20 light rarely';
@@ -57,7 +58,7 @@ async function page(plant) {
     await new Promise(r => setTimeout(r, 400));
     await wait(() => q('.room-fig [data-room-pic]'));
     const fig = q('.room-fig'), vb = fig ? fig.getAttribute('viewBox').split(' ').map(Number) : [0, 0, 0, 0];
-    const things = fig ? [...fig.querySelectorAll('[data-room-name]')].map(g => { const p = g.querySelector('svg.room-pic'); return { name: g.getAttribute('data-room-name'), aria: g.getAttribute('aria-label'), hex: g.getAttribute('data-room-pic'),
+    const things = fig ? [...fig.querySelectorAll('[data-room-name]')].map(g => { const p = g.querySelector('svg.room-pic'); return { name: g.getAttribute('data-room-name'), aria: g.getAttribute('aria-label'), hex: g.getAttribute('data-room-pic'), by: g.getAttribute('data-room-by'),
       box: (g.getAttribute('data-room-box') || '').split(' ').map(Number), pic: p ? ['x', 'y', 'width', 'height'].map(a => +p.getAttribute(a)) : null, drawn: !!(p && p.querySelector('*')), faces: g.querySelectorAll('polygon').length }; }) : [];
     const texts = fig ? fig.querySelectorAll('text, foreignObject').length : -1, label = fig ? fig.getAttribute('aria-label') : '';
     const X = await get_('data/room-icons/index.json'), finds = {}; ['Chargers box', 'Gym kit', 'Mug', 'Monitor', 'Bed', 'Lamp', 'Computer', 'Plant'].forEach(n => { const h = roomIconFind_(n, X), e = h && X.icons.find(r => r[0] === h); finds[n] = e ? e[1] : null; });
@@ -69,7 +70,7 @@ async function page(plant) {
   }, ROOM_LINES);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'heavy', 'bad', 'overlap', 'text', 'dropped', 'keywords', 'cover', 'elsewhere', 'tagsOnly', 'wholeFirst', 'footprint', 'least'];
+const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'heavy', 'bad', 'overlap', 'text', 'dropped', 'keywords', 'cover', 'elsewhere', 'tagsOnly', 'wholeFirst', 'footprint', 'least', 'boxed'];
 function faults(read, plant) {
   const out = [];
   if (JSON.parse(read('data/settings/settings.json')).gmailSync.on !== false) out.push('Gmail sync is not switched off (settings.json gmailSync.on)');
@@ -93,14 +94,14 @@ function faults(read, plant) {
   if (!lowShelf || !/\bBooks\b/.test(lowShelf[1])) out.push('the heavy books are not on the lowest shelf: ' + g.label);
   const T = g.things || [], [vx, vy, vw, vh] = g.vb || [0, 0, 0, 0];
   if (g.texts !== 0) out.push('text is drawn in the room view (' + g.texts + ' text elements): every thing is a picture, never words');
-  const missing = THINGS.filter(n => !T.some(x => x.name === n && x.aria === n && (x.drawn || x.faces >= 3)));
-  if (missing.length) out.push('a thing has no picture or box (or no name for a screen reader): ' + JSON.stringify(missing));
+  const missing = THINGS.filter(n => !T.some(x => x.name === n && x.aria === n && x.drawn && x.pic));
+  if (missing.length) out.push('a thing is not a picture (a plain box, or no name for a screen reader): ' + JSON.stringify(missing));
   const X = JSON.parse(read('data/room-icons/index.json')), row = {}; X.icons.forEach(e => { row[e[0]] = e; });
   const words = s => String(s || '').toLowerCase().split(/[\s,.:;()-]+/).filter(Boolean).map(w => w.replace(/s$/, ''));
   [['Printer', 'printer'], ['Computer', 'computer'], ['Impressora', 'printer'], ['Books', 'book']].forEach(([n, w]) => { const x = T.find(y => y.name === n), e = x && row[x.hex];
     if (!e || words(e[1]).indexOf(w) === -1) out.push(n + ' is not drawn as a picture the source annotates "' + w + '": ' + (e ? e[1] : x && x.hex)); });
-  T.filter(x => x.hex).forEach(x => { const e = row[x.hex]; if (!e || !words(x.name).some(w => words(e[1]).concat(words(e[3])).indexOf(w) !== -1)) out.push('the picture for ' + x.name + ' is not one the source\'s words name: ' + (e ? e[1] : x.hex)); });
-  const xq = T.find(x => x.name === 'Xqzv'); if (!xq || xq.hex || xq.faces < 3) out.push('a thing with no picture is not a plain box');
+  T.filter(x => x.hex && x.by === 'name').forEach(x => { const e = row[x.hex]; if (!e || !words(x.name).some(w => words(e[1]).concat(words(e[3])).indexOf(w) !== -1)) out.push('the picture for ' + x.name + ' is not one the source\'s words name: ' + (e ? e[1] : x.hex)); });
+  const xq = T.find(x => x.name === 'Xqzv'); if (!xq || !xq.hex || xq.by !== 'kind' || !xq.drawn || !xq.pic) out.push('a thing whose words name no picture is not drawn as the generic picture: ' + JSON.stringify(xq && { hex: xq.hex, by: xq.by, faces: xq.faces }));
   T.filter(x => x.pic).forEach(x => { if (x.pic.some((v, i) => Math.abs(v - x.box[i]) > 0.2)) out.push('a picture is not drawn where its outline is: ' + x.name); });
   const hit = T.filter(a => T.some(b => b !== a && a.box[0] < b.box[0] + b.box[2] - 0.2 && b.box[0] < a.box[0] + a.box[2] - 0.2 && a.box[1] < b.box[1] + b.box[3] - 0.2 && b.box[1] < a.box[1] + a.box[3] - 0.2)).map(x => x.name);
   if (hit.length) out.push('things in the room view overlap: ' + JSON.stringify(hit));
@@ -123,7 +124,7 @@ module.exports = {
   pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser task places the room heavy-low in an isometric view, every thing a picture the source\'s words name (or a plain box), no text, apart, uncut, its name on tap; Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   MORE, /* the LEGO card's "more photos needed", read by tools/checks/lego-check.js too */
-  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'things left overlapping', p: 'overlap' }, { what: 'text drawn over the room', p: 'text' }, { what: 'a thing not drawn', p: 'dropped' }, { what: 'a picture not picked by the source\'s words', p: 'keywords' }, { what: 'Gym kit as first aid kit (not every word)', p: 'cover' }, { what: 'Mug as beer mug (a word naming another thing)', p: 'elsewhere' }, { what: 'a picture by tags alone', p: 'tagsOnly' }, { what: 'a longer name before the whole one', p: 'wholeFirst' }, { what: 'sized by height only', p: 'footprint' }, { what: 'no fingertip minimum', p: 'least' }],
+  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'the heavy-low rule gone', p: 'heavy' }, { what: 'bad room lines ignored', p: 'bad' }, { what: 'things left overlapping', p: 'overlap' }, { what: 'text drawn over the room', p: 'text' }, { what: 'a thing not drawn', p: 'dropped' }, { what: 'a picture not picked by the source\'s words', p: 'keywords' }, { what: 'Gym kit as first aid kit (not every word)', p: 'cover' }, { what: 'Mug as beer mug (a word naming another thing)', p: 'elsewhere' }, { what: 'a picture by tags alone', p: 'tagsOnly' }, { what: 'a longer name before the whole one', p: 'wholeFirst' }, { what: 'sized by height only', p: 'footprint' }, { what: 'no fingertip minimum', p: 'least' }, { what: 'a thing with no picture of its own left a plain box', p: 'boxed' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

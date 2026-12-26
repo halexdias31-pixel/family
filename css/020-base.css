@@ -16,7 +16,7 @@ body {
   font: var(--fs-text)/normal var(--font);
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
-img, svg, iframe { width: 100%; height: auto; aspect-ratio: auto 16 / 9; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
+img, svg, iframe, canvas { width: 100%; height: auto; aspect-ratio: auto 16 / 9; } /* ONE PICTURE SIZE: the column's width at its own shape; a game's canvas too, its picture height cap lifted on the canvas itself (live walk, iPhone 13, 26 Dec: games drawn at 60 px; tools/checks/game-width.js). the pills. because: site.form */
 img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pic-radius); border: var(--hair) solid var(--act); max-height: var(--pic-h); object-fit: contain; } /* every picture 12 px round (owner, 13 Dec dense tags) */
 iframe, :is(figure, button, a, .pill, picture, .prof-shot) > :is(img, picture, video, canvas) { border: 0; } /* a frame is its page, its edge the page's own */ /* a picture inside a tag takes that tag's edge, never a second one */ /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
