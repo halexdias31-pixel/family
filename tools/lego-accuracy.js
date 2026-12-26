@@ -20,7 +20,7 @@ const VERBOSE = process.argv.includes('-v'), WSET = arg('--weight', null), // --
   GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3), SURF = require('./lego-surfaces.js').SURFACES[arg('--surface', 'sheet')];
 if (!['ruler', 'pieces', 'library'].includes(arg('--scale', 'ruler'))) throw new Error('--scale: ruler, pieces or library');
 if (!SURF) throw new Error('--surface: one of ' + Object.keys(require('./lego-surfaces.js').SURFACES).join(' '));
-const SCALE = arg('--scale', 'ruler'), NORULER = SCALE !== 'ruler', ZOOM = [0.7, 1.4], scaleErr = [];
+const SCALE = arg('--scale', 'ruler'), NORULER = SCALE !== 'ruler', ZOOM = require('./lego-surfaces.json').zoom, scaleErr = [];
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));

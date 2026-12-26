@@ -310,6 +310,7 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     opt = opt || {};
     var seg = segment(img, { mmPerPx: K.mmPerPx, within: opt.within }), W = K.weights, miss = W.len * K.sizeGate[0] + W.wid * K.sizeGate[1] + W.fill + W.pic;
     var ms = seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return measure(seg, r, 1); });
+    if (ms.length < K.scaleMin) return null;
     var RL = new Float32Array(refs.length), RW = new Float32Array(refs.length), pic = ms.map(function () { return new Float32Array(refs.length).fill(-1); });
     refs.forEach(function (r, j) { RL[j] = Math.log(r.len); RW[j] = Math.log(r.wid); });
     function score(s) { var tot = 0, n = 0, ls = Math.log(s);
