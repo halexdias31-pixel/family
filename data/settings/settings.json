@@ -22022,6 +22022,7 @@
      "place": "local",
      "with who": "com quem",
      "whose": "de quem",
+     "pictured": "com foto",
      "made by": "autor",
      "option": "opção",
      "part": "parte",
@@ -25647,7 +25648,8 @@
    }
  },
  "newTask": {"_about": "THE NEW TASK'S OPTIONAL TAGS (owner, 25 Dec: after adding, due time, notes and people are optional tags on the task): one typeable box each once Write\u2026 has added it, in this order (js/sign.js newTaskDetail_; backend post-account.gs postDocketImport_). `people` joins the sharing set; the rest are kept as typed details.", "value": {"details": ["when", "notes", "people"]}},
- "taskCreate": {"_about": "ADDING ON THE SITE, SWITCHED OFF (owner, 13 Dec: no create-a-task feature yet; nothing is added on the site): while `on` is false the Uploadable property tag (kinds.json actions `switch`) is not offered and the file door (backend/post-account.gs postTaskFile_) refuses. tools/checks/task-files.js.", "value": {"on": false}},
+ "taskCreate": {"_about": "ADDING FILES ON THE SITE, SWITCHED ON (owner, 26 Dec: a post is a task you make with a picture; replaces 13 Dec \"no create-a-task feature yet\", already replaced by New task, 24 Dec): while `on` is true the Uploadable property tag (kinds.json actions `switch`) is offered on one's own task and the New task card takes a picture, both through the one file door (backend/post-account.gs postTaskFile_); switched off, the door refuses. tools/checks/task-files.js.", "value": {"on": true}},
+ "postPicture": {"_about": "A POST'S PICTURE ON ITS WAY UP (owner, 26 Dec: a post is a task you make with a picture; js/sign.js newTaskPic_): made no longer than `width` x `ratio` px on its long edge and sent as one JPEG of `quality`, so a phone's photo fits one request of the file door.", "value": {"width": 400, "widthSrc": "the width every Drive picture is asked at (sz=w400, js/shell.js photoUrl_)", "ratio": 3, "ratioSrc": "an iPhone's device pixels per CSS pixel (the owner's iPhone 13: 3)", "quality": 0.85, "qualitySrc": "the usual web JPEG quality: no visible loss at a quarter of the bytes (libjpeg guidance)"}},
  "gmailSync": {"_about": "GMAIL SYNC, BUILT SWITCHED OFF (owner, 13 Dec): a tool, a task under Task › Tool (kinds.json task items), listed only while `on` is true. It reads no mail yet; switching it on is the owner's choice.", "on": false},
  "videos": {"_about": "VIDEO TASKS (owner, 7 Dec; backend/videos-drive.gs): what a video's type and visibility are derived from. A folder anywhere on a file's path named one of a type's words gives that type; else a picture taller than wide is a Reel; else one of at least `movieMinutes` is a Movie; else `other`. A file under a folder named one of `shared` is the owner's own or freely licensed, so anyone signed in sees it; every other file is the owner's alone (never a guest). The list is kept `keepMinutes` between Drive reads.", "shared": ["shared"], "types": {"Movie": ["movie", "movies", "film", "films"], "Reel": ["reel", "reels", "short", "shorts"]}, "other": "Other", "movieMinutes": 40, "keepMinutes": 60},
  "sources": {
