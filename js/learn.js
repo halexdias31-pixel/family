@@ -15,7 +15,7 @@ const WORK_TITLES_ = new Set();
 let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -158,7 +158,7 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
-function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
@@ -168,6 +168,18 @@ const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 /* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.detail] === S.question) delete x[S.detail]; return learnScheme_(x); };
 const LEARN_HELD_ = new WeakSet(), LEARN_BARE_ = new WeakSet(); /* held; of them, those the index alone shows hold nothing (the same with any slices in hand) */ /* the cards of papers whose every question is withheld */
+/* A GROUP THAT COMES WHEN ITS STEP IS CHOSEN (tools/split-library.js index.lazy: a collection, a writing beyond the Bible): until the address
+   chooses its value, one stand-in answers for it (what all its records share); once chosen, its records, fetched once (learnWant_), and none
+   while they are coming. The rows are a function of the address, as a slice's are (learnAdmit_). tools/checks/tap-work.js */
+const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1]); };
+const learnLazyIn_ = k => (learnLazyOn_(k) ? LEARN.lazy[k] || null : undefined);
+const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(k => learnLazyOn_(k) && !LEARN.lazy[k]);
+const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();
+/* each group wanted (or, given `ks`, those: a check holding the whole library, tools/checks/path-files-backed.js), fetched once; done when all came */
+function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k => { const L = LEARN.index.lazy[k]; if (LEARN.lazy[k] || !askOnce_('lazy:' + k)) return null;
+  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { setTimeout(() => { askDone_('lazy:' + k); paint(); }, LEARN_.missMs); return; }
+    if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
+    LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -176,7 +188,7 @@ function learnRowsNow_(use) {
   /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the detail's own name), a list it answers whole (shell.js detailRead_). because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
-  LEARN.books.filter(on).forEach(r => out.push(r));
+  LEARN.books.filter(on).forEach(r => { if (!r._lazy) return out.push(r); const g = learnLazyIn_(r._lazy); if (g === undefined) out.push(r); else if (g) g.forEach(x => out.push(x)); }); /* a group's stand-in, or its records once its step is chosen (learnLazyOn_) */
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   const pre = []; /* A QUESTION'S SHARED START IS ITS OWN CARD (owner, 25 Dec): the text, diagram or table above 7a and 7b is a card of its own, first among
      its parts (its number before theirs, shell.js orderOf_), with no answer box and no marks (it holds no key); each part shows only what sits under it. */
@@ -337,6 +349,7 @@ const learnNextFiles_ = tasks => { const ix = LEARN.index; if (!ix || !ix.slices
 function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   if (typeof offlineNow_ === 'function' && offlineNow_()) return; /* with no signal nothing is asked; the one retry asks once back */
+  learnLazyAsk_();
   const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
@@ -350,7 +363,7 @@ function learnWant_(tasks) {
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
 const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
   return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
-    || (shown || []).some(x => asking_('words:' + learnWire_(x))); };
+    || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0; };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */

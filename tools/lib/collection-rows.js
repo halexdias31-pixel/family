@@ -18,6 +18,8 @@ const source = c => { const j = json(c.file), L = c.collection.list; return (L ?
 const first = v => (Array.isArray(v) ? v[0] : String(v == null ? '' : v).split(' | ')[0]).toString().trim();
 /* a year (a negative year is BC) as its century word ("20th", "21st BC"), as tools/lib/clean.js writes a century. */
 const centuryOf = y => { const n = +y; if (y === '' || y == null || !isFinite(n) || !n) return null; return require('./clean.js').century(String(Math.abs(n)).padStart(3, '0') + (n < 0 ? ' BC' : '')); };
+/* a Commons file's 330 px thumbnail (a size Commons lists: w.wiki/GHai) (upload.wikimedia.org/wikipedia/commons/a/ab/F.jpg -> .../commons/thumb/a/ab/F.jpg/330px-F.jpg) */
+const thumbOf = u => { const m = /^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+)$/.exec(u); return m ? m[1] + '/thumb/' + m[2] + '/' + m[3] + '/330px-' + m[3] : u; };
 const said = f => f.replace(/_/g, ' ').replace(/^./, ch => ch.toUpperCase());
 const SKIP = new Set(['px', 'label', 'active']); /* a drawing's pixels and a timeline's short label are no facts to read */
 const line = (f, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null;
@@ -29,7 +31,9 @@ function rows(c) { const C = c.collection, key = 'row_id', used = new Set([key, 
     Object.keys(C.as || {}).forEach(d => { const v = first(r[C.as[d]]); if (v) o[d] = v; });
     if (C.year) { const y = centuryOf(r[C.year]); if (y) o.century = y; }
     const notes = Object.keys(r).filter(f => !used.has(f) && !SKIP.has(f) && f !== (C.idFrom || key)).map(f => line(f, r[f])).filter(Boolean);
-    if (C.image && r[C.image.url]) notes.push('Picture: ' + r[C.image.url] + ' (' + r[C.image.licence] + '; ' + r[C.image.page] + ')'); /* a line of its words, its licence and file page with it (not the task detail `image`, a post's Drive picture) */
+    /* A RECORD WITH A PICTURE WEARS IT (schema.json details.card `photo`: the one card's picture rule, js/shell.js cardPhoto_), its task detail `image`
+       as Commons' own 330 px thumbnail (a size Commons lists: w.wiki/GHai) of the same file, and only with its licence and file page, which stay a line of its words */
+    if (C.image && r[C.image.url] && r[C.image.licence] && r[C.image.page]) { o.image = thumbOf(r[C.image.url]); notes.push('Picture: ' + r[C.image.url] + ' (' + r[C.image.licence] + '; ' + r[C.image.page] + ')'); }
     o._text = notes.join('\n'); /* its words, sent in its collection's words file (words), as a text's chapter is */
     return o; }); }
 /* a collection's words file key (index.gen), and its words: each record's notes by its id, as tools/lib/bible-rows.js gives a book's chapters;
@@ -37,4 +41,4 @@ function rows(c) { const C = c.collection, key = 'row_id', used = new Set([key, 
 const inOf = c => 'collection-' + c.name;
 const split = rs => { const key = 'row_id'; return { rows: rs.map(r => { const o = Object.assign({}, r); delete o._text; return o; }),
   words: Object.fromEntries(rs.map(r => [r[key], { text: r._text }])) }; };
-module.exports = { collections, source, rows, split, inOf, centuryOf };
+module.exports = { collections, source, rows, split, inOf, centuryOf, thumbOf };

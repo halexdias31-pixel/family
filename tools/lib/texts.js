@@ -11,6 +11,23 @@ const index = () => read('index.json');
 const work = id => (index().texts || []).find(t => t.id === id) || null;
 /* its books, in the work's own order. */
 const books = id => ((work(id) || {}).works || []).slice();
+/* A TEXT KEPT IN ITS OWN SHAPE (the Quran, Hadith, Talmud, Orthodox texts, hymns: each folder as its importer wrote it, never copied into a
+   second file): the index names the text's `shape`, and a part may name its own file (a part's 4th place); each shape gives a chapter's lines.
+   `numbered`: its lines carry their own numbers (a hadith's, a daf's), so none is put before them. */
+const tags = s => String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const SHAPES = {
+  'quran-ar': j => [j.ar || []], 'quran-en': j => [j.en || []],
+  hadith: j => [(j.h || []).map(([n, t]) => n + ' ' + tags(t)).filter(l => l.length > 2)],
+  talmud: j => [[].concat(...Object.keys(j.amudim || {}).sort((a, b) => parseFloat(a) - parseFloat(b)).map(k => ['Daf ' + k].concat(((j.amudim[k] || {}).g || []).map(tags).filter(Boolean))))],
+  orthodox: j => (j.chapters || []).map(c => String(c.en || '').split(/\n+/).map(l => l.trim()).filter(Boolean)),
+  hymns: (j, part) => [((j.hymns || {})[part[1]] || []).map(v => String(v).replace(/\n/g, ' / '))]
+};
+const NUMBERED = new Set(['hadith', 'talmud']);
+const shapeOf = b => ((b.t || work(b.text || '') || {}).shape) || b.shape || '';
 /* a book's chapters, each a list of lines. */
-const chapters = b => read(b.file).chapters || [];
-module.exports = { DIR, index, work, books, chapters };
+const chapters = b => { const sh = SHAPES[shapeOf(b)];
+  if (!sh) return read(b.file).chapters || [];
+  if ((b.parts || []).some(p => p[3])) return b.parts.map(p => sh(read(p[3]), p)[0] || []);
+  return sh(read(b.file), null); };
+const numbered = b => NUMBERED.has(shapeOf(b));
+module.exports = { DIR, index, work, books, chapters, numbered, SHAPES };
