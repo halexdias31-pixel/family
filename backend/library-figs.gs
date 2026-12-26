@@ -7,6 +7,13 @@
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
 const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
 /* a picture written inside the words, and the reference that stands for it */
+/* (26 Dec: the Questions book reached 70 MB, 307 million characters, two thirds of them drawn figures, <svg> written inside the words; every
+   papers pack was refused. A drawing is a figure as a picture is: kept once as a Drive file by its hash, "fig:svg:<hash>" in its place, its
+   text put back byte for byte as it was stored) */
+/* What the stored words keep of a drawing is a stub that still says what it is, "<svg data-fig>fig:svg:<hash></svg>" ("data-fig grid" where
+   it holds a grid), so every reader of the stored words alone (lostTokens_ for `?cards=has`, the never-worse rule) sees a drawing, and a gridded one */
+const FIGS_SVG_RE = /<svg\b[\s\S]*?<\\?\/svg>/g, FIGS_SVG = 'svg', FIGS_STUB_RE = /<svg data-fig(?: grid)?>fig:svg:([A-Za-z0-9]{32})<\/svg>/g,
+  figsStub_ = (m, h) => '<svg data-fig' + (typeof svgGridded_ === 'function' && svgGridded_(m) ? ' grid' : '') + '>fig:' + FIGS_SVG + ':' + h + '</svg>', figsHas_ = t => t.indexOf('data:image/') !== -1 || t.indexOf('<svg') !== -1;
 const FIGS_DATA_RE = /data:image\/([a-z0-9.+-]{2,12});base64,([A-Za-z0-9+\/]+={0,2})/g, FIGS_REF_RE = /fig:([a-z0-9.+-]{2,12}):([A-Za-z0-9]{32})/g;
 
 /* PURE: the words with each picture (longer than FIGS_.min) taken out, and the pictures taken: hashOf(b64) names each */
@@ -14,12 +21,13 @@ function figsSplit_(json, hashOf) {
   const figs = {};
   const out = String(json).replace(FIGS_DATA_RE, (m, type, b64) => {
     if (b64.length < FIGS_.min) return m;
-    const h = hashOf(b64); figs[h] = { hash: h, type: type, b64: b64 }; return 'fig:' + type + ':' + h; });
+    const h = hashOf(b64); figs[h] = { hash: h, type: type, b64: b64 }; return 'fig:' + type + ':' + h; })
+    .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = hashOf(m); figs[h] = { hash: h, type: FIGS_SVG, b64: m }; return figsStub_(m, h); });
   return { json: out, figs: figs };
 }
 /* PURE: the words with each reference put back from `have` (hash -> { type, b64 }); a reference with no figure is left as it is */
 function figsJoin_(json, have) {
-  return String(json).replace(FIGS_REF_RE, (m, type, h) => (have[h] ? 'data:image/' + have[h].type + ';base64,' + have[h].b64 : m));
+  return String(json).replace(FIGS_STUB_RE, (m, h) => (have[h] && have[h].type === FIGS_SVG ? have[h].b64 : m)).replace(FIGS_REF_RE, (m, type, h) => (!have[h] || have[h].type === FIGS_SVG ? m : 'data:image/' + have[h].type + ';base64,' + have[h].b64));
 }
 /* PURE: the hashes a text refers to */
 function figsRefs_(json) { const out = []; String(json).replace(FIGS_REF_RE, (m, t, h) => { if (out.indexOf(h) === -1) out.push(h); return m; }); return out; }
@@ -54,14 +62,15 @@ function figsRowIn_(cells) { const n = Math.max(0, Math.min(FIGS_.maxPieces, Num
 function figsOut_(json) { return figsOutMany_([json])[0]; }
 /* (many texts at once: their new pictures written to the book in one write and read back in one read, held in memory for the run) */
 function figsOutMany_(list) {
-  const texts = list.map(String), splits = texts.map(t => (t.indexOf('data:image/') === -1 ? null : figsSplit_(t, figsHash_)));
+  const texts = list.map(String), splits = texts.map(t => (!figsHas_(t) ? null : figsSplit_(t, figsHash_)));
   const all = {}; splits.forEach(sp => { if (sp) Object.keys(sp.figs).forEach(h => { all[h] = sp.figs[h]; }); });
   const hs = Object.keys(all); if (!hs.length) return texts;
   /* 23 Dec: the Figures book refused writes at 95 MB; a new figure is a Drive file of its own now (figsFileOut_), the book only read for the old */
   const sh = figsSheet_(false), at = sh ? Object.assign({}, figsIndex_(sh)) : {};
   hs.filter(h => !at[h]).forEach(h => { if (figsFileOut_(all[h])) { at[h] = true; FIGS_MEM_[h] = { type: all[h].type, b64: all[h].b64 }; } });
   /* only the pictures held whole become references */
-  return texts.map(t => (t.indexOf('data:image/') === -1 ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })));
+  return texts.map(t => (!figsHas_(t) ? t : t.replace(FIGS_DATA_RE, (m, type, b64) => { if (b64.length < FIGS_.min) return m; const h = figsHash_(b64); return at[h] ? 'fig:' + type + ':' + h : m; })
+    .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = figsHash_(m); return at[h] ? figsStub_(m, h) : m; })));
 }
 /* THE WORDS AS SERVED: each reference put back, from the script cache or the book */
 function figsIn_(json) {
@@ -108,9 +117,11 @@ function figsFileOut_(f) {
 /* a picture long enough to move, as the book's text search reads it (RE2) */
 const FIGS_FIND_ = () => 'data:image/[a-z0-9.+-]{2,12};base64,[A-Za-z0-9+/]{' + FIGS_.min + '}';
 /* the lib_questions rows whose words still hold such a picture: [{ row, id }], the first `limit` */
-function figsLeft_(limit) {
+/* (and a drawing long enough to move: "<svg" with the least kept after it and no "</s" in that run) */
+const FIGS_FIND_SVG_ = () => '<svg(?:[^<]|<[^/]|</[^s]){' + FIGS_.min + '}';
+function figsLeft_(limit, find) {
   const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
-  const rows = []; sh.createTextFinder(FIGS_FIND_()).useRegularExpression(true).findAll().forEach(r => { const n = r.getRow(); if (n > 1 && rows.indexOf(n) === -1) rows.push(n); });
+  const rows = []; sh.createTextFinder((find || FIGS_FIND_)()).useRegularExpression(true).findAll().forEach(r => { const n = r.getRow(); if (n > 1 && rows.indexOf(n) === -1) rows.push(n); });
   rows.sort((a, b) => a - b);
   return rows.slice(0, limit == null ? rows.length : limit).map(n => ({ row: n, id: libCellIn_(sh.getRange(n, 1).getValue()) }));
 }
