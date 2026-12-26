@@ -45,7 +45,10 @@ function sayWords_(s) {
     return m; })());
   if (M.has(t)) return M.get(t);
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
-  const one = s => { const w = D && D[s.toLowerCase()]; if (typeof w === 'string') return cap(w, s);
+  /* AND A WHOLE TEXT OF THE WORDS FILE (pt-BR walk, 26 Dec: a site-made card headed "Chess for four"): its key's text in the reader's words, a text with no slot only */
+  const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WB = WL && (sayWords_.wb || (sayWords_.wb = {}))[l] || (WL && (sayWords_.wb[l] = (() => { const m = new Map();
+    Object.keys(typeof WORDS_FILE === 'object' ? WORDS_FILE : {}).forEach(k => { const e = WORDS_FILE[k]; if (typeof e === 'string' && typeof WL[k] === 'string' && !/[{<]/.test(e) && !m.has(e.toLowerCase())) m.set(e.toLowerCase(), WL[k]); }); return m; })()));
+  const one = s => { const w = (D && D[s.toLowerCase()]) ?? (WB && WB.get(s.toLowerCase())); if (typeof w === 'string') return cap(w, s);
     /* a word and its number (Level 7, Reading level 3): the word's, the number as it is */
     const n = s.match(WORD_NUM_), nw = n && D && D[n[1].toLowerCase()]; if (typeof nw === 'string') return cap(nw, s) + ' ' + n[2];
     /* an English ordinal (6th) by the language's own pattern ({n}th) */

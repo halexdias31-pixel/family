@@ -212,6 +212,7 @@ async function open0(opts) {
       else { const R = w.Date, off = NOW - R.now(); class Shifted extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } } w.Date = Shifted; }
       /* A PHONE IN BRITAIN (owner, 25 Dec: dates and times in the phone's region format): its language setting en-GB unless `region` says otherwise */
       Object.defineProperty(w.navigator, 'language', { configurable: true, get: () => o.region || 'en-GB' });
+      Object.defineProperty(w.navigator, 'languages', { configurable: true, get: () => [o.region || 'en-GB'] }); /* the phone's languages are its one setting (js/shared-country.js langNow_ reads them first) */
       /* THE WHOLE SITE IN A CHECK'S PAGE: the files loaded on demand (js/shell.js lazyJs_) asked for once it has loaded, unless `lazy: false` (tools/checks/first-bytes.js, lazy-files.js) */
       if (o.lazy !== false) w.addEventListener('load', () => { if (typeof w.lazyJs_ === 'function') w.lazyJs_(); });
       w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
