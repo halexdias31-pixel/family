@@ -3,7 +3,7 @@
    the subject, though tools have no subject): on a guest's page, made-up tasks (questions in ten subjects, textbooks in seven, and three
    tools with none) are split first by category (js/view.js nextStepsNow_: a part is never wider than its whole). Planted: the width test taken out. because: persons */
 'use strict';
-const PLANTS = { wide: t => t.replace('&& cov(g) >= cov(f) && within(g, f)', '&& within(g, f)') };
+const PLANTS = { wide: t => t.replace('if (cov(f) === tasks.length && cov(g) < tasks.length) return false;', '') };
 async function page(o) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', js: PLANTS[o.plant], timeout: 90000, ready: () => window.PAYLOAD_IN === true && typeof nextStep === 'function' });

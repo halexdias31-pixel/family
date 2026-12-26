@@ -328,13 +328,13 @@ function nextStepsNow_(tasks) {
   /* A DETAIL OF EACH PART COMES AFTER ITS WHOLE (owner, 22 Dec: "out of" was asked before the set): a detail that is not itself a whole
      (a parent of parts, declared `under`) and takes more than one value inside most values of an outermost whole (marks inside a set) says a part,
      so it is asked once its whole is chosen. */
-  const within = (g, f) => { const a = vals.get(g), b = vals.get(f), by = new Map();
+  const cov = f => vals.get(f).reduce((n, s) => n + (s.size ? 1 : 0), 0);
+  const within = (g, f) => { if (cov(f) === tasks.length && cov(g) < tasks.length) return false; /* a detail every card answers is never a part of a whole some cards lack (task-first) */ const a = vals.get(g), b = vals.get(f), by = new Map();
     for (let i = 0; i < tasks.length; i++) { if (a[i].size !== 1 || !b[i].size) continue; const k = [...a[i]][0], s = by.get(k) || by.set(k, new Set()).get(k); b[i].forEach(v => s.add(v)); }
     const G = [...by.values()], many = G.filter(s => s.size > 1).length, same = G.every(s => s.size === G[0].size && [...s].every(v => G[0].has(v)));
     return many * 2 > by.size && !same; }; /* most of its wholes hold several (two sets of one name in two topics make no topic a part), and not the same ones in every whole (question or mark scheme: a side of every item, a view across them, not a part) */
-  /* A PART IS NEVER WIDER THAN ITS WHOLE (live, 25 Dec: under Task the full library put Subject before Read/Answer/Use, since Read and Answer both sit inside most subjects; but tools have no subject, so the category covers more): a detail held behind a whole covers no more cards than it. tools/checks/task-first.js */
-  const cov = f => vals.get(f).reduce((n, s) => n + (s.size ? 1 : 0), 0);
-  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && cov(g) >= cov(f) && within(g, f))));
+  /* A PART IS NEVER WIDER THAN ITS WHOLE (live, 25 Dec: under Task the full library put Subject before Read/Answer/Use, since Read and Answer both sit inside most subjects; but tools have no subject, so the category covers more): a detail every card answers is never held behind a whole some cards lack. tools/checks/task-first.js */
+  const held = f => ok.some(([g]) => g !== f && (f.under === g.detail || (nests(g, f) && !nests(f, g) && g.under !== f.detail) || (heads.has(g.detail) && !g.under && !heads.has(f.detail) && !f.under && within(g, f))));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
