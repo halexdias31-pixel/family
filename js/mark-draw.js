@@ -1212,16 +1212,6 @@ function padFigOf_(key) {
   for (let y = y0; y <= y1; y++) if (y !== ay) o.push('<text x="' + Math.round((px(ax) - fs * MARK_DRAW_.figBack) * 10) / 10 + '" y="' + Math.round((py(y) + MARK_DRAW_.labelLift) * 10) / 10 + '" font-size="' + fs + '" text-anchor="end">' + y + '</text>');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W * 10) / 10 + ' ' + Math.round(H * 10) / 10 + '" data-cm="' + sq + '">' + o.join('') + '</svg>';
 }
-/* THE DRAWINGS IN AN ANSWER (owner, 26 Dec, owner.json "Drawing answers": a card whose figure is the drawing space keeps the figure AND the
-   Draw tool's pad, a copy of it; a drawing on either is marked, right on either is right): what was given is what was typed, then one line of
-   strokes per surface drawn on. The last line is strokes when it starts as a point does (`strict`: only when it is surely two points or more);
-   a line before it only when it is surely strokes, so a typed 60,000 stays words. { typed, inks }. */
-function givenInks_(given, strict) {
-  const L = String(given == null ? '' : given).split('\n'), sure = l => /^\d+,\d+[ ;]\d/.test(l), inks = [];
-  if (L.length > 0 && (strict ? sure(L[L.length - 1]) : /^\d+,\d+/.test(L[L.length - 1]))) inks.unshift(L.pop());
-  while (inks.length && L.length && sure(L[L.length - 1])) inks.unshift(L.pop());
-  return { typed: L.join('\n'), inks };
-}
 /* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec: on the figure and on the pad alike; it draws nothing): `s` the stroke just lifted (in
    thousandths), `prev` the surface's last tap ({ at, p, made: the strokes that tap became }), `now` the time. A tap is a stroke that never
    leaves `far` of where it began; a second within `ms` and `far` of the first (a finger's width is more: points plotted side by side stay points) is a double tap: the strokes are `all` without this tap,
@@ -1233,4 +1223,4 @@ function padTapUndo_(all, s, prev, now) {
   const rest = all.filter(x => x !== s && (prev.made || []).indexOf(x) === -1); rest.pop();
   return { all: rest, tap: null, undone: true };
 }
-if (typeof module !== 'undefined') module.exports = { givenInks_, padTapUndo_, PAD_TAP_, padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };
+if (typeof module !== 'undefined') module.exports = { padTapUndo_, PAD_TAP_, padFigOf_, drawRegion_, markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK, padSnap_, padSnapGrid_, padTidy_, rulerRead_, rulerScale_, RULER_ };

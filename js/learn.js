@@ -657,7 +657,7 @@ const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; 
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
-  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', fig = learnInk_(t), pad = learnPadIs_(x) ? learnInk_(LEARN_SCRATCH_ + t) : '', ink = fig || pad; /* the figure's strokes, then the Draw pad's on a drawn answer: one line each (js/mark-draw.js givenInks_) */
+  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', fig = learnInk_(t), pad = learnPadIs_(x) ? learnInk_(LEARN_SCRATCH_ + t) : '', ink = fig || pad; /* the figure's strokes, then the Draw pad's on a drawn answer: one line each (js/shared-marking.js givenInks_) */
   /* ENTER ON AN EMPTY BOX IS AN ATTEMPT SCORING 0 (owner, 25 Dec, owner.json PR #2944): kept as answered, nothing given, wrong */
   if (!typed && !ink) return { typed: '', ink: '', given: '', ok: false, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
   const given = [typed, fig, pad].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */

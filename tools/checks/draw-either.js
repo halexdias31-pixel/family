@@ -1,6 +1,6 @@
 /* @family. — tools/checks/draw-either.js A DRAWING ON EITHER SURFACE IS MARKED; A DOUBLE TAP TAKES BACK ONE LINE (owner, 26 Dec, owner.json
    "Drawing answers"): on a card whose figure is the drawing space, the figure and the Draw tool's pad (a copy of it) both stay, and what is
-   sent is one line of strokes per surface (js/mark-draw.js givenInks_), marked by the one geometric marker (js/shared-mark-one.js markDrawnOf_):
+   sent is one line of strokes per surface (js/shared-marking.js givenInks_), marked by the one geometric marker (js/shared-mark-one.js markDrawnOf_):
    a right drawing on the pad scores full marks whatever is on the figure, and the other way round. On a card whose answer is not drawn the pad
    is scratch, never sent (js/learn.js learnInkSoon_, learnPadIs_). A double tap on any surface removes exactly its last line and draws nothing
    (js/mark-draw.js padTapUndo_). Planted: only the last surface marked; the pad on a no-drawing card sent; the double tap taking back nothing;
@@ -17,7 +17,7 @@ const PLANTS = { last: ['js/shared-mark-one.js', 'givenInks_(given).inks,', 'giv
 function faults(read, plant) {
   const src = f => { const t = read(f), P = PLANTS[plant]; return P && P[0] === f ? t.replace(P[1], P[2]) : t; }, out = [];
   /* (a) the pad's drawing scores: the marker over every surface's line */
-  let B = {}; try { vm.runInNewContext(src('js/mark-draw.js') + '\n' + /function markDrawnOf_[\s\S]*?\n\}/.exec(src('js/shared-mark-one.js'))[0] + '\nthis.O = markDrawnOf_; this.T = padTapUndo_; this.G = givenInks_;', B); } catch (e) { return ['the draw marker does not load: ' + e.message]; }
+  let B = {}; try { vm.runInNewContext(src('js/shared-marking.js') + '\n' + src('js/mark-draw.js') + '\n' + /function markDrawnOf_[\s\S]*?\n\}/.exec(src('js/shared-mark-one.js'))[0] + '\nthis.O = markDrawnOf_; this.T = padTapUndo_; this.G = givenInks_;', B); } catch (e) { return ['the draw marker does not load: ' + e.message]; }
   const x = { k: KEY, f: SVG, marks: 1 }, F = { drawn: 'k', figure: 'f' }, got = g => { const r = B.O(x, g, F); return r && r.C ? r.C.marks : null; };
   [['the pad right, the figure wrong', '\n' + WRONG + '\n' + RIGHT], ['the figure right, the pad wrong', '\n' + RIGHT + '\n' + WRONG], ['only the pad, right', RIGHT], ['typed words then the pad', 'my line\n' + RIGHT]]
     .forEach(([n, g]) => { if (got(g) !== 1) out.push(n + ': scored ' + got(g) + ', not full marks'); });
