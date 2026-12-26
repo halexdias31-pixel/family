@@ -5,9 +5,7 @@
 
 /* ---------- THREE RESOURCE HANDLERS WERE HERE § */
 
-/* listing a tutor ------------------------------------------------------------------------- `listed` decides whether a tutor appears on the site at all. § */
-/* ---------- IT LOOKED THE PERSON UP ITSELF, AND HALF THE ROSTER HAS NO `full_name` § */
-/* `postSetListed_` WAS HERE: saved by the one generic save (tasks.gs taskSave_, kinds.json `cells`.listed). */
+/* `postSetListed_` WAS HERE, then the generic `listed` save: gone (owner, 25 Dec: everybody is listed; no switch hides anyone). */
 
 /* JOINING A WAITLIST --------------------------------------------------------------------- A DIFFERENT PRODUCT IN THE SAME SHAPE. § */
 /* ---------- OPENING A WAITING LIST WITH NOBODY ON IT § */
