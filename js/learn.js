@@ -1126,6 +1126,43 @@ function orderTap_(el) {
   entry_(() => api({ action: 'task', mode: 'write', kind: 'task', task: shopOrderOf_(x, USER.personId || '') }), () => { SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); kindAsks_(); })
     .then(() => { delete SHOP_ORDER.busy[k]; paint(); });
 }
+/* CALL IS AN ACTION TAG (owner, 26 Dec: video lessons inside the lesson task; settings.json video): on a lesson task (its activity
+   settings.json video.activity) one Call tag; opened, it asks the backend for this person's way in (backend/video.gs callAnswer_: only the
+   people on the lesson, each their own signed pass) and opens the room in the page, its name derived from the lesson task's id. The room
+   lives in its own place on the page (never repainted), closed by the call's own hang-up. The provider is settings.json video.provider;
+   each provider ONE ADAPTER here (CALL_ADAPTERS_: open, and `record` for the follow-up), beside its backend adapter. tools/checks/video-call.js */
+const CALL = { said: {}, asked: {}, open: null };
+/* the room's own place: the lower part of the screen, over the page, so the lesson task stays in view above it */
+const CALL_ROOM_LOOK_ = 'position:fixed;left:0;right:0;bottom:0;height:70vh;z-index:50';
+const callVideo_ = () => (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.video) || {};
+function callable_(x) { return !!(x && callVideo_().activity && String(x.activity || '') === callVideo_().activity); }
+const callScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const callHost_ = () => { let h = document.getElementById('call-room'); if (!h) { h = document.createElement('div'); h.id = 'call-room'; h.style.cssText = CALL_ROOM_LOOK_; document.body.appendChild(h); } return h; };
+/* THE ADAPTERS, by provider: `open(answer, host)` opens the room the backend answered into the host and gives back its handle (close: what ends it). */
+const CALL_ADAPTERS_ = {
+  jaas: { open: (a, host) => (typeof JitsiMeetExternalAPI === 'function' ? Promise.resolve() : callScript_(a.script)).then(() => {
+    const api = new JitsiMeetExternalAPI(a.domain, { roomName: a.room, jwt: a.jwt, parentNode: host, width: '100%', height: '100%' });
+    return { close: () => api.dispose(), ended: f => api.addListener('readyToClose', f) }; }), record: null }
+};
+function callPad_(x) {
+  if (!callable_(x)) return '';
+  const k = pickKey_(x);
+  if (!USER) return pill_('row', { html: pill_('said', { text: { w: 'call-signin' } }) });
+  if (!CALL.asked[k]) { CALL.asked[k] = 1; CALL.said[k] = sayRaw_({ w: 'call-joining' }); setTimeout(() => callJoin_(x, k), 0); }
+  return pill_('row', { html: pill_('said', { text: CALL.said[k] || ' ' }) });
+}
+function callJoin_(x, k) {
+  const A = CALL_ADAPTERS_[String(callVideo_().provider || '')];
+  const done = w => { CALL.said[k] = w; paint(); }; /* asked stays: no asking again on every paint; closing after the call ends asks afresh */
+  if (!A) return done(sayRaw_({ w: 'call-off' }));
+  asked_(() => api({ action: 'task', mode: 'call', id: String(x.id || k) })).then(r => {
+    if (!r || !r.success) return done(answerSaid_(r));
+    if (CALL.open) { try { CALL.open.close(); } catch (e) { /* already gone */ } }
+    const host = callHost_();
+    return A.open(r, host).then(h => { CALL.open = h; CALL.said[k] = sayRaw_({ w: 'call-open' }); paint();
+      h.ended(() => { try { h.close(); } catch (e) { /* already gone */ } host.remove(); CALL.open = null; delete CALL.asked[k]; delete CALL.said[k]; if (typeof CARD_TOOL_ === 'object') delete CARD_TOOL_[k]; paint(); }); });
+  }).catch(() => done(answerLost_()));
+}
 /* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
    the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
 const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head || x.title || '').split('\n')[0];

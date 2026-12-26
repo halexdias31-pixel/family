@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE VIDEO KEYS' PLACES (owner, 26 Dec: video lessons, placeholders): each missing Script Property the video adapter needs made as PASTE_HERE; none overwritten. */
+  { id: 'video-keys-26dec', proof: () => proofVideoKeys_(), backups: ['backup_video_keys_26dec'], retry: true,
+    what: 'each Script Property the video lessons need (the provider app id, key id and private key) made as a placeholder where missing; an existing one never changed',
+    change: () => videoKeysJob_() },
   /* ONE PRICE FROM LULU (owner, 26 Dec: twenty stapled A4 booklets posted to him; the price only, nothing ordered). */
   { id: 'lulu-quote-26dec', proof: () => proofLuluQuote_(), backups: ['backup_lulu_quote_26dec'], retry: true,
     what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",

@@ -674,7 +674,7 @@ function taskAnswer_(body) {
   /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
      (backend/email-sheet.gs), the Docket's due tasks on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
   const MODES = { read: taskReadOf_, write: taskWrite_, event: taskEvent_, set: taskSet_, timeline: taskTimeline_, docket: taskDocket_,
-    print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
+    print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_, call: callAnswer_ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* a task's own typed entries, when it is shown (doget.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
