@@ -16,9 +16,8 @@ const collections = () => { const A = json('data/settings/schema.json').activiti
 /* a collection's rows as its file holds them. */
 const source = c => { const j = json(c.file), L = c.collection.list; return (L ? j[L] : j) || []; };
 const first = v => (Array.isArray(v) ? v[0] : String(v == null ? '' : v).split(' | ')[0]).toString().trim();
-const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 /* a year (a negative year is BC) as its century word ("20th", "21st BC"), as tools/lib/clean.js writes a century. */
-const centuryOf = y => { const n = +y; if (!isFinite(n) || n === 0 || y === '' || y == null) return null; const a = Math.abs(n); return ord(Math.floor((a - 1) / 100) + 1) + (n < 0 ? ' BC' : ''); };
+const centuryOf = y => { const n = +y; if (y === '' || y == null || !isFinite(n) || !n) return null; return require('./clean.js').century(String(Math.abs(n)).padStart(3, '0') + (n < 0 ? ' BC' : '')); };
 const said = f => f.replace(/_/g, ' ').replace(/^./, ch => ch.toUpperCase());
 const SKIP = new Set(['px', 'label', 'active']); /* a drawing's pixels and a timeline's short label are no facts to read */
 const line = (f, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null;
