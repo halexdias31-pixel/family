@@ -1224,12 +1224,12 @@ function givenInks_(given, strict) {
 }
 /* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec: on the figure and on the pad alike; it draws nothing): `s` the stroke just lifted (in
    thousandths), `prev` the surface's last tap ({ at, p, made: the strokes that tap became }), `now` the time. A tap is a stroke that never
-   leaves `far` of where it began; a second within `ms` and twice `far` of the first is a double tap: the strokes are `all` without this tap,
+   leaves `far` of where it began; a second within `ms` and `far` of the first (a finger's width is more: points plotted side by side stay points) is a double tap: the strokes are `all` without this tap,
    without what the first became, and without the last line before them. { all, tap, undone }: `tap` this one, to remember, when it is not. */
-const PAD_TAP_ = { ms: 400, far: 30 };
+const PAD_TAP_ = { ms: 400, far: 20 };
 function padTapUndo_(all, s, prev, now) {
   const p = s && s[0], tap = p && s.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= PAD_TAP_.far) ? { at: now, p, made: [] } : null;
-  if (!tap || !prev || now - prev.at > PAD_TAP_.ms || Math.hypot(p[0] - prev.p[0], p[1] - prev.p[1]) > 2 * PAD_TAP_.far) return { all, tap, undone: false };
+  if (!tap || !prev || now - prev.at > PAD_TAP_.ms || Math.hypot(p[0] - prev.p[0], p[1] - prev.p[1]) > PAD_TAP_.far) return { all, tap, undone: false };
   const rest = all.filter(x => x !== s && (prev.made || []).indexOf(x) === -1); rest.pop();
   return { all: rest, tap: null, undone: true };
 }
