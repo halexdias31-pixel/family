@@ -132,7 +132,7 @@ function printPdfQuote_(pages, ship) {
   if (!urlFetchOk_(cost.code) && books.some(b => b.binding === 'saddle')) { refused.push({ code: cost.code, said: bare(cost.text) }); books = pages.map(n => printPdfBindPure_(n, PRINT_(), true)); cost = ask(); }
   const pods = books.map(b => b.pod).filter((x, i, a) => a.indexOf(x) === i);
   const covers = books.map(b => b.pages).filter((x, i, a) => a.indexOf(x) === i).map(n => { const c = call(PRINT_QUOTE_PATHS_[2], { pod_package_id: books.find(b => b.pages === n).pod, interior_page_count: n, unit: 'pt' });
-    return { pages: n, code: c.code, width: num(c.j.width), height: num(c.j.height), unit: S(c.j.unit) }; });
+    return { pages: n, code: c.code, width: num(c.j.width), height: num(c.j.height) }; });
   const j = cost.j || {}, sc = j.shipping_cost || {}, ok = urlFetchOk_(cost.code);
   return { accepted: true, code: cost.code, ok, pods, pages: books.map(b => b.pages), bindings: books.map(b => b.binding), currency: S(j.currency),
     total_incl_tax: num(j.total_cost_incl_tax), total_excl_tax: num(j.total_cost_excl_tax), total_tax: num(j.total_tax),
