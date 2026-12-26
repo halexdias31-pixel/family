@@ -491,7 +491,10 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* WHAT CAN BE DONE, DERIVED (schema.json `can`; docs/schema-plan.md: a person is a task with an account): every task can be done, but a
    record whose schema kind adds the detail that lets it sign in (`can.sign_in`: account) is someone or somewhere, not a task done; an icon,
    a film, chess are tasks and done like any. No kind list, no look (a photo) decides it. tools/checks/card-spec.js */
-const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn, no = (S.can || {}).noMark; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1) && !(x && no && x.activity && ((TASK_KINDS.activity || {})[x.activity] || {}).group === no); }; /* nor a tool (schema.json can.no_mark; owner, 25 Dec) */
+/* WHAT AN ACTIVITY IS FOR, TO ITS END (owner, 25 Dec: a game is a tool; a product is a tool): its `does` or `group`, followed until none (a loop stops where it began). */
+const activityEnd_ = a => { const A = (typeof TASK_KINDS === 'object' && TASK_KINDS.activity) || {}, up = b => (A[b] || {}).does || (A[b] || {}).group, seen = new Set();
+  while (a && up(a) && !seen.has(a)) { seen.add(a); a = up(a); } return a; };
+const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn, no = (S.can || {}).noMark; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1) && !(x && no && x.activity && activityEnd_(x.activity) === no); }; /* nor a tool, whatever leads there (`does` or `group`: a game, a product; schema.json can.no_mark; owner, 25-26 Dec) */
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
