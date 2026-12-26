@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process'), crypto = require('crypto'), fs =
 const STILL = ['data/questions.json', 'data/question-status.json', 'data/question-render.json', 'data/settings/settings.json', 'data/word-freq.json', 'manifest.webmanifest'];
 /* THE TRACKED FILES AS THEY STAND: path -> a hash of the bytes in the worktree (every tracked file, so a clean one changed is seen too). */
 function snap(root) {
-  const r = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }); if (r.status !== 0) return null;
+  const r = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: Infinity }); if (r.status !== 0) return null;
   const out = {}; r.stdout.split('\0').filter(Boolean).forEach(f => { const p = path.join(root, f);
     out[f] = fs.existsSync(p) ? crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex') : '-'; });
   return out;
