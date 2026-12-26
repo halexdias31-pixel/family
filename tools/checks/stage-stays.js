@@ -11,7 +11,8 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, js: plant ? PLANTS[plant] : undefined });
   try { return await (await pg.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); learnLoad_(); while (!LEARN.index) await wait(100);
     const all = screenAll_(), K = detailDef_('keyStage'), E = detailDef_('exam'), bad = []; let asked = 0;
-    const holds = all.filter(x => schoolWords_(x).some(v => schoolSense_(v) === 'stage') && detailOwnNow_(E, x).length).slice(0, 400);
+    const wider = x => { const st = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); return detailOwnNow_(E, x).some(e => examStages_(e).some(v => st.indexOf(v) === -1)) ? 0 : 1; }; /* those whose exam spans a stage they do not state, first (STA KS2 English, SATs) */
+    const holds = all.filter(x => schoolWords_(x).some(v => schoolSense_(v) === 'stage') && detailOwnNow_(E, x).length).sort((a, b) => wider(a) - wider(b)).slice(0, 400);
     holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); detailOwnNow_(E, x).forEach(e => stated.forEach(s => { asked++;
       STUFF.filters = [{ detail: 'keyStage', value: s }, { detail: 'exam', value: e }]; DETAIL_PAINT_++;
       if (kept_([x]).length !== 1) bad.push((x.title || x.name || x.id || '') + ': ' + s + ' + ' + e); })); });

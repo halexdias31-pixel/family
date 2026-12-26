@@ -240,7 +240,8 @@ const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v 
 const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
-const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => [].concat(x[f.detail] == null ? [] : x[f.detail]).map(t => String(t).trim()))).filter(Boolean))];
+/* (each school detail read from its column as the row spells it, detailCol_: a card's `key_stage` is its keyStage; read by the detail's own name only, STA's KS2 English papers stated no stage and took both of SATs', KS1 too, live 26 Dec) */
+const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => { const c = detailCol_(f, x); return [].concat(c == null ? [] : x[c]).map(t => String(t).trim()); })).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   /* AN EXAM ANSWERS UNDER A CHOSEN STAGE ONLY WHERE THE RECORD STILL ANSWERS THAT STAGE WITH IT CHOSEN (build sweep, 23 Dec: Practicals › any ›
      KS4 offered A-Level, held by two GCSE+A-Level records whose stages come only from their exams; choosing it left them at KS5 alone, the
