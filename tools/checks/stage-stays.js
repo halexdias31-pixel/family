@@ -4,7 +4,8 @@
    narrowed to the chosen exam's, as before. because: should.true */
 'use strict';
 const PAGE_MS = 120000;
-const PLANTS = { narrow: t => t.replace("const stated = all.filter(v => schoolSense_(v) === 'stage'), from = (chosen.length ? chosen : exams).map(examStages_);\nreturn [...new Set(stated.concat(...from))]; };", "const st = [...new Set(all.filter(v => schoolSense_(v) === 'stage').concat(...exams.map(examStages_)))]; return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };") };
+const PLANTS = { narrow: t => t.replace("return stated.length ? stated : [...new Set([].concat(...from))]; };", "const st = [...new Set(stated.concat(...exams.map(examStages_)))]; return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };"),
+  spans: t => t.replace("return stated.length ? stated : [...new Set([].concat(...from))]; };", "return [...new Set(stated.concat(...from))]; };") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, js: plant ? PLANTS[plant] : undefined });
@@ -14,6 +15,9 @@ async function page(plant) {
     holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); detailOwnNow_(E, x).forEach(e => stated.forEach(s => { asked++;
       STUFF.filters = [{ detail: 'keyStage', value: s }, { detail: 'exam', value: e }]; DETAIL_PAINT_++;
       if (kept_([x]).length !== 1) bad.push((x.title || x.name || x.id || '') + ': ' + s + ' + ' + e); })); });
+    /* AND NO OTHER: a record stating a stage is never answered under a stage only its exam spans (STA KS2 English, SATs spanning KS1, under KS1) */
+    STUFF.filters = STUFF.base.slice(); DETAIL_PAINT_++;
+    holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'), got = detailOwnNow_(K, x); if (got.some(v => stated.indexOf(v) === -1)) bad.push((x.title || x.name || x.id || '') + ': answers ' + got.join('/') + ', states ' + stated.join('/')); });
     STUFF.filters = STUFF.base.slice(); DETAIL_PAINT_++; return { asked, bad }; })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
@@ -21,9 +25,9 @@ function faults(plant) {
   if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s'];
   let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!s.asked) return ['no record states a key stage and holds an exam (the check proves nothing)'];
-  return s.bad.slice(0, 6).map(b => 'a stated key stage left once its exam is chosen: ' + b);
+  return s.bad.slice(0, 6).map(b => 'a stated key stage left once its exam is chosen, or another answered: ' + b);
 }
-module.exports = { fail: 'a stated key stage is dropped when an exam is chosen', pass: 'a stated key stage stays when an exam is chosen', run: (t, tr, p) => faults(p), breaks: [{ what: 'every stage narrowed to the chosen exam\'s', kind: 'narrow' }] };
+module.exports = { fail: 'a stated key stage is dropped when an exam is chosen', pass: 'a stated key stage stays when an exam is chosen', run: (t, tr, p) => faults(p), breaks: [{ what: 'every stage narrowed to the chosen exam\'s', kind: 'narrow' }, { what: 'a stated stage joined by every stage its exam spans', kind: 'spans' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('stage-stays: ' + x)); console.log('stage-stays: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
