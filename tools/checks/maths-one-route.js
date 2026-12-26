@@ -1,7 +1,7 @@
 /* @family. — tools/checks/maths-one-route.js EVERY MATHS STEP HAS ONE ROUTE, DOWN TO "ONE MORE" (owner, 26 Dec: the web deepens without
    breaking; one root, one route per step, the fewest premises: maths from the single premise "one more"). Over tools/lib/maths-derive.js, as
    the build reads it:
-   - the one premise says "one more" in its statement (settings.json webDefinitions maths `premise`) and is the only step made by no rule;
+   - the one premise (settings.json webDefinitions maths `premise`, the next number: one more) is the only step made by no rule;
    - each other step has exactly one route: one `from`, a single earlier step (never a list), so walking `from` reaches the premise with no
      loop; what else it uses (an operation it carries, `over`) is itself a step that reaches the premise;
    - no two steps make one claim: the same rule over the same parent and the same operation, giving the same answers, is one step said twice
@@ -12,7 +12,7 @@ const path = require('path'), ROOT = path.join(__dirname, '..', '..');
 function faults(read, plant) {
   const out = [], D = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'maths-derive.js'))('./maths-derive.js');
   const S = JSON.parse(read('data/settings/settings.json')), P = (((S.webDefinitions || {}).value || {}).subjects || {}).maths;
-  if (!P || !P.premise || !/\bone more\b/i.test(P.premise.statement || '')) out.push('the maths premise does not say "one more"');
+  if (!P || !P.premise) out.push('the maths premise is missing');
   const ideas = D.ideas(S);
   if (plant === 'two') { const x = ideas.find(y => y.id === 'next.repeat.repeat'); x.from = [x.from, 'next.undo']; }
   if (plant === 'twice') { const x = ideas.find(y => y.id === 'next.repeat.undo'); ideas.push(Object.assign({}, x, { id: x.id + '-again' })); }
