@@ -5,7 +5,7 @@
 'use strict';
 function faults(read, plant) {
   const out = [], calls = [];
-  const props = { LULU_API: 'https://lulu.sandbox.kept.invalid' };
+  const KEPT = 'https://lulu.sandbox.kept.invalid', props = { LULU_API: KEPT };
   const google = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, getProperties: () => Object.assign({}, props) }) },
     Utilities: { base64Encode: s => Buffer.from(String(s)).toString('base64') },
@@ -16,7 +16,7 @@ function faults(read, plant) {
   if (plant && plant.code) $(plant.code);
   const r = $('return lpMake_();');
   if (r !== '') out.push('the job did not finish: ' + r);
-  if (props.LULU_API !== 'https://lulu.sandbox.kept.invalid') out.push('the job overwrote LULU_API, which had a value');
+  if (props.LULU_API !== KEPT) out.push('the job overwrote LULU_API, which had a value');
   if (props.LULU_CLIENT_KEY !== 'PASTE_HERE' || props.LULU_CLIENT_SECRET !== 'PASTE_HERE') out.push('the missing key or secret was not made PASTE_HERE');
   if ($('return proofLuluPlaceholders_();') !== '') out.push('the proof still finds a property missing');
   props.LULU_CLIENT_KEY = 'REALk3y';
