@@ -765,7 +765,7 @@ function bookletText(raw) {
   const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()))
     .map(L => { const full = L.filter(Boolean); return full.filter(l => !reads(l)).length > full.length / 5 ? L.map(l => (reads(l) ? l : '')) : L; })
     /* (and a long line of them anywhere, a whole picture read as one line: KS2 2016's "6 . > ®V v2 … Kod ORE Ga walk", on a page otherwise clean) */
-    .map(L => L.map(l => (l.split(' ').length >= 12 && !reads(l) ? '' : l)));
+    .map(L => L.map(l => (l.split(' ').length >= 6 && !reads(l) ? '' : l)));
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
   pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
