@@ -3,10 +3,10 @@
    site-browser.js), every person and place given a Drive photo, the Person screen's cards draw no image from Drive (js/shell.js card_ `face`),
    and the backend sends a guest no place photo (backend/get-people.gs). Planted: the guest's guard taken out. because: should.private */
 'use strict';
-const GUARD = "(USER ? drivePic_(cardPhoto_(x, C.photo)) : '')";
+const GUARD = "(typeof USER === 'undefined' || USER) && /^https:";
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#type=Person', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 6000, js: plant ? t => t.replace(GUARD, 'drivePic_(cardPhoto_(x, C.photo))') : undefined });
+  const pg = await SB.open({ as: 'none', at: '#type=Person', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 6000, js: plant ? t => t.replace(GUARD, '/^https:') : undefined });
   try { return await pg.evaluate(async () => { const U = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view';
       DETAIL_PAINT_++; const all = stuffTasksBuild_().filter(x => !!cardNameRule_(x) && [].concat(cardRule_(x).photo || []).length); /* the records drawn with a photo */
       all.forEach(x => { x.image = U; x.photos = U; x.photo = U; });
