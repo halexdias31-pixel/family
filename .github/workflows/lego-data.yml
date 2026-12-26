@@ -9,6 +9,8 @@ permissions:
 concurrency:
   group: lego-data
   cancel-in-progress: false
+env:
+  NODE_OPTIONS: --max-old-space-size=12288
 jobs:
   derive:
     runs-on: ubuntu-latest
