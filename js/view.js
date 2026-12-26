@@ -782,6 +782,9 @@ document.addEventListener('pointerup', e => { const d = ROOM_DRAG_; if (!d || !d
   const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY), at = (e.target && e.target.closest && e.target.closest('.room-out [data-room-place]')) || (hit && hit.closest && hit.closest('.room-out [data-room-place]')) || best;
   if (at) roomEdit_(f, r => { const x = r.objects[d.i]; if (x) { x.on = +at.getAttribute('data-room-place') + 1; ROOM_SEL_ = { k: 'o', i: d.i }; } });
   setTimeout(() => { ROOM_DRAG_ = null; }, 0); });
+/* a finger on an object does not scroll the page while it drags (SVG parts take no touch-action of their own); a drag the browser takes back puts it back */
+document.addEventListener('touchmove', e => { if (ROOM_DRAG_) e.preventDefault(); }, { passive: false });
+document.addEventListener('pointercancel', () => { if (ROOM_DRAG_) ROOM_DRAG_.g.style.transform = ''; ROOM_DRAG_ = null; });
 /* THE ROOM ORGANISER IS A TASK (owner, 25 Dec; 26 Dec: done visually): its drawing first, the whole card wide, in a pill like every other
    object; the one tapped said with its -, + and remove tags; the add tags, each a picture; then walk-round photos (until objects are recognised
    from them the card says so). No lines to type, no how-to words. */
