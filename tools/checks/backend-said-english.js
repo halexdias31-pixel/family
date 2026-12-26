@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
     let s = read(f);
     if (p === 'minutes' && f === 'backend/dopost.gs') s = s.replace("error: pinsWaitSaid_(wait) });", "error: text_('too-many-wrong-pins-wait', { n: '' }) + wait + ' minutes.' });");
     if (p === 'typed' && f === 'backend/dopost.gs') s = s.replace("error: text_('sign-no-pin') });", "error: 'That account has no PIN set yet.' });");
-    s = s.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, '')).replace(/\/\/[^\n]*/g, '');
+    s = s.replace(require('../lib/gen.js').COMMENT_RE, c => c.replace(/[^\n]/g, '')).replace(/\/\/[^\n]*/g, '');
     s.split('\n').forEach((l, i) => {
       if (/\b(error|said)\s*[:=]\s*['"`][^'"`]*[A-Za-z]{3,} [A-Za-z]/.test(l)) out.push(f + ':' + (i + 1) + ' answers an English literal: ' + l.trim().slice(0, 120));
       else if (/\btext_\([^)]*\)[^;]*\+[^;]*['"`][^'"`]*\s[^'"`]*[A-Za-z]{2,}/.test(l) && /\b(error|said)\b/.test(l)) out.push(f + ':' + (i + 1) + ' joins English onto a word: ' + l.trim().slice(0, 120));
