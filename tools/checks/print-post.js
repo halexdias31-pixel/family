@@ -35,7 +35,8 @@ function faults(read, plant) {
   /* the made-up people: a child (no address), their parent (the address), the owner */
   $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student', shared_with: 'PPAR' }, { person_id: 'PPAR', first_name: 'Made', last_name: 'Parent', address: '1 Made Up Road, Nowhere Town', postcode: 'ZZ1 1ZZ', email: 'parent@example.invalid', phone: '00000' },
       { person_id: 'POWN', first_name: 'Made', last_name: 'Owner', email: 'owner@example.invalid', role: 'admin' }];
-    globalThis.__tasks = {}; globalThis.__gone = [];
+    globalThis.__tasks = { 'T-KID': { task_id: 'T-KID', title: 'Made-up bundle', activity: 'print', person_id: ['PKID'] } }; globalThis.__gone = []; /* the printed-copy task the child made (js/learn.js printTask_) */
+    taskRows_ = () => Object.keys(__tasks).map(id => ({ id, data: __tasks[id] }));
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     newId_ = p => p + Object.keys(__tasks).length;
@@ -45,7 +46,7 @@ function faults(read, plant) {
   if (plant && plant.code) $(plant.code);
   const kid = 'findPerson("", "PKID")', own = 'findPerson("", "POWN")';
   const html = '<!doctype html><html><head><style>@page { size: A4; }</style></head><body><section class="print-paper"><article class="card"><p>Work out 4 cm<sup>2</sup></p><img src="https://drive.google.com/thumbnail?id=FIGX&sz=w400"><script>bad()</script></article></section></body></html>';
-  const ask = { op: 'ask', words: 'Edexcel Higher Maths Past papers', html,
+  const ask = { op: 'ask', task: 'T-KID', words: 'Edexcel Higher Maths Past papers', html,
     papers: [{ paper: 'P-MADE-1', name: 'Made-up Paper 1', rows: Array.from({ length: 12 }, (_, i) => ({ id: 'Q-MADE-1-' + (i + 1), marks: 4 })) }] };
 
   /* (1) no LULU_API: refused, nothing fetched */
@@ -66,6 +67,7 @@ function faults(read, plant) {
   const order = Object.keys(props).filter(k => k.indexOf('PRINT:') === 0).map(k => JSON.parse(props[k]))[0] || {};
   if (!his || !/^Approve print: 1 paper, \d+ pages, ~£12\.34$/.test(his.title)) out.push('the owner\'s task is not "Approve print: N papers, P pages, ~£X": ' + JSON.stringify(his));
   if (!mine || /£|\d+\.\d\d/.test(JSON.stringify(mine)) || /£|cost|12\.34/.test(r)) out.push('the child is sent a price (their task or the reply): ' + JSON.stringify(mine) + ' ' + r);
+  if (!tasks['T-KID'] || tasks['T-KID'].target_id !== 'print:' + got.key || list.filter(t => JSON.stringify(t.person_id) === '["PKID"]').length !== 1) out.push('the order is not the child\'s own printed-copy task (it made another, or left theirs): ' + JSON.stringify(tasks));
   if (mine && !/asked for/.test(mine.notes)) out.push('the child\'s task does not say requested: ' + JSON.stringify(mine));
   const tok = calls.find(c => /\/auth\/realms\/glasstree\/protocol\/openid-connect\/token$/.test(c.url));
   if (!tok || !/^Basic /.test(tok.o.headers.Authorization) || tok.o.payload !== 'grant_type=client_credentials') out.push('no client-credentials token was asked of ${LULU_API}/auth/realms/glasstree/...');
@@ -122,6 +124,7 @@ module.exports = {
     { what: 'a live base taken while print is not live', code: 'printSandboxPure_ = function () { return true; };' },
     { what: 'the base hard-coded', code: 'luluBase_ = function () { return "https://api.lulu.com"; };' },
     { what: 'the child told the price', code: 'const __t = printTell_; printTell_ = function (o) { __t(o); __tasks[o.myTask].notes += " ~£" + (o.cost && o.cost.amount); }; const __a = printAsk_; printAsk_ = function (b, v) { const r = __a(b, v); Object.values(__tasks).filter(t => String(t.person_id) === v.id).forEach(t => { t.notes += " £12.34"; }); return r; };' },
+    { what: 'an order that makes a task of its own, not the requester\'s', code: 'printAsk_ = eval("(" + printAsk_.toString().replace("task_id: S(body.task).slice(0, PRINT_LIMITS_.idMax)", "task_id: newId_(\'T\'), person_id: [v.id]") + ")");' },
     { what: 'always coil bound', code: 'printBinding_ = function (p) { return p > 0 ? "coil" : null; };' },
     { what: 'anyone\'s tick approves', code: 'printTicked_ = eval("(" + printTicked_.toString().replace("!me || !holdsSite_(me)", "!me") + ")");' },
     { what: 'the sent page not made safe', code: 'printSafePure_ = function (h) { return String(h); };' },

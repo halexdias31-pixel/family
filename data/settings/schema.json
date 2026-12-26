@@ -1067,6 +1067,13 @@
    "draw": "roomTask_",
    "source": "js/view.js"
   },
+  "print": {
+   "group": "tool",
+   "make": true,
+   "noun": "printed copy",
+   "draw": "printTask_",
+   "source": "js/learn.js"
+  },
   "icon": {
    "does": "reading",
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
