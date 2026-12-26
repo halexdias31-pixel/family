@@ -72,7 +72,7 @@ function madeByName_(x, u = USER) { const id = makerId_(x); if (!id) { const s =
   if (myIds_(u).indexOf(id) !== -1) return { say: text_('me') };
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
     .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
-  return { say: p ? fmtName_(p) : String(x.made_by_name || '') }; } /* else the handle the server said with a shared task (backend/items.gs sharedRowPure_) */
+  return { say: p ? fmtName_(p) : String(x.made_by_name || '') }; } /* else the handle the server said with a shared task (sharedRowPure_) */
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u);
   /* THE NEW TASK CARD IS ONE'S OWN (owner, 24 Dec: at the top of your tasks, for anyone signed in): so Whose › Made by me is there from the
      first sign-in, before one owns any task; listed like one's own tasks, so the list stays one plain list, but put on top, never in the Docket order (learn.js listRows_). */
