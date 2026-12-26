@@ -449,8 +449,10 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
   return [...at].sort((a, b) => a[1] - b[1]); };
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
-function nextRowsData_(all, tasks, f) { const out = [];
+const ROW_ASIDE_ = new Set(); /* the details last drawn as one value beside a held-by-all one (tools/sweep.js one-choice reads it) */
+function nextRowsData_(all, tasks, f) { const out = []; ROW_ASIDE_.clear();
   (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    if (aside) ROW_ASIDE_.add(step.detail);
     const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
