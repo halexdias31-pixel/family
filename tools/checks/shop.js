@@ -1,0 +1,36 @@
+/* @family. — tools/checks/shop.js THE SHOP (owner, 25-26 Dec; schema.json activities.item): run, not read. An order is shared with the seller
+   only, never everyone (so a stranger never sees it, backend/items.gs taskMaySee_); avatar and ticks rows never come back;
+   an empty price says "Price to be set", never £0. because: owner */
+'use strict';
+const vm = require('vm');
+function faults(read, plant) {
+  const out = [];
+  let ln = read('js/learn.js'), shop = read('data/shop.json'), sch = read('data/settings/schema.json');
+  if (plant === 'public') ln = ln.replace("shared_with: orderWho_(x),", "shared_with: orderWho_(x).concat('$guest'),");
+  if (plant === 'avatar') shop = shop.replace('[', '[{"item_id":"AV-hair-curls","name":"Curls","kind":"avatar","price":""},');
+  if (plant === 'zero') ln = ln.replace("p == null ? sayRaw_({ w: 'order-price-unset' }) :", "p == null ? '\\u00a30.00' :");
+  const a = ln.indexOf('const ORDER = '), b = ln.indexOf('function orderPad_(');
+  if (a < 0 || b < 0) return ['js/learn.js has no order code (ORDER … orderPad_)'];
+  const items = [{ activity: 'item', item_id: 'I063', title: 'Boxing gloves', price: '15', made_by: 'P001' }, { activity: 'item', item_id: 'I001', title: 'Pencil', price: '', made_by: 'P001' }];
+  const c = vm.createContext({ USER: { personId: 'P9' }, sayRaw_: o => o.w === 'order-price-unset' ? 'Price to be set' : o.w, stuffTasksBuild_: () => items });
+  vm.runInContext(ln.slice(a, b) + ';this.o = { orderOf_, orderSay_, orderPounds_ };', c);
+  const O = c.o, ord = O.orderOf_(items[0], 'P9');
+  if (JSON.stringify([].concat(ord.shared_with)) !== '["P001"]') out.push('an order is not shared with exactly the seller: ' + JSON.stringify(ord.shared_with));
+  if (O.orderSay_(O.orderPounds_('')) !== 'Price to be set') out.push('an empty price is not said as "Price to be set": ' + O.orderSay_(O.orderPounds_('')));
+  let rows = []; try { rows = JSON.parse(shop); } catch (e) { out.push('data/shop.json does not parse'); }
+  const bad = rows.filter(r => /^AV-/.test(r.item_id) || r.kind === 'avatar' || r.price_ticks || r.price_coins);
+  if (bad.length) out.push('avatar or ticks rows are back in data/shop.json: ' + bad.map(r => r.item_id).join(', '));
+  if (rows.some(r => r.price === '0' || r.price === '0.00')) out.push('a row stores £0 for a price to be set');
+  if (!/"item": \{[^\n]*"from": "data\/shop.json"/.test(sch)) out.push('schema.json activities.item does not read data/shop.json');
+  return out;
+}
+module.exports = {
+  fail: 'the shop leaks an order, brings avatars back, says £0 for no price',
+  pass: 'orders private to buyer and seller; no avatars; "Price to be set"',
+  run: (read, tr, b) => faults(read, b && b.p),
+  breaks: [{ what: 'an order shared with everyone', p: 'public' }, { what: 'an avatar row back', p: 'avatar' }, { what: 'an empty price said as £0', p: 'zero' }],
+};
+if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
+  const f = faults(R); f.forEach(x => console.error('shop: ' + x)); console.log('shop: ' + (f.length ? 'FAIL' : module.exports.pass));
+  module.exports.breaks.forEach(b => { if (!faults(R, b.p).length) { console.error('shop: plant not caught: ' + b.what); process.exitCode = 1; } });
+  process.exit(f.length ? 1 : process.exitCode || 0); }

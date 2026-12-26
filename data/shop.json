@@ -1,0 +1,233 @@
+[
+ {
+  "item_id": "I001",
+  "name": "Pencil (HB)",
+  "brand": "",
+  "description": "Sharpened, with an eraser on the end.",
+  "price": "0.30"
+ },
+ {
+  "item_id": "I002",
+  "name": "Pen (black)",
+  "brand": "",
+  "description": "Ballpoint. The one exam boards ask for.",
+  "price": "0.40"
+ },
+ {
+  "item_id": "I003",
+  "name": "Eraser",
+  "brand": "",
+  "description": "",
+  "price": "0.40"
+ },
+ {
+  "item_id": "I004",
+  "name": "Pencil sharpener",
+  "brand": "",
+  "description": "",
+  "price": "0.50"
+ },
+ {
+  "item_id": "I005",
+  "name": "Ruler (30cm)",
+  "brand": "",
+  "description": "Clear, so you can see the line under it.",
+  "price": "0.80"
+ },
+ {
+  "item_id": "I006",
+  "name": "Protractor",
+  "brand": "",
+  "description": "",
+  "price": "0.90"
+ },
+ {
+  "item_id": "I007",
+  "name": "Pair of compasses",
+  "brand": "",
+  "description": "",
+  "price": "2.00"
+ },
+ {
+  "item_id": "I008",
+  "name": "Scientific calculator",
+  "brand": "Casio",
+  "description": "Casio fx-83GT. Allowed in every GCSE paper.",
+  "price": "14.00"
+ },
+ {
+  "item_id": "I009",
+  "name": "Exercise book (A4, squared)",
+  "brand": "",
+  "description": "",
+  "price": "1.20"
+ },
+ {
+  "item_id": "I010",
+  "name": "Highlighters (pack of 4)",
+  "brand": "",
+  "description": "",
+  "price": "2.50"
+ },
+ {
+  "item_id": "I011",
+  "name": "Glue stick",
+  "brand": "",
+  "description": "",
+  "price": "1.00"
+ },
+ {
+  "item_id": "I012",
+  "name": "Scissors",
+  "brand": "",
+  "description": "",
+  "price": "1.50"
+ },
+ {
+  "item_id": "I041",
+  "name": "Sand timer (hourglass)",
+  "brand": "",
+  "description": "A glass sand timer for timed questions and games.",
+  "price": ""
+ },
+ {
+  "item_id": "I042",
+  "name": "Custom 3D print (made to order)",
+  "brand": "",
+  "description": "Something printed to order on the 3D printer. Say what you want and we quote for it.",
+  "price": ""
+ },
+ {
+  "item_id": "I043",
+  "name": "Gooey Louie (board game)",
+  "brand": "Hasbro",
+  "description": "The pull-the-goo game for 2 to 4 players, ages 5+.",
+  "price": ""
+ },
+ {
+  "item_id": "I044",
+  "name": "Stacking blocks game",
+  "brand": "",
+  "description": "A tower of wooden blocks: take one out, put it on top, and do not knock it over. Ages 6+.",
+  "price": ""
+ },
+ {
+  "item_id": "I046",
+  "name": "Tape measure (5 m, pocket)",
+  "brand": "",
+  "description": "A pocket tape measure, 5 m, metric and imperial.",
+  "price": ""
+ },
+ {
+  "item_id": "I047",
+  "name": "Safety goggles",
+  "brand": "",
+  "description": "Clear safety goggles for home practicals. They fit over glasses.",
+  "price": ""
+ },
+ {
+  "item_id": "I048",
+  "name": "Resealable bags",
+  "brand": "",
+  "description": "Zip bags in assorted sizes for LEGO pieces, kit and practical bits.",
+  "price": ""
+ },
+ {
+  "item_id": "I049",
+  "name": "White vinegar",
+  "brand": "",
+  "description": "Household white vinegar for fizzing and acid practicals.",
+  "price": ""
+ },
+ {
+  "item_id": "I050",
+  "name": "Bicarbonate of soda",
+  "brand": "",
+  "description": "Household bicarbonate of soda for fizzing and volcano practicals.",
+  "price": ""
+ },
+ {
+  "item_id": "I051",
+  "name": "Washing-up liquid",
+  "brand": "",
+  "description": "Washing-up liquid for foam and bubble practicals.",
+  "price": ""
+ },
+ {
+  "item_id": "I052",
+  "name": "Food colouring",
+  "brand": "",
+  "description": "Liquid food colouring for colour, mixing and diffusion practicals.",
+  "price": ""
+ },
+ {
+  "item_id": "I053",
+  "name": "Tall glass bell jar (vacuum chamber) with hand pump",
+  "brand": "",
+  "description": "A tall glass vacuum chamber with a hand pump: boil water at room temperature, grow a marshmallow.",
+  "price": ""
+ },
+ {
+  "item_id": "I054",
+  "name": "To Infinity and Beyond (Eli Maor)",
+  "brand": "Princeton University Press",
+  "description": "A cultural history of the infinite, from Zeno to Cantor, through maths, art and the cosmos.",
+  "price": ""
+ },
+ {
+  "item_id": "I055",
+  "name": "Maths in Minutes (Paul Glendinning)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key maths ideas, one per page with a picture.",
+  "price": ""
+ },
+ {
+  "item_id": "I056",
+  "name": "Quantum Physics in Minutes (Gemma Lavender)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key ideas of quantum physics, one per page with a picture.",
+  "price": ""
+ },
+ {
+  "item_id": "I057",
+  "name": "Physics in Minutes (Giles Sparrow)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key physics ideas, one per page with a picture.",
+  "price": ""
+ },
+ {
+  "item_id": "I058",
+  "name": "Philosophy in Minutes (Marcus Weeks)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key philosophical ideas, one per page.",
+  "price": ""
+ },
+ {
+  "item_id": "I059",
+  "name": "Chemistry in Minutes (Tom Jackson)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key chemistry ideas, one per page with a picture.",
+  "price": ""
+ },
+ {
+  "item_id": "I060",
+  "name": "Psychology in Minutes (Marcus Weeks)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key psychology ideas, one per page.",
+  "price": ""
+ },
+ {
+  "item_id": "I061",
+  "name": "Economics in Minutes (Niall Kishtainy)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key economics ideas, one per page.",
+  "price": ""
+ },
+ {
+  "item_id": "I062",
+  "name": "Astronomy in Minutes (Giles Sparrow)",
+  "brand": "Quercus",
+  "description": "Square pocket book: 200 key astronomy ideas, one per page with a picture.",
+  "price": ""
+ }
+]
