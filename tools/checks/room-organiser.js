@@ -9,8 +9,8 @@
 const PLANTS = {
   longbox: t => t.replace("pill_('row', { attrs: { class: 'room-adds' }, html: '' }),", "pill_('long-box', { attrs: { class: 'room-text' } }), pill_('row', { attrs: { class: 'room-adds' }, html: '' }),"),
   nopill: t => t.replace("class: ['pill', 'room-out'], style", "class: 'room-out', style"),
-  image: t => t.replace("html: solid(boxOf(o), shape) })", "html: '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
-  flat: t => t.replace("html: solid(boxOf(o), shape) })", "html: faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
+  image: t => t.replace("+ solid(boxOf(o), shape) })", "+ '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
+  flat: t => t.replace("+ solid(boxOf(o), shape) })", "+ faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
   same: t => t.replace("return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box", 'return S.box'),
   noadd: t => t.replace("r.objects.push(Object.assign({}, R.objects[+a.slice(1)], { on: null }));", ''),
   nopin: t => t.replace("pin = its.map(it => (it.on >= 1 && it.on <= P.length ? it.on - 1 : null))", 'pin = its.map(() => null)'),
