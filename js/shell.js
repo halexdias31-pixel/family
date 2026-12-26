@@ -260,7 +260,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-function kindSay_(x) { const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind detail reads it by name (kinds.json read.by fn) */
+function kindSay_(x) { if (x && x.bestRate != null) return label_(x.kind, 'place'); /* A PLACE IS NOT A PERSON CARD (owner, 26 Dec; live: The Wimbledon Quarter on the Person step): a row holding a place's own detail (its best rate, as cardName_ tells a place) says Place, its own first-step value. tools/checks/finder-person.js */ const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind detail reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a detail marked `primary` (the schema) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (something false shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each detail four or five times over, by the row, its ends,
@@ -689,7 +689,7 @@ const cardPicTag_ = u => pill_('picture', { attrs: { href: /^data:/.test(u) ? nu
    name) is said that way, never more. tools/checks/card-derived.js */
 const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, (defOf_(x) || {}).card || {});
 const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
-const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
+const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.detail) && x[R.detail] || nameOf_(x) /* a row with none: its name as any card says it */ || x.first_name || x.full_name /* A PERSON'S ROW WITH NO TITLE STILL SAYS WHO (live walk, 26 Dec: a card of no name, a role pill alone): its own name columns (the people tab's), the first word only. tools/checks/finder-person.js */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
 const cardEarly_ = (x, f) => false; /* NO CARD BEFORE ITS BRANCH, THE SIGN IN CARD TOO (owner, 15 Dec: no exception; it is reached through Person's steps like one's own card): tools/checks/leaf-cards.js */
 const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); if (x.answer_type === 'spoken' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) return ''; /* a question said aloud, only where the browser can listen (Speakable); the typed kinds ask the same word */ /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
@@ -902,7 +902,7 @@ function paintPath_() {
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
   const cards = listed ? { some: tasks } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? tasks.filter(x => cardEarly_(x, f)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the one exception, the Sign in task (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec), is drawn under the row at once; one's own card waits for its branch like any card (owner, 14 Dec: no own-card exception; its Sign out, Change PIN and Siri address are reached through Person's steps). tools/checks/leaf-cards.js */ : rowOf_('cards', tasks.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
-  STUFF.shown = shown.filter(x => !signTaskOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
+  STUFF.shown = shown.filter(x => !signTaskOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); if (typeof printSeen_ === 'function') printSeen_(shown); /* the selection in view; its papers and products what an order task offers (learn.js printSeen_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
   learnWords_(shown); learnPrefetch_(tasks, f);
   const coming = learnComing_(tasks, shown); /* because: should.now (show only what a person needs now; fewest parts) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only so much at once) */
@@ -1036,7 +1036,7 @@ const DO_ = {
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
   'task-set': taskSetPerson_,
-  'task-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
+  'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
   'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */

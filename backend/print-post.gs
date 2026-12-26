@@ -28,21 +28,24 @@ const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 4
 /* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). AND ONLY LULU'S SANDBOX
    (owner, 14 Dec: test keys only; nothing is printed or charged): a base whose host is not a sandbox one is refused, nothing fetched, until
    the owner switches settings.json print `live` on. The switch is his alone. */
+const printBaseOk_ = b => /^https:\/\/[a-z0-9.-]+$/i.test(S(b));
 function printSandboxPure_(base) { return /^https:\/\/([a-z0-9-]+\.)*sandbox\.[a-z0-9.-]+$/i.test(S(base)); }
 function luluBase_() {
   const b = S(PropertiesService.getScriptProperties().getProperty('LULU_API')).replace(/\/+$/, '');
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(b)) throw new Error('print-off: the Script Property LULU_API is not set');
+  if (!printBaseOk_(b)) throw new Error('print-off: the Script Property LULU_API is not set');
   if (!printSandboxPure_(b) && PRINT_().live !== true) throw new Error('print-off: LULU_API is not Lulu\'s sandbox, and print is not switched live');
   return b;
 }
+/* WHAT A TOKEN IS ASKED WITH (client credentials), one shape for the order and the price. */
+const printTokenAsk_ = (id, secret) => ({ method: 'post', muteHttpExceptions: true, contentType: 'application/x-www-form-urlencoded',
+  headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + secret) }, payload: 'grant_type=client_credentials' });
 /* A TOKEN BY CLIENT CREDENTIALS, kept in the script cache until a minute before it runs out. */
 function luluToken_() {
   const base = luluBase_(), cache = CacheService.getScriptCache(), kept = cache.get('lulu-token:' + base);
   if (kept) return kept;
   const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
   if (!id || !secret) throw new Error('print-off: LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set');
-  const res = urlFetch_(base + PRINT_TOKEN_PATH_, { method: 'post', muteHttpExceptions: true, contentType: 'application/x-www-form-urlencoded',
-    headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + secret) }, payload: 'grant_type=client_credentials' });
+  const res = urlFetch_(base + PRINT_TOKEN_PATH_, printTokenAsk_(id, secret));
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { j = {}; }
   if (!j.access_token) throw new Error('lulu: no token (' + res.getResponseCode() + ')');
   cache.put('lulu-token:' + base, j.access_token, Math.max(60, Math.min(PRINT_LIMITS_.tokenMaxS, (Number(j.expires_in) || PRINT_LIMITS_.tokenS) - 60)));
@@ -73,14 +76,69 @@ function printHomeOf_(row) {
   if (printShipTo_(row)) return row;
   return profileSharers_(row).find(p => printShipTo_(p)) || null;
 }
+/* THE ADDRESS A PRICE IS ASKED FOR (street, town, postcode, country). */
+const printAddr_ = ship => ({ street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code });
+/* WHAT A PRICE IS ASKED WITH: one copy of each book ({ pages, pod }), posted to addr by the setting's shipping. */
+const printCostAsk_ = (books, addr) => ({ line_items: books.map(b => ({ page_count: b.pages, pod_package_id: b.pod, quantity: 1 })), shipping_address: addr, shipping_option: PRINT_().shipping });
 /* LULU'S PRICE FOR THE PACK SENT THERE (pounds, with its currency), or null when Lulu would not say. */
 function printCost_(pages, ship) {
   try {
-    const j = luluCall_('post', '/print-job-cost-calculations/', { line_items: [{ page_count: pages, pod_package_id: printPod_(pages), quantity: 1 }],
-      shipping_address: { street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code }, shipping_option: PRINT_().shipping });
+    const j = luluCall_('post', '/print-job-cost-calculations/', printCostAsk_([{ pages, pod: printPod_(pages) }], printAddr_(ship)));
     const v = Number(j.total_cost_incl_tax);
     return isFinite(v) ? { amount: v, currency: S(j.currency) || SHARED_SETTINGS.currency } : null;
   } catch (e) { return null; }
+}
+
+/* ---------- OUTSIDE PDFS: A PRICE (owner, 26 Dec: "print PDFs with it as well … the original PDF") ----------
+   Each PDF its own book, A4 black and white: padded to a multiple of four and saddle-stitched (pod.saddle) while Lulu takes it,
+   else coil or perfect as printBinding_. This asks Lulu's cost calculation alone, on Lulu's live base (LULU_API without its sandbox label; a price charges
+   nothing, so print.live does not gate it); no print job is made here (tools/checks/lulu-quote.js). Ordering stays the approve path above,
+   behind print.live. The key, the secret and the token are never kept or said. */
+/* the live base is LULU_API with its sandbox label taken out (no host written here) */
+const printQuoteBase_ = () => S(PropertiesService.getScriptProperties().getProperty('LULU_API')).replace(/\/+$/, '').replace(/\bsandbox\./i, '');
+const PRINT_QUOTE_PATHS_ = [PRINT_TOKEN_PATH_, '/print-job-cost-calculations/', '/cover-dimensions/'];
+function printPdfBindPure_(pages, P, noSaddle) {
+  const n = Number(pages) || 0; if (n < 1) return null;
+  const s = Math.max(P.minPages || 2, Math.ceil(n / 4) * 4);
+  if (!noSaddle && P.pod && P.pod.saddle && s <= (P.capPages || 0)) return { binding: 'saddle', pages: s, pod: P.pod.saddle };
+  const m = Math.max(n, P.minPages || 2), b = printBinding_(m);
+  return b ? { binding: b, pages: m, pod: P.pod[b] } : null;
+}
+function printQuoteFetch_(path, opts) {
+  if (PRINT_QUOTE_PATHS_.indexOf(path) === -1) throw new Error('print-quote: ' + path + ' is not a path a price may ask');
+  const base = printQuoteBase_();
+  if (!printBaseOk_(base)) throw new Error('print-off: the Script Property LULU_API is not set');
+  return urlFetch_(base + path, Object.assign({ muteHttpExceptions: true }, opts));
+}
+/* pages: each PDF's page count; ship: printShipTo_. Returns numbers and Lulu's words (address words blanked), never a secret. */
+function printPdfQuote_(pages, ship) {
+  const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
+  const js = r => { try { return JSON.parse(r.getContentText()); } catch (e) { return {}; } }, num = v => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
+  if (!id || !secret) return { accepted: false, why: 'LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set' };
+  const tr = printQuoteFetch_(PRINT_QUOTE_PATHS_[0], printTokenAsk_(id, secret));
+  const token = js(tr).access_token;
+  if (!token) return { accepted: false, code: tr.getResponseCode() };
+  if (!ship) return { accepted: true, why: 'no address' };
+  const call = (path, body) => { const r = printQuoteFetch_(path, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body),
+    headers: { Authorization: 'Bearer ' + token, 'Cache-Control': 'no-cache' } }); return { code: r.getResponseCode(), j: js(r), text: S(r.getContentText()) }; };
+  const bare = t => [ship.street1, ship.street2, ship.city, ship.postcode, ship.phone_number, ship.email, ship.name].filter(x => S(x).length > 2)
+    .reduce((s, x) => s.split(S(x)).join('…'), S(t)).slice(0, PRINT_LIMITS_.saidMax);
+  let books = pages.map(n => printPdfBindPure_(n, PRINT_()));
+  if (books.some(b => !b)) return { accepted: true, why: 'a PDF is over the page cap' };
+  const addr = Object.assign(printAddr_(ship), ship.street2 ? { street2: ship.street2 } : {}, ship.phone_number ? { phone_number: ship.phone_number } : {});
+  const ask = () => call(PRINT_QUOTE_PATHS_[1], printCostAsk_(books, addr));
+  let cost = ask(); const refused = [];
+  /* Lulu's own saddle-stitch limit decides: refused, the books are coil or perfect bound instead (no limit typed here) */
+  if (!urlFetchOk_(cost.code) && books.some(b => b.binding === 'saddle')) { refused.push({ code: cost.code, said: bare(cost.text) }); books = pages.map(n => printPdfBindPure_(n, PRINT_(), true)); cost = ask(); }
+  const pods = books.map(b => b.pod).filter((x, i, a) => a.indexOf(x) === i);
+  const covers = books.map(b => b.pages).filter((x, i, a) => a.indexOf(x) === i).map(n => { const c = call(PRINT_QUOTE_PATHS_[2], { pod_package_id: books.find(b => b.pages === n).pod, interior_page_count: n, unit: 'pt' });
+    return { pages: n, code: c.code, width: num(c.j.width), height: num(c.j.height) }; });
+  const j = cost.j || {}, sc = j.shipping_cost || {}, ok = urlFetchOk_(cost.code);
+  return { accepted: true, code: cost.code, ok, pods, pages: books.map(b => b.pages), bindings: books.map(b => b.binding), currency: S(j.currency),
+    total_incl_tax: num(j.total_cost_incl_tax), total_excl_tax: num(j.total_cost_excl_tax), total_tax: num(j.total_tax),
+    shipping_incl_tax: num(sc.total_cost_incl_tax), shipping_excl_tax: num(sc.total_cost_excl_tax), shipping_tax: num(sc.total_tax),
+    fulfillment_incl_tax: num((j.fulfillment_cost || {}).total_cost_incl_tax),
+    covers, refused, said: ok ? '' : bare(cost.text) };
 }
 
 /* ---------- THE PDF: THE SITE'S OWN CARDS (owner, 13 Dec: exactly the site's cards, nothing invented; no PDF engine of our own) ----------
@@ -133,6 +191,8 @@ function printAsk_(body, v) {
   luluBase_();
   const P = PRINT_(), ms = body.ms === true, papers = printPapersIn_(body);
   if (!papers.length) return { error: text_('print-nothing'), why: 'papers' };
+  if (!/^[\w-]+$/.test(S(body.task))) return { error: text_('print-nothing'), why: 'task' }; /* an order is made from a task alone (printTask_) */
+  if (!taskRows_('task').some(it => it.id === S(body.task))) return { error: text_('err-not-found'), why: 'task' };
   const key = printKey_(papers, ms), open = printOrders_().find(o => o.who === v.id && o.key === key && PRINT_OPEN.indexOf(o.step) !== -1);
   if (open) return { ok: true, key, step: open.step, said: printNotesPure_(open.step, open.tracking) };
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
@@ -145,7 +205,10 @@ function printAsk_(body, v) {
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, quote, file: file.getId(), step: 'requested', at: new Date().toISOString() };
-  const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), target_id: 'print:' + key, person_id: [v.id] } }, v);
+  /* THE ORDER IS THE REQUESTER'S OWN TASK (owner, 26 Dec: "you make a task, and that task is how you order a bundle"): the printed-copy task
+     they made (js/learn.js printTask_) follows the order; written through the one task write as them, so only their own task. */
+  const mine = taskWrite_({ kind: 'task', item: { task_id: S(body.task).slice(0, PRINT_LIMITS_.idMax), notes: printNotesPure_('requested'), target_id: 'print:' + key } }, v);
+  if (!mine || mine.error) return { error: (mine && mine.error) || text_('err-not-found'), why: 'task' };
   const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: (quote != null ? 'Price £' + quote.toFixed(2) + '. ' : '') + 'Tick to approve; Share, Decline to decline. ' + id, target_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
