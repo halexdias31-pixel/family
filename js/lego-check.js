@@ -99,19 +99,20 @@ const LEGO_CHECK_ = { piecesSet: 3.18, piecesLibrary: 1.41, piecesLibrarySrc: 'a
   // prev: the scale the same batch's last photo used, with what it saw; T: the measured gates (T.pieces: {set, library}, the lowest sharpness
   // above every scale more than K.scaleRight out, with the set typed or not: tools/lego-scale-gate.js); typed: a set number is typed.
   //   a ruler: used. From the pieces: used when as sharp as the gate for its case (T.pieces when sure.json carries one, else K.piecesSet / K.piecesLibrary; a
-  //   case where no sharpness was always right has none: never used); else refused, asking
-  //   for the set number when none is typed (the library fits many scales), or a plainer surface when one is (a pattern's blobs fit any scale).
+  //   case where no sharpness was always right has none: never used); else refused, why: 'type-set'
+  //   when no set is typed (the library fits many scales), 'busy' when one is (a pattern's blobs fit any scale); the card's one sentence
+  //   (lego-no-box) asks for both, and for pieces apart (the words stay few: tools/checks/schema.js).
   //   Too few pieces (a leftover photo): the batch's last scale, when that photo is the same size and on the same surface (a phone held as
   //   before over the same table); derived from that photo's own measured scale, never guessed. Else "too few pieces".
   function scaleUse(sc, seen, prev, T, typed) {
     seen = seen || {};
     if (sc && !sc.from) return { sc: sc };
     if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : { set: K.piecesSet, library: K.piecesLibrary }, g = P[typed ? 'set' : 'library'];
-      return g != null && sc.sharp >= g ? { sc: Object.assign({ sure: true }, sc) } : { said: typed ? 'lego-busy' : 'lego-type-set' }; }
+      return g != null && sc.sharp >= g ? { sc: Object.assign({ sure: true }, sc) } : { said: 'lego-no-box', why: typed ? 'busy' : 'type-set' }; }
     if (prev && prev.seen && prev.seen.surface && seen.surface && seen.of > 0 && prev.seen.w === seen.w && prev.seen.h === seen.h) {
       var a = prev.seen.surface, b = seen.surface, dE = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
       if (dE < K.sameSurface) return { sc: { mmPerPx: prev.sc.mmPerPx, from: 'borrowed', sure: !!prev.sc.sure } }; }
-    return { said: 'lego-no-box' };
+    return { said: 'lego-no-box', why: 'few' };
   }
   // ONE PHOTO'S SCALE IN A CHECK: st (the card's state, st.prev the batch's last scale), got (the ruler's sc, else the pieces' sc, seen,
   // typed); the scale used, or what to say; a scale of its own (not borrowed) becomes the batch's last

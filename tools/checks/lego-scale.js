@@ -54,15 +54,15 @@ function run(read, tracked, plant) {
   const use = (...a) => { try { return LC.scaleUse(...a) || {}; } catch (e) { return { said: 'throws ' + e.message }; } };
   if (!use({ mmPerPx: 0.3 }, null, null, G, false).sc) bad.push('js/lego-check.js scaleUse: a ruler\'s scale was not used');
   if (!(use(pc(2.5, false), {}, null, G, true).sc || {}).sure) bad.push('js/lego-check.js scaleUse: a scale as sharp as its gate was not used (or not marked sure)');
-  if (use(pc(1.8, true), {}, null, G, true).said !== 'lego-busy') bad.push('js/lego-check.js scaleUse: a flat scale on a textured surface, set typed, did not ask for a plainer surface');
-  if (use(pc(1.4, false), {}, null, G, false).said !== 'lego-type-set') bad.push('js/lego-check.js scaleUse: a flat scale with no set typed did not ask for the set number');
-  if (use(pc(9, true), {}, null, { pieces: { set: 2, library: null } }, false).said !== 'lego-type-set') bad.push('js/lego-check.js scaleUse: a case with no measured gate was used');
+  if (use(pc(1.8, true), {}, null, G, true).why !== 'busy') bad.push('js/lego-check.js scaleUse: a flat scale on a textured surface, set typed, did not ask for a plainer surface');
+  if (use(pc(1.4, false), {}, null, G, false).why !== 'type-set') bad.push('js/lego-check.js scaleUse: a flat scale with no set typed did not ask for the set number');
+  if (use(pc(9, true), {}, null, { pieces: { set: 2, library: null } }, false).why !== 'type-set') bad.push('js/lego-check.js scaleUse: a case with no measured gate was used');
   const seen = { w: 800, h: 600, surface: [60, 5, 20], of: 1 }, prev = { sc: { mmPerPx: 0.27, sure: true }, seen: { w: 800, h: 600, surface: [61, 5, 21], of: 9 } };
   const b = use(null, seen, prev, G, true);
   if (!b.sc || b.sc.mmPerPx !== 0.27 || b.sc.from !== 'borrowed' || !b.sc.sure) bad.push('js/lego-check.js scaleUse: a leftover photo on the same surface did not borrow the batch\'s scale');
   if (use(null, Object.assign({}, seen, { surface: [90, 0, 0] }), prev, G, true).sc) bad.push('js/lego-check.js scaleUse: a leftover photo on another surface borrowed a scale');
   if (use(null, Object.assign({}, seen, { w: 1200 }), prev, G, true).sc) bad.push('js/lego-check.js scaleUse: a leftover photo of another size borrowed a scale');
-  if (use(null, seen, null, G, true).said !== 'lego-no-box') bad.push('js/lego-check.js scaleUse: too few pieces and nothing to borrow did not say so');
+  if (use(null, seen, null, G, true).why !== 'few') bad.push('js/lego-check.js scaleUse: too few pieces and nothing to borrow did not say so');
   // the gates as committed: measured (a number) for both modes
   if (typeof LC.K.piecesSet !== 'number' || typeof LC.K.piecesLibrary !== 'number') bad.push('js/lego-check.js K.pieces: the measured gates are missing (tools/lego-scale-gate.js)');
   // the page: a photo with no box or sheet is tried for its scale from the pieces before "no box" is said
@@ -80,7 +80,7 @@ module.exports = { run,
     { what: 'a lone piece sets the scale', file: 'js/lego-recog.js', edit: t => t.replace('return best.n >= K.scaleMin ?', 'return best.n >= 1 ?').replace('if (ms.length < K.scaleMin) return null;', '') },
             { what: 'sure with a scale that did not pass its gate', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !st.scaleSure)', '(st.noRuler && false)') },
     { what: 'a flat scale used (the gate ignored)', file: 'js/lego-check.js', edit: t => t.replace('g != null && sc.sharp >= g ?', 'true ?') },
-    { what: 'the set number never asked for', file: 'js/lego-check.js', edit: t => t.replace("{ said: typed ? 'lego-busy' : 'lego-type-set' }", "{ said: 'lego-busy' }") },
+    { what: 'the set number never asked for', file: 'js/lego-check.js', edit: t => t.replace("why: typed ? 'busy' : 'type-set'", "why: 'busy'") },
     { what: 'a scale borrowed from another surface', file: 'js/lego-check.js', edit: t => t.replace('if (dE < K.sameSurface)', 'if (dE === dE)') },
         { what: 'the card keeps no scale to borrow', file: 'js/lego-check.js', edit: t => t.replace("if (u.sc && u.sc.from !== 'borrowed') st.prev =", 'if (false) st.prev =') },
     { what: 'a borrowed scale lent on', file: 'js/lego-check.js', edit: t => t.replace("if (u.sc && u.sc.from !== 'borrowed') st.prev =", 'if (u.sc) st.prev =') },
