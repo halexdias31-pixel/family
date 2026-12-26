@@ -143,7 +143,9 @@
    "E-ink shows the card as it looks (owner, 26 Dec): tapping e-ink on any card (image, question, task) draws that card in black and white on the Waveshare screen.",
    "Games are each their own card (owner, 26 Dec): no console card holding games; each game is a card reached through the Finder like any other (replaces the earlier one-console idea).",
    "Speed reader is a task (owner, 26 Dec): you make a task and choose the text to read in it; it reads with you, with play and pause as tags. Not a button.",
-   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap."
+   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap.",
+   "Video lessons are part of the lesson task (owner, 26 Dec): an online lesson opens its video call straight from the lesson task itself; no outside links to send. Build now.",
+   "A thought, not decided (owner, 26 Dec): an outside service that makes hardware (circuit boards made and assembled, metal or plastic parts machined, kits) the way Lulu prints paper, since hardware is the one thing the owner cannot make himself. Eventually; not to build yet."
   ],
   "Docket": [
    "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
