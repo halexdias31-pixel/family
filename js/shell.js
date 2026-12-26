@@ -242,7 +242,21 @@ const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
 /* (each school detail read from its column as the row spells it, detailCol_: a card's `key_stage` is its keyStage; read by the detail's own name only, STA's KS2 English papers stated no stage and took both of SATs', KS1 too, live 26 Dec) */
 const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => { const c = detailCol_(f, x); return [].concat(c == null ? [] : x[c]).map(t => String(t).trim()); })).filter(Boolean))];
-const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+/* A STAGE IS ITS OWN COUNTRY'S WORD (owner, 26 Dec: key stage is a UK term, never above or under Brazil): with a country other than the UK
+   chosen, a record's school words are that country's own (settings.json iscedLevels school.<country>): its stage from the years its skills
+   name (a BNCC code EFnn is the nn-th ano, EM the Ensino Médio), a level only one of that country's (levels `country`); no UK stage, exam or
+   level is said there. The country step comes first wherever cards differ by country (nextStepsNow_). tools/checks/country-stage.js */
+let CHOSEN_CC_ = [null, -1, ''];
+const chosenCountry_ = () => { const F = STUFF.filters; if (CHOSEN_CC_[0] === F && CHOSEN_CC_[1] === DETAIL_PAINT_) return CHOSEN_CC_[2];
+  const c = F.find(c => c.detail === 'country' && c.value !== ANY_ && c.value != null), S = SHARED_SETTINGS.school || {}; let cc = '';
+  if (c) cc = Object.keys(S).find(k => k !== 'uk' && [countryName_(k), sayCountry_(k)].indexOf(c.value) !== -1) || '';
+  CHOSEN_CC_ = [F, DETAIL_PAINT_, cc]; return cc; };
+const sayCountry_ = k => { try { return new Intl.DisplayNames([lang_()], { type: 'region' }).of(k.toUpperCase()) || ''; } catch (e) { return ''; } };
+const countryStages_ = (x, cc) => { const Y = ((SHARED_SETTINGS.school || {})[cc] || {}).years || [], C = curriculumOf_(x), name = countryName_(cc), em = (Y.find(y => /médio/i.test(y.stage)) || {}).year;
+  return [...new Set((C.skill || []).filter(s => (C.skillIn || {})[s] === name).map(s => { const m = /^EF(\d\d)/.exec(s), yr = m ? +m[1] : /^EM/.test(s) ? em : null; return (Y.find(y => y.year === yr) || {}).stage; }).filter(Boolean))]; };
+const countryWords_ = (f, x, cc) => { if (f.school === 'stage') return countryStages_(x, cc); if (f.school === 'exam') return [];
+  const own = new Set(((SHARED_SETTINGS.levels || {}).list || []).filter(l => l.country === cc).map(l => l.level)); return schoolWords_(x).filter(v => own.has(v)); };
+const schoolOwn_ = (f, x) => { const cc = chosenCountry_(); if (cc) return countryWords_(f, x, cc); const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   /* AN EXAM ANSWERS UNDER A CHOSEN STAGE ONLY WHERE THE RECORD STILL ANSWERS THAT STAGE WITH IT CHOSEN (build sweep, 23 Dec: Practicals › any ›
      KS4 offered A-Level, held by two GCSE+A-Level records whose stages come only from their exams; choosing it left them at KS5 alone, the
      screen emptied and the path stepped back): a stage the record states keeps every exam it holds (stage-stays); else only the exams that
@@ -290,7 +304,7 @@ const detailLang_ = f => { const L = typeof learnCounts_ === 'function' && learn
   if (LANG_STEADY_[0] !== L || LANG_STEADY_[1] !== n) LANG_STEADY_ = [L, n, new Set(L.lang.concat(n ? [] : L.langTried || []))]; return LANG_STEADY_[2].has(f.detail); };
 /* A SCHOOL DETAIL IS STILL WHILE NOTHING IT READS IS CHOSEN (schoolOwn_: a record's stages narrow only by a chosen exam, its exams only by a
    chosen stage, its qualifications by nothing): its answer then reads only the record, so it is kept with the row as a steady detail's is, and asked afresh only once one is chosen. */
-const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
+const schoolStill_ = f => !!f.school && !chosenCountry_() && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
 /* ONE SOURCE FOR WHAT A SUBJECT IS SAID AS (25 Dec, path-files-backed: a subject chosen with no maker, then AQA › subject kept the maker-less
    names in the answers carried from paint to paint): the record's version and whether a maker stands before the subject (view.js
    subjectMakerOn_); every keeping of a `spec` answer keys on it, the build's too (tools/learn-paths.js moves). */
