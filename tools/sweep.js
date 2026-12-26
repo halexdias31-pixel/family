@@ -46,6 +46,8 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
 /* --lang en-GB,pt-BR: each walk again with the phone set to that language (owner, 25 Dec: the phone's language alone picks the site's); under a
    language not English, the site's own words in English are a fault (english-shown). --answers N: on N question cards per walk an answer is
    typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
+/* --skip-tool tool:pattern[,…]: that tool not tapped on cards whose key matches (e.g. scheme:^q:Q-GEN while generated schemes answer slowly) */
+const SKIP_TOOL = (arg('--skip-tool', '') || '').split(',').filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), new RegExp(x.slice(x.indexOf(':') + 1))]);
 const LOAD_MS = 60000; /* a fresh load's ceiling */
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
@@ -165,9 +167,10 @@ function look(o) {
     const steps = [...S.querySelectorAll('[data-do="card-tool"], [data-any], [placeholder]')] /* the site's own words only: a step's choices are records' names ("Paper 1: Marketing, People and …"), said as their source wrote them */.map(e => ((e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '')).trim()).join(' · ');
     const m = /(?:^|[^-])\b(does not matter|answer|answers|questions?|choose|sign in|mark scheme|show|hide|read aloud|draw|tasks?|people|places|lessons?|subject|level|any)\b/i.exec(steps);
     if (m) say('english-shown', JSON.stringify(m[1]) + ' under ' + document.documentElement.lang + ' in "' + near(steps, m.index) + '"'); }
-  /* A CARD WITH NOTHING IN IT: no words beyond its tags, no picture */
-  S.querySelectorAll('article.card').forEach(c => { const t = [...c.querySelectorAll(':scope > div > :not(.chips)')].map(e => e.innerText || '').join('').replace(/\s+/g, '');
-    if (t.length < 3 && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no content: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
+  /* A CARD WITH NOTHING IN IT: not even a name or title (a person who made only their name public shows a name and Share: by design) */
+  S.querySelectorAll('article.card').forEach(c => { const tools = [...c.querySelectorAll('[data-do="card-tool"]')].map(b => (b.innerText || '').replace(/\s+/g, ''));
+    const t = tools.reduce((a, w) => a.replace(w, ''), (c.innerText || '').replace(/\s+/g, ''));
+    if (!t && !c.querySelector('img, svg, canvas, input, textarea, iframe, video')) say('empty-card', 'a card with no name or title: ' + (c.innerText || '').replace(/\s+/g, ' ')); });
   return out;
 }
 
@@ -196,7 +199,7 @@ async function run() {
     pg.on('request', r => inflight.add(r)); pg.on('requestfinished', r => inflight.delete(r));
     pg.on('requestfailed', r => { inflight.delete(r); if (NOSEND.has(r)) return; const u = r.url(); if (!NOT_A_FAULT_URL.test(u)) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, u.replace(base, '') + ' ' + (r.failure() || {}).errorText); });
     pg.on('response', r => { if (r.status() >= 400 && !NOT_A_FAULT_URL.test(r.url())) fault('request-failed', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, r.status() + ' ' + r.url().replace(base, '')); });
-    pg.on('pageerror', e => fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, e.message));
+    pg.on('pageerror', e => /^bundle \w+ under page \w+/.test(e.message) ? null /* the build-stamp guard, thrown on purpose mid-deploy (an old page meeting a new bundle) */ : fault('page-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, e.message));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fault('console-error', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + where, m.text()); });
     if (!LIVE) {
       const body = SB.shaped(SB.PAYLOAD(), user);
@@ -272,7 +275,7 @@ async function run() {
               await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0]); } } }
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
-        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
+        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; if (SKIP_TOOL.some(([st, re]) => st === t && re.test(String(c.id)))) continue; /* --skip-tool: a tool whose fault is already with its owner, so the budget covers every screen */ /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
           const sel = '#s-stuff article.card [data-do="card-tool"][data-t="' + t + '"][data-k="' + String(c.id).replace(/"/g, '\\"').replace(/^q:/, 'task:q:') + '"]';
           if (!(await pg.locator(sel).count())) continue;
           const st = () => pg.locator(sel).first().getAttribute('aria-pressed');
