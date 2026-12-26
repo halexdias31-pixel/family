@@ -844,8 +844,7 @@ const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String
   const dv = taskDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
   return [x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
-  if (m && typeof USER !== 'undefined' && !USER) return ''; /* PRIVATE UNLESS SHARED (owner, 26 Dec): a meeting link is never shown to a guest. tools/checks/guest-no-meet.js */
-  return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (taskDerived_(x) || {}).word ? { w: taskDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
+  return u && !(m && typeof USER !== 'undefined' && !USER) /* PRIVATE UNLESS SHARED (owner, 26 Dec): a meeting link is never shown to a guest. tools/checks/guest-no-meet.js */ ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (taskDerived_(x) || {}).word ? { w: taskDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* SHARE ON EVERY TASK (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the task's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A task no one owns (a tutor) is shared

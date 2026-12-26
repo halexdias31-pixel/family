@@ -3,7 +3,7 @@
    draw no link to it (js/learn.js tickJoinPill_), and the backend sends a guest no place link (backend/get-people.gs venues). Planted: the
    guest's guard taken out. because: should.private */
 'use strict';
-const GUARD = "if (m && typeof USER !== 'undefined' && !USER) return '';";
+const GUARD = "&& !(m && typeof USER !== 'undefined' && !USER)";
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 4000, js: plant ? t => t.replace(GUARD, '') : undefined });
