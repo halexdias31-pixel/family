@@ -974,9 +974,10 @@ function printable_(x) { return !!(USER && x && x.paper_id != null && printSel_(
 function printPostPad_(x) { return printable_(x) ? pill_('row', { html: printPills_().join('') }) : ''; }
 /* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the Order printed tag as the shop's Order tag says a price
    (orderPad_), never in Share (its image or link): js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
+const PRINT_PAGE_ = '\u{1F4C4} '; /* the page mark (Unicode PAGE FACING UP) */
 function printQuote_(papers) {
   const pages = printPagesOf_(papers), q = printPriceOf_(pages, printVars_());
-  return [pill_('said', { text: pages === 1 ? { w: 'print-page' } : { w: 'print-pages', vars: { n: pages } } }), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
+  return [pill_('said', { text: [PRINT_PAGE_, pages] } /* its pages: a page and a number, no new word (tools/checks/schema.js words ratchet) */), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
 }
 function printPills_() {
   const papers = printSel_();

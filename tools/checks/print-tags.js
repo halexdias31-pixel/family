@@ -8,7 +8,7 @@
 const PLANTS = {
   anywhere: t => t.replace('return !!(USER && x && x.paper_id != null && printSel_().length);', 'return !!x;'),
   anyone: t => t.replace("function einkable_(x) { return !!(USER && x && may_('site')); }", 'function einkable_(x) { return !!x; }'),
-  blank: t => t.replace("pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark", "''];  /* a mark"),
+  blank: t => t.replace("data: { op: 'ask' }, text: { w: 'print-ask' } })]);", "data: { op: 'ask' }, text: '' })]);"),
 };
 async function page(o) {
   const SB = require('../lib/site-browser.js');
