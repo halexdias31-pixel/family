@@ -696,8 +696,8 @@ const roomText_ = R => { const D = R.defaults || {}, kg = (k, d) => (k != null &
 const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; const stacks = [...new Set(lay.L.map(l => l.p.stack))], places = [];
   stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
     ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, k: lay.L.indexOf(l), ui: l.p.ui, fi: l.p.fi, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, group: o.group, i: (lay.R.objects || []).indexOf(o), w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
-  const d = Math.max(0, ...places.map(p => p.d)), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
-  return { room: { w: Math.max(gapX, x - gapX), d: d * 3, h }, places }; };
+  const d = Math.max(0, ...places.map(p => Math.max(p.d, ...p.holds.map(t => t.d)))), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
+  return { room: { w: Math.max(gapX, x - gapX), d, h }, places }; }; /* the floor as deep as the deepest place or object on it, no more (owner, 26 Dec: empty floor drew the objects too small to tap) */
 /* ITS ISOMETRIC VIEW (owner, 25 Dec: a 3D view of the room, black and white; 26 Dec: every object in it drawn the same 3D way as the room,
    never a flat picture on top): x along the back wall, y out from it, z up; the room, every place and every object solid faces (top, front,
    side) in the page's own colour, drawn back to front. An object is its kind's shape (data/room.json `shapes`: its name's, else its group's,
@@ -705,9 +705,9 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    height, so a printer is a printer's few boxes at the printer's own size. Of two objects whose outlines would fall on each other the larger
    (both, when alike) is made smaller about its foot till they fall on none. Each object says its name to a screen reader and, tapped, under
    the view. Pure. tools/checks/room-organiser.js */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, tap: 26, gapX: 20, depth: 30, tries: 60, shrink: 0.85, sides: 12 };
 const roomShape_ = (R, t) => { const S = (R && R.shapes) || {}; return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box || [['b', 0, 0, 0, 1, 1, 1]]; };
-const roomIso_ = (Pl, R) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
+const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
   const cyl = (x0, y0, z0, w, d, h) => { const cx = x0 + w / 2, cy = y0 + d / 2, ring = z => Array.from({ length: I.sides }, (_, i) => { const a = 2 * Math.PI * i / I.sides; return [cx + Math.cos(a) * w / 2, cy + Math.sin(a) * d / 2, z]; });
@@ -716,27 +716,30 @@ const roomIso_ = (Pl, R) => { const I = ROOM_ISO_, k = I.width / Math.max(1, (Pl
   const solid = (box, parts) => { const [x0, y0, z0, w, d, h] = box; return parts.map(p => ({ p, at: [x0 + p[1] * w, y0 + p[2] * d, z0 + p[3] * h, p[4] * w, p[5] * d, p[6] * h] }))
     .sort((a, b) => (a.at[0] + a.at[1] + a.at[2]) - (b.at[0] + b.at[1] + b.at[2])).map(q => (q.p[0] === 'c' ? cyl : faces)(...q.at).map(poly).join('')).join(''); };
   const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
-  const parts = [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
-  Pl.places.forEach(p => { keyed.push({ key: p.x + p.z, html: pill_('obj', { attrs: { class: 'room-place', role: null, tabindex: null, 'data-room-place': p.k, 'data-room-u': p.ui, 'data-room-f': p.fi }, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') }) });
+  const parts = bare ? [] : [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
+  Pl.places.forEach(p => { if (!(bare && p.holds.length)) keyed.push({ key: [p.x, p.z, 0], html: pill_('obj', { attrs: { class: 'room-place', role: null, tabindex: null, 'data-room-place': p.k, 'data-room-u': p.ui, 'data-room-f': p.fi }, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') }) });
     const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
-    p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, key: tx + p.z + 1, x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
+    p.holds.forEach(t => { const w = t.w * fit; objs.push({ t, key: [p.x, p.z, 1 + tx], x: tx, w, d: Math.min(t.d, p.d), z: p.z, g: 1 }); tx += w; }); });
   const boxOf = o => { const w = o.w * o.g, d = o.d * o.g; return [o.x + (o.w - w) / 2, (o.d - d) / 2, o.z, w, d, o.t.h * o.g]; };
   const rectOf = o => { const [x0, y0, z0, w, d, h] = boxOf(o), q = [].concat(...[z0, z0 + h].map(z => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]].map(([x, y]) => pt(x, y, z))));
     const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
   const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   objs.forEach((o, i) => { o.r = rectOf(o); for (let n = 0, hit; n < I.tries && (hit = objs.slice(0, i).filter(p => hits(o.r, p.r))).length; n++) hit.forEach(p => [p, o].filter(q => q.r.w >= Math.max(p.r.w, o.r.w) * I.shrink).forEach(q => { q.g *= I.shrink; q.r = rectOf(q); })); });
-  objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t);
-    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape) },
-      html: solid(boxOf(o), shape) }) }); });
-  keyed.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html));
-  over.sort((a, b) => a.key - b.key).forEach(o => parts.push(o.html)); /* the objects over every place: a shelf never hides what stands on the one below */
-  const xs = [], ys = []; [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]].forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
+  const xs = [], ys = []; (bare ? [].concat(...Pl.places.filter(p => !p.holds.length).map(p => [].concat(...faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab)))) : [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]]).forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
   const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
+  /* a finger's worth round every object (owner, 26 Dec: small objects hard to tap on an iPhone): an unseen tap area at least I.tap of the drawing's I.width */
+  const u = I.tap * (r - l) / I.width;
+  objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t), hw = Math.max(r.w, u), hh = Math.max(r.h, u), hit = [r.x + (r.w - hw) / 2, r.y + (r.h - hh) / 2, hw, hh];
+    over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape), 'data-room-hit': bare ? null : hit.map(n1).join(' ') },
+      html: (bare ? '' : '<rect x="' + n1(hit[0]) + '" y="' + n1(hit[1]) + '" width="' + n1(hw) + '" height="' + n1(hh) + '" fill="transparent" stroke="none"></rect>') + solid(boxOf(o), shape) }) }); });
+  /* painter's order from the geometry (owner, 26 Dec: the shelf above covers what stands below it): each stack, low to high, a board then what stands on it */
+  keyed.concat(over).sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).forEach(o => parts.push(o.html));
   return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
-/* one object alone, as its own picture for the add tags: an object on nothing, a set of shelves, a surface */
+/* one object alone, as its own picture for the add tags: an object on nothing, a set of shelves, a surface; only the object itself, never the
+   room's floor and walls round it nor a shelf under an object (owner, 26 Dec) */
 const roomOne_ = (R, t) => roomIso_({ room: { w: t.w, d: t.d, h: t.h }, places: t.shelves ? Array.from({ length: t.shelves }, (_, i) => ({ name: '', k: null, x: 0, z: i * t.h / t.shelves + ROOM_ISO_.slab, w: t.w, d: t.d, holds: [] }))
-  : [{ name: '', k: null, x: 0, z: t.at || 0, w: t.w, d: t.d, holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R);
+  : [{ name: '', k: null, x: 0, z: t.at || 0, w: t.w, d: t.d, holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R, true);
 const roomHtml_ = (R, bad) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
   return (bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : '') + (roomPlaces_(R).length ? roomIso_(roomPlacement_(R, roomBest_(R).lay), R) : ''); };
 let ROOM_ = null;
