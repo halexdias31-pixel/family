@@ -17,7 +17,7 @@ async function page(plant) {
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(q => ({ plant: q })))[Math.max(0, PAGE_PLANTS.indexOf(plant || ''))];
-const ONE = "return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])] }]";
+const ONE = "return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])], aside: aside.has(best[0]) }]";
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   const view = read('js/view.js').replace(p === 'boardco' ? "[].concat(x.exam_board == null ? [] : x.exam_board)" : '\0', "[].concat(x.exam_board || x.company || [])");
