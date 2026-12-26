@@ -285,7 +285,10 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    note where a copyright item was taken out. */
 /* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
-const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|item removed due to third[- ]party copyright.*|this item has been removed.*copyright.*)$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
+/* (26 Dec: ~1,464 papers hidden for a publisher's line read in mid-line, "Copyright © 2019 AQA and its licensors", "UCLES 2021 9709/12/M/J/21",
+   "P12345A © 2020 Pearson Education Ltd."; every line holding one is furniture. A note that a figure was taken out for third-party copyright is
+   NOT dropped: js/shared-lost.js LEARN_LOST_MARK_ reads it and withholds the question, which dropping it would show without its figure) */
 function words(text) {
   const all = text.split('\n'); let end = all.findIndex(l => PAPER_END.test(l.trim()));
   if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;

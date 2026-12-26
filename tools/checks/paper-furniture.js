@@ -6,7 +6,8 @@
 'use strict';
 const KEEP = ['Calculate how much copper is required to make 50 kg of brass.', 'Felted wool fabric hat', 'Give two factors that affect the rate.'];
 const DROP = ['\uf0a2\uf0a2\uf0a2\uf0a2        *P69554A0328*          Turn over', 'Answer … . . . . . . . . . . . . kg', 'Cost £ … . . . . . . . . . . .', '(i) … . . . . . . . . .',
-  'Driven gear … . . . . . . . . RPM', '*02*', 'Do not write', '3                          outside the', 'box', 'Your answer', 'Answer                  cm2', '1. … . . . . . . . . . . . . . . . . . . .', '\u2032\u2032\u2032\u2032        *P75437A0520*          Turn over'];
+  'Driven gear … . . . . . . . . RPM', '*02*', 'Do not write', '3                          outside the', 'box', 'Your answer', 'Answer                  cm2', '1. … . . . . . . . . . . . . . . . . . . .', '\u2032\u2032\u2032\u2032        *P75437A0520*          Turn over',
+  /* a publisher's line read mid-line (26 Dec: ~1,464 papers hidden for copyright) */ 'Copyright \u00a9 2019 AQA and its licensors. All rights reserved.', 'UCLES 2021 9709/12/M/J/21', 'P12345A \u00a9 2020 Pearson Education Ltd.', '\u00a9 OCR 2025 H556/01 Jun25'];
 function faults(plant) {
   const P = require('../gen/paper-pdfs.js'), L = require('../../js/shared-lost.js'), out = [];
   const words = plant === 'edge' ? t => t : P.words, fig = plant === 'ask' ? t => /diagram/.test(t) : L.learnFigNeed_;
@@ -70,8 +71,12 @@ function faults(plant) {
     if (M.fontGlyphs('AB \uf075\uf072', [{ t: '\uf075\uf072', family: 'ABCDEF+MT-Extra' }], /Wingdings/i) !== 'AB \uf075\uf072') out.push('a code only another font prints is replaced by a placeholder word'); }
   const T = P.wordsHtml('Index of export prices   Index of import prices\nAustralia     110     108\nNigeria     84     92\nUK     102     96\nA     Australia\nB     Nigeria\nC     UK');
   if (!/<td>Nigeria<\/td><td>84<\/td><td>92<\/td>/.test(T) || /<td>A<\/td>/.test(T)) out.push('a table read as lines (its columns lost), or a choice list made a table');
+  /* a figure taken out for third-party copyright: its note stays in the words and the question is withheld, in each board's wording */
+  { const lost = plant === 'copy' ? /\bcannot be reproduced\b[^.<]{0,40}\bcopyright\b/i : L.LEARN_LOST_MARK_;
+    ['This figure cannot be reproduced due to third-party copyright restrictions.', 'Figure 2 has been removed due to third party copyright restrictions.', 'The image has been omitted for third-party copyright reasons.'].forEach(n => {
+      if (words(n) !== n || !lost.test(n)) out.push('a figure taken out for copyright is not withheld (its note dropped, or not read): ' + JSON.stringify(n)); }); }
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
