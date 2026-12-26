@@ -8,7 +8,7 @@ const vm = require('vm');
 const PLANTS = {
   notags: t => t.replace('const fileTags_ = x =>', 'const fileTags_ = x => [] || '),
   always: t => t.replace("const switchOn_ = name =>", 'const switchOn_ = name => true ||'),
-  door: t => t.replace("if (!((SHARED_SETTINGS.taskCreate || {}).value || {}).on) return refuse_('err-not-authorised', 'off');", ''),
+  door: t => t.replace("if (!(SHARED_SETTINGS.taskCreate || {}).on) return refuse_('err-not-authorised', 'off');", ''),
 };
 const ID1 = 'FILEaaaaaaaaaa01', ID2 = 'FILEbbbbbbbbbb02';
 async function page(plant) {
@@ -18,7 +18,7 @@ async function page(plant) {
   const r = await pg.evaluate(([a, b]) => {
     const x = { kind: 'task', id: 'made-files', title: 'Made-up', sharedId: 'sh-1', madeBy: USER.personId, files: [a, b] };
     const off = card_(x, null, false, [x], [x]);
-    SHARED_SETTINGS.taskCreate = { value: { on: true } };
+    SHARED_SETTINGS.taskCreate = { on: true };
     const on = card_(x, null, false, [x], [x]), other = card_(Object.assign({}, x, { madeBy: 'P-someone-else' }), null, false, [x], [x]);
     return { off, on, other, word: sayRaw_({ w: 'upload' }) };
   }, [ID1, ID2]);
@@ -32,7 +32,7 @@ function door(read, plant) {
   const box = { S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, pidOf_: r => r.person_id, FOLDERS_: {}, findPerson: (n, id) => (id === 'P1' ? { person_id: 'P1' } : null),
     refuse_: (k, why) => ({ error: k, why }), Utilities: { newBlob: (d, m, n) => ({ n }), base64Decode: s => s },
     propFolder_: () => ({ createFile: b => { made.push(b); return { getId: () => 'NEWFILE0000001' }; } }) };
-  const run = on => { box.SHARED_SETTINGS = { taskCreate: { value: { on } } }; vm.runInNewContext(P(fn) + '\nthis.r = postTaskFile_({ personId: "P1", data: "aGk=", name: "a.txt", task: "t1" });', box); return box.r; };
+  const run = on => { box.SHARED_SETTINGS = { taskCreate: { on } }; vm.runInNewContext(P(fn) + '\nthis.r = postTaskFile_({ personId: "P1", data: "aGk=", name: "a.txt", task: "t1" });', box); return box.r; };
   const off = run(false);
   if (!off || !off.error || made.length) out.push('the file door keeps a file while adding is switched off: ' + JSON.stringify(off));
   const on = run(true);

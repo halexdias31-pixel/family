@@ -573,7 +573,7 @@ function postDocketImport_(body, action, began) {
      (none or more than one is said, never guessed), joined by the one sharing set (`people`) the task already holds its maker in. */
   if (S(body.words).trim()) {
     const extra = {}, day = v => (TASK_FORM_.moment.test(S(v)) ? S(v) : '');
-    (((SHARED_SETTINGS.newTask || {}).value || {}).details || []).forEach(f => /* no boxes before Add (owner, 24 Dec: details are tags after): the setting may be gone (live, 25 Dec: every add failed on it) */ { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
+    ((SHARED_SETTINGS.newTask || {}).details || []).forEach(f => /* no boxes before Add (owner, 24 Dec: details are tags after): the setting may be gone (live, 25 Dec: every add failed on it) */ { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
     const who = docketPeopleOf_(body.people); if (who.error) return jsonOut({ error: who.error }); const pids = who.pids;
     if (pids.length) extra.people = pids;
     const r = docketDo_(me, { do: 'add', words: S(body.words) }, extra); return jsonOut(r.ok ? { success: true, said: r.say } : { error: r.say }); }
@@ -583,7 +583,7 @@ function postDocketImport_(body, action, began) {
     const f = S(body.f), v = S(body.v).trim(), plan = docketPlanOf_(false, me);
     /* WHAT IT IS, PICKED IN MAKE (25 Dec: anyone makes their own LEGO check or room organiser): an activity whose kinds entry says `make` */
     const mk = f === 'activity' && (((typeof TASK_KINDS === 'object' && TASK_KINDS.activity) || {})[v] || {}).make === true;
-    if (!plan || ((((SHARED_SETTINGS.newTask || {}).value || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
+    if (!plan || (((SHARED_SETTINGS.newTask || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
     const t = plan.tasks.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
     if (!t) return jsonOut({ error: text_('err-docket-saved') });
     if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return jsonOut({ error: who.error }); t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; }
@@ -876,7 +876,7 @@ const AVAIL_SLOT_RE = /^(m|tu|w|th|f|sa|su)\d\d$/;
    its id, which the task's `files` (schema.json, a list of Drive ids) holds. While settings.json taskCreate.value.on is false it refuses and
    keeps nothing. tools/checks/task-files.js § */
 function postTaskFile_(body) {
-  if (!((SHARED_SETTINGS.taskCreate || {}).value || {}).on) return refuse_('err-not-authorised', 'off');
+  if (!(SHARED_SETTINGS.taskCreate || {}).on) return refuse_('err-not-authorised', 'off');
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   const data = S(body.data);
