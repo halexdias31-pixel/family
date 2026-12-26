@@ -17,6 +17,9 @@ const ROOT = path.join(__dirname, '..', '..');
 /* a maker's papers from its own pages: [{ paper_id, role, url, name }] */
 async function makerPapers(b, get) {
   const BP = require('../lib/board-papers.js'), seen = new Map();
+  /* a maker whose files sit at addresses its years fill (`at`: role → address with {yyyy}; `years`), with no listing page to read (INEP's ENEM) */
+  const fill = (t, yyyy) => String(t || '').replace(/\{yyyy\}/g, yyyy).replace(/\{yy\}/g, String(yyyy).slice(2));
+  for (const yyyy of [].concat(b.years || [])) Object.entries(b.at || {}).forEach(([role, u]) => { const f = { paper_id: fill(b.paper_id, yyyy), role, url: fill(u, yyyy), name: fill(b.title, yyyy) }; seen.set(f.paper_id + '|' + role, f); });
   const years = new Map();
   for (const ix of [].concat(b.index || [])) { const h = await get(ix); BP.specPages(b, h, ix).forEach(s => years.set(s.code, s.url)); }
   for (const [yyyy, url] of [...years].sort()) {

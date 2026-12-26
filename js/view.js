@@ -322,6 +322,13 @@ function nextStepsNow_(tasks) {
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
+  /* A STEP THAT SPLITS THE CARDS EXACTLY AS ONE ALREADY ON THE PATH ASKS NOTHING NEW (audit, 26 Dec: under Answer › Edexcel, Any exam then
+     Any key stage, GCSE being KS4 and A-Level KS5): its groups are that step's groups, renamed, so it is never offered. tools/checks/same-split.js */
+  const splitOf_ = f => detailAnswers_(tasks, f).map(l => l.map(spellKey_).sort().join('|'));
+  const sameSplit_ = (a, b) => { const ab = new Map(), ba = new Map(); for (let i = 0; i < a.length; i++) { if ((ab.has(a[i]) && ab.get(a[i]) !== b[i]) || (ba.has(b[i]) && ba.get(b[i]) !== a[i])) return false; ab.set(a[i], b[i]); ba.set(b[i], a[i]); } return true; };
+  const pathSplits_ = [...new Set(STUFF.filters.map(c => c.detail))].map(d => detailDef_(d)).filter(Boolean).map(splitOf_);
+  const holds_ = new Set((TASK_KINDS.steps || []).map(f => f.under).filter(Boolean)); /* a step others are asked under (a set, its questions) is how they are reached: never dropped (path-walk: KS2 Science sets named by their topic) */
+  for (let i = ok.length - 1; i >= 0; i--) { if (holds_.has(ok[i][0].detail)) continue; const s = splitOf_(ok[i][0]); if (pathSplits_.some(p => sameSplit_(p, s))) ok.splice(i, 1); }
   const vals = new Map(ok.map(([f]) => [f, detailAnswers_(tasks, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
     for (let i = 0; i < tasks.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
