@@ -13,7 +13,7 @@ const KEY = JSON.stringify({ one: 1, frame: { is: 'grid', at: 'grid' }, pieces: 
 const pad = (x, y) => Math.round(x * 100) + ',' + Math.round(1000 - y * 100), seg = (a, b) => [0, 0.25, 0.5, 0.75, 1].map(u => pad(a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))).join(' ');
 const RIGHT = seg([0, 0], [5, 5]), WRONG = seg([6, 1], [9, 1]);
 const PLANTS = { last: ['js/shared-mark-one.js', 'givenInks_(given).inks,', 'givenInks_(given).inks.slice(-1),'], scratch: ['js/learn.js', 'if (!(pad && pad.dataset.sends)) return;', ''],
-  none: ['js/mark-draw.js', 'rest.pop();', ''], dot: ['js/mark-draw.js', 'x !== s && (prev.made', '(prev.made'] };
+  none: ['js/mark-draw.js', 'rest.pop();', ''], dot: ['js/mark-draw.js', 'x !== s && (prev.made', '(prev.made'], key: ['js/view.js', '(learnPadIs_(x) ? learnWire_(x) : k)', 'k'] };
 function faults(read, plant) {
   const src = f => { const t = read(f), P = PLANTS[plant]; return P && P[0] === f ? t.replace(P[1], P[2]) : t; }, out = [];
   /* (a) the pad's drawing scores: the marker over every surface's line */
@@ -39,8 +39,10 @@ function faults(read, plant) {
   C.S('scratch:q1', { dataset: {} }); if (sent.length) out.push('the Draw pad on a card whose answer is not drawn was sent');
   C.S('scratch:q2', { dataset: { sends: '1' } }); if (sent.join() !== 'q2') out.push('the Draw pad on a drawn answer was not sent as that answer (sent ' + sent.join() + ')');
   if (!/sends: done == null && String\(t\)\.indexOf\(LEARN_SCRATCH_\) === 0 && learnPadIs_\(x\)/.test(L)) out.push('the pad says it sends without asking whether its answer is drawn (learnPadIs_)');
+  /* the Draw tool's pad on a drawn answer is keyed by the answer's own key (learnWire_), the one learnGiven_ reads, not the card's (live, 26 Dec: `task:q:…`) */
+  if (!/learnPad_\(x, LEARN_SCRATCH_ \+ \(learnPadIs_\(x\) \? learnWire_\(x\) : k\)\)/.test(src('js/view.js'))) out.push('the Draw pad on a drawn answer is not keyed by the answer (js/view.js learnPad_ with learnWire_)');
   return out;
 }
 module.exports = { fail: 'a drawing on the Draw pad is not marked, or a double tap does not take back one line', pass: 'the figure and the Draw pad both marked (right on either), the pad scratch on other cards, a double tap one line back',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'only the last surface marked', p: 'last' }, { what: 'the pad on a no-drawing card sent', p: 'scratch' }, { what: 'a double tap takes back nothing', p: 'none' }, { what: 'the double tap\'s dot kept', p: 'dot' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'only the last surface marked', p: 'last' }, { what: 'the pad on a no-drawing card sent', p: 'scratch' }, { what: 'a double tap takes back nothing', p: 'none' }, { what: 'the double tap\'s dot kept', p: 'dot' }, { what: 'the pad keyed by the card, not the answer', p: 'key' }] };
 if (require.main === module) { const f = faults(p => fs.readFileSync(path.join(ROOT, p), 'utf8'), null); f.forEach(x => console.error('draw-either: ' + x)); console.log('draw-either: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
