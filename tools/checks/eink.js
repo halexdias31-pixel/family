@@ -66,7 +66,7 @@ function backendFaults(plant) {
     if (!sent.success || pic !== ['eink-pic', '~ ' + E.refreshMinutes, '* ' + want].join('\n')) out.push('the screen does not show the sent card as the one mechanism derived it: ' + JSON.stringify(sent) + ' ' + String(pic).slice(0, 60));
     if (String(want).length < 6000) out.push('the derived picture is not the panel\'s 5000 bytes: ' + String(want).length + ' base64 characters');
     call('POWN', { op: 'sync', path: 'type=Questions', words: 'Questions', lines: ['A line'] });
-    if (!/^eink-list\n/.test(screen(r.key))) out.push('a sync after a sent card does not show the list again'); }
+    if (screen(r.key).split('\n')[0] !== 'eink-list') out.push('a sync after a sent card does not show the list again'); }
   const nw = call('POWN', { op: 'renew' });
   if (!nw.key || nw.key === r.key || screen(r.key) !== refused || !/^eink-list\n/.test(screen(nw.key))) out.push('a renewed key did not retire the old one');
   return out;

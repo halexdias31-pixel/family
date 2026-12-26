@@ -38,9 +38,9 @@ function faults(read, plant) {
   if (a < 0 || b < 3) return out.concat('js/learn.js has no imageOf_ … sendTap_');
   const { JSDOM } = require('jsdom'), W = new JSDOM('<article class="card"><p>Mend the gate</p><span data-f="price">£9</span><button data-do="card-tool">Send</button></article>').window;
   const card = W.document.querySelector('article'), el = W.document.querySelector('button'), shared = []; let svg = '';
-  const base = { LEARN_: { shotW: 300, shotH: 200 }, XMLSerializer: W.XMLSerializer, encodeURIComponent, location: { origin: 'https://atfamily.co.uk', pathname: '/' }, pathAddr_: () => '#type=Task',
+  const base = { LEARN_: { shotW: 300, shotH: 200 }, XMLSerializer: W.XMLSerializer, encodeURIComponent, location: { origin: 'https://made-up.test', pathname: '/' }, pathAddr_: () => '#type=Task',
     document: { styleSheets: [], body: W.document.body, createElement: n => W.document.createElement(n) }, getComputedStyle: () => ({ backgroundColor: 'rgb(255, 255, 255)', color: 'rgb(0, 0, 0)', fontFamily: 'serif' }),
-    Image: function () { Object.defineProperty(this, 'src', { set: v => { svg = decodeURIComponent(v.replace(/^data:image\/svg\+xml;charset=utf-8,/, '')); } }); } };
+    Image: function () { Object.defineProperty(this, 'src', { set: v => { svg = decodeURIComponent(v.slice(v.indexOf(',') + 1)); } }); } };
   const src = L.slice(a, b);
   try { vm.runInNewContext(src + ';imageOf_(card);', Object.assign({}, base, { card })); } catch (e) { return out.concat('imageOf_ throws: ' + e.message); }
   if (!svg || /£9|data-f="price"/.test(svg)) out.push('the card\'s picture keeps its price (children never see prices), or no picture was made');
@@ -48,7 +48,7 @@ function faults(read, plant) {
   try { vm.runInNewContext(src.replace('const imageOf_ = ', 'let imageOf_ = ') + ';imageOf_ = () => ({ then: ok => ok({ png: 1 }) });sendTap_(el);', Object.assign({}, base, { el, STORE: {}, paint: () => {}, URL: { createObjectURL: () => '' },
     File: function (parts, name, o) { this.name = name; this.type = o.type; },
     navigator: { canShare: () => true, share: o => { shared.push(o); return { catch: () => {} }; } } })); } catch (e) { return out.concat('sendTap_ throws: ' + e.message); }
-  if (shared.length !== 1 || !(shared[0].files || []).length || shared[0].files[0].type !== 'image/png' || shared[0].url !== 'https://atfamily.co.uk/#type=Task') out.push('Send does not hand the phone\'s share sheet the card\'s picture and its link: ' + JSON.stringify(shared));
+  if (shared.length !== 1 || !(shared[0].files || []).length || shared[0].files[0].type !== 'image/png' || shared[0].url !== 'https://made-up.test/#type=Task') out.push('Send does not hand the phone\'s share sheet the card\'s picture and its link: ' + JSON.stringify(shared));
   return out;
 }
 module.exports = {
