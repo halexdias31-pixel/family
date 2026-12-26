@@ -11,6 +11,7 @@ function faults(read, plant) {
   let sh = read('tools/ledger-cards.sh'), pages = read('.github/workflows/pages.yml'), bw = read('tools/lib/build-wait.js'), build = read('tools/build.js');
   if (plant === 'nowait') sh = sh.replace(/^wait$/m, '');
   if (plant === 'build') build = build.replace("await require('./lib/build-wait.js').before(name, process.env);", '');
+  if (plant === 'early') pages = pages.replace('      - name: The back end is live\n', '      - name: x\n        run: bash tools/ledger-cards.sh\n$&');
   if (plant === 'late') bw = bw.replace("const STEPS = ['split-library', 'public-words'];", "const STEPS = ['learn-paths'];");
   /* the reads: each `( curl ... ) &`, then `wait` before the end */
   const bg = (sh.match(/^\( curl /mg) || []).length, reads = (sh.match(/\?cards=\w+/g) || []).length;
@@ -18,7 +19,11 @@ function faults(read, plant) {
   if (!/^wait$/m.test(sh) || sh.search(/^wait$/m) < sh.lastIndexOf('( curl ')) out.push('tools/ledger-cards.sh does not wait for its reads before it ends');
   /* the deploy: the fetch in the background, the build after its rows are read, waiting for it to finish */
   const fetchAt = pages.indexOf('PUBLIC_WORDS_READ='), buildAt = pages.indexOf('BUILD_WAIT_FILE=');
-  if (fetchAt < 0 || buildAt < 0 || fetchAt > buildAt || !/words\.read" \] && exit 0/.test(pages)) out.push('pages.yml does not fetch the public words beside the build, after the rows are read and before the build finishes');
+  if (fetchAt < 0 || buildAt < 0 || fetchAt > buildAt || !/words\.read" \] && /.test(pages)) out.push('pages.yml does not fetch the public words beside the build, after the rows are read and before the build finishes');
+  /* what runs before the new backend reads neither the Ledger nor the backend (the git copy of the words and the last walk's file do not) */
+  const live = pages.indexOf('- name: The back end is live'), early = live < 0 ? '' : pages.slice(pages.indexOf('  deploy:'), live);
+  ['ledger-cards.sh', 'public-words.js --fetch', 'machine-cards.js', 'jobs-wait.js', 'build.js'].forEach(t => { if (early.includes(t)) out.push('pages.yml runs ' + t + ' before the back end is live'); });
+  if (live < 0) out.push('pages.yml no longer waits for the back end');
   if (!/PUBLIC_WORDS_READ\)/.test(read('tools/public-words.js'))) out.push('tools/public-words.js does not say when it has read the rows (PUBLIC_WORDS_READ)');
   if (!build.includes("await require('./lib/build-wait.js').before(name, process.env);")) out.push('tools/build.js does not wait for the public words before the steps that touch them');
   /* the wait itself, run: it holds before split-library until the file exists, and every step before it leaves data/q/w alone */
@@ -40,4 +45,4 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'the deploy runs in turn what can run side by side, or derives twice', pass: 'the deploy reads the Ledger at once, fetches the words beside the build, and derives machine-cards once',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a Ledger read not waited for', p: 'nowait' }, { what: 'the build not waiting', p: 'build' }, { what: 'the wait after split-library', p: 'late' }, { what: 'the key blind to the Ledger cards', p: 'blind' }] };
+  breaks: [{ what: 'a Ledger read not waited for', p: 'nowait' }, { what: 'the build not waiting', p: 'build' }, { what: 'the wait after split-library', p: 'late' }, { what: 'the key blind to the Ledger cards', p: 'blind' }, { what: 'the Ledger read before the backend is live', p: 'early' }] };
