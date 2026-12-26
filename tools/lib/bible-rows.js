@@ -15,11 +15,17 @@ const paperOf = b => (b.t && b.t.id !== 'bible' ? b.t.id : 'bible') + '-' + b.n;
 /* one record per chapter: its parents as fields (subject, writing, book, w_chapter), its edition when the writing has two (the Mishnah in Hebrew
    and in English), `_at` the book's place, `_in` its book's words file (index.gen). because: site.form */
 const twice = () => { const n = {}; works().forEach(t => { n[t.writing] = (n[t.writing] || 0) + 1; }); return n; };
+/* A LARGE TEXT'S WORDS A FILE A CHAPTER (index `split`: the Talmud, Hadith ...; a book's file of them would be megabytes for one card): its
+   chapter's `_in` is its book's key and its own id, so opening a card fetches that chapter's words alone. */
+const inOf = (b, id) => paperOf(b) + (b.t && b.t.split ? '.' + String(id).replace(/[^\w-]+/g, '-') : '');
 const rows = () => { const S = ACT().writings, two = twice();
-  return [].concat(...books().map(b => b.parts.map(([say, id], i) => Object.assign({ _in: paperOf(b), row_id: String(id || i + 1),
+  return [].concat(...books().map(b => b.parts.map(([say, id], i) => Object.assign({ _in: inOf(b, id || i + 1), row_id: String(id || i + 1),
     name: /^Chapter /.test(say) ? b.book + ' ' + id : say, subject: S, writing: b.t.writing || WORK, book: b.book, _at: b.n, w_chapter: String(id || i + 1), lib_has: 'text' },
     two[b.t.writing] > 1 ? { translationOrEdition: b.t.text } : {})))); };
 /* a book's words: each chapter's verses, a line each, its number first; [supplied] words as plain words. because: persons (a person reads best in their own language) */
-const words = b => Object.fromEntries(T.chapters(b).map((vs, i) => [String((b.parts[i] || [])[1] || i + 1),
-  { text: vs.map((v, j) => (j + 1) + ' ' + String(v).replace(/^#\s*/, '').replace(/\[([^\]]*)\]/g, '$1')).join('\n') + (b.t && b.t.id !== 'bible' ? '\nSource: ' + b.t.source + (b.t.url ? ', ' + b.t.url : '') + ' (' + b.t.licence + ')' : '') }])); /* attribution on every page read but the Bible's own, as text-rows does */
-module.exports = { DIR, WORK, works, books, rows, words, paperOf };
+const words = b => { const num = T.numbered(b); return Object.fromEntries(T.chapters(b).map((vs, i) => [String((b.parts[i] || [])[1] || i + 1),
+  { text: vs.map((v, j) => (num ? '' : (j + 1) + ' ') + String(v).replace(/^#\s*/, '').replace(/\[([^\]]*)\]/g, '$1')).join('\n') + (b.t && b.t.id !== 'bible' ? '\nSource: ' + (b.source || b.t.source) + ((b.url || b.t.url) ? ', ' + (b.url || b.t.url) : '') + ' (' + (b.licence || b.t.licence) + ')' : '') }])); }; /* attribution on every page read but the Bible's own, as text-rows does; a book's own source and licence where it names them */
+/* each words file of a book: its key (index.gen) and its words; a split text's one a chapter (inOf). */
+const files = b => { const w = words(b); if (!(b.t && b.t.split)) return [[paperOf(b), w]];
+  return b.parts.map(([, id], i) => { const k = String(id || i + 1); return [inOf(b, k), { [k]: w[k] }]; }); };
+module.exports = { DIR, WORK, works, books, rows, words, files, paperOf, inOf };
