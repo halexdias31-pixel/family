@@ -5,7 +5,7 @@
 'use strict';
 const OUT = /^(\.github\/|\.claude\/|css\/|tools\/|backend\/|attic\/|shots\/|node_modules\/|data-private\/|data\/gen\/keys\/|data\/facts\.json$|\.cache\/|out\/|check\/|__pycache__\/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)/;
 const EINK = /^tools\/eink\/(install\.(html|js)|eink\.(bin|md5))$/;
-function served(files) { return files.filter(f => f && ((!OUT.test(f) && !/(^|\/)\.gitignore$/.test(f) && (!/^docs\//.test(f) || /^docs\/policies\//.test(f))) || EINK.test(f))); }
+function served(files) { return files.filter(f => f && ((!OUT.test(f) && f.split('/').pop() !== '.gitignore' && (!/^docs\//.test(f) || /^docs\/policies\//.test(f))) || EINK.test(f))); }
 module.exports = { served };
-if (require.main === module) { const { execSync } = require('child_process'), g = a => execSync('git ls-files ' + a, { maxBuffer: 1 << 28 }).toString().split('\n');
+if (require.main === module) { const { execSync } = require('child_process'), g = a => execSync('git ls-files ' + a, { maxBuffer: Infinity }).toString().split('\n');
   process.stdout.write(Array.from(new Set(served([].concat(g(''), g('--others --ignored --exclude-standard'), ['commit.txt'])))).join('\n') + '\n'); }

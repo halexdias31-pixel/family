@@ -3,7 +3,7 @@
    with the CI key, in GEN_KEYS_.parts parts (a set's part from its id, genKeysPart_, the same sum in the tool); each part is one file in a
    Drive folder only this script's owner holds; marksGenSet_ (post-marks.gs) reads a set's keys from its part. tools/checks/keys-private.js */
 const GEN_KEYS_ = { folderProp: 'GEN_KEYS_FOLDER_ID', folderName: '@family. Generated keys', hashProp: 'GEN_KEYS_H_', parts: 16 };
-function genKeysPart_(pid) { let n = 0; S(pid).split('').forEach(ch => { n = (n * 31 + ch.charCodeAt(0)) % 65521; }); return n % GEN_KEYS_.parts; }
+function genKeysPart_(pid) { let n = 0; S(pid).split('').forEach(ch => { n += ch.charCodeAt(0); }); return n % GEN_KEYS_.parts; }
 function genKeysFolder_(make) {
   const props = PropertiesService.getScriptProperties(); let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty(GEN_KEYS_.folderProp))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }

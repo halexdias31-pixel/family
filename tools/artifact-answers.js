@@ -13,5 +13,5 @@ function scan(root) {
   return out;
 }
 module.exports = { scan };
-if (require.main === module) { const root = process.argv[2] || '_site', f = scan(root); f.slice(0, 20).forEach(x => console.error('artifact-answers: ' + x));
+if (require.main === module) { const root = process.argv[2] || '_site', f = scan(root); f.forEach(x => console.error('artifact-answers: ' + x));
   console.log('artifact-answers: ' + (f.length ? f.length + ' file(s) serve answers' : 'no answer in ' + root)); process.exit(f.length ? 1 : 0); }
