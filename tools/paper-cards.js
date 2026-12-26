@@ -27,11 +27,11 @@ async function main() {
   const base = LIVE ? SITE : await SB.serve();
   let browser = await chromium.launch(); /* relaunched if it dies mid-walk */
   /* THE PAPERS THE LAST WALK HID, WALKED AGAIN (owner, 26 Dec: 2,364 papers hidden by older walks were never seen again, a hidden paper not being
-     offered): with --prev, up to --unhide N of them (default 1500, a seeded turn so every run takes the next) are offered on this walk's own pages
+     offered): with --prev, every one of them is offered on this walk's own pages
      only, their rows' `broken` dropped from the slices it fetches, so a paper that passes now leaves the file; the deploy's own rules
      (machine-cards.js) still withhold any row of it that cannot be shown whole. */
   const UNHIDE = (() => { const pf = LIVE && arg('--prev', ''); if (!pf || !fs.existsSync(pf)) return new Set(); const all = Object.keys(JSON.parse(fs.readFileSync(pf, 'utf8')).failed || {});
-    const seed = String(Date.now() / 864e5 | 0); return new Set(all.sort((a, b) => hash(seed + a) - hash(seed + b)).slice(0, +arg('--unhide', 1500))); })();
+    return new Set(all); })();
   const ctx = async () => { const c = await browser.newContext(Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }));
     if (UNHIDE.size) await c.route('**/data/q/**/*.json*', async r => { try { const res = await r.fetch(), j = await res.json();
       if (j && j.status && Array.isArray(j.rows)) j.rows.forEach(x => { if (x && UNHIDE.has(x.paper_id)) delete j.status[x.row_id]; });
