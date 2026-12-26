@@ -7,7 +7,7 @@
 const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400, pipeTop: 40, pipeRoom: 110, scoreY: 42 };
 let FB_RUN_ = null;
 function flappyBoard_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  return '<canvas class="flappy" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="Flappy Bird"></canvas>';
+  return '<canvas class="flappy" style="touch-action:none;max-height:none" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="Flappy Bird"></canvas>';
 }
 /* ONE ROUND'S STATE, pure (tools/checks/game-tasks.js steps it): a new round, one frame, a flap. */
 const fbNew_ = () => ({ y: FB_.h / 2, vy: 0, pipes: [], score: 0, frame: 0, dead: false });
@@ -47,7 +47,7 @@ function emulatorBoard_(x) {
   const own = emuOwn_();
   return (own.length ? pill_('row', { html: own.map((g, i) => pill_('choice', { attrs: { class: 'emu-own' }, data: { i }, text: String(g.name || '') })).join('') }) : '')
     + pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: EMU_ACCEPT_, 'aria-label': String((x && x.title) || '') } })] })
-    + '<canvas class="emu" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas><div class="emu-host"></div>';
+    + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas><div class="emu-host"></div>';
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return; emuPlay_(b, b.files[0]); });
@@ -159,7 +159,7 @@ function racerBoard_(x) {
   const places = RACE_LIST_ || [];
   if (!RACE_LIST_) { RACE_LIST_ = []; get_('data/race-maps/index.json').then(L => { RACE_LIST_ = Array.isArray(L) ? L : []; paint(); }); }
   return pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') })
-    + '<canvas class="race" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
+    + '<canvas class="race" style="touch-action:none;max-height:none" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
 }
 /* A MAP'S ROADS, pure: the file's points (decimetres east, north) joined by each road's indices, in metres. */
 const raceRoads_ = map => { const P = (map && map.pts) || []; return ((map && map.roads) || []).map(r => ({ w: Math.max(3, (r[2] || 60) / 10), line: (r[5] || []).map(i => [P[3 * i] / 10, P[3 * i + 1] / 10]) })).filter(r => r.line.length > 1); };
@@ -179,6 +179,14 @@ const raceDraw_ = (c, R) => { const x = c.getContext && c.getContext('2d'); if (
   x.fillStyle = css.color; x.font = gameFont_(css, 1); x.fillText(Math.round(S.m) + ' m', 8, 24); };
 const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, RACE_HELD_ = {};
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = RACE_KEYS_[e.key]; if (!k || !RACE_RUN_ || !RACE_RUN_.c.isConnected) return; e.preventDefault(); RACE_HELD_[k] = t === 'keydown'; }));
+/* A FINGER DRIVES (live walk, iPhone 13, 26 Dec: arrows only, so a phone could not play): held on the map the car goes; left or right of its
+   middle third it turns that way; let go, it coasts. tools/checks/game-width.js */
+const raceTouch_ = e => { const c = e.target && e.target.closest && e.target.closest('canvas.race'); if (!c || !RACE_RUN_ || RACE_RUN_.c !== c) return; e.preventDefault();
+  if (e.type === 'pointerup' || e.type === 'pointercancel') { RACE_HELD_.up = RACE_HELD_.left = RACE_HELD_.right = false; return; }
+  if (e.type === 'pointermove' && !e.buttons && e.pointerType === 'mouse') return;
+  const r = c.getBoundingClientRect(), f = (e.clientX - r.left) / (r.width || 1); RACE_HELD_.up = true; RACE_HELD_.left = f < 1 / 3; RACE_HELD_.right = f > 2 / 3; };
+document.addEventListener('pointerdown', raceTouch_, { passive: false }); document.addEventListener('pointermove', raceTouch_, { passive: false });
+document.addEventListener('pointerup', raceTouch_); document.addEventListener('pointercancel', raceTouch_);
 /* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
   get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };
