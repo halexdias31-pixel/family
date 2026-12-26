@@ -19,9 +19,10 @@ function faults(read, p) {
   if (!require('../artifact-answers.js').scan(d).length) out.push('the artifact scan passes a served file holding an answer');
   /* THE KEYS FOLDER ITSELF, even holding no answer field the scan knows, fails the artifact */
   fs.mkdirSync(path.join(d, 'data', 'gen', p === 'dir' ? 'kept' : 'keys'), { recursive: true }); fs.writeFileSync(path.join(d, 'data', 'gen', p === 'dir' ? 'kept' : 'keys', 'P-X.json'), '{}');
-  if (!require('../artifact-answers.js').scan(d).some(x => /data\/gen\/keys/.test(x))) out.push('the artifact scan passes a served data/gen/keys folder');
+  const KEYS = 'data/gen/keys/';
+  if (!require('../artifact-answers.js').scan(d).some(x => x.indexOf(KEYS.slice(0, -1)) !== -1)) out.push('the artifact scan passes a served data/gen/keys folder');
   /* LIVE: a generated set's keys path must answer 404 itself (tools/live-check.js), not merely "not ok" */
-  if (!/r\.status !== 404/.test(lc) || !/data\/gen\/keys\//.test(lc)) out.push('the live check does not require 404 for a generated set\'s keys path');
+  if (!/r\.status !== 404/.test(lc) || lc.indexOf("'" + KEYS + "'") === -1) out.push('the live check does not require 404 for a generated set\'s keys path');
   fs.rmSync(d, { recursive: true, force: true });
   if (/data\/gen\/keys\//.test(pm.slice(pm.indexOf('function marksGenSet_'), pm.indexOf('\n}\n', pm.indexOf('function marksGenSet_'))))) out.push('the backend reads a generated set\'s keys from the site');
   return out;

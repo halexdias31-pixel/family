@@ -172,7 +172,9 @@ async function ownTask(w) {
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   /* ITS LISTS ASKED AGAIN, AS THE SITE'S OWN WRITE DOES (view.js writeTask_: the write, then kindAsks_), then again while it is not back: a
      write answered before the backend's lists hold it is no failure of the site. */
-  let back = false; for (let i = 0; i < 60 && !(back = held()); i++) { if (i % 10 === 0) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
+  /* WHILE f HOLDS, the account's lists asked again every 5 s, for 30 s */
+  const reask = async f => { for (let i = 0; i < 60 && f(); i++) { if (i % 10 === 0) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); } };
+  let back = false; await reask(() => !(back = held()));
   if (!back) out.push('the task just made did not come back in the account\'s tasks within 30 s (its lists asked again three times)');
   /* TASK › WHOSE › MADE BY ME, as a person taps it */
   w.eval('pathGo_({ t: "clear" })'); await wait(2000);
@@ -192,8 +194,7 @@ async function ownTask(w) {
   /* THE DELETE'S ANSWER FIRST, THEN ITS LISTS ASKED AGAIN EVERY 5 S (deploy 51905635469, 26 Dec: the write answered ok, but the one re-ask at 5 s
      went out before the backend held the delete; its stale lists put the task back and nothing asked again, so "not deleted" while it was).
      The same as the make above: a list asked before the write landed is no failure of the site. */
-  for (let i = 0; i < (FETCH_MS + 30000) / 500 && !gone.length && held(); i++) await wait(500);
-  for (let i = 0; i < 60 && held(); i++) { if (i % 10 === 0) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
+  await until(() => gone.length || !held(), 240); await reask(held);
   if (held()) out.push('the task made was not deleted by the one write (' + JSON.stringify(gone).slice(0, 200) + ')');
   /* AND ANY LEFT BY AN EARLIER RUN (one whose Delete failed), deleted the same way: one's own, titled as this check titles them */
   const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : [])'
@@ -317,7 +318,7 @@ if (require.main === module) (async () => {
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
   /* WEBKIT'S SIGN-IN ALONGSIDE (deploy speed, 26 Dec): its own process (Playwright) with a made-up handle, so it walks while the jsdom walks below
      do, not after them; it still runs whole and its faults count as before. The speed runs stay last and alone: they time taps, so nothing shares the CPU. */
-  const browsers = bad.length ? Promise.resolve([]) : webkitSignIn().catch(e => ['WebKit sign-in: ' + String(e).slice(0, 200)]);
+  const browsers = bad.length ? Promise.resolve([]) : webkitSignIn().catch(e => ['WebKit sign-in: ' + String(e)]);
   if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* signed out, every person a public card (owner, 26 Dec, #3035) */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   /* WARM THE NEW DEPLOYMENT FIRST (11 Dec, run 48816679877: the first sign-in after a new Apps Script version took 12.1 s, the next 5.2 s):
