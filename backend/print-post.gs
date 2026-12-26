@@ -78,11 +78,12 @@ function printHomeOf_(row) {
 }
 /* THE ADDRESS A PRICE IS ASKED FOR (street, town, postcode, country). */
 const printAddr_ = ship => ({ street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code });
+/* WHAT A PRICE IS ASKED WITH: one copy of each book ({ pages, pod }), posted to addr by the setting's shipping. */
+const printCostAsk_ = (books, addr) => ({ line_items: books.map(b => ({ page_count: b.pages, pod_package_id: b.pod, quantity: 1 })), shipping_address: addr, shipping_option: PRINT_().shipping });
 /* LULU'S PRICE FOR THE PACK SENT THERE (pounds, with its currency), or null when Lulu would not say. */
 function printCost_(pages, ship) {
   try {
-    const j = luluCall_('post', '/print-job-cost-calculations/', { line_items: [{ page_count: pages, pod_package_id: printPod_(pages), quantity: 1 }],
-      shipping_address: printAddr_(ship), shipping_option: PRINT_().shipping });
+    const j = luluCall_('post', '/print-job-cost-calculations/', printCostAsk_([{ pages, pod: printPod_(pages) }], printAddr_(ship)));
     const v = Number(j.total_cost_incl_tax);
     return isFinite(v) ? { amount: v, currency: S(j.currency) || SHARED_SETTINGS.currency } : null;
   } catch (e) { return null; }
@@ -125,7 +126,7 @@ function printPdfQuote_(pages, ship) {
   let books = pages.map(n => printPdfBindPure_(n, PRINT_()));
   if (books.some(b => !b)) return { accepted: true, why: 'a PDF is over the page cap' };
   const addr = Object.assign(printAddr_(ship), ship.street2 ? { street2: ship.street2 } : {}, ship.phone_number ? { phone_number: ship.phone_number } : {});
-  const ask = () => call(PRINT_QUOTE_PATHS_[1], { line_items: books.map(b => ({ page_count: b.pages, pod_package_id: b.pod, quantity: 1 })), shipping_address: addr, shipping_option: PRINT_().shipping });
+  const ask = () => call(PRINT_QUOTE_PATHS_[1], printCostAsk_(books, addr));
   let cost = ask(); const refused = [];
   /* Lulu's own saddle-stitch limit decides: refused, the books are coil or perfect bound instead (no limit typed here) */
   if (!urlFetchOk_(cost.code) && books.some(b => b.binding === 'saddle')) { refused.push({ code: cost.code, said: bare(cost.text) }); books = pages.map(n => printPdfBindPure_(n, PRINT_(), true)); cost = ask(); }
