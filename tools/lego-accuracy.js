@@ -6,7 +6,10 @@
 // Reports: pieces found, part right, colour right, both right; the set worked out (top 1, out of every set); % complete worked out vs true.
 // SURE, MEASURED (owner: a result only when sure): each batch's photo-to-photo agreement and each set's match margin (js/lego-check.js), with
 // whether that batch's count and that set were right; their gates (LegoCheck.threshold) go to --sure <file> (data/rebrickable/sure.json).
-// Usage: node tools/lego-accuracy.js --ldraw <ldraw dir> [--data data/rebrickable] [--sets 6] [--distract 40] [--seed 1] [--shakes 3] [--png dir] [--sure file]
+// NO RULER: no box or sheet is read; each photo is drawn at its own zoom (0.7-1.4 of the usual, seeded) and the scale is worked out from the
+// pieces alone (js/lego-recog.js scaleFromPieces) against the set's own parts (--scale pieces: the set number typed, as the page does) or the
+// whole library (--scale library: no set typed); the scale's error is reported.
+// Usage: node tools/lego-accuracy.js --ldraw <ldraw dir> [--scale ruler|pieces|library] [--data data/rebrickable] [--sets 6] [--distract 40] [--seed 1] [--shakes 3] [--png dir] [--sure file]
 'use strict';
 const fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -15,7 +18,9 @@ const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js')
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
 const VERBOSE = process.argv.includes('-v'), WSET = arg('--weight', null), // --weight name=value: one of the recogniser's weights, for tuning on the tune half
   GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3), SURF = require('./lego-surfaces.js').SURFACES[arg('--surface', 'sheet')];
+if (!['ruler', 'pieces', 'library'].includes(arg('--scale', 'ruler'))) throw new Error('--scale: ruler, pieces or library');
 if (!SURF) throw new Error('--surface: one of ' + Object.keys(require('./lego-surfaces.js').SURFACES).join(' '));
+const SCALE = arg('--scale', 'ruler'), NORULER = SCALE !== 'ruler', ZOOM = require('./lego-surfaces.json').zoom, scaleErr = [];
 const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const colours = read('colors.json'), sets = read('sets.json'), total = {}; sets.forEach(s => total[s[0]] = s[3]);
 const shard = {}, getShard = (dir, k) => shard[dir + k] || (shard[dir + k] = read(dir + '/' + D.shardOf(k) + '.json'));
@@ -60,7 +65,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     const truthCounts = {}; kept.forEach(p => { const k = Mat.key(p.part, p.color); truthCounts[k] = (truthCounts[k] || 0) + 1; });
     // BATCHES as the owner makes them: up to BATCH pieces; what does not fit the box in the first photo goes to the next batch, and every
     // shake of a batch holds the same pieces (another seed is tried if a shake cannot fit them all).
-    const batches = [], queue = kept.slice(), conf = {};
+    const batches = [], queue = kept.slice(), conf = {}, mineP = new Set(inv(s).p.map(r => r[0])), setRefs = refs.filter(r => mineP.has(r.part));
     for (let b = 0; queue.length; b++) {
       let mine = queue.splice(0, BATCH); const photos = [];
       for (let k = 0; k < SHAKES; k++) {
@@ -68,7 +73,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
         for (let tr = 0; tr < 8; tr++) { seed = SEED * 7919 + test.indexOf(s) * 131 + b * 17 + k * 1000 + tr * 100003;
           pl = R_.layout(mine, getTris, opt, seed); if (pl.length === mine.length || k === 0) break; }
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
-        const r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light }), seed);
+        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom }), seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
         // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
@@ -76,7 +81,8 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
           for (let i = 0; i < W2 * H2; i++) dd.set([0, 2, 4].map(k => Number('0x' + tan.slice(k, k + 2))), i * 3);
           for (let y = 0; y < r.h; y++) dd.set(r.rgb.subarray(y * r.w * 3, (y + 1) * r.w * 3), ((y + P) * W2 + P) * 3);
           img = { w: W2, h: H2, data: dd, ch: 3 }; sheet = Rec.scaleFromSheet(img, [opt.boxW * ldu, opt.boxH * ldu]); r.truth.forEach(t => { t.x += P; t.y += P; }); }
-        const got = Rec.recognise(img, r.mmPerPx, refs, pal, { sheet, coloursOf: p => (getShard('part', p)[p] || {}).c });
+        let mm = r.mmPerPx; if (NORULER) { const sc = Rec.scaleFromPieces(img, SCALE === 'pieces' ? setRefs : refs); scaleErr.push(sc ? Math.abs(sc.mmPerPx / r.mmPerPx - 1) : Infinity); mm = sc ? sc.mmPerPx : null; }
+        const got = mm ? Rec.recognise(img, mm, refs, pal, { sheet, coloursOf: p => (getShard('part', p)[p] || {}).c }) : Object.assign([], { textured: false }); got.noRuler = NORULER;
         // each drawn piece is matched to the found piece nearest its centre (within 6 mm); a found piece claimed twice is two pieces merged
         const claim = new Map();
         r.truth.forEach(t => { S.pieces++; let best = null, bd = 6 / r.mmPerPx;
@@ -105,7 +111,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     if (TOL && estKnown.verdict != null) { S.decided++; if (estKnown.verdict === truthV) S.decidedRight++; }
     // SURE as the card says it (no set typed): the gates measured on the tune half (--gates), the verdict decided on the set worked out
     const rough = batches.some(ph => ph.some(g => g.textured)); if (rough) S.rough = (S.rough || 0) + 1;
-    if (GATES && !(rough && !GATES.textured) && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
+    if (GATES && !(rough && !GATES.textured) && !(NORULER && !GATES.pieces) && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
     S.sets++; if (worked === s) S.setRight++; S.marginS.push({ v: LC.margin(ranked), right: worked === s });
     const again = redo(s);
     if (DUMP) DUMPED.push({ set: s, whole, truth: truthCounts, again, photos: batches.map(ph => ph.map(got => Mat.count([[Rec.again(got, refs, pal, inv(s))]]))), ranked: ranked.slice(0, 5).map(r => [r.set, r.score]) }); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === whole) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
@@ -120,7 +126,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
   const agT = LC.threshold(S.agreeS);
   const T = { agree: agT != null ? agT : S.agreeMin.length ? Math.min(...S.agreeMin) : null, agreeSeparates: agT != null, margin: LC.threshold(S.marginS), tol }, fmt = v => v == null ? 'none (never sure)' : v.toFixed(3);
   const above = (L, t) => t == null ? '0/' + L.filter(x => x.right).length : L.filter(x => x.right && x.v >= t).length + '/' + L.filter(x => x.right).length;
-  if (arg('--sure', null)) fs.writeFileSync(arg('--sure'), JSON.stringify(Object.assign({ _about: 'tools/lego-accuracy.js: the LEGO check\'s sure gates, measured (js/lego-check.js)', sets: S.sets, batches: S.wBatches, seed: SEED, shakes: SHAKES }, T)));
+  if (arg('--sure', null)) fs.writeFileSync(arg('--sure'), JSON.stringify(Object.assign({ _about: 'tools/lego-accuracy.js: the LEGO check\'s sure gates, measured (js/lego-check.js)', sets: S.sets, batches: S.wBatches, seed: SEED, shakes: SHAKES }, NORULER ? { pieces: true } : {}, T)));
   const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : 'n/a';
   const lines = [
     `pieces drawn: ${S.pieces} in ${S.sets} sets x ${SHAKES} shaken photos; library ${libSize} parts (${refs.length} references)`,
@@ -132,7 +138,8 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     `sure gates (lowest value above every wrong answer): agreement ${fmt(T.agree)} (right batches at or above it: ${above(S.agreeS, T.agree)}), set margin ${fmt(T.margin)} (right sets at or above it: ${above(S.marginS, T.margin)})`,
     `tolerance from this run: ${JSON.stringify(tol)}; ${GATES ? 'gates read from ' + arg('--gates') + ': ' + JSON.stringify({ agree: GATES.agree, margin: GATES.margin, tol: GATES.tol }) : 'no gates read'}`,
     `verdict with the read tolerance (set known): decided ${S.decided}/${S.sets}, right ${S.decidedRight}/${S.decided}`,
-    `sure as the card says it (read gates, set worked out): ${S.sureN}/${S.sets} sure, right ${S.sureRight}/${S.sureN}; on a textured surface (never sure until gates are measured there): ${S.rough || 0}/${S.sets} sets`,
+    `sure as the card says it (read gates, set worked out): ${S.sureN}/${S.sets} sure, right ${S.sureRight}/${S.sureN}; on a textured surface (never sure until gates are measured there): ${S.rough || 0}/${S.sets} sets${NORULER ? '; no ruler (never sure until gates are measured with none): ' + S.sets + '/' + S.sets + ' sets' : ''}`,
+    ...(NORULER ? [`scale from the pieces (no ruler): ${scaleErr.length} photos, none found ${scaleErr.filter(e => e === Infinity).length}; error median ${(100 * (scaleErr.slice().sort((a, b) => a - b)[scaleErr.length >> 1] || 0)).toFixed(1)}%, within 5% ${scaleErr.filter(e => e <= 0.05).length}/${scaleErr.length}, worst ${(100 * Math.max(...scaleErr.filter(isFinite), 0)).toFixed(1)}%`] : []),
     `% complete with the set known: mean error ${(S.pctErr.reduce((a, b) => a + b, 0) / (S.pctErr.length || 1)).toFixed(1)} points; complete/incomplete right ${S.completeRight}/${S.sets} (nothing missing, said complete: ${S.wholeRight}/${S.whole}; pieces missing, said incomplete: ${S.completeRight - S.wholeRight}/${S.sets - S.whole})`];
   if (DUMP) fs.writeFileSync(DUMP, JSON.stringify(DUMPED));
   if (VERBOSE) console.log('part mistakes', S.wrong.join(' '));
