@@ -8,13 +8,13 @@
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question';
 const LOST = 'return out.filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x) && !lostGlyphs_(x));';
 const DROP = 'if (L && STUFF.filters.length === STUFF.base.length'; /* js/shell.js doorTaken_ */
-const SPELL = ".replace(/(?:%[C-F][0-9A-F](?:%[89AB][0-9A-F])+)+/g,"; /* js/shell.js pathAddr_ */
+const SPELL = "m => { try { return decodeURIComponent(m); } catch (e) { return m; } }); return q ?"; /* js/shell.js pathAddr_, its letters written as themselves */
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 3000,
     js: t => { t = t.replace(LOST, LOST.replace('!lostGlyphs_(x))', '!lostGlyphs_(x) && !(/^Q-1MA1-2506-2F-3[a-z]*$/.test(x.row_id) && LEARN.words[learnWire_(x)]))'));
       if (plant === 'fresh') t = t.replace(DROP, 'if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length');
-      if (plant === 'escaped') t = t.replace(SPELL, '.replace(/^\\b$/g,');
+      if (plant === 'escaped') t = t.replace(SPELL, 'm => m); return q ?');
       return t; } });
   try {
     await SB.settled(pg, { timeout: 20000 });
