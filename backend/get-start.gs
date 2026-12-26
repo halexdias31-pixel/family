@@ -14,8 +14,7 @@ function getRun_(p, migrated) {
   const tRun = readKind_('person');
   const runWait = who ? authWaitMins_(who) : 0;
   if (runWait > 0) {
-    return jsonOut({ error: text_('too-many-wrong-pins-try-again-in') + runWait
-                          + (runWait === 1 ? ' minute.' : ' minutes.') });
+    return jsonOut({ error: pinsWaitSaid_(runWait) });
   }
   if (!who || !holdsSite_(who) || !authCheckPin_(tRun, who, S(p.pin))) {
     if (who && holdsSite_(who)) authWrong_(tRun, who);

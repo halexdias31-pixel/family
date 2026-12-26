@@ -715,9 +715,7 @@ function jsonOut(obj) {
     obj.unwritten = missed;
     if (obj.success) {
       delete obj.success;
-      obj.error = 'Nothing was saved for: '
-        + missed.map(x => x.tab + '.' + x.detail).join(', ')
-        + '. Those columns are not in the sheet — deploy and reload, or open the site once as an admin.';
+      obj.error = text_('write-missed', { list: missed.map(x => x.tab + '.' + x.detail).join(', ') });
     }
   }
   /* NO CHILD'S SURNAME LEAVES BY THIS DOOR — the owner, 10 Oct: § */
