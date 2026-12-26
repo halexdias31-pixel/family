@@ -17,7 +17,7 @@ function run(read, tracked, b) { const plant = b && b.plant;
   const qs = R.filter(r => r.kind === 'question');
   if (plant === 'twice') { const q = qs.find(x => x.paper_id !== docs[1].paper_id && docs.find(d => d.paper_id === x.paper_id).key_stage === docs[1].key_stage); qs.push(Object.assign({}, q, { paper_id: docs[1].paper_id, _w: q.paper_id })); }
   docs.forEach(d => { if (d.tier) out.push(d.paper_id + ' (' + d.name + ') carries a tier, ' + d.tier + ': a UK view, never @family content');
-    if (!/^(Reading level|Nível de leitura|Level) \d+$/.test(String(d.web_level || ''))) out.push(d.paper_id + ' (' + d.name + ') has no derived level'); });
+    if (!/^(Reading level|Level) \d+$/.test(String(d.web_level || ''))) out.push(d.paper_id + ' (' + d.name + ') has no derived level'); });
   const ks = new Map(docs.map(d => [d.paper_id, d.key_stage])), words = {}, said = q => { const w = q._w || q.paper_id, f = path.join(ROOT, 'data', 'gen', w + '.json');
     if (!(w in words)) words[w] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
     return require('../lib/qgen.js').sansNumbers(String(((words[w] || {})[q.row_id] || {}).html || '').replace(/<[^>]*>/g, '')); };
