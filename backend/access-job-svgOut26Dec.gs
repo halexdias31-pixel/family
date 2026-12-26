@@ -6,17 +6,8 @@
 /* A ROW THAT CANNOT MOVE NEVER BLOCKS THE REST (26 Dec: one row that would not serve back stopped every batch at its head): its id kept in
    SVG_OUT_SKIP, the row left exactly as it was, the next run takes the rows after it; the proof still counts it */
 function svgOutSkip_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SVG_OUT_SKIP') || '[]'); } catch (err) { return []; } }
-/* THE FIRST ROWS ONLY (26 Dec: findAll over 300 million characters, twice, and 150 rows of Drive files outran Apps Script's six minutes, every
-   call answered with an error page): the finder walked only until `limit` rows not skipped are found */
 let SVG_OUT_N_ = FIGS_JOB_BATCH;
-function svgOutFirst_(limit) {
-  const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
-  const skip = svgOutSkip_(), f = sh.createTextFinder(FIGS_FIND_SVG_()).useRegularExpression(true), rows = [], seen = {};
-  for (let c = f.findNext(); c && rows.length < limit; c = f.findNext()) { const n = c.getRow(); if (n < 2 || seen[n]) continue; seen[n] = 1;
-    const id = libCellIn_(sh.getRange(n, 1).getValue()); if (skip.indexOf(id) === -1) rows.push({ row: n, id: id }); }
-  return rows;
-}
-function svgOutRead_() { return { headers: ['id', 'row'], rows: svgOutFirst_(SVG_OUT_N_).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
+function svgOutRead_() { return { headers: ['id', 'row'], rows: figsFirst_(SVG_OUT_N_, FIGS_FIND_SVG_, svgOutSkip_()).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
 function svgOutWrite_(r) { const why = figsMoveRow_(r._row); if (!why) return '';
   const skip = svgOutSkip_(); if (skip.indexOf(r.id) === -1) { skip.push(r.id); PropertiesService.getScriptProperties().setProperty('SVG_OUT_SKIP', JSON.stringify(skip.slice(-300))); }
   return ''; }
@@ -25,7 +16,7 @@ function svgOutBatch_(n) { const m = MIGRATIONS.find(x => x.id === 'svg-out-26de
   SVG_OUT_N_ = Math.max(1, Math.min(FIGS_JOB_BATCH, Number(n) || FIGS_JOB_BATCH));
   try { said = m.run(); } catch (err) { error = String((err && err.message) || err); }
   /* left: 0 when no row not skipped still holds a drawing, else 1 (more to do); counted whole only by the proof */
-  return { said: said, error: error, left: svgOutFirst_(1).length, skipped: svgOutSkip_().length, bytes: bookBytes_(libBookId_()) }; }
+  return { said: said, error: error, left: figsFirst_(1, FIGS_FIND_SVG_, svgOutSkip_()).length, skipped: svgOutSkip_().length, bytes: bookBytes_(libBookId_()) }; }
 function svgOutJob_() {
   return { parts: [{ tab: LIB_FILES.questions.tab, read: svgOutRead_, from: t => t.rows, to: r => ({ row: r.row + ' moved' }), write: r => svgOutWrite_(r) }],
     said: l => { libGenBump_(); return l.length + ' library row(s) had their drawings kept once as Drive files, a reference in their place (each served back exactly as it was)'; } };
