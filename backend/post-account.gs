@@ -556,6 +556,40 @@ function docketPeopleOf_(raw) {
     pids.push(pidOf_(same[0])); }
   return { pids: pids };
 }
+/* ONE DETAIL WRITTEN ONTO A LIST TASK (the New task card's tags, and a shared task's): people joined by first name or handle (with the writer),
+   notes, an activity Make offers (`mk`), a when or deadline a day or moment. The error said, or ''. */
+function docketEditOne_(t, f, v, me, mk) {
+  if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return who.error; t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; return ''; }
+  if (f === 'notes') { t.notes = v.slice(0, LINE_MAX); return ''; }
+  if (mk) { t.activity = v; return ''; }
+  if (TASK_FORM_.moment.test(v)) { t[f] = v; return ''; }
+  return text_('err-docket-saved');
+}
+/* A PLAN'S TASKS SAVED BACK INTO ITS PERSON'S OWN CELL, one write. */
+function docketPlanSave_(plan, pid) {
+  const rest = Object.assign({}, plan.got || {}); delete rest.lists;
+  const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
+  if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('err-docket-saved') });
+  return postSavePerson_({ personId: pid }, 'todo', cell);
+}
+/* WHAT ANYONE ON A SHARED TASK MAY CHANGE (owner.json Sharing: full access, everyone on it; the New task card's tags: due, notes, people):
+   exactly the New task card's details (settings.json newTask), written to the one stored task, so everyone on it sees it; nothing else (no
+   title, kind or schema detail), and done stays each person's own (owner, 25 Dec). A task on someone's list, `<maker id>:<task id>`
+   (sharedTasksOf_), is written into its maker's own cell, by its maker, a person on it, or the maker's accepted parent; a task of the
+   tasks tab by the one write (taskWrite_, which keeps it to the people on it), people by the one sharing set (taskSet_).
+   tools/checks/shared-edit.js. because: should.once+persons */
+function docketSharedEdit_(me, sid, f, v) {
+  if ((((SHARED_SETTINGS.newTask || {}).details) || []).indexOf(f) < 0 || !v) return { error: text_('err-not-authorised') };
+  const m = /^([^:]+):(.+)$/.exec(sid), V = taskViewer_(me), myId = S(pidOf_(me));
+  if (!m) { const r = f === 'people' ? taskSet_({ kind: 'task', id: sid, who: v }, V) : taskWrite_({ kind: 'task', item: { task_id: sid, [f]: v } }, V);
+    return r && r.ok ? { success: true } : { error: (r && r.error) || text_('err-docket-saved') }; }
+  const maker = findPerson('', m[1]), plan = maker && docketPlanOf_(false, maker), t = plan && plan.tasks.find(x => x && S(x.id) === m[2] && !S(x[DELETED_F]));
+  if (!t) return { error: text_('err-not-found') };
+  const on = myId === S(pidOf_(maker)) || listOf_(t.people).indexOf(myId) !== -1 || [].concat(V.family || []).map(S).indexOf(S(pidOf_(maker))) !== -1;
+  if (!on) return { error: text_('msg-that-is-not-yours-to-change') };
+  const bad = docketEditOne_(t, f, v, me, false); if (bad) return { error: bad };
+  return docketPlanSave_(plan, pidOf_(maker)); /* the maker's cell, one write (its answer as the New task card's tags have it) */
+}
 function postDocketImport_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
@@ -571,6 +605,9 @@ function postDocketImport_(body, action, began) {
     const who = docketPeopleOf_(body.people); if (who.error) return jsonOut({ error: who.error }); const pids = who.pids;
     if (pids.length) extra.people = pids;
     const r = docketDo_(me, { do: 'add', words: S(body.words) }, extra); return jsonOut(r.ok ? { success: true, said: r.say } : { error: r.say }); }
+  /* A SHARED TASK'S DETAIL (owner.json Sharing, 11 Dec: sharing is full access; live walk, 26 Dec: a child's change on a shared task was written
+     to the tasks tab under the maker's id and the task's, a row that is not there, so it never reached the maker): `shared` names it. */
+  if (S(body.shared).trim()) { const r = docketSharedEdit_(me, S(body.shared).trim(), S(body.f), S(body.v).trim()); return r && typeof r.getContent === 'function' ? r : jsonOut(r); }
   /* A DETAIL AFTER ADDING (owner, 25 Dec: due time, notes and people are optional tags on the task once added): `edit` names the task just
      added (its title, the newest of that title in their own cell), `f` one of the newTask details, `v` its value; one write of the cell. */
   if (S(body.edit).trim()) {
@@ -580,14 +617,8 @@ function postDocketImport_(body, action, began) {
     if (!plan || (((SHARED_SETTINGS.newTask || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
     const t = plan.tasks.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
     if (!t) return jsonOut({ error: text_('err-docket-saved') });
-    if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return jsonOut({ error: who.error }); t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; }
-    else if (f === 'notes') t.notes = v.slice(0, LINE_MAX);
-    else if (mk) t.activity = v;
-    else if (TASK_FORM_.moment.test(v)) t[f] = v; else return jsonOut({ error: text_('err-docket-saved') });
-    const rest = Object.assign({}, plan.got || {}); delete rest.lists;
-    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
-    if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('err-docket-saved') });
-    return postSavePerson_({ personId: target }, 'todo', cell); }
+    const bad = docketEditOne_(t, f, v, me, mk); if (bad) return jsonOut({ error: bad });
+    return docketPlanSave_(plan, target); }
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), localIso_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);

@@ -748,7 +748,7 @@ function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0
   const dl = tickMin_(x.deadline), dlAt = /T\d\d:\d\d/.test(String(x.deadline || '')) ? String(x.deadline).slice(LEARN_.hmAt, LEARN_.hmEnd) : '';
   /* PEOPLE ON EVERY SHARED TASK THAT HAS THEM (owner, 13 Dec: lessons showed their place but not their people): each person on it but the
      viewer, by the name the viewer is shown (sharePeople_); one rule for every task. tools/checks/card-people.js */
-  const who = [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !(USER && String(USER.personId || '') === p)).map(p => ((sharePeople_().find(q => q.personId === p) || {}).title || '').split(/\s+/)[0]).filter(Boolean);
+  const who = [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
   const title = String(x.title || '').split('\n')[0];
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, deadline: dl == null ? '' : [dateTags_(dl, x, t0, d0), dlAt].filter(Boolean).join(' \u00b7 '), length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
     in: '' /* NO HOW SOON (owner, 13 Dec): it repeated the date; the weekday tag says Today, Tomorrow or Overdue (tickDayWord_) */, place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
@@ -866,6 +866,13 @@ const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || [])
 const taskSetOf_ = x => { const k = pickKey_(x); if (k in TASK_SET) return TASK_SET[k]; const me = USER && USER.personId, list = listOf_;
   if (taskOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.target_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
+/* A PERSON ON A TASK, SAID (owner, 13 Dec: first names; live walk, 26 Dec: a shared task's people came as raw ids): one the viewer is shown
+   (sharePeople_) by first name, by their id or handle; else, on a shared task, the handle the server said (sharedRowPure_ sends handles,
+   never ids); an id is never said. tools/checks/shared-people-names.js. because: persons */
+const personHandle_ = h => String(h || '').replace(/^@+/, '').toLowerCase();
+const personMe_ = p => !!USER && (String(USER.personId || '') === String(p) || (!!USER.handle && personHandle_(USER.handle) === personHandle_(p)));
+const personSay_ = (p, x) => { const q = sharePeople_().find(o => o.personId === p || (o.handle && personHandle_(o.handle) === personHandle_(p)));
+  return q ? String(q.title || q.handle || '').split(/\s+/)[0] : x && x.sharedId ? String(p).replace(/^@+/, '') : ''; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
@@ -873,7 +880,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
 const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
-   subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
+   subscription with the backend's public key (the one action `task`, mode `push`), and the secret address token the service worker (sw.js)
    asks with, kept in the device's cache, never in the page's storage. Each person is sent their own tasks only (backend/push.gs). */
 const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
@@ -933,18 +940,22 @@ function linkTap_() {
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
    them (tasks.gs taskSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
 const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(defOf_(x) || {}).list));
-/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its details as the one change picker draws them (js/view.js changePills_), written
-   by the one door to the shared row itself (tasks.gs taskWrite_: a member writes it), so everyone on it sees the change. */
-const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
-const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
-  [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
+/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner.json Sharing, 11 Dec: full access): by the New task card's own tags and no others
+   (settings.json newTask: due, notes, people), one typeable box each, Enter writing it to the one stored task (js/sign.js sharedEdit_,
+   backend post-account.gs docketSharedEdit_). Never a raw detail of the schema, never an id (live walk, 26 Dec: a child's Share listed every
+   detail, Unit to Deleted, as a change, and its people as ids). Its people said by name (personSay_). tools/checks/shared-edit.js */
+const sharedChange_ = x => (x.sharedId ? [].concat(SHARED_SAID_[x.sharedId] ? [pill_('said', { text: SHARED_SAID_[x.sharedId] })] : [],
+  NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: [pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' })] }) }))) : []);
+const sharedWho_ = x => [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
+const sharePart_ = x => (!taskShareable_(x) ? [] : x.sharedId ? [].concat(sharedWho_(x).length ? [pill_('said', { text: sharedWho_(x).join(' \u00b7 ') })] : [], sharedChange_(x))
+  : [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]);
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
   saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, task: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function taskPills_(x) {
-  const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
+  const ppl = USER && x && x.id && !x.sharedId /* a shared task's people are added by its People tag (sharedChange_) */ && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
   if (!ppl.length && !pr.length && !typed.length) return '';
   const k = pickKey_(x), set = taskSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'task-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
@@ -1038,7 +1049,7 @@ const printTap_ = el => { const op = el.dataset.op;
   return op === 'ask' ? printAskTap_(el) : op === 'status' ? printCheckTap_(el) : printDeclineTap_(el); };
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
    papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
-   chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
+   chosen, the backend (backend/email-sheet.gs, the one action `task`, mode sheet) emails them the sheet with its PDF. Then it says so, and
    "Mark the emailed answers" reads the entries and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
 function sheetPills_(x) {
@@ -1063,7 +1074,7 @@ function sheetTap_(el) {
 }
 /* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
    sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
-   (backend/eink.gs, the one action `item`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
+   (backend/eink.gs, the one action `task`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
    address (the backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
    the key. because: should.once+owner */
 const EINK = { said: '', key: '' };

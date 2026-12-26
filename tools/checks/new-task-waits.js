@@ -8,10 +8,10 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let s = read('js/sign.js');
-  if (p === 'blank') s = s.replace("const has = {}; NEW_.busy = true; NEW_.said = v; paint();", "const has = {}; NEW_.busy = true; NEW_.said = ''; paint();");
-  if (p === 'edit') s = s.replace("if (!NEW_.last) return; NEW_.busy = true; NEW_.said = v; paint();", "if (!NEW_.last) return; NEW_.busy = true; NEW_.said = ''; paint();");
+  if (p === 'blank') s = s.replace("const has = {}; NEW_.said = v;", "const has = {}; NEW_.said = '';");
+  if (p === 'edit') s = s.replace("NEW_.busy = true; NEW_.said = v; paint();", "NEW_.busy = true; NEW_.said = ''; paint();");
   const fn = name => (new RegExp('^function ' + name + '\\([\\s\\S]*?\\n\\}\\n', 'm').exec(s) || [''])[0];
-  const add = fn('newTaskAnswer_'), edit = fn('newTaskEdit_');
+  const add = fn('newTaskAnswer_'), edit = fn('newTaskEdit_') + ((/^const newTagVal_ = [^\n]*/m.exec(s) || [''])[0]);
   if (!add || !edit) return ['js/sign.js newTaskAnswer_ or newTaskEdit_ not found'];
   const says = d => /^(Walk the dog|Friday)$/.test(String(d)) ? '' : JSON.stringify(d);
   const once = (call, fail) => { const C = { USER: { personId: 'P1' }, NEW_: { has: {}, last: 'Walk the dog', said: '' }, painted: [], NEW_DETAILS_: () => [], newIso_: d => String(d),
