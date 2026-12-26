@@ -518,7 +518,7 @@ function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SET
   if (CURRIC_LANG_[0] !== DETAIL_PAINT_) CURRIC_LANG_ = [DETAIL_PAINT_, lang_()]; /* the language asked once a paint, never once a record (learn-paths: 1.3 s of a build) */
   const k = CURRIC_LANG_[1] + '|' + (own || '') + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C, own)); return CURRIC_OF_.get(k); }
 function curriculumNow_(d, C, own) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length && !own) return {};
-  const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))], cs = own ? [own] : [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))];
+  const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))]; let cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]; if (own) cs = [own];
   const say = s => s.split(' ')[1], skillIn = {}; /* a skill is its code; its statement is said when its tag is tapped (cardSays_) */ sk.forEach(s => { skillIn[say(s)] = countryName_(s.split(' ')[0]); });
   return { country: cs.map(countryName_), skill: sk.map(say), skillIn }; } /* each skill's own country (`skillIn`), for a card under a chosen country */
 /* A CARD'S TAGS IN THE ORDER THE PERSON WAS ASKED (sweep, 22 Dec: a card said century before tradition after the path asked tradition first):
