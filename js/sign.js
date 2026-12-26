@@ -118,6 +118,6 @@ function signPinDigit_(d) {
     if (d.token) { USER.token = d.token; saveUser_(); }
     SIGN.said = { w: 'pin-changed' }; paint(); });
 }
-function signOut_() { USER = null; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; SIGN.busy = false; saveUser_(); load(); } /* SIGNING OUT CHANGES ONLY THE DATA, NEVER WHERE YOU ARE (owner, 5 Dec: rule 1). */
+function signOut_() { USER = null; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; SIGN.busy = false; saveUser_(); if (typeof STUFF === 'object' && STUFF) STUFF.fresh = true; /* a step the guest has nothing under leaves the address, as on a fresh load (shell.js doorTaken_) */ load(); } /* SIGNING OUT CHANGES ONLY THE DATA, NEVER WHERE YOU ARE (owner, 5 Dec: rule 1). */
 /* THE DIGIT KEYS, and any pill beside them. */
 const signKeys_ = (more) => pill_('row', { html: '1234567890'.split('') /* a phone's keypad order (the owner's demo, 6 Dec) */.map(d => pill_('choice', { do: 'sign-digit', data: { d }, text: d })).concat(more || []) });

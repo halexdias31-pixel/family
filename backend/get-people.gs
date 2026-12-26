@@ -56,8 +56,8 @@ function tutorOut_(r, i, name, qp, placesTab) {
 /* THE NAME ON A CARD (owner, 26 Dec): the whole name only for one known to be an adult (a date of birth at or over the age where they live),
    else the first name alone: an age not known is never taken as grown up. */
 function publicName_(r) { return relationsOf_(r).adultAge ? (personDisplayName(r) || fmtName_(r)) : kidFirst_(r); }
-function personPublic_(r) {
-  return { personId: pidOf_(r), title: publicName_(r), handle: S(r.handle), role: ROLE_LABEL, shared_with: [S(TASK_STORE_KINDS.guest)] };
+function personPublic_(r, guest) { /* A GUEST IS TOLD A FIRST NAME ONLY (owner, 26 Dec): nothing on a guest's page, a hidden key included, carries more than the card shows. tools/checks/guest-no-hidden.js */
+  return { personId: pidOf_(r), title: guest ? kidFirst_(r) : publicName_(r), handle: S(r.handle), role: ROLE_LABEL, shared_with: [S(TASK_STORE_KINDS.guest)] };
 }
 
 /* THE EARLIEST YEAR STORED: any qualification's year received or their first lesson on the site (the earliest date of a job they were
@@ -117,7 +117,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     /* EVERYBODY IS LISTED (owner, 25 Dec): every person's card goes to every viewer, signed out and children included; no per-person
        switch hides one. The card says only what its person made public: a tutor's profile (they made it public by teaching), else the
        name alone (nameFor_: an under-18 by first name only) and the handle. tools/checks/everybody-listed.js. because: owner */
-    if (!meAsked) (payload.everybody = payload.everybody || []).push(personPublic_(r)); /* signed out: the public card alone, a tutor's too (no fact of theirs is marked public) */
+    if (!meAsked) (payload.everybody = payload.everybody || []).push(personPublic_(r, true)); /* signed out: the public card alone, a tutor's too (no fact of theirs is marked public) */
     else if (teaches_(r)) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */
       const qp = qualsParts_(r);
