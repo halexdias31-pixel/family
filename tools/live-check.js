@@ -127,7 +127,7 @@ async function walk(path, signed, own) {
   /* SIGNED OUT, EVERY PERSON A PUBLIC CARD (owner, 26 Dec, #3035; backend/get-people.gs personPublic_): Person draws person cards, and no
      tutor profile or private fact reaches a guest: a card carries its id, public name, handle, role and sharing, nothing a profile adds. */
   if ((path || [])[0] === 'Person' && !missed.length) {
-    const g = w.eval('(() => { const P = typeof screenAll_ === "function" ? screenAll_().filter(x => x.kind === "person") : []; const PRIV = ["teaches", "town", "rate", "price", "quals", "qualifications", "photo", "photos", "venues", "availability", "dbs", "manager", "email", "phone", "dob", "date_of_birth", "last_name", "lastName", "address", "postcode"];'
+    const g = w.eval('(() => { const P = typeof screenAll_ === "function" ? screenAll_().filter(x => x.kind === "person" && x.personId && x.type !== "venue") /* people, not the places the Person screen also draws */ : []; const PRIV = ["teaches", "town", "rate", "price", "quals", "qualifications", "photo", "photos", "venues", "availability", "dbs", "manager", "email", "phone", "dob", "date_of_birth", "last_name", "lastName", "address", "postcode"];'
       + ' const has = v => v != null && v !== "" && !(Array.isArray(v) && !v.length); return { cards: document.querySelectorAll("#s-stuff article.card").length, people: P.length, leak: P.map(x => PRIV.filter(k => has(x[k])).map(k => (x.handle || x.personId) + "." + k)).flat().slice(0, 5) }; })()');
     if (!g.cards || !g.people) missed.push('no person card drawn for a guest' + at);
     if (g.leak.length) missed.push('a tutor profile or private fact reached a guest: ' + g.leak.join(', ') + at);
