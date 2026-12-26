@@ -21877,8 +21877,8 @@
    "_derived": "WORDS THE SITE DERIVES (a detail's name by label_, a kind, an end, a subject), keyed by their English in lower case, in each language; js/shared-country.js sayWords_ reads them, tools/words-lang.js fails when a Finder step, kind or end has none.",
    "derived": {
     "pt-BR": {
-     "cars": "carros",
-     "parts": "peças",
+     "carmodels": "modelos de carro",
+     "carparts": "peças de carro",
      "elements": "elementos",
      "events": "acontecimentos",
      "figures": "personagens",
