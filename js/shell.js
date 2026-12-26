@@ -846,7 +846,10 @@ function* nextWarmSteps_(base, field, value) {
   }
 }
 /* the empty door's step back, remembered (view.js doorEmpty_): always true, so the door still steps back */
-const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1]; if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
+const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
+  /* AN ADDRESS NAMING A VALUE NOTHING HOLDS DROPS IT (owner's link to a withheld paper, 26 Dec: "Any set", and Any never moved on): on the
+     address's own first paint, a step it named that empties the screen leaves the address too, so what it says is what shows. tools/checks/addr-drop.js */
+  if (STUFF.fresh && L && STUFF.filters.length === STUFF.base.length) STUFF.base.pop(); if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
@@ -1043,9 +1046,9 @@ function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => 
 /* ONE KEPT PATH PER PERSON (owner, 21 Dec): each person (or the guest) has their own last path on this device; one never opens another's. */
 function pathKey_() { return 'familyPath:' + (USER ? (USER.personId || '_me') : '_guest'); }
 let PATH_MOVED_ = false;
-function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (tap) PATH_MOVED_ = true; keepSet_(pathKey_(), { a }); if (a === (location.hash || '')) return;
+function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (tap) { PATH_MOVED_ = true; STUFF.fresh = false; /* a tap: the address is the person's own now */ } keepSet_(pathKey_(), { a }); if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = [];
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.fresh = true; /* its first paint may drop what nothing holds (doorTaken_) */
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
   p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ detail: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ detail: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first detail */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') { /* an old address that was making something: nothing is added on the site (owner, 13 Dec) */ } else STUFF.base.push({ detail: k, value: v }); }); /* a value in any language: chosen by its English word (shared-levels.js spellKey_) */ STUFF.base = addrOrder_(STUFF.base); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
