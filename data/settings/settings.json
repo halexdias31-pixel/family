@@ -11704,7 +11704,7 @@
      "because": "world",
      "id": "pr.peano",
      "name": "Natural numbers",
-     "statement": "There is a first number, and every number has a next one (Peano)."
+     "statement": "One more: there is a first number, and every number has one more after it, its next (Peano)."
     },
     "defs": {
      "pr.successor": {
