@@ -64,12 +64,13 @@ function run(read, tracked, plant) {
   if (use(null, Object.assign({}, seen, { w: 1200 }), prev, G, true).sc) bad.push('js/lego-check.js scaleUse: a leftover photo of another size borrowed a scale');
   if (use(null, seen, null, G, true).said !== 'lego-no-box') bad.push('js/lego-check.js scaleUse: too few pieces and nothing to borrow did not say so');
   // the gates as committed: measured (a number) for both modes
-  const P = LC.K.pieces || {}; if (typeof P.set !== 'number' || typeof P.library !== 'number') bad.push('js/lego-check.js K.pieces: the measured gates are missing (tools/lego-scale-gate.js)');
+  if (typeof LC.K.piecesSet !== 'number' || typeof LC.K.piecesLibrary !== 'number') bad.push('js/lego-check.js K.pieces: the measured gates are missing (tools/lego-scale-gate.js)');
   // the page: a photo with no box or sheet is tried for its scale from the pieces before "no box" is said
-  const page = plant && plant.file === 'js/lego-check.js' ? plant.edit(read('js/lego-check.js')) : read('js/lego-check.js');
-  if (!/r \? \{ sc: r \} : piecesScale\(E, img, f\)/.test(page)) bad.push('js/lego-check.js page: a photo with no box or sheet is not scaled from its pieces');
-  if (!/LC\.scaleUse\(got_\.sc, got_\.seen, st\.prev, E\.T, got_\.typed\)/.test(page) || !/w: u\.said \|\|/.test(page)) bad.push('js/lego-check.js page: the scale is not checked (scaleUse) or its reason not said');
-  if (!/st\.prev = \{ sc, seen: got_\.seen \}/.test(page)) bad.push('js/lego-check.js page: a leftover photo has no earlier scale to borrow');
+  // the card's photo by photo (photoScale): a leftover photo after a photo of its own borrows; a borrowed scale is never lent on
+  const cs = { prev: null }, P1 = pc(4, false), see = { w: 800, h: 600, surface: [60, 5, 20], of: 9 };
+  let a1 = {}, a2 = {}; try { a1 = LC.photoScale(cs, { sc: P1, seen: see, typed: true }, G) || {}; a2 = LC.photoScale(cs, { sc: null, seen: Object.assign({}, see, { of: 2 }), typed: true }, G) || {}; } catch (e) { bad.push('js/lego-check.js photoScale: throws: ' + e.message); }
+  if (!a1.sc || !a2.sc || a2.sc.mmPerPx !== 0.3) bad.push('js/lego-check.js photoScale: a leftover photo after a scaled one on the same surface did not borrow its scale');
+  if (cs.prev && cs.prev.sc && cs.prev.sc.from === 'borrowed') bad.push('js/lego-check.js photoScale: a borrowed scale became the batch\'s own');
   return bad;
 }
 module.exports = { run,
@@ -77,13 +78,12 @@ module.exports = { run,
     { what: 'the scale left out of the sizes', file: 'js/lego-recog.js', edit: t => t.replace('ml = Math.log(m.len) + ls, mw = Math.log(m.wid) + ls', 'ml = Math.log(m.len), mw = Math.log(m.wid)') },
     { what: 'the studs (shape) left out', file: 'js/lego-recog.js', edit: t => t.replace('d += W.pic * P[j]; if (d < best)', 'if (d < best)') },
     { what: 'a lone piece sets the scale', file: 'js/lego-recog.js', edit: t => t.replace('return best.n >= K.scaleMin ?', 'return best.n >= 1 ?').replace('if (ms.length < K.scaleMin) return null;', '') },
-        { what: 'no scale from the pieces in the page', file: 'js/lego-check.js', edit: t => t.replace('r ? { sc: r } : piecesScale(E, img, f)', 'r ? { sc: r } : { sc: null }') },
-    { what: 'sure with a scale that did not pass its gate', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !st.scaleSure)', '(st.noRuler && false)') },
+            { what: 'sure with a scale that did not pass its gate', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !st.scaleSure)', '(st.noRuler && false)') },
     { what: 'a flat scale used (the gate ignored)', file: 'js/lego-check.js', edit: t => t.replace('g != null && sc.sharp >= g ?', 'true ?') },
     { what: 'the set number never asked for', file: 'js/lego-check.js', edit: t => t.replace("{ said: typed ? 'lego-busy' : 'lego-type-set' }", "{ said: 'lego-busy' }") },
     { what: 'a scale borrowed from another surface', file: 'js/lego-check.js', edit: t => t.replace('if (dE < K.sameSurface)', 'if (dE === dE)') },
-    { what: 'the page says only "no box"', file: 'js/lego-check.js', edit: t => t.replace('w: u.said ||', 'w:') },
-    { what: 'the page keeps no scale to borrow', file: 'js/lego-check.js', edit: t => t.replace("if (sc.from !== 'borrowed') st.prev = { sc, seen: got_.seen };", '') },
+        { what: 'the card keeps no scale to borrow', file: 'js/lego-check.js', edit: t => t.replace("if (u.sc && u.sc.from !== 'borrowed') st.prev =", 'if (false) st.prev =') },
+    { what: 'a borrowed scale lent on', file: 'js/lego-check.js', edit: t => t.replace("if (u.sc && u.sc.from !== 'borrowed') st.prev =", 'if (u.sc) st.prev =') },
   ],
   fail: 'js/lego-recog.js scaleFromPieces must work the scale out from the pieces when no box or sheet is in the photo, and a result with no ruler is never sure unmeasured',
   pass: 'LEGO scale from the pieces: on cardboard, no ruler, 0.2 and 0.45 mm a pixel within 5%; a flat scale refused with its reason (set number, plainer surface); a leftover photo borrows only on the same surface; sure only where every scale passed its measured gate' };

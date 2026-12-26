@@ -6,7 +6,7 @@
 // SURE is two measured gates, never hand-picked: the set's margin over the next best (unless typed) and, in every batch, how far its photos
 // agree piece for piece; both thresholds are derived by tools/lego-accuracy.js (`threshold`: the lowest value above every wrong answer it
 // measured) into data/rebrickable/sure.json with the data. No file, or a gate it could not set, means never sure.
-const LEGO_CHECK_ = { pieces: { set: 3.18, library: 1.41 }, piecesSrc: 'tools/lego-scale-gate.js over tools/lego-accuracy.js --scaledump, tune half, 26 Dec: set typed 18 sets, library 6 sets, x 3 shakes on each surface (sheet, dim, cardboard, wood, carpet, bedsheet, counter), the set typed (set) or not (library), every surface pooled (js/lego-recog.js segment\'s textured flag does not tell a patterned surface: it read cardboard as plain and a dim sheet as textured)', scaleRight: 0.05, scaleRightSrc: 'a scale within 5% keeps every part inside its size gate (js/lego-recog.js sizeGate 0.25-0.3, log)', sameSurface: 6, sameSurfaceSrc: 'CIE76: about 2.3 is just noticeable; a photo of the same surface moments later (light and white balance drifting) stays well under 6, a different surface is far over', minPhotos: 2, minPhotosSrc: 'agreement needs two photos of one batch', cands: 5, candsSrc: 'as js/lego-recog.js recognise asks partOf', maxSide: 2000, maxSideSrc: 'about 0.17 mm a pixel over the 335 mm box: finer than the 0.32 mm the recogniser is measured at (tools/lego-render.js DEFAULTS)', pc: 1, pcSrc: 'one decimal place', unseen: '?', unseenSrc: 'a piece found but not named: its own key, so it never agrees' };
+const LEGO_CHECK_ = { piecesSet: 3.18, piecesLibrary: 1.41, piecesLibrarySrc: 'as piecesSetSrc, the set not typed (6 sets a surface)', piecesSetSrc: 'tools/lego-scale-gate.js over tools/lego-accuracy.js --scaledump, tune half, 26 Dec: 18 sets x 3 shakes on each surface (sheet, dim, cardboard, wood, carpet, bedsheet, counter), the set typed, every surface pooled (js/lego-recog.js segment\'s textured flag does not tell a patterned surface: it read cardboard as plain and a dim sheet as textured)', scaleRight: 0.05, scaleRightSrc: 'a scale within 5% keeps every part inside its size gate (js/lego-recog.js sizeGate 0.25-0.3, log)', sameSurface: 6, sameSurfaceSrc: 'CIE76: about 2.3 is just noticeable; a photo of the same surface moments later (light and white balance drifting) stays well under 6, a different surface is far over', minPhotos: 2, minPhotosSrc: 'agreement needs two photos of one batch', cands: 5, candsSrc: 'as js/lego-recog.js recognise asks partOf', maxSide: 2000, maxSideSrc: 'about 0.17 mm a pixel over the 335 mm box: finer than the 0.32 mm the recogniser is measured at (tools/lego-render.js DEFAULTS)', pc: 1, pcSrc: 'one decimal place', unseen: '?', unseenSrc: 'a piece found but not named: its own key, so it never agrees' };
 (function (root) {
   'use strict';
   var K = LEGO_CHECK_;
@@ -98,7 +98,7 @@ const LEGO_CHECK_ = { pieces: { set: 3.18, library: 1.41 }, piecesSrc: 'tools/le
   // js/lego-recog.js scaleFromPieces' ({from: 'pieces', sharp}); seen: what scaleFromPieces saw (size, surface colour, pieces found);
   // prev: the scale the same batch's last photo used, with what it saw; T: the measured gates (T.pieces: {set, library}, the lowest sharpness
   // above every scale more than K.scaleRight out, with the set typed or not: tools/lego-scale-gate.js); typed: a set number is typed.
-  //   a ruler: used. From the pieces: used when as sharp as the gate for its case (T.pieces when sure.json carries one, else K.pieces; a
+  //   a ruler: used. From the pieces: used when as sharp as the gate for its case (T.pieces when sure.json carries one, else K.piecesSet / K.piecesLibrary; a
   //   case where no sharpness was always right has none: never used); else refused, asking
   //   for the set number when none is typed (the library fits many scales), or a plainer surface when one is (a pattern's blobs fit any scale).
   //   Too few pieces (a leftover photo): the batch's last scale, when that photo is the same size and on the same surface (a phone held as
@@ -106,14 +106,17 @@ const LEGO_CHECK_ = { pieces: { set: 3.18, library: 1.41 }, piecesSrc: 'tools/le
   function scaleUse(sc, seen, prev, T, typed) {
     seen = seen || {};
     if (sc && !sc.from) return { sc: sc };
-    if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : K.pieces, g = P[typed ? 'set' : 'library'];
+    if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : { set: K.piecesSet, library: K.piecesLibrary }, g = P[typed ? 'set' : 'library'];
       return g != null && sc.sharp >= g ? { sc: Object.assign({ sure: true }, sc) } : { said: typed ? 'lego-busy' : 'lego-type-set' }; }
     if (prev && prev.seen && prev.seen.surface && seen.surface && seen.of > 0 && prev.seen.w === seen.w && prev.seen.h === seen.h) {
       var a = prev.seen.surface, b = seen.surface, dE = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
       if (dE < K.sameSurface) return { sc: { mmPerPx: prev.sc.mmPerPx, from: 'borrowed', sure: !!prev.sc.sure } }; }
     return { said: 'lego-no-box' };
   }
-  var api = { K: K, scaleUse: scaleUse, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  // ONE PHOTO'S SCALE IN A CHECK: st (the card's state, st.prev the batch's last scale), got (the ruler's sc, else the pieces' sc, seen,
+  // typed); the scale used, or what to say; a scale of its own (not borrowed) becomes the batch's last
+  function photoScale(st, got, T) { var u = scaleUse(got.sc, got.seen, st.prev, T, got.typed); if (u.sc && u.sc.from !== 'borrowed') st.prev = { sc: u.sc, seen: got.seen || {} }; return u; }
+  var api = { K: K, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 
@@ -145,8 +148,7 @@ if (typeof document !== 'undefined') (function () {
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
     return Promise.all([env(), pixels(file)]).then(([E, img]) => Promise.resolve(LC.scaleOf(img)).then(r => r ? { sc: r } : piecesScale(E, img, f)).then(got_ => {
       // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
-      const u = LC.scaleUse(got_.sc, got_.seen, st.prev, E.T, got_.typed), sc = u.sc; if (!sc || !E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
-      if (sc.from !== 'borrowed') st.prev = { sc, seen: got_.seen };
+      const u = LC.photoScale(st, got_, E.T), sc = u.sc; if (!sc || !E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
       const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
