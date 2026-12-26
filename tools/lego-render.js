@@ -8,6 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
+const LDU_MM = 0.4; // 1 LDraw unit = 0.4 mm (the LDraw file format)
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const hexRgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 
@@ -104,7 +105,7 @@ function render(placed, colours, opt, seed) {
   // TRUTH: each piece's pixels' centre in the output image.
   const truth = placed.map((pl, pi) => { let sx = 0, sy = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (id[y * W + x] === pi) { sx += x; sy += y; n++; }
     return { part: pl.piece.part, color: pl.piece.color, x: n ? sx / n / SS : -1, y: n ? sy / n / SS : -1, px: n / (SS * SS) }; });
-  return { w, h, rgb: out, truth, mmPerPx: 0.4 / opt.scale };
+  return { w, h, rgb: out, truth, mmPerPx: LDU_MM / opt.scale };
 }
 
 function png(w, h, rgb) {
@@ -116,7 +117,7 @@ function png(w, h, rgb) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 const DEFAULTS = { boxW: 750, boxH: 550, scale: 1.25 }; // a 300 x 220 mm box; 1 LDU = 0.4 mm, so 0.32 mm a pixel
-module.exports = { layout, render, png, rests, apply, bounds, turnY, rng, DEFAULTS };
+module.exports = { LDU_MM, layout, render, png, rests, apply, bounds, turnY, rng, DEFAULTS };
 
 if (require.main === module) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };

@@ -1,10 +1,8 @@
-# REBRICKABLE'S PUBLIC DATA, KEPT FRESH BY ITSELF (LEGO check, owner 25 Dec). Weekly, tools/lego-data.js derives the public downloads into
+# REBRICKABLE'S PUBLIC DATA, (LEGO check, owner 25 Dec). Run by hand (no scheduled jobs), tools/lego-data.js derives the public downloads into
 # data/rebrickable/ (every set's pieces, part -> sets) and puts the result on the `rebrickable-data` release as one tarball. Pages unpacks it
-# on deploy, so the site serves it and git never holds it. Part weights are estimated from the LDraw library's models (no public source). Rebrickable is asked once a week, not on every deploy.
+# on deploy, so the site serves it and git never holds it. Part weights are estimated from the LDraw library's models (no public source). Rebrickable is asked only when this is run, not on every deploy.
 name: LEGO data
 on:
-  schedule:
-    - cron: '17 3 * * 1'
   workflow_dispatch:
 permissions:
   contents: write

@@ -17,6 +17,7 @@ function faults(src) {
   const g = B.$('jobGuest_')(Object.assign({}, CARD), { confirmedTutor: { name: 'T' } }, [{ name: 'Colliers Wood Library' }]);
   const extra = Object.keys(g).filter(k => ALLOWED.indexOf(k) === -1); if (extra.length) out.push('a guest\'s lesson carries ' + extra.join(', '));
   const said = JSON.stringify(g); LEAKS.forEach(s => { if (said.indexOf(s) !== -1) out.push('a private fact reaches a guest on a lesson ("' + s + '")'); });
+  ['id', 'subject', 'level', 'title', 'day', 'time', 'price', 'spotsLeft'].forEach(k => { if (g[k] === undefined) out.push('a guest\'s lesson lacks its ' + k + ' (the class cannot be seen)'); });
   if (g.tutor !== 'Tutorfirst') out.push('a lesson\'s tutor reaches a guest as "' + g.tutor + '", not their public name');
   const v = B.$('jobGuest_')(Object.assign({}, CARD, { location: 'Colliers Wood Library' }), {}, [{ name: 'Colliers Wood Library' }]);
   if (v.location !== 'Colliers Wood Library') out.push('a public venue is not said as a guest\'s lesson place');
@@ -28,7 +29,8 @@ function faults(src) {
 const GS = () => require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'backend', 'get-shop.gs'), 'utf8');
 const plant = (a, b) => ({ 'get-shop.gs': GS().replace(a, b) });
 const BREAKS = [
-  { what: 'a client field reaches a guest', src: () => plant('[].concat(SHARED_SETTINGS.jobGuest.value)', "[].concat(SHARED_SETTINGS.jobGuest.value, 'client')") },
+  { what: 'a client field reaches a guest', src: () => plant('[].concat(SHARED_SETTINGS.jobGuest)', "[].concat(SHARED_SETTINGS.jobGuest, 'client')") },
+  { what: 'the kept keys read wrongly (none kept)', src: () => plant('[].concat(SHARED_SETTINGS.jobGuest)', '[].concat(SHARED_SETTINGS.jobGuest.value)') },
   { what: 'a guest sent the whole card', src: () => plant('payload.jobs.push(meAskedName ? card : jobGuest_(card, x, placesTab))', 'payload.jobs.push(card)') },
   { what: 'a home address as the place', src: () => plant("o.location = venue ? S(venue.name) :", "o.location = venue ? S(venue.name) : loc ||") }];
 module.exports = { fail: 'a signed-out viewer is sent a lesson\'s private facts', pass: 'a signed-out viewer sees an open class by its public facts only, in one list',

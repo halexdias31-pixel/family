@@ -25,6 +25,10 @@ function faults(plant) {
   { const held = [{ row_id: 'Q-X-1', question: '1' }, { row_id: 'Q-X-2', question: '2' }], g = n => ({ id: 'Q-X-' + n, place: String(n), words: 'Explore how the poet…', marks: 32 });
     const made = plant === 'edge' ? [] : P.newPrinted('P-X', held, [g(1), g(2), g(3), g(4)], new Set()), stray = P.newPrinted('P-X', held, [g(1), g(2), g(7)], new Set());
     if (made.map(c => c.row_id).join() !== 'Q-X-3,Q-X-4' || made[0].marks !== '32' || stray.length) out.push('a held paper\'s printed questions no row holds get no new cards, or a stray number gets one');
+    /* a part newly read inside a held question (9BS0 June 2023 1, 2c) gets its row; one with no marks does not */
+    { const h2 = [{ row_id: 'Q-X-2a', question: '2', part: 'a' }, { row_id: 'Q-X-2b', question: '2', part: 'b' }], gp = (pl, m) => ({ id: 'Q-X-' + pl, place: pl, words: 'Explain …', marks: m });
+      const mid = plant === 'edge' ? [] : P.newPrinted('P-X', h2, [gp('2a', 2), gp('2b', 2), gp('2c', 4), gp('2d', 0)], new Set());
+      if (mid.map(c => c.row_id).join() !== 'Q-X-2c') out.push('a part newly read inside a held question gets no row, or a part with no marks does'); }
     const t = P.parts(['1     Robert Browning', 'Explore how Browning presents …   [32]', '2     Emily Dickinson', 'Explore how Dickinson presents …   [32]', '             3            Seamus Heaney', 'Explore how Heaney presents …   [32]'].join('\n'), 'P-X');
     if (t.length !== 3) out.push('a set text\'s option set in from the margin ("             3            Seamus Heaney") is read into the question before'); }
   { const BP = require('../lib/board-papers.js'), lay = require('../lib/sources.js').load().byId('OCR'), h = '<span>2024 - June series</span><a href="/Images/1-question-paper-x.pdf">Question paper - X</a> <span class="unit-code">J384/03</span><a href="/Images/2-question-paper-x-resource-booklet.pdf">Question paper - X resource booklet</a> <span class="unit-code">J384/03</span>';

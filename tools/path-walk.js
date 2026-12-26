@@ -67,7 +67,9 @@ if (process.argv[2] === '--breaks') {
   const ready = () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]');
   let pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined });
   const fresh = async () => { const at = await pg.evaluate(() => location.hash.slice(1)); const f = await SB.open({ as: user, at: at ? '#' + at : '', ready, timeout: 60000, now: NOW, js: PLANT || undefined });
-    await settle(f); const s = await screen(f); bad.push(...f.errors.map(e => 'fresh load page error: ' + e)); await f.close(); return s; };
+    await settle(f); const back = await f.evaluate(() => location.hash.slice(1)); /* A FRESH LOAD KEEPS THE ADDRESS IT WAS GIVEN (js/shell.js doorTaken_ drops only what nothing holds): an address a walk reached is never dropped */
+    if (decodeURIComponent(back) !== decodeURIComponent(at)) bad.push('a fresh load dropped part of the address the walk reached: ' + at + ' -> ' + back);
+    const s = await screen(f); bad.push(...f.errors.map(e => 'fresh load page error: ' + e)); await f.close(); return s; };
   const did = [];
   /* WHAT EACH CHOICE TOOK OVER: the screen and path length before it, so taking it off can be held to them. */
   const before = [];

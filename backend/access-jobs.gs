@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* PLACES MARKED AS PLACES (owner, 26 Dec: everybody is listed; homes were on the public Person step): each venue or home kept as a person with goal own, no sign-in on it, takes the place goal (backup first). */
+  { id: 'places-kind-26dec', proof: () => proofPlacesKind_(), backups: ['backup_places_kind_26dec'], retry: true,
+    what: 'each venue and home kept in the tasks tab as a person (goal own, nobody signs into it) marked as a place, so it is read as a place and never shown on the Person step; only that one cell changes (each old cell in the backup first)',
+    change: () => placesKindJob_() },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
   { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
     what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',
