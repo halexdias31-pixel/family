@@ -147,13 +147,13 @@
    "rule": "link"
   },
   {
-   "claim": "A noun names a person, a place or a thing; with the words about them, nouns make noun phrases (the big dog).",
+   "claim": "A noun names a person, a place or an object; with the words about them, nouns make noun phrases (the big dog).",
    "on": "The letter “b” stands for the sound /B/. New words to read: been, between, big, body, symbol, better, web, problems. Tricky words: be, by, became, football, before, biology, born, become, biggest, being, began, based.",
    "rule": "concept"
   },
   {
    "claim": "An adjective tells more about a noun (a big dog): the dictionary records it as an adjective.",
-   "on": "A noun names a person, a place or a thing; with the words about them, nouns make noun phrases (the big dog).",
+   "on": "A noun names a person, a place or an object; with the words about them, nouns make noun phrases (the big dog).",
    "rule": "concept"
   },
   {

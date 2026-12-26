@@ -82,7 +82,7 @@ function faults(read, plant) {
       if (q.kind === 'prefix') { marks = 1; if (D.PREFIX().has(d.prefix)) want = d.prefix + d.word; else out.push(id + ': ' + d.prefix + ' is no recorded prefix'); }
       if (q.kind === 'clause' || q.kind === 'comma') { marks = 1; if ((d.sentence.match(/,/g) || []).length === 1) want = q.kind === 'clause' ? '2' : d.sentence.split(',')[0].split(' ').pop(); else out.push(id + ': not one comma between two clauses'); }
       if (q.kind === 'tense') { marks = 1; const b = (R(d.word).of || {}).v; if (b && D.wordsOf(d.sentence).includes(d.word)) want = b; else out.push(id + ': ' + d.word + ' is no past form in its sentence'); }
-      if (q.kind === 'voice') { marks = 1; if (/\b(was|were) [a-z]+ed by\b/.test(d.sentence)) want = q.key; else out.push(id + ': its sentence is not passive'); }
+      if (q.kind === 'voice') { marks = 1; if (D.PASSIVE_RX.test(d.sentence)) want = q.key; else out.push(id + ': its sentence is not passive'); }
       if (q.kind === 'standard') { marks = 1; const b = D.BE()[d.pronoun] || {}; if (!!b.was !== !!b.were) want = d.pronoun + ' ' + (b.was ? 'was' : 'were'); else out.push(id + ': the texts do not settle was or were after ' + d.pronoun); }
       if (want == null) { out.push(id + ': a kind the web does not derive (' + q.kind + ')'); return; }
       if (q.key !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);

@@ -343,8 +343,9 @@ let SU = null; const SUFFIX = () => SU || (SU = (() => { const o = {}; Object.ke
 let PF = null; const PREFIX = () => PF || (PF = (() => { const o = {}; Object.keys(records().words).forEach(w => (rec(w).ant || []).forEach(a => { if (a.endsWith(w) && a.length > w.length) o[a.slice(0, -w.length)] = (o[a.slice(0, -w.length)] || 0) + 1; })); return new Set(Object.keys(o).filter(k => o[k] >= 2 && /[aeiou]/.test(k))); })());
 /* THE CLAUSE PAIRS: plain sentences of the texts with one comma, at most 12 words */
 let CLA = null; const CLAUSES = () => CLA || (CLA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && /\.$/.test(z) && wordsOf(z).length <= 12 && (z.match(/,/g) || []).length === 1))));
+const PASSIVE_RX = /\b(was|were) [a-z]+ed by\b/;
 /* THE PASSIVES: plain sentences of the texts with was or were, a past form, then by */
-let PA = null; const PASSIVE = () => PA || (PA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && wordsOf(z).length <= 10 && /\b(was|were) [a-z]+ed by\b/.test(z)))));
+let PA = null; const PASSIVE = () => PA || (PA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && wordsOf(z).length <= 10 && PASSIVE_RX.test(z)))));
 /* THE SOUNDS, as the dictionary records them: every phoneme in the records' pronunciations (stress marks aside), counted, never listed */
 const phonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
@@ -577,4 +578,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
