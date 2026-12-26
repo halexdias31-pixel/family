@@ -20,7 +20,7 @@ async function page(plant) {
 }
 const PAGE_PLANTS = ['', 'one', 'late'];
 function faults(read, plant) {
-  const out = [], css = read('css/030-card.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [], css = read('css/030-card.css').replace(require('../lib/gen.js').COMMENT_RE, '');
   const waitRule = (css.match(/#s-stuff\[data-waiting\][^{]*\{[^}]*\}/g) || []).join('');
   if (!waitRule) out.push('no rule dims a waiting screen (css/030-card.css)');
   if (/pointer-events:\s*none/.test(plant === 'drop' ? waitRule + 'pointer-events: none' : waitRule)) out.push('the dimmed choices of a waiting screen take no tap: a quick second tap is dropped');
