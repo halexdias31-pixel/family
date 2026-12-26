@@ -2,6 +2,7 @@
   "_about": "tools/lego-surfaces.js: what the pieces lie on, for measuring (made up, seeded; no photo of anyone's room). rgb is the surface's colour, light the photo's brightness; vary is how far it strays (0..1), at cell mm.",
   "hash": [374761393, 668265263, 2246822519, 1274126177, 13, 16, 4294967296],
   "byte": 255,
+  "zoom": [0.7, 1.4], "zoomSrc": "tools/lego-accuracy.js --scale pieces: each photo at its own zoom, from a phone held half again as close to two thirds as far as the usual 0.32 mm a pixel",
   "sheet": { "light": 1 },
   "dim": { "light": 0.45 },
   "cardboard": { "light": 0.9, "rgb": [176, 138, 92], "kind": "fibre", "base": 0.92, "vary": 0.1, "cell": 6, "fine": 0.04, "fineCell": 0.25 },
