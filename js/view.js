@@ -801,6 +801,15 @@ function roomTask_(x) { /* a function, not a const: card_ finds an activity's `d
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
   return pill_('row', { html: dots(0).concat(dots(SIGN_PIN_LEN), SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }) + signKeys_(); };
 let CARD_LISTEN_ = null; /* the one listening in progress (Speak), stopped by its tag */
+/* READ ALOUD SPEAKS ONLY WHILE ITS TAG IS PRESSED (Finder sweep, 26 Dec: "Read aloud never stops"): the one reading (its utterance and card),
+   stopped when its tag is tapped again, and by cardSayHeld_ after every paint when its tag is no longer pressed on screen: another tool of
+   the card taken, the card gone (another step, back, home), so a reading never outlives the tag that started it. tools/checks/read-aloud-stops.js */
+let CARD_SAYING_ = null;
+const cardSayStop_ = () => { CARD_SAYING_ = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* nothing to stop */ } };
+const cardSayHeld_ = () => { const s = CARD_SAYING_; if (!s) return;
+  const tag = document.querySelector('[data-do="card-tool"][data-t="read"][data-k="' + String(s.k).replace(/["\\]/g, '\\$&') + '"]');
+  if (CARD_TOOL_[s.k] !== 'read' || !tag) { if (CARD_TOOL_[s.k] === 'read') CARD_TOOL_[s.k] = ''; cardSayStop_(); } };
+if (typeof window === 'object' && window.addEventListener) window.addEventListener('pagehide', () => cardSayStop_());
 /* READ ALOUD SAYS THE WORDS, NEVER A DRAWING (feature audit, 26 Dec: "ABC19 cm10 cm. ABC is…": a figure's labels were spoken, run together, before
    the stem): a figure, picture or drawing (figure, svg, img, canvas, math's hidden copy, aria-hidden) is left out of what is spoken.
    tools/checks/read-aloud-words.js. because: should.word */
@@ -817,11 +826,11 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   /* READ ALOUD AND SPEAK ARE ON WHILE THEY RUN (sweep, 22 Dec: tapped off, they changed nothing on screen): the tag is pressed while the card
      is read or listened to; tapped again it stops and lets go, and it lets go by itself when the reading is read through or the listening ends. */
   const toolOff_ = () => { if (CARD_TOOL_[k] === t) { CARD_TOOL_[k] = ''; paint(); } };
-  if ((t === 'read' || t === 'speak') && CARD_TOOL_[k] === t) { if (t === 'read' && window.speechSynthesis) window.speechSynthesis.cancel(); if (t === 'speak' && CARD_LISTEN_) { try { CARD_LISTEN_.abort(); } catch (e) { /* already ended */ } CARD_LISTEN_ = null; } toolOff_(); return; }
-  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) sp.cancel();
+  if ((t === 'read' || t === 'speak') && (CARD_TOOL_[k] === t || (t === 'read' && CARD_SAYING_ && CARD_SAYING_.k === k))) { if (t === 'read') cardSayStop_(); if (t === 'speak' && CARD_LISTEN_) { try { CARD_LISTEN_.abort(); } catch (e) { /* already ended */ } CARD_LISTEN_ = null; } toolOff_(); return; }
+  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; cardSayStop_();
     /* a part with `data-say` is spoken as it says (a word to spell is heard, never shown: settings.json englishWeb `say`) */
     const said = cardSaid_;
-    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).filter(x => x.trim()).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = toolOff_; /* let go when read through; a voice that fails keeps it pressed until tapped again */ CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(said).filter(x => x.trim()).join('. ') : ''; if (words.trim()) { const u = new SpeechSynthesisUtterance(words); if (el.dataset.lang) u.lang = el.dataset.lang; u.onend = () => { if (CARD_SAYING_ && CARD_SAYING_.u === u) { CARD_SAYING_ = null; toolOff_(); } }; /* let go when read through (only this reading: an earlier one cancelled ends late, and let go of this one while it still spoke); a voice that fails keeps it pressed until tapped again */ CARD_SAYING_ = { u, k }; CARD_TOOL_[k] = t; paint(); sp.speak(u); } return; }
   /* SPEAKABLE (owner, 22 Dec): the browser turns what is said into words (Web Speech API), put in the card's answer and sent as if typed, so the
      one marker marks it; never AI judging */
   if (t === 'speak') { const c = el.closest('.card'), box = c && c.querySelector('.ans-box'), SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!box || !SR) return;
