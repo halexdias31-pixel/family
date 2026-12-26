@@ -17,7 +17,7 @@ function langNow_(u) {
   const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
   let pick = langPick_; if (!pick) try { pick = localStorage.getItem('familyLang') || ''; } catch (e) { /* no storage (or the backend): no pick */ }
   /* THE PHONE'S LANGUAGE ONLY (owner, 25 Dec): on a phone, the browser's languages alone; a saved or picked language never overrides them. Off a phone (the backend) the record's. */
-  const want = typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : [u && u.language, pick];
+  const want = typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : [pick, u && u.language]; /* the asker's phone language (sent with the ask, dopost.gs) before the record's */
   let got = 'en';
   /* a locale the site has (pt-BR) for that very locale, else for its base language (pt-PT, pt read in the one Portuguese it has). because: persons */
   const keys = Object.keys(have), base = l => String(l || '').toLowerCase().split('-')[0];
