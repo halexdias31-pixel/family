@@ -2,7 +2,7 @@
    selection holds, never a typed list (js/learn.js printSel_ reads STUFF.sel alone); its price derives from its pages by the Ledger's config rows
    (js/shared-print.js printPriceOf_: print_rate_per_page, print_minimum, postage_flat), "Price to be set" with no rate; a withheld, hidden or
    retired paper or question is never in it (printRows_); its page count is the real paper's: its PDF's `pages`, else its questions
-   laid out as printed (print.questionLines, linesPerMark, linesPerPage, a front page); a full paper is never "2 pages" (owner, 26 Dec). Pure: the two files' own functions run on made-up papers. Planted: a typed list; a hard-coded price; hidden
+   laid out as printed (print.linesPerMark, linesPerPage, a front page); a full paper is never "2 pages" (owner, 26 Dec). Pure: the two files' own functions run on made-up papers. Planted: a typed list; a hard-coded price; hidden
    papers kept; pages that ignore the questions; pages that ignore the paper's own PDF count. because: should.once+owner */
 'use strict';
 const vm = require('vm');
@@ -21,15 +21,15 @@ function faults(read, plant) {
   const ctx = { SHARED_SETTINGS: { print, currency: 'GBP' }, TEXT_: { idBase: 36, hex: 16 }, HTML_ENT: {}, HTML_ENTITY_REF_RE: /&(\w+);/, LEARN_HELD_: new WeakSet(), STUFF: { sel: [] } };
   vm.createContext(ctx);
   try { vm.runInContext(R('js/shared-print.js') + '\n' + ['printOut_', 'printRows_', 'printSel_'].map(line).join('\n') + '\nthis.F = { printSel_, printPagesOf_, printPriceOf_, printPapersOf_ };', ctx); } catch (e) { return ['the bundle\'s functions do not run: ' + e.message]; }
-  const F = ctx.F, per = 4, page = print.linesPerPage, head = print.questionLines, lpm = print.linesPerMark;
-  if (!(page >= 1) || !(head >= 0) || !(lpm >= 0)) out.push('settings print.linesPerPage, questionLines or linesPerMark is not a whole number');
+  const F = ctx.F, per = 4, page = print.linesPerPage, lpm = print.linesPerMark;
+  if (!(page >= 1) || !(lpm >= 0)) out.push('settings print.linesPerPage or linesPerMark is not a whole number');
   const q = (p, n, more) => Object.assign({ paper_id: p, row_id: p + '-' + n, marks: 2, name: 'Made-up ' + p }, more || {});
   const held = q('PH', 1); ctx.LEARN_HELD_.add(held);
   ctx.STUFF.sel = [q('PA', 1), q('PA', 2), q('PB', 1), q('PC', 1, { withheld: true }), q('PD', 1, { active: 'False' }), q('PE', 1, { hidden: true }), held].concat(Array.from({ length: per + 1 }, (_, i) => q('PB', i + 2)));
   const papers = F.printSel_(), ids = papers.map(p => p.paper).sort().join();
   if (ids !== 'PA,PB') out.push('the bundle is not the selection less its hidden papers: ' + ids);
   if (!papers.some(p => p.paper === 'PA')) out.push('the bundle is not the selection in view (a typed list?)');
-  const pages = F.printPagesOf_(papers), want = papers.reduce((a, p) => a + 1 + Math.ceil(p.rows.reduce((n, r) => n + head + lpm * r.marks, 0) / page), 0);
+  const pages = F.printPagesOf_(papers), want = papers.reduce((a, p) => a + 1 + Math.ceil(p.rows.reduce((n, r) => n + lpm * (1 + r.marks), 0) / page), 0);
   if (pages !== Math.max(want, print.minPages || 1)) out.push('the page count (' + pages + ') does not follow the questions (' + want + ')');
   if (pages < papers.length) out.push('fewer pages than papers');
   /* A FULL PAPER (the live walk, 26 Dec: a full AQA Biology paper said "2 pages"): 40 questions of 100 marks, with and without its PDF's own count */
