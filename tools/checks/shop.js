@@ -27,13 +27,22 @@ function faults(read, plant) {
   { const dd = sh.split('\n').find(l => l.indexOf('const cardDoable_ = ') === 0) || '', DC = { TASK_KINDS: { schema: { can: { signIn: 'account', noMark: 'tool' }, kinds: { task: {} } }, activity: { shop: { does: 'tool', sells: true }, chess: { does: 'tool' } } } };
     try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "task", activity: "shop" }), cardDoable_({ kind: "task", activity: "chess" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
     if (DC.r !== 'false,true') out.push('a product can be marked, or a game no longer (js/shell.js cardDoable_): ' + DC.r); }
+  /* ORDERED ONLY ONCE SAVED (live walk, 26 Dec): orderTap_ says the pay words in the save's yes, never before; a refused save leaves none */
+  let tap = ln.slice(ln.indexOf('function orderTap_('), ln.indexOf('\n}', ln.indexOf('function orderTap_(')) + 2);
+  if (plant === 'early') tap = tap.replace("if (SHOP_ORDER.busy[k]) return;", "SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); if (SHOP_ORDER.busy[k]) return;");
+  for (const yes of [false, true]) {
+    const T = { TASK_KINDS: { kinds: { shop: { sells: true } } }, STORE_: { idBase: 36 }, USER: { personId: 'P9' }, sayRaw_: o => o.w, stuffTasksBuild_: () => items, pickKey_: r => r.item_id, paint: () => {}, kindAsks_: () => {}, api: () => 0,
+      entry_: (send, then) => { send(); if (yes) then({ success: true }); return { then: f => f() }; } };
+    try { vm.runInNewContext(ln.slice(a, b) + tap + ';orderTap_({ dataset: { k: "I063" } }); this.s = SHOP_ORDER.said.I063 || "";', T); } catch (e) { T.s = 'throws ' + e.message; }
+    if (T.s !== (yes ? 'order-pay' : '')) out.push('an order says ' + JSON.stringify(T.s) + ' when its save ' + (yes ? 'is kept' : 'is refused') + ' (js/learn.js orderTap_: the pay words only after the save says yes)');
+  }
   return out;
 }
 module.exports = {
   fail: 'the shop leaks an order, brings avatars back, says £0 for no price',
   pass: 'orders private to buyer and seller; no avatars; "Price to be set"',
   run: (read, tr, b) => faults(read, b && b.p),
-  breaks: [{ what: 'an order shared with everyone', p: 'public' }, { what: 'an avatar row back', p: 'avatar' }, { what: 'an empty price said as £0', p: 'zero' }, { what: 'a product markable', p: 'mark' }],
+  breaks: [{ what: 'an order shared with everyone', p: 'public' }, { what: 'an avatar row back', p: 'avatar' }, { what: 'an empty price said as £0', p: 'zero' }, { what: 'a product markable', p: 'mark' }, { what: 'Ordered said before the save answers', p: 'early' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('shop: ' + x)); console.log('shop: ' + (f.length ? 'FAIL' : module.exports.pass));
