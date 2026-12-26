@@ -634,17 +634,20 @@ function taskDocket_(body, v) {
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = TASK_SHARED; /* schema.json kinds.task.details `shared: true` (minutes is now length; board and spec were never task details) */ /* a lesson is a task (owner, 13 Dec): its rule, its changed dates, its Join link and its tags go too; price and costs to everyone on it (owner, 22 Dec) */ /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf, viewerId) {
-  const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
+  /* ITS PEOPLE BY HANDLE, NEVER BY ID (live walk, 26 Dec: a New task's `people` list, a shared detail, overwrote the handles with raw ids): the
+     task's set and its New task people, each once, each said by the server's handle lookup; one with no handle is left out, never shown as an id.
+     tools/checks/shared-people-names.js */
+  const o = { id: 'shared-' + id, sharedId: id, people: [...new Set(pidsOf_(data).concat(listOf_(data.people)).map(S).filter(Boolean))].map(nameOf || (p => p)).map(S).filter(Boolean) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
   /* AND WHO THAT IS, BY HANDLE (live walk, 26 Dec: a child's shared-with-me task named no maker, the adult being in none of the child's lists):
      said by the server, which knows every account, so Made by reads it where the phone holds no row for them. tools/checks/made-by-shared.js */
   if (S(data[by]) && nameOf) { const h = S(nameOf(S(data[by]))); if (h && h !== S(data[by])) o.made_by_name = h; }
-  SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
+  SHARED_FIELDS_.forEach(f => { if (f !== 'people' && S(data[f])) o[f] = data[f]; }); /* `people` is said above, by handle */
   return o;
 }
 function sharedTasksOf_(v) {
   if (!v || !v.row) return [];
-  const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = taskKind_('task');
+  const name = id => { const p = findPerson('', id); return p ? S(p.handle).replace(/^@+/, '') : ''; } /* a handle, or nobody: never the id */, K = taskKind_('task');
   /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (taskMaySee_), not only those shared
      with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
   const rows = taskRows_('task').filter(it => !S(it.data[DELETED_F]) && taskMaySee_(K, it.data, v));
