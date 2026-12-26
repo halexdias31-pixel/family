@@ -1,20 +1,21 @@
 /* @family. — tools/lego-surfaces.js WHAT THE PIECES LIE ON, FOR MEASURING (LEGO check, owner 26 Dec: "it needs to be versatile", not only the
-   white sheet). Each surface is f(xMm, yMm) -> [r, g, b], made up and seeded (no photo of anyone's room); light is the whole photo's brightness.
-   tools/lego-accuracy.js --surface <name> draws every test photo on it. */
+   white sheet). Each surface in tools/lego-surfaces.json becomes f(xMm, yMm) -> [r, g, b], made up and seeded (no photo of anyone's room), and
+   a light (the whole photo's brightness). tools/lego-accuracy.js --surface <name> draws every test photo on it. */
 'use strict';
-const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
-const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const S = require('./lego-surfaces.json'), [P1, P2, P3, MIX, SH1, SH2, SPAN] = S.hash;
+const clamp = v => Math.max(0, Math.min(S.byte, Math.round(v)));
+const hash = (x, y, s) => { let h = (x * P1 + y * P2 + s * P3) >>> 0; h = Math.imul(h ^ (h >>> SH1), MIX) >>> 0; return ((h ^ (h >>> SH2)) >>> 0) / SPAN; };
 // smooth value noise at a cell size in mm
 const noise = (x, y, cell, s) => { const gx = x / cell, gy = y / cell, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
   const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 const tone = (rgb, k) => rgb.map(c => clamp(c * k));
-const SURFACES = {
-  sheet: { light: 1, at: null },                                                        // the ideal: plain white sheet / box
-  dim: { light: 0.45, at: null },                                                       // the same in a dim room
-  cardboard: { light: 0.9, at: (x, y) => tone([176, 138, 92], 0.92 + 0.1 * noise(x, y, 6, 1) + 0.04 * hash(Math.round(x * 4), Math.round(y * 4), 2)) },
-  wood: { light: 0.85, at: (x, y) => { const g = Math.sin((y + 6 * noise(x, y, 40, 3)) * 0.9) * 0.5 + 0.5; return tone([164, 112, 64], 0.8 + 0.25 * g + 0.05 * noise(x, y, 3, 4)); } },
-  carpet: { light: 0.8, at: (x, y) => tone([120, 116, 110], 0.75 + 0.5 * hash(Math.round(x * 3), Math.round(y * 3), 5)) },
-  bedsheet: { light: 0.9, at: (x, y) => { const st = ((Math.floor(x / 7) + Math.floor(y / 7)) % 2 === 0) && noise(x, y, 5, 6) > 0.55; return st ? [92, 128, 196] : tone([238, 236, 230], 0.95 + 0.05 * noise(x, y, 2, 7)); } },
-  counter: { light: 0.9, at: (x, y) => { const r = hash(Math.round(x * 2), Math.round(y * 2), 8); return r > 0.93 ? [215, 212, 205] : r < 0.07 ? [30, 30, 32] : tone([96, 94, 92], 0.9 + 0.2 * noise(x, y, 4, 9)); } },
+const KINDS = {
+  fibre: (o, x, y) => tone(o.rgb, o.base + o.vary * noise(x, y, o.cell, 1) + o.fine * hash(Math.round(x / o.fineCell), Math.round(y / o.fineCell), 2)),
+  grain: (o, x, y) => tone(o.rgb, o.base + o.vary * (Math.sin((y + o.wobble * noise(x, y, o.cell, 3)) * o.band) * 0.5 + 0.5) + o.fine * noise(x, y, o.fineCell, 4)),
+  pile: (o, x, y) => tone(o.rgb, o.base + o.vary * hash(Math.round(x / o.cell), Math.round(y / o.cell), 5)),
+  print: (o, x, y) => ((Math.floor(x / o.check) + Math.floor(y / o.check)) % 2 === 0 && noise(x, y, o.cell, 6) > 1 - o.inkShare) ? o.ink.slice() : tone(o.rgb, o.base + o.vary * noise(x, y, o.fineCell, 7)),
+  speckle: (o, x, y) => { const r = hash(Math.round(x / o.speck), Math.round(y / o.speck), 8); return r > 1 - o.share ? o.light2.slice() : r < o.share ? o.dark.slice() : tone(o.rgb, o.base + o.vary * noise(x, y, o.cell, 9)); },
 };
+const SURFACES = {};
+Object.keys(S).filter(k => S[k] && S[k].light != null).forEach(k => { const o = S[k]; SURFACES[k] = { light: o.light, at: o.kind ? (x, y) => KINDS[o.kind](o, x, y) : null }; });
 module.exports = { SURFACES };
