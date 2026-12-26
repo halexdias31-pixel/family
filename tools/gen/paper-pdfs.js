@@ -947,8 +947,11 @@ function newPrinted(pid, heldRows, got, ids) {
   const cards = got.filter(g => !have.has(g.id) && !ids.has(g.id) && g.words && !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place))).map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, ''];
     return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: g.marks ? String(g.marks) : '', active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); });
   /* (only the printed run carried on: the new questions are the numbers after the last held one, none skipped, so a stray figure is never a question) */
-  const qn = [...new Set(cards.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
-  return qn.some((n, i) => n !== top + 1 + i) ? [] : cards;
+  /* (and a part newly read inside a question already held, with its own marks: 9BS0 June 2023 Paper 1's 2c, read once its far-set letter was
+     known, never got a row because only numbers after the last held one were added) */
+  const heldQ = new Set(heldRows.map(r => String(+r.question || ''))), part = cards.filter(c => heldQ.has(String(+c.question)) && c.part && +c.marks > 0), rest = cards.filter(c => !heldQ.has(String(+c.question)));
+  const qn = [...new Set(rest.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
+  return part.concat(qn.some((n, i) => n !== top + 1 + i) ? [] : rest);
 }
 /* A PAPER'S SHARED STARTS AS PREAMBLE ROWS (read: got.stems), each before the parts it stands over so its figures are its own: no marks, no
    answer; its id the stem's, or with STEM_OWN where its question is a single part of that id */
