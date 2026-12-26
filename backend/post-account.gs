@@ -575,8 +575,8 @@ function docketPlanSave_(plan, pid) {
 /* WHAT ANYONE ON A SHARED TASK MAY CHANGE (owner.json Sharing: full access, everyone on it; the New task card's tags: due, notes, people):
    exactly the New task card's details (settings.json newTask), written to the one stored task, so everyone on it sees it; nothing else (no
    title, kind or schema detail), and done stays each person's own (owner, 25 Dec). A task on someone's list, `<maker id>:<task id>`
-   (items.gs sharedTasksOf_), is written into its maker's own cell, by its maker, a person on it, or the maker's accepted parent; a task of the
-   tasks tab by the one write (items.gs taskWrite_, which keeps it to the people on it), people by the one sharing set (taskSet_).
+   (sharedTasksOf_), is written into its maker's own cell, by its maker, a person on it, or the maker's accepted parent; a task of the
+   tasks tab by the one write (taskWrite_, which keeps it to the people on it), people by the one sharing set (taskSet_).
    tools/checks/shared-edit.js. because: should.once+persons */
 function docketSharedEdit_(me, sid, f, v) {
   if ((((SHARED_SETTINGS.newTask || {}).details) || []).indexOf(f) < 0 || !v) return { error: text_('err-not-authorised') };

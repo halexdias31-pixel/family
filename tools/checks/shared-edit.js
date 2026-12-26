@@ -31,7 +31,7 @@ function run(read, tracked, plant) {
   if (!ed || !one || !sv) return out.concat('backend/post-account.gs docketSharedEdit_ / docketEditOne_ / docketPlanSave_ not found');
   const people = { M: { person_id: 'M', todo: 'm' }, K: { person_id: 'K' }, X: { person_id: 'X' } };
   const B = { S: x => (x == null ? '' : String(x)), SHARED_SETTINGS: { newTask: { details: D } }, text_: k => k, pidOf_: r => r && r.person_id, DELETED_F: 'deleted', LINE_MAX: 500, DOCKET_CELL_MAX: 1e5,
-    TASK_FORM_: { moment: /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/ }, listOf_: v => (Array.isArray(v) ? v.map(String) : v ? [String(v)] : []), findPerson: (a, id) => people[id] || null,
+    TASK_FORM_: new Function((/^const TASK_FORM_ = [^\n]*/m.exec(read('js/shared-time.js')) || ['const TASK_FORM_ = {};'])[0] + '\nreturn TASK_FORM_;')(), /* the one form (js/shared-time.js) */ listOf_: v => (Array.isArray(v) ? v.map(String) : v ? [String(v)] : []), findPerson: (a, id) => people[id] || null,
     taskViewer_: r => ({ id: r.person_id, row: r, family: [] }), docketPeopleOf_: () => ({ pids: ['X'] }), taskTidy_: c => c, jsonOut: o => o,
     taskWrite_: () => ({ ok: true }), taskSet_: () => ({ ok: true }), saved: [] };
   B.docketPlanOf_ = (w, who) => (who.person_id === 'M' ? { got: { v: 1 }, tasks: [{ id: 't9', title: 'Bring PE kit', people: ['M', 'K'] }] } : { got: { v: 1 }, tasks: [] });

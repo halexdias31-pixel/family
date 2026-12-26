@@ -602,8 +602,9 @@ const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
 /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order; live walk, 26 Dec: a Made by me card and a shared one showed their notes but not their
-   When, every sibling task being due that day): a detail read from a task's when or deadline is said on its card even where every sibling
-   shares it. tools/checks/card-dated.js */
+   When, every sibling task being due that day): on a card shown alone, a detail read from its when or deadline is said even where every
+   sibling (none of them in view) shares it; among cards in view, a tag they all say is still said by none (tools/checks/tag-shared.js).
+   tools/checks/card-dated.js */
 const cardDated_ = f => /^(when|deadline)$/.test(String((f && f.of) || ''));
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
   /* A CARD SAYS ITS OWN DETAILS ONLY (owner, 22 Dec): with its set on the path, what every question of the set shares is the set's (its topics,
@@ -624,7 +625,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
-    if (!f.attempt && !cardDated_(f) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;

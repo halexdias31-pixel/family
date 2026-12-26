@@ -6,14 +6,14 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let sh = read('js/shell.js');
-  if (p === 'drop') sh = sh.replace('if (!f.attempt && !cardDated_(f) && view && view.length > 1 && cardAlike_(f, v, view)) return;', 'if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return;');
+  if (p === 'drop') sh = sh.replace('if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return;', 'if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return;');
   const d = (/^const cardDated_ = [^\n]*/m.exec(sh) || [''])[0], guard = (/^\s*if \(!f\.attempt[^\n]*cardAlike_\(f, v, view\)\) return;/m.exec(sh) || [''])[0];
   if (!d || !guard) return ['js/shell.js cardDated_ or the cardAlike_ rule in cardSplit_ not found'];
   const C = {}; vm.runInNewContext(d + '\nthis.f = cardDated_;', C);
   const ks = read('js/kinds.js'), a = ks.indexOf('{'), steps = ks ? [].concat(...[JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, ''))].map(K => (JSON.stringify(K).match(/\{"detail":"(whenDue|deadlineOn)"[^}]*\}[^}]*\}/g) || []).map(t => JSON.parse(t)))) : [];
   ['whenDue', 'deadlineOn'].forEach(n => { const f = steps.find(s => s.detail === n); if (!f) out.push('kinds: no ' + n + ' step'); else if (!C.f(f)) out.push('a task\'s ' + n + ' is not kept as its date by cardDated_'); });
   if (C.f({ detail: 'subject', of: 'subject' })) out.push('cardDated_ keeps a detail that is no date');
-  if (!/!cardDated_\(f\)/.test(guard)) out.push('cardSplit_ drops a task\'s date where every sibling shares it');
+  if (!/!\(one && cardDated_\(f\)\)/.test(guard)) out.push('cardSplit_ drops a lone card\'s date where every sibling shares it');
   return out;
 }
 module.exports = { run, fail: 'a dated task can lose its date on its card', pass: 'every dated task says its date on its card',

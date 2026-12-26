@@ -943,9 +943,9 @@ const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(de
 /* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner.json Sharing, 11 Dec: full access): by the New task card's own tags and no others
    (settings.json newTask: due, notes, people), one typeable box each, Enter writing it to the one stored task (js/sign.js sharedEdit_,
    backend post-account.gs docketSharedEdit_). Never a raw detail of the schema, never an id (live walk, 26 Dec: a child's Share listed every
-   field, Unit to Deleted, as a change, and its people as ids). Its people said by name (personSay_). tools/checks/shared-edit.js */
+   detail, Unit to Deleted, as a change, and its people as ids). Its people said by name (personSay_). tools/checks/shared-edit.js */
 const sharedChange_ = x => (x.sharedId ? [].concat(SHARED_SAID_[x.sharedId] ? [pill_('said', { text: SHARED_SAID_[x.sharedId] })] : [],
-  NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' }) }) }))) : []);
+  NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: [pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' })] }) }))) : []);
 const sharedWho_ = x => [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
 const sharePart_ = x => (!taskShareable_(x) ? [] : x.sharedId ? [].concat(sharedWho_(x).length ? [pill_('said', { text: sharedWho_(x).join(' \u00b7 ') })] : [], sharedChange_(x))
   : [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]);
