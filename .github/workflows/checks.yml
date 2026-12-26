@@ -179,6 +179,9 @@ jobs:
       - name: Page furniture kept off a question's words
         timeout-minutes: 1
         run: node tools/paper-furniture.js --plants
+      - name: A table in a columns paper read as its rows, or its question withheld
+        timeout-minutes: 2
+        run: node tools/columns-table.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep, draw, redraw]

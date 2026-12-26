@@ -23,7 +23,7 @@ const LOST_LINE = '[MISSING: a line the paper prints as a drawing, not read sure
 /* the paper read by position, kept beside its PDF (<pdf>.cols.json) so a second run reads the same */
 function readPaper(pdf, layout) {
   const keep = pdf + '.cols.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v === 6 && k.layout === JSON.stringify(layout)) return k; } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v === 7 && k.layout === JSON.stringify(layout)) return k; } catch (e) { /* not read yet */ }
   const lay = pdf + '.layout.json'; fs.writeFileSync(lay, JSON.stringify(layout));
   const r = spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), pdf, lay], { encoding: 'utf8', maxBuffer: Infinity });
   if (r.status) throw new Error('columns-paper: ' + String(r.stderr || '').trim().split('\n').pop());
