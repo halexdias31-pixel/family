@@ -46,6 +46,8 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
 /* --lang en-GB,pt-BR: each walk again with the phone set to that language (owner, 25 Dec: the phone's language alone picks the site's); under a
    language not English, the site's own words in English are a fault (english-shown). --answers N: on N question cards per walk an answer is
    typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
+/* --skip-tool tool:pattern[,…]: that tool not tapped on cards whose key matches (e.g. scheme:^q:Q-GEN while generated schemes answer slowly) */
+const SKIP_TOOL = (arg('--skip-tool', '') || '').split(',').filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), new RegExp(x.slice(x.indexOf(':') + 1))]);
 const LOAD_MS = 60000; /* a fresh load's ceiling */
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
@@ -272,7 +274,7 @@ async function run() {
               await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0]); } } }
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
-        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
+        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; if (SKIP_TOOL.some(([st, re]) => st === t && re.test(String(c.id)))) continue; /* --skip-tool: a tool whose fault is already with its owner, so the budget covers every screen */ /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
           const sel = '#s-stuff article.card [data-do="card-tool"][data-t="' + t + '"][data-k="' + String(c.id).replace(/"/g, '\\"').replace(/^q:/, 'task:q:') + '"]';
           if (!(await pg.locator(sel).count())) continue;
           const st = () => pg.locator(sel).first().getAttribute('aria-pressed');
