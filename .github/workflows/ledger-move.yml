@@ -52,15 +52,16 @@ jobs:
             [ "$1" = 0 ] && [ "$d" = 0 ]
           elif [ "$ACTION" = svgout ]; then
             # the drawings out of the questions book, a batch a call, each asked when the last answers (never a clock), until none is left or
-            # three calls in a row move nothing
-            still=0; last=-1
+            # three calls in a row leave the book's bytes as they were (or answer no JSON)
+            still=0; last=-1 # (from: rows a call, 40 when empty)
             while [ $SECONDS -lt 6600 ]; do
-              r=$(curl -sSL --max-time 400 -G "$api" --data-urlencode "ledger=svgout" --data-urlencode "key=$key")
-              echo "$r" | head -c 600; echo
-              left=$(echo "$r" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.left==null?-1:j.left)}catch(e){console.log(-1)}})')
+              r=$(curl -sSL --max-time 400 -G "$api" --data-urlencode "ledger=svgout" --data-urlencode "key=$key" --data-urlencode "n=${FROM:-40}")
+              case "$r" in "{"*) echo "$r" | head -c 600;; *) echo "not JSON: $(echo "$r" | grep -oE '<title>[^<]*|Exceeded[^<]*|exceeded[^<]*' | head -2 | tr '\n' ' ')";; esac; echo
+              left=$(echo "$r" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.left==null?-1:j.left,j.bytes||0)}catch(e){console.log(-1,0)}})')
+              set -- $left; left=$1; bytes=$2
               [ "$left" = 0 ] && break
-              if [ "$left" = "$last" ] || [ "$left" = -1 ]; then still=$((still+1)); else still=0; fi
-              [ $still -ge 3 ] && break; last=$left
+              if [ "$bytes" = "$last" ] || [ "$left" = -1 ]; then still=$((still+1)); else still=0; fi
+              [ $still -ge 3 ] && break; last=$bytes
             done
           else
             curl -sSL --max-time 330 -G "$api" --data-urlencode "ledger=$ACTION" --data-urlencode "key=$key" --data-urlencode "confirm=$CONFIRM" --data-urlencode "phase=$PHASE"; echo

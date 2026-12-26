@@ -745,7 +745,7 @@ const roomNow_ = R => roomParse_(roomOwn_() != null ? roomOwn_() : roomText_(R),
 const roomName_ = (R, s) => !s ? '' : s.k === 'o' ? ((R.objects || [])[s.i] || {}).name : s.k === 'u' ? ((R.units || [])[s.i] || {}).name : ((R.surfaces || [])[s.i] || {}).name;
 const roomDraw_ = (f, R) => { const o = f.querySelector('.room-out'); if (!o) return; const p = roomNow_(R), name = roomName_(p.R, ROOM_SEL_);
   if (!name) ROOM_SEL_ = null;
-  o.innerHTML = roomHtml_(p.R, p.bad).replace('<svg ', '<svg style="display:block;width:100%;height:auto" '); /* the drawing fills its pill, the card's width */
+  o.innerHTML = roomHtml_(p.R, p.bad).replace('<svg ', '<svg style="display:block;width:100%;height:auto;touch-action:none" '); /* the drawing fills its pill, the card's width; a finger on it drags, never scrolls the page */
   if (ROOM_SEL_) o.querySelectorAll(ROOM_SEL_.k === 'o' ? '[data-room-i="' + ROOM_SEL_.i + '"]' : '[data-room-' + ROOM_SEL_.k + '="' + ROOM_SEL_.i + '"]').forEach(g => { g.classList.add('room-sel'); g.setAttribute('stroke-width', MEASURE_.roomSelStroke); });
   const tools = f.querySelector('.room-tools'), at = f.querySelector('.room-tapped'); if (tools) tools.hidden = !ROOM_SEL_; if (at) at.textContent = name || '\u00a0';
   const adds = f.querySelector('.room-adds'); if (adds && !adds.firstChild) { const E = (R.units || [])[0], S = (R.surfaces || [])[0], add = (a, label, html) => pill_('choice', { attrs: { class: ['pill', 'room-add'], type: 'button', 'data-room-add': a, 'aria-label': label }, html: html.replace('<svg ', '<svg style="height:var(--target);width:auto" ') });
@@ -782,6 +782,8 @@ document.addEventListener('pointerup', e => { const d = ROOM_DRAG_; if (!d || !d
   const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY), at = (e.target && e.target.closest && e.target.closest('.room-out [data-room-place]')) || (hit && hit.closest && hit.closest('.room-out [data-room-place]')) || best;
   if (at) roomEdit_(f, r => { const x = r.objects[d.i]; if (x) { x.on = +at.getAttribute('data-room-place') + 1; ROOM_SEL_ = { k: 'o', i: d.i }; } });
   setTimeout(() => { ROOM_DRAG_ = null; }, 0); });
+/* a drag the browser takes back puts the object back */
+document.addEventListener('pointercancel', () => { if (ROOM_DRAG_) ROOM_DRAG_.g.style.transform = ''; ROOM_DRAG_ = null; });
 /* THE ROOM ORGANISER IS A TASK (owner, 25 Dec; 26 Dec: done visually): its drawing first, the whole card wide, in a pill like every other
    object; the one tapped said with its -, + and remove tags; the add tags, each a picture; then walk-round photos (until objects are recognised
    from them the card says so). No lines to type, no how-to words. */

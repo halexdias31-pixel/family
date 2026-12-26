@@ -125,6 +125,15 @@ function figsLeft_(limit, find) {
   rows.sort((a, b) => a - b);
   return rows.slice(0, limit == null ? rows.length : limit).map(n => ({ row: n, id: libCellIn_(sh.getRange(n, 1).getValue()) }));
 }
+/* THE FIRST ROWS ONLY (26 Dec: findAll over 300 million characters, twice, and 150 rows of Drive files outran Apps Script's six minutes, every
+   call answered with an error page): the finder walked only until `limit` rows not skipped are found */
+function figsFirst_(limit, find, skip) {
+  const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
+  const f = sh.createTextFinder(find()).useRegularExpression(true), rows = [], seen = {};
+  for (let c = f.findNext(); c && rows.length < limit; c = f.findNext()) { const n = c.getRow(); if (n < 2 || seen[n]) continue; seen[n] = 1;
+    const id = libCellIn_(sh.getRange(n, 1).getValue()); if ((skip || []).indexOf(id) === -1) rows.push({ row: n, id: id }); }
+  return rows;
+}
 /* ONE HELD ROW'S PICTURES MOVED: its words with references written only when they serve back exactly the words it held, then read back */
 function figsMoveRow_(n) {
   const sh = storeSheet_(LIB_FILES.questions.tab), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
