@@ -863,8 +863,17 @@
     "_in",
     "row_id"
    ],
+   "writings": "Religious Studies",
    "because": "site.form"
   },
+  "element": {"does": "reading", "library": true, "store": "tasks", "name": "elements", "order": 6, "file": "data/chemistry/elements.json", "prefix": "el", "key": ["_in", "row_id"], "collection": {"list": "elements", "idFrom": "id", "subject": "Chemistry", "genre": "Elements", "as": {"topic": "category"}}, "say": "RECORDED COLLECTIONS ARE LIBRARY KNOWLEDGE (owner, 26 Dec, owner.json 'Taxonomy is knowledge too'): each activity with a `collection` is one recorded collection, its rows read at build into library records (tools/lib/collection-rows.js): `list` the list inside its file, `idFrom` the row's own id, `subject` and `genre` (which collection) where the Finder finds it, `as` its steps (a task detail from a field of the row), `year` a field read as its century, `image` its picture's address, licence and file page (kept only together). Every other field is a line of its notes. tools/checks/collections.js."},
+  "substance": {"does": "reading", "library": true, "store": "tasks", "name": "substances", "order": 7, "file": "data/chemistry/substances.json", "prefix": "sb", "key": ["_in", "row_id"], "collection": {"list": "substances", "idFrom": "id", "subject": "Chemistry", "genre": "Substances", "as": {"topic": "type"}}},
+  "reaction": {"does": "reading", "library": true, "store": "tasks", "name": "reactions", "order": 8, "file": "data/chemistry/reactions.json", "prefix": "rx", "key": ["_in", "row_id"], "collection": {"list": "reactions", "idFrom": "id", "subject": "Chemistry", "genre": "Reactions", "as": {"topic": "type"}}},
+  "manuscript": {"does": "reading", "library": true, "store": "tasks", "name": "manuscripts", "order": 9, "file": "data/manuscripts.json", "prefix": "ms", "key": ["_in", "row_id"], "collection": {"idFrom": "id", "subject": "History", "genre": "Manuscripts", "as": {"topic": "language"}, "year": "date_from", "image": {"url": "image", "licence": "image_licence", "page": "image_page"}}},
+  "figure": {"does": "reading", "library": true, "store": "tasks", "name": "figures", "order": 10, "file": "data/figures.json", "prefix": "fg", "key": ["_in", "row_id"], "collection": {"idFrom": "id", "subject": "History", "genre": "Figures", "as": {"historicRole": "roles", "origin": "born_place"}, "year": "born_year"}},
+  "event": {"does": "reading", "library": true, "store": "tasks", "name": "timeline", "order": 11, "file": "data/timeline.json", "prefix": "ev", "key": ["_in", "row_id"], "collection": {"idFrom": "id", "subject": "History", "genre": "Timeline", "as": {"topic": "era"}, "year": "date_from"}},
+  "carModel": {"does": "reading", "library": true, "store": "tasks", "name": "carModels", "order": 12, "file": "data/mechanics/models.json", "prefix": "cm", "key": ["_in", "row_id"], "collection": {"list": "models", "idFrom": "id", "subject": "Engineering", "genre": "Car models", "as": {"topic": "make"}}},
+  "carPart": {"does": "reading", "library": true, "store": "tasks", "name": "carParts", "order": 13, "file": "data/mechanics/parts.json", "prefix": "cp", "key": ["_in", "row_id"], "collection": {"list": "parts", "idFrom": "id", "subject": "Engineering", "genre": "Car parts", "as": {"topic": "category"}}},
   "paper": {
    "library": true,
    "facetsRead": [
