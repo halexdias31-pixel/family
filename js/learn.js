@@ -218,13 +218,13 @@ var LEARN_STEM_FIG_ = new Set(); /* the parts whose shared start, on its own car
 function learnStems_(rows, stems, wordsOf, F) {
   const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
   stems.forEach(s => by.set(k(s), s));
-  rows.forEach(x => { if (x[F] && x.paper_id) fig.set(k(x), x[F]); });
+  rows.forEach(x => { if (x[F] && x.paper_id && x.kind !== 'preamble' && !x._stem) fig.set(k(x), x[F]); }); /* (a shared start's figure stays on its own card: 1MA1 June 2025 2F's 22 triangle came on 22b, 25 Dec) */
   rows.forEach(x => { if (!x.paper_id) return; const s = by.get(k(x)); if (!s || x.row_id === s.row_id) return; out.set(x, s);
     const w = wordsOf(s); if (!w) return;
     /* each part shows only what sits under it (owner, 25 Dec): the shared start's words and figure stay on its own card; a part that names
        its figure is shown, the figure being on the card above it (`stemFig`, learnFigLost_) */
     if ((w[F] && /<svg|<img/i.test(String(w[F]))) || learnFigLost_({ html: 'the diagram ' + String(w.html || '') }, '__') === false) LEARN_STEM_FIG_.add(x.row_id); });
-  rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
+  rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
 }
 /* A QUESTION THAT NAMES A FIGURE IT CAN NOT SHOW IS NOT SHOWN (owner, 13 Dec: a minted 1st Class Maths card, "Work out the length of AC"
