@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE PRICE FROM LULU (owner, 26 Dec: twenty stapled A4 booklets posted to him; the price only, nothing ordered). */
+  { id: 'lulu-quote-26dec', proof: () => proofLuluQuote_(), backups: ['backup_lulu_quote_26dec'], retry: true,
+    what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",
+    change: () => luluQuoteJob_() },
   /* DRAWINGS OUT OF THE QUESTIONS BOOK (26 Dec: 70 MB, two thirds <svg> text; every papers pack refused): each row's drawings kept once as Drive files, a reference in their place, a batch a run (backup first). */
   { id: 'svg-out-26dec', proof: () => proofSvgOut_(), backups: ['backup_svg_out_26dec'], retry: true,
     what: 'each library question whose words hold a drawing has it kept once as a Drive file, a short reference in its place; the words served are exactly as before (each row checked before and after)',

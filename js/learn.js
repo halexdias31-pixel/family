@@ -870,7 +870,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* print and post and the e-ink are action tags of their own (owner, 25 Dec): printPostPad_, einkPad_ */
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
@@ -969,24 +969,39 @@ function printOwnPills_(x) {
     pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
 }
-/* PRINT AND EINK ARE ACTION TAGS, AS SHAREABLE IS (owner, 25 Dec: no tool cards of their own): each an action of the card's one row
-   (schema.json actions: `when` says where it is offered, `draw` what it opens, js/view.js actsPart_). Print, on every card of a selection that
-   holds papers, for anyone signed in: "Ask for a printed copy" of the whole selection, then its step. tools/checks/print-tags.js */
-function printable_(x) { return !!(USER && x && x.paper_id != null && printSel_().length); } /* functions, not consts: an action's `when` and `draw` are found on the page's global object */
-function printPostPad_(x) { return printable_(x) ? pill_('row', { html: printPills_().join('') }) : ''; }
-/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the Order printed tag as the shop's Order tag says a price
-   (orderPad_), never in Share (its image or link): js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
+/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the order task (orderTask_) as the shop's Order tag says a
+   price (orderPad_): js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
 const PRINT_PAGE_ = '\u{1F4C4} '; /* the page mark (Unicode PAGE FACING UP) */
 function printQuote_(papers) {
   const pages = printPagesOf_(papers), q = printPriceOf_(pages, printVars_());
   return [pill_('said', { text: [PRINT_PAGE_, pages] } /* its pages: a page and a number, no new word (tools/checks/schema.js words ratchet) */), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
 }
-function printPills_() {
-  const papers = printSel_();
-  if (!papers.length) return [];
-  const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
-  if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  return printQuote_(papers).concat([pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]); /* a mark scheme is its own Finder selection (paperSide), printed the same way */
+/* ANYTHING IS ORDERED BY MAKING A SHOP ORDER TASK (owner, 26 Dec: "you make a task, and that task is how you order"; one shop, many
+   fulfillers): New task, then Make > order (schema.json activity `order`, `make`). The task holds its own tasks (papers, products), picked from the Finder's last
+   selection (PRINT_SEEN_: its papers and its products): "+ one" puts it in, "x one" takes it out. It says a past paper bundle's pages and
+   price (printQuote_, as derived for any bundle) and its products' prices (orderSay_), and Order it sends them: the papers as the one print ask,
+   fulfilled through Lulu once the owner approves (backend/print-post.gs printAsk_, `task`: this task follows that order), the products as this
+   task shared with their seller (as the Order tag's order, shopOrderOf_). No tag opens more tags. Held this visit (ORDER_PICK_) until ordered.
+   tools/checks/print-tags.js */
+const ORDER_PICK_ = {}, PRINT_SEEN_ = { rows: [] };
+const printTid_ = t => String((t && (t.task_id || t.id)) || '');
+const orderOne_ = x => !!x && (x.paper_id != null || orderable_(x));
+const printSeen_ = shown => { const r = printRows_(shown).filter(orderOne_); if (r.length) PRINT_SEEN_.rows = r; }; /* js/shell.js, each Finder draw */
+const orderPicked_ = id => ORDER_PICK_[id] || [];
+const orderUnit_ = x => (x.paper_id != null ? 'p:' + x.paper_id : 'x:' + pickKey_(x)); /* a paper is taken whole; a product one by one */
+const orderTake_ = (id, unit) => { if (orderPicked_(id).some(x => orderUnit_(x) === unit)) return; ORDER_PICK_[id] = orderPicked_(id).concat(PRINT_SEEN_.rows.filter(x => orderUnit_(x) === unit)); };
+const orderDrop_ = (id, unit) => { ORDER_PICK_[id] = orderPicked_(id).filter(x => orderUnit_(x) !== unit); };
+const orderUnits_ = rows => { const seen = {}, out = []; rows.forEach(x => { const u = orderUnit_(x); if (!seen[u]) { seen[u] = 1; out.push({ u, name: x.paper_id != null ? ((printPapersOf_([x])[0] || {}).name || String(x.paper_id)) : (x.title || '') }); } }); return out; };
+function orderTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  const id = printTid_(x), key = (/^print:(\w+)$/.exec(String(x.target_id || '')) || [])[1];
+  if (key) return pill_('row', { html: [pill_('said', { text: PRINT_SAID[key] || x.notes || { w: 'print-requested' } }), pill_('choice', { do: 'task-print', data: { op: 'status', key }, text: { w: 'print-check' } })].join('') });
+  const rows = orderPicked_(id), have = orderUnits_(rows), hasU = new Set(have.map(h => h.u)), papers = printPapersOf_(rows.filter(r => r.paper_id != null)), goods = rows.filter(r => r.paper_id == null);
+  const adds = orderUnits_(PRINT_SEEN_.rows).filter(h => !hasU.has(h.u)).map(h => pill_('choice', { do: 'task-print', data: { op: 'add', t: id, u: h.u }, text: ['+ ', h.name] }));
+  const said = PRINT_SAID['task:' + id];
+  return pill_('form', { html: [pill_('row', { html: (have.length ? have.map(h => pill_('choice', { do: 'task-print', data: { op: 'drop', t: id, u: h.u }, text: ['\u00d7 ', h.name] })) : [pill_('said', { text: { w: 'print-nothing' } })]).join('') }),
+    adds.length ? pill_('row', { html: adds.join('') }) : '',
+    have.length ? pill_('row', { html: (papers.length ? printQuote_(papers) : []).concat(goods.map(g => pill_('said', { text: orderSay_(orderPounds_(g.price)) })),
+      said ? [pill_('said', { text: said })] : [pill_('choice', { do: 'task-print', data: { op: 'ask', t: id }, text: { w: 'order-place' } })]).join('') }) : ''].join('') });
 }
 /* EVERY ANSWER SAYS SOMETHING (sweep, 26 Dec: a print answer with neither `error` nor `said` left the card silent): what the backend said, its
    error, else Try again; and no connection is said on the card too. tools/checks/answer-said.js. because: site.form */
@@ -1004,14 +1019,23 @@ function printHtml_(sel) {
     + order.map(p => '<section class="print-paper">' + by[p].map(x => card_(x, same, false, all, by[p], null)).join('') + '</section>').join('') + '</body></html>';
 }
 function printAskTap_(el) {
-  const papers = printSel_(), ms = false, key = printKey_(papers, ms);
-  if (!papers.length) return;
-  PRINT_SAID[key] = sayRaw_({ w: 'print-requested' }); paint();
-  printSend_(key, { op: 'ask', papers, ms, html: printHtml_(printRows_(STUFF.sel)), words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  const id = el.dataset.t || '', rows = orderPicked_(id), prows = rows.filter(r => r.paper_id != null), goods = rows.filter(r => r.paper_id == null), papers = printPapersOf_(prows), key = printKey_(papers, false);
+  if (!id || !USER || !rows.length) return;
+  PRINT_SAID['task:' + id] = sayRaw_({ w: papers.length ? 'print-requested' : 'order-pay' }); paint();
+  const sends = [];
+  if (goods.length) { const sum = goods.reduce((n, g) => n + (orderPounds_(g.price) || 0), 0); /* the products: this task shared with their seller, as the Order tag's order (shopOrderOf_) */
+    sends.push(asked_(() => api({ action: 'task', mode: 'write', kind: 'task', task: Object.assign({ id, shared_with: [...new Set([].concat(...goods.map(orderWho_)))], notes: goods.map(g => g.title || '').join(', ') }, sum > 0 ? { price: sum.toFixed(SHOP_.places) } : {}) }))
+      .then(r => (r && (r.ok || r.success) ? sayRaw_({ w: 'order-pay' }) : answerSaid_(r)), answerLost_)); }
+  if (papers.length) { PRINT_SAID[key] = PRINT_SAID['task:' + id]; /* the papers: the one print ask, with this task */
+    sends.push(printSend_(key, { op: 'ask', task: id, papers, ms: false, html: printHtml_(prows), words: papers.map(p => p.name).join(' \u203a ') }).then(() => PRINT_SAID[key])); }
+  Promise.all(sends).then(said => { PRINT_SAID['task:' + id] = said.filter(Boolean).join(' '); paint(); });
 }
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
-const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset.op === 'status' ? printCheckTap_(el) : printDeclineTap_(el));
+const printTap_ = el => { const op = el.dataset.op;
+  if (op === 'add') { orderTake_(el.dataset.t, el.dataset.u); paint(); return; } /* one of the Finder's last selection put into one's own order task */
+  if (op === 'drop') { orderDrop_(el.dataset.t, el.dataset.u); paint(); return; }
+  return op === 'ask' ? printAskTap_(el) : op === 'status' ? printCheckTap_(el) : printDeclineTap_(el); };
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
    papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
    chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
