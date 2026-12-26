@@ -691,7 +691,7 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
   stacks.forEach(st => { const ls = lay.L.filter(l => l.p.stack === st), w = Math.max(...ls.map(l => Math.max(l.p.w, l.wide)));
     ls.forEach((l, i) => places.push({ name: ls.length > 1 ? st + ' ' + (ls.length - i) : st, k: lay.L.indexOf(l), ui: l.p.ui, fi: l.p.fi, x, z: l.top, w, d: l.p.d || ROOM_ISO_.depth, holds: l.objs.map(o => ({ name: o.name, group: o.group, i: (lay.R.objects || []).indexOf(o), w: o.w, d: o.d, h: o.h })) })); x += w + gapX; });
   const d = Math.max(0, ...places.map(p => Math.max(p.d, ...p.holds.map(t => t.d)))), h = Math.max(0, ...lay.L.map(l => l.top + l.gap));
-  return { room: { w: Math.max(gapX, x - gapX), d, h }, places }; }; /* the floor as deep as the deepest place or thing on it, no more (owner, 26 Dec: empty floor drew the objects too small to tap) */
+  return { room: { w: Math.max(gapX, x - gapX), d, h }, places }; }; /* the floor as deep as the deepest place or object on it, no more (owner, 26 Dec: empty floor drew the objects too small to tap) */
 /* ITS ISOMETRIC VIEW (owner, 25 Dec: a 3D view of the room, black and white; 26 Dec: every object in it drawn the same 3D way as the room,
    never a flat picture on top): x along the back wall, y out from it, z up; the room, every place and every object solid faces (top, front,
    side) in the page's own colour, drawn back to front. An object is its kind's shape (data/room.json `shapes`: its name's, else its group's,
@@ -722,7 +722,7 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
   const xs = [], ys = []; (bare ? [].concat(...Pl.places.filter(p => !p.holds.length).map(p => [].concat(...faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab)))) : [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [0, D, H]]).forEach(p => { const q = pt(...p); xs.push(q[0]); ys.push(q[1]); });
   objs.forEach(o => { xs.push(o.r.x, o.r.x + o.r.w); ys.push(o.r.y, o.r.y + o.r.h); });
   const l = Math.min(...xs) - I.margin, r = Math.max(...xs) + I.margin, top = Math.min(...ys) - I.margin, bot = Math.max(...ys) + I.margin;
-  /* a finger's worth round every object (owner, 26 Dec: small things hard to tap on an iPhone): an unseen tap area at least I.tap of the drawing's I.width */
+  /* a finger's worth round every object (owner, 26 Dec: small objects hard to tap on an iPhone): an unseen tap area at least I.tap of the drawing's I.width */
   const u = I.tap * (r - l) / I.width;
   objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t), hw = Math.max(r.w, u), hh = Math.max(r.h, u), hit = [r.x + (r.w - hw) / 2, r.y + (r.h - hh) / 2, hw, hh];
     over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape), 'data-room-hit': bare ? null : hit.map(n1).join(' ') },
@@ -730,7 +730,7 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
   /* painter's order from the geometry (owner, 26 Dec: the shelf above covers what stands below it): each stack, low to high, a board then what stands on it */
   keyed.concat(over).sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).forEach(o => parts.push(o.html));
   return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
-/* one object alone, as its own picture for the add tags: an object on nothing, a set of shelves, a surface; only the thing itself, never the
+/* one object alone, as its own picture for the add tags: an object on nothing, a set of shelves, a surface; only the object itself, never the
    room's floor and walls round it nor a shelf under an object (owner, 26 Dec) */
 const roomOne_ = (R, t) => roomIso_({ room: { w: t.w, d: t.d, h: t.h }, places: t.shelves ? Array.from({ length: t.shelves }, (_, i) => ({ name: '', k: null, x: 0, z: i * t.h / t.shelves + ROOM_ISO_.slab, w: t.w, d: t.d, holds: [] }))
   : [{ name: '', k: null, x: 0, z: t.at || 0, w: t.w, d: t.d, holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R, true);
