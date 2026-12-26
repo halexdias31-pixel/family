@@ -63,7 +63,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
     const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffTasksBuild_()).filter(x => x._t), F = detailDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
-    const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i)
+    const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i && !(e.matches('article.card') && e.querySelector('[data-sign="new"]'))) /* the New task card, the blank task at the bottom (new-task-last.js), is no dated row */
       .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (detailOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="day"]') }
         : /\bday\b/.test(e.className) ? { head: e.textContent.trim() } : null)).filter(Boolean);
     return { later, none, seq, step: nextSteps(rows).some(g => g.some(c => c.step.detail === 'day')), listPart: typeof tickListPart_ === 'function' }; });
