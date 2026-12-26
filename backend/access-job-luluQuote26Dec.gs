@@ -5,7 +5,7 @@
    twenty line items, each its page count, the saddle-stitch product, quantity 1, shipped MAIL to the owner's own address from the people data
    (print-post.gs printShipTo_; never written here), and Lulu's cover size for the product is read. The answer, numbers only, is kept in the
    Script Property LQ_.prop and said by `?lulu=quote` (doget.gs). print.live and LULU_API are not touched. because: owner+should.safe */
-const LQ_ = { prop: 'LULU_QUOTE_26DEC', base: 'https://api.lulu.com', pod: '0827X1169BWSTDSS060UW444MXX', ship: 'MAIL', saidMax: 300,
+const LQ_ = { prop: 'LULU_QUOTE_26DEC', base: 'https://api.lulu.com', pod: '0827X1169BWSTDSS060UW444MXX', pods: ['0827X1169BWSTDSS060UW444MXX', '0827X1169BWSTDSS060UW444GXX', '0827X1169BWSTDSS080CW444MXX'], ship: 'MAIL', saidMax: 300,
   /* each booklet's pages (the site's 540x780 pages centred on A4 at 100%, padded with blank pages to a multiple of four), in topic order */
   pages: [8, 12, 12, 16, 16, 12, 12, 16, 12, 8, 12, 16, 12, 16, 16, 8, 8, 12, 12, 8],
   /* THE ONLY PATHS THIS JOB MAY ASK: a token, a price, a cover size. Never a print job. */
@@ -34,7 +34,11 @@ function lqMake_() {
   const addr = { street1: ship.street1, city: ship.city, postcode: ship.postcode, country_code: ship.country_code };
   if (ship.street2) addr.street2 = ship.street2;
   if (ship.phone_number) addr.phone_number = ship.phone_number;
-  const cost = call(LQ_.paths[1], { line_items: LQ_.pages.map(n => ({ page_count: n, pod_package_id: LQ_.pod, quantity: 1 })), shipping_address: addr, shipping_option: LQ_.ship });
+  /* the first product id Lulu accepts (A4 B/W standard saddle-stitch, matte then gloss, then 80# coated); each refusal kept */
+  let cost; const tried = [];
+  for (const pod of LQ_.pods) { LQ_.pod = pod;
+    cost = call(LQ_.paths[1], { line_items: LQ_.pages.map(n => ({ page_count: n, pod_package_id: pod, quantity: 1 })), shipping_address: addr, shipping_option: LQ_.ship });
+    tried.push({ pod, code: cost.code, said: urlFetchOk_(cost.code) ? '' : bare(cost.text) }); if (urlFetchOk_(cost.code)) break; }
   const covers = [8, 12, 16].map(n => { const c = call(LQ_.paths[2], { pod_package_id: LQ_.pod, interior_page_count: n, unit: 'pt' });
     return { pages: n, code: c.code, width: lqNum_(c.j.width), height: lqNum_(c.j.height), unit: S(c.j.unit) }; });
   const j = cost.j || {}, sc = j.shipping_cost || {};
@@ -42,7 +46,7 @@ function lqMake_() {
     total_incl_tax: lqNum_(j.total_cost_incl_tax), total_excl_tax: lqNum_(j.total_cost_excl_tax), total_tax: lqNum_(j.total_tax),
     shipping_incl_tax: lqNum_(sc.total_cost_incl_tax), shipping_excl_tax: lqNum_(sc.total_cost_excl_tax), shipping_tax: lqNum_(sc.total_tax),
     fulfillment_incl_tax: lqNum_((j.fulfillment_cost || {}).total_cost_incl_tax),
-    items: (j.line_item_costs || []).map(x => lqNum_(x.total_cost_incl_tax)), covers, said: urlFetchOk_(cost.code) ? '' : bare(cost.text) });
+    items: (j.line_item_costs || []).map(x => lqNum_(x.total_cost_incl_tax)), covers, tried });
 }
 /* the quote kept, as `?lulu=quote` says it (numbers and Lulu's words only) */
 const lqSaid_ = () => S(PropertiesService.getScriptProperties().getProperty(LQ_.prop)) || '{}';
