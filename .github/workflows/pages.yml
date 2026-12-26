@@ -201,6 +201,19 @@ jobs:
         run: |
           timeout 240 npx playwright install --with-deps chromium || timeout 120 npx playwright install chromium
           node tools/paper-cards.js --live --sample 8 --unique
+      # LIVE IS THIS RUN'S HEAD, OR IT SAYS WHY NOT (26 Dec: runs for 9501332 and abab541 were green while live served 36ab871, the newest main
+      # commit whose Checks had passed): the walk above checks what was published; this fails the run, after publishing, when that is older
+      # than the commit the run was started for, naming that commit's Checks state, so a stale live is never green.
+      - name: Live is the run's head
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          pub=$(cat commit.txt); git fetch -q origin main
+          if [ "$pub" = "$HEAD_SHA" ] || git merge-base --is-ancestor "$HEAD_SHA" "$pub"; then echo "live ${pub:0:7} holds the run's head ${HEAD_SHA:0:7}"; exit 0; fi
+          st=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?head_sha=$HEAD_SHA&per_page=5" --jq '[.workflow_runs[]|.event+" "+.status+" "+(.conclusion//"")]|join("; ")')
+          echo "::error::published ${pub:0:7}, the newest main commit with green Checks, not this run's head ${HEAD_SHA:0:7}: its Checks: ${st:-none}"; exit 1
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
