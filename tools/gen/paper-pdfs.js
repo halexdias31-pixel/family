@@ -1032,9 +1032,10 @@ async function words_main(argv) {
   const hasMs = pid => chain.papers.some(x => x.paper_id === pid && x.role === 'ms');
   /* a row's words, and its answer only where there is one: a row sent without `answer` keeps the one it holds, and gains it when the scheme comes */
   const row = rowOf;
+  const pidsRead = [];
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
-    let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
+    pidsRead.push(pid); let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
       newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, allIds).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
@@ -1141,7 +1142,8 @@ async function words_main(argv) {
   const booklets = new Map(), noCard = [];
   /* (every paper read this run, made or held back: 25 Dec, the SATs reading booklets kept their old scanned garbage live, never sent again
      because their papers' questions were held back) */
-  for (const pid of new Set([...paperOf.values(), ...pids])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+  /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
+  for (const pid of new Set([...paperOf.values(), ...pidsRead])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
     try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
