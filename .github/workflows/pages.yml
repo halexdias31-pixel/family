@@ -89,11 +89,11 @@ jobs:
       - name: The papers the last walk failed
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          # the newest walk that holds the file (25 Dec: run 51835469824 took a walk from before the file existed and hid nothing)
-          for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5][].id' 2>/dev/null); do
-            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -o -q /tmp/pw.zip papers-hidden.json -d data/machine/ 2>/dev/null && { echo "papers-hidden.json from walk artifact $id"; break; }
+          # every recent walk's file, newest last so its entries win (26 Dec: a paper hidden by one walk is not offered, so the next could not see it)
+          n=0; for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=paper-walk&per_page=20" --jq '[.artifacts[]|select(.expired|not)][:5]|reverse[].id' 2>/dev/null); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/pw.zip && unzip -p /tmp/pw.zip papers-hidden.json > "/tmp/ph-$n.json" 2>/dev/null && [ -s "/tmp/ph-$n.json" ] && n=$((n+1))
           done
-          [ -f data/machine/papers-hidden.json ] || echo "::warning::no recent walk holds papers-hidden.json"
+          mkdir -p data/machine; if [ "$n" -gt 0 ]; then node -e 'const fs=require("fs"),f={};for(let i=0;i<+process.argv[1];i++)Object.assign(f,JSON.parse(fs.readFileSync("/tmp/ph-"+i+".json","utf8")).failed||{});fs.writeFileSync("data/machine/papers-hidden.json",JSON.stringify({failed:f}));console.log("papers-hidden.json: "+process.argv[1]+" walk(s), "+Object.keys(f).length+" hidden")' "$n"; else echo "::warning::no recent walk holds papers-hidden.json"; fi
       # THE PUBLIC WORDS (tools/public-words.js): every public card's words in data/q/w, so a tap never waits on the backend for them. Fetched until
       # whole by public-words.yml, off the deploy, and kept on the `public-words` branch; restored here, topped up for at most two minutes (a
       # paper newer than that branch), before the build, which leaves out every row they say the backend holds no words for

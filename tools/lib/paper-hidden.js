@@ -18,4 +18,12 @@ function hiddenNow(file, rows, sums) {
   const P = byPaper(rows), f = (file && file.failed) || {};
   return new Set(Object.keys(f).filter(pid => P.has(pid) && f[pid].sum === sumOf(P.get(pid), sums)));
 }
-module.exports = { byPaper, sumOf, made, hiddenNow };
+/* THE PAPERS THIS WALK COULD NOT SEE STAY HIDDEN (26 Dec: the walk lists only the papers the site offers, so a paper hidden by the last walk
+   was never walked, left out of the new file, and offered again unwalked: 2347 hidden, then 109, and deploys red on them): each entry of the
+   last file whose paper this walk did not walk is kept as it was, its own checksum, so a re-read still shows it again (hiddenNow). */
+function carried(file, prev, walked) {
+  const f = Object.assign({}, (file && file.failed) || {}), w = new Set(walked || []), p = (prev && prev.failed) || {};
+  Object.keys(p).forEach(pid => { if (!w.has(pid) && !f[pid]) f[pid] = p[pid]; });
+  return Object.assign({}, file, { failed: f });
+}
+module.exports = { byPaper, sumOf, made, hiddenNow, carried };
