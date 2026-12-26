@@ -599,7 +599,7 @@ function markCriteria_(x, given, A, D) {
   const key = x[A.key];
   if (key == null && !markRulesOf_(x, A).length && !markTypeRule_(x, D)) return undefined; /* no scheme: the rule its import gave, or its type, may mark it */
   /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
-  const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
+  typed = givenInks_(given, true).typed; /* every surface's strokes (js/mark-draw.js givenInks_) */
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
      stands, and what the key or an accept names is full marks. because: owner */
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
