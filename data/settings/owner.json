@@ -143,7 +143,8 @@
    "E-ink shows the card as it looks (owner, 26 Dec): tapping e-ink on any card (image, question, task) draws that card in black and white on the Waveshare screen.",
    "Games are each their own card (owner, 26 Dec): no console card holding games; each game is a card reached through the Finder like any other (replaces the earlier one-console idea).",
    "Speed reader is a task (owner, 26 Dec): you make a task and choose the text to read in it; it reads with you, with play and pause as tags. Not a button.",
-   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap."
+   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap.",
+   "Taxonomy is knowledge too (owner, 26 Dec): beside the derived learning web (logic, one thing from another), the library holds recorded collections (taxonomy): chemical elements, substances, reactions, experiments, scriptures and other texts, manuscripts and fragments (with their images where a public source allows), historical figures and timelines, Egyptian items, car models and their parts (with prices and manuals, for mechanics teaching). Each is reachable through the Finder like everything else and read by topics that use it; the collections retired on 25 Dec (manuscripts, figures, timeline, works, car models, the full Bible tab) come back that way."
   ],
   "Docket": [
    "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
