@@ -1,5 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE LEDGER'S DATED COPIES, THE NEWEST 3 KEPT (owner, 26 Dec: "keep the newest 3 and move the rest to Drive's trash"): nightly.gs ledgerCopiesTrim_,
+     the backups folder's "Ledger yyyy-mm-dd" files alone, never the live Ledger; trashed, so each comes back from Drive's trash for 30 days. */
+  { id: 'ledger-copies-3-26dec', proof: () => { const n = ledgerCopiesTrim_(null).kept.length; return n > SHARED_SETTINGS.safety.ledgerCopies ? n + ' copies left' : ''; }, retry: true,
+    what: "the Ledger's dated backup copies: the newest 3 kept, the older ones moved to Drive's trash (back for 30 days)",
+    run: () => { const r = ledgerCopiesTrim_(null); return 'trashed: ' + (r.binned.join(', ') || 'none') + '; kept: ' + r.kept.join(', '); } },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
   { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
     what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',
