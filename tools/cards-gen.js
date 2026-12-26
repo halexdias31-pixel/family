@@ -184,6 +184,11 @@ function settingsOut() {
        examCountries): a past paper belongs to its own country's view, whatever its nodes (owner, 26 Dec: Brazil's papers under Brazil) */
     const EC = (require('./lib/one-settings.js').values().examCountries || {}).countries || {}, boards = {};
     require('./lib/sources.js').load().list.filter(s => s.kind === 'paper' && s.country && (EC[s.country] || {}).iso).forEach(s => { boards[(s.card || {}).exam_board || s.id] = EC[s.country].iso; });
+    /* (and every maker whose papers a country's own chain lists, data/settings/curriculum/<country>/chain.json `papers`: its papers' cards name
+       the maker (exam_board); live, 26 Dec: Edexcel 1MA1 was carded Brazil, a Brazilian skill pointing at its nodes, the paper's maker no country) */
+    Object.keys(EC).filter(c => EC[c].iso).forEach(c => { const f = path.join(dir, c, 'chain.json'); if (!fs.existsSync(f)) return;
+      const specs = new Set((JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).map(x => String(x.paper_id).split('-').slice(0, -2).join('-')));
+      JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r && r.kind === 'document' && r.exam_board && specs.has(String(r.paper_id).split('-').slice(0, -2).join('-')) && !boards[r.exam_board]) boards[r.exam_board] = EC[c].iso; }); });
     j.curricula = { trees, views, say, boards }; }
   const body = 'const SHARED_SETTINGS = ' + JSON.stringify(shipped(j)) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
@@ -214,4 +219,4 @@ function run() {
 module.exports = { cardTags, run, build, inkOf, shipped };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "data/word-freq.json", "data/specs.json", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["data/mark-rows.json", "js/settings.js", "backend/00-gen-settings.gs", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "data/questions.json", "data/word-freq.json", "data/specs.json", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["data/mark-rows.json", "js/settings.js", "backend/00-gen-settings.gs", "backend/cards-gen.gs"]};
