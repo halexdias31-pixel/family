@@ -21,7 +21,8 @@ const SOURCES = {
 const CONCEPTS = {
   'naming-word': { claim: 'Some words name someone or something: naming words.', ud: 'NOUN' },
   'doing-word': { claim: 'Some words say what someone does or what happens: doing words.', ud: 'VERB' },
-  past: { claim: 'What happened before now is the past; what happens now is the present.', ud: 'Tense=Past' }
+  past: { claim: 'What happened before now is the past; what happens now is the present.', ud: 'Tense=Past' },
+  'same-opposite': { claim: 'Some words mean the same as other words, and some mean the opposite.', ud: null }
 };
 /* ONE LANGUAGE'S READER (the import to come): for a language, which source gives which part */
 const reader = lang => ({ lang, words: ['nsm', 'omw', 'wikidata'], grammar: ['ud'], sounds: ['phoible', 'ipa'] });

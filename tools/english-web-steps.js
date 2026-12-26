@@ -13,8 +13,8 @@ const hand = S => (((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/setti
 const folded = (W, S) => W.nodes.concat(hand(S).map(n => ({ id: n.id, rule: n.parent ? 'topic' : 'heading', def: n.name, from: [n.parent || n.on].filter(Boolean) })));
 /* RESTING ON THE MEANING LAYER (owner, 26 Dec: languages rest on one interlingua, data/web/meanings.json): a concept whose claim is about a
    meaning every language names, not about English spelling, rests on that meaning's language-free step, not on the English chain */
-const MEANING = { noun: 'Some words name someone or something: naming words.', verb: 'Some words say what someone does or what happens: doing words.',
-  tense: 'What happened before now is the past; what happens now is the present.', meaning: 'Some words mean the same as other words, and some mean the opposite.' };
+const C = require('./lib/lang-sources.js').CONCEPTS;
+const MEANING = { noun: C['naming-word'].claim, verb: C['doing-word'].claim, tense: C.past.claim, meaning: C['same-opposite'].claim };
 const meaningOf = n => n.rule === 'concept' ? MEANING[String(n.id).split('.').pop().replace(/^c-/, '')] : undefined;
 function steps(W, S) {
   W = W || require('./lib/english-derive.js').build();
