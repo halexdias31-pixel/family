@@ -1,6 +1,6 @@
 /* @family. — tools/checks/lego-check.js THE LEGO CHECK SAYS A RESULT ONLY WHEN SURE (owner, 25 Dec; js/lego-check.js). Worked out on known
    pieces (no pictures needed): two batches whose shaken photos agree, the set ahead by the measured margin, give a sure % complete and its
-   missing piece; a piece no reference comes near is a joined lump, warned about; a mixed pile reports only its best single set; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
+   missing piece; a piece no reference comes near is a joined lump, warned about; a mixed pile reports only its best single set; an assembled minifigure counts as its pieces; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
    the page, as a guest: the recogniser is not loaded until a LEGO card is drawn (every js/lego-*.js @lazy), then it is; the card shows "% complete"
    and one tag per missing piece for a sure result and "More photos needed" for an unsure one. Planted breaks: each of those undone. */
 'use strict';
@@ -13,10 +13,12 @@ function load(read, plant) {
   return mods['js/lego-check.js'];
 }
 /* a made-up set T-1: 3 of part a (red, 4), 2 of part b (blue, 1) and a spare b; the pile is short of one b. A second set U-1 shares a. */
-const INV = { 'T-1': { p: [['a', 4, 3, 0], ['b', 1, 2, 0], ['b', 1, 1, 1]], n: { a: 'Brick a', b: 'Plate b' } }, 'U-1': { p: [['a', 4, 9, 0], ['c', 0, 9, 0]], n: {} } };
+const INV = { 'T-1': { p: [['a', 4, 3, 0], ['b', 1, 2, 0], ['b', 1, 1, 1]], n: { a: 'Brick a', b: 'Plate b' } },
+  /* F-1: one brick and a minifigure of a head and a torso, 40 x 18 mm assembled */
+  'F-1': { p: [['a', 4, 1, 0], ['h', 2, 1, 0], ['t', 2, 1, 0]], n: {}, f: [['fig-1', 1, [['h', 2, 1], ['t', 2, 1]], 40, 18]] }, 'U-1': { p: [['a', 4, 9, 0], ['c', 0, 9, 0]], n: {} } };
 const D = { loadSet: s => Promise.resolve(INV[s] || null), setsWithPart: p => Promise.resolve(p === 'a' ? [['T-1', 3], ['U-1', 9]] : p === 'b' ? [['T-1', 2]] : []),
   total: s => ({ 'T-1': 5, 'U-1': 18 })[s], weightOf: p => ({ a: 2.3, b: 0.4 })[p], refs: [], pal: null };
-const pc = (part, color) => ({ part, color }), PILE = [pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], T = { agree: 0.9, margin: 0.1 };
+const pc = (part, color) => ({ part, color, parts: [[part, 0]] }), FIG = { parts: [], m: { len: 40, wid: 18 } }, PILE = [pc('a', 4), pc('a', 4), pc('a', 4), pc('b', 1)], T = { agree: 0.9, margin: 0.1 };
 async function cases(LC) {
   const ev = (b, o) => LC.evaluate(b, D, o);
   return {
@@ -26,6 +28,8 @@ async function cases(LC) {
     ungated: await ev([{ photos: [PILE, PILE], weight: null }], { T: null }),
     // a mixed pile, mostly U-1's pieces with some of T-1's: only the best single set is reported, measured against that set alone
     mixed: await ev([{ photos: [PILE.concat(Array(9).fill(pc('c', 0))), PILE.concat(Array(9).fill(pc('c', 0)))], weight: null }], { T }),
+    // the F-1 pile photographed with its minifigure assembled: a 40 x 18 mm lump no part fits counts as the head and the torso at once
+    fig: await ev([{ photos: [[pc('a', 4), FIG], [pc('a', 4), FIG]], weight: null }], { set: 'F-1', T }),
     lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
   };
 }
@@ -73,6 +77,7 @@ async function pure(read, plant) {
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
   if (C.heavy.sure) out.push('a batch whose weight does not fit is taken as sure');
   if (C.mixed.set !== 'U-1' || !C.mixed.progress || C.mixed.progress.total !== 18) out.push('a mixed pile does not report only its best single set (U-1, 18 pieces): ' + JSON.stringify({ set: C.mixed.set, total: C.mixed.progress && C.mixed.progress.total }));
+  if (!C.fig.progress || C.fig.progress.missing.length || C.fig.left) out.push('an assembled minifigure does not count as its pieces at once: ' + JSON.stringify(C.fig.progress && C.fig.progress.missing));
   if (typeof C.lumps !== 'number' || C.lumps !== 1) out.push('a piece no reference comes near (pieces still joined) is not counted as a lump to warn about: ' + C.lumps);
   if (C.ungated.sure) out.push('with no measured gates (no sure.json) a result is taken as sure');
   return out;
@@ -88,6 +93,7 @@ const BREAKS = [
   { what: 'agreement ignored', file: 'js/lego-check.js', edit: t => t.replace('st.agree.every(function (a) { return a >= T.agree; })', 'true') },
   { what: 'weight ignored', file: 'js/lego-check.js', edit: t => t.replace('st.weights.every(function (w) { return !w || w.fits; })', 'true') },
   { what: 'sure with no measured gates', file: 'js/lego-check.js', edit: t => t.replace('if (!T || T.agree == null ||', 'if (T && T.agree == null ||') },
+  { what: 'an assembled minifigure not counted', file: 'js/lego-check.js', edit: t => t.replace('return { list: out, left: left };', 'return { list: list, left: left + list.filter(function (g) { return !g.parts.length; }).length };') },
   { what: 'not the best single set', file: 'js/lego-check.js', edit: t => t.replace('D.loadSet(ranked[0].set)', 'D.loadSet(ranked[ranked.length - 1].set)') },
   { what: 'joined lumps not warned about', file: 'js/lego-check.js', edit: t => t.replace('return !g.parts.length;', 'return false;') },
   { what: 'loaded eagerly', file: 'js/lego-check.js', edit: t => t.replace('// @lazy (loaded when', '// (loaded when') },
