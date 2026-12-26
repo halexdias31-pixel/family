@@ -48,6 +48,8 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
    typed and sent with Enter, as he would, and the card's tags must change (marked); none changing is mark-still. */
 /* --skip-tool tool:pattern[,…]: that tool not tapped on cards whose key matches (e.g. scheme:^q:Q-GEN while generated schemes answer slowly) */
 const SKIP_TOOL = (arg('--skip-tool', '') || '').split(',').filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), new RegExp(x.slice(x.indexOf(':') + 1))]);
+/* --touch: each tap a finger's (Playwright's tap on the iPhone's touch screen), as the owner taps, not a mouse click */
+const TOUCH = has('--touch');
 const LOAD_MS = 60000; /* a fresh load's ceiling */
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
@@ -235,10 +237,10 @@ async function run() {
     /* one tap: the element by its attributes, clicked, timed; returns the address reached and whether the screen changed */
     const tap = async (sel, label) => { const before = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || ''); const a0 = await addr();
       const loc = pg.locator(sel).first(); if (!(await loc.count())) return null;
-      try { await loc.click({ timeout: 5000 }); } catch (e) { fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ': not clickable (' + String(e.message).split('\n')[0].slice(0, 120) + ')'); return null; }
+      try { await (TOUCH ? loc.tap({ timeout: 5000 }) : loc.click({ timeout: 5000 })); } catch (e) { fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ': not clickable (' + String(e.message).split('\n')[0].slice(0, 120) + ')'); return null; }
       taps++; const ok = await settle(); if (!ok) fault('never-settled', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), 'after ' + label);
       const t = await pg.evaluate(() => window.__t1 && window.__t0 ? window.__t1 - window.__t0 : -1);
-      if (t > SLOW_MS) { fault('slow-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' took ' + Math.round(t) + ' ms'); slow.push(t); }
+      if (t > SLOW_MS) { fault(t > SLOW_MS * 10 ? 'slow-tap-3s' : 'slow-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' took ' + Math.round(t) + ' ms'); slow.push(t); }
       const a1 = await addr(), after = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');
       if (a1 === a0 && after === before) fault('dead-tap', who + '@' + width + (lang === 'en-GB' ? '' : '/' + lang) + ' ' + decodeURIComponent(a0), label + ' changed nothing');
       /* A CHOICE THAT MOVES THE ADDRESS AND NOTHING ELSE (Inserts › English › GCSE › KS1 drew the same screen, KS1 offered again, without end) */
