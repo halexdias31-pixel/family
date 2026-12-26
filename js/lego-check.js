@@ -71,7 +71,10 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
     return ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
   }
-  var api = { K: K, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  // JOINED LUMPS (owner: pieces are taken apart first): a found piece no LEGO part's reference comes near in size or shape is pieces still
+  // joined (or not one piece at all); the card says so, photo by photo
+  function lumps(found) { return found.filter(function (g) { return !g.parts.length; }).length; }
+  var api = { K: K, lumps: lumps, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 
@@ -100,7 +103,8 @@ if (typeof document !== 'undefined') (function () {
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
-          st.batches[st.batches.length - 1].photos.push(LC.piecesOf(ms, E.refs, E.pal, p => cols[p])); return work(f); }); }); })
+          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]), k = LC.lumps(got); if (k) st.said.push({ w: 'lego-apart', vars: { n, k } });
+          st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); })
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
     b.weight = typed; st.batches.push({ photos: [], weight: null }); return work(f); };

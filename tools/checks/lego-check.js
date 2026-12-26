@@ -1,6 +1,6 @@
 /* @family. — tools/checks/lego-check.js THE LEGO CHECK SAYS A RESULT ONLY WHEN SURE (owner, 25 Dec; js/lego-check.js). Worked out on known
    pieces (no pictures needed): two batches whose shaken photos agree, the set ahead by the measured margin, give a sure % complete and its
-   missing piece; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
+   missing piece; a piece no reference comes near is a joined lump, warned about; photos that disagree, a weight that does not fit, or no measured gates (no data/rebrickable/sure.json) are never sure. In
    the page, as a guest: the recogniser is not loaded until a LEGO card is drawn (every js/lego-*.js @lazy), then it is; the card shows "% complete"
    and one tag per missing piece for a sure result and "More photos needed" for an unsure one. Planted breaks: each of those undone. */
 'use strict';
@@ -24,6 +24,7 @@ async function cases(LC) {
     shaky: await ev([{ photos: [PILE, PILE.slice(1)], weight: null }], { T }),
     heavy: await ev([{ photos: [PILE, PILE], weight: '40' }], { T }),
     ungated: await ev([{ photos: [PILE, PILE], weight: null }], { T: null }),
+    lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
   };
 }
 async function page(plant) {
@@ -69,6 +70,7 @@ async function pure(read, plant) {
   if (!s.sure || s.set !== 'T-1' || !s.progress || s.progress.missing.length !== 1 || s.progress.missing[0].name !== 'Plate b' || Math.round(s.progress.percent) !== 80) out.push('a sure case (photos agree, set ahead, weight fits) is not sure with 80% and Plate b missing: ' + JSON.stringify(s));
   if (C.shaky.sure) out.push('photos that disagree are taken as sure');
   if (C.heavy.sure) out.push('a batch whose weight does not fit is taken as sure');
+  if (typeof C.lumps !== 'number' || C.lumps !== 1) out.push('a piece no reference comes near (pieces still joined) is not counted as a lump to warn about: ' + C.lumps);
   if (C.ungated.sure) out.push('with no measured gates (no sure.json) a result is taken as sure');
   return out;
 }
@@ -83,6 +85,7 @@ const BREAKS = [
   { what: 'agreement ignored', file: 'js/lego-check.js', edit: t => t.replace('st.agree.every(function (a) { return a >= T.agree; })', 'true') },
   { what: 'weight ignored', file: 'js/lego-check.js', edit: t => t.replace('st.weights.every(function (w) { return !w || w.fits; })', 'true') },
   { what: 'sure with no measured gates', file: 'js/lego-check.js', edit: t => t.replace('if (!T || T.agree == null ||', 'if (T && T.agree == null ||') },
+  { what: 'joined lumps not warned about', file: 'js/lego-check.js', edit: t => t.replace('return !g.parts.length;', 'return false;') },
   { what: 'loaded eagerly', file: 'js/lego-check.js', edit: t => t.replace('// @lazy (loaded when', '// (loaded when') },
   { what: 'an unsure result shown', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
 ];

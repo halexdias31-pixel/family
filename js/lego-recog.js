@@ -220,6 +220,6 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
       for (x = a; a >= 0 && x <= b; x++) within[y * seg.w + x] = 1; }
     return { mmPerPx: (sheetMm[0] / m.len + sheetMm[1] / m.wid) / 2, sides: [m.len, m.wid], within: within, area: big.pix.length };
   }
-  var api = { RULERS: RULERS, scaleFromSheet: scaleFromSheet, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist };
+  var api = { RULERS: RULERS, scaleFromSheet: scaleFromSheet, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
 })(this);
