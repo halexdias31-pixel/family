@@ -15,10 +15,11 @@ function mods(read, plant) {
 const PARTS = { '3005': [1, 1], '3004': [2, 1], '3003': [2, 2], '3001': [4, 2] }, PITCH = 8, GAP = 0.2, STUD = 2.4;
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h >>> 8) / 16777216; };
 // a photo: pieces [part, x mm, y mm] drawn at mm a pixel, red with lighter studs, on white or on cardboard (a brown with a little fibre)
+// (card 'print': a white bedsheet with blue blobs in a check, as tools/lego-surfaces.json bedsheet)
 function photo(pieces, mm, card) {
   const W = Math.round(160 / mm), H = Math.round(110 / mm), d = new Uint8Array(W * H * 3);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x * mm, Y = y * mm, k = card ? 0.95 + 0.1 * hash(x >> 1, y >> 1) : 1;
-    let c = card ? [176 * k, 138 * k, 92 * k] : [250, 250, 250];
+    let c = card === 'print' ? ((Math.floor(X / 7) + Math.floor(Y / 7)) % 2 === 0 && hash(Math.floor(X / 3), Math.floor(Y / 3)) > 0.5 ? [92, 128, 196] : [238, 236, 230]) : card ? [176 * k, 138 * k, 92 * k] : [250, 250, 250];
     pieces.forEach(([p, px, py]) => { const [a, b] = PARTS[p], u = X - px, v = Y - py; if (u < 0 || v < 0 || u > a * PITCH - GAP || v > b * PITCH - GAP) return;
       const su = u % PITCH - PITCH / 2, sv = v % PITCH - PITCH / 2; c = su * su + sv * sv < STUD * STUD ? [235, 90, 80] : [190, 30, 30]; });
     d.set(c.map(q => Math.max(0, Math.min(255, Math.round(q)))), (y * W + x) * 3); }
@@ -42,10 +43,33 @@ function run(read, tracked, plant) {
   if (R.scaleFromPieces(photo([['3004', 50, 50]], 0.2, true), refs)) bad.push('js/lego-recog.js scaleFromPieces: one lone piece set the scale (measured: 17-48% out)');
   const T = { agree: 0.9, margin: 0.1 }, st = { agree: [1], margin: 1, typed: true, weights: [] };
   if (!LC.sure(st, T)) bad.push('js/lego-check.js sure: not sure with a ruler (the case is wrong)');
-  if (LC.sure(Object.assign({ noRuler: true }, st), T)) bad.push('js/lego-check.js sure: sure with no box or sheet, where no gate was measured');
-  if (!LC.sure(Object.assign({ noRuler: true }, st), Object.assign({ pieces: true }, T))) bad.push('js/lego-check.js sure: never sure with no ruler even with gates measured so');
+  if (LC.sure(Object.assign({ noRuler: true }, st), T)) bad.push('js/lego-check.js sure: sure with no box or sheet whose scale did not pass its measured gate');
+  if (!LC.sure(Object.assign({ noRuler: true, scaleSure: true }, st), T)) bad.push('js/lego-check.js sure: never sure with no ruler even where every scale passed its gate');
+  // A BUSY PATTERN (a bedsheet's print): the scale from its pieces is used only if right, else refused with a reason; never a wrong scale
+  [0.2, 0.45].forEach(mm => { let sp = null; try { sp = R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), mm, 'print'), refs); } catch (e) { /* below */ }
+    const u = sp ? LC.scaleUse(sp, {}, null, null, true) : { said: 'lego-no-box' };
+    if (u.sc && Math.abs(u.sc.mmPerPx / mm - 1) > LC.K.scaleRight) bad.push('js/lego-check.js scaleUse: a pile on a printed bedsheet at ' + mm + ' mm a pixel used a wrong scale (' + u.sc.mmPerPx.toFixed(3) + ')'); });
+  // WHICH SCALE (scaleUse): a flat scale from the pieces is refused with a reason, never guessed; a leftover photo borrows only on the same surface
+  const G = { pieces: { set: 2, library: 1.5 } }, pc = (sharp, textured) => ({ mmPerPx: 0.3, from: 'pieces', sharp, textured });
+  const use = (...a) => { try { return LC.scaleUse(...a) || {}; } catch (e) { return { said: 'throws ' + e.message }; } };
+  if (!use({ mmPerPx: 0.3 }, null, null, G, false).sc) bad.push('js/lego-check.js scaleUse: a ruler\'s scale was not used');
+  if (!(use(pc(2.5, false), {}, null, G, true).sc || {}).sure) bad.push('js/lego-check.js scaleUse: a scale as sharp as its gate was not used (or not marked sure)');
+  if (use(pc(1.8, true), {}, null, G, true).said !== 'lego-busy') bad.push('js/lego-check.js scaleUse: a flat scale on a textured surface, set typed, did not ask for a plainer surface');
+  if (use(pc(1.4, false), {}, null, G, false).said !== 'lego-type-set') bad.push('js/lego-check.js scaleUse: a flat scale with no set typed did not ask for the set number');
+  if (use(pc(9, true), {}, null, { pieces: { set: 2, library: null } }, false).said !== 'lego-type-set') bad.push('js/lego-check.js scaleUse: a case with no measured gate was used');
+  const seen = { w: 800, h: 600, surface: [60, 5, 20], of: 1 }, prev = { sc: { mmPerPx: 0.27, sure: true }, seen: { w: 800, h: 600, surface: [61, 5, 21], of: 9 } };
+  const b = use(null, seen, prev, G, true);
+  if (!b.sc || b.sc.mmPerPx !== 0.27 || b.sc.from !== 'borrowed' || !b.sc.sure) bad.push('js/lego-check.js scaleUse: a leftover photo on the same surface did not borrow the batch\'s scale');
+  if (use(null, Object.assign({}, seen, { surface: [90, 0, 0] }), prev, G, true).sc) bad.push('js/lego-check.js scaleUse: a leftover photo on another surface borrowed a scale');
+  if (use(null, Object.assign({}, seen, { w: 1200 }), prev, G, true).sc) bad.push('js/lego-check.js scaleUse: a leftover photo of another size borrowed a scale');
+  if (use(null, seen, null, G, true).said !== 'lego-no-box') bad.push('js/lego-check.js scaleUse: too few pieces and nothing to borrow did not say so');
+  // the gates as committed: measured (a number) for both modes
+  const P = LC.K.pieces || {}; if (typeof P.set !== 'number' || typeof P.library !== 'number') bad.push('js/lego-check.js K.pieces: the measured gates are missing (tools/lego-scale-gate.js)');
   // the page: a photo with no box or sheet is tried for its scale from the pieces before "no box" is said
-  if (!/LC\.scaleOf\(img\) \|\| piecesScale\(E, img, f\)/.test(plant && plant.file === 'js/lego-check.js' ? plant.edit(read('js/lego-check.js')) : read('js/lego-check.js'))) bad.push('js/lego-check.js page: a photo with no box or sheet is not scaled from its pieces');
+  const page = plant && plant.file === 'js/lego-check.js' ? plant.edit(read('js/lego-check.js')) : read('js/lego-check.js');
+  if (!/r \? \{ sc: r \} : piecesScale\(E, img, f\)/.test(page)) bad.push('js/lego-check.js page: a photo with no box or sheet is not scaled from its pieces');
+  if (!/LC\.scaleUse\(got_\.sc, got_\.seen, st\.prev, E\.T, got_\.typed\)/.test(page) || !/w: u\.said \|\|/.test(page)) bad.push('js/lego-check.js page: the scale is not checked (scaleUse) or its reason not said');
+  if (!/st\.prev = \{ sc, seen: got_\.seen \}/.test(page)) bad.push('js/lego-check.js page: a leftover photo has no earlier scale to borrow');
   return bad;
 }
 module.exports = { run,
@@ -53,11 +77,16 @@ module.exports = { run,
     { what: 'the scale left out of the sizes', file: 'js/lego-recog.js', edit: t => t.replace('ml = Math.log(m.len) + ls, mw = Math.log(m.wid) + ls', 'ml = Math.log(m.len), mw = Math.log(m.wid)') },
     { what: 'the studs (shape) left out', file: 'js/lego-recog.js', edit: t => t.replace('d += W.pic * P[j]; if (d < best)', 'if (d < best)') },
     { what: 'a lone piece sets the scale', file: 'js/lego-recog.js', edit: t => t.replace('return best.n >= K.scaleMin ?', 'return best.n >= 1 ?').replace('if (ms.length < K.scaleMin) return null;', '') },
-    { what: 'sure with no ruler', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !T.pieces)', 'false') },
-    { what: 'no scale from the pieces in the page', file: 'js/lego-check.js', edit: t => t.replace('LC.scaleOf(img) || piecesScale(E, img, f)', 'LC.scaleOf(img)') },
+        { what: 'no scale from the pieces in the page', file: 'js/lego-check.js', edit: t => t.replace('r ? { sc: r } : piecesScale(E, img, f)', 'r ? { sc: r } : { sc: null }') },
+    { what: 'sure with a scale that did not pass its gate', file: 'js/lego-check.js', edit: t => t.replace('(st.noRuler && !st.scaleSure)', '(st.noRuler && false)') },
+    { what: 'a flat scale used (the gate ignored)', file: 'js/lego-check.js', edit: t => t.replace('g != null && sc.sharp >= g ?', 'true ?') },
+    { what: 'the set number never asked for', file: 'js/lego-check.js', edit: t => t.replace("{ said: typed ? 'lego-busy' : 'lego-type-set' }", "{ said: 'lego-busy' }") },
+    { what: 'a scale borrowed from another surface', file: 'js/lego-check.js', edit: t => t.replace('if (dE < K.sameSurface)', 'if (dE === dE)') },
+    { what: 'the page says only "no box"', file: 'js/lego-check.js', edit: t => t.replace('w: u.said ||', 'w:') },
+    { what: 'the page keeps no scale to borrow', file: 'js/lego-check.js', edit: t => t.replace("if (sc.from !== 'borrowed') st.prev = { sc, seen: got_.seen };", '') },
   ],
   fail: 'js/lego-recog.js scaleFromPieces must work the scale out from the pieces when no box or sheet is in the photo, and a result with no ruler is never sure unmeasured',
-  pass: 'LEGO scale from the pieces: on cardboard, no ruler, 0.2 and 0.45 mm a pixel within 5%; never sure with no ruler until measured' };
+  pass: 'LEGO scale from the pieces: on cardboard, no ruler, 0.2 and 0.45 mm a pixel within 5%; a flat scale refused with its reason (set number, plainer surface); a leftover photo borrows only on the same surface; sure only where every scale passed its measured gate' };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
   const f = run(read, []); f.forEach(x => console.error('lego-scale: ' + x));
