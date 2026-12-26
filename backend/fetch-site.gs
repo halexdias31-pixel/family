@@ -28,5 +28,7 @@ function fetchSiteThenRaw_(path, take, site) {
    count, a log or a stand-in is put in one place (tools/checks/one-urlfetch.js). because: should.once */
 /* AN ANSWER THAT SUCCEEDED: any 2xx (RFC 9110 s.15.3), said once for every outside call. */
 function urlFetchOk_(code) { return Math.floor(code / 100) === 2; }
-function urlFetch_(url, opts) { return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); }
-function urlFetchAll_(reqs) { return UrlFetchApp.fetchAll(reqs); }
+/* EVERY CALL COUNTED HERE (25 Dec: the daily UrlFetch quota ran out while `?quota=1` said 0.4%, counting only a few callers by hand):
+   nightly.gs quotaUse_ 'fetches', one per request, so the quota report is the true use. tools/checks/fetch-counted.js */
+function urlFetch_(url, opts) { quotaUse_('fetches', 1); return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); }
+function urlFetchAll_(reqs) { quotaUse_('fetches', (reqs || []).length); return UrlFetchApp.fetchAll(reqs); }

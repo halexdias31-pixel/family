@@ -1,5 +1,5 @@
 # PAST PAPERS, MADE BY THE MACHINE AND PUT IN THE LEDGER BY THEMSELVES (L11, owner 30 Nov: nothing waits on a person).
-# Weekly, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
+# Whenever the parser or the found papers change (and on dispatch): every public paper we hold questions on is read with its mark scheme
 # (node tools/import.js read: tools/gen/paper-pdfs.js; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
 # we already hold, to the backend's machine door (backend/library-machine.gs), which checks and imports them through the one importer.
 # A crawled paper no row holds yet gets new cards (ids by the one scheme, numbers and marks only), sent with its words to the Ledger, their
@@ -10,9 +10,7 @@ name: papers
 # the asks ride in the run's name, so a queued run that a newer dispatch cancelled is not lost: the next run reads them back (below)
 run-name: "papers${{ inputs.papers != '' && format(' [p:{0}]', inputs.papers) || '' }}${{ inputs.worksheets != '' && format(' [w:{0}]', inputs.worksheets) || '' }}"
 on:
-  # WEEKLY, after the board crawl (owner, 4 Dec: no hourly or nightly jobs); each run stops at its budget, the next picks up from the cache.
-  schedule:
-    - cron: '41 6 * * 0'
+  # ON CHANGE ONLY (CLAUDE.md: no scheduled jobs): each run stops at its budget, the next picks up from the cache.
   push:
     branches: [main]
     paths: ['tools/gen/paper-pdfs.js', 'tools/sheet-figures.py', 'tools/pdf_redraw.py', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']

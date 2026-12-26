@@ -108,6 +108,8 @@ function libMachineRowOk_(r) {
   /* AN EXAMINER REPORT, PER QUESTION (owner, 25 Dec: its own kind of record beside papers, inserts and schemes; tools/gen/paper-reports.js):
      R-<paper_id>-<question> (R-<paper_id> its words on the whole paper), its words alone: no answer, no rule, no card */
   if (/^R-P-[A-Z0-9]+(?:-[A-Za-z0-9]+)+$/.test(id)) return !!words && r.answer == null && r.card == null && r.accept == null;
+  /* A HELD SHARED START (S-Q-…, kind preamble, data/questions.json): its words alone, never a card, an answer or a rule (tools/gen/paper-pdfs.js stemRows) */
+  if (/^S-Q-/.test(id)) return !!words && r.card == null && r.answer == null && r.accept == null && r.draw_answer == null && r.diagram == null;
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
   try { c = JSON.parse(String(r.card)); } catch (err) { return false; }

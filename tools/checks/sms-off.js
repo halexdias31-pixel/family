@@ -9,7 +9,7 @@ const SID = 'AC' + '0'.repeat(32), TOK = 'made-up-token-xyz';
 function sandbox(src, props) {
   const calls = [], logs = [];
   const ctx = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null) }) },
-    UrlFetchApp: { fetch: (u, o) => { calls.push([u, o]); return { getResponseCode: () => 201, getContentText: () => JSON.stringify({ sid: 'SM1' }) }; } },
+    quotaUse_: () => {}, UrlFetchApp: { fetch: (u, o) => { calls.push([u, o]); return { getResponseCode: () => 201, getContentText: () => JSON.stringify({ sid: 'SM1' }) }; } },
     Utilities: { base64Encode: s => Buffer.from(s).toString('base64') }, Logger: { log: s => logs.push(String(s)) } };
   vm.createContext(ctx); vm.runInContext(src + '\nthis.smsSend_ = smsSend_; this.smsTest = smsTest; this.smsRemind_ = smsRemind_; this.ON = SMS_REMINDERS_ON_;', ctx);
   return { ctx, calls, logs };
