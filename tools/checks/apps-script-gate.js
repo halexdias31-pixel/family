@@ -61,8 +61,12 @@ function run(text, tracked, plant) {
   if (depAt < 0 || !/h:\$\{\{ steps\.same\.outputs\.hash \}\}/.test(y.slice(depAt, depAt + 300))) bad.push(AS + ': the deploy must write h:<hash> into its description');
   if (!/GEN_KEEP: '1'/.test(y)) bad.push(AS + ': the build must keep the committed term dates (GEN_KEEP)');
 
-  const p = get(PAGES), b = p.indexOf('uses: ./.github/workflows/apps-script.yml'), d = p.indexOf('needs: [tip, backend]'), l = p.indexOf('live-check.js');
-  if (b < 0 || d < b || l < d) bad.push(PAGES + ': the order must stay backend, then front end, then live-check');
+  /* THE FRONT END WAITS FOR THE BACK END by its job (needs: backend) or, starting beside it, by the step "The back end is live" before it reads
+     the Ledger (the one-off jobs, the minted cards) or publishes; that step stops red unless the backend job passed. */
+  const p = get(PAGES), b = p.indexOf('uses: ./.github/workflows/apps-script.yml'), l = p.indexOf('live-check.js'), w = p.indexOf('- name: Wait for the one-off jobs'),
+    g = p.indexOf('- name: The back end is live'), gs = g < 0 ? '' : p.slice(g, p.indexOf('\n      - ', g + 10)),
+    d = p.indexOf('needs: [tip, backend]') >= 0 ? p.indexOf('needs: [tip, backend]') : (g > b && g < w && /completed:failure/.test(gs) && /exit 1/.test(gs) ? g : -1);
+  if (b < 0 || d < b || l < d || w < d) bad.push(PAGES + ': the order must stay backend, then front end, then live-check');
   return bad;
 }
 
@@ -76,6 +80,7 @@ module.exports = {
     { what: 'a prefix hash matches', ...swap(GATE, ".split(/\\s+/).includes('h:' + hash)", ".includes('h:' + hash)") },
     { what: 'the push no longer skips', ...swap(AS, "steps.same.outputs.skip != 'true'\n        run: clasp push", "true\n        run: clasp push") },
     { what: 'the term dates re-read on deploy', ...swap(AS, "GEN_KEEP: '1'", "GEN_KEEP: '0'") },
-    { what: 'the front end before the backend', ...swap(PAGES, 'needs: [tip, backend]', 'needs: [tip]') },
+    { what: 'the front end before the backend', ...swap(PAGES, '- name: The back end is live', '- name: The back end, said') },
+    { what: 'the backend wait that passes a failed backend', ...swap(PAGES, '*completed:failure*|', '') },
   ]; },
 };

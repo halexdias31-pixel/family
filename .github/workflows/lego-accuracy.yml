@@ -19,6 +19,8 @@ on:
         default: 'no'
 permissions:
   contents: read
+env:
+  NODE_OPTIONS: --max-old-space-size=12288
 jobs:
   plan:
     runs-on: ubuntu-latest

@@ -50,7 +50,7 @@ const MAX = +arg('--max', 1e9), SAMPLE = +arg('--sample', 0), BUDGET = +arg('--b
 const SKIP_TOOL = (arg('--skip-tool', '') || '').split(',').filter(Boolean).map(x => [x.slice(0, x.indexOf(':')), new RegExp(x.slice(x.indexOf(':') + 1))]);
 /* --touch: each tap a finger's (Playwright's tap on the iPhone's touch screen), as the owner taps, not a mouse click */
 const TOUCH = has('--touch');
-const LOAD_MS = 60000; /* a fresh load's ceiling */
+const LOAD_MS = 60000, SIGN_STEPS_MAX = 8; /* Person's steps passed on the way to Sign in, at most */ /* a fresh load's ceiling */
 const SLOW_MS = +arg('--slow', 300), CARD_TOOLS = +arg('--card-tools', 25); const LANGS = arg('--lang', 'en-GB').split(','), ANSWERS = +arg('--answers', CARD_TOOLS); /* --answers: as many cards answered as have their tools tapped, unless said */ /* cards whose tools are tapped, per person and width */
 /* --seed commit: the commit picks the sample (as tools/path-walk.js), the same each time that commit runs, another the next commit */
 const SEED_ARG = arg('--seed', String(Date.now() % 1e6));
@@ -315,6 +315,8 @@ async function run() {
       await pg.waitForFunction(() => typeof kindSay_ === 'function').catch(() => {});
       await pg.evaluate(() => { location.hash = '#' + new URLSearchParams({ type: kindSay_({ kind: 'person' }) }).toString(); });
       await pg.waitForFunction(() => typeof SIGN === 'object' && document.querySelector('#s-stuff input, #s-stuff textarea'), null, { timeout: LOAD_MS }).catch(() => {});
+      /* THE SIGN IN CARD UNDER PERSON'S STEPS (live 26 Dec: a capacity step came first): "Does not matter" tapped, as a person would, until the card is there */
+      for (let k = 0; k < SIGN_STEPS_MAX && !(await pg.locator('#s-stuff .card', { hasText: /PIN/ }).count()); k++) { const any = pg.locator('#s-stuff > p.chips button[data-any]:not([aria-pressed="true"])').first(); if (!(await any.count())) break; await any.click(); await pg.waitForFunction(() => !document.getElementById('s-stuff').hasAttribute('data-waiting')).catch(() => {}); }
       const sb = pg.locator('#s-stuff .card', { hasText: /PIN/ }).locator('input, textarea').first(), ok = await sb.count().then(n => n > 0, () => false); /* the card whose words say how: a handle and a PIN */
       if (ok) { await sb.fill(LIVE_SIGN(who)); await sb.press('Enter'); }
       const inn = ok && await pg.waitForFunction(() => typeof USER === 'object' && USER && USER.handle, null, { timeout: 45000 }).then(() => true, () => false);

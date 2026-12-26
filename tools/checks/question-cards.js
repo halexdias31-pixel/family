@@ -42,7 +42,8 @@ function run(read, tracked, plant) {
   if (cards.length < 10) out.push('only ' + cards.length + ' question cards drawn');
   cards.forEach(c => { if (c.n && c.q) out.push('card ' + c.n + ' says its number twice'); });
   const key = n => { const m = /^(\d+)(.*)$/.exec(n); return m ? [Number(m[1]), m[2]] : [Infinity, '']; };
-  for (let i = 1; i < cards.length; i++) { const a = key(cards[i - 1].n), b = key(cards[i].n); if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) { out.push('card ' + cards[i].n + ' comes after ' + cards[i - 1].n); break; } }
+  const numbered = cards.filter(c => c.n); /* a shared start carries no number of its own (it is read with the parts after it) */
+  for (let i = 1; i < numbered.length; i++) { const a = key(numbered[i - 1].n), b = key(numbered[i].n); if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) { out.push('card ' + numbered[i].n + ' comes after ' + numbered[i - 1].n); break; } }
   const seven = cards.find(c => c.n === '7'); if (!seven || seven.words.indexOf('36, 52, 100') === -1) out.push('question 7 does not show its choices: ' + JSON.stringify(seven && seven.words));
   return out;
 }
