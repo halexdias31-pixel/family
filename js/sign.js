@@ -37,7 +37,7 @@ function newTaskEdit_(f, v) {
   let val = v;
   if (f === 'when' || f === 'deadline') { const d = dateOf_(v, true), day = new Date(); day.setHours(0, 0, 0, 0);
     if (!d || d < day) { NEW_.said = { w: 'new-task-date' }; paint(); return; } val = newIso_(d); }
-  if (!NEW_.last) return; NEW_.busy = true; NEW_.said = { w: 'new-task-adding', vars: { t: v } }; paint(); /* A SEND SAYS IT IS WAITING (live walk, 26 Dec): tools/checks/new-task-waits.js */
+  if (!NEW_.last) return; NEW_.busy = true; NEW_.said = v; paint(); /* A SEND SAYS IT IS WAITING (live walk, 26 Dec): tools/checks/new-task-waits.js */
   saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', edit: NEW_.last, f, v: val }), { again: () => newTaskEdit_(f, v), undo: () => { NEW_.busy = false; NEW_.said = { w: 'no-connection-retry' }; } })
     .then(d => { NEW_.busy = false; if (!d) return; NEW_.said = d.error || ''; if (!d.error) NEW_.has[f] = [].concat(NEW_.has[f] || [], v); paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
 }
@@ -48,8 +48,8 @@ function newTaskAnswer_(typed, box, f) {
   if (box) box.value = '';
   if (f && NEW_DETAILS_().indexOf(f) !== -1) { newTaskEdit_(f, v); return; }
   /* WHAT WAS TYPED STAYS IN VIEW WHILE IT IS SENT (live walk, iPhone 13, 26 Dec: the box emptied and the card said only how to type a task
-     for the ~9 s the backend took, as if nothing was taken): the card says "Adding <words>…" until the answer. tools/checks/new-task-waits.js */
-  const has = {}; NEW_.busy = true; NEW_.said = { w: 'new-task-adding', vars: { t: v } }; paint();
+     for the ~9 s the backend took, as if nothing was taken): the card says the words sent until the answer. tools/checks/new-task-waits.js */
+  const has = {}; NEW_.busy = true; NEW_.said = v; paint();
   saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: () => { NEW_.busy = false; NEW_.said = { w: 'no-connection-retry' }; } })
     .then(d => { NEW_.busy = false; if (!d) return; NEW_.said = d.error ? d.error : d.said || ''; if (!d.error) { NEW_.has = {}; NEW_.last = v; } paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
 }
