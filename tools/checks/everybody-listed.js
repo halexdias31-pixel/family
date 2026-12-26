@@ -1,6 +1,6 @@
 /* @family. — tools/checks/everybody-listed.js EVERYBODY IS LISTED (owner, 25 Dec): every person's card goes to every viewer, a signed-out
    guest and a child included; no per-person switch (the old `listed` cell) hides one. Each card says only what its person made public, and
-   an under-18 is said by first name alone. Run in the backend as it runs (tools/lib/backend-vm.js): getPeople_ (get-people.gs) for a guest
+   a guest is told each person's first name alone (owner, 26 Dec). Run in the backend as it runs (tools/lib/backend-vm.js): getPeople_ (get-people.gs) for a guest
    over made-up rows, none with a `listed` cell. Planted: the listed flag hiding someone again; a private fact on a card; a child shown by
    their whole name. because: owner+should.private+persons */
 'use strict';
@@ -30,8 +30,8 @@ function faults(src) {
   SECRETS.forEach(s => { if (said.indexOf(s) !== -1) out.push('a private fact is on a card ("' + s + '")'); });
   PLACES.forEach(id => { if (by[id]) out.push('a place (' + id + ') is on the Person step as "' + by[id].title + '"'); });
   if ((payload.tutors || []).length) out.push('a signed-out viewer is sent tutor profiles (town, rate, quals, photos...), facts nobody marked public');
-  if (by['P-L1'] && by['P-L1'].title !== 'Ada Madeup') out.push('a known adult is not shown by their whole name');
-  ['P-L2', 'P-L3', 'P-L5'].forEach(id => { const c = by[id], r = ROWS.find(x => x.person_id === id); if (c && c.title !== r.first_name) out.push('an under-18 (' + id + ') is shown as "' + c.title + '", more than their first name'); });
+  /* A GUEST IS TOLD A FIRST NAME ONLY (owner, 26 Dec), an adult's too */
+  ['P-L1', 'P-L2', 'P-L3', 'P-L4', 'P-L5'].forEach(id => { const c = by[id], r = ROWS.find(x => x.person_id === id); if (c && c.title !== r.first_name) out.push('a person (' + id + ') is shown to a guest as "' + c.title + '", more than their first name'); });
   (payload.everybody || []).forEach(c => { if ([].concat(c.shared_with || []).indexOf(B.$('TASK_STORE_KINDS.guest')) === -1) out.push('a card (' + c.personId + ') is not shared with the guest account, so a signed-out viewer is never shown it'); });
   return out;
 }
@@ -44,8 +44,7 @@ const BREAKS = [
   { what: 'a place shown as a person', src: () => plant('    if (S(r.goal) === PLACE_GOAL_ || placeIds[pidOf_(r)]) return;\n', '') },
   { what: 'a place known by its id shown as a person', src: () => plant("S(r.goal) === PLACE_GOAL_ || ", '') },
   { what: 'a guest sent tutor profiles', src: () => plant('    if (!meAsked) (payload.everybody', '    if (false) (payload.everybody') },
-  { what: 'an unknown age taken as adult', src: () => plant('relationsOf_(r).adultAge ?', '!relationsOf_(r).cared ?') },
-  { what: 'a child shows more than the first name', src: () => plant('title: publicName_(r),', 'title: personDisplayName(r),') }];
+  { what: 'a guest shown more than a first name', src: () => plant('title: guest ? kidFirst_(r) : publicName_(r),', 'title: personDisplayName(r),') }];
 module.exports = {
   fail: 'a person is hidden, a private fact shows on a card, or a child shows more than their first name',
   pass: 'everybody is listed, each card public facts only, an under-18 by first name',
