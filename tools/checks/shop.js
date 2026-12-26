@@ -1,27 +1,27 @@
-/* @family. — tools/checks/shop.js THE SHOP (owner, 25-26 Dec; schema.json activities.item): run, not read. An order is shared with the seller
+/* @family. — tools/checks/shop.js THE SHOP (owner, 25-26 Dec; schema.json activities.shop): run, not read. An order is shared with the seller
    only, never everyone (so a stranger never sees it, backend/items.gs taskMaySee_); avatar and ticks rows never come back;
    an empty price says "Price to be set", never £0. because: owner */
 'use strict';
 const vm = require('vm');
 function faults(read, plant) {
   const out = [];
-  let ln = read('js/learn.js'), shop = read('data/settings/shop.json'), sch = read('data/settings/schema.json');
+  let ln = read('js/learn.js'), shop = JSON.stringify(((JSON.parse(read('data/settings/schema.json')).activities || {}).shop || {}).items || []), sch = read('data/settings/schema.json');
   if (plant === 'public') ln = ln.replace("shared_with: orderWho_(x),", "shared_with: orderWho_(x).concat('$guest'),");
-  if (plant === 'avatar') shop = shop.replace('[', '[{"item_id":"AV-hair-curls","name":"Curls","kind":"avatar","price":""},');
+  if (plant === 'avatar') shop = shop.replace('[', '[{"item_id":"AV-hair-curls","title":"Curls"},');
   if (plant === 'zero') ln = ln.replace("p == null ? sayRaw_({ w: 'order-price-unset' }) :", "p == null ? '\\u00a30.00' :");
   const a = ln.indexOf('const SHOP_ORDER = '), b = ln.indexOf('function orderPad_(');
   if (a < 0 || b < 0) return ['js/learn.js has no order code (SHOP_ORDER … orderPad_)'];
-  const items = [{ item_id: 'I063', title: 'Boxing gloves', price: '15', made_by: 'P001' }, { item_id: 'I001', title: 'Pencil', price: '', made_by: 'P001' }];
-  const c = vm.createContext({ STORE_: { idBase: 36 }, USER: { personId: 'P9' }, sayRaw_: o => o.w === 'order-price-unset' ? 'Price to be set' : o.w, stuffTasksBuild_: () => items });
+  const items = [{ item_id: 'I063', title: 'Boxing gloves', price: 15, made_by: 'P001' }, { item_id: 'I001', title: 'Pencil', price: '', made_by: 'P001' }];
+  const c = vm.createContext({ TASK_KINDS: { kinds: { shop: { sells: true } } }, STORE_: { idBase: 36 }, USER: { personId: 'P9' }, sayRaw_: o => o.w, stuffTasksBuild_: () => items });
   vm.runInContext(ln.slice(a, b) + ';this.o = { orderOf_: shopOrderOf_, orderSay_, orderPounds_ };', c);
   const O = c.o, ord = O.orderOf_(items[0], 'P9');
   if (JSON.stringify([].concat(ord.shared_with)) !== '["P001"]') out.push('an order is not shared with exactly the seller: ' + JSON.stringify(ord.shared_with));
-  if (O.orderSay_(O.orderPounds_('')) !== 'Price to be set') out.push('an empty price is not said as "Price to be set": ' + O.orderSay_(O.orderPounds_('')));
-  let rows = []; try { rows = JSON.parse(shop); } catch (e) { out.push('data/settings/shop.json does not parse'); }
+  if (O.orderSay_(O.orderPounds_('')) !== 'order-price-unset') out.push('an empty price is not said as its words (order-price-unset): ' + O.orderSay_(O.orderPounds_('')));
+  let rows = []; try { rows = JSON.parse(shop); } catch (e) { out.push('schema.json activities.shop items do not parse'); }
   const bad = rows.filter(r => /^AV-/.test(r.item_id) || r.kind === 'avatar' || r.price_ticks || r.price_coins);
-  if (bad.length) out.push('avatar or ticks rows are back in data/settings/shop.json: ' + bad.map(r => r.item_id).join(', '));
-  if (rows.some(r => r.price === '0' || r.price === '0.00')) out.push('a row stores £0 for a price to be set');
-  if (!/"shop": \{[^\n]*"from": "data\/settings\/shop.json"/.test(sch)) out.push('schema.json activities.item does not read data/settings/shop.json');
+  if (bad.length) out.push('avatar or ticks rows are back in schema.json activities.shop: ' + bad.map(r => r.item_id).join(', '));
+  if (rows.some(r => r.price === 0)) out.push('a row stores £0 for a price to be set');
+  if (rows.length < 1) out.push('no product in schema.json activities.shop');
   return out;
 }
 module.exports = {
