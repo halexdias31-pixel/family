@@ -22,13 +22,18 @@ function faults(read, plant) {
   if (bad.length) out.push('avatar or ticks rows are back in schema.json activities.shop: ' + bad.map(r => r.item_id).join(', '));
   if (rows.some(r => r.price === 0)) out.push('a row stores £0 for a price to be set');
   if (rows.length < 1) out.push('no product in schema.json activities.shop');
+  /* A PRODUCT IS ORDERED, NEVER ANSWERED OR TICKED (owner, 26 Dec): js/shell.js cardDoable_ says no for an activity that `sells`, so no "0 of 1" pill */
+  let sh = read('js/shell.js'); if (plant === 'mark') sh = sh.replace(' && !(x && x.activity && ((TASK_KINDS.activity || {})[x.activity] || {}).sells)', '');
+  { const dd = sh.split('\n').find(l => l.indexOf('const cardDoable_ = ') === 0) || '', DC = { TASK_KINDS: { schema: { can: { signIn: 'account', noMark: 'tool' }, kinds: { task: {} } }, activity: { shop: { does: 'tool', sells: true }, chess: { does: 'tool' } } } };
+    try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "task", activity: "shop" }), cardDoable_({ kind: "task", activity: "chess" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
+    if (DC.r !== 'false,true') out.push('a product can be marked, or a game no longer (js/shell.js cardDoable_): ' + DC.r); }
   return out;
 }
 module.exports = {
   fail: 'the shop leaks an order, brings avatars back, says £0 for no price',
   pass: 'orders private to buyer and seller; no avatars; "Price to be set"',
   run: (read, tr, b) => faults(read, b && b.p),
-  breaks: [{ what: 'an order shared with everyone', p: 'public' }, { what: 'an avatar row back', p: 'avatar' }, { what: 'an empty price said as £0', p: 'zero' }],
+  breaks: [{ what: 'an order shared with everyone', p: 'public' }, { what: 'an avatar row back', p: 'avatar' }, { what: 'an empty price said as £0', p: 'zero' }, { what: 'a product markable', p: 'mark' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('shop: ' + x)); console.log('shop: ' + (f.length ? 'FAIL' : module.exports.pass));
