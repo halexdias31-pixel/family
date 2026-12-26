@@ -52,8 +52,7 @@ const NOTIFY_KINDS = Object.fromEntries(Object.entries(SHARED_SETTINGS.notifyKin
 }));
 
 /* BACKEND_VERSION is derived (owner queue 29 Nov, 9: version from the code, never typed): tools/cards-gen.js writes it into cards-gen.gs. */
-/* THE SITE AT ITS OWN NAME (CNAME), not the github.io address that redirects to it (26 Dec: a generated set read by marksGenSet_ took ~40 s live) */
-const SITE_URL = "https://atfamily.co.uk/";
+const SITE_URL = "https://halexdias31-pixel.github.io/family/";
 
 /* EVERY TAB NAME CODE READS BY. A kind in kinds.json ledger.moved is read through the items/events store
    (core.gs `read`), so these stay as names; only ledger.kept are real tabs (WHERE). */
