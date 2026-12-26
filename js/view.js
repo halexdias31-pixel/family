@@ -688,7 +688,7 @@ const roomPlacement_ = (R, lay) => { const gapX = ROOM_ISO_.gapX; let x = 0; con
    as its share of the place and no taller than itself; an object with no picture is a plain box of its size. Of two objects whose outlines would fall
    on each other the larger (both, when alike) is made smaller about its foot till they fall on none: a small one keeps its fingertip. Each object says its name to a screen reader and, tapped, under the view
    (roomTapped). Pure: `pics` is an object's name -> { hex, svg: its picture's inside, box: the source's viewBox }. */
-const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25, any: 'package' }; /* `any`: the source's word for the picture a thing with no picture of its own wears */
+const ROOM_ISO_ = { c: Math.cos(Math.PI / 6), s: 0.5, width: 360, slab: 2, margin: 6, gapX: 20, depth: 30, tries: 60, shrink: 0.85, whole: 4, word: 2, tag: 0.25 };
 const roomIso_ = (Pl, pics, least) => { const I = ROOM_ISO_, PIC = pics || {}, LEAST = least || 0, k = I.width / Math.max(1, (Pl.room.w + Pl.room.d) * I.c), pt = (x, y, z) => [(x - y) * I.c * k, ((x + y) * I.s - z) * k];
   const n1 = v => v.toFixed(1), poly = f => pill_('poly', { attrs: { points: f.map(p => pt(...p).map(n1).join(',')).join(' ') } });
   const faces = (x0, y0, z0, w, d, h) => { const x1 = x0 + w, y1 = y0 + d, z1 = z0 + h; return [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]]; };
@@ -734,10 +734,11 @@ const roomIconFind_ = (name, X) => { const icons = (X && X.icons) || [], forms =
     if (s > top) { top = s; best = e[0]; } }); return best; };
 /* the pictures a room needs, fetched when a room is first drawn (the index once, each picture once; noobject in the first bytes): name -> { hex, svg, box } */
 let ROOM_ICONS_ = null; const ROOM_PICS_ = {};
-/* EVERY THING A PICTURE, NEVER A PLAIN BOX (owner, 26 Dec): a thing whose own words name no picture wears its group's (books: the books
-   picture), else the source's generic package; `by` says which ('name', 'kind'), so only a picture found by name must be one its words name. */
+/* EVERY OBJECT A PICTURE, NEVER A PLAIN BOX (owner, 26 Dec): an object whose own words name no picture wears its group's (books: the books
+   picture), else the source's generic one (ROOM_ANY_); `by` says which ('name', 'kind'), so only a picture found by name must be one its words name. */
+const ROOM_ANY_ = 'package';
 const roomPics_ = (names, groups) => (ROOM_ICONS_ || (ROOM_ICONS_ = get_('data/room-icons/index.json').then(X => { if (!X) ROOM_ICONS_ = null; return X; }))).then(X => {
-  const hex = {}, by = {}; names.forEach(n => { const h = roomIconFind_(n, X); if (h) hex[n] = h; else { const k = roomIconFind_((groups || {})[n] || '', X) || roomIconFind_(ROOM_ISO_.any, X); if (k) { hex[n] = k; by[n] = 'kind'; } } });
+  const hex = {}, by = {}; names.forEach(n => { const h = roomIconFind_(n, X); if (h) hex[n] = h; else { const k = roomIconFind_((groups || {})[n] || '', X) || roomIconFind_(ROOM_ANY_, X); if (k) { hex[n] = k; by[n] = 'kind'; } } });
   return Promise.all(Object.keys(hex).map(n => (ROOM_PICS_[hex[n]] || (ROOM_PICS_[hex[n]] = get_('data/room-icons/' + hex[n] + '.json').then(s => { if (typeof s !== 'string') delete ROOM_PICS_[hex[n]]; return s; })))
     .then(s => [n, typeof s === 'string' ? s : null]))).then(ps => { const o = {}; ps.forEach(([n, s]) => { if (s) o[n] = { hex: hex[n], svg: s, box: X.viewBox, by: by[n] || 'name' }; }); return o; }); });
 const roomHtml_ = (R, bad, example, pics, least) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });

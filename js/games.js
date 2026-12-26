@@ -185,7 +185,8 @@ const raceTouch_ = e => { const c = e.target && e.target.closest && e.target.clo
   if (e.type === 'pointerup' || e.type === 'pointercancel') { RACE_HELD_.up = RACE_HELD_.left = RACE_HELD_.right = false; return; }
   if (e.type === 'pointermove' && !e.buttons && e.pointerType === 'mouse') return;
   const r = c.getBoundingClientRect(), f = (e.clientX - r.left) / (r.width || 1); RACE_HELD_.up = true; RACE_HELD_.left = f < 1 / 3; RACE_HELD_.right = f > 2 / 3; };
-['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, raceTouch_, { passive: false }));
+document.addEventListener('pointerdown', raceTouch_, { passive: false }); document.addEventListener('pointermove', raceTouch_, { passive: false });
+document.addEventListener('pointerup', raceTouch_); document.addEventListener('pointercancel', raceTouch_);
 /* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
   get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };

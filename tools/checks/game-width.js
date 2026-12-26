@@ -20,7 +20,7 @@ function run(read, tracked, plant) {
   if (!canv.length) out.push('js/games.js: no canvas found');
   canv.filter(c => !/style="[^"]*touch-action:none/.test(c)).forEach(c => out.push('js/games.js: a finger on ' + c.slice(0, 40) + ' scrolls the page instead of playing'));
   if (capped.some(l => l.includes('canvas'))) canv.filter(c => !lifted(c)).forEach(c => out.push('js/games.js: ' + c.slice(0, 40) + ' keeps the picture slot\'s height cap (css/020-base.css)'));
-  const f = (/^const raceTouch_ = [\s\S]*?\n\['pointerdown'[^\n]*\n/m.exec(g) || [''])[0];
+  const f = (/^const raceTouch_ = [\s\S]*?\n(?=document\.addEventListener\('pointerdown')/m.exec(g) || [''])[0];
   if (!f) return out.concat('js/games.js raceTouch_ not found');
   const canvas = { closest: s => (s === 'canvas.race' ? canvas : null), getBoundingClientRect: () => ({ left: 0, width: 300 }) };
   const C = { RACE_RUN_: { c: canvas }, RACE_HELD_: {}, document: { addEventListener: () => {} } };

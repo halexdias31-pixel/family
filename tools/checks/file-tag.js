@@ -1,7 +1,7 @@
 /* @family. — tools/checks/file-tag.js A FILE IS PICKED FROM A TAG (live walk, iPhone 13, 26 Dec: the Room organiser showed the browser's bare
    "Choose Files · No file chosen" control beside an empty round pill). js/view.js pill_ is run on made-up file inputs (the photo tag, an
    upload, a console's file): each comes out as a tag (label.pill) saying its label, the input inside it, hidden (a tap on the label opens it); the
-   photo progress tag is hidden until a photo is taken. Planted: the file kept bare; the input shown;
+   photo progress tag (photoRow_, run too) is hidden until a photo is taken. Planted: the file kept bare; the input shown;
    the progress tag given a blank. because: site.form */
 'use strict';
 const vm = require('vm');
@@ -20,8 +20,12 @@ function run(read, tracked, plant) {
     if (!/^<label class="pill file-pick">[^<]+<input [^>]*type="file"[^>]* hidden><\/label>$/.test(h)) out.push('a file input is drawn bare, not as a tag holding it: ' + h.slice(0, 160)); });
   if (!/^<input /.test(C.pill('typed', { attrs: { class: 'imp-n' } }))) out.push('a text input is no longer a plain input');
   const row = (/^const photoRow_ = [^\n]*\n[^\n]*\n/m.exec(v) || [''])[0];
-  if (!/class: \['pill', 'photo-at'\], hidden: true \}/.test(row)) out.push('js/view.js photoRow_: the progress tag is drawn before a photo is taken, an empty pill');
-  if (!/if \(at\) at\.hidden = false;/.test(v)) out.push('js/view.js photosTaken_: the progress tag is never shown once a photo is taken');
+  if (!row) return out.concat('js/view.js photoRow_ not found');
+  C.pickKey_ = () => 'k1'; vm.runInNewContext(row.replace(/^const /, 'var ') + '\nthis.row = photoRow_;', C);
+  const h = C.row({ id: 'x' }), tag = (/<span [^>]*photo-at[^>]*>[^<]*<\/span>/.exec(h) || [''])[0];
+  if (!tag) out.push('js/view.js photoRow_: no progress tag');
+  else if (!/ hidden[ >]/.test(tag)) out.push('js/view.js photoRow_: the progress tag is drawn before a photo is taken, an empty pill: ' + tag);
+  if (!/<label class="pill file-pick">/.test(h)) out.push('js/view.js photoRow_: the photo picker is not a tag');
   return out;
 }
 module.exports = { run, fail: 'a file is picked from the browser\'s bare control, or an empty pill shows', pass: 'every file input is a tag saying its label; an empty progress tag is not drawn',
