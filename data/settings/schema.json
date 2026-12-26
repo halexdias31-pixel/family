@@ -136,7 +136,7 @@
        }, {
         "say": "HALO: COMBAT EVOLVED IS A GAME OF THE OWNER'S OWN (owner, 26 Dec): shared with no one; its `ownFile` is the owner's own Xbox disc image (XISO) in the owner's Drive, too big to send through the backend, so the card links the owner to that file and to `player`, the browser port that reads a disc image chosen on the device and keeps it there (js/games.js ownGameBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "halo-ce",
-        "title": "Halo: Combat Evolved",
+        "title": "Halo Combat Evolved",
         "activity": "ownGame",
         "ownFile": "Halo - Combat Evolved (USA) (Rev 2).xiso.iso",
         "link": "https://mitchellhynes.com/halo/halo.html"
@@ -219,7 +219,7 @@
         "repeat":    {"timing": true, "shared": true,  "type": "repeat", "say": "Start is `when` (00:00 if none); missed repeats do not pile up.", "column": 4, "form": {"at":  13, "rule":  true, "given_by":  "rule", "say":  "ONE REPEAT RULE (owner, 11 Dec): { every, unit, on } (js/shared-time.js repeatWrite_ the one writer); once the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"} },
         "notes":     {"shared": true,  "type": "notes", "column": 2, "form": {"at":  2, "max":  8000} },
         "files":     { "type": "list", "of": "file" },
-        "ownFile":   { "type": "text", "system": true, "say": "THE OWNER'S OWN GAME FILE (owner, 26 Dec): the name of a game file in the owner's own Drive that an ownGame card plays (js/games.js ownGameBoard_); a name, never an id." },
+        "own_file":  { "type": "text", "system": true, "say": "THE OWNER'S OWN GAME FILE (owner, 26 Dec): the name of a game file in the owner's own Drive that an ownGame card plays (js/games.js ownGameBoard_); a name, never an id." },
         "link":      {"shared": true,  "type": "url", "column": 14, "form": {"at":  10, "typed":  "link", "as":  "link", "max":  300, "say":  "a URL (https://...)", "because":  "site.holds"} },
         "tags":      { "type": "list", "of": "text" },
         "subject":   {"shared": true,  "type": "word", "from": "subject", "spec": true, "say": "`spec`: a value may carry its spec or option after the subject (Biology A, Combined Science: Synergy); the subject is the part before it (js/view.js subjectSplit_), the option its own detail.", "parts": { "option": { "part": "option", "from": "subjectSplit_", "under": "subject", "note": "a subject's option or spec, after its colon (owner, 4 Dec: Combined Science: Synergy is Combined science, option Synergy)" } }, "form": {"at":  11, "typed":  "pick", "as":  "subject", "max":  40, "say":  "a lesson's subject, picked from the subject records (its id)", "because":  "site.holds"} },

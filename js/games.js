@@ -46,7 +46,7 @@ const emuOwn_ = () => { if (!may_('site')) return [];
   if (!EMU_OWN_) { EMU_OWN_ = []; api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_OWN_ = (d && d.success && d.games) || []; paint(); }).catch(() => {}); }
   return EMU_OWN_; };
 /* THE NES'S OWN BUTTONS ON THE GLASS (a phone has no keys): each pressed and let go as its key would be (EMU_KEYS_'s codes). */
-const EMU_PAD_ = [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['B', 'KeyZ'], ['A', 'KeyX'], ['Select', 'ShiftLeft'], ['Start', 'Enter']];
+const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };
 function ownGameBoard_(x) {
   if (!x || !may_('site')) return '';
   const g = emuOwn_().filter(f => String(f.name) === String(x.ownFile || ''))[0], title = String(x.title || '');
@@ -54,7 +54,7 @@ function ownGameBoard_(x) {
   if (g.big) return pill_('row', { html: pill_('go', { attrs: { href: driveOpen_(g.id), target: '_blank', rel: 'noopener' }, text: String(g.name) }) }); /* the player is the card's own `link` */
   return pill_('row', { html: pill_('choice', { attrs: { class: 'emu-own' }, data: { id: g.id }, text: title }) })
     + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(title) + '"></canvas><div class="emu-host"></div>'
-    + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: EMU_PAD_.map(p => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: p[1] }, text: p[0] })).join('') }));
+    + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: Object.keys(EMU_PAD_).map(k => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: k }, text: EMU_PAD_[k] })).join('') }));
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || []).filter(f => f.id === el.dataset.id)[0]; if (!g || !may_('site')) return;
@@ -87,7 +87,8 @@ function emuOther_(b, file) {
       filePaths: { [core + '.json']: pkg + 'reports/' + core + '.json', [core + '-wasm.data']: pkg + core + '-wasm.data', [core + '-legacy-wasm.data']: pkg + core + '-legacy-wasm.data' } }); }).catch(() => {});
 }
 const emuKey_ = (down, code) => { const k = EMU_KEYS_[code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return false; EMU_.nes[down ? 'buttonDown' : 'buttonUp'](1, k); return true; };
-['pointerdown', 'pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, e => { const el = e.target && e.target.closest && e.target.closest('.emu-pad'); if (el && emuKey_(t === 'pointerdown', el.dataset.key)) e.preventDefault(); }, true));
+const EMU_PRESS_ = { pointerdown: true, pointerup: false, pointercancel: false, pointerleave: false }; /* a pad button pressed, or let go */
+Object.keys(EMU_PRESS_).forEach(t => document.addEventListener(t, e => { const el = e.target && e.target.closest && e.target.closest('.emu-pad'); if (el && emuKey_(EMU_PRESS_[t], el.dataset.key)) e.preventDefault(); }, true));
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = EMU_KEYS_[e.code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return; e.preventDefault(); EMU_.nes[t === 'keydown' ? 'buttonDown' : 'buttonUp'](1, k); }));
 
 /* ---------- CHESS FOR FOUR (owner, 25 Dec: built, playable on one device): the 14 × 14 board less its four 3 × 3 corners, four armies on

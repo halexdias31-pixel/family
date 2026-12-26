@@ -4,10 +4,10 @@
    (ownerOnly_), whatever the page shows. Nothing is cached, copied, shared or published; it never moves, renames or deletes a file.
    Proven by tools/checks/game-tasks.js. */
 
-/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over games.sendMaxB64 once sent as base64. */
+/* ONE FILE MAY BE SENT: the owner's own, not trashed, of a console's ending, not over storeLimits.bookBytes once sent as base64. */
 function gameOwnOk_(f) { return gameOwnMine_(f) && !gameBig_(f); }
 /* TOO BIG TO SEND (an Xbox disc image): listed, so its card can link the owner to it in Drive, but its bytes are never sent. */
-const gameBig_ = f => Math.ceil(f.getSize() / 3) * 4 > Number(SHARED_SETTINGS.games.sendMaxB64 || 0);
+const gameBig_ = f => Math.ceil(f.getSize() / 3) * 4 > Number(SHARED_SETTINGS.storeLimits.bookBytes || 0);
 function gameOwnMine_(f) {
   const me = S(Session.getEffectiveUser().getEmail()).toLowerCase();
   let owner = ''; try { owner = S(f.getOwner() && f.getOwner().getEmail()).toLowerCase(); } catch (err) { owner = ''; }

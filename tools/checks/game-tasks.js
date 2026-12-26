@@ -10,7 +10,7 @@ const PLANTS = {
   grass: t => t.replace('S.v *= on ? RACE_.drag : RACE_.grass;', 'S.v *= RACE_.drag;'),
   nosys: t => t.replace('const EMU_SYS_ = SHARED_SETTINGS.games.systems;', "const EMU_SYS_ = Object.assign({}, SHARED_SETTINGS.games.systems, { gba: '' });"),
   owngate: t => t.replace("const emuOwn_ = () => { if (!may_('site')) return [];", 'const emuOwn_ = () => {').replace("if (!x || !may_('site')) return '';", "if (!x) return '';"),
-  nopad: t => t.replace("const EMU_PAD_ = [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['B', 'KeyZ'], ['A', 'KeyX'], ['Select', 'ShiftLeft'], ['Start', 'Enter']];", 'const EMU_PAD_ = [];'),
+  nopad: t => t.replace("const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };", 'const EMU_PAD_ = {};'),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
 async function page(plant) {
