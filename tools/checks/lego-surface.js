@@ -35,6 +35,9 @@ function run(text, tracked, plant) {
   const bad = plant && plant.file ? [] : runSeg(text, plant), LC = checker(text, plant && plant.file ? plant : null), T = { agree: 0.9, margin: 0.1 }, st = { agree: [1], margin: 1, typed: true, weights: [] };
   if (!LC.sure(st, T)) bad.push('js/lego-check.js sure: not sure on the plain sheet (the case is wrong)');
   if (LC.sure(Object.assign({ textured: true }, st), T)) bad.push('js/lego-check.js sure: sure on a textured surface, where no gate was measured');
+  // a whole photo runs through recognise (as tools/lego-accuracy.js and the page do), and says which surface it was on
+  if (!(plant && plant.file)) { let got = null; try { const R = load(text, plant && plant.edit); got = R.recognise(photo('wood', false), 0.32, [], R.palette({ 4: ['Red', 'C91A09', false], 0: ['Black', '05131D', false] }), {}); } catch (e) { bad.push('js/lego-recog.js recognise: throws on a photo: ' + e.message); }
+    if (got && (got.length !== 4 || got.textured !== true)) bad.push('js/lego-recog.js recognise: on wood ' + (got ? got.length : 0) + ' pieces, textured ' + (got && got.textured) + ' (not 4, true)'); }
   return bad;
 }
 function runSeg(text, plant) {
@@ -54,6 +57,7 @@ module.exports = { run,
     { what: 'the surface one fixed white', edit: t => t.replace('var cs = surface(', 'var cs = { c: [[100, 0, 0]], spread: 0 } || surface(') },
     { what: 'shadows counted as pieces', edit: t => t.replace('function shade(cs, l, a, b, T) {', 'function shade(cs, l, a, b, T) { return false;') },
     { what: 'sure on a textured surface', file: 'js/lego-check.js', edit: t => t.replace('(st.textured && !T.textured)', 'false') },
+    { what: 'recognise broken', edit: t => t.replace('found.textured = seg.textured; return found;', 'return found;') },
     { what: 'no exposure from the photo', edit: t => t.replace('gain = g.map(', 'gain = [1, 1, 1] || g.map(') },
   ],
   fail: 'js/lego-recog.js segment must read the surface (colours, spread, light) from the photo and not count shadows', pass: 'pieces found on white, dim, wood, carpet and a patterned sheet' };

@@ -37,6 +37,16 @@ function noWords(rows) {
   return rows.filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id && !/^Q-GEN-/.test(r.row_id || '') && !r.same_as
     && !String(r.lib_has || '').trim() && !String(r.html || '').trim()).map(r => r.row_id);
 }
+/* A QUESTION WITH NO MARKS TOTAL OR NO SCHEME IS NEVER OFFERED (coordinator, 26 Dec: every deploy red, the live walk met a paper with questions
+   with no marks total and no Mark scheme): a question row of a paper with no marks of its own (a shared start, its number's parts beside it, asks
+   nothing and is spared), or with no scheme (lib_has `answer`) where its paper's other questions have one; wholeOrNone then withholds the paper */
+function noMarksOrScheme(rows) {
+  const Q = rows.filter(r => r && r.kind === 'question' && r.active !== 'False' && r.paper_id && /^Q-/.test(r.row_id || '') && !/^Q-GEN-/.test(r.row_id) && !r.same_as);
+  const key = r => r.paper_id + '|' + r.question, parts = new Set(Q.filter(r => r.part).map(key)), has = r => /\banswer\b/.test(String(r.lib_has || ''));
+  const schemed = new Set(Q.filter(has).map(r => r.paper_id));
+  const start = r => !r.part && !(+r.marks > 0) && parts.has(key(r));
+  return Q.filter(r => !start(r) && (!(+r.marks > 0) || (schemed.has(r.paper_id) && !has(r)))).map(r => r.row_id);
+}
 function wholeAsOne(rows) {
   const by = new Map(), total = new Map();
   rows.forEach(r => { if (!r) return; if (r.kind === 'document') total.set(r.paper_id, +r.total_marks || 0);
@@ -58,6 +68,10 @@ function prove() {
   const w = wholeAsOne([{ kind: 'document', paper_id: 'W-X', total_marks: '73' }, { kind: 'question', paper_id: 'W-X', row_id: 'Q-X-1a', part: 'a', marks: '73' },
     { kind: 'question', paper_id: 'P-E', row_id: 'Q-E-1', marks: '30' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-1', marks: '2' }, { kind: 'question', paper_id: 'P-F', row_id: 'Q-F-2', marks: '9' }]);
   if (w.join() !== 'Q-X-1a') throw new Error('machine-cards --prove: a whole paper read as one card was not found, or a sound paper was');
+  /* planted: Q-M-2 no marks, Q-M-3 no scheme beside schemed parts; Q-M-1 (a shared start over 1a) and Q-M-1a sound */
+  const nm = noMarksOrScheme([{ row_id: 'Q-M-1', kind: 'question', paper_id: 'P-M', question: '1' }, { row_id: 'Q-M-1a', kind: 'question', paper_id: 'P-M', question: '1', part: 'a', marks: '2', lib_has: 'html answer' },
+    { row_id: 'Q-M-2', kind: 'question', paper_id: 'P-M', question: '2', lib_has: 'html answer' }, { row_id: 'Q-M-3', kind: 'question', paper_id: 'P-M', question: '3', marks: '1', lib_has: 'html' }]);
+  if (nm.join() !== 'Q-M-2,Q-M-3') throw new Error('machine-cards --prove: a question with no marks total or no scheme was offered, or a sound one withheld');
   const rs = [{ row_id: 'Q-A-1', lib_has: 'html' }, { row_id: 'Q-A-2', lib_has: 'html answer' }, { row_id: 'Q-A-3' }, { row_id: 'Q-A-4', lib_has: 'html answer' }];
   if (withHas(rs, { 'Q-A-1': 'html answer', 'Q-A-2': 'html answer', 'Q-A-3': 'html answer', 'Q-A-4': '' }) !== 1 || rs[0].lib_has !== 'html answer' || rs[2].lib_has !== undefined || rs[3].lib_has !== 'html answer')
     throw new Error('machine-cards --prove: a card\'s lib_has did not follow the Ledger, or changed where it should not');
@@ -106,6 +120,9 @@ function derive_() {
   { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), one = wholeAsOne(rows); let b = 0;
     one.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
     if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + one.length + ' whole paper(s) read as one card set broken (' + b + ' new)'); }
+  { const sf = path.join(__dirname, '..', 'data', 'question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8')), nm = noMarksOrScheme(rows); let b = 0;
+    nm.forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; b++; } });
+    if (b) fs.writeFileSync(sf, JSON.stringify(st)); console.log('machine-cards: ' + nm.length + ' question(s) with no marks total or no scheme set broken (' + b + ' new)'); }
   /* A PAPER IS OFFERED WHOLE OR NOT AT ALL (owner, 25 Dec: nothing half-made shows; live walk: 1MA1 Nov 2021 2H offered 24 of its 38 rows,
      its question 3's stem as a card of its own with all its parts withheld): a paper any of whose questions is broken has every row set
      broken for this deploy, so no step offers what is left of it; it comes back whole once nothing of it is broken */
@@ -131,6 +148,6 @@ function wholeOrNone(rows, status) {
   return { half, more: rows.filter(r => on(r) && half.has(r.paper_id) && status[r.row_id] !== 'broken').map(r => r.row_id) };
 }
 if (require.main === module) run();
-module.exports = { run, inputsKey, KEYED, wholeOrNone, merged, withHas, wholeAsOne, noWords, retiredIds };
+module.exports = { run, inputsKey, KEYED, wholeOrNone, noMarksOrScheme, merged, withHas, wholeAsOne, noWords, retiredIds };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one'] };
+module.exports.io = { reads: ['data/machine/*.json', 'js/shared-lost.js', 'data/settings/settings.json#contentSources'], writes: ['data/questions.json#machine', 'data/questions.json#retired', 'data/questions.json#lib_has', 'data/question-status.json#lost', 'data/question-status.json#one', 'data/question-status.json#marks'] };
