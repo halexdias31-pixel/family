@@ -949,7 +949,7 @@ const epsonFileOf_ = x => { const m = /@([\w-]{20,})$/.exec(String((x && x.targe
 function epsonTap_(el) {
   const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k) || {}, card = el.closest && el.closest('article.card'), file = epsonFileOf_(x);
   const say = t => { EPSON.said[k] = t; paint(); }, ask = b => asked_(() => api(Object.assign({ action: 'task', mode: 'epson', words: nameOf_(x) }, b))).then(r => say(answerSaid_(r)), () => { say(answerLost_()); STORE.said = { w: 'no-connection-retry' }; paint(); });
-  say(sayRaw_({ w: 'epson-printing' }));
+  say(sayRaw_({ w: 'epson-print' }) + '\u2026');
   if (file || !card) return ask({ file });
   return imageOf_(card).then(b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(b); })).then(png => ask({ png }), () => say(answerLost_()));
 }
