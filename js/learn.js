@@ -1013,16 +1013,18 @@ function einkPills_(x) {
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
 }
-/* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back, individual items for now; schema.json activities.item): on a thing to buy (activity
-   item) its price (none said "Price to be set", never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller
+/* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back, individual items for now; schema.json activities.shop): on a thing to buy (activity
+   shop) its price (none said "Price to be set", never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller
    (the item's made_by) alone, so the buyer and the owner alone see it. Paid by bank transfer to the owner; nothing here moves money. tools/checks/shop.js */
 const SHOP_ORDER = { said: {} };
-function orderable_(x) { return !!x && x.activity === 'item'; }
+/* pence are two decimal places of a pound; an order id in the queue's own base (store.js STORE_.idBase). because: world:standards */
+const SHOP_ = { places: 2 };
+function orderable_(x) { return !!(x && x.item_id); } /* a thing to buy holds its shop row's id; an order holds none */
 const orderPounds_ = v => { const p = parseFloat(v); return isFinite(p) && p > 0 ? p : null; };
-const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(2);
+const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(SHOP_.places);
 const orderWho_ = x => [...new Set([].concat(x.made_by || []).map(String).filter(Boolean))].filter(p => p !== String((USER && USER.personId) || ''));
-const shopOrderOf_ = (x, me) => Object.assign({ id: 'order-' + Date.now().toString(36), title: sayRaw_({ w: 'order' }) + ': ' + (x.title || ''), activity: 'order', item_id: x.item_id || x.id || '',
-  shared_with: orderWho_(x), person_id: me }, orderPounds_(x.price) != null ? { price: orderPounds_(x.price).toFixed(2) } : {});
+const shopOrderOf_ = (x, me) => Object.assign({ id: 'order-' + Date.now().toString(STORE_.idBase), title: sayRaw_({ w: 'order' }) + ': ' + (x.title || ''),
+  shared_with: orderWho_(x), person_id: me }, orderPounds_(x.price) != null ? { price: orderPounds_(x.price).toFixed(SHOP_.places) } : {});
 function orderPad_(x) {
   if (!orderable_(x)) return '';
   const k = pickKey_(x);
