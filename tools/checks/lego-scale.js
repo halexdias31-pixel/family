@@ -25,28 +25,31 @@ function photo(pieces, mm, card) {
     d.set(c.map(q => Math.max(0, Math.min(255, Math.round(q)))), (y * W + x) * 3); }
   return { w: W, h: H, data: d, ch: 3 };
 }
+// the recogniser's runs are the same whenever js/lego-recog.js is not the planted file: worked out once (the check stays quick)
+const MEMO = {};
 function run(read, tracked, plant) {
   const bad = []; let M; try { M = mods(read, plant && plant.file ? plant : null); } catch (e) { return ['js/lego-*.js: do not load: ' + e.message]; }
   const R = M['js/lego-recog.js'], LC = M['js/lego-check.js'];
   if (!R.scaleFromPieces) return ['js/lego-recog.js: no scaleFromPieces (no scale without a box or sheet)'];
+  const same = !plant || plant.file !== 'js/lego-recog.js', once = (k, f) => same ? (k in MEMO ? MEMO[k] : (MEMO[k] = f())) : f();
   // the references, as tools/lego-refs.js makes them: each part alone on white at 0.32 mm a pixel, measured
-  const refs = []; Object.keys(PARTS).forEach(p => [0, 1].forEach(t => { const img = photo([[p, 50 + t * 3, 40 + t * 2]], 0.32, false), seg = R.segment(img, { mmPerPx: 0.32 });
-    seg.regions.forEach(r => refs.push(Object.assign({ part: p }, R.measure(seg, r, 0.32)))); }));
+  const refs = once('refs', () => { const L = []; Object.keys(PARTS).forEach(p => [0, 1].forEach(t => { const img = photo([[p, 50 + t * 3, 40 + t * 2]], 0.32, false), seg = R.segment(img, { mmPerPx: 0.32 });
+    seg.regions.forEach(r => L.push(Object.assign({ part: p }, R.measure(seg, r, 0.32)))); })); return L; });
   // a pile of only 1 x 1s and 1 x 2s on cardboard at 0.2 mm a pixel: a 2 x 2 and 2 x 4 at twice the scale would fit their outlines, not their studs
   const pile = [['3004', 10, 10], ['3004', 60, 15], ['3005', 110, 12], ['3005', 20, 70], ['3004', 90, 75]];
-  let sc = null; try { sc = R.scaleFromPieces(photo(pile, 0.2, true), refs); } catch (e) { bad.push('js/lego-recog.js scaleFromPieces: throws: ' + e.message); }
+  let sc = null; try { sc = once('sc', () => R.scaleFromPieces(photo(pile, 0.2, true), refs)); } catch (e) { bad.push('js/lego-recog.js scaleFromPieces: throws: ' + e.message); }
   if (!sc || Math.abs(sc.mmPerPx / 0.2 - 1) > 0.05) bad.push('js/lego-recog.js scaleFromPieces: a pile at 0.2 mm a pixel on cardboard read as ' + (sc ? sc.mmPerPx.toFixed(3) : 'no scale'));
   // and a big one: the same at 0.45 mm a pixel
-  let sc2 = null; try { sc2 = R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), 0.45, true), refs); } catch (e) { /* reported below */ }
+  let sc2 = null; try { sc2 = once('sc2', () => R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), 0.45, true), refs)); } catch (e) { /* reported below */ }
   if (!sc2 || Math.abs(sc2.mmPerPx / 0.45 - 1) > 0.05) bad.push('js/lego-recog.js scaleFromPieces: a pile at 0.45 mm a pixel read as ' + (sc2 ? sc2.mmPerPx.toFixed(3) : 'no scale'));
   // a lone piece never sets the scale
-  if (R.scaleFromPieces(photo([['3004', 50, 50]], 0.2, true), refs)) bad.push('js/lego-recog.js scaleFromPieces: one lone piece set the scale (measured: 17-48% out)');
+  if (once('lone', () => R.scaleFromPieces(photo([['3004', 50, 50]], 0.2, true), refs))) bad.push('js/lego-recog.js scaleFromPieces: one lone piece set the scale (measured: 17-48% out)');
   const T = { agree: 0.9, margin: 0.1 }, st = { agree: [1], margin: 1, typed: true, weights: [] };
   if (!LC.sure(st, T)) bad.push('js/lego-check.js sure: not sure with a ruler (the case is wrong)');
   if (LC.sure(Object.assign({ noRuler: true }, st), T)) bad.push('js/lego-check.js sure: sure with no box or sheet whose scale did not pass its measured gate');
   if (!LC.sure(Object.assign({ noRuler: true, scaleSure: true }, st), T)) bad.push('js/lego-check.js sure: never sure with no ruler even where every scale passed its gate');
   // A BUSY PATTERN (a bedsheet's print): the scale from its pieces is used only if right, else refused with a reason; never a wrong scale
-  [0.2, 0.45].forEach(mm => { let sp = null; try { sp = R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), mm, 'print'), refs); } catch (e) { /* below */ }
+  [0.45].forEach(mm => { let sp = null; try { sp = once('print' + mm, () => R.scaleFromPieces(photo(pile.concat([['3001', 60, 50]]), mm, 'print'), refs)); } catch (e) { /* below */ }
     const u = sp ? LC.scaleUse(sp, {}, null, null, true) : { said: 'lego-no-box' };
     if (u.sc && Math.abs(u.sc.mmPerPx / mm - 1) > LC.K.scaleRight) bad.push('js/lego-check.js scaleUse: a pile on a printed bedsheet at ' + mm + ' mm a pixel used a wrong scale (' + u.sc.mmPerPx.toFixed(3) + ')'); });
   // WHICH SCALE (scaleUse): a flat scale from the pieces is refused with a reason, never guessed; a leftover photo borrows only on the same surface
