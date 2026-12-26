@@ -8,7 +8,7 @@ const CASE = 'Q-1MA1-2406-1H-22a', NEXT = 'Q-1MA1-2406-1H-21';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function', timeout: 90000, settle: 0,
-    js: plant === 'card' ? t => t.replace('if (id != null && held.has(id) && !live.has(id)) out.splice(n, 1);', '') : plant ? t => t.replace("const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';", 'const gone = (i, r) => false;') : undefined });
+    js: plant === 'card' ? t => t.replace('if (id != null && held.has(id) && !live.has(id)) LEARN_HELD_.add(x);', 'if (false) LEARN_HELD_.add(x);') : plant ? t => t.replace("const gone = (i, r) => (LEARN.slices[i].status || {})[r.row_id] === 'broken';", 'const gone = (i, r) => false;') : undefined });
   try { return await (await pg.evaluate(async ids => { const wait = ms => new Promise(r => setTimeout(r, ms));
     learnLoad_(); while (!LEARN.index) await wait(100); LEARN.use = null; const n = LEARN.index.slices.length;
     for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
@@ -17,7 +17,7 @@ async function page(plant) {
     const rows = learnRows_().map(r => r.row_id), J = libOf_('question').joined || {}, P = (learnRows_().find(r => collection_(r) && String(LEARN.index.at[r[J.by]]) === String(i) && LEARN.slices[i].rows.some(q => q[J.by] === r[J.by])) || {})[J.by]; /* a paper shown by its card, its questions in this slice */
     const all = {}; LEARN.slices[i].rows.filter(r => r[J.by] === P).forEach(r => { all[r.row_id] = 'broken'; }); /* every question of the paper withheld */
     LEARN.slices[i] = Object.assign({}, LEARN.slices[i], { status: Object.assign({}, LEARN.slices[i].status, all) });
-    const after = learnRowsNow_(new Set(Object.keys(LEARN.slices))), /* afresh: the kept rows know no status change */ card = after.some(r => r[J.by] === P && collection_(r)), other = after.some(r => r[J.by] && r[J.by] !== P && collection_(r));
+    const after = learnRowsNow_(new Set(Object.keys(LEARN.slices))), /* afresh: the kept rows know no status change */ card = kept_(after).some(r => r[J.by] === P && collection_(r)), other = kept_(after).some(r => r[J.by] && r[J.by] !== P && collection_(r));
     return { has: rows.indexOf(ids[0]) !== -1, next: rows.indexOf(ids[1]) !== -1, card, other }; }, [CASE, NEXT])); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {

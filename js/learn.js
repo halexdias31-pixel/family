@@ -167,6 +167,7 @@ function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* no
 const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 /* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.detail] === S.question) delete x[S.detail]; return learnScheme_(x); };
+const LEARN_HELD_ = new WeakSet(); /* the cards of papers whose every question is withheld */
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -188,7 +189,7 @@ function learnRowsNow_(use) {
      its month and year from its card, so a year was offered whose rows were all withheld and the path kept a value the screen dropped): once its
      slice is in hand, its card goes with its questions. tools/checks/withheld-never-offered.js */
   const held = new Set(), live = new Set(); Object.keys(LEARN.slices).forEach(i => { if (use.has(i)) (LEARN.slices[i].rows || []).forEach(r => (gone(i, r) ? held : live).add(r[J.by])); });
-  for (let n = out.length - 1; n >= 0; n--) { const id = out[n][J.by]; if (id != null && held.has(id) && !live.has(id)) out.splice(n, 1); }
+  out.forEach(x => { const id = x[J.by]; if (id != null && held.has(id) && !live.has(id)) LEARN_HELD_.add(x); else LEARN_HELD_.delete(x); }); /* counted still (counts.json counts every card), never kept (shell.js kept_) */
   Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
