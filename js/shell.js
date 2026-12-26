@@ -472,7 +472,7 @@ const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[
    of metadata; an asked record keeps its words to its answer box. because: should.grow, least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
 /* A RECORD'S KEY for choosing it: its kind and id (else its title). */
-const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (typeof learnOwnId_ === 'function' && learnOwnId_(x)) || x.title || x.name || x.full_name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should.word */
+const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || x.personId || (typeof learnOwnId_ === 'function' && learnOwnId_(x)) || x.title || x.name || x.full_name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should.word */
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every detail the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only so much at once) */
