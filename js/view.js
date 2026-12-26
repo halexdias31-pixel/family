@@ -863,6 +863,7 @@ function entry_(send, then) {
 document.addEventListener('submit', e => {
   if (e.target && e.target.dataset && e.target.dataset.share != null) { e.preventDefault(); const k = e.target.dataset.share, x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
     if (x) { taskShareTyped_(x, e.target.elements.w && e.target.elements.w.value); e.target.reset(); } return; }
+  if (e.target && e.target.dataset && e.target.dataset.sheet != null) { e.preventDefault(); sheetTap_({ dataset: { key: e.target.dataset.sheet, op: 'send', w: e.target.elements.w && e.target.elements.w.value } }); e.target.reset(); return; }
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();

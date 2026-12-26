@@ -871,14 +871,11 @@ const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
   return u && !(m && typeof USER !== 'undefined' && !USER) /* PRIVATE UNLESS SHARED (owner, 26 Dec): a meeting link is never shown to a guest. tools/checks/guest-no-meet.js */ ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (taskDerived_(x) || {}).word ? { w: taskDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* SHARE ON EVERY TASK (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the task's own
-   pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
-   they are in its set, pressed to add or take them out; only people already linked (no user search). A task no one owns (a tutor) is shared
-   as a task naming it (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
-const TASK_SET = {};
+   pill, always shown, never opened: the one People box (sharePart_), a name or handle typed, suggesting only the people the sharer is linked
+   to (shareList_: DATA.family, and DATA.tutors, which for a child holds only their own tutors, backend/get-people.gs). NO GENERATED BUTTONS
+   (owner, 26 Dec): never a toggle per person (tools/checks/no-person-toggles.js). A task no one owns (a tutor) is shared as a task naming it
+   (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
-const taskSetOf_ = x => { const k = pickKey_(x); if (k in TASK_SET) return TASK_SET[k]; const me = USER && USER.personId, list = listOf_;
-  if (taskOwned_(x)) return list(x.person_id);
-  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.target_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 /* A PERSON ON A TASK, SAID (owner, 13 Dec: first names; live walk, 26 Dec: a shared task's people came as raw ids): one the viewer is shown
    (sharePeople_) by first name, by their id or handle; else, on a shared task, the handle the server said (sharedRowPure_ sends handles,
    never ids); an id is never said. tools/checks/shared-people-names.js. because: persons */
@@ -961,17 +958,23 @@ const sharedChange_ = x => (x.sharedId ? [].concat(SHARED_SAID_[x.sharedId] ? [p
   NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: [pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' })] }) }))) : []);
 const sharedWho_ = x => [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
 const sharePart_ = x => (!taskShareable_(x) ? [] : x.sharedId ? [].concat(sharedWho_(x).length ? [pill_('said', { text: sharedWho_(x).join(' \u00b7 ') })] : [], sharedChange_(x))
-  : [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]);
+  : [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', list: 'share-people', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } }), shareList_()] })]);
+/* THE PEOPLE BOX'S SUGGESTIONS: the people the account is linked to (sharePeople_), each by name and handle, offered as the box is typed in; never a button each. */
+const shareList_ = () => '<datalist id="share-people">' + sharePeople_().map(p => { const v = p.handle ? '@' + personHandle_(p.handle) : String(p.title || '');
+  return v ? '<option value="' + imageAttr_(v) + '">' + imageAttr_(String(p.title || '')) + '</option>' : ''; }).join('') + '</datalist>';
+/* A NAME OR HANDLE TYPED, AS ONE OF THE LINKED PEOPLE (sharePeople_): their id, or '' (nobody else is ever reached by a typed word). */
+const sharePersonOf_ = w => { const t = String(w || '').trim(), h = personHandle_(t), n = t.toLowerCase();
+  const q = t && sharePeople_().find(p => (p.handle && personHandle_(p.handle) === h) || String(p.title || '').toLowerCase() === n || String(p.title || '').split(/\s+/)[0].toLowerCase() === n);
+  return q ? q.personId : ''; };
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
   saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, task: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function taskPills_(x) {
-  const ppl = USER && x && x.id && !x.sharedId /* a shared task's people are added by its People tag (sharedChange_) */ && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
-  if (!ppl.length && !pr.length && !typed.length) return '';
-  const k = pickKey_(x), set = taskSetOf_(x);
-  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'task-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
+  const pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
+  if (!pr.length && !typed.length) return '';
+  return pill_('row', { data: { toggles: true }, html: pr }) + typed.join('');
 }
 /* PRINT AND POST, ITS PRINT TAG (owner, 8 Dec: no new buttons; 25 Dec: an action tag; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
@@ -1073,7 +1076,7 @@ function sheetPills_(x) {
   const replies = pill_('choice', { do: 'task-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
   if (SHEET.said[key]) return [pill_('said', { text: SHEET.said[key] }), replies];
   if (SHEET.pick !== key) return [pill_('choice', { do: 'task-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
-  return sharePeople_().map(p => pill_('choice', { do: 'task-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
+  return [pill_('form', { data: { sheet: key }, html: [pill_('typed', { attrs: { name: 'w', list: 'share-people', enterkeyhint: 'send', autocomplete: 'off' }, label: { w: 'sheet-email' }, hint: { w: 'sheet-email' } }), pill_('send', { text: { w: 'share' } }), shareList_()] })]; /* the one People box, never a choice per person */
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
   SHEET.said[key] = answerSaid_(r); if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { SHEET.said[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
@@ -1082,8 +1085,9 @@ function sheetTap_(el) {
   if (op === 'pick') { SHEET.pick = key; paint(); return; }
   if (op === 'replies') { sheetAsk_(key, { op, id: SHEET.id[key] || '' }); /* none: every send's new entries */ return; }
   const papers = printSel_(); if (!papers.length) return;
+  const who = sharePersonOf_(el.dataset.w); if (!who) { STORE.said = { w: 'err-not-found' }; paint(); return; }
   SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
-  sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  sheetAsk_(key, { op: 'send', who, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
 /* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
    sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
@@ -1134,14 +1138,6 @@ function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
   asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
     EINK.said = answerSaid_(r); if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
-}
-function taskSetPerson_(el) {
-  const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
-  if (!x) return;
-  const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
-  const was = TASK_SET[k], had = k in TASK_SET; TASK_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  saved_(outbox_({ action: 'task', mode: 'set', kind: x.kind, id: x.id, task: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
-    { undo: () => { if (had) TASK_SET[k] = was; else delete TASK_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
