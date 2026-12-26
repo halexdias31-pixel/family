@@ -244,7 +244,7 @@ function profileAfter_(P, r, wrote) {
   const refused = P.asked.refused;
   if (refused.length) {
     out.refused = refused.map(p => ({ details: p[0], said: p[1] }));
-    out.said = (out.said || text_('saved')) + ' — the rest. Not saved: ' + refused.map(p => p[1]).join(' ');
+    out.said = text_('saved-not-all', { saved: out.said || text_('saved'), list: refused.map(p => p[1]).join(' ') });
   }
   return out;
 }
@@ -313,22 +313,16 @@ function profileMailAfter_(r, mail) {
 
 /* WHAT HAPPENED TO THE ADDRESS, in words on the answer. */
 function profileMailSaid_(out, mail, r, adminEditing) {
-  const mailPlan = mail.plan, mailWant = mail.want, moving = mail.moving;
+  const mailPlan = mail.plan, mailWant = mail.want, moving = mail.moving, was = S(r.email);
   if (mailPlan === 'move') {
     out.movingEmail = mailWant;
-    out.said = adminEditing
-      ? 'Saved. Their email changes once they open the link we sent to ' + mailWant + ', signed in as '
-        + 'themselves. Until then it stays ' + (S(r.email) || 'as it was') + '.'
-      : 'Saved. To finish changing your email, open the link we sent to ' + mailWant
-        + ' on a phone where you are signed in. Until then it stays ' + (S(r.email) || 'as it was')
-        + (S(r.email) ? ' — sign in with that, or your handle.' : '.');
+    const key = ['mail-move', adminEditing && 'admin', !was && 'none'].filter(Boolean).join('-');
+    out.said = text_(key, { to: mailWant, was });
   } else if (mailPlan === 'correct') {
     out.pendingEmail = pendingEmailOf_(r);
-    out.said = 'Saved. We have sent a new link to ' + mailWant + ' — open it to confirm '
-             + (adminEditing ? 'the address.' : 'your email.');
+    out.said = text_(adminEditing ? 'mail-correct-admin' : 'mail-correct', { to: mailWant });
   } else if (mailPlan === 'keep') {
-    out.said = 'Saved. Your email stays ' + S(r.email) + ', and the link we sent to ' + S(moving.to)
-             + ' no longer does anything.';
+    out.said = text_('mail-keep', { was, to: S(moving.to) });
   }
 }
 
