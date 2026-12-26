@@ -51,7 +51,7 @@ function sayWords_(s) {
       for (let i = 0, first = en.format(at(0)); i === 0 || en.format(at(i)) !== first; i++) { const w = me.format(at(i)); m.set(en.format(at(i)), w.charAt(0).toUpperCase() + w.slice(1)); } }
     return m; })());
   if (M.has(t)) return M.get(t);
-  { const rw = regionWords_(L).to.get(t); if (rw) return rw; }
+  { const rw = typeof regionWords_ === 'function' && regionWords_(L).to.get(t); if (rw) return rw; }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l], cap = (w, s) => (/^[A-Z]/.test(s) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
   /* AND A WHOLE TEXT OF THE WORDS FILE (pt-BR walk, 26 Dec: a site-made card headed "Chess for four"): its key's text in the reader's words, a text with no slot only */
   const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WB = WL && (sayWords_.wb || (sayWords_.wb = {}))[l] || (WL && (sayWords_.wb[l] = (() => { const m = new Map();
@@ -74,7 +74,7 @@ function wordsEn_(s) {
   const WL = typeof WORDS_LANG === 'object' && WORDS_LANG[l], WF = typeof WORDS_FILE === 'object' ? WORDS_FILE : {};
   const S = wordsEn_.said || (wordsEn_.said = {}), RS = S[l] || (S[l] = Object.keys(WL || {}).reduce((m, k) => { const v = WL[k]; if (typeof v === 'string' && typeof WF[k] === 'string' && !/[{}]/.test(v) && !(v.toLowerCase() in m)) m[v.toLowerCase()] = WF[k]; return m; }, {}));
   if (t.toLowerCase() in RS) return RS[t.toLowerCase()];
-  { const rw = regionWords_(locale_()).back.get(t.toLowerCase()); if (rw) return rw; }
+  { const rw = typeof regionWords_ === 'function' && regionWords_(locale_()).back.get(t.toLowerCase()); if (rw) return rw; }
   const D = typeof DERIVED_LANG === 'object' && DERIVED_LANG[l]; if (!D) return t;
   const E = wordsEn_.once || (wordsEn_.once = {}), R = E[l] || (E[l] = Object.keys(D).reduce((m, k) => { if (typeof D[k] === 'string' && !(D[k].toLowerCase() in m)) m[D[k].toLowerCase()] = k; return m; }, {}));
   const cap = w => w.charAt(0).toUpperCase() + w.slice(1), one = x => { const k = R[x.toLowerCase()]; if (k) return /^[A-Z]/.test(x) ? cap(k) : k;
