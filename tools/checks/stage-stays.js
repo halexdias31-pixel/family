@@ -4,21 +4,21 @@
    narrowed to the chosen exam's, as before. because: should.true */
 'use strict';
 const PAGE_MS = 120000;
-const PLANTS = { narrow: t => t.replace("return stated.length ? stated : [...new Set([].concat(...from))]; };", "const st = [...new Set(stated.concat(...exams.map(examStages_)))]; return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };"),
-  spans: t => t.replace("return stated.length ? stated : [...new Set([].concat(...from))]; };", "return [...new Set(stated.concat(...from))]; };") };
+const PLANTS = { narrow: t => t.replace("return [...new Set(stated.concat(...from.map(e => (e.some(v => stated.indexOf(v) !== -1) ? e.filter(v => stated.indexOf(v) !== -1) : e))))]; };", "const st = [...new Set(stated.concat(...exams.map(examStages_)))]; return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };"),
+  spans: t => t.replace("return [...new Set(stated.concat(...from.map(e => (e.some(v => stated.indexOf(v) !== -1) ? e.filter(v => stated.indexOf(v) !== -1) : e))))]; };", "return [...new Set(stated.concat(...from))]; };") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000, js: plant ? PLANTS[plant] : undefined });
   try { return await (await pg.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); learnLoad_(); while (!LEARN.index) await wait(100);
     const all = screenAll_(), K = detailDef_('keyStage'), E = detailDef_('exam'), bad = []; let asked = 0;
-    const wider = x => { const st = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); return detailOwnNow_(E, x).some(e => examStages_(e).some(v => st.indexOf(v) === -1)) ? 0 : 1; }; /* those whose exam spans a stage they do not state, first (STA KS2 English, SATs) */
+    const wider = x => { const st = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); return detailOwnNow_(E, x).some(e => { const es = examStages_(e); return es.some(v => st.indexOf(v) !== -1) && es.some(v => st.indexOf(v) === -1); }) ? 0 : 1; }; /* those whose exam spans a stage they state and one they do not, first (STA KS2 English, SATs) */
     const holds = all.filter(x => schoolWords_(x).some(v => schoolSense_(v) === 'stage') && detailOwnNow_(E, x).length).sort((a, b) => wider(a) - wider(b)).slice(0, 400);
     holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'); detailOwnNow_(E, x).forEach(e => stated.forEach(s => { asked++;
       STUFF.filters = [{ detail: 'keyStage', value: s }, { detail: 'exam', value: e }]; DETAIL_PAINT_++;
       if (kept_([x]).length !== 1) bad.push((x.title || x.name || x.id || '') + ': ' + s + ' + ' + e); })); });
-    /* AND NO OTHER: a record stating a stage is never answered under a stage only its exam spans (STA KS2 English, SATs spanning KS1, under KS1) */
+    /* AND NO OTHER: a record stating a stage its exam spans is never answered under the exam's other stages (STA KS2 English, SATs spanning KS1, under KS1); an exam none of whose stages it states keeps them all (a practical for SATs, KS3 and GCSE) */
     STUFF.filters = STUFF.base.slice(); DETAIL_PAINT_++;
-    holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'), got = detailOwnNow_(K, x); if (got.some(v => stated.indexOf(v) === -1)) bad.push((x.title || x.name || x.id || '') + ': answers ' + got.join('/') + ', states ' + stated.join('/')); });
+    holds.forEach(x => { const stated = schoolWords_(x).filter(v => schoolSense_(v) === 'stage'), got = detailOwnNow_(K, x), ok = new Set(stated); detailOwnNow_(E, x).forEach(e => { const es = examStages_(e); if (!es.some(v => stated.indexOf(v) !== -1)) es.forEach(v => ok.add(v)); }); if (got.some(v => !ok.has(v))) bad.push((x.title || x.name || x.id || '') + ': answers ' + got.join('/') + ', states ' + stated.join('/')); });
     STUFF.filters = STUFF.base.slice(); DETAIL_PAINT_++; return { asked, bad }; })); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
