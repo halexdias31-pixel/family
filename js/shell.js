@@ -994,7 +994,7 @@ const lastKeep_ = html => { if (!USER || !window.PAYLOAD_IN) return; clearTimeou
   const p = USER.personId || '', was = l && l.p === p && l.s && typeof l.s === 'object' ? l.s : {}, keep = { [location.hash]: html };
   if (location.hash && was['']) keep[''] = was[''];
   keepSet_('familyLast', { p, s: keep }); } catch (e) { /* this visit only */ } }, SHELL_.lastMs); };
-const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
+const MARK_ = () => pill_('mark', { on: true, do: 'home', text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
    limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: word:choose */
@@ -1020,6 +1020,7 @@ const DO_ = {
   signout: () => pathGo_({ t: 'signout' }), /* the one way to sign out (owner, 6 Dec) */
   filter: el => pathGo_({ t: 'add', detail: el.dataset.f, value: el.dataset.v }),
   unfilter: el => pathGo_({ t: 'remove', i: Number(el.dataset.i) }),
+  home: () => pathGo_({ t: 'clear' }), /* THE BRAND PILL GOES HOME (owner, 26 Dec touch walk: it took off only the first choice, a tap that seemed to do nothing): the whole path cleared. tools/checks/logo-home.js */
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
@@ -1044,10 +1045,14 @@ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === '
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE ENTRY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; tapSeen_(el, () => asked_(() => DO_[el.dataset.do](el))); } });
 /* EVERY TAP IS SEEN AT ONCE (owner, 20 Dec: taps felt dead; 23 Dec: nothing else moves): the tag tapped shows chosen and the screen is marked
    waiting (its other choices dim in place, paint keeps them until the next are ready), the browser paints, and only then does the work start. One rule for every tap. because: should.now+persons */
-const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const s = el.closest && el.closest('#s-stuff'); if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', ''); } catch (_) { /* the work still runs */ }
+const tapSeen_ = (el, go) => { tapsNow_(); try { el.setAttribute('aria-pressed', 'true'); const s = el.closest && el.closest('#s-stuff'); if (s && TAP_MOVES_[el.dataset.do]) s.setAttribute('data-waiting', ''); pathSeen_(el); } catch (_) { /* the work still runs */ }
   TAPS_.push(go); const later = () => setTimeout(tapsNow_, 0); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(later); else later(); };
+/* THE NEW PATH SHOWN AT ONCE (owner, 26 Dec touch walk: a pill taken off stayed up to 1.25 s, only dimming): the pill taken off (the brand pill:
+   every path pill) leaves the path row in the same frame, before the work. tools/checks/logo-home.js */
+const pathSeen_ = el => { const d = el.dataset.do, row = el.closest && el.closest('p'); if (!row || (d !== 'unfilter' && d !== 'home')) return;
+  (d === 'home' ? [...row.querySelectorAll('[data-do="unfilter"]')] : [el]).forEach(p => { p.hidden = true; }); };
 /* THE TAPS THAT MOVE THE PATH (a choice, a step back): only these wait on a next screen; an answer, a tool or a tick repaints in place and never dims. */
-const TAP_MOVES_ = { filter: 1, unfilter: 1 };
+const TAP_MOVES_ = { filter: 1, unfilter: 1, home: 1 };
 /* THE TAPS WAITING FOR THEIR FRAME, run in order: by the frame, by a next tap (so quick taps keep their order), or by a test that has tapped (the one helper). */
 const TAPS_ = [];
 const tapsNow_ = () => { while (TAPS_.length) TAPS_.shift()(); };
