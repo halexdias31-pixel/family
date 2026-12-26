@@ -314,7 +314,12 @@ function learnSlicesAt_() {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want };
+  /* A CHOICE ONLY A QUESTION ANSWERS (its number, its marks: no paper card says it) FORCES ITS SLICES TOO (live sweep, 26 Dec: AQA › KS4 › Any
+     subject › Foundation › November 2019, its slices forced, offered question 11; tapped, the address was over the limit unforced, so no
+     question was a row, the door stepped back and the tap was dead, a fresh load the same): it was offered from those slices' questions, so
+     they come. A function of the address alone. tools/checks/question-forced.js */
+  const qChosen = STUFF.filters.some(f => f.value !== ANY_ && !said(detailDef_(f.detail)) && !detailDef_(f.detail).web);
+  return sum > big && !qChosen && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want };
 }
 /* OVER THE LIMIT WITH NOTHING TO DRAW, THE SLICES COME ANYWAY (sweep seed 140541: English › Any key stage › Level 5, or its Does not matter,
    drew nothing, so the empty door stepped back and the path was lost): where an address would fetch more than one slice's bytes and its
