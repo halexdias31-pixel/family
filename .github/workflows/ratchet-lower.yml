@@ -22,4 +22,4 @@ jobs:
       - run: |
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Ratchets lowered to their counts (tools/ratchet-lower.js)"
-          git pull --rebase -q origin main && git push
+          git pull --rebase --autostash -q origin main && git push  # the fast build rewrites tracked data files (left unstaged); 26 Dec, 3821afab2: a plain rebase refused them
