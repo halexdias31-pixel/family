@@ -27,6 +27,12 @@ module.exports = {
 /* THE SCHOOL LEVELS' RUNGS AND KEY STAGES, DERIVED (owner, 6 Dec, docs/ssot.md D4): a level the school years name (data/settings/isced.json
    school.uk: an exam that ends a stage, or a stage with none) gets its stages and its rung on that ladder; every reader of `levels` (the build's
    SHARED_SETTINGS, tools/content.js, the library schema, the paper fetcher) gets the same whole table from here. Pure. */
+/* A COUNTRY'S OWN LEVEL NAMED BY ITS STAGE (`stageOf`: a country's code; ssot-ratchet, 26 Dec: "Ensino Médio" was typed in levels and in
+   iscedLevels): its name is the one stage of iscedLevels.stages.<country> on its `isced` level, said once there. Pure. */
+module.exports.levelNames = (levels, stages) => (!levels || !Array.isArray(levels.list) ? levels : Object.assign({}, levels, { list: levels.list.map(e => {
+  if (!e || !e.stageOf || e.level) return e; const st = ((stages || {})[e.stageOf] || []).filter(s => s.isced === e.isced);
+  if (st.length !== 1) throw new Error('levels: stageOf ' + e.stageOf + ' at isced ' + e.isced + ' names ' + st.length + ' stages, not one');
+  const { stageOf, ...rest } = e; return Object.assign({ level: st[0].stage }, rest); }) }));
 module.exports.deriveLevels = (levels, school) => {
   if (!levels || !Array.isArray(levels.list) || !school || !school.years) return levels;
   const ladder = [];
@@ -39,7 +45,7 @@ module.exports.values = read => {
   if (!read && VAL && (ownSettings(), VAL.k === OWN.k)) return Object.assign({}, VAL.v); /* its own top, the entries shared and frozen */
   const S = module.exports.settings(read), out = {};
   Object.keys(S).forEach(k => { const e = S[k]; out[k] = (e && typeof e === 'object' && !Array.isArray(e) && 'value' in e && k !== 'choices' && k !== 'sources') ? e.value : e; });
-  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (((S.iscedLevels || {}).value || json((read || own)('data/settings/isced.json'))).school || {}).uk);
+  if (out.levels) { const I = (S.iscedLevels || {}).value || json((read || own)('data/settings/isced.json')); out.levels = module.exports.deriveLevels(module.exports.levelNames(out.levels, I.stages), (I.school || {}).uk); }
   if (!read) { VAL = { k: OWN.k, v: freeze(out) }; return Object.assign({}, out); }
   return out;
 };
