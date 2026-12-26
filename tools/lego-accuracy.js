@@ -52,6 +52,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
   const S = { pieces: 0, found: 0, part: 0, colour: 0, both: 0, split: 0, sets: 0, setRight: 0, pctErr: [], completeRight: 0, whole: 0, wholeRight: 0, wrong: [], againRight: 0, againOf: 0, wBatches: 0, wAgree: 0, wWrong: 0, wCaught: 0, agreeS: [], marginS: [], netS: [], agreeMin: [], decided: 0, decidedRight: 0, sureN: 0, sureRight: 0 };
   const loaders = Object.assign(D.readers(f => { try { return JSON.parse(fs.readFileSync(f)); } catch (e) { return null; } }, DATA + '/'), { total: s => total[s] });
   for (const s of test) {
+    console.log(`${s}: drawing ${test.indexOf(s) + 1}/${test.length}`); // so a set that stalls is named in the log
     const pieces = []; inv(s).p.forEach(([part, color, q, sp]) => { if (!sp) for (let k = 0; k < q; k++) pieces.push({ part, color }); });
     // every other test set has nothing missing, so the "complete" verdict is itself tested
     const whole = test.indexOf(s) % 2 === 1; shuffle(pieces); const kept = pieces.slice(whole ? 0 : REMOVE);

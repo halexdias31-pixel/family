@@ -19,11 +19,15 @@ jobs:
         with:
           node-version: '22'
       - name: Derive
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
           node tools/lego-data.js --ldraw ../ldraw/ldraw && node tools/lego-refs.js --ldraw ../ldraw/ldraw
           # the LEGO check's sure gates, measured on rendered sets against these very references (js/lego-check.js; none written = never sure)
-          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 150 --split tune --shakes 3 --sure data/rebrickable/sure.json || true
+          # bounded: a run that stalls keeps the gates already published (an older release's sure.json), so the data is still published
+          ( gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" -O ../prev.tgz && tar -xzf ../prev.tgz -C .. rebrickable/sure.json ) || true
+          timeout 150m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 150 --split tune --shakes 3 --sure data/rebrickable/sure.json || { [ -f ../rebrickable/sure.json ] && cp ../rebrickable/sure.json data/rebrickable/sure.json; true; }
           tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
       - name: Publish on the rebrickable-data release
         env:
