@@ -890,7 +890,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x), x => epsonPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `task`, mode `push`), and the secret address token the service worker (sw.js)
@@ -940,6 +940,18 @@ function imageTap_(el) {
     if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name }).catch(() => {});
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
   () => { STORE.said = { w: 'share-image-failed' }; paint(); });
+}
+/* PRINT ON MY EPSON (owner, 26 Dec), under Share, the owner's alone: the card's Drive file (a bundle's PDF, `file`) or the card as drawn
+   (imageOf_, a PNG) emailed to his printer's Email Print address, which the backend alone holds (backend/epson-print.gs). No tag of its own. */
+const EPSON = { said: {} };
+const epsonPills_ = x => (USER && x && may_('site') ? [EPSON.said[pickKey_(x)] ? pill_('said', { text: EPSON.said[pickKey_(x)] }) : pill_('choice', { do: 'task-epson', data: { k: pickKey_(x) }, text: { w: 'epson-print' } })] : []);
+const epsonFileOf_ = x => { const m = /@([\w-]{20,})$/.exec(String((x && x.target_id) || '')); return m ? m[1] : /^[\w-]{25,}$/.test(String((x && x.file) || '')) ? String(x.file) : ''; };
+function epsonTap_(el) {
+  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k) || {}, card = el.closest && el.closest('article.card'), file = epsonFileOf_(x);
+  const say = t => { EPSON.said[k] = t; paint(); }, ask = b => asked_(() => api(Object.assign({ action: 'task', mode: 'epson', words: nameOf_(x) }, b))).then(r => say(answerSaid_(r)), () => { say(answerLost_()); STORE.said = { w: 'no-connection-retry' }; paint(); });
+  say(sayRaw_({ w: 'epson-printing' }));
+  if (file || !card) return ask({ file });
+  return imageOf_(card).then(b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(b); })).then(png => ask({ png }), () => say(answerLost_()));
 }
 /* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
 const LINK = { said: '' };
