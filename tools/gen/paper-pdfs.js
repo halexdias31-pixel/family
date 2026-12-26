@@ -662,7 +662,9 @@ function mintFrom(all, chain, school) {
     const t = ' ' + String(text || '').slice(0, 4000).toLowerCase().replace(/\s+/g, ' ') + ' ', f = flat(t), out = {};
     const mine = quals.filter(q => flat(q.board).includes(flat(bid)) || String(q.board).toUpperCase().split(/\s+/).includes(bid));
     const names = [...subjects].concat(mine.map(q => q.subject), quals.map(q => q.subject)).filter(Boolean).sort((a, b) => b.length - a.length);
-    const sub = names.find(n => t.includes(' ' + n.toLowerCase() + ' '));
+    /* the subject named first on the cover, the longer at one place (live, 26 Dec: KS1 2024 reading Paper 2's booklet, "English" in its heading and
+       "history" later in a story, carded History: the longest name anywhere was taken, a tie going to whichever came first in the list) */
+    const at = n => t.indexOf(' ' + n.toLowerCase() + ' '), sub = names.filter(n => at(n) !== -1).sort((a, b) => at(a) - at(b) || b.length - a.length)[0];
     /* the held name when the register's is it written out (Maths for mathematics: its letters in order, same first and last) */
     const short = (h, n) => { const a = flat(h), b = flat(n); let i = 0; for (const ch of b) if (ch === a[i]) i++; return a === b || (i === a.length && a[0] === b[0] && a.slice(-1) === b.slice(-1) && !/\s/.test(n.trim())); };
     if (sub) out.subject = [...subjects].find(h => short(h, sub)) || sub.replace(/\b[a-z]/g, c => c.toUpperCase());
@@ -1046,8 +1048,10 @@ async function words_main(argv) {
        its document card goes again with the cover's sixth-form stage and level and no tier (the Ledger replaces it by id) */
     { const dc = got && /^P-/.test(pid) && machineCard.get('D-' + pid), hm = dc && PID.head(pid), s = hm && M.cover(hm[1], pdfText(path.join(CACHE, pid + '.pdf')));
       const lv = s && M.sixth(s) && (s.key_stage !== dc.key_stage || s.level !== dc.level), tr = s && !M.sixth(s) && s.tier && dc.tier && s.tier !== dc.tier;
-      if (lv || tr) { const c = Object.assign({}, dc, lv ? { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value } : { tier: s.tier }); if (lv) delete c.tier;
-        paperOf.set(dc.row_id, pid); machineCard.set(dc.row_id, c); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + s.level + '/' + (c.tier || '-')); } }
+      /* (and a held card whose subject its cover's heading does not name: KS1 2024 reading Paper 2 carded History, cover() then taking the longest name anywhere) */
+      const nm = String((chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).name || '').toLowerCase(), sj = s && s.subject && dc.subject && s.subject !== dc.subject && nm.includes(String(s.subject).toLowerCase()) && !nm.includes(String(dc.subject).toLowerCase()); /* (only where the paper's own name says the cover's subject and not the card's) */
+      if (lv || tr || sj) { const c = Object.assign({}, dc, lv ? { key_stage: s.key_stage, level: s.level, band_type: s.band_type, band_value: s.band_value } : {}, tr ? { tier: s.tier } : {}, sj ? { subject: s.subject } : {}); if (lv) delete c.tier;
+        paperOf.set(dc.row_id, pid); machineCard.set(dc.row_id, c); made_rows.push({ id: dc.row_id, card: JSON.stringify(c) }); console.log('paper-parse --words: ' + pid + ': document card re-carded ' + (dc.subject || '?') + ' ' + (dc.level || '?') + '/' + (dc.tier || '-') + ' to its cover\'s ' + c.subject + ' ' + c.level + '/' + (c.tier || '-')); } }
     /* A HELD PAPER MINTED AS ONE PART HOLDING THE WHOLE PAPER (walk, 25 Dec: AQA 8462 2F as one 73-mark "10", 7366 2M one 40-mark "1", 8688 4F
        one 48-mark "01"; none reachable in the Finder) that now reads as three or more marked parts: its cards are retired (inactive, marks kept
        in the Ledger's backup), so the next run makes the paper again whole, its ids reused (mintFrom: a retired paper) */
