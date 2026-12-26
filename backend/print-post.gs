@@ -133,6 +133,8 @@ function printAsk_(body, v) {
   luluBase_();
   const P = PRINT_(), ms = body.ms === true, papers = printPapersIn_(body);
   if (!papers.length) return { error: text_('print-nothing'), why: 'papers' };
+  if (!/^[\w-]+$/.test(S(body.task))) return { error: text_('print-nothing'), why: 'task' }; /* an order is made from a task alone (printTask_) */
+  if (!taskRows_('task').some(it => it.id === S(body.task))) return { error: text_('err-not-found'), why: 'task' };
   const key = printKey_(papers, ms), open = printOrders_().find(o => o.who === v.id && o.key === key && PRINT_OPEN.indexOf(o.step) !== -1);
   if (open) return { ok: true, key, step: open.step, said: printNotesPure_(open.step, open.tracking) };
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
@@ -145,7 +147,10 @@ function printAsk_(body, v) {
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, quote, file: file.getId(), step: 'requested', at: new Date().toISOString() };
-  const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), target_id: 'print:' + key, person_id: [v.id] } }, v);
+  /* THE ORDER IS THE REQUESTER'S OWN TASK (owner, 26 Dec: "you make a task, and that task is how you order a bundle"): the printed-copy task
+     they made (js/learn.js printTask_) follows the order; written through the one task write as them, so only their own task. */
+  const mine = taskWrite_({ kind: 'task', item: { task_id: S(body.task).slice(0, PRINT_LIMITS_.idMax), notes: printNotesPure_('requested'), target_id: 'print:' + key } }, v);
+  if (!mine || mine.error) return { error: (mine && mine.error) || text_('err-not-found'), why: 'task' };
   const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: (quote != null ? 'Price £' + quote.toFixed(2) + '. ' : '') + 'Tick to approve; Share, Decline to decline. ' + id, target_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
