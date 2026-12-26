@@ -641,7 +641,7 @@
   {
    "id": "games",
    "area": "Tutoring and students",
-   "status": "progress",
+   "status": "live",
    "name": "More games",
    "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
    "where": ""
