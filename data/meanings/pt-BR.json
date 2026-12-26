@@ -1,0 +1,21 @@
+{
+ "about": "A WORKED SAMPLE (26 Dec, plumbing only, no bulk import): a few meanings of the layer (data/web/meanings.json) and their Brazilian Portuguese words, each row from a source in tools/lib/lang-sources.js. Portuguese gets its words from the layer, never by hand. `ref` is the row in that source (a Princeton WordNet 3.0 synset name, which OpenWordnet-PT aligns to; a UD label); the import will confirm each lemma against the source's own file.",
+ "lang": "pt-BR",
+ "words": [
+  { "prime": "GOOD", "word": "bom", "source": "omw", "ref": "good.a.01" },
+  { "prime": "BAD", "word": "ruim", "source": "omw", "ref": "bad.a.01" },
+  { "prime": "BIG", "word": "grande", "source": "omw", "ref": "big.a.01" },
+  { "prime": "SMALL", "word": "pequeno", "source": "omw", "ref": "small.a.01" },
+  { "prime": "THINK", "word": "pensar", "source": "omw", "ref": "think.v.01" },
+  { "prime": "KNOW", "word": "saber", "source": "omw", "ref": "know.v.01" },
+  { "prime": "SEE", "word": "ver", "source": "omw", "ref": "see.v.01" },
+  { "prime": "SAY", "word": "dizer", "source": "omw", "ref": "say.v.01" },
+  { "prime": "HAPPEN", "word": "acontecer", "source": "omw", "ref": "happen.v.01" },
+  { "prime": "NOW", "word": "agora", "source": "omw", "ref": "now.r.01" },
+  { "prime": "I", "word": "eu", "source": "wikidata", "ref": "lemma eu (pt), first person singular pronoun" },
+  { "prime": "YOU", "word": "você", "source": "wikidata", "ref": "lemma você (pt-BR), second person pronoun" },
+  { "concept": "naming-word", "word": "substantivo", "source": "ud", "ref": "NOUN" },
+  { "concept": "doing-word", "word": "verbo", "source": "ud", "ref": "VERB" },
+  { "concept": "past", "word": "passado", "source": "ud", "ref": "Tense=Past" }
+ ]
+}
