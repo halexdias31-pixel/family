@@ -52,11 +52,21 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
     const seatName = n => (!vis || iTeach || key(n) === key(meAskedName)) ? n : '';
 
     const x = { jobId, cs, ts, confirmedTutor, maxKids, dates, at, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly, namesOk, seatName };
-    payload.clientClasses.push(Object.assign(jobCardWhat_(j, x, viewerIsAdmin, cfg), jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab)));
+    const card = Object.assign(jobCardWhat_(j, x, viewerIsAdmin, cfg), jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab));
+    payload.jobs.push(meAskedName ? card : jobGuest_(card, x, placesTab));
   });
-  /* THE KEY THE SITE ACTUALLY ASKS FOR. § */
-  payload.liveJobs = payload.clientClasses;
-  payload.jobs = payload.clientClasses;
+}
+
+/* AN OPEN CLASS AS A SIGNED-OUT VIEWER SEES IT (owner, 26 Dec: private unless made public, for everyone): only what it takes to see the class
+   (what, when, where by area, seats, price) and its tutor by their public name (get-people.gs publicName_); no client, seat, chat, pay or
+   address. `where` is a public venue's name or Online, never a home. One list, `jobs`. tools/checks/guest-lessons.js. because: should.private */
+function jobGuest_(card, x, placesTab) {
+  const o = {}; [].concat(SHARED_SETTINGS.jobGuest.value).forEach(k => { if (card[k] !== undefined) o[k] = card[k]; });
+  const loc = S(card.location), venue = (placesTab || []).find(p => key(p.name) === key(loc));
+  o.location = venue ? S(venue.name) : (norm(loc) === 'online' ? 'Online' : '');
+  const t = x.confirmedTutor && x.confirmedTutor.name ? findPerson(x.confirmedTutor.name) : null;
+  o.tutor = t ? publicName_(t) : '';
+  return o;
 }
 
 /* One job's card, what and when and what it costs (who sees which figure is decided in `getJobs_`). */

@@ -80,7 +80,7 @@ function getPayloadHead_(behind, migrated, cfg) {
 /* The lists the site reads, empty until filled below, and the fixed detail lists. */
 function getPayloadLists_() {
   const payload = {
-    tutors: [], everybody: [], students: [], venues: [], clientClasses: [], liveJobs: [],
+    tutors: [], everybody: [], students: [], venues: [], jobs: [],
     /* The signed-in person's own family, both directions — see "YOUR OWN FAMILY" below — and the
        id of the person it was built for, which the phone checks before drawing any of it. */
     family: [], familyFor: '',
