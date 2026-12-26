@@ -54,6 +54,19 @@ function backendFaults(plant) {
   /* (4) a wrong key, none, and a renewed one */
   const wrong = r.key.slice(0, -1) + (r.key.slice(-1) === '0' ? '1' : '0');
   if (screen(wrong) !== refused || screen('') !== refused || call('PTUT', { op: 'list', key: wrong }).text) out.push('a wrong key (or none) was answered');
+  /* (5) A CARD SENT FROM THE PHONE (owner, 26 Dec: Send > "Send to e-ink"): only the owner makes the send key; the Shortcut's post with it is
+     derived by the one mechanism (js/shared-eink.js einkPicOf_) and the screen reads exactly that; a wrong key or a bad PNG keeps nothing. */
+  const PNG = require('./eink-look.js').png(120, 90, 6, (x, y) => (y > 30 && y < 50) ? [0, 0, 0, 255] : [255, 255, 255, 255]);
+  if (!call('PTUT', { op: 'sendkey' }).error || props.EINK_SEND) out.push('one who is not the owner made the Shortcut\'s send key');
+  const sk = call('POWN', { op: 'sendkey' }).send;
+  if (!sk) out.push('the owner got no send key'); else {
+    if (!call('PTUT', { op: 'pic', key: sk.slice(0, -1) + (sk.slice(-1) === '0' ? '1' : '0'), png: PNG }).error || props.EINK_PIC) out.push('a post with a wrong send key was kept');
+    if (!call('PTUT', { op: 'pic', key: sk, png: 'bm90IGEgcG5n' }).error || props.EINK_PIC) out.push('a post that is not a PNG was kept');
+    const sent = call('PTUT', { op: 'pic', key: sk, png: PNG, words: 'A card' }), want = require('../../js/shared-eink.js').einkPicOf_(PNG, E) /* the one mechanism, run here on its own */, pic = screen(r.key);
+    if (!sent.success || pic !== ['eink-pic', '~ ' + E.refreshMinutes, '* ' + want].join('\n')) out.push('the screen does not show the sent card as the one mechanism derived it: ' + JSON.stringify(sent) + ' ' + String(pic).slice(0, 60));
+    if (String(want).length < 6000) out.push('the derived picture is not the panel\'s 5000 bytes: ' + String(want).length + ' base64 characters');
+    call('POWN', { op: 'sync', path: 'type=Questions', words: 'Questions', lines: ['A line'] });
+    if (!/^eink-list\n/.test(screen(r.key))) out.push('a sync after a sent card does not show the list again'); }
   const nw = call('POWN', { op: 'renew' });
   if (!nw.key || nw.key === r.key || screen(r.key) !== refused || !/^eink-list\n/.test(screen(nw.key))) out.push('a renewed key did not retire the old one');
   return out;
@@ -94,6 +107,7 @@ module.exports = {
   run: (t, tr, p) => faults(p),
   breaks: [
     { what: 'any key answered', code: "docketSame_ = () => true;" },
+    { what: 'the sent picture kept as posted, not derived', code: "einkPicAnswer_ = eval('(' + String(einkPicAnswer_).replace('bits = einkPicOf_(png)', 'bits = png') + ')');" },
     { what: 'a Docket shown as the lines kept at sync', code: "einkLinesPure_ = eval('(' + String(einkLinesPure_).replace(\"einkPlanKind_(src.kind) && plan\", 'false') + ')');" },
     { what: 'no cap on the lines sent', code: "einkText_ = eval('(' + String(einkText_).replace('.slice(0, Number(E.lines))', '') + ')'); einkSyncPure_ = eval('(' + String(einkSyncPure_).replace('.slice(0, Number(EINK_().lines))', '') + ')');" },
     { what: 'anyone may sync', code: "einkAnswer_ = eval('(' + String(einkAnswer_).replace(\"if (!v.site) return\", 'if (false) return') + ')');" },

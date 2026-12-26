@@ -65,10 +65,10 @@ function run(read, tracked, plant) {
     try { vm.runInNewContext(tw + '; const D = 1440, t0 = 10 * D + 600; this.r = [9 * D, 10 * D + 700, 11 * D, 13 * D].map(m => tickDayWord_({}, m, t0, 10)).join();', W); } catch (e) { W.r = 'throws ' + e.message; }
     if (W.r !== 'overdue,today,tomorrow-tag,Wed') out.push('js/learn.js tickDayWord_ does not say overdue, today, tomorrow, else the weekday: ' + W.r); }
   const acts = ((K.actions || {}).value || []).map(a => a.tap);
-  if (acts[acts.length - 1] !== 'share') out.push('kinds.json actions: Share is not the last tag');
+  if (acts[acts.length - 1] !== 'send') out.push('kinds.json actions: Send is not the last tag');
   return out.concat(PAGE_PLANTS[p] || !p ? pageFaults(p) : []);
 }
-module.exports = { run, fail: 'a card\'s tags are not in the one order, or a value\'s parts are one tag', pass: 'one order on every card (pictures first, when, length, people, place, subject, link, …, Share last); a length one tag per part with its unit',
+module.exports = { run, fail: 'a card\'s tags are not in the one order, or a value\'s parts are one tag', pass: 'one order on every card (pictures first, when, length, people, place, subject, link, …, Send last); a length one tag per part with its unit',
   breaks: [{ what: 'the Finder\'s order kept', p: 'finder' }, { what: 'today said as its weekday', p: 'noday' }, { what: 'a card not ordered by cardOrdered_', p: 'unordered' }, { what: 'pictures not passed first', p: 'nolead' }, { what: 'pictures not drawn first', p: 'leadlast' }, { what: 'a length one tag', p: 'lenone' }, { what: 'Share first', p: 'sharefirst' }, { what: 'a unit dropped', p: 'unitdrop' }, { what: 'how soon before the date', p: 'soonfirst' }, { what: 'how soon back', p: 'soonback' }, { what: 'the weekday never Today', p: 'noweekword' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

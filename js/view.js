@@ -515,8 +515,8 @@ function actsPart_(x) {
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */ && (!t.when || !!(typeof globalThis[t.when] === 'function' && globalThis[t.when](x))) /* an action's own test (schema.json actions `when`: Print, E-ink) */;
-  const sh = T.filter(may).findIndex(t => t.tap === 'share'), sch = schemeTag_(x, k, on);
-  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Share, Share last */
+  const sh = T.filter(may).findIndex(t => t.tap === 'send'), sch = schemeTag_(x, k, on);
+  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Send, Send last */
   /* A QUESTION'S MARK SCHEME IS READ ON ITS OWN CARD (owner, 24 Dec): one Mark scheme tag where the question has one (learn.js learnSchemeOf_),
      tapped to open its scheme under the card as every tool opens, tapped again closed (schemeTag_, in the row above). tools/checks/scheme-card.js */
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
@@ -816,6 +816,7 @@ const cardSaid_ = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
+  if (t === 'send') { sendTap_(el); return; } /* SEND ACTS AT ONCE (owner, 26 Dec): the phone's share sheet, never a part that opens (js/learn.js sendTap_) */
   /* PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; backend post-account.gs postDocketAddressOf_): one's own Docket's address, asked when tapped, shown
      under one's own card to copy; never kept on the page. docs/siri.md. */
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }

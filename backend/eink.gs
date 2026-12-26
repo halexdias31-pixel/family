@@ -1,6 +1,6 @@
 /* @family. — backend/eink.gs THE E-INK SCREEN (owner, 8 Dec, queue 5: the Waveshare ESP32-S3-ePaper-1.54 on his desk, tools/eink/). One mode of the
    one action `item` (tasks.gs taskAnswer_, mode `eink`):
-     sync   the owner's alone: the one task he chose "Show on e-ink" on (under its Share, js/learn.js einkPills_; owner, 9 Dec: the screen is
+     sync   the owner's alone: a list the owner sent (the older text mode; owner, 9 Dec: the screen is
             not an account) becomes the screen's source: its path and its title as the heading and the one line. The first sync makes the screen's secret key; the entry gives it, so the site shows the screen's address.
      renew  the owner's alone: a new key (the old address stops answering).
      list   anyone with the key: the screen's lines as plain text (einkText_). Also `?eink=<key>` on doGet (doget.gs), which the screen reads.
@@ -9,7 +9,15 @@
    order, js/shell.js STUFF.sel), synced again by pressing Show on e-ink again. Kept as Script Properties EINK (the source) and EINK_KEY (the
    key), never in the repo or a log. No price is ever sent (a card's title only). because: should.once+owner */
 
-const EINK_PROP_ = 'EINK', EINK_KEY_PROP_ = 'EINK_KEY', EINK_HEAD_ = 'eink-list';
+const EINK_PROP_ = 'EINK', EINK_KEY_PROP_ = 'EINK_KEY', EINK_HEAD_ = 'eink-list', EINK_PIC_PROP_ = 'EINK_PIC', EINK_SEND_PROP_ = 'EINK_SEND', EINK_PIC_HEAD_ = 'eink-pic';
+/* A CARD SENT FROM THE PHONE (owner, 26 Dec: one Send tag; the e-ink is in the phone's share sheet by the Shortcut "Send to e-ink", tools/eink/README.md, "Send to e-ink"):
+     pic      the Shortcut's post: the send key (made by the owner on his own card, `sendkey`) and the shared PNG as base64. Its look is derived
+              once here by the one mechanism (js/shared-eink.js einkPicOf_: settings.json eink panel, look), never hand-set, and kept (Script
+              Property EINK_PIC, the panel's 5000 bytes as base64); the screen's source becomes that picture until the next send or sync.
+     sendkey  the owner's alone: a new send key for the Shortcut (the old one stops working).
+   The screen then reads `eink-pic`, `~ <minutes>`, `* <the panel's bits, base64>` (tools/eink/fit.h parsePic). */
+const EINK_PIC_MAX_ = 4000000; /* characters of base64 the Shortcut may post (about 3 MB of PNG; the Shortcut sends it resized) */
+const einkPicText_ = (b64, set) => [EINK_PIC_HEAD_, '~ ' + Number((set || EINK_()).refreshMinutes), '* ' + b64].join('\n');
 const einkProps_ = () => PropertiesService.getScriptProperties();
 const EINK_ = () => SHARED_SETTINGS.eink;
 /* ONE LINE ON THE SCREEN: its first line, spaces made one, cut to a line's length. */
@@ -36,6 +44,7 @@ function einkListOf_(key) {
   if (!docketSame_(key, einkProps_().getProperty(EINK_KEY_PROP_))) return { error: text_('err-eink-key'), why: 'key' };
   const src = einkSource_();
   if (!src) return { text: einkText_(text_('eink-none'), []) };
+  if (src.pic) { const b = einkProps_().getProperty(EINK_PIC_PROP_); if (b) return { text: einkPicText_(b) }; }
   const plan = einkPlanKind_(src.kind) ? docketPlanOf_(false) : null;
   return { text: einkText_(src.words, einkLinesPure_(src, plan, localIso_())) };
 }
@@ -52,6 +61,7 @@ function einkSyncPure_(body, at) {
 function einkAnswer_(body, v) {
   const op = S(body.op);
   if (op === 'list') return einkListOf_(S(body.key));
+  if (op === 'pic') return einkPicAnswer_(body);
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   if (!v.site) return { error: text_('err-not-authorised'), why: 'owner' };
   if (op === 'sync') {
@@ -60,6 +70,22 @@ function einkAnswer_(body, v) {
     const key = einkProps_().getProperty(EINK_KEY_PROP_) || einkNewKey_();
     return { success: true, said: text_('eink-synced', { what: src.words }), key: key };
   }
+  if (op === 'sendkey') { const k = secretKey_(); einkProps_().setProperty(EINK_SEND_PROP_, k); return { success: true, said: text_('eink-send-key-new'), send: k, key: einkProps_().getProperty(EINK_KEY_PROP_) || einkNewKey_() }; }
+  if (op === 'keys') return { success: true, send: einkProps_().getProperty(EINK_SEND_PROP_) || '', key: einkProps_().getProperty(EINK_KEY_PROP_) || '' };
   if (op === 'renew') return { success: true, said: text_('eink-renewed'), key: einkNewKey_() };
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
+}
+/* THE SHORTCUT'S POST (pure but for the properties): the right send key (every character compared), a PNG no larger than EINK_PIC_MAX_,
+   derived by the one mechanism; anything else refused and nothing kept. */
+function einkPicAnswer_(body) {
+  const sk = einkProps_().getProperty(EINK_SEND_PROP_);
+  if (!sk || !docketSame_(S(body.key), sk)) return { error: text_('err-eink-key'), why: 'key' };
+  const png = S(body.png);
+  if (!png || png.length > EINK_PIC_MAX_) return { error: text_('err-eink-pic'), why: 'size' };
+  let bits;
+  try { bits = einkPicOf_(png); } catch (e) { return { error: text_('err-eink-pic'), why: 'png' }; }
+  einkProps_().setProperty(EINK_PIC_PROP_, bits);
+  einkProps_().setProperty(EINK_PROP_, JSON.stringify({ pic: true, words: einkLine_(body.words) || text_('eink-pic-words'), at: Date.now() }));
+  if (!einkProps_().getProperty(EINK_KEY_PROP_)) einkNewKey_();
+  return { success: true, said: text_('eink-pic-sent') };
 }
