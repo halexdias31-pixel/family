@@ -111,7 +111,10 @@ function ledgerMoveDoor_(p) {
     return out;
   }
   if (what === 'svgout') return svgOutBatch_(p.n);
-  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout' };
+  /* THE QUESTIONS SPLIT BY BOARD (backend/question-books.gs): a batch of home rows to their own books; `books`: every questions book's bytes */
+  if (what === 'split') return qSplitBatch_(p.n);
+  if (what === 'books') { const ids = qBookIds_(), out = { cap: SHARED_SETTINGS.storeLimits.bookBytes }; Object.keys(ids).forEach(k => { out[k] = bookBytes_(ids[k]); }); return out; }
+  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout|split|books' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {
