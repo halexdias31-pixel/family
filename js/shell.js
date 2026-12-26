@@ -467,11 +467,14 @@ const ROW_ASIDE_ = new Set(); /* the details last drawn as one value beside a he
 function nextRowsData_(all, tasks, f) { const out = []; ROW_ASIDE_.clear();
   (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     if (aside) ROW_ASIDE_.add(step.detail);
-    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
+    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push(Object.assign({ end: g.end, f: step.detail, v: vs, n }, aside ? { a: 1 } : {})); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, step) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(step)); }; /* one per detail, after its values: its place says which. because: should.still */
+  /* A PATH FILE'S ROWS SAY THEIR ASIDE TOO (`a`; live sweep, 26 Dec: Task › Read › Statistics drew KS3 beside the KS4 every card holds from its
+     path file, and ROW_ASIDE_ stayed empty, so it read as a one-choice step) */
+  if (pv) { ROW_ASIDE_.clear(); pv.rows.forEach(r => { if (r.a) ROW_ASIDE_.add(r.f); }); }
   (pv ? pv.rows.map(r => Object.assign({}, r, { v: r.v.filter(v => typeof doorOpen_ !== 'function' || doorOpen_(detailDef_(r.f), v)) })) : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
