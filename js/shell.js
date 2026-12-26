@@ -513,11 +513,12 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
 const CURRIC_NAME_ = new Map();
 const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
 const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
-function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula; if (!d || !C) return {};
+/* (A PAST PAPER OF A COUNTRY'S OWN EXAM is that country's whatever its nodes, `boards`: its exam maker's country, owner 26 Dec: Brazil's OBMEP under Brazil) */
+function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()]; if ((!d && !own) || !C) return {};
   if (CURRIC_LANG_[0] !== DETAIL_PAINT_) CURRIC_LANG_ = [DETAIL_PAINT_, lang_()]; /* the language asked once a paint, never once a record (learn-paths: 1.3 s of a build) */
-  const k = CURRIC_LANG_[1] + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C)); return CURRIC_OF_.get(k); }
-function curriculumNow_(d, C) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length) return {};
-  const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))], cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))];
+  const k = CURRIC_LANG_[1] + '|' + (own || '') + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C, own)); return CURRIC_OF_.get(k); }
+function curriculumNow_(d, C, own) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length && !own) return {};
+  const sk = [...new Set([].concat(...ids.map(id => C.views[id] || [])))]; let cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]; if (own) cs = [own];
   const say = s => s.split(' ')[1], skillIn = {}; /* a skill is its code; its statement is said when its tag is tapped (cardSays_) */ sk.forEach(s => { skillIn[say(s)] = countryName_(s.split(' ')[0]); });
   return { country: cs.map(countryName_), skill: sk.map(say), skillIn }; } /* each skill's own country (`skillIn`), for a card under a chosen country */
 /* A CARD'S TAGS IN THE ORDER THE PERSON WAS ASKED (sweep, 22 Dec: a card said century before tradition after the path asked tradition first):

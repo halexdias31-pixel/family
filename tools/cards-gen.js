@@ -180,7 +180,11 @@ function settingsOut() {
     const V = (require('./lib/one-settings.js').values().curriculumViews) || {}, views = {}, say = {};
     Object.keys(V).sort().forEach(k => { const c = k.split('-')[0]; (V[k].skills || []).forEach(sk => { say[sk.code] = sk.statement; });
       Object.keys(V[k].views || {}).forEach(code => (V[k].views[code] || []).forEach(id => (views[id] = views[id] || []).push(c + ' ' + code))); });
-    j.curricula = { trees, views, say }; }
+    /* `boards`: each exam maker -> the country whose exam it sets (a paper source's `country`, that country's ISO code in settings.json
+       examCountries): a past paper belongs to its own country's view, whatever its nodes (owner, 26 Dec: Brazil's papers under Brazil) */
+    const EC = (require('./lib/one-settings.js').values().examCountries || {}).countries || {}, boards = {};
+    require('./lib/sources.js').load().list.filter(s => s.kind === 'paper' && s.country && (EC[s.country] || {}).iso).forEach(s => { boards[(s.card || {}).exam_board || s.id] = EC[s.country].iso; });
+    j.curricula = { trees, views, say, boards }; }
   const body = 'const SHARED_SETTINGS = ' + JSON.stringify(shipped(j)) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
     + 'const WORDS_FILE = ' + JSON.stringify(require('./words.js').words()) + ';\n';
