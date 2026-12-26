@@ -3,7 +3,8 @@
    of a figure's <text> on one line (one baseline) that reads three words or more of letters and is found in the question's own words is that
    sentence, taken out of the figure; a label ("19 cm", "A", "Not drawn accurately" where the words do not say it) stays. tools/checks/fig-words.js */
 'use strict';
-const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const NB = new RegExp(require('./patterns.js').NBSP_ENTITY.source, 'g');
+const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(NB, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function drop(svg, html) {
   const said = plain(html); if (!said || typeof svg !== 'string') return svg;
   const T = [], re = /<text\b([^>]*)>([\s\S]*?)<\/text>/g; let m;
