@@ -159,8 +159,19 @@ function run() {
   /* THE RECORDED COLLECTIONS (owner, 26 Dec: taxonomy is knowledge too): each library activity naming a `collection` (schema.json), its rows as
      records under their subject and collection (tools/lib/collection-rows.js), read with the practicals. tools/checks/collections.js */
   const CR = require('./lib/collection-rows.js'), CR_GEN = {};
+  /* EACH COLLECTION, AND EACH WRITING BEYOND THE BIBLE, COMES WHEN ITS STEP IS CHOSEN (tap-work, 26 Dec: their ~5,100 records were asked
+     every detail at the first Task tap, 168,000 details more than before): the boot file holds one stand-in a group, the details its records
+     all share (its subject, collection or writing, what it holds), so every step that reaches it still offers it; its records are a file of
+     their own (data/q/lazy/<group>.json, index.lazy: the file and the step that admits it), fetched once the address chooses that step's
+     value (js/learn.js learnLazyOn_). tools/checks/tap-work.js */
+  index.lazy = {}; const LAZY = {}; fs.mkdirSync(path.join(OUT, 'lazy'), { recursive: true });
+  const lazy = (rs, name, field) => { const by = new Map(); rs.forEach(r => { const v = String(r[field] == null ? '' : r[field]); if (!by.has(v)) by.set(v, []); by.get(v).push(r); });
+    return [...by.entries()].map(([v, g]) => { const k = slug(name + '-' + v), f = REL + 'lazy/' + k + '.json';
+      LAZY[k] = g; index.lazy[k] = { file: f, at: [field, v], slim: name };
+      const one = {}; Object.keys(g[0]).filter(c => c !== '_in' && c !== 'row_id' && c !== 'name' && c[0] !== '_' && g.every(r => JSON.stringify(r[c]) === JSON.stringify(g[0][c]))).forEach(c => { one[c] = g[0][c]; });
+      return Object.assign(one, { _lazy: k, _in: 'lazy-' + k, row_id: 'lazy', name: v }); }); };
   CR.collections().forEach(c => { const S = CR.split(clean(CR.rows(c), c.name)), w = REL + 'texts/' + CR.inOf(c) + '.json'; fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
-    fs.writeFileSync(path.join(OUT, c.name + '.json'), JSON.stringify(S.rows.map(CLEAN.lists))); fs.writeFileSync(path.join(ROOT, w), JSON.stringify(S.words)); index.slim[c.name] = REL + c.name + '.json'; CR_GEN[CR.inOf(c)] = w; });
+    fs.writeFileSync(path.join(OUT, c.name + '.json'), JSON.stringify(lazy(S.rows.map(CLEAN.lists), c.name, 'genre'))); fs.writeFileSync(path.join(ROOT, w), JSON.stringify(S.words)); index.slim[c.name] = REL + c.name + '.json'; CR_GEN[CR.inOf(c)] = w; });
   /* EACH PAPER'S SLICE (its place in index.slices) and, for a generated set, the file of its words (tools/gen-questions.js, data/gen/<set>.json),
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};
@@ -175,10 +186,15 @@ function run() {
      (index.slim.texts), each book's words a file fetched once a chapter of it is shown (index.gen, by the book's key). tools/lib/bible-rows.js,
      tools/lib/text-rows.js. because: site.form */
   const BR = require('./lib/bible-rows.js'), TR = require('./lib/text-rows.js');
-  fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(clean(BR.rows().concat(TR.rows()), 'texts')));
+  const BRS = BR.rows(), TX = clean(BRS.concat(TR.rows()), 'texts'), WS = JSON.stringify((TX.find(r => r.writing === BR.WORK) || {}).subject), BIBLE = r => r.writing === BR.WORK || JSON.stringify(r.subject) !== WS; /* the Bible and the set texts at boot, as before */
+  fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(TX.filter(BIBLE).concat(lazy(TX.filter(r => !BIBLE(r)), 'texts', 'writing'))));
   index.slim.texts = REL + 'texts.json';
   fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
-  BR.books().forEach(b => { const f = REL + 'texts/' + BR.paperOf(b) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(BR.words(b))); index.gen[BR.paperOf(b)] = f; });
+  BR.books().forEach(b => BR.files(b).forEach(([k, w]) => { const f = REL + 'texts/' + k + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(w)); index.gen[k] = f; }));
+  /* each group's file: its records and where their words are (their index.gen entries, moved out of the boot index: the Talmud's, the
+     Orthodox texts' ... thousands of chapter files), laid on the index when the group comes (js/learn.js learnLazyAsk_) */
+  Object.keys(LAZY).forEach(k => { const g = LAZY[k], gen = {}; g.forEach(r => { if (index.gen[r._in]) { gen[r._in] = index.gen[r._in]; delete index.gen[r._in]; } });
+    fs.writeFileSync(path.join(ROOT, index.lazy[k].file), JSON.stringify({ rows: g, gen })); });
   TR.books().forEach(b => { const f = REL + 'texts/' + b.key + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(TR.words(b))); index.gen[b.key] = f; });
   /* THE FINDER'S OWN FILE, ASKED ONLY WHEN A PATH NEEDS IT (owner, 9 Dec: the phone app hung on a 6.6 MB index read at every open): index.json
      is the small root (the slices, the topics, the texts' files, where find.json is); every paper's card goes to data/q/find.json, column by
@@ -203,5 +219,5 @@ function run() {
 function placeOf(list, slices) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if ((S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

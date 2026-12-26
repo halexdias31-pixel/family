@@ -35,7 +35,7 @@ async function page() {
 function door(read, plant) {
   const out = [], made = [], P = plant === 'name' ? PLANTS.name : (t => t), src = read('backend/post-account.gs');
   const grab = n => (src.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}\\n', 'm')) || src.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0];
-  const fns = ['postTaskFile_', 'taskPicturePut_', 'TASK_PIC_URL_'].map(grab);
+  const fns = ['postTaskFile_', 'taskPicturePut_', 'TASK_PIC_URL_', 'docketOneWriter_' /* the one Docket writer it saves through */].map(grab);
   if (fns.some(f => !f)) return ['the file door or its picture path is missing (backend/post-account.gs postTaskFile_, taskPicturePut_)'];
   let cell = { lists: [{ name: 'Docket', tasks: [{ id: 'a', title: 'My post' }] }] }, saved = null;
   const box = { DRIVE_FILE_URL_: (read('backend/videos-drive.gs').match(/DRIVE_FILE_URL_ = '([^']+)'/) || [])[1], S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, DOCKET_CELL_MAX: 1e6, pidOf_: r => r.person_id, FOLDERS_: { taskFiles: 'Task files' },
@@ -45,7 +45,7 @@ function door(read, plant) {
       createFile: b => { const f = { n: b.n, id: 'NEWFILE' + made.length }; made.push(f); return { getId: () => f.id }; } }),
     docketPlanOf_: () => { const c = JSON.parse(JSON.stringify(cell)); return { got: c, tasks: c.lists[0].tasks }; },
     taskTidy_: s => s, postSavePerson_: (p, f, c) => { saved = c; cell = JSON.parse(c); return { getContent: () => '{"success":true}' }; } };
-  box.SHARED_SETTINGS = { taskCreate: { on: true } };
+  box.SHARED_SETTINGS = { taskCreate: { on: true } }; Object.assign(box, { WRITE_LOCK_DEPTH_: 0, withWriteLock_: f => f(), clearCache() {} });
   vm.runInNewContext(fns.map(P).join('\n') + '\nthis.go = b => postTaskFile_(b);', box);
   const body = (data, mime, name) => ({ personId: 'P1', edit: 'My post', data, mime, name });
   const a = box.go(body('aGVsbG8=', 'image/jpeg', 'IMG_1.jpg')), b = box.go(body('aGVsbG8=', 'image/jpeg', 'IMG_2.jpg'));
