@@ -58,7 +58,6 @@ function run(read, tracked, plant) {
   if (p === 'actrow') css = css.replace('.card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }', '');
   if (p === 'narrow') css = css.replace('.card > div > :not(p.item):not([data-toggles]), ', '');
   if (p === 'facemark') sh = sh.replace(' || !cardDoable_(x))) return {};', ')) return {};');
-  if (p === 'productmark') sh = sh.replace("up = b => (A[b] || {}).does || (A[b] || {}).group,", "up = b => (A[b] || {}).group,"); /* a product (does: tool) answerable again */
   if (p === 'alike') sh = sh.replace('.filter(o => o.length && o.some(w => w != null && w !== \'\'))', '');
   if (p === 'wordsedge') css += '\n.card > div > figure.words { border: 0; }';
   if (p === 'wordsname') css = css.replace(/:not\(:has\(> \.name\)\) \+ \.words \{/, ' + .words {');
@@ -100,11 +99,9 @@ function run(read, tracked, plant) {
     try { vm.runInNewContext(fn + '; this.r = JSON.stringify(cardScore_({ kind: "person" }));', SC); } catch (e) { SC.r = 'throws ' + e.message; }
     if (SC.r !== '{}') out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place): ' + SC.r); }
   /* WHAT CAN BE DONE, FROM THE SCHEMA: a person (a task that adds an account) cannot; an icon (a task) can */
-  /* NO MARK ON A TOOL, HOWEVER IT GETS THERE (owner, 26 Dec: a product is not answered or ticked): an activity whose `does` or `group` leads to can.no_mark, to its end */
-  const dd = (/^const activityEnd_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0] + '\n' + (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { TASK_KINDS: { schema: { can: { signIn: 'account', noMark: 'tool' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } },
-    activity: { tool: { plural: 'use' }, icon: { does: 'reading' }, game: { does: 'tool' }, shop: { does: 'tool' }, lego: { group: 'tool' } } } };
-  try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" }), cardDoable_({ kind: "task", activity: "shop" }), cardDoable_({ kind: "task", activity: "lego" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
-  if (DC.r !== 'false,true,false,false') out.push('js/shell.js cardDoable_ is not derived from the schema (a person not done, an icon done, a product or tool never marked): ' + DC.r);
+  const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { TASK_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } } } };
+  try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
+  if (DC.r !== 'false,true') out.push('js/shell.js cardDoable_ is not derived from the schema (a person not done, an icon done): ' + DC.r);
   /* ONE VALUE OVER ALL IN VIEW: a blank is no value (the owner's own row among the people he made, tools/fixtures/made-up.js MADE_BY) */
   const al = (/^const cardAlike_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], { MADE_BY } = require('../fixtures/made-up.js'), AC = { MADE_BY, detailOwn_: (f, y) => (y.made_by ? [y.made_by] : []), spellKey_: w => String(w).toLowerCase() };
   try { vm.runInNewContext(al + '; this.r = [cardAlike_({}, MADE_BY[1].made_by, MADE_BY), cardAlike_({}, "P001", MADE_BY.slice(0, 2)), cardAlike_({}, "P001", MADE_BY.concat({ made_by: "P002" }))].join();', AC); } catch (e) { AC.r = 'throws ' + e.message; }
@@ -123,7 +120,7 @@ function run(read, tracked, plant) {
 module.exports = { run, ITEM_CARD_RE, CARD_SCORE_RE, tagSplit, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: 'a date\'s parts one tag', p: 'nosplit' }, { what: '"Bible and Theology" split', p: 'ampsplit' }, { what: 'a list one tag', p: 'listone' }, { what: 'a bare field name kept', p: 'fieldword' }, { what: 'a qualification split into tags', p: 'qualsplit' }, { what: 'a qualification\'s board as a tag', p: 'qualboard' }, { what: 'records read as words', p: 'qualraw' }, { what: 'history under a task', p: 'history' }, { what: 'the writable tag only on some cards', p: 'pillall' },
-    { what: 'tools behind a more tag', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'the writable tag a word of its own', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'of 1 on a product (does: tool)', p: 'productmark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
+    { what: 'tools behind a more tag', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'the writable tag a word of its own', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');

@@ -972,7 +972,8 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* AN IDEA'S INFO CARD IS ONE OF ITS ITEMS (owner, 24 Dec, owner.json Finder "Learning web in the Finder"): no 'info or questions' step: an info
    card (its activity's noun is schema.json details.read's) is said as the questions' activity, and comes first among them (shell.js orderOf_). */
 const isInfo_ = x => !!x && typeof x === 'object' && !!TASK_KINDS.readNoun && ((TASK_KINDS.activity || {})[x.activity] || {}).noun === TASK_KINDS.readNoun;
-function categorySay_(x) { const A = TASK_KINDS.activity || {}, a = x && x.activity, g = a && ((A[a] || {}).does || (A[a] || {}).group) ? activityEnd_(a) : ''; /* WHAT YOU DO WITH IT (owner, 25 Dec): a group's own group, to its end (shell.js activityEnd_; a game is a tool) */
+function categorySay_(x) { const A = TASK_KINDS.activity || {}, up = a => (A[a] || {}).does || (A[a] || {}).group; let g = x && x.activity && up(x.activity);
+  for (let n = 0; g && up(g) && n < 9; n++) g = up(g); /* WHAT YOU DO WITH IT (owner, 25 Dec): a group's own group, to its end (a game is a tool) */
   return { say: g ? activityWord_(g) : activitySay_(x).say }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
