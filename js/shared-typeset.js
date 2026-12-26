@@ -353,9 +353,14 @@ const mmlSayScript_ = (k, c) => ' ' + (k === 'sup' ? text_(c.say === '2' ? 'say-
 function mmlParse_(toks) {
   let it = [];
   const atom = (k, ml, say, more) => Object.assign({ k, ml, say }, more || {});
+  const nb = (j, d) => { while (toks[j] && toks[j].k === 'sp') j += d; return toks[j]; };
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
-    if (t.k === 'sp') continue;
+    /* TERMS SET APART STAY APART (owner, 25 Dec: Edexcel 2025 P2 Q29's "a, 3a, 4a" read "a3a4a"): a space between two terms with no sign
+       between them is a gap, drawn and read as one, never a product. tools/checks/math-render.js */
+    if (t.k === 'sp') { const L = it[it.length - 1], R = nb(i, 1);
+      if (L && /^(num|id|fn|grp|frac|txt)$/.test(L.k) && R && /^(num|id|fn|open|frac|rad|brk)$/.test(R.k)) it.push(atom('gap', '<mspace width="0.8em"></mspace>', ','));
+      continue; }
     if (t.k === 'open') {
       const shut = { '(': ')', '[': ']', '{': '}' }[t.v]; let d = 0, j = i;
       for (; j < toks.length; j++) { if (toks[j].k === 'open') d++; else if (toks[j].k === 'close' && --d === 0) break; }
@@ -364,7 +369,11 @@ function mmlParse_(toks) {
       it.push(atom('mo', '<mo>' + mmlEsc_(t.v) + '</mo>', '', { v: t.v })); continue;
     }
     if (t.k === 'num') it.push(atom('num', '<mn>' + t.v + '</mn>', t.v));
-    else if (t.k === 'id') it.push(atom('id', '<mi>' + mmlEsc_(t.v) + '</mi>', t.v));
+    else if (t.k === 'id') { const P = toks[i - 1], A = nb(i + 1, 1), A2 = A && A.k === 'sup' ? nb(toks.indexOf(A) + 1, 1) : A;
+      /* A UNIT IS UPRIGHT (owner, 25 Dec: "11m²" set italic as a variable): a unit's letter right after a number, ending the run or before
+         punctuation, is the unit (m, g, s, l, N, J, W), not a variable; a variable stays italic. tools/checks/math-render.js */
+      const unit = MML_UNIT.test(t.v) && P && P.k === 'num' && (!A2 || /^(pc|close)$/.test(A2.k) || (A2.k === 'op' && /^[,.;:]$/.test(A2.v)));
+      it.push(atom('id', (unit ? '<mi mathvariant="normal">' : '<mi>') + mmlEsc_(t.v) + '</mi>', t.v)); }
     else if (t.k === 'fn') it.push(atom('fn', '<mi>' + t.v + '</mi>', t.v));
     else if (t.k === 'txt' || t.k === 'word') it.push(atom('txt', '<mtext>' + mmlEsc_(t.v) + '</mtext>', t.v));
     else if (t.k === 'sup' || t.k === 'sub' || t.k === 'bar') it.push(atom(t.k, '', '', { c: t.v != null ? mmlParse_([{ k: 'num', v: t.v }]) : mmlParse_(mmlTokens_(t.kids, true)) }));
@@ -413,6 +422,9 @@ function mmlParse_(toks) {
   }
   return { ml: it.length === 1 ? it[0].ml : '<mrow>' + it.map(x => x.ml).join('') + '</mrow>', say: it.map(x => x.say).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() };
 }
+const MML_UNIT = /^[mgslNJW]$/;
+/* A PART'S LABEL IS WORDS (owner, 25 Dec: "part (a)" set italic in the maths face): a lone letter or numeral in brackets, as "(a)", "(ii)". */
+const MML_PART = /^\((?:[a-h]|i{1,3}|iv|vi{0,3}|ix)\)$/;
 const MML_SHAPE = /^(id|sup|sub|frac|bar|rad|fn)$/;
 /* ONE ELEMENT'S CHILDREN: each run of maths among its words made one <math>; an element that is words itself is read the same way, inside. */
 function mmlKids_(n, whole) {
@@ -435,6 +447,7 @@ function mmlKids_(n, whole) {
       const plain = body.map(said); if (plain.every(x => x != null)) return out.push(mmlEsc_(lead) + plain.join('') + mmlEsc_(tail));
     }
     if (!body.length) return out.push(mmlEsc_(lead + tail));
+    if (MML_PART.test(body.map(x => x.v == null ? '' : x.v).join(''))) return (did = true, out.push(mmlEsc_(lead + body.map(x => x.v).join('') + tail)));
     did = true; const p = mmlParse_(body);
     out.push(mmlEsc_(lead) + '<math display="inline" data-say="' + mmlEsc_(p.say) + '">' + p.ml + '</math>' + mmlEsc_(tail));
   });

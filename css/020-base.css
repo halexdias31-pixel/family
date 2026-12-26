@@ -57,6 +57,7 @@ textarea { field-sizing: content; resize: none; overflow: hidden; }
 .on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* the pills. because: site.form */
 cite, [lang$="-Latn"] { font-style: italic; }
 #s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--space) * 2); margin: 0 0 var(--space); z-index: 1; box-shadow: 0 var(--hair) 0 var(--act); } /* solid, above what scrolls under it, a hair below (owner, 4 Dec) */ /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
+#s-stuff > p.chips:first-child::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--space) * 2); background: linear-gradient(var(--bg), transparent); pointer-events: none; } /* A CLEAN SCROLL-UNDER (owner, 25 Dec: a card's cut frame and words a hard line at the path's edge): what goes under fades out. tools/checks/card-fit.js */
 /* A DOCKET ITEM IS A FULL-WIDTH CARD (owner, 4 Dec: items told apart from the path, filled, and the choices, outlined); done, the fill
    alone (no "1 of 1"). because: site.form+persons (see clearly only what stands out) */
 /* THE FOUR TYPES, each told apart and the same within its type (owner, 4 Dec): the path, small filled pills; the choices, outlined pills;
@@ -65,3 +66,7 @@ cite, [lang$="-Latn"] { font-style: italic; }
 /* TEXT AND PICTURES ARE WIDE TAGS (owner, 13 Dec card spec; 13 Dec: "the diagram should be a wide tag like the question text"): a card's words and its figure keep the one pill's edge and corners, nothing takes them off. tools/checks/card-spec.js, pictures-pill.js */
 
 .card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }
+/* NOTHING ON A CARD WIDER THAN THE PHONE (owner, 25 Dec: Edexcel 2025 P2 Q12's two-way table ran past the card's edge): a table, picture or
+   formula never pushes its card wider; a table wraps its cells and, still too wide, scrolls inside its own box. tools/checks/card-fit.js */
+.card table { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; border-collapse: collapse; }
+.card :is(img, svg, math, figure, pre) { max-width: 100%; overflow-x: auto; }

@@ -24,7 +24,13 @@ const SAMPLES = [
     want: [/<msqrt><mn>17<\/mn><\/msqrt>/], not: [/<mfrac><mn>3/] },
   { what: 'an uncertain slash stays inline: x + 3⁄5 and 2x⁄3', key: '1', accept: '',
     html: '<p><i>x</i> + 3⁄5 and 2<i>x</i>⁄3</p>', want: [/<mn>3<\/mn><mo>⁄<\/mo><mn>5<\/mn>/, /<mi>x<\/mi><mo>⁄<\/mo><mn>3<\/mn>/], not: [/<mfrac>/] },
+  { what: 'a unit upright, a variable italic (owner, 25 Dec: Edexcel 2025 P2 Q22b "11m²")', key: '11', accept: '',
+    html: '<p>Each bag covers an area of 11m<sup>2</sup>. Simplify 3<i>m</i> + 2</p>', want: [/<msup><mi mathvariant="normal">m<\/mi><mn>2<\/mn><\/msup>/, /<mn>3<\/mn><mi>m<\/mi><mo>\+/] },
+  { what: 'terms set apart stay apart (owner, 25 Dec: Edexcel 2025 P2 Q29 "a3a4a")', key: '13', accept: '',
+    html: '<p>The first three terms are <i>a</i> &nbsp; 3<i>a</i> &nbsp; 4<i>a</i></p>', want: [/<mi>a<\/mi><mspace[^>]*><\/mspace><mn>3<\/mn><mi>a<\/mi><mspace[^>]*><\/mspace><mn>4<\/mn>/] },
 ];
+/* a part's label is words, never the maths face (owner, 25 Dec: "part (a)" italic) */
+const PART = '<p>How does this affect your answer to part (<i>a</i>)? And (<i>ii</i>)?</p>', PART_UP = '<p>How does this affect your answer to part (a)? And (ii)?</p>';
 const PROSE = '<p>Explain why the answer is reasonable &mdash; give a reason.</p>';
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({}), out = [];
@@ -38,6 +44,7 @@ function faults(plant) {
     /* the stored words are what the marker reads: they are not changed, and the key scores itself */
     if (!typed(s.key, s.key, s.accept)) out.push(s.what + ': its key ' + s.key + ' does not score full marks');
   });
+  if (M(PART) !== PART_UP) out.push('a part label was set as maths: ' + M(PART));
   if (M(PROSE) !== PROSE) out.push('prose was changed: ' + M(PROSE));
   const card = M(ty('v^2 = u^2 + 2as &amp; x^(1/2) and 3&frasl;4'), true);
   if (!/<msup><mi>v<\/mi><mn>2<\/mn><\/msup>/.test(card) || !/<mfrac><mn>3<\/mn><mn>4<\/mn><\/mfrac>/.test(card)) out.push("an info card's formula (typeset_ then mathml_) is not drawn as maths: " + card);
@@ -49,6 +56,9 @@ module.exports = {
   breaks: [
     { what: 'the printed fraction left a slash', code: 'mmlParse_ = (f => t => f(t.map(x => (x.k === "sl" ? Object.assign({}, x, { v: "/" }) : x))))(mmlParse_);' },
     { what: 'the root left in brackets', code: 'MML_SHAPE.test = (f => function (s) { return s === "rad" ? false : f.call(this, s); })(MML_SHAPE.test); mmlParse_ = (f => t => f(t.filter(x => x.k !== "rad")))(mmlParse_);' },
+    { what: 'a unit set italic as a variable', code: 'MML_UNIT.test = () => false;' },
+    { what: 'spaced terms squashed together', code: 'mmlParse_ = (f => t => f(t.filter(x => x.k !== "sp")))(mmlParse_);' },
+    { what: 'a part label set as maths', code: 'MML_PART.test = () => false;' },
     { what: 'an ambiguous slash stacked', code: 'MML_REL.test = () => true; MML_ADD.test = () => true;' },
   ],
 };
