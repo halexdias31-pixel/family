@@ -61,16 +61,12 @@ function newTaskAnswer_(typed, box, f) {
   if (!v) { NEW_.said = { w: 'new-task-how' }; paint(); return; }
   if (box) box.value = '';
   if (f && NEW_DETAILS_().indexOf(f) !== -1) { newTaskEdit_(f, v); return; }
-  /* WHAT WAS TYPED STAYS IN VIEW WHILE IT IS SENT (live walk, iPhone 13, 26 Dec: the box emptied and the card said only how to type a task
-     for the ~9 s the backend took, as if nothing was taken): the card says the words sent until the answer. tools/checks/new-task-waits.js */
-  /* ITS OWN CARD AT ONCE, THE BLANK CARD EMPTY AGAIN (live walk, iPhone 13, 27 Dec; as Google Tasks): the task is drawn in the list from Enter
-     (view.js askPendingAdd_), above the blank card, which is ready for the next; a failed add takes it out and the card says why. */
+  /* its own card at once, the blank card empty (view.js askPendingAdd_) */
   const k = Object.keys(KINDS_()).find(n => [].concat((KINDS_()[n].ask || {}).from || []).some(a => a.item === 'docket:fetch')) || 'task' /* the kind its add lands in: the one asked from the docket */, mine = askPendingAdd_(k, v);
   const has = {}; NEW_.said = ''; NEW_.has = {}; NEW_.last = v; /* the tags at once, the add saving in place (newTaskEdit_ waits for it) */
   const before = NEW_.adding; let done = null; NEW_.adding = new Promise(r => { done = r; }); paint();
   const failed = said => { askPendingDrop_(k, mine); if (NEW_.last === v) { NEW_.last = ''; NEW_.has = {}; } NEW_.said = said; done(false); };
-  /* ONE ADD AFTER ANOTHER (live walk, 27 Dec: two typed quickly were stored in the order they reached the backend, the second first): each add is
-     sent once the one before it has answered, so the list keeps the order they were typed. tools/checks/new-task-own-card.js */
+  /* one add after another, so the order typed is kept */
   Promise.resolve(before).then(() => saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: e => failed(e || { w: 'no-connection-retry' }) }))
     .then(d => { if (!d) { paint(); return; } if (d.error) failed(d.error); else { done(true); } paint(); if (!d.error) Promise.resolve().then(() => load()).then(() => kindAsks_()).catch(e => loadFailed_(String((e && e.message) || e))); }); /* its own rows asked afresh (never a kept copy of the payload's asks) */
 }

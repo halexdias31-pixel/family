@@ -1023,7 +1023,9 @@ function paintPath_() {
 /* ONE SCREEN CHANGED IN PLACE: `el`'s children made like `html`'s, node by node in order: the same tag in the same place is kept (its
    attributes made the new ones, its children in turn), a text its new words, anything else put in new. A typed box keeps what is being typed
    unless the new screen writes another value into it. because: persons (what is under the finger stays) */
-function screenMorph_(el, html) { const t = document.createElement(el.tagName); t.innerHTML = html; screenMorphKids_(el, t); }
+/* the focused box (its data-k) stays focused if the morph gave its node away (live walk, 27 Dec). tools/checks/new-task-own-card.js */
+function screenMorph_(el, html) { const t = document.createElement(el.tagName), f = document.activeElement, k = el.contains(f) && f.dataset.k; t.innerHTML = html; screenMorphKids_(el, t);
+  if (k && document.activeElement.dataset.k !== k) { const to = [...el.querySelectorAll('input[data-k]')].find(b => b.dataset.k === k); if (to) to.focus({ preventScroll: true }); } }
 function screenMorphKids_(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
   B.forEach((n, i) => { const o = A[i];
