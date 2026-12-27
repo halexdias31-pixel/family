@@ -46,7 +46,7 @@ function parts(paper, key, pid, layout) {
   const base = 'Q-' + pid.replace(/^[PW]-/, '') + '-', marks = +layout.marks || null;
   const voided = Q => !!layout.void && new RegExp(layout.void, 'i').test(key.get(Q.q) || '');
   return paper.questions.map(Q => voided(Q)
-    ? { place: String(Q.q), id: base + Q.q, marks, sure: true, swallowed: false, words: Q.lines.concat([VOID_LINE]).join('\n'), answer: '', accept: '', read: true, withheld: Q.withheld.concat(['withdrawn by the board']) }
+    ? { place: String(Q.q), id: base + Q.q, marks, sure: true, swallowed: false, words: Q.lines.concat([VOID_LINE]).join('\n'), answer: '', accept: '', read: true, void: true, withheld: Q.withheld.concat(['withdrawn by the board']) }
     : { place: String(Q.q), id: base + Q.q, marks, sure: true, swallowed: false, words: wordsOf(Q), answer: key.get(Q.q) || '', accept: '', read: true, withheld: Q.withheld });
 }
 /* read(qpPdf, msPdf, pid, layout, schemeText) -> got (an array of parts, with `facts` and `stems` as read() gives) */
