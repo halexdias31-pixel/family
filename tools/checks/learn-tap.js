@@ -29,7 +29,7 @@ async function page(plant) {
   await tap('Answer'); await rows(); /* activity is Task's first split (owner, 10 Dec), as a kind is */
   /* (27 Dec: the maker and the board come before the country, and the country before any stage, so GCSE comes after AQA: the deep tap is
      the board, AQA, past Any maker and Any subject, as deep as GCSE › AQA was) */
-  await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(6000);
+  await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(6000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {}); /* read until every next tap is worked out (shell.js nextWarm_), however slow the runner */
   const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('AQA', 'examBoard'); await pg.waitForTimeout(300); await rows();
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
   /* A TAP THAT BRINGS A SLICE (back to Questions › GCSE, then Edexcel: GCSE Maths' questions come): each slice's values and answers were counted at build */
