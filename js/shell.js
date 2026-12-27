@@ -255,7 +255,15 @@ const chosenCountry_ = () => { const F = STUFF.filters; if (CHOSEN_CC_[0] === F 
   CHOSEN_CC_ = [F, DETAIL_PAINT_, cc]; return cc; };
 const sayCountry_ = k => { try { return new Intl.DisplayNames([lang_()], { type: 'region' }).of(k.toUpperCase()) || ''; } catch (e) { return ''; } };
 const countryStages_ = (x, cc) => { const Y = ((SHARED_SETTINGS.school || {})[cc] || {}).years || [], C = curriculumOf_(x), name = countryName_(cc), em = (Y.find(y => /médio/i.test(y.stage)) || {}).year;
-  return [...new Set((C.skill || []).filter(s => (C.skillIn || {})[s] === name).map(s => { const m = /^EF(\d\d)/.exec(s), yr = m ? +m[1] : /^EM/.test(s) ? em : null; return (Y.find(y => y.year === yr) || {}).stage; }).filter(Boolean))]; };
+  return [...new Set((C.skill || []).filter(s => (C.skillIn || {})[s] === name).map(s => { const m = /^EF(\d\d)/.exec(s), yr = m ? +m[1] : /^EM/.test(s) ? em : null; return (Y.find(y => y.year === yr) || {}).stage; }).concat(paperStages_(x, cc)).filter(Boolean))]; };
+/* A COUNTRY'S OWN PAPER, ITS STAGE (owner, 27 Dec: ENEM → Ensino Médio; OBMEP by its Nível): the stage whose exam the paper's board is
+   (settings.json school.<cc>.exams: Ensino Médio's is ENEM), or the stages at the ISCED level of the country's own level whose tier the
+   paper's is (levels list: Nível 1-2 Ensino Fundamental, ISCED 2, the anos finais; Nível 3 Ensino Médio). Never a UK key stage.
+   tools/checks/paper-stage.js */
+const paperStages_ = (x, cc) => { const S = (SHARED_SETTINGS.school || {})[cc] || {}, Y = S.years || [], b = String((x && x.exam_board) || '').trim(), t = String((x && x.tier) || '').trim();
+  const byExam = Object.keys(S.exams || {}).filter(st => b && S.exams[st] === b);
+  const lv = t ? ((SHARED_SETTINGS.levels || {}).list || []).filter(l => l.country === cc && (l.tiers || []).indexOf(t) !== -1) : [];
+  return byExam.concat(...lv.map(l => [...new Set(Y.filter(y => y.isced === l.isced).map(y => y.stage))])); };
 const countryWords_ = (f, x, cc) => { if (f.school === 'stage') return countryStages_(x, cc); if (f.school === 'exam') return [];
   const own = new Set(((SHARED_SETTINGS.levels || {}).list || []).filter(l => l.country === cc).map(l => l.level)); return schoolWords_(x).filter(v => own.has(v)); };
 const schoolOwn_ = (f, x) => { const cc = chosenCountry_(); if (cc) return countryWords_(f, x, cc); const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
