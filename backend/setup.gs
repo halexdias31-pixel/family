@@ -735,7 +735,7 @@ function autoMigrate_() {
   if (!schemaStale && !pending.length) return null;
 
   /* One at a time. Two people opening the site in the same second after a deploy would otherwise both run it, and both would be adding the same columns to the same § */
-  return withWriteLock_(() => {
+  const held = withWriteLock_(() => {
   const out = { version: BACKEND_VERSION };
     /* MARKED BEFORE THE WORK, every time. § */
     if (schemaStale) {
@@ -762,39 +762,28 @@ function autoMigrate_() {
     }
 
     out.ran = [];
-    pending.forEach(m => {
-      /* RECORDED BEFORE IT RUNS, which is right for a rename: § */
-      if (!m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
-      try {
-        const result = m.run();
-        /* ITS PROOF, read from the Ledger after the run: a job whose result is not what it says stays pending, with the reason. */
-        clearCache();
-        const why = m.proof ? S(m.proof()) : '';
-        if (why) { if (!m.retry) props.deleteProperty('MIGRATED_' + m.id); throw new Error('ran (' + S(typeof result === 'string' ? result : JSON.stringify(result)).slice(0, LINE_MAX) + ') but not proven: ' + why); }
-        out.ran.push({ id: m.id, what: m.what, result: result });
-        if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
-        if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
-        recordJob_(m.id, 'migrated', typeof result === 'string' ? result : JSON.stringify(result));
-        props.deleteProperty('TRIED_' + m.id);
-        props.deleteProperty('FAILED_' + m.id);
-      } catch (err) {
-        /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
-        props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
-        if (!seen['FAILED_' + m.id]) recordJob_(m.id, 'failed', String((err && err.message) || err)); /* once, when it first fails */
-        /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
-           success below, so a job that starts working stops being paced. */
-        props.setProperty('TRIED_' + m.id, String(Date.now()));
-        alarm_('one-off job ' + m.id + ' failed: ' + err);
-        out.ran.push({ id: m.id, error: String((err && err.message) || err),
-                       willRetry: !!m.retry, tryingAgainIn: '2 minutes' });
-      }
-    });
-    if (!out.ran.length) delete out.ran;
-
+    pending.filter(m => !m.outsideHold).forEach(m => setupJobRun_(m, props, seen, out));
     Logger.log('auto-migrated: ' + JSON.stringify(out));
     return out;
   }, { wait: SHARED_SETTINGS.lockWait.try, busy: () => ({ skipped: 'another request is doing it' }) });
+  /* A JOB MARKED `outsideHold` (run by migrate_) RUNS OUTSIDE THE SETUP'S HOLD (instant feel, 27 Dec: live, every task add waited the full 30 s while the five-minute
+     keep-warm's setup ran svg-out-26dec, its reads, backup and proof of the whole Questions book, all under the one write lock): migrate_
+     takes the lock itself for its write alone; one setup at a time is kept by a claim (SETUP_JOBS_HELD) that lapses on its own.
+     tools/checks/setup-jobs-unlocked.js. because: should.now */
+  const free = pending.filter(m => m.outsideHold);
+  if (!held || held.skipped || !free.length || !setupJobsClaim_()) { if (held && held.ran && !held.ran.length) delete held.ran; return held; }
+  try { free.forEach(m => setupJobRun_(m, props, seen, held)); } finally { setupJobsLetGo_(); }
+  if (!held.ran.length) delete held.ran;
+  Logger.log('auto-migrated (outside the hold): ' + JSON.stringify(held));
+  return held;
 }
+const SETUP_JOBS_HELD = 'SETUP_JOBS_HELD', SETUP_JOBS_HOLD_MS = 7 * 60 * 1000; /* past Apps Script's six-minute limit, as LIB_IMPORT_HOLD_MS */
+function setupJobsClaim_() {
+  return withWriteLock_(() => { const p = PropertiesService.getScriptProperties();
+    if (Number(p.getProperty(SETUP_JOBS_HELD) || 0) > Date.now()) return false;
+    p.setProperty(SETUP_JOBS_HELD, String(Date.now() + SETUP_JOBS_HOLD_MS)); return true; }, { busy: () => false });
+}
+function setupJobsLetGo_() { try { PropertiesService.getScriptProperties().deleteProperty(SETUP_JOBS_HELD); } catch (err) { /* it lapses on its own */ } }
 
 /* ---------- ON AN ADMIN'S PAGE LOAD, WHAT USED TO BE RUN BY HAND (361) ----------
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
@@ -920,4 +909,31 @@ function setupWork_() {
     });
   } catch (err) { Logger.log('setup: ' + err); }
 }
-
+/* ONE ONE-OFF JOB RUN, its markers and its proof (setupWork_): under the setup's hold for a job of its own, outside it for one run by migrate_. */
+function setupJobRun_(m, props, seen, out) {
+  /* RECORDED BEFORE IT RUNS, which is right for a rename: § */
+  if (!m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
+  try {
+    const result = m.run();
+    /* ITS PROOF, read from the Ledger after the run: a job whose result is not what it says stays pending, with the reason. */
+    clearCache();
+    const why = m.proof ? S(m.proof()) : '';
+    if (why) { if (!m.retry) props.deleteProperty('MIGRATED_' + m.id); throw new Error('ran (' + S(typeof result === 'string' ? result : JSON.stringify(result)).slice(0, LINE_MAX) + ') but not proven: ' + why); }
+    out.ran.push({ id: m.id, what: m.what, result: result });
+    if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
+    if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
+    recordJob_(m.id, 'migrated', typeof result === 'string' ? result : JSON.stringify(result));
+    props.deleteProperty('TRIED_' + m.id);
+    props.deleteProperty('FAILED_' + m.id);
+  } catch (err) {
+    /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
+    props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
+    if (!seen['FAILED_' + m.id]) recordJob_(m.id, 'failed', String((err && err.message) || err)); /* once, when it first fails */
+    /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
+       success below, so a job that starts working stops being paced. */
+    props.setProperty('TRIED_' + m.id, String(Date.now()));
+    alarm_('one-off job ' + m.id + ' failed: ' + err);
+    out.ran.push({ id: m.id, error: String((err && err.message) || err),
+                   willRetry: !!m.retry, tryingAgainIn: '2 minutes' });
+  }
+}
