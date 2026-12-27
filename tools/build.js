@@ -68,6 +68,8 @@ function unstale_() {
 (async () => {
   const t0 = Date.now();
   unstale_();
+  /* THE BUILD NEVER WRITES A COMMITTED FILE (tools/lib/build-clean.js): git's files noted before the steps, held after them. */
+  const BC = require('./lib/build-clean.js'), ROOT_ = path.join(__dirname, '..'), before_ = BC.snap(ROOT_);
   /* ONE SERVER AND ONE BROWSER PER ENGINE for every browser check (tools/lib/site-browser.js), closed once at the end. */
   const SB = require('./lib/site-browser.js');
   SB.share();
@@ -84,6 +86,9 @@ function unstale_() {
     console.log('  (' + name + ' ' + ((Date.now() - t) / 1000).toFixed(1) + 's)');
   }
   await SB.closeAll();
+  const after_ = before_ && BC.snap(ROOT_), w_ = after_ ? BC.wrote(before_, after_) : { bad: [], still: [] };
+  if (w_.still.length) console.log('build: rewrote ' + w_.still.join(', ') + ' (still to move out of git: tools/lib/build-clean.js STILL)');
+  if (w_.bad.length) { console.error('build: a step rewrote the committed ' + w_.bad.join(', ') + ' — a built file is never committed: write it to a file of its own (.gitignore), or put it back with git checkout'); process.exit(1); }
   console.log('build: done in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
   process.exit(0);
 })().catch(e => { console.error('build: ' + (e && e.stack || e)); process.exit(1); });

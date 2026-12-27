@@ -78,4 +78,4 @@ function run() {
 }
 module.exports = { order, run };
 main(module, run);
-module.exports.io = { reads: ['js/**', '!js/finder-tags.js', '!js/shared.js#tag_of'], writes: ['index.html#files'] };
+module.exports.io = { reads: ['index.html#page', 'js/**', '!js/finder-tags.js', '!js/shared.js#tag_of'], writes: ['index.html#files'] };

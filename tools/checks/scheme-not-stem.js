@@ -15,10 +15,17 @@ function run(read, tracked, plant) {
   const m = W.m, out = [];
   if (!m) return ['learnScheme_ made no scheme for a question that holds its key'];
   ['stem', 'html'].forEach(f => { if (m[f] != null) out.push('the mark scheme carries its question\'s `' + f + '` ("' + m[f] + '"), so the Mark scheme tag shows the question'); });
+  /* AND THE SCHEME'S OWN WORDS NEVER OPEN WITH THE QUESTION (live, 27 Dec: AQA 7191 June 2024 Paper 2): js/shared-mark-one.js markSchemeWords_ */
+  let M = read('js/shared-mark-one.js');
+  if (plant && plant.p === 'echo') M = M.replace('while (ps.length > 1 && echo(ps[0])) ps.shift();', '');
+  const ms = [(/^const markPlain_ = .*\n/m.exec(read('js/shared-marking.js')) || [''])[0], (/^function markSchemeWords_\(x, A\) \{[\s\S]*?\n\}\n/m.exec(M) || [''])[0]];
+  if (ms.some(s => !s)) return out.concat(['js/shared-mark-one.js: markSchemeWords_ not found']);
+  const C = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ lib_has: "html answer", html: "<p>Outline two characteristics of field experiments.</p>", answer: "<p>Outline two characteristics of field experiments.   4</p><p>Two marks for each.</p>" }, { side: ' + JSON.stringify(S) + ' });', C); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
+  if (!C.o || /Outline two/.test(C.o.answer || '') || !/Two marks/.test(C.o.answer || '')) out.push('the mark scheme\'s words open with the question\'s own ("' + (C.o && C.o.answer) + '")');
   return out;
 }
 module.exports = { run, fail: 'a mark scheme shows its question\'s words', pass: 'a mark scheme carries none of its question\'s words',
-  breaks: [{ what: 'every detail copied onto the scheme again', p: 'copy' }] };
+  breaks: [{ what: 'every detail copied onto the scheme again', p: 'copy' }, { what: 'the question\'s words left at the head of its scheme', p: 'echo' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('scheme-not-stem: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('scheme-not-stem: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
