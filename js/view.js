@@ -620,7 +620,10 @@ function photosTaken_(b, fs) {
   /* the LEGO check's own photos: its pieces found (js/lego-check.js). "Photo N of M" says the photo being WORKED THROUGH, not one merely read
      (owner, 25 Dec: the progress tag while photos are worked through); one photo that fails never stops the next (each caught on its own) */
   if (lego) lazyJs_().then(() => fs.reduce((p, file, i) => p.then(() => { said(n + i + 1); return legoPhoto_(f, file); }).catch(() => null), Promise.resolve()));
-  const keep = (i, data, mime) => { if (USER && switchOn_('taskCreate') && data) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime, data })); };
+  const keep = (i, data, mime) => { if (!(USER && switchOn_('taskCreate') && data)) return; const send = () => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime, data });
+    /* the LEGO check's photos are kept quietly: a save that repaints the screen draws the card again and loses the photos being worked through
+       (live walk, 27 Dec: the signed-in card redrawn mid-check, its progress, tags and result gone) */
+    if (lego) Promise.resolve().then(send).catch(() => null); else entry_(send); };
   /* THE LEGO CHECK'S PHOTOS KEPT SO THEY CAN BE CHECKED AGAIN (27 Dec: none of the owner's phone photos reached the task files folder; a phone
      photo is 3-10 MB, sent whole): each made a JPEG no longer than the recogniser reads (K.maxSide), as the room organiser's are */
   if (lego) { lazyJs_().then(() => fs.reduce((p, file, i) => p.then(() => roomShrink_(file, LegoCheck.K.maxSide)).then(d => keep(i, d, 'image/jpeg')).catch(() => null), Promise.resolve())); return; }
