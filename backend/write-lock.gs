@@ -15,8 +15,10 @@ function withWriteLock_(fn, opts) {
   if (WRITE_LOCK_DEPTH_ > 0) { WRITE_LOCK_DEPTH_++; try { return fn(); } finally { WRITE_LOCK_DEPTH_--; } }
   const lock = LockService.getScriptLock();
   const W = (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.lockWait) || {};
+  const w0 = Date.now(); /* the wait itself, in a debugTiming run's reads (dopost.gs) */
   if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
   else if (!lock.tryLock(o.wait || W.try)) return o.busy ? o.busy() : refuse_('err-busy', 'busy');
+  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) READ_LOG_.push(['(lock wait)', Date.now() - w0]);
   const wroteBefore = POST_WROTE;
   let out;
   WRITE_LOCK_DEPTH_++;

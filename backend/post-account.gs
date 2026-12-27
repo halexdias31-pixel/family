@@ -862,17 +862,17 @@ function docketAddress_(p, post) {
    (owner, 20 Dec; postDocketImport_ with `words`, the one add). */
 function docketDo_(who, p, extra) {
   const say = s => ({ say: s, ok: false }), fine = s => ({ say: s, ok: true });
-  const plan = docketPlanOf_(true, who);
+  const plan = timed_('docket plan', () => docketPlanOf_(true, who));
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me), extra: extra || null,
-    texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') });
+  const r = timed_('docket answer', () => docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me), extra: extra || null,
+    texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') }));
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
     const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: r.items }] })));
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
-    const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
+    const out = JSON.parse(timed_('docket save', () => postSavePerson_({ personId: pidOf_(me) }, 'todo', cell)).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
   /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (taskSet_), as the site sends them. */
