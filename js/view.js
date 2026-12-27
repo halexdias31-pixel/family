@@ -652,8 +652,12 @@ const roomPlaces_ = R => [].concat(...(R.units || []).map((u, ui) => (u.shelves 
 function roomLay_(R, P, at) {
   const kg = it => (R.kg || {})[it.weight] || 0, L = P.map(p => ({ p, objs: [], gap: p.gap, top: p.top || 0 }));
   (R.objects || []).forEach((it, i) => { if (at[i] != null) L[at[i]].objs.push(it); });
+  /* A SLOT TALL ENOUGH TO BE SEEN (owner, 27 Dec: the dumbbells stood under the shelf above so close that none of them showed): seen from the
+     front and above (roomIso_), the shelf above hides its own board and, of an object shallower than the shelf, as much height as the object
+     stands back from the shelf's front; an adjustable shelf's gap adds that to the headroom. tools/checks/room-seen.js */
   L.forEach(l => { l.tall = Math.max(0, ...l.objs.map(it => it.h)); l.kg = l.objs.reduce((n, it) => n + kg(it), 0); l.wide = l.objs.reduce((n, it) => n + it.w, 0);
-    if (l.p.adjustable) l.gap = Math.max(R.minGap || 0, l.tall + (R.headroom || 0)); });
+    l.hidden = l.objs.length ? ROOM_ISO_.slab + Math.max(...l.objs.map(it => Math.max(0, (l.p.d || ROOM_ISO_.depth) - it.d))) * ROOM_ISO_.s : 0;
+    if (l.p.adjustable) l.gap = Math.max(R.minGap || 0, l.tall + (R.headroom || 0) + l.hidden); });
   (R.units || []).forEach((u, ui) => { let y = u.base || 0; L.filter(l => l.p.ui === ui).forEach(l => { l.top = y; y += l.gap; }); u.over = Math.max(0, y - (u.height || y)); });
   return { R, L, kg };
 }
