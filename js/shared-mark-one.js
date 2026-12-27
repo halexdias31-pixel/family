@@ -42,7 +42,8 @@ function markPublic_(x, A) {
    question's own words (what it shows that is not the scheme's) is left out. tools/checks/scheme-not-stem.js */
 function markSchemeWords_(x, A) {
   if (!x || typeof x !== 'object' || !A || !A.side) return {};
-  const shows = A.side.shows || [], asked = String(x.lib_has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
+  const has = x.lib_has != null ? x.lib_has : (() => { try { return (typeof x.card === 'object' ? x.card : JSON.parse(x.card || '{}') || {}).lib_has; } catch (e) { return ''; } })(); /* the Ledger's words hold it in their `card` (live, 27 Dec: no lib_has of their own, so nothing was left out) */
+  const shows = A.side.shows || [], asked = String(has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
   const echo = p => { const t = markPlain_(p).replace(/\s*\d+$/, ''); return t.length >= 12 && asked.indexOf(t) !== -1; };
   const o = {}; shows.forEach(f => { if (x[f] == null || x[f] === '') return; let v = x[f];
     if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); while (ps.length > 1 && echo(ps[0])) ps.shift(); v = ps.join(''); }
