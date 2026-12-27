@@ -5,8 +5,6 @@
 # deploy is started, so live serves them within minutes. Runs every two hours and after each deploy; one at a time, never cancelled.
 name: Public words
 on:
-  schedule:
-    - cron: '41 */2 * * *'
   workflow_run:
     workflows: [Pages]
     types: [completed]

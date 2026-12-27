@@ -641,7 +641,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
-    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
+    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? sayWords_(v) /* a detail worked out as words (a Docket task's time) is said as it is, in the reader's words (pt-BR walk, 26 Dec: a library card's category said "Read"; sayWords_ changes only a whole word it has) */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
     if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
@@ -926,6 +926,7 @@ const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
+  if (typeof lang_ === 'function' && lang_() !== 'en') lazyJs_(); /* another language: the words the first bundle does not hold come at once (tools/words-lang.js js/words-lang-more.js), then a paint */
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
@@ -940,6 +941,8 @@ function paintPath_() {
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
   const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signTaskOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(tasks);
+  if (!lean && real.length === 1 && real[0]._lazy && typeof learnLazyOn_ === 'function' && !learnLazyOn_(real[0]._lazy)) { /* the stand-in alone: its group comes (learn.js learnLazyOn_) */
+    (LEARN.lazyAlone = LEARN.lazyAlone || {})[real[0]._lazy] = learnPathSaid_(STUFF.filters.filter(c => c.value !== ANY_)); learnLazyAsk_(); return paintPath_(); }
   NEXT_WARM_NOT_ = false; /* a screen with a Docket task in it is warmed too (22 Dec): the kept choices know such a task by what it says, with its ticks, held entries and the minute (view.js nextStepsLib_, tools/checks/listed-key.js), so a paused owner's tap finds them worked out */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
@@ -1023,7 +1026,9 @@ function paintPath_() {
 /* ONE SCREEN CHANGED IN PLACE: `el`'s children made like `html`'s, node by node in order: the same tag in the same place is kept (its
    attributes made the new ones, its children in turn), a text its new words, anything else put in new. A typed box keeps what is being typed
    unless the new screen writes another value into it. because: persons (what is under the finger stays) */
-function screenMorph_(el, html) { const t = document.createElement(el.tagName); t.innerHTML = html; screenMorphKids_(el, t); }
+/* the focused box (its data-k) stays focused if the morph gave its node away (live walk, 27 Dec). tools/checks/new-task-own-card.js */
+function screenMorph_(el, html) { const t = document.createElement(el.tagName), f = document.activeElement, k = el.contains(f) && f.dataset.k; t.innerHTML = html; screenMorphKids_(el, t);
+  if (k && document.activeElement.dataset.k !== k) { const to = [...el.querySelectorAll('input[data-k]')].find(b => b.dataset.k === k); if (to) to.focus({ preventScroll: true }); } }
 function screenMorphKids_(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
   B.forEach((n, i) => { const o = A[i];
@@ -1086,11 +1091,9 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
-  'task-set': taskSetPerson_,
   'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
-  'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */
   'task-eink': el => einkTap_(el), /* the e-ink screen's keys, on the owner's own card (learn.js einkPad_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */

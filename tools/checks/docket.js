@@ -141,7 +141,7 @@ function lessons(plant) {
   const all = seen('lessons'); return lessonsOn(all[0], WANT_MON, 'Monday').concat(lessonsOn(all[1], WANT, 'Sunday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
-const WANT_ROW = ['read-aloud', 'draw', 'sign-out', 'change-pin', 'siri-address', 'upload', 'speak', 'eink', 'order', 'share-with', 'send']; /* the e-ink setup and Order action tags (owner, 25 Dec); no Print tag (a shop order task); one Send last (owner, 26 Dec) */
+const WANT_ROW = ['read-aloud', 'draw', 'sign-out', 'change-pin', 'siri-address', 'upload', 'speak', 'eink', 'share-with', 'send']; /* the e-ink setup an action tag (owner, 25 Dec); no Order tag on any card and no Print tag (owner, 26 Dec: ordered from a shop order task); one Send last (owner, 26 Dec) */
 function row(read, plant) {
   const out = [], K = JSON.parse(require('../lib/kinds-text.js').text(read));
   const words = ((K.actions || {}).value || []).map(a => a.word);
