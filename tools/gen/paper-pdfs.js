@@ -802,7 +802,8 @@ function bookletText(raw) {
     .concat(...require('../lib/sources.js').load().list.map(s => (s.read || {}).furniture || [])).join('|'), 'i');
   /* A PICTURE READ AS LETTERS (walk, 25 Dec: the KS1 reading booklets' illustrations OCR'd as "ee a ye Lie Sd : Bah de MonyaRoss <5. y="):
      on a page where more than a fifth of the lines do not read as words, only the lines that do are kept (a clean page is never touched) */
-  const reads = l => { const t = l.split(' ').filter(Boolean); if (!t.length) return true;
+  /* (a line in another script, a Hebrew booklet's (AQA 7677, 27 Dec), reads: these tests are for Latin letters) */
+  const reads = l => { const t = l.split(' ').filter(Boolean); if (!t.length || (!/[A-Za-z]/.test(l) && /\p{L}/u.test(l))) return true;
     const ok = t.filter(w => /^[“"‘'(]?(?:[A-Z]?[a-z’']+|[A-Z]+|\d+(?:[.,:]\d+)*)[.,;:!?”"’')]*$/.test(w) && (/[aeiouy]/i.test(w) || /^[“"‘'(]?\d/.test(w)));
     const ws = t.filter(w => /[A-Za-z]/.test(w)), len = ws.reduce((n, w) => n + w.replace(/[^A-Za-z]/g, '').length, 0) / (ws.length || 1);
     return t.length < 4 ? ok.length === t.length && ws.some(w => w.replace(/[^A-Za-z]/g, '').length >= 3) : ok.length / t.length >= 0.8 && len >= 2.5; };
@@ -812,7 +813,7 @@ function bookletText(raw) {
     .map(L => L.map(l => (l.split(' ').length >= 6 && !reads(l) ? '' : l)));
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
-  pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
+  pages.filter(L => L.join(' ').replace(/[^\p{L}]/gu, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
     let cur = []; const flush = () => { if (cur.length) out.push(cur.join(' ').replace(/(\w)- (\w)/g, '$1$2')); cur = []; };
     L.forEach(l => { if (!l) flush(); else cur.push(l); }); flush(); });
   return out.join('\n\n').trim();
