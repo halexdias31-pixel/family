@@ -940,6 +940,8 @@ function paintPath_() {
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
   const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signTaskOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(tasks);
+  if (!lean && real.length === 1 && real[0]._lazy && typeof learnLazyOn_ === 'function' && !learnLazyOn_(real[0]._lazy)) { /* the stand-in alone: its group comes (learn.js learnLazyOn_) */
+    (LEARN.lazyAlone = LEARN.lazyAlone || {})[real[0]._lazy] = learnPathSaid_(STUFF.filters.filter(c => c.value !== ANY_)); learnLazyAsk_(); return paintPath_(); }
   NEXT_WARM_NOT_ = false; /* a screen with a Docket task in it is warmed too (22 Dec): the kept choices know such a task by what it says, with its ticks, held entries and the minute (view.js nextStepsLib_, tools/checks/listed-key.js), so a paused owner's tap finds them worked out */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
