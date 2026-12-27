@@ -27,11 +27,11 @@ function read(src, name, pdf, held) {
   const t = pdf ? cover(pdf) : '', facts = EXTRACT.paperFacts(t);
   const sat = /^(\w+)\s+(\d{4})$/.exec(facts.series || ''); if (sat) { facts.month = sat[1]; facts.yyyy = sat[2]; }
   const role = src.roles[String(g.role || (/mark scheme|marking guidance/i.test(t) ? 'ms' : '')).toUpperCase()] || (g.role ? null : 'qp');
-  const code = String(g.code || facts.spec || src.code || '').toUpperCase();
+  const code = String(g.code || (src.board && src.code) || facts.spec || src.code || '').toUpperCase(); /* a board's own drive source names its code (ENEM); a cover's spec would be read wrong */
   let paper = String(g.paper || '').toUpperCase();
   if (!paper && facts.paper) paper = /\d$/.test(facts.paper) && facts.tier ? facts.paper + facts.tier[0].toUpperCase() : facts.paper;
   const yy = g.yy || String(g.yyyy || '').slice(2) || String(facts.yyyy || '').slice(2);
-  const named = g.mm || MONTHS[String(g.month || facts.month || '').toUpperCase().slice(0, 3)];
+  const named = g.mm || src.mm || MONTHS[String(g.month || facts.month || '').toUpperCase().slice(0, 3)];
   const satM = MONTHS[String(facts.month || '').toUpperCase().slice(0, 3)];
   if (!role || !code || !paper || !yy || !named) return { name, why: 'name and cover say too little' + (t.trim() ? '' : ' (no text layer: a scan?)') };
   const pre = 'P-' + (src.board ? src.board + '-' : '') + code + '-' + yy;

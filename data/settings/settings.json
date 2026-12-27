@@ -19958,7 +19958,9 @@
      "subject": "Maths",
      "document_type": "Question set",
      "company": "INEP",
-     "exam_board": "ENEM"
+     "exam_board": "ENEM",
+     "band_type": "stage",
+     "band_value": "EM"
     },
     "read": {
      "layout": "columns",
@@ -20466,6 +20468,21 @@
        ]
       }
      ]
+    }
+   },
+   {
+    "id": "DRIVE-ENEM",
+    "kind": "drive",
+    "permission": "INEP's own public ENEM papers and gabaritos, uploaded by the site owner (GitHub's runners are refused by download.inep.gov.br)",
+    "board": "ENEM",
+    "code": "MT",
+    "mm": "11",
+    "names": [
+     "^(?<yyyy>20\\d\\d)_(?<role>PV|GB)_impresso_D(?<paper>2)_CD5"
+    ],
+    "roles": {
+     "PV": "qp",
+     "GB": "ms"
     }
    },
    {
