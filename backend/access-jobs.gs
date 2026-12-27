@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE VIDEO KEYS' PLACES (owner, 26 Dec: video lessons, placeholders): each missing Script Property the video adapter needs made as PASTE_HERE; none overwritten. */
+  { id: 'video-keys-26dec', proof: () => proofVideoKeys_(), backups: ['backup_video_keys_26dec'], retry: true,
+    what: 'each Script Property the video lessons need (the provider app id, key id and private key) made as a placeholder where missing; an existing one never changed',
+    change: () => videoKeysJob_() },
   /* THE LEDGER'S DATED COPIES, THE NEWEST 3 KEPT (owner, 26 Dec: "keep the newest 3 and move the rest to Drive's trash"): nightly.gs ledgerCopiesTrim_,
      the backups folder's "Ledger yyyy-mm-dd" files alone, never the live Ledger; trashed, so each comes back from Drive's trash for 30 days. */
   { id: 'ledger-copies-3-26dec', proof: () => { const n = ledgerCopiesTrim_(null).kept.length; return n > SHARED_SETTINGS.safety.ledgerCopies ? n + ' copies left' : ''; }, retry: true,

@@ -1156,6 +1156,52 @@ function orderable_(x) { return !!(x && (((typeof TASK_KINDS === 'object' && TAS
 const orderPounds_ = v => { const p = parseFloat(v); return isFinite(p) && p > 0 ? p : null; };
 const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(SHOP_.places);
 const orderWho_ = x => [...new Set([].concat(x.seller || []).map(String).filter(Boolean))].filter(p => p !== String((USER && USER.personId) || ''));
+/* A VIDEO LESSON'S PICTURE IS ITS CALL (owner, 26 Dec: no Call tag; a video lesson's card is its title and the video where a question's
+   picture goes; tapping that picture joins, as tapping a film's play picture plays it). On a lesson task (its activity settings.json
+   video.activity) the picture place holds the call's picture (callPic_, shell.js card_); tapped, it asks the backend for this person's way in
+   (backend/video.gs callAnswer_: only the people on the lesson, each their own signed pass) and the room opens in that picture's place, its
+   name derived from the lesson task's id. The room is one element kept out of the repaint (a repainted frame would drop the call), laid over
+   the picture's place on every frame and hidden while that place is not on screen; the call's own hang-up ends it. The provider is
+   settings.json video.provider; each provider ONE ADAPTER here (CALL_ADAPTERS_: open, and `record` for the follow-up), beside its backend
+   adapter. tools/checks/video-call.js */
+const CALL = { said: {}, busy: {}, open: null, k: '' };
+const callVideo_ = () => (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.video) || {};
+function callable_(x) { return !!(x && callVideo_().activity && String(x.activity || '') === callVideo_().activity); }
+const CALL_PIC_LOOK_ = 'aspect-ratio:16/9;width:100%;display:flex;align-items:center;justify-content:center';
+function callPic_(x) {
+  const k = pickKey_(x), on = CALL.open && CALL.k === k;
+  return pill_('choice', { do: on ? null : 'task-call', data: { k, callRoom: k }, attrs: { style: CALL_PIC_LOOK_, 'aria-label': String(x.title || '') },
+    text: on ? '\u00a0' : CALL.said[k] || '\u25b6' });
+}
+const callScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+/* THE ROOM LAID OVER ITS PICTURE'S PLACE, each frame while the call is open */
+function callPlace_() {
+  const h = document.getElementById('call-room'); if (!h || !CALL.open) return;
+  const at = document.querySelector('[data-call-room="' + CALL.k.replace(/["\\]/g, '') + '"]'), r = at && at.getBoundingClientRect();
+  if (!r || !r.width) h.style.visibility = 'hidden';
+  else Object.assign(h.style, { visibility: 'visible', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  requestAnimationFrame(callPlace_);
+}
+const callHost_ = () => { let h = document.getElementById('call-room'); if (!h) { h = document.createElement('div'); h.id = 'call-room'; h.style.cssText = 'position:fixed;z-index:50;visibility:hidden'; document.body.appendChild(h); } return h; };
+/* THE ADAPTERS, by provider: `open(answer, host)` opens the room the backend answered into the host and gives back its handle. */
+const CALL_ADAPTERS_ = {
+  jaas: { open: (a, host) => (typeof JitsiMeetExternalAPI === 'function' ? Promise.resolve() : callScript_(a.script)).then(() => {
+    const api = new JitsiMeetExternalAPI(a.domain, { roomName: a.room, jwt: a.jwt, parentNode: host, width: '100%', height: '100%' });
+    return { close: () => api.dispose(), ended: f => api.addListener('readyToClose', f) }; }), record: null }
+};
+function callTap_(el) {
+  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || CALL.busy[k]) return;
+  const A = CALL_ADAPTERS_[String(callVideo_().provider || '')], done = w => { delete CALL.busy[k]; CALL.said[k] = w; paint(); };
+  if (!A) return; /* no adapter on this side for the provider: the picture stays a picture */
+  CALL.busy[k] = 1; CALL.said[k] = '\u2026'; paint();
+  asked_(() => api({ action: 'task', mode: 'call', id: String(x.id || k) })).then(r => {
+    if (!r || !r.success) return done(answerSaid_(r));
+    if (CALL.open) { try { CALL.open.close(); } catch (e) { /* already gone */ } }
+    const host = callHost_();
+    return A.open(r, host).then(h => { CALL.open = h; CALL.k = k; delete CALL.busy[k]; delete CALL.said[k]; paint(); requestAnimationFrame(callPlace_);
+      h.ended(() => { try { h.close(); } catch (e) { /* already gone */ } host.remove(); CALL.open = null; CALL.k = ''; paint(); }); });
+  }).catch(() => done(answerLost_()));
+}
 function orderGoodsOf_(id, goods, notes) {
   const sum = goods.reduce((n, g) => n + (orderPounds_(g.price) || 0), 0);
   return Object.assign({ id, shared_with: [...new Set([].concat(...goods.map(orderWho_)))], notes }, sum > 0 ? { price: sum.toFixed(SHOP_.places) } : {});
