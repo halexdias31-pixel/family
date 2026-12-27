@@ -27,7 +27,11 @@ const line = (f, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.le
   return said(f) + ': ' + t; };
 /* one record per row: its key, its name, its subject and collection, its steps, its picture with its licence, its notes. */
 function rows(c) { const C = c.collection, key = 'row_id', used = new Set([key, C.title || 'name'].concat(Object.values(C.as || {}), C.image ? Object.values(C.image) : []));
-  return source(c).map(r => { const o = { _in: inOf(c), [key]: String(r[C.idFrom || key]), name: String(r[C.title || 'name'] || ''), subject: C.subject, genre: C.genre, active: 'True', lib_has: 'text' };
+  /* PUBLIC, AS A BUILT TASK SAYS IT (schema.json sees: public = shared with the guest account, its token `sees.guest`): a recorded collection is
+     the site's own public knowledge, so each detail it holds is served to anyone (js/access.js guestShared_), its picture too (live walk, 26 Dec:
+     the manuscripts' pictures were held back from a guest as a private task's would be) */
+  const G = (json('data/settings/schema.json').sees || {}).guest;
+  return source(c).map(r => { const o = Object.assign({ _in: inOf(c), [key]: String(r[C.idFrom || key]), name: String(r[C.title || 'name'] || ''), subject: C.subject, genre: C.genre, active: 'True', lib_has: 'text' }, G ? { shared_with: [G] } : {});
     Object.keys(C.as || {}).forEach(d => { const v = first(r[C.as[d]]); if (v) o[d] = v; });
     if (C.year) { const y = centuryOf(r[C.year]); if (y) o.century = y; }
     const notes = Object.keys(r).filter(f => !used.has(f) && !SKIP.has(f) && f !== (C.idFrom || key)).map(f => line(f, r[f])).filter(Boolean);

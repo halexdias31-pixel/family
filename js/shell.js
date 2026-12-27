@@ -161,13 +161,15 @@ function stuffTasksFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), first under the kind whose rows a
+    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), last under the kind whose rows a
        person owns and that is not the people (schema sheet.owner, kindSignsIn_: derived, no per-kind rule). */
-    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
+    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; out.push(nt); /* moved LAST under its kind once every record is in (below) */ }
     if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
+  /* THE NEW TASK IS THE LAST OF ITS KIND (owner, 26 Dec, as Google Tasks: a blank task waiting at the bottom, never a button). tools/checks/new-task-last.js */
+  out.filter(x => x._sign === 'new').forEach(nt => { out.splice(out.indexOf(nt), 1); let at = out.length; while (at > 0 && out[at - 1].kind !== nt.kind) at--; out.splice(at || out.length, 0, nt); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (TASK_KINDS.ends || []).indexOf((TASK_KINDS.endOf || {})[x.kind]);
@@ -639,7 +641,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       if (inOf && !inOf(v)) return;
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardDetailWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
-    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
+    const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? sayWords_(v) /* a detail worked out as words (a Docket task's time) is said as it is, in the reader's words (pt-BR walk, 26 Dec: a library card's category said "Read"; sayWords_ changes only a whole word it has) */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
     if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
@@ -690,7 +692,10 @@ const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|
    from it even once allowed, so it never played): its picture (Drive's thumbnail of the file), a play mark over it, and a tap opens the file's
    own page in a tab of its own (on an iPhone the Drive app), where it streams. A picture that will not load leaves the play mark. */
 const playHref_ = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[\w-]+)\/(?:preview|edit)\b.*$/, '$1/view');
-const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') };
+/* A REEL (owner, 26 Dec: "they click it and scroll up and down"): a file of the tall type (settings.json videos.tall) marks its picture tall; the
+   page then draws it a screen high, and a list of nothing but reels snaps one card to a screen as the page scrolls (css/030-card.css), so
+   swiping up or down is the page's own scroll through the Finder's selection: no reels page, no list, no touch listener. tools/checks/reels.js */
+const playPill_ = (u, title, tall) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : ''), 'data-tall': tall ? '1' : null };
   return (pic !== h ? pill_('play', { attrs: a, html: '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" src="' + esc(pic) + '">' }) : '')
     + pill_('row', { html: pill_('play', { attrs: a, text: '\u25b6 ' + sayRaw_({ w: 'play' }) }) }); };
 /* A FILE'S OWN PICTURE (owner, 13 Dec: films and videos show a poster or the Drive thumbnail of the video file; no invented pictures): a
@@ -755,7 +760,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
   const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : taskPic_(cardPhoto_(x, C.photo))) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
-  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
+  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''), !!x.videoType && x.videoType === ((SHARED_SETTINGS.videos || {}).tall))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : draw ? (lazyJs_(), '') : ''; /* a draw in a file loaded on demand: asked for, the card drawn again once it is in */
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
@@ -1081,14 +1086,10 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
-  'task-set': taskSetPerson_,
   'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
-  'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */
-  'task-eink': el => einkTap_(el), /* the e-ink screen's source, under Share (learn.js einkPills_) */
-  'task-image': el => imageTap_(el), /* the card as a PNG, under Share (learn.js imagePills_) */
-  'task-link': () => linkTap_(), /* the page's link, copied, under Share (learn.js linkPills_) */
+  'task-eink': el => einkTap_(el), /* the e-ink screen's keys, on the owner's own card (learn.js einkPad_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
