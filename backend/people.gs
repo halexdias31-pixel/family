@@ -1118,14 +1118,15 @@ function adminPersonDelete_(t, r) {
 const SITE_HOLDERS_KEY_ = 'site:holders', SITE_HOLDERS_S_ = 60;
 function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
-  let c = null; try { c = CacheService.getScriptCache(); const v = c.get(SITE_HOLDERS_KEY_); if (v) return (_cache.siteHolders_ = JSON.parse(v)); } catch (err) { /* read it fresh */ }
+  const tab = storeTabOf_('task'), inHand = !!_cache[tab]; /* (the tab already read this request costs nothing: no cache call) */
+  let c = null; if (!inHand) try { c = payloadCache_(); const v = c && c.get(SITE_HOLDERS_KEY_); if (v) return (_cache.siteHolders_ = JSON.parse(v)); } catch (err) { /* read it fresh */ }
   let t = null;
   try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
   const out = _cache.siteHolders_ = t ? taskOwners_(taskKind_('task'), t).map(key) : [];
-  if (t) try { if (c) c.put(SITE_HOLDERS_KEY_, JSON.stringify(out), SITE_HOLDERS_S_); } catch (err) { /* kept for this request only */ }
+  if (t && c) try { c.put(SITE_HOLDERS_KEY_, JSON.stringify(out), SITE_HOLDERS_S_); } catch (err) { /* kept for this request only */ }
   return out;
 }
-function siteHoldersDrop_() { try { CacheService.getScriptCache().remove(SITE_HOLDERS_KEY_); } catch (err) { /* it lapses in a minute */ } }
+function siteHoldersDrop_() { try { payloadCache_().remove(SITE_HOLDERS_KEY_); } catch (err) { /* it lapses in a minute */ } }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 /* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */
 const siteHolderRow_ = () => readKind_('person').rows.find(r => holdsSite_(r)) || null;
