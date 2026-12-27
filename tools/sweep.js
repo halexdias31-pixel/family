@@ -278,7 +278,7 @@ async function run() {
               await inspect(here); } catch (e) { fault('dead-tap', W, 'answer box on ' + c.id + ': ' + String(e.message).split('\n')[0]); } } }
         if (cards > CARD_TOOLS || overBudget()) continue;
         const tools = await pg.evaluate(i => { const c = document.querySelectorAll('#s-stuff article.card')[i]; return c ? [...c.querySelectorAll('[data-do="card-tool"]')].map(b => b.dataset.t) : []; }, c.i);
-        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout') continue; if (SKIP_TOOL.some(([st, re]) => st === t && re.test(String(c.id)))) continue; /* --skip-tool: a tool whose fault is already with its owner, so the budget covers every screen */ /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
+        for (const t of tools) { if ((LIVE && t === 'share') || t === 'signout' || t === 'send' /* Send hands the phone's own share sheet the card (js/learn.js sendTap_): nothing on the page is meant to change */) continue; if (SKIP_TOOL.some(([st, re]) => st === t && re.test(String(c.id)))) continue; /* --skip-tool: a tool whose fault is already with its owner, so the budget covers every screen */ /* Sign out is no toggle: tapped, the account (and its card's tags) are gone, so the walk cannot tap it off */
           const sel = '#s-stuff article.card [data-do="card-tool"][data-t="' + t + '"][data-k="' + String(c.id).replace(/"/g, '\\"').replace(/^q:/, 'task:q:') + '"]';
           if (!(await pg.locator(sel).count())) continue;
           const st = () => pg.locator(sel).first().getAttribute('aria-pressed');

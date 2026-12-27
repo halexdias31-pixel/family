@@ -63,11 +63,14 @@ function newTaskAnswer_(typed, box, f) {
   if (f && NEW_DETAILS_().indexOf(f) !== -1) { newTaskEdit_(f, v); return; }
   /* WHAT WAS TYPED STAYS IN VIEW WHILE IT IS SENT (live walk, iPhone 13, 26 Dec: the box emptied and the card said only how to type a task
      for the ~9 s the backend took, as if nothing was taken): the card says the words sent until the answer. tools/checks/new-task-waits.js */
-  const has = {}; NEW_.said = v; NEW_.has = {}; NEW_.last = v; /* the tags at once, the add saving in place (newTaskEdit_ waits for it) */
+  /* ITS OWN CARD AT ONCE, THE BLANK CARD EMPTY AGAIN (live walk, iPhone 13, 27 Dec; as Google Tasks): the task is drawn in the list from Enter
+     (view.js askPendingAdd_), above the blank card, which is ready for the next; a failed add takes it out and the card says why. */
+  const k = Object.keys(KINDS_()).find(n => [].concat((KINDS_()[n].ask || {}).from || []).some(a => a.item === 'docket:fetch')) || 'task' /* the kind its add lands in: the one asked from the docket */, mine = askPendingAdd_(k, v);
+  const has = {}; NEW_.said = ''; NEW_.has = {}; NEW_.last = v; /* the tags at once, the add saving in place (newTaskEdit_ waits for it) */
   let done = null; NEW_.adding = new Promise(r => { done = r; }); paint();
-  const failed = said => { if (NEW_.last === v) { NEW_.last = ''; NEW_.has = {}; } NEW_.said = said; done(false); };
+  const failed = said => { askPendingDrop_(k, mine); if (NEW_.last === v) { NEW_.last = ''; NEW_.has = {}; } NEW_.said = said; done(false); };
   saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: e => failed(e || { w: 'no-connection-retry' }) })
-    .then(d => { if (!d) { paint(); return; } if (d.error) failed(d.error); else { if (!NEW_.busy) NEW_.said = d.said || ''; done(true); } paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+    .then(d => { if (!d) { paint(); return; } if (d.error) failed(d.error); else { done(true); } paint(); if (!d.error) Promise.resolve().then(() => load()).then(() => kindAsks_()).catch(e => loadFailed_(String((e && e.message) || e))); }); /* its own rows asked afresh (never a kept copy of the payload's asks) */
 }
 /* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
@@ -104,7 +107,7 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   (a => USER && a.length ? pill_('line', { text: { w: 'parent-asks', vars: { who: a.map(h => '@' + h).join(', ') } } }) : null)((DATA.parentAsks || []).filter(h => (SIGN.accepted || []).indexOf(h) === -1)),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
-  pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_.last && NEW_.said !== NEW_.last ? [pill_('line', { text: NEW_.last })] : [] /* said once while it is added */, NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
+  pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
   [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],
   NEW_.last && !NEW_.has.image && switchOn_('taskCreate') ? [pill_('row', { html: pill_('typed', { attrs: { type: 'file', accept: 'image/*', class: 'new-task-pic', 'aria-label': sayRaw_({ w: 'task-photos' }) } }) })] : [], /* a picture makes it a post (newTaskPic_) */
   NEW_.last && !NEW_.has.activity ? [pill_('row', { html: NEW_MAKES_().map(a => pill_('choice', { do: 'new-activity', data: { v: a }, text: TASK_KINDS.activity[a].noun })) })] : [], /* what it is: a LEGO check, a room organiser (kinds `make`) */

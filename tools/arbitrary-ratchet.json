@@ -43,7 +43,7 @@
   "js/shell.js": 10,
   "js/sign.js": 1,
   "js/store.js": 10,
-  "js/view.js": 21
+  "js/view.js": 20
  },
  "settings": {
   "data/settings/settings.json": 898
