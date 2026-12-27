@@ -844,7 +844,10 @@ function docketPlanOf_(withTried, who) {
   Object.keys(leads).forEach(k => { const it = tasks.find(x => x && S(x.id) === k) || tasks[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own tasks, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  return { me: me, got: got, items: tasks, tasks: tasks, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
+  /* WHAT THEY HAVE TICKED, READ ONLY WHEN ASKED FOR (instant feel, 27 Dec: an add read the whole entries log, 3 s of a 7 s hold under the
+     one docket writer, for nothing an add uses): a getter, read once. tools/checks/docket-lazy-tried.js. because: should.now */
+  let tried = null;
+  return { me: me, got: got, items: tasks, tasks: tasks, shared: docketSharedOf_(me), get tried() { if (tried === null) tried = withTried ? docketTried_(pidOf_(me)) : []; return tried; } };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 /* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
@@ -864,8 +867,8 @@ function docketDo_(who, p, extra) {
   const say = s => ({ say: s, ok: false }), fine = s => ({ say: s, ok: true });
   const plan = timed_('docket plan', () => docketPlanOf_(true, who));
   if (!plan) return say(text_('err-docket-owner'));
-  const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = timed_('docket answer', () => docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me), extra: extra || null,
+  const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared;
+  const r = timed_('docket answer', () => docketAnswer_(tasks.concat(shared), localIso_(), p, docketLeaves_(tasks), { get tried() { return plan.tried; }, me: pidOf_(me), extra: extra || null,
     texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') }));
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
