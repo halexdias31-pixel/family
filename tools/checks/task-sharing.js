@@ -10,7 +10,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = plant === 'box' ? (t => t.replace('typed = sharePart_(x);', 'typed = [];')) : undefined;
   const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', js, now: SB.NOW, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
   await SB.settled(pg);
-  const r = await pg.evaluate(() => { try { const x = stuffTasksBuild_().find(y => taskShareable_(y)); if (!x) return { error: 'no shareable task' };
+  const r = await pg.evaluate(() => { try { const x = stuffTasksBuild_().find(y => taskShareable_(y) && !y.sharedId) /* one's own task (a shared one is changed by its tags: tools/checks/shared-edit.js) */; if (!x) return { error: 'no shareable task' };
       const d = document.createElement('div'); d.innerHTML = taskPills_(x); const f = d.querySelector('form[data-share]');
       return { k: pickKey_(x), share: f ? f.dataset.share : null, box: !!(f && f.querySelector('[name="w"]')) }; } catch (e) { return { error: e.message }; } });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
