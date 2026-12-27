@@ -436,10 +436,10 @@ const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
    after a reload; as Google Tasks, Enter puts it in the list straight away): a row being added is held here by its kind and drawn among that
    kind's asked rows (its own card, above the blank one) from Enter; it leaves when the rows asked again hold it (one more row of its title
    than when it was added), or when its save fails (the card says why). Every asked kind's rows come through askPendingWith_. tools/checks/new-task-own-card.js */
-const ASK_PENDING_ = {};
+const ASK_PENDING_ = {}, ASK_PENDING_N_ = { n: 0 };
 const askTitles_ = (rows, t) => (rows || []).filter(r => r && !r._pending && String(r.title || '') === t).length;
 const askPendingWith_ = (k, rows) => { const P = ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had); return rows.concat(P.map(p => p.row)); };
-const askPendingAdd_ = (k, title) => { const K = KINDS_()[k] || {}, had = DATA[askKeep_(k)], p = { title, had: askTitles_(had, title), row: Object.assign({ id: 'pending-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title, _pending: true }, (K.ask || {}).stamp || {}) };
+const askPendingAdd_ = (k, title) => { const K = KINDS_()[k] || {}, had = DATA[askKeep_(k)], p = { title, had: askTitles_(had, title), row: Object.assign({ id: 'pending-' + Date.now() + '-' + (++ASK_PENDING_N_.n), title, _pending: true }, (K.ask || {}).stamp || {}) };
   (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), (Array.isArray(had) ? had.filter(r => !r || !r._pending) : []).concat(ASK_PENDING_[k].map(q => q.row))); return p; };
 const askPendingDrop_ = (k, p) => { ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(q => q !== p); const had = DATA[askKeep_(k)]; if (Array.isArray(had)) keep_(askKeep_(k), had.filter(r => r !== p.row)); };
 function kindAsks_(tag) {
