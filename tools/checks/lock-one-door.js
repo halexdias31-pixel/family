@@ -6,7 +6,7 @@ function run(read, tracked, plant) {
   const files = (tracked || []).filter(f => /^backend\/[\w.-]+\.gs$/.test(f) && f !== 'backend/write-lock.gs'), out = [];
   const text = f => (plant && plant.files && plant.files[f] !== undefined ? plant.files[f] : read(f));
   files.concat(plant && plant.files ? Object.keys(plant.files).filter(f => files.indexOf(f) < 0) : []).forEach(f => {
-    const t = String(text(f) || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    const t = String(text(f) || '').replace(require('../lib/gen.js').COMMENT_RE, '').replace(/\/\/.*$/gm, '');
     if (/\bLockService\s*\.\s*get\w*Lock\b/.test(t)) out.push(f + ' takes a lock by hand; take it through withWriteLock_ (backend/write-lock.gs), which says who holds it');
   });
   return out;
