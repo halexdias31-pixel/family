@@ -2,15 +2,15 @@
    imported a chunk of library rows at a time, every New task card add waited the whole 30 s for the script lock and then went ahead unlocked).
    backend/write-lock.gs alone, with a stand-in lock and cache: a person's write that cannot have the lock at once says so in the cache while
    it waits, and drops it once it holds the lock; a background write (`yield`, the library's rows: library-drive.gs libRowsLocked_) naps while
-   that is said, and goes ahead once it is not, or after lockWait.yield; an uncontended write touches no cache. Planted: the yield taken out. because: should.now */
+   that is said, and goes ahead once it is not, or after lockWait.try; an uncontended write touches no cache. Planted: the yield taken out. because: should.now */
 'use strict';
 const vm = require('vm');
 function box(read, plant) {
   const S = { held: false, cache: {}, puts: 0, naps: 0, onNap: null, t: 1798000000000 }; /* a held clock: each nap moves it on */
-  const ctx = { SHARED_SETTINGS: { lockWait: { try: 5000, block: 30000, yield: 2000, nap: 250 } }, POST_WROTE: false, String, Math, JSON, Date: { now: () => S.t },
+  const ctx = { SHARED_SETTINGS: { lockWait: { try: 2000, block: 30000 } }, POST_WROTE: false, String, Math, JSON, Date: { now: () => S.t },
     LockService: { getScriptLock: () => ({ tryLock: () => (S.held ? false : (S.held = true)), waitLock: () => { if (S.held) throw new Error('held'); S.held = true; }, releaseLock: () => { S.held = false; } }) },
     CacheService: { getScriptCache: () => ({ get: k => (k in S.cache ? S.cache[k] : null), put: (k, v) => { S.puts++; S.cache[k] = v; }, remove: k => { delete S.cache[k]; } }) },
-    Utilities: { sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy' };
+    Utilities: { getUuid: () => 'u' + S.t, sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy' };
   let src = read('backend/write-lock.gs');
   if (plant && plant.edit) src = plant.edit(src);
   vm.createContext(ctx); vm.runInContext(src + '\nthis.W = withWriteLock_; this.K = LOCK_WANT_KEY_;', ctx);
@@ -36,7 +36,7 @@ function run(read, tracked, plant) {
     /* and never for ever: at most lockWait.yield */
     b = box(read, plant); b.S.cache[b.K] = 'stuck'; ran = false;
     b.W(() => { ran = true; }, { block: true, yield: true });
-    if (!ran || b.S.naps > 2000 / 250 + 1) out.push('a background write waited past lockWait.yield for a person who never came (' + b.S.naps + ' naps)');
+    if (!ran || b.S.naps > 11) out.push('a background write waited past lockWait.try for a person who never came (' + b.S.naps + ' naps)');
   } catch (e) { out.push('backend/write-lock.gs did not run: ' + e.message); }
   return out;
 }

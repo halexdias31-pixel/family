@@ -5,7 +5,7 @@
    (default refuse_('err-busy', 'busy')). opts:
      wait        ms to try for the lock (settings.json lockWait: `try`, or `block` for a blocking hold);
      block       waitLock, and a lock not had goes ahead unlocked (the lock lapses on its own; the old behaviour);
-     yield       a background write (the library's rows, many chunks back to back): before each hold it waits, at most lockWait.yield ms, while a
+     yield       a background write (the library's rows, many chunks back to back): before each hold it waits, at most lockWait.try ms, while a
                  person's write is waiting for the lock, so a person's save never waits behind the whole import (live, 27 Dec: every task add
                  waited the full 30 s while papers were imported, and then went ahead unlocked);
      keepPayload true: a write made inside leaves the stored payload standing (POST_WROTE put back after the release, even on a throw);
@@ -48,15 +48,15 @@ function withWriteLock_(fn, opts) {
 const LOCK_WANT_KEY_ = 'lock:want';
 function lockWanted_(on, mine) {
   try { const c = CacheService.getScriptCache(), W = (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.lockWait) || {};
-    if (on) { const v = String(Date.now()) + ':' + Math.random().toString(36).slice(2, 8); c.put(LOCK_WANT_KEY_, v, Math.max(1, Math.ceil((W.yield || 20000) / 1000))); return v; }
+    if (on) { const v = Utilities.getUuid(); c.put(LOCK_WANT_KEY_, v, Math.ceil(W.block / 1000)); return v; /* said as long as a blocking wait lasts */ }
     if (mine && c.get(LOCK_WANT_KEY_) === mine) c.remove(LOCK_WANT_KEY_);
   } catch (e) { /* no cache: no priority, as before */ }
   return '';
 }
-/* A BACKGROUND WRITE WAITS while a person's is waiting, at most lockWait.yield ms in lockWait.nap ms naps. */
+/* A BACKGROUND WRITE WAITS while a person's is waiting, at most lockWait.try ms (what an ordinary write would wait), in tenths of it. */
 function lockYield_(W) {
-  try { const c = CacheService.getScriptCache(), until = Date.now() + (W.yield || 20000);
-    while (c.get(LOCK_WANT_KEY_) && Date.now() < until) Utilities.sleep(W.nap || 250);
+  try { const c = CacheService.getScriptCache(), until = Date.now() + W.try;
+    while (c.get(LOCK_WANT_KEY_) && Date.now() < until) Utilities.sleep(W.try / 10);
   } catch (e) { /* no cache: no priority, as before */ }
 }
 
