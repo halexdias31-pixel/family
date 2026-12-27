@@ -614,12 +614,15 @@ document.addEventListener('change', e => { const b = e.target; if (b && b.classL
 function photosTaken_(b, fs) {
   const f = b.closest('form'), P = photosOf_(f), k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
   const tags = f.querySelector('.photo-tags'), at = f.querySelector('.photo-at'), m = P.names.length - P.from + fs.length; let n = P.names.length - P.from;
-  fs.forEach(file => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: file.name })); });
+  fs.forEach((file, i) => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: sayRaw_({ w: 'photo-n-of', vars: { n: n + i + 1, m } }) })); }); /* a phone names every photo image.jpg: a chip says which photo it is, never the file's name */
   if (f.querySelector('.room-out')) { lazyJs_().then(() => roomPhotosTaken_(f, fs)); return; } /* the room organiser's own photos: made small, kept, their ids remembered (js/room-photos.js) */
-  if (f.querySelector('.lego-set')) lazyJs_().then(() => fs.reduce((p, file) => p.then(() => legoPhoto_(f, file)), Promise.resolve())); /* the LEGO check's own photos: its pieces found (js/lego-check.js) */
-  const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { n += 1; if (at) at.hidden = false; if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });
+  const lego = !!f.querySelector('.lego-set'), said = k => { if (at) { at.hidden = false; at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n: k, m } }); } };
+  /* the LEGO check's own photos: its pieces found (js/lego-check.js). "Photo N of M" says the photo being WORKED THROUGH, not one merely read
+     (owner, 25 Dec: the progress tag while photos are worked through); one photo that fails never stops the next (each caught on its own) */
+  if (lego) lazyJs_().then(() => fs.reduce((p, file, i) => p.then(() => { said(n + i + 1); return legoPhoto_(f, file); }).catch(() => null), Promise.resolve()));
+  const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { if (!lego) said(i + 1 + n);
       if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
-      next(i + 1); }; rd.readAsDataURL(fs[i]); };
+      next(i + 1); }; rd.onerror = () => next(i + 1); rd.readAsDataURL(fs[i]); };
   next(0); }
 /* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/lego-sets.json), photos in batches, and each batch closed
    by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */
