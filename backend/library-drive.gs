@@ -152,15 +152,15 @@ function libPackApply_(parsed, memo, step) {
   for (let k = 0; k < keys.length; k++) {
     const key = keys[k], def = LIB_FILES[key], th = libInTasks_(def);
     /* A FILE KEPT IN TASKS (library-tasks.gs): its rows by id, no sheet of its own. */
-    const held = th ? libTasks_(def) : null, sh = th ? null : libSheet_(def, 0);
-    const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : libIndex_(def, sh, '', null);
-    let foot = th ? 0 : Math.max(1, sh.getLastRow());
+    /* (a file on tabs: each id where it is, in whichever book holds it, backend/question-books.gs; a new or moving row written to its own book) */
+    const held = th ? libTasks_(def) : null, where = th ? null : libWhere_(def, '', null, true);
+    const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : where.at, foot = {};
     const c = counts[key] = { added: 0, replaced: 0, same: 0, deleted: 0 };
     for (let i = 0; i < parsed.plan[key].length; i++) {
       const one = parsed.plan[key][i];
       let row = at[one.id], prevCells = null, prev = {}, prevJson = null;
       if (row) {
-        if (!th) prevCells = sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0];
+        if (!th) prevCells = where.sheets[row.key].getRange(row.row, 1, 1, 3 + LIB_PARTS).getValues()[0];
         const have = th ? held[one.id] : libRowIn_(prevCells);
         prevJson = have.json;
         try { prev = JSON.parse(have.json) || {}; } catch (err) { return { error: key + ' ' + one.id + ': the row in ' + def.tab + ' is not readable JSON — nothing was written' }; }
@@ -180,9 +180,13 @@ function libPackApply_(parsed, memo, step) {
       if (self && self.flag) flagged.push(one.id + ': ' + self.flag);
       if (row && prevJson === json) { c.same++; continue; }
       if (th) { if (row) c.replaced++; else { c.added++; at[one.id] = 1; } writes.push({ key: key, th: true, prev: row ? held[one.id] : null, item: { id: one.id, json: json, sum: libSum_(json) } }); continue; }
-      if (row) c.replaced++;
-      else { foot++; row = foot; at[one.id] = row; c.added++; }
-      writes.push({ key: key, sh: sh, row: row, prevCells: prevCells, item: { id: one.id, json: json, sum: libSum_(json) } });
+      const to = libShelfFor_(def, one.id, 0), was = row, here = !!was && was.key === to.key;
+      if (row) c.replaced++; else c.added++;
+      if (!(to.key in foot)) foot[to.key] = Math.max(1, to.sh.getLastRow());
+      const r = here ? was.row : ++foot[to.key];
+      at[one.id] = { key: to.key, row: r, own: true };
+      /* (a row still in another book, mid-move: written to its own, and its old cells emptied once the new row reads back) */
+      writes.push({ key: key, sh: to.sh, row: r, prevCells: here ? prevCells : null, old: was && !here ? { sh: where.sheets[was.key], row: was.row } : null, item: { id: one.id, json: json, sum: libSum_(json) } });
     }
   }
   /* WRITE, THEN READ BACK — the copy's own check (libCopy_): the id, the stored checksum, the checksum of what the cells hold. */
@@ -192,7 +196,7 @@ function libPackApply_(parsed, memo, step) {
       run(() => {
         const ths = writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => w.th);
         keys.forEach(key => { const of = ths.filter(w => w.key === key); if (of.length) { const why = libTasksPut_(LIB_FILES[key], of.map(w => w.item)); if (why) throw new Error(why); } });
-        writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th).forEach(w => { libSheet_(LIB_FILES[w.key], w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
+        writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th).forEach(w => { libGrow_(w.sh, w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
         try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
       });
     }
@@ -223,6 +227,9 @@ function libPackApply_(parsed, memo, step) {
     }));
     return { error: bad + (restored ? ' — every row of this file was put back as it was' : ' — AND PUTTING THE ROWS BACK FAILED: check the lib_ tabs') };
   }
+  /* every row read back from its own book: the copy it left in another emptied (never deleted: row numbers stay) */
+  { const olds = writes.filter(w => w.old), blank = new Array(3 + LIB_PARTS).fill('');
+    for (let i = 0; i < olds.length; i += LIB_ROWS_PER_LOCK) run(() => olds.slice(i, i + LIB_ROWS_PER_LOCK).forEach(w => w.old.sh.getRange(w.old.row, 1, 1, 3 + LIB_PARTS).setValues([blank]))); }
   /* THE LEDGER MIRRORS THE LIBRARY (owner, 17 Nov: unify): a row whose id the live public file no longer has is emptied — only past libMayEmpty_. */
   const unreleased = Object.keys(parsed.cards).reduce((t, key) => t + Object.keys(parsed.cards[key]).length, 0);
   keys.forEach(key => {
@@ -234,13 +241,15 @@ function libPackApply_(parsed, memo, step) {
     const why = libMayEmpty_(Object.keys(pub).length, parsed.declared[key], unreleased, gone.length);
     if (why) { flagged.push(def.tab + ': ' + gone.length + ' rows not in ' + def.file + ' left — ' + why); return; }
     if (libInTasks_(def)) { run(() => libTasksCut_(def, gone)); counts[key].emptied = gone.length; return; }
-    const sh = libSheet_(def, 0), blank = new Array(3 + LIB_PARTS).fill('');
-    for (let i = 0; i < gone.length; i += LIB_ROWS_PER_LOCK) run(() => gone.slice(i, i + LIB_ROWS_PER_LOCK).forEach(id => sh.getRange(at[id], 1, 1, 3 + LIB_PARTS).setValues([blank])));
+    const W = libWhere_(def, '', null, true), blank = new Array(3 + LIB_PARTS).fill('');
+    for (let i = 0; i < gone.length; i += LIB_ROWS_PER_LOCK) run(() => gone.slice(i, i + LIB_ROWS_PER_LOCK).forEach(id => W.sheets[at[id].key].getRange(at[id].row, 1, 1, 3 + LIB_PARTS).setValues([blank])));
     counts[key].emptied = gone.length;
   });
   return { counts: counts, written: writes.length, flagged: flagged };
 }
 
+/* a tab made as tall as row `n` (a range past the grid throws) */
+function libGrow_(sh, n) { if (sh.getMaxRows() < n && typeof sh.insertRowsAfter === 'function') sh.insertRowsAfter(sh.getMaxRows(), n - sh.getMaxRows()); }
 /* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
 const LIB_DRIVE_ = { rowsPerLock: 20, goneMin: 20, httpOk: 200, holdMs: 10000, holdAutoMs: 5000, holdByHandMs: 15000 };
 const LIB_ROWS_PER_LOCK = LIB_DRIVE_.rowsPerLock;

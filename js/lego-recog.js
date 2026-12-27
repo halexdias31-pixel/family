@@ -310,6 +310,8 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
     opt = opt || {};
     var seg = segment(img, { mmPerPx: K.mmPerPx, within: opt.within }), W = K.weights, miss = W.len * K.sizeGate[0] + W.wid * K.sizeGate[1] + W.fill + W.pic;
     var ms = seg.regions.filter(function (r) { return r.x0 > 0 && r.y0 > 0 && r.x1 < seg.w - 1 && r.y1 < seg.h - 1; }).map(function (r) { return measure(seg, r, 1); });
+    // what the photo is, for borrowing a scale (js/lego-check.js scaleUse): its size, its surface's colour, how many pieces were found
+    if (opt.seen) { opt.seen.w = seg.w; opt.seen.h = seg.h; opt.seen.surface = seg.sheet; opt.seen.of = ms.length; opt.seen.textured = seg.textured; }
     if (ms.length < K.scaleMin) return null;
     var RL = new Float32Array(refs.length), RW = new Float32Array(refs.length), pic = ms.map(function () { return new Float32Array(refs.length).fill(-1); });
     refs.forEach(function (r, j) { RL[j] = Math.log(r.len); RW[j] = Math.log(r.wid); });
@@ -320,11 +322,15 @@ const LEGO_RECOG_ = { byte: 255, byteSrc: '8-bit channels', srgbKnee: 0.04045, s
           if (P[j] < 0) P[j] = picDist(m, refs[j]); d += W.pic * P[j]; if (d < best) best = d; }
         tot += best; if (best < miss) n++; });
       return { s: s, cost: tot, n: n }; }
-    var step = K.bin / 2, best = null, x, c;
-    for (x = Math.log(K.scaleRange[0]); x <= Math.log(K.scaleRange[1]); x += step) { c = score(Math.exp(x)); if (!best || c.cost < best.cost) best = c; }
+    var step = K.bin / 2, best = null, x, c, coarse = [];
+    for (x = Math.log(K.scaleRange[0]); x <= Math.log(K.scaleRange[1]); x += step) { c = score(Math.exp(x)); coarse.push(c); if (!best || c.cost < best.cost) best = c; }
     var mid = Math.log(best.s);
     for (x = mid - step; x <= mid + step; x += step / K.scaleFine) { c = score(Math.exp(x)); if (c.cost < best.cost) best = c; }
-    return best.n >= K.scaleMin ? { mmPerPx: best.s, matched: best.n, of: ms.length, from: 'pieces' } : null;
+    // HOW SURE THE SCALE IS: its sharpness, the cheapest scale more than a size gate away over the best (1: as good a scale elsewhere, flat,
+    // e.g. twice as far with pieces half the size; a pattern's blobs fit any scale alike), and the share of what was found that matched a part
+    var far = coarse.filter(function (q) { return Math.abs(Math.log(q.s / best.s)) > K.sizeGate[0]; }).reduce(function (a, q) { return Math.min(a, q.cost); }, Infinity);
+    var sharp = best.cost > 0 ? far / best.cost : Infinity, share = best.n / ms.length;
+    return best.n >= K.scaleMin ? { mmPerPx: best.s, matched: best.n, of: ms.length, sharp: sharp, share: share, textured: !!seg.textured, from: 'pieces' } : null;
   }
   var api = { RULERS: RULERS, scaleFromPieces: scaleFromPieces, scaleFromSheet: scaleFromSheet, scaleFromBox: scaleFromBox, binOf: binOf, binsNear: binsNear, pack: pack, unpack: unpack, lab: lab, segment: segment, measure: measure, palette: palette, colourOf: colourOf, partOf: partOf, recognise: recognise, decide: decide, again: again, picDist: picDist, K: K };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoRecog = api;
