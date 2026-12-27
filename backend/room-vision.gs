@@ -107,7 +107,7 @@ function roomAnswer_(body, v) {
   const ask = photos.map((p, j) => (p ? j : -1)).filter(j => j >= 0);
   let got = [];
   if (ask.length) { try { got = A.see(ask.map(j => photos[j]), kinds, k.got); } catch (e) { return { error: adaptSaid_(e.message, [k.got.ANTHROPIC_KEY]), why: 'fetch' }; } }
-  ask.forEach((j, x) => { const i = todo[j]; answers[i] = got[x] || null; if (got[x] && cache) try { cache.put(ck(ids[i]), JSON.stringify(got[x]), RV_().cacheSeconds); } catch (e) {} });
+  ask.forEach((j, x) => { const i = todo[j]; answers[i] = got[x] || null; if (got[x] && cache) try { cache.put(ck(ids[i]), JSON.stringify(got[x]), CORE_.cacheS); } catch (e) {} });
   const room = roomMerge_(answers.map(a => a || null));
   if (!room.photos) return errOf_('err-not-found', 'unseen');
   return { success: true, room, asked: ids.length };
