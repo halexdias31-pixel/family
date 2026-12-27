@@ -22,7 +22,7 @@ const MIGRATIONS = [
     what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",
     change: () => luluQuoteJob_() },
   /* DRAWINGS OUT OF THE QUESTIONS BOOK (26 Dec: 70 MB, two thirds <svg> text; every papers pack refused): each row's drawings kept once as Drive files, a reference in their place, a batch a run (backup first). */
-  { id: 'svg-out-26dec', proof: () => proofSvgOut_(), backups: ['backup_svg_out_26dec'], retry: true,
+  { id: 'svg-out-26dec', proof: () => proofSvgOut_(), backups: ['backup_svg_out_26dec'], retry: true, outsideHold: true, /* its reads and proof of the whole book off the write lock; migrate_ locks its writes (setup.gs) */
     what: 'each library question whose words hold a drawing has it kept once as a Drive file, a short reference in its place; the words served are exactly as before (each row checked before and after)',
     change: () => svgOutJob_() },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
