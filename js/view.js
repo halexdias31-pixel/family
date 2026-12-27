@@ -745,10 +745,10 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
   const u = I.tap * (r - l) / I.width;
   objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t), hw = Math.max(r.w, u), hh = Math.max(r.h, u), hit = [r.x + (r.w - hw) / 2, r.y + (r.h - hh) / 2, hw, hh];
     over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape), 'data-room-hit': bare ? null : hit.map(n1).join(' ') },
-      html: solid(boxOf(o), shape) }) });
+      html: '' + solid(boxOf(o), shape) }) });
     if (!bare) taps.push({ key: o.key, html: '<rect class="room-hit" data-room-for="' + o.t.i + '" x="' + n1(hit[0]) + '" y="' + n1(hit[1]) + '" width="' + n1(hw) + '" height="' + n1(hh) + '" fill="transparent" stroke="none"></rect>' }); });
   /* TAP AREAS BENEATH EVERY DRAWING (owner, 27 Dec: the stationery pot's tap selected the desk lamp, the dumbbells' a shelf): an object's
-     finger-sized area is drawn under the whole picture, so wherever a drawn thing shows, the tap is that thing (the drawing's own order
+     finger-sized area is drawn under the whole picture, so wherever a drawing shows, the tap is what is drawn (the drawing's own order
      decides), and an area only catches the empty margin round its object. roomTapOf_ reads it. tools/checks/room-tap-order.js */
   taps.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).forEach(o => parts.push(o.html));
   /* painter's order from the geometry (owner, 26 Dec: the shelf above covers what stands below it): each stack, low to high, a board then what stands on it */
