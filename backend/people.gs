@@ -1111,12 +1111,21 @@ function adminPersonDelete_(t, r) {
    with him, never from checking his email): whoever the settings task (settings.json siteTask, made by site-task-12dec) is made by or shared
    with, by the one sharing rule. The sign-in entry and `myProfile` carry `site: true` to them, which the phone's
    may_('site') reads. Read once a request (`_cache`). tools/checks/owner-ratchet.js. because: should.private+persons */
+/* KEPT A MINUTE ACROSS REQUESTS (instant feel, 27 Dec: live, every signed-in request read the whole tasks tab, 0.2-1.5 s, before anything else,
+   only to learn who holds the site; and again inside the docket lock after its clearCache): in the script cache under SITE_HOLDERS_KEY_ for
+   LEDGER_STAMP's own minute; any write recorded on the settings task drops it at once (core.gs recordWrite_), so a hand edit of the sheet
+   is the only change that can take up to that minute, as the kept payloads already do. tools/checks/site-holders-kept.js. because: should.now */
+const SITE_HOLDERS_KEY_ = 'site:holders', SITE_HOLDERS_S_ = 60;
 function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
+  let c = null; try { c = CacheService.getScriptCache(); const v = c.get(SITE_HOLDERS_KEY_); if (v) return (_cache.siteHolders_ = JSON.parse(v)); } catch (err) { /* read it fresh */ }
   let t = null;
   try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
-  return (_cache.siteHolders_ = t ? taskOwners_(taskKind_('task'), t).map(key) : []);
+  const out = _cache.siteHolders_ = t ? taskOwners_(taskKind_('task'), t).map(key) : [];
+  if (t) try { if (c) c.put(SITE_HOLDERS_KEY_, JSON.stringify(out), SITE_HOLDERS_S_); } catch (err) { /* kept for this request only */ }
+  return out;
 }
+function siteHoldersDrop_() { try { CacheService.getScriptCache().remove(SITE_HOLDERS_KEY_); } catch (err) { /* it lapses in a minute */ } }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 /* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */
 const siteHolderRow_ = () => readKind_('person').rows.find(r => holdsSite_(r)) || null;
