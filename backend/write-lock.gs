@@ -5,6 +5,9 @@
    (default refuse_('err-busy', 'busy')). opts:
      wait        ms to try for the lock (settings.json lockWait: `try`, or `block` for a blocking hold);
      block       waitLock, and a lock not had goes ahead unlocked (the lock lapses on its own; the old behaviour);
+     yield       a background write (the library's rows, many chunks back to back): before each hold it waits, at most lockWait.yield ms, while a
+                 person's write is waiting for the lock, so a person's save never waits behind the whole import (live, 27 Dec: every task add
+                 waited the full 30 s while papers were imported, and then went ahead unlocked);
      keepPayload true: a write made inside leaves the stored payload standing (POST_WROTE put back after the release, even on a throw);
                  'after': the same, but only once `fn` has returned. */
 /* ONE HOLD PER RUN (4 Dec): a lock taken inside a held one runs at once and releases nothing, so the outer hold is never let go early (a
@@ -16,8 +19,14 @@ function withWriteLock_(fn, opts) {
   const lock = LockService.getScriptLock();
   const W = (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.lockWait) || {};
   const w0 = Date.now(); /* the wait itself, in a debugTiming run's reads (dopost.gs) */
-  if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
-  else if (!lock.tryLock(o.wait || W.try)) return o.busy ? o.busy() : refuse_('err-busy', 'busy');
+  /* A PERSON GOES FIRST (instant feel, 27 Dec): a write that cannot have the lock at once says so (lockWanted_) while it waits; a background
+     write yields to it before taking the lock. Uncontended, nothing more is done. tools/checks/lock-person-first.js. because: should.now */
+  if (o.yield) lockYield_(W);
+  const had = !o.yield && lock.tryLock(0), mine = had || o.yield ? '' : lockWanted_(true);
+  if (had) { /* had at once */ }
+  else if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
+  else if (!lock.tryLock(o.wait || W.try)) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
+  if (mine) lockWanted_(false, mine);
   if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) READ_LOG_.push(['(lock wait)', Date.now() - w0]);
   const wroteBefore = POST_WROTE;
   let out;
@@ -32,6 +41,23 @@ function withWriteLock_(fn, opts) {
   }
   if (o.keepPayload === 'after' && POST_WROTE && !wroteBefore) POST_WROTE = false;
   return out;
+}
+
+/* A PERSON'S WRITE WAITING FOR THE LOCK, in the script cache (one key, the latest waiter's stamp, lapsing on its own): `on` says it and answers
+   the stamp; off drops it only if it is still this waiter's own. Never fails a write. */
+const LOCK_WANT_KEY_ = 'lock:want';
+function lockWanted_(on, mine) {
+  try { const c = CacheService.getScriptCache(), W = (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.lockWait) || {};
+    if (on) { const v = String(Date.now()) + ':' + Math.random().toString(36).slice(2, 8); c.put(LOCK_WANT_KEY_, v, Math.max(1, Math.ceil((W.yield || 20000) / 1000))); return v; }
+    if (mine && c.get(LOCK_WANT_KEY_) === mine) c.remove(LOCK_WANT_KEY_);
+  } catch (e) { /* no cache: no priority, as before */ }
+  return '';
+}
+/* A BACKGROUND WRITE WAITS while a person's is waiting, at most lockWait.yield ms in lockWait.nap ms naps. */
+function lockYield_(W) {
+  try { const c = CacheService.getScriptCache(), until = Date.now() + (W.yield || 20000);
+    while (c.get(LOCK_WANT_KEY_) && Date.now() < until) Utilities.sleep(W.nap || 250);
+  } catch (e) { /* no cache: no priority, as before */ }
 }
 
 /* A REFUSAL THAT WROTE NOTHING SAYS SO, in these words. */
