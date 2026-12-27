@@ -511,8 +511,16 @@ function sharedProfiles_(meId) {
   try { rows = readKind_('person').rows; } catch (err) { return []; }
   /* LINKED BOTH WAYS (owner, 27 Dec: a child typing their linked parent's handle got "Not found"): a row whose set holds me, and every id
      in my own row's set (the parent who made a child's profile is the child's too). tools/checks/linked-both-ways.js */
-  const mine = rows.filter(r => pidOf_(r) === me).map(profileSet_)[0] || [];
+  /* (and a family link, both ways once accepted (live walk, 27 Dec: a fresh child and the parent who accepted them had empty families; the
+     link is a `family_link` row, post-signin.gs postSignUp_ / postParentAccept_, never the profile's set) */
+  const mine = (rows.filter(r => pidOf_(r) === me).map(profileSet_)[0] || []).concat(familyLinked_(me));
   return rows.filter(r => pidOf_(r) !== me && (profileSet_(r).indexOf(me) !== -1 || mine.indexOf(pidOf_(r)) !== -1));
+}
+/* THE PEOPLE AN ACCEPTED FAMILY LINK JOINS TO SOMEBODY: their parents' and their children's ids (`family_link` rows, accepted). */
+function familyLinked_(meId) {
+  const me = S(meId); let rows = [];
+  try { rows = readKind_('family_link').rows; } catch (err) { return []; }
+  return rows.filter(linkAccepted_).map(r => (parentIdOf_(r) === me ? childIdOf_(r) : childIdOf_(r) === me ? parentIdOf_(r) : '')).filter(Boolean);
 }
 /* THE PEOPLE A PROFILE IS SHARED WITH (its `made_by` and `shared_with` ids, itself left out), as rows. */
 function profileSet_(row) {
