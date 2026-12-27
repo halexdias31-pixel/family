@@ -285,6 +285,7 @@ function storeRead_(name, kinds) {
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
 /* change a different detail of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
+  if (row && (S(row.task_id) === SITE_TASK || S(row.id) === SITE_TASK) && typeof siteHoldersDrop_ === 'function') siteHoldersDrop_(); /* the one store write: who holds the site asked afresh */
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
   if (fields && th) {
@@ -466,6 +467,7 @@ const RECORD_SECRET_ = /pin|token|secret|session|hash|password/i;
 const recordCells_ = r => { const o = {}; Object.keys(r || {}).forEach(k => { if (k.charAt(0) !== '_' && !RECORD_SECRET_.test(k) && r[k] !== '' && r[k] != null) o[k] = r[k] instanceof Date ? r[k].toISOString() : r[k]; }); return o; };
 function recordWrite_(t, row, what, fields) {
   if (t && SETTINGS_TABS_.indexOf(t.tab) !== -1) settingsTouched_();
+  { const r0 = row || {}; if ((S(r0.task_id) === SITE_TASK || S(r0.id) === SITE_TASK) && typeof siteHoldersDrop_ === 'function') siteHoldersDrop_(); } /* who holds the site, asked afresh (people.gs siteHolders_) */
   const kept = what === 'delete';
   if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
   const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
@@ -746,8 +748,10 @@ const PAYLOAD_TTL  = CORE_.cacheS;    /* seconds — six hours, the CacheService
 const CACHE_CHUNK  = CORE_.cacheChunk;    /* under the 100KB ceiling, with room for the key and the overhead  */
 const CACHE_TAG    = 'pay:';
 
+/* (asked of the service once a run: each ask is a service call, 27 Dec) */
+let SCRIPT_CACHE_ = null;
 function payloadCache_() {
-  try { return CacheService.getScriptCache(); } catch (err) { return null; }
+  try { return SCRIPT_CACHE_ || (SCRIPT_CACHE_ = CacheService.getScriptCache()); } catch (err) { return null; }
 }
 
 /** The whole body under `key`, or '' if any part of it is missing. */
