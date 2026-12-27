@@ -6,7 +6,7 @@
    word files are out of scope, and generated files are not tracked. A ratchet (1: js/games.js's Flappy Bird canvas label, the games' own file; lower it when that reads the task's title as the other boards do), with tools/checks/js-literals.js (colours and sizes) and the words
    total (tools/checks/schema.js). Planted: a typed fallback title; a typed word on a pill. because: owner */
 'use strict';
-const MAX = 1, OUT_OF_SCOPE = /^js\/(?:kinds|settings|words-lang|words)\.js$/, SHOWN = /\b(?:text|title|label|placeholder|say|html|alt)\s*:\s*$/;
+const MAX = 0, OUT_OF_SCOPE = /^js\/(?:kinds|settings|words-lang|words)\.js$/, SHOWN = /\b(?:text|title|label|placeholder|say|html|alt)\s*:\s*$/;
 const LIT = /(['"`])([A-Z][a-z]+(?: [A-Za-z]+)*)\1/g;
 const PLANTS = {
   fallback: (f, s) => f === 'js/shared-time.js' ? s + "\nconst planted_ = it => String(it.title || '') || 'Nameless';" : s,

@@ -29,17 +29,31 @@ const newTaskOf_ = x => !!(x && x._sign === 'new');
    off, settings.json taskCreate). Held on the card as its tags until Write… adds the task with them through the one add. */
 const NEW_DETAILS_ = () => (SHARED_SETTINGS.newTask || {}).details || [];
 const NEW_MAKES_ = () => Object.keys(TASK_KINDS.activity || {}).filter(a => (TASK_KINDS.activity[a] || {}).make === true); /* the activities anyone can make their own task of (schema.json `make`) */
-const NEW_ = { said: '', busy: false, has: {}, last: '' }; /* `last`: the task just added, whose optional tags follow */
+const NEW_ = { said: '', busy: false, has: {}, last: '', adding: null }; /* `last`: the task just added, whose optional tags follow */
 const newIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + (d.getHours() || d.getMinutes() ? 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
 /* A TAG ON THE TASK JUST ADDED (owner, 25 Dec): its due (a day or moment, by the one date reader dateOf_; a past or unread date said, never
    guessed), its notes, a person (a first name or handle each), written onto it at once (backend post-account.gs postDocketImport_ `edit`). */
+/* A TAG'S VALUE AS SENT: a when or deadline by the one date reader, today or later, else null (said); anything else as typed. */
+const newTagVal_ = (f, v) => { if (f !== 'when' && f !== 'deadline') return v; const d = dateOf_(v, true), day = new Date(); day.setHours(0, 0, 0, 0); return !d || d < day ? null : newIso_(d); };
+/* THE TAGS SHOW AT ONCE (live walk, 26 Dec: When, Notes and People came only after the 5-15 s add): Enter puts the task on the card as added
+   (NEW_.last) and its tags under it straight away; the add is saving in place (NEW_.adding), and a tag typed meanwhile waits for it, then is
+   sent. An add that fails takes them away and says why. tools/checks/new-task-at-once.js */
 function newTaskEdit_(f, v) {
-  let val = v;
-  if (f === 'when' || f === 'deadline') { const d = dateOf_(v, true), day = new Date(); day.setHours(0, 0, 0, 0);
-    if (!d || d < day) { NEW_.said = { w: 'new-task-date' }; paint(); return; } val = newIso_(d); }
-  if (!NEW_.last) return; NEW_.busy = true; NEW_.said = v; paint(); /* A SEND SAYS IT IS WAITING (live walk, 26 Dec): tools/checks/new-task-waits.js */
-  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', edit: NEW_.last, f, v: val }), { again: () => newTaskEdit_(f, v), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
-    .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) NEW_.has[f] = [].concat(NEW_.has[f] || [], v); paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  const val = newTagVal_(f, v); if (val == null) { NEW_.said = { w: 'new-task-date' }; paint(); return; }
+  if (!NEW_.last) return; const last = NEW_.last; NEW_.busy = true; NEW_.said = v; paint(); /* A SEND SAYS IT IS WAITING (live walk, 26 Dec): tools/checks/new-task-waits.js */
+  Promise.resolve(NEW_.adding).then(ok => { if (ok === false || NEW_.last !== last) { NEW_.busy = false; paint(); return; }
+    return saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', edit: last, f, v: val }), { again: () => newTaskEdit_(f, v), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
+      .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) NEW_.has[f] = [].concat(NEW_.has[f] || [], v); paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); }); });
+}
+/* A SHARED TASK'S TAG (owner.json Sharing: full access; the same tags as the New task card's, settings.json newTask): typed on its Share and
+   Enter, written to the one stored task by the backend (post-account.gs docketSharedEdit_), whoever made it; then the tasks loaded again. */
+const SHARED_SAID_ = {};
+function sharedEdit_(sid, f, v, box) {
+  v = String(v || '').normalize('NFKC').replace(/\s+/g, ' ').trim(); if (!USER || !sid || !v) return;
+  const val = newTagVal_(f, v); if (val == null) { SHARED_SAID_[sid] = { w: 'new-task-date' }; paint(); return; }
+  if (box) box.value = ''; SHARED_SAID_[sid] = v; paint(); /* what was typed stays in view while it is sent */
+  saved_(api({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', shared: sid, f, v: val }), { again: () => sharedEdit_(sid, f, v), undo: e => { SHARED_SAID_[sid] = e || { w: 'no-connection-retry' }; } })
+    .then(d => { if (!d) { paint(); return; } SHARED_SAID_[sid] = d.error || { w: 'saved' }; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
 }
 function newTaskAnswer_(typed, box, f) {
   const v = String(typed || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
@@ -49,9 +63,14 @@ function newTaskAnswer_(typed, box, f) {
   if (f && NEW_DETAILS_().indexOf(f) !== -1) { newTaskEdit_(f, v); return; }
   /* WHAT WAS TYPED STAYS IN VIEW WHILE IT IS SENT (live walk, iPhone 13, 26 Dec: the box emptied and the card said only how to type a task
      for the ~9 s the backend took, as if nothing was taken): the card says the words sent until the answer. tools/checks/new-task-waits.js */
-  const has = {}; NEW_.busy = true; NEW_.said = v; paint();
-  saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
-    .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error ? d.error : d.said || ''; if (!d.error) { NEW_.has = {}; NEW_.last = v; } paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  /* ITS OWN CARD AT ONCE, THE BLANK CARD EMPTY AGAIN (live walk, iPhone 13, 27 Dec; as Google Tasks): the task is drawn in the list from Enter
+     (view.js askPendingAdd_), above the blank card, which is ready for the next; a failed add takes it out and the card says why. */
+  const k = Object.keys(KINDS_()).find(n => [].concat((KINDS_()[n].ask || {}).from || []).some(a => a.item === 'docket:fetch')) || 'task' /* the kind its add lands in: the one asked from the docket */, mine = askPendingAdd_(k, v);
+  const has = {}; NEW_.said = ''; NEW_.has = {}; NEW_.last = v; /* the tags at once, the add saving in place (newTaskEdit_ waits for it) */
+  let done = null; NEW_.adding = new Promise(r => { done = r; }); paint();
+  const failed = said => { askPendingDrop_(k, mine); if (NEW_.last === v) { NEW_.last = ''; NEW_.has = {}; } NEW_.said = said; done(false); };
+  saved_(api(Object.assign({ action: 'task', what: 'docket', door: 'fetch', personId: USER.personId || USER.person_id || '', words: v }, has, has.people ? { people: JSON.stringify(has.people) } : {})), { again: () => newTaskAnswer_(v, null), undo: e => failed(e || { w: 'no-connection-retry' }) })
+    .then(d => { if (!d) { paint(); return; } if (d.error) failed(d.error); else { done(true); } paint(); if (!d.error) Promise.resolve().then(() => load()).then(() => kindAsks_()).catch(e => loadFailed_(String((e && e.message) || e))); }); /* its own rows asked afresh (never a kept copy of the payload's asks) */
 }
 /* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
@@ -88,7 +107,7 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   (a => USER && a.length ? pill_('line', { text: { w: 'parent-asks', vars: { who: a.map(h => '@' + h).join(', ') } } }) : null)((DATA.parentAsks || []).filter(h => (SIGN.accepted || []).indexOf(h) === -1)),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }) : taskCardOf_({ pic: '\u{270F}\u{FE0F}', title: say_({ w: 'new-task' }), html: [
-  pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_.last ? [pill_('line', { text: NEW_.last })] : [], NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
+  pill_('line', { text: NEW_.said || { w: 'new-task-how' } })].concat(NEW_DETAILS_().map(f => [].concat(NEW_.has[f] || []).map(t => pill_('line', { text: String(t) }))).flat(),
   [pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: NEW_TASK_ID, sign: 'new' }, label: { w: 'new-task' }, hint: { w: 'write' } }) }) })],
   NEW_.last && !NEW_.has.image && switchOn_('taskCreate') ? [pill_('row', { html: pill_('typed', { attrs: { type: 'file', accept: 'image/*', class: 'new-task-pic', 'aria-label': sayRaw_({ w: 'task-photos' }) } }) })] : [], /* a picture makes it a post (newTaskPic_) */
   NEW_.last && !NEW_.has.activity ? [pill_('row', { html: NEW_MAKES_().map(a => pill_('choice', { do: 'new-activity', data: { v: a }, text: TASK_KINDS.activity[a].noun })) })] : [], /* what it is: a LEGO check, a room organiser (kinds `make`) */
@@ -100,8 +119,8 @@ const signCard_ = x => !newTaskOf_(x) ? taskCardOf_({ pic: '\u{1F511}', title: s
 function newTaskPic_(file) {
   if (!USER || NEW_.busy || !NEW_.last || !file || !/^image\//.test(file.type || '') || !switchOn_('taskCreate')) return;
   const last = NEW_.last; NEW_.busy = true; NEW_.said = file.name || { w: 'task-photos' }; paint(); /* what was chosen stays in view while it is sent */
-  const send = data => saved_(api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || USER.person_id || '', edit: last, name: (file.name || 'picture').replace(/\.[^.]*$/, '') + '.jpg', mime: 'image/jpeg', data }), { again: () => send(data), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
-    .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) NEW_.has.image = [file.name || '']; paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); });
+  const send = data => Promise.resolve(NEW_.adding).then(ok => (ok === false || NEW_.last !== last ? (NEW_.busy = false, paint()) : saved_(api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || USER.person_id || '', edit: last, name: (file.name || 'picture').replace(/\.[^.]*$/, '') + '.jpg', mime: 'image/jpeg', data }), { again: () => send(data), undo: e => { NEW_.busy = false; NEW_.said = e || { w: 'no-connection-retry' }; } })
+    .then(d => { NEW_.busy = false; if (!d) { paint(); return; } NEW_.said = d.error || ''; if (!d.error) { NEW_.has.image = [file.name || '']; if (d.file && typeof PHOTO_KEPT_ === 'object') PHOTO_KEPT_[d.file] = 'data:image/jpeg;base64,' + data; /* DRAWN AT ONCE FROM THE PHONE'S OWN COPY (live walk, 26 Dec: a new post's picture took ~10 s, asked back of Drive by photo:fetch): the picture just sent is the one the card wears, kept for the visit. tools/checks/post-pic-local.js */ } paint(); if (!d.error) Promise.resolve().then(() => load()).catch(e => loadFailed_(String((e && e.message) || e))); }))); /* after its task's add (NEW_.adding) */
   const img = new Image(), url = URL.createObjectURL(file);
   img.onload = () => { const P = SHARED_SETTINGS.postPicture || {}, L = P.width * P.ratio, k = Math.min(1, L / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); send(String(c.toDataURL('image/jpeg', P.quality)).split(',')[1] || ''); };
@@ -109,7 +128,7 @@ function newTaskPic_(file) {
   img.src = url;
 }
 document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('new-task-pic') && b.files && b.files[0]) { newTaskPic_(b.files[0]); b.value = ''; } });
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t, t.dataset.f); else signAnswer_(t.value, t); } });
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); if (t.dataset.sign === 'new') newTaskAnswer_(t.value, t, t.dataset.f); else if (t.dataset.sign === 'shared') sharedEdit_(t.dataset.sid, t.dataset.f, t.value, t); else signAnswer_(t.value, t); } });
 /* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
 /* ONE SIGN FLOW (owner, point 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to

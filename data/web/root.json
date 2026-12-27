@@ -1,0 +1,6 @@
+{
+  "about": "THE LEARNING WEB'S ONE ROOT (owner, 25 Dec: the first premise is God, the Logos; all knowledge flows from it). Every step in data/web/*.json rests, by one route, on this one. Format and rules: tools/checks/web-core.js.",
+  "steps": [
+    { "claim": "God, the Logos, is the source from which all knowledge flows.", "on": null, "rule": "given" }
+  ]
+}
