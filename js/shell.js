@@ -692,7 +692,10 @@ const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|
    from it even once allowed, so it never played): its picture (Drive's thumbnail of the file), a play mark over it, and a tap opens the file's
    own page in a tab of its own (on an iPhone the Drive app), where it streams. A picture that will not load leaves the play mark. */
 const playHref_ = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[\w-]+)\/(?:preview|edit)\b.*$/, '$1/view');
-const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') };
+/* A REEL (owner, 26 Dec: "they click it and scroll up and down"): a file of the tall type (settings.json videos.tall) marks its picture tall; the
+   page then draws it a screen high, and a list of nothing but reels snaps one card to a screen as the page scrolls (css/030-card.css), so
+   swiping up or down is the page's own scroll through the Finder's selection: no reels page, no list, no touch listener. tools/checks/reels.js */
+const playPill_ = (u, title, tall) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : ''), 'data-tall': tall ? '1' : null };
   return (pic !== h ? pill_('play', { attrs: a, html: '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" src="' + esc(pic) + '">' }) : '')
     + pill_('row', { html: pill_('play', { attrs: a, text: '\u25b6 ' + sayRaw_({ w: 'play' }) }) }); };
 /* A FILE'S OWN PICTURE (owner, 13 Dec: films and videos show a poster or the Drive thumbnail of the video file; no invented pictures): a
@@ -757,7 +760,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
   const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : taskPic_(cardPhoto_(x, C.photo))) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
-  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
+  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''), !!x.videoType && x.videoType === ((SHARED_SETTINGS.videos || {}).tall))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : draw ? (lazyJs_(), '') : ''; /* a draw in a file loaded on demand: asked for, the card drawn again once it is in */
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
