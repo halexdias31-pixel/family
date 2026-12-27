@@ -297,7 +297,57 @@ const gapOut = (z, w) => z.replace(new RegExp('(^|[^' + CFG.upper + CFG.lower + 
 /* AN ID IN PLAIN LETTERS (ids become file names and addresses): a letter outside a-z written as u and its code (ã: ue3) */
 const ascii = l => l.replace(/[^a-z]/g, c => 'u' + c.charCodeAt(0).toString(16));
 
-/* ---------- THE WEB ---------- */
+/* ---------- THE WEB ----------
+   ONE ROOT, ONE ROUTE (owner, 26 Dec: the web deepens without breaking): the root is the language's sounds (the premise); every other step rests
+   on exactly one step before it, by what that step says (its claim, `def`), never by how it was reached, so a deeper root later only adds steps
+   under it. The steps are one chain: each link (a sound and the letters that spell it), and between them each CONCEPT, born at the first level
+   whose questions ask it. A concept's `on` is the concept its claim needs (segmenting undoes blending; a word's job is seen in a sentence), so
+   their order is derived, never chosen; `kinds` are the questions that ask it. */
+const CONCEPTS = [
+  { id: 'alphabet', kinds: ['after', 'before', 'vowel', 'abc'] },
+  { id: 'blend', kinds: ['blend', 'aloud'] },
+  { id: 'segment', on: 'blend', kinds: ['count', 'first', 'last', 'middle', 'spell'] },
+  { id: 'tricky', on: 'blend', kinds: ['spell-tricky'] },
+  { id: 'rhyme', on: 'segment', kinds: ['rhyme', 'beats'] },
+  { id: 'split', on: 'blend', kinds: ['split'] },
+  { id: 'forms', on: 'blend', kinds: ['plural', 'ending'] },
+  { id: 'sentence', on: 'blend', kinds: ['order', 'mark', 'capital'] },
+  { id: 'verb', on: 'sentence', kinds: ['verb'] },
+  { id: 'meaning', on: 'blend', kinds: ['opposite', 'synonym', 'family', 'odd', 'homophone'] },
+  { id: 'days', on: 'blend', kinds: ['day-after', 'day-before'] },
+  { id: 'comprehension', on: 'sentence', kinds: ['passage', 'who'] },
+  /* KS2 GRAMMAR: a noun is seen in a sentence; what describes it after it; an adverb tells of a verb; a pronoun stands for a noun; prefixes and
+     suffixes are more forms; a clause has its own verb, and a comma parts clauses; tense is a verb's form; voice turns a tense about; Standard
+     English is which form goes with a pronoun */
+  { id: 'noun', on: 'sentence', kinds: ['noun'] },
+  { id: 'adjective', on: 'noun', kinds: ['adjective'] },
+  { id: 'adverb', on: 'verb', kinds: ['adverb'] },
+  { id: 'pronoun', on: 'noun', kinds: ['pronoun'] },
+  { id: 'prefix', on: 'forms', kinds: ['prefix'] },
+  { id: 'suffix', on: 'forms', kinds: ['suffix'] },
+  { id: 'clause', on: 'verb', kinds: ['clause'] },
+  { id: 'punctuation', on: 'clause', kinds: ['comma'] },
+  { id: 'tense', on: 'verb', kinds: ['tense'] },
+  { id: 'voice', on: 'tense', kinds: ['voice'] },
+  { id: 'standard', on: 'pronoun', kinds: ['standard'] }];
+/* THE TEXTS' WORDS, every token counted once over all the texts */
+let TOK = null; const TOKENS = () => TOK || (TOK = (() => { const o = {}; texts().forEach(t => t.sents.forEach(z => wordsOf(z).forEach(w => { o[w] = (o[w] || 0) + 1; }))); return o; })());
+/* THE PRONOUNS: the words the records give no class (and no base) that open the texts' sentences right before a verb, NOUN twice over, names aside */
+let PR = null; const PRON = () => PR || (PR = (() => { const o = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); if (w.length > 1 && isVerb(w[1])) o[w[0]] = (o[w[0]] || 0) + 1; }));
+  return new Set(Object.keys(o).filter(w => o[w] >= 2 * NOUN && rec(w) && !pos(w).length && !rec(w).of && !names().has(w))); })());
+/* WAS OR WERE after each pronoun, as the texts say it */
+let BEC = null; const BE = () => BEC || (BEC = (() => { const o = {}; texts().forEach(t => t.sents.forEach(z => { const w = wordsOf(z); for (let i = 0; i + 1 < w.length; i++) if (PRON().has(w[i]) && /^(was|were)$/.test(w[i + 1])) { o[w[i]] = o[w[i]] || {}; o[w[i]][w[i + 1]] = (o[w[i]][w[i + 1]] || 0) + 1; } })); return o; })());
+/* THE SUFFIXES: the endings WordNet's derivations add to a whole word, each one at least twice */
+let SU = null; const SUFFIX = () => SU || (SU = (() => { const o = {}; Object.keys(records().words).forEach(w => (rec(w).family || []).forEach(f => { if (f.startsWith(w) && f.length > w.length) o[f.slice(w.length)] = (o[f.slice(w.length)] || 0) + 1; })); return new Set(Object.keys(o).filter(k => o[k] >= 2)); })());
+/* THE PREFIXES: the letters a word's recorded opposite puts before it (unknown, known), with a vowel, at least twice */
+let PF = null; const PREFIX = () => PF || (PF = (() => { const o = {}; Object.keys(records().words).forEach(w => (rec(w).ant || []).forEach(a => { if (a.endsWith(w) && a.length > w.length) o[a.slice(0, -w.length)] = (o[a.slice(0, -w.length)] || 0) + 1; })); return new Set(Object.keys(o).filter(k => o[k] >= 2 && /[aeiou]/.test(k))); })());
+/* THE CLAUSE PAIRS: plain sentences of the texts with one comma, at most 12 words */
+let CLA = null; const CLAUSES = () => CLA || (CLA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && /\.$/.test(z) && wordsOf(z).length <= 12 && (z.match(/,/g) || []).length === 1))));
+const PASSIVE_RX = /\b(was|were) [a-z]+ed by\b/;
+/* THE PASSIVES: plain sentences of the texts with was or were, a past form, then by */
+let PA = null; const PASSIVE = () => PA || (PA = [].concat(...sources().map(t => t.sents.filter(z => RX.short.test(z) && fine(z) && wordsOf(z).length <= 10 && PASSIVE_RX.test(z)))));
+/* THE SOUNDS, as the dictionary records them: every phoneme in the records' pronunciations (stress marks aside), counted, never listed */
+const phonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
   S = S || settings(); WT = S.words.value;
@@ -306,14 +356,27 @@ function build(S) {
   const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
   /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
   const W = W0.slice().sort((a, b) => (spread()[b] || 0) - (spread()[a] || 0) || rank.get(a) - rank.get(b));
-  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
-  const templates = {}, questions = [], written_ = [];
+  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement + (CFG.lang === 'en' ? ' ' + say('rd-sounds', { n: phonemes().length, o: phonemes().join(' ') }) : ''), steps: 0, levels: [] }];
+  const templates = {}, questions = [], written_ = [], have = new Set(); let tail = nodes[0].id;
+  /* EACH LINK'S SOUND AS THE DICTIONARY WRITES IT (CMUdict's phonemes, the root's own): every levelled word's links lined up with its CMUdict sounds,
+     each link taking one or two (x: K S); first every way of lining up counted evenly, then each word's likeliest way by those counts; a link
+     takes the sounds it lines up with most, and one never lined up keeps its code's sound */
+  const CMU = {}; if (CFG.lang === 'en') { const all = new Set(O.seq), pairs = [];
+    [...O.lev.keys()].forEach(w => { const g = !O.tricky.has(w) && decodes(w, all, O.tricky), p = rec(w) && phones(w) ? phones(w).replace(/\d/g, '').split(' ') : null; if (g && p) pairs.push([g, p]); });
+    const ways = (g, p) => { if (!g.length) return p.length ? [] : [[]]; const out = []; [1, 2].forEach(k => { if (k <= p.length) ways(g.slice(1), p.slice(k)).forEach(r => out.push([p.slice(0, k).join(' ')].concat(r))); }); return out; };
+    const tally = (pick) => { const t = {}; pairs.forEach(([g, p]) => { const ws = pick(g, ways(g, p)); ws.forEach(([a, wt]) => a.forEach((x, k) => { const m = t[g[k]] || (t[g[k]] = new Map()); m.set(x, (m.get(x) || 0) + wt); })); }); return t; };
+    const t1 = tally((g, ws) => ws.map(a => [a, 1 / ws.length])), score = (g, a) => a.reduce((n, x, k) => n + ((t1[g[k]] && t1[g[k]].get(x)) || 0), 0);
+    const t2 = tally((g, ws) => ws.length ? [[ws.slice().sort((a, b) => score(g, b) - score(g, a))[0], 1]] : []);
+    Object.keys(t2).forEach(x => { CMU[x] = [...t2[x]].sort((a, b) => b[1] - a[1])[0][0]; }); }
+  const PH = new Set(CFG.lang === 'en' ? phonemes() : []), cmu = l => CMU[l] || (PH.has(String(O.links[l]).toUpperCase()) ? String(O.links[l]).toUpperCase() : O.links[l]);
   O.seq.forEach((l, i) => {
     const L = i + 1, id = CFG.stem + 'link-' + ascii(l), prev = i ? CFG.stem + 'link-' + ascii(O.seq[i - 1]) : CFG.stem + 'premise';
-    const from = [prev].concat(l.length > 1 ? l.split('').map(c => CFG.stem + 'link-' + ascii(c)) : []).filter((x, j, a) => a.indexOf(x) === j);
+    /* ONE ROUTE (owner, 26 Dec): a link rests on the step before it alone, whose claim is all the code known so far (a group's letters came
+       earlier on the same chain, so they are said by it already); a step born between two links (a CONCEPT, below) is the one before */
+    const from = [tail];
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
-    nodes.push({ id, name: say('rd-node', { l, s: O.links[l] }), parent: CFG.stem + 'premise', rule: 'link', from, def: say(l.length > 1 ? 'rd-link-many' : 'rd-link-one', { l, s: O.links[l] }) + (fresh.length ? ' ' + say('rd-new', { o: fresh.slice(0, 8).join(', ') }) : '') + (trick.length ? ' ' + say('rd-tricky', { o: trick.join(', ') }) : ''), steps: L, level_word: settings().words.value.words['rd-level'] /* A VALUE IS STORED IN ENGLISH (audit, 26 Dec): the page says it in the viewer's language (sayWords_) */, ladder_born: say('rd-level') /* the ladder's name as its web was born with it, read into each question's id in level_word's place (tools/lib/qgen.js version), so no id moves */, levels: ['KS1'], words: fresh, tricky: trick });
+    nodes.push({ id, name: say('rd-node', { l, s: cmu(l) }), parent: CFG.stem + 'premise', rule: 'link', from, def: say(l.length > 1 ? 'rd-link-many' : 'rd-link-one', { l, s: cmu(l) }) + (fresh.length ? ' ' + say('rd-new', { o: fresh.slice(0, 8).join(', ') }) : '') + (trick.length ? ' ' + say('rd-tricky', { o: trick.join(', ') }) : ''), steps: L, level_word: settings().words.value.words['rd-level'] /* A VALUE IS STORED IN ENGLISH (audit, 26 Dec): the page says it in the viewer's language (sayWords_) */, ladder_born: say('rd-level') /* the ladder's name as its web was born with it, read into each question's id in level_word's place (tools/lib/qgen.js version), so no id moves */, levels: ['KS1'], words: fresh, tricky: trick });
     const ids = [], add = q => { q.id = CFG.qid + ascii(l) + '-' + q.kind; q.answer_type = q.listen ? 'spoken' : 'short'; q.depth = L; q.vars = {}; questions.push(q); ids.push(q.id); };
     /* the commonest word with this link in it, decodable at this level */
     const ex = W.find(w => O.lev.has(w) && O.lev.get(w) <= L && !O.tricky.has(w) && (decodes(w, new Set(O.seq.slice(0, L)), O.tricky) || []).includes(l));
@@ -411,6 +474,46 @@ function build(S) {
     const vb = short().find(z => lv(z) && wordsOf(z).every(can) && wordsOf(z).length >= 3 && wordsOf(z).filter(y => pos(y).includes('v') || verbForm(y)).length === 1 && wordsOf(z).some(isVerb) && new Set(wordsOf(z)).size === wordsOf(z).length);
     /* (another language's inflected verbs have no part of speech in its records yet: no verb question there) */
     if (vb && CFG.lang === 'en') { const k = wordsOf(vb).find(isVerb); add({ kind: 'verb', marks: 1, derived: { sentence: vb }, text: say('rd-verb', { s: vb }), key: k, typed: [k], wrong: wordsOf(vb).find(y => y !== k) }); }
+    /* GRAMMAR (KS2), each from the texts and the records, in English only: a sentence with one word of a class (WordNet's n, a, r, or the
+       pronouns the texts give), a suffix or prefix the records show, a comma between two clauses, a past form, a passive, a Standard English form */
+    if (CFG.lang === 'en') {
+      /* a sentence known here: every word known, or a name (capitalised past its first word, as the texts write names) */
+      /* (a form of a known word counts as known: the records' base, or a past -ed on a known stem) */
+      const form = y => can(y) || Object.values((rec(y) || {}).of || {}).some(can) || (/ed$/.test(y) && [2, 1, 3].some(k => can(y.slice(0, -k))));
+      const known = z => z.split(' ').every((t, i) => { const y = (t.toLowerCase().match(RX.words) || [''])[0]; return form(y) || names().has(y) || (i > 0 && /^[A-Z]/.test(t)); });
+      const past = y => /ed$/.test(y) && !!((rec(y) || {}).of || {}).v && can(rec(y).of.v);
+      /* the simple past: a past form not after a form of be or have (is named, has walked are other forms) */
+      const simple = z => { const w = wordsOf(z); return w.filter((y, i) => past(y) && !w.slice(Math.max(0, i - 2), i).some(x => ['be', 'have'].includes(((rec(x) || {}).of || {}).v || x))).length === 1 && w.filter(past).length === 1; };
+      const sentOne = (ok, also) => short().find(z => lv(z) && /\.$/.test(z) && known(z) && wordsOf(z).length >= 3 && new Set(wordsOf(z)).size === wordsOf(z).length && wordsOf(z).filter(ok).length === 1 && (!also || also(z)));
+      [['noun', y => pos(y).join() === 'n' && noun(y) && !FUNC().has(y), y => pos(y).includes('n')],
+        ['adjective', y => pos(y).join() === 'a' && !FUNC().has(y), y => pos(y).includes('a')],
+        ['adverb', y => pos(y).join() === 'r' && !FUNC().has(y), y => pos(y).includes('r')],
+        ['pronoun', y => PRON().has(y), y => PRON().has(y)]].forEach(([kind, only, any]) => {
+        const z = sentOne(any, s => wordsOf(s).some(only)); if (!z) return; const k = wordsOf(z).find(only);
+        add({ kind, marks: 1, derived: { sentence: z }, text: say('rd-' + kind, { s: z }), key: k, typed: [k], wrong: wordsOf(z).find(y => y !== k) }); });
+      /* A SUFFIX: letters a word's family (WordNet's derivations) adds at its end, the base and the longer word known here */
+      const sf = lvlW.map(w => [w, (rec(w).family || []).find(f => f.startsWith(w) && f.length > w.length && can(f) && SUFFIX().has(f.slice(w.length)) && f[w.length] !== w.slice(-1))]).find(x => x[1]);
+      if (sf) { const [w, f] = sf, k = f.slice(w.length); add({ kind: 'suffix', marks: 1, derived: { word: w, longer: f }, text: say('rd-suffix', { w, f }), key: k, typed: [k], wrong: f.slice(w.length + 1) || k + 's' }); }
+      /* A PREFIX: letters that, put before a word known here, make its opposite (the records' opposites, the texts' spellings) */
+      const pf = lvlW.map(w => [w, [...PREFIX()].find(p => inW.has(p + w) || TOKENS()[p + w] >= NOUN)]).find(x => x[1] && pos(x[0]).includes('a'));
+      if (pf) { const [w, p] = pf; add({ kind: 'prefix', marks: 1, derived: { word: w, prefix: p }, text: say('rd-prefix', { w }), key: p + w, typed: [p + w], wrong: w }); }
+      /* CLAUSES AND COMMAS: a sentence with one comma, a verb on each side of it */
+      const cl = CLAUSES().find(z => lv(z) && known(z) && z.split(',').every(h => wordsOf(h).length >= 2 && wordsOf(h).some(y => isVerb(y) || past(y))));
+      if (cl) { const bare = cl.replace(',', ''), k = cl.split(',')[0].split(' ').pop();
+        add({ kind: 'clause', marks: 1, derived: { sentence: cl }, text: say('rd-clause', { s: cl }), key: '2', typed: ['2'], wrong: '1' });
+        add({ kind: 'comma', marks: 1, derived: { sentence: cl }, text: say('rd-comma', { s: bare }), key: k, typed: [k], wrong: cl.split(',')[1].trim().split(' ')[0] }); }
+      /* TENSE: a past form in a sentence (the records' base for an inflected verb), asked back to its present */
+      const ts = short().find(z => lv(z) && known(z) && simple(z));
+      if (ts) { const y = wordsOf(ts).find(past), k = rec(y).of.v;
+        add({ kind: 'tense', marks: 1, derived: { sentence: ts, word: y }, text: say('rd-tense', { s: ts, w: y }), key: k, typed: [k], wrong: y }); }
+      /* VOICE: a sentence of the texts in the passive (was or were, a past form, by), every word known here */
+      const pv = PASSIVE().find(z => known(z) && lv(z));
+      if (pv) add({ kind: 'voice', marks: 1, derived: { sentence: pv }, text: say('rd-voice', { s: pv }), key: say('rd-is-passive'), typed: [say('rd-is-passive')], wrong: say('rd-is-active') });
+      /* STANDARD ENGLISH: the one of was and were the texts put after a pronoun known here (never the other) */
+      const sd = [...PRON()].find(p => can(p) && can('was') && can('were') && Math.max(O.lev.get(p), O.lev.get('was'), O.lev.get('were')) === L && BE()[p] && !!BE()[p].was !== !!BE()[p].were);
+      if (sd) { const k = BE()[sd].was ? 'was' : 'were', no = k === 'was' ? 'were' : 'was';
+        add({ kind: 'standard', marks: 1, derived: { pronoun: sd }, text: say('rd-standard', { o: or([sd + ' ' + no, sd + ' ' + k].sort()) }), key: sd + ' ' + k, typed: [sd + ' ' + k], wrong: sd + ' ' + no }); }
+    }
     const cp = short().find(z => { const t = z.split(' '); return t.length >= 4 && t.slice(1).filter(y => /^[A-Z]/.test(y)).length === 1 && t.slice(1).filter(y => names().has(y.replace(/[,.?]/g, '').toLowerCase()) && /^[A-Z][a-z]{3,}[,.?]?$/.test(y)).length === 1 && t.slice(1).every(y => /^[a-z]/.test(y) || names().has(y.replace(/[,.?]/g, '').toLowerCase())) && wordsOf(z).filter(y => !names().has(y)).every(can) && lv(z); });
     if (cp) { const nm = cp.split(' ').slice(1).find(y => /^[A-Z]/.test(y)).replace(/[,.?]/g, ''), low = cp[0] + cp.slice(1).replace(nm, nm.toLowerCase());
       add({ kind: 'capital', marks: 1, derived: { sentence: cp, name: nm }, text: say('rd-capital', { s: low }), key: nm, typed: [nm], wrong: wordsOf(cp)[1] === nm.toLowerCase() ? wordsOf(cp)[2] : wordsOf(cp)[1] }); }
@@ -453,11 +556,20 @@ function build(S) {
       written_.push(wp);
     }
     /* ANOTHER LANGUAGE'S LEVEL HOLDS TWO SETS (its sounds and letters; its words and sentences), so a level is a step of its own above them */
-    if (ids.length && CFG.lang !== 'en') { const SOUND = ['letters', 'count', 'blend', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'day-after', 'day-before'];
+    if (ids.length && CFG.lang !== 'en') { tail = id; const SOUND = ['letters', 'count', 'blend', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'day-after', 'day-before'];
       const node = nodes[nodes.length - 1], a = ids.filter(q => SOUND.includes(questions.find(y => y.id === q).kind)), b = ids.filter(q => !a.includes(q));
       [[a, 'rd-set-sounds'], [b, 'rd-set-words']].forEach(([list, k]) => { if (!list.length) return; const cid = id + '.' + k.slice(7);
         nodes.push(Object.assign({}, node, { id: cid, name: node.name + ' · ' + say(k), parent: node.parent, from: [id] }));   /* beside it under the premise, so the level, not the link, is the step above them */ templates[cid] = list; }); }
-    else if (ids.length) templates[id] = ids;
+    else if (ids.length) { templates[id] = ids; tail = id;
+      /* THE CONCEPTS BORN HERE: each the first level whose questions ask it, once the concept it rests on is born; its questions of this level
+         move to it, and the chain runs on from it (a later level's question of its kind stays on that level's link, which rests on it) */
+      if (CFG.lang === 'en') { let born = true; while (born) { born = false;
+        CONCEPTS.forEach(c => { if (have.has(c.id) || (c.on && !have.has(c.on))) return; const mine = templates[id].filter(q => c.kinds.includes(questions.find(y => y.id === q).kind)); if (!mine.length) return;
+          const cid = CFG.stem + 'c-' + c.id; have.add(c.id); born = true;
+          nodes.push({ id: cid, name: say('rd-c-' + c.id + '-claim'), parent: CFG.stem + 'premise', rule: 'concept', from: [tail], def: say('rd-c-' + c.id + '-claim'), steps: L, level_word: nodes[nodes.length - 1].level_word, ladder_born: nodes[nodes.length - 1].ladder_born, levels: ['KS1'], words: [], tricky: [] });
+          templates[cid] = mine; templates[id] = templates[id].filter(q => !mine.includes(q)); tail = cid; }); } }
+      if (!templates[id].length) delete templates[id]; }
+    else tail = id;
   });
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
@@ -466,4 +578,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { PASSIVE_RX, PRON: () => PRON(), PREFIX: () => PREFIX(), BE: () => BE(), noun: w => noun(w), CONCEPTS, phonemes, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };

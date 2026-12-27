@@ -1,6 +1,6 @@
-/* @family. — tools/checks/english-web.js THE ENGLISH WEB, WHOLE (owner, 21 Dec: English from its six premises, the same way as maths; one node
+/* @family. — tools/checks/english-web.js THE ENGLISH WEB, WHOLE (owner, 21 Dec, and 26 Dec: one root, its headings on the one English tree; one node
    format, one generator, one card, one marker). Over settings.json englishWeb (its nodes and its templates, `questions`):
-   every heading stands on one of the six premises and needs only headings before it, every topic needs only nodes before it (the web runs
+   every heading rests on a step of the one English tree (never a premise of its own) and needs only headings before it, every topic needs only nodes before it (the web runs
    smallest first), every topic has a template and every template a topic, every view names a UK statement that exists; and every question
    the one generator makes (tools/lib/qgen.js emit, as data/questions.json gets it) is drawn whole (no slot left, its words as the card shows
    them) and, through the site's own marker (tools/checks/key-self.js marker: js/shared-marking.js, js/mark-levels.js, js/learn.js), its key
@@ -10,8 +10,8 @@
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
 const FILE = 'data/settings/settings.json#englishWeb';
-/* en.sounds, en.letters, en.sound-letter and en.word-meaning: their topics retired, the derived reading web (tools/lib/english-derive.js) asks them now */
-const PREMISES = ['en.sentence', 'en.purpose'];
+/* NO PREMISE OF ITS OWN (owner, 26 Dec: one root, the sounds): a heading rests (`on`) on a step of the derived reading web (tools/lib/english-derive.js)
+   or on a heading before it, so the one English tree has one root; tools/checks/english-steps.js checks the route reaches the sounds */
 function faults(read, plant) {
   const out = [], R = require('module').createRequire(path.join(ROOT, 'tools', 'lib', 'qgen.js'));
   const QG = R('./qgen.js'), CU = R('./curriculum.js');
@@ -19,15 +19,16 @@ function faults(read, plant) {
   if (!e) return [FILE + ' is not read as a curriculum file'];
   const T = JSON.parse(JSON.stringify(e.T));
   if (plant === 'later') { const a = T.nodes.find(n => n.id === 'web.en.reading.vocabulary'); a.needs = ['web.en.purpose.longer']; }
-  const at = new Map(T.nodes.map((n, i) => [n.id, i]));
+  const at = new Map(T.nodes.map((n, i) => [n.id, i])), DER = new Set(R('./english-derive.js').web().nodes.map(n => n.id));
+  if (plant === 'own') { const h = T.nodes.find(n => !n.parent); h.premise = 'en.planted'; delete h.on; }
   T.nodes.forEach((n, i) => {
-    if (!n.parent && !PREMISES.includes(n.premise)) out.push(n.id + ': a heading on no English premise (' + n.premise + ')');
+    if (!n.parent && n.premise) out.push(n.id + ': a heading on a premise of its own (' + n.premise + '): it rests on the one tree (`on`)');
+    if (!n.parent && !(DER.has(n.on) || (at.has(n.on) && at.get(n.on) < i))) out.push(n.id + ': a heading resting on no step of the one English tree (' + n.on + ')');
     if (n.parent && !at.has(n.parent)) out.push(n.id + ': its heading ' + n.parent + ' is no node');
     (n.needs || []).forEach(x => { if (!at.has(x)) out.push(n.id + ' needs ' + x + ', no node'); else if (at.get(x) >= i) out.push(n.id + ' needs ' + x + ', which comes after it (the web runs smallest first)'); });
     if (n.parent && !(T.templates[n.id] || []).length) out.push(n.id + ': a topic with no template');
     if (n.parent && !(n.levels || []).length) out.push(n.id + ': a topic with no level');
   });
-  if (PREMISES.some(p => !T.nodes.some(n => n.premise === p))) out.push('a premise with no heading: ' + PREMISES.filter(p => !T.nodes.some(n => n.premise === p)).join(', '));
   const uk = (CU.entries().find(x => x.country === 'uk' && x.subject === 'english') || { T: { nodes: [] } }).T, ukIds = new Set(uk.nodes.map(n => n.id).concat(Object.keys(uk.alias || {})));
   T.nodes.forEach(n => (n.views || []).forEach(v => { const m = /^uk:(.+)$/.exec(v); if (!m || !ukIds.has(m[1])) out.push(n.id + ': view ' + v + ' is no UK English statement'); }));
   const TB = QG.table(), own = (JSON.parse(read('data/settings/settings.json')).englishWeb.value.questions || []).map(t => t.id), bound = new Set([].concat(...Object.values(T.templates)));
@@ -57,9 +58,9 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
-  fail: 'the English web is not whole', pass: 'the English web: every topic stands on a premise and earlier topics, every question drawn whole, its key right and its planted wrong answer wrong',
+  fail: 'the English web is not whole', pass: 'the English web: every heading on the one English tree, every topic on earlier topics, every question drawn whole, its key right and its planted wrong answer wrong',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }]   /* a word to spell shown: tools/checks/english-read.js, where the spelling questions now are */,
+  breaks: [{ what: 'the marker taking any answer', p: 'any' }, { what: 'a topic needing a later one', p: 'later' }, { what: 'a heading on a premise of its own, a second root', p: 'own' }]   /* a word to spell shown: tools/checks/english-read.js, where the spelling questions now are */,
 };
 if (require.main === module) {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read, null);

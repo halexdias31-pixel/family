@@ -4,6 +4,19 @@ const MIGRATIONS = [
   { id: 'video-keys-26dec', proof: () => proofVideoKeys_(), backups: ['backup_video_keys_26dec'], retry: true,
     what: 'each Script Property the video lessons need (the provider app id, key id and private key) made as a placeholder where missing; an existing one never changed',
     change: () => videoKeysJob_() },
+  /* THE LEDGER'S DATED COPIES, THE NEWEST 3 KEPT (owner, 26 Dec: "keep the newest 3 and move the rest to Drive's trash"): nightly.gs ledgerCopiesTrim_,
+     the backups folder's "Ledger yyyy-mm-dd" files alone, never the live Ledger; trashed, so each comes back from Drive's trash for 30 days. */
+  { id: 'ledger-copies-3-26dec', proof: () => { const n = ledgerCopiesTrim_(null).kept.length; return n > SHARED_SETTINGS.safety.ledgerCopies ? n + ' copies left' : ''; }, retry: true,
+    what: "the Ledger's dated backup copies: the newest 3 kept, the older ones moved to Drive's trash (back for 30 days)",
+    run: () => { const r = ledgerCopiesTrim_(null); return 'trashed: ' + (r.binned.join(', ') || 'none') + '; kept: ' + r.kept.join(', '); } },
+  /* WHERE THE LULU KEY GOES (owner, 26 Dec): the missing Lulu Script Properties made with placeholders to fill in; none overwritten. */
+  { id: 'lulu-placeholders-26dec', proof: () => proofLuluPlaceholders_(), backups: ['backup_lulu_placeholders_26dec'], retry: true,
+    what: 'the missing Script Properties LULU_CLIENT_KEY, LULU_CLIENT_SECRET (PASTE_HERE) and LULU_API made for the owner to fill in; none with a value is overwritten',
+    change: () => luluPlaceholdersJob_() },
+  /* WHERE THE SERVICE KEYS GO (owner, 26 Dec): the missing adapter Script Properties made PASTE_HERE to fill in; none overwritten. */
+  { id: 'adapter-keys-26dec', proof: () => proofAdapterKeys_(), backups: ['backup_adapter_keys_26dec'], retry: true,
+    what: 'the missing Script Properties STRIPE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM, CRAFTCLOUD_KEY, SUPPLIER_API, SUPPLIER_KEY made PASTE_HERE for the owner to fill in; none with a value is overwritten',
+    change: () => adapterKeysJob_() },
   /* ONE PRICE FROM LULU (owner, 26 Dec: twenty stapled A4 booklets posted to him; the price only, nothing ordered). */
   { id: 'lulu-quote-26dec', proof: () => proofLuluQuote_(), backups: ['backup_lulu_quote_26dec'], retry: true,
     what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",
