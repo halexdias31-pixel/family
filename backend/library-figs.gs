@@ -135,12 +135,24 @@ function figsFirst_(limit, find, skip) {
   return rows;
 }
 /* ONE HELD ROW'S PICTURES MOVED: its words with references written only when they serve back exactly the words it held, then read back */
-function figsMoveRow_(n) {
+/* A ROW'S PICTURES KEPT, IN TWO HALVES (instant feel, 27 Dec: live, svg-out-26dec made its Drive files inside the write lock and every task add
+   waited the full 30 s): figsMovePrep_ reads the row and makes its pictures' Drive files (by hash, so a second make is the same file), with no
+   lock; figsMoveCommit_, under the lock, reads the row again and writes the new words only if the row is still what was read, then reads it back.
+   A row changed meanwhile says FIGS_CHANGED_ and is tried by a later run. tools/checks/migrate-lock-each.js. because: should.now */
+const FIGS_CHANGED_ = 'changed while its pictures were kept';
+function figsMovePrep_(n) {
   const sh = qHomeSheet_(), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
-  if (!have.id) return 'row ' + n + ' holds no id';
-  const json = figsOut_(have.json); if (json === have.json) return 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book';
-  if (figsIn_(json) !== have.json) return have.id + ': its words would not serve back as they were - left as it was';
+  if (!have.id) return { why: 'row ' + n + ' holds no id' };
+  const json = figsOut_(have.json); if (json === have.json) return { why: 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book' };
+  if (figsIn_(json) !== have.json) return { why: have.id + ': its words would not serve back as they were - left as it was' };
+  return { have: have, json: json };
+}
+function figsMoveCommit_(n, prep) {
+  if (!prep || prep.why) return (prep && prep.why) || 'row ' + n + ' was not read';
+  const sh = qHomeSheet_(), now = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]), have = prep.have, json = prep.json;
+  if (now.id !== have.id || now.json !== have.json) return have.id + ' ' + FIGS_CHANGED_;
   sh.getRange(n, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_({ id: have.id, json: json, sum: libSum_(json) })]); SpreadsheetApp.flush();
   const back = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
   return back.id === have.id && back.json === json && figsIn_(back.json) === have.json ? '' : have.id + ' did not read back';
 }
+function figsMoveRow_(n) { return figsMoveCommit_(n, figsMovePrep_(n)); }

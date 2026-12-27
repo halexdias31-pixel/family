@@ -496,15 +496,15 @@ function recordEvent_(who, kind, what, task, data, later) {
 }
 /* THE QUEUED ROWS WRITTEN (recordEvent_ `later`), in one append; called by the keep-warm trigger and the hourly batch. */
 function eventQueueFlush_() {
-  const lock = LockService.getScriptLock(); if (!lock.tryLock(CORE_.ownMs)) return 0;
-  try {
+  /* THROUGH THE ONE WRITE LOCK (27 Dec: a lock taken here by hand was a holder no waiter could name; write-lock.gs notes every hold) */
+  return withWriteLock_(() => { try {
     const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
     if (!q.length) return 0;
     const sh = findSheet_(sheetFor_(TAB.events_log)), heads = sh ? tabHead_(sh) : [];
     if (heads.indexOf('data') < 0) return 0;
     tabPut_(sh, sh.getLastRow() + 1, 1, q.map(c => heads.map(h => h === 'at' ? new Date(c.at) : (c[h] === undefined ? '' : c[h]))));
     props.deleteProperty('EVENT_QUEUE'); ledgerOwnWrite_(); return q.length;
-  } catch (err) { return 0; } finally { lock.releaseLock(); }
+  } catch (err) { return 0; } }, { wait: CORE_.ownMs, keepPayload: true, busy: () => 0 });
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the owner, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the owner as the viewer; the viewer before it is put back. because: should.private+site.holds */
