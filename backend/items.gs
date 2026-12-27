@@ -676,7 +676,8 @@ function taskAnswer_(body) {
   const MODES = { read: taskReadOf_, write: taskWrite_, event: taskEvent_, set: taskSet_, timeline: taskTimeline_, docket: taskDocket_,
     print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_, call: callAnswer_,
     /* the service adapters, off until the owner adds each key (backend/adapters.gs) */
-    pay: payAnswer_, text: textAnswer_, print3d: print3dAnswer_, supplier: supplierAnswer_ };
+    pay: payAnswer_, text: textAnswer_, print3d: print3dAnswer_, supplier: supplierAnswer_,
+    epson: epsonAnswer_ /* the owner's Epson, Email Print (backend/epson-print.gs) */ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* a task's own typed entries, when it is shown (doget.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };

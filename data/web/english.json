@@ -118,7 +118,7 @@
   },
   {
    "claim": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some name kinds of one wider word, some share a root, and some sound alike but are spelled apart.",
-   "on": "The letters “er” stand for the sound /ER/. New words to read: different, after, western, winter, letters, letter, older, sister.",
+   "on": "Some words mean the same as other words, and some mean the opposite.",
    "rule": "concept"
   },
   {
@@ -148,7 +148,7 @@
   },
   {
    "claim": "A noun names a person, a place or an object; with the words about them, nouns make noun phrases (the big dog).",
-   "on": "The letter “b” stands for the sound /B/. New words to read: been, between, big, body, symbol, better, web, problems. Tricky words: be, by, became, football, before, biology, born, become, biggest, being, began, based.",
+   "on": "Some words name someone or something: naming words.",
    "rule": "concept"
   },
   {
@@ -178,7 +178,7 @@
   },
   {
    "claim": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
-   "on": "The letter “h” stands for the sound /HH/. New words to read: has, help, his, had, him, how, held, hot. Tricky words: the, he, she, they, her, there, what, when, push, these, their, short, which, each, who, through, another, humans, human, where, philosophy, chemical, light, chemistry, change, thought, white, high, technology, together, northern, home, southern, those.",
+   "on": "Some words say what someone does or what happens: doing words.",
    "rule": "concept"
   },
   {
@@ -193,7 +193,7 @@
   },
   {
    "claim": "A verb's tense says when it happens: the simple past (walked), the present (walks), progressive forms (is walking) and perfect forms (has walked); a modal verb (can, must) says how sure.",
-   "on": "A pronoun stands in for a noun, so the noun need not be said again (she, they, this).",
+   "on": "What happened before now is the past; what happens now is the present.",
    "rule": "concept"
   },
   {
