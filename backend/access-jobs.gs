@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* WHERE THE SERVICE KEYS GO (owner, 26 Dec): the missing adapter Script Properties made PASTE_HERE to fill in; none overwritten. */
+  { id: 'adapter-keys-26dec', proof: () => proofAdapterKeys_(), backups: ['backup_adapter_keys_26dec'], retry: true,
+    what: 'the missing Script Properties STRIPE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM, CRAFTCLOUD_KEY, SUPPLIER_API, SUPPLIER_KEY made PASTE_HERE for the owner to fill in; none with a value is overwritten',
+    change: () => adapterKeysJob_() },
   /* ONE PRICE FROM LULU (owner, 26 Dec: twenty stapled A4 booklets posted to him; the price only, nothing ordered). */
   { id: 'lulu-quote-26dec', proof: () => proofLuluQuote_(), backups: ['backup_lulu_quote_26dec'], retry: true,
     what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",
