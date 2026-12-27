@@ -11,9 +11,9 @@ async function finder(o) {
     js: o.plant === 'box' ? t => t.replace('(lo => shown.map(', '[taskCardOf_({ title: "x" })].concat((lo => shown.map(').replace('(leftOff_(shown))', '(leftOff_(shown)))') : o.plant ? t => t.replace('shown.map((x, i) => card_(x, same, false, all, shown,', 'shown.map((x, i) => card_(x, same, true, all, shown,') : undefined });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const shown = STUFF.sel, all = screenAll_(), same = cardSame_(shown), lo = leftOff_(shown);
-    const cards = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('article.card')].map(e => e.outerHTML); };
-    const want = cards(shown.map(x => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)).join('')), have = [...document.querySelectorAll('#s-stuff article.card')].map(e => e.outerHTML);
-    return { n: shown.length, have: have.length, eq: want.length === have.length && want.every((h, i) => h === have[i]) }; });
+    const cards = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('article.card')]; }; /* compared as nodes (isEqualNode): a card patched in place keeps its attributes in another order */
+    const want = cards(shown.map(x => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)).join('')), have = [...document.querySelectorAll('#s-stuff article.card')];
+    return { n: shown.length, have: have.length, eq: want.length === have.length && want.every((h, i) => h.isEqualNode(have[i])) }; });
   await pg.close(); return r;
 }
 async function page(o) { if (o.finder) return finder(o);

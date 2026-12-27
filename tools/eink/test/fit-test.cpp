@@ -23,6 +23,21 @@ int main() {
   want(!fit::parseList("eink-list\nsomething else", r), "a strange line makes it not a list");
   want(!fit::parseList("", r), "an empty answer is not a list");
 
+  { // a card's picture (backend/eink.gs einkPicText_): exactly the panel's 5000 bytes, high bit first
+    const char *B = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    auto enc = [&](const std::vector<unsigned char> &v) { std::string s; for (size_t i = 0; i < v.size(); i += 3) { unsigned a = v[i], b = i + 1 < v.size() ? v[i + 1] : 0, c = i + 2 < v.size() ? v[i + 2] : 0;
+      s += B[a >> 2]; s += B[((a & 3) << 4) | (b >> 4)]; s += i + 1 < v.size() ? B[((b & 15) << 2) | (c >> 6)] : '='; s += i + 2 < v.size() ? B[c & 63] : '='; } return s; };
+    std::vector<unsigned char> px(fit::PIC_BYTES); for (int i = 0; i < fit::PIC_BYTES; i++) px[i] = (unsigned char)(i * 37);
+    fit::Pic p;
+    want(fit::parsePic("eink-pic\n~ 15\n* " + enc(px), p) && p.bits == px && p.minutes == 15, "a picture: its 5000 bytes as sent, 15 minutes");
+    want(fit::parsePic("eink-pic\r\n~ 1\r\n* " + enc(px) + "\r\n", p) && p.minutes == fit::SLEEP_MIN, "a picture: Windows line ends, minutes clamped");
+    px.pop_back();
+    want(!fit::parsePic("eink-pic\n~ 15\n* " + enc(px), p), "a picture of the wrong size is not a picture");
+    want(!fit::parsePic("eink-pic\n~ 15\n", p), "no bits, no picture");
+    want(!fit::parsePic("eink-list\n- A", p), "a list is not a picture");
+    want(!fit::parseList("eink-pic\n~ 15\n* AAAA", r), "a picture is not a list");
+  }
+
   want(fit::asciiOf("Mum\xE2\x80\x99s tea \xE2\x80\x93 caf\xC3\xA9") == "Mum's tea - cafe", "curly quote, dash and accent");
   want(fit::asciiOf("Water \xF0\x9F\x92\xA7  now ") == "Water now", "an emoji dropped, spaces tidied");
 

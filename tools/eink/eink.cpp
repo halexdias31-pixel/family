@@ -1,5 +1,6 @@
 #include <Arduino.h>
-// eink.cpp - the Finder selection the owner synced (on the site: a card's Share, Show on e-ink), on the Waveshare ESP32-S3-ePaper-1.54
+// eink.cpp - a card sent from the owner's phone (Send > "Send to e-ink", the iPhone Shortcut: its picture, derived for this panel on the
+// backend, js/shared-eink.js) or a synced list, on the Waveshare ESP32-S3-ePaper-1.54
 // (200x200, black and white). GPL-3.0, as GxEPD2. Restored from tools/docket-screen (972d2615) with the board code of tools/epaper-verse.
 // Every wake: Wi-Fi on, ask the screen address (backend/eink.gs, `?eink=<key>`) for its lines, draw the heading and the first rows
 // (a tick box and the title each), keep the answer in NVS, deep-sleep the minutes the answer says (settings.json eink.refreshMinutes, 15).
@@ -22,10 +23,10 @@
 #define VBAT_PWR 17  // the battery latch: HIGH keeps a battery-only board on after ⏻ (tools/epaper-verse 485)
 GxEPD2_BW<GxEPD2_154_D67, GxEPD2_154_D67::HEIGHT> display(GxEPD2_154_D67(/*CS*/ 11, /*DC*/ 10, /*RST*/ 9, /*BUSY*/ 8));
 
-const char *const VERSION = "READY eink 1";
+const char *const VERSION = "READY eink 2";
 const unsigned long AWAKE = 60000, WIFI_WAIT = 20000;
 unsigned long sleepMs = (unsigned long)fit::SLEEP_DEFAULT * 60 * 1000;   // from the last good answer's "~ <minutes>"
-const int TOP = 26, ROW_H = 29, BOX = 16, TEXT_X = 28, MAX_BODY = 3000;
+const int TOP = 26, ROW_H = 29, BOX = 16, TEXT_X = 28, MAX_BODY = 8000;   // a picture's answer is about 6.7 KB
 
 Preferences keep;   // namespace "eink": ssid, pass, url (from the installer), last (the last good answer)
 
@@ -74,7 +75,28 @@ void drawList(const std::string &heading, const std::vector<fit::Row> &rows, boo
   digitalWrite(EPD_PWR, HIGH);
 }
 
-// True with the body when the address answered with a list. Apps Script answers through a redirect, so redirects are followed.
+// A card's picture, whole panel (fit.h parsePic: already 200x200, 1 bit), with a small "offline" corner when it is the last one kept.
+void drawPic(const fit::Pic &pic, bool offline) {
+  pinMode(EPD_PWR, OUTPUT); digitalWrite(EPD_PWR, LOW);
+  display.init(0, true, 2, false);
+  display.setRotation(0);
+  display.setFullWindow();
+  display.firstPage();
+  do {
+    display.fillScreen(GxEPD_WHITE);
+    display.drawBitmap(0, 0, pic.bits.data(), fit::PIC_W, fit::PIC_H, GxEPD_BLACK);
+    if (offline) {
+      display.setFont(&FreeSans9pt7b);
+      int w = textWidth("offline") + 8;
+      display.fillRect(200 - w, 200 - 20, w, 20, GxEPD_BLACK);
+      display.setTextColor(GxEPD_WHITE); display.setCursor(200 - w + 4, 195); display.print("offline");
+    }
+  } while (display.nextPage());
+  display.hibernate();
+  digitalWrite(EPD_PWR, HIGH);
+}
+
+// True with the body when the address answered with a list or a picture. Apps Script answers through a redirect, so redirects are followed.
 // The certificate is not pinned (setInsecure): the link is still encrypted, the key is the only secret, and it can be renewed on the site.
 bool fetch(std::string &body) {
   String ssid = keep.getString("ssid", ""), pass = keep.getString("pass", ""), url = keep.getString("url", "");
@@ -91,7 +113,7 @@ bool fetch(std::string &body) {
     http.setTimeout(15000);
     if (http.begin(tls, url) && http.GET() == 200) {
       String b = http.getString();
-      if (b.length() <= MAX_BODY) { body = b.c_str(); fit::List l; ok = fit::parseList(body, l); }
+      if (b.length() <= MAX_BODY) { body = b.c_str(); fit::List l; fit::Pic p; ok = fit::parsePic(body, p) || fit::parseList(body, l); }
     }
     http.end();
   }
@@ -107,8 +129,11 @@ bool refresh() {
   }
   std::string body; fit::List list;
   bool fresh = fetch(body);
-  if (fresh) keep.putString("last", body.c_str());
-  else body = keep.getString("last", "").c_str();
+  // kept as bytes: a picture's answer is longer than an NVS string may be
+  if (fresh) keep.putBytes("last", body.data(), body.size());
+  else { size_t n = keep.getBytesLength("last"); body.assign(n, '\0'); if (n) keep.getBytes("last", &body[0], n); }
+  fit::Pic pic;
+  if (fit::parsePic(body, pic)) { sleepMs = (unsigned long)pic.minutes * 60 * 1000; drawPic(pic, !fresh); return fresh; }
   bool have = fit::parseList(body, list);
   sleepMs = (unsigned long)list.minutes * 60 * 1000;
   drawList(list.heading, list.rows, !fresh, list.rows.size() ? nullptr : have ? "All done" : "No list yet");
