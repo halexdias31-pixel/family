@@ -23,7 +23,9 @@ function roomPhotosTaken_(f, fs) {
       .then(d => { if (d && d.file && roomPhotoIds_().indexOf(d.file) < 0) roomPhotoIds_().push(d.file); }, () => {}); }), Promise.resolve())
     .then(() => { const ids = roomPhotoIds_().slice(); docketCellSave_(c => { c.roomPhotos = ids; return c; }); roomBuilt_(f, '\u{1F4F7} ' + ids.length); });
 }
-const roomBuilt_ = (f, t) => { const o = f && f.querySelector('.room-built'); if (o) { o.hidden = !t; o.textContent = t || ''; } };
+/* WHAT THE LAST BUILD SAID, kept past a repaint (the card is drawn again after each save; js/view.js roomTask_ reads it) */
+let ROOM_BUILT_ = '';
+const roomBuilt_ = (f, t) => { ROOM_BUILT_ = t || ''; document.querySelectorAll('.room-built').forEach(o => { o.hidden = !ROOM_BUILT_; o.textContent = ROOM_BUILT_; }); };
 /* THE MERGED ROOM AS ONE'S OWN ROOM'S NUMBERS (pure): shelves as sets of shelves named as the example's first set, numbered; a desk and a floor
    patch as the example's own surface of that kind; each object as the example's object of its kind at the measured size, as many as were seen
    (at most ROOM_PHOTO_.most), anything else a box. */
