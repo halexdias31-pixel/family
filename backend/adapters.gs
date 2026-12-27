@@ -7,9 +7,9 @@
      print3d   Craft Cloud: the price of 3D printing a Drive model file, posted. A quote only, never an order. The owner's alone. CRAFTCLOUD_KEY.
      supplier  A kit supplier (none chosen): the price of a shop order's lines. A quote only, never an order. The owner's alone. SUPPLIER_API, SUPPLIER_KEY.
    tools/checks/adapters.js. because: owner+should.safe */
-const ADAPT_ = { placeholder: 'PASTE_HERE', saidMax: 300,
+const ADAPT_ = { placeholder: 'PASTE_HERE',
   stripe: 'https://api.stripe.com/v1/checkout/sessions', craftcloud: 'https://api.craftcloud3d.com/v5', country: 'GB', stripeLine: 'line_items[0]',
-  keys: { pay: ['STRIPE_KEY'], text: ['TWILIO_SID', 'TWILIO_TOKEN', 'TWILIO_FROM'], print3d: ['CRAFTCLOUD_KEY'], supplier: ['SUPPLIER_API', 'SUPPLIER_KEY'] } };
+  keys: SHARED_SETTINGS.adapterKeys /* settings.json adapterKeys */ };
 const adaptProp_ = k => { try { return S(PropertiesService.getScriptProperties().getProperty(k)); } catch (e) { return ''; } };
 const adaptSet_ = v => !!S(v) && S(v) !== ADAPT_.placeholder;
 /* THE KEYS A MODE NEEDS, or the plain answer naming the first one not set. */
@@ -26,7 +26,7 @@ function adaptTask_(body, v) {
   return it && taskMaySee_(K, it.data, v) ? it : null;
 }
 /* Words from a service, never a secret in them. */
-const adaptSaid_ = (t, secrets) => secrets.filter(Boolean).reduce((s, k) => s.split(k).join('…'), S(t).slice(0, ADAPT_.saidMax));
+const adaptSaid_ = (t, secrets) => secrets.filter(Boolean).reduce((s, k) => s.split(k).join('…'), S(t).slice(0, WORDS_PIECE_MAX));
 const adaptJson_ = r => { try { return JSON.parse(r.getContentText()) || {}; } catch (e) { return {}; } };
 /* A task said in a line or two: what, when, where. */
 function adaptLines_(d) {
@@ -49,7 +49,7 @@ function payAnswer_(body, v) {
     res = urlFetch_(ADAPT_.stripe, { method: 'post', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
       payload: { mode: 'payment', success_url: back, cancel_url: back, client_reference_id: it.id, 'metadata[task_id]': it.id,
         [ADAPT_.stripeLine + '[quantity]']: '1', [ADAPT_.stripeLine + '[price_data][currency]']: SHARED_SETTINGS.currency.toLowerCase(),
-        [ADAPT_.stripeLine + '[price_data][unit_amount]']: String(pence), [ADAPT_.stripeLine + '[price_data][product_data][name]']: S(it.data.title).slice(0, 200) || BRAND_NAME } });
+        [ADAPT_.stripeLine + '[price_data][unit_amount]']: String(pence), [ADAPT_.stripeLine + '[price_data][product_data][name]']: S(it.data.title).slice(0, NAME_MAX) || BRAND_NAME } });
   } catch (e) { return errOf_('err-not-found', 'fetch'); }
   const j = adaptJson_(res);
   if (urlFetchOk_(res.getResponseCode()) && j.url) return { ok: true, url: S(j.url), test: /^sk_test_/.test(key) };
