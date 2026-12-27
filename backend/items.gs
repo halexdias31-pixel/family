@@ -584,7 +584,7 @@ function taskSet_(body, v) {
      handle, an existing account only; any task is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
   const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
   const linked = !!pid;
-  if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
+  if (!linked) return { error: (pid ? text_('msg-nobody-by-that-id-is-on') : text_('msg-no-account-by-that-name', { who: S(who).slice(0, LINE_MAX) })), why: 'who' };
   /* NOBODY TAKES THEMSELVES OFF A SHARED TASK (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
@@ -634,17 +634,20 @@ function taskDocket_(body, v) {
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = TASK_SHARED; /* schema.json kinds.task.details `shared: true` (minutes is now length; board and spec were never task details) */ /* a lesson is a task (owner, 13 Dec): its rule, its changed dates, its Join link and its tags go too; price and costs to everyone on it (owner, 22 Dec) */ /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf, viewerId) {
-  const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
+  /* ITS PEOPLE BY HANDLE, NEVER BY ID (live walk, 26 Dec: a New task's `people` list, a shared detail, overwrote the handles with raw ids): the
+     task's set and its New task people, each once, each said by the server's handle lookup; one with no handle is left out, never shown as an id.
+     tools/checks/shared-people-names.js */
+  const o = { id: 'shared-' + id, sharedId: id, people: [...new Set(pidsOf_(data).concat(listOf_(data.people)).map(S).filter(Boolean))].map(nameOf || (p => p)).map(S).filter(Boolean) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
   /* AND WHO THAT IS, BY HANDLE (live walk, 26 Dec: a child's shared-with-me task named no maker, the adult being in none of the child's lists):
      said by the server, which knows every account, so Made by reads it where the phone holds no row for them. tools/checks/made-by-shared.js */
   if (S(data[by]) && nameOf) { const h = S(nameOf(S(data[by]))); if (h && h !== S(data[by])) o.made_by_name = h; }
-  SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
+  SHARED_FIELDS_.forEach(f => { if (f !== 'people' && S(data[f])) o[f] = data[f]; }); /* `people` is said above, by handle */
   return o;
 }
 function sharedTasksOf_(v) {
   if (!v || !v.row) return [];
-  const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = taskKind_('task');
+  const name = id => { const p = findPerson('', id); return p ? S(p.handle).replace(/^@+/, '') : ''; } /* a handle, or nobody: never the id */, K = taskKind_('task');
   /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (taskMaySee_), not only those shared
      with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
   const rows = taskRows_('task').filter(it => !S(it.data[DELETED_F]) && taskMaySee_(K, it.data, v));
@@ -671,7 +674,9 @@ function taskAnswer_(body) {
   /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
      (backend/email-sheet.gs), the Docket's due tasks on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
   const MODES = { read: taskReadOf_, write: taskWrite_, event: taskEvent_, set: taskSet_, timeline: taskTimeline_, docket: taskDocket_,
-    print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
+    print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_,
+    /* the service adapters, off until the owner adds each key (backend/adapters.gs) */
+    pay: payAnswer_, text: textAnswer_, print3d: print3dAnswer_, supplier: supplierAnswer_ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* a task's own typed entries, when it is shown (doget.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };

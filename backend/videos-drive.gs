@@ -33,7 +33,7 @@ function videoRowOf_(f, path, V) {
   const named = Object.keys(V.types || {}).find(t => low.some(p => V.types[t].indexOf(p) !== -1));
   /* AN EPISODE IS NEVER A MOVIE (owner, 13 Dec: one card under Breaking Bad): by length alone a 47-minute episode was a Movie and went under
      Film, leaving only the shorter ones under Video; every episode of a show stays together, as `other`, under its show. */
-  const type = named || (w && h > w ? 'Reel' : ep ? V.other : min >= V.movieMinutes ? 'Movie' : V.other);
+  const type = named || (w && h > w ? V.tall : ep ? V.other : min >= V.movieMinutes ? 'Movie' : V.other);
   const shared = low.some(p => (V.shared || []).indexOf(p) !== -1);
   return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, videoType: type, videoYear: yr, videoCategory: shows.length ? String(shows[shows.length - 1]) : '',
     length: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id,

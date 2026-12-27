@@ -39,6 +39,9 @@ function postLibImportMachine_(body) {
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
     /* NO BOOK PAST ITS SIZE (backend/book-room.gs): a pack is refused while a book it writes to is over storeLimits.bookBytes */
     const books = bookIds_(); delete books.Figures; /* (no figure is written to the book now: figsFileOut_) */
+    /* (of the questions books, only those this pack's rows are written to: each row goes to its own, backend/question-books.gs) */
+    { const mine = {}; rows.forEach(r => { const k = qBookOf_(String(r.id)); mine[k === QB_().home ? 'Questions' : 'Questions ' + k] = 1; });
+      Object.keys(books).forEach(k => { if (/^Questions\b/.test(k) && !mine[k]) delete books[k]; }); }
     const full = bookRoom_(books); if (full) return { error: full };
     const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };
     if (saved.error) return { error: saved.error };
@@ -56,9 +59,9 @@ function postLibImportMachine_(body) {
 
 /* the ids of a pack's rows whose new words are withheld where the held words were not (the same tokens the deploy reads, `?cards=has`) */
 function libMachineWorse_(rows) {
-  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
+  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
   return rows.filter(r => { const row = r && typeof r.html === 'string' && at[String(r.id)]; if (!row) return false;
-    let held = {}; try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { return false; }
+    let held = {}; try { held = JSON.parse(held_(row).json) || {}; } catch (err) { return false; }
     return typeof held.html === 'string' && bad({ html: r.html }) > bad({ html: held.html }); }).map(r => String(r.id));
 }
 
@@ -70,9 +73,9 @@ function libMachineWorse_(rows) {
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
-  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
+  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), when = new Date().toISOString(), out = [];
   clears.forEach(r => { const row = at[String(r.id)]; let held = {};
-    if (row) { try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
+    if (row) { try { held = JSON.parse(held_(row).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
     const a = held.answer == null ? '' : String(held.answer);
     if (!a.trim() || markKeyFirm_(a, held.accept)) { delete r.answer; return; }
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
@@ -88,9 +91,9 @@ function libMachineDrops_(rows) {
    in a day's files only because its file expires with the rest; nothing held, nothing kept. */
 const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
 function libMachineBackup_(rows) {
-  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
+  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), when = new Date().toISOString(), out = [];
   rows.forEach(r => { const row = r && at[String(r.id)]; if (!row) return;
-    out.push({ id: String(r.id), when: when, row: String(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json || '') }); });
+    out.push({ id: String(r.id), when: when, row: String(held_(row).json || '') }); });
   if (!out.length) return { kept: 0 };
   try { backupFile_('machine-rows', out); } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
@@ -137,9 +140,8 @@ function libMachineInsertOk_(r) {
    (the same list a card's public `lib_has` says), so the deploy brings a held card's `lib_has` up to what the Ledger holds once an import
    adds a key (tools/machine-cards.js). No words leave. because: word:derive (least work: code does it, not a person) */
 function libMachineHas_() {
-  const def = LIB_FILES.questions, priv = def.private, sh = storeSheet_(def.tab);
-  const last = sh ? sh.getLastRow() : 0, out = {};
-  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => {
+  const def = LIB_FILES.questions, priv = def.private, out = {};
+  libEachRow_(def, 3 + LIB_PARTS, cells => {
     const row = libRowIn_(cells); if (!row.id) return;
     try { const w = JSON.parse(row.json) || {}; out[row.id] = priv.filter(f => w[f] != null && String(w[f]).trim() !== '').concat(lostTokens_(w)).join(' '); /* and what its words say of being shown whole (js/shared-lost.js) */ } catch (err) { /* an unreadable row is left out */ }
   });
@@ -149,16 +151,15 @@ function libMachineHas_() {
 /* EACH ROW'S CHECKSUM, as written with its words (library.gs libSum_): { id: sum }. A row whose sum moved has new words, so the static copy of
    them (tools/public-words.js, data/q/w) is fetched again on the next deploy whatever the library's generation says. Two cells a row, no JSON read. */
 function libMachineSums_() {
-  const sh = storeSheet_(LIB_FILES.questions.tab), last = sh ? sh.getLastRow() : 0, out = {};
-  if (last > 1) sh.getRange(2, 1, last - 1, 2).getValues().forEach(c => { const id = libCellIn_(c[0]); if (id) out[id] = libCellIn_(c[1]); });
+  const out = {};
+  libEachRow_(LIB_FILES.questions, 2, c => { const id = libCellIn_(c[0]); if (id) out[id] = libCellIn_(c[1]); });
   return out;
 }
 
 /* THE MINTED CARDS, from their source: every Ledger question row carrying a `card`, as the public rows (no words). Public by nature. */
 function libMachineCards_() {
-  const def = LIB_FILES.questions, sh = storeSheet_(def.tab);
-  const last = sh ? sh.getLastRow() : 0, out = [];
-  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => { /* below the header, the row as libRowOut_ writes it. because: word:derive (least work: code does it, not a person) */
+  const def = LIB_FILES.questions, out = [];
+  libEachRow_(def, 3 + LIB_PARTS, cells => { /* below the header, the row as libRowOut_ writes it. because: word:derive (least work: code does it, not a person) */
     const row = libRowIn_(cells);
     if (!row.id || row.json.indexOf('"card"') === -1) return;
     try { const c = JSON.parse(JSON.parse(row.json).card); if (c && c.row_id === row.id) out.push(c); } catch (err) { /* an unreadable card is left out */ }
