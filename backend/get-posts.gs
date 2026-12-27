@@ -28,14 +28,13 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
    Finder"): a post is any task holding a picture (its `image`, put on by the New task card, post-account.gs taskPicturePut_); nothing else
    makes one and no feed list exists. Public as decided for the social feed: each is sent to every viewer, a guest too, shared with the
    guest account (schema.json sees.guest) as a public person card is, and the Finder finds it among the tasks by the details it carries.
-   WHO MAY POST PUBLICLY (safer default, a decision for the owner): only one known to be an adult (a date of birth at or over the age where
-   they live, people.gs relationsOf_ adultAge, as a whole name is shown); a child's or an unknown age's picture stays their own task,
-   shared by the parent link alone. A walk's made-up account is nobody's post but its own (as on the Person step). The maker's own copy is
+   WHO MAY POST PUBLICLY (owner, 26 Dec: "Anyone"; "Every picture task"): anyone's picture task is a public post, with no per-task
+   choice and no age gate. A deleted task is never sent. A walk's made-up account is nobody's post but its own (as on the Person step). The maker's own copy is
    already among their tasks, so it is not sent twice. tools/checks/posts.js § */
 function getPosts_(meAsked, people, payload) {
   try {
     const me = meAsked ? pidOf_(meAsked) : '';
-    payload.postTasks = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && S(r[colName_('cameFrom')]) !== SWEEP_CAME && relationsOf_(r).adultAge)
+    payload.postTasks = postsPublicPure_((people || []).filter(r => pidOf_(r) && pidOf_(r) !== me && S(r[colName_('cameFrom')]) !== SWEEP_CAME)
       .map(r => ({ id: pidOf_(r), tasks: docketTasksOf_(r) })), S(TASK_STORE_KINDS.guest), DELETED_F, colName_('madeBy'));
   } catch (err) { payload.postTasks = []; }
 }

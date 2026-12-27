@@ -13,6 +13,7 @@ async function page(plant) {
   try { return await (await pg.evaluate(async files => { const wait = ms => new Promise(r => setTimeout(r, ms));
     learnLoad_(); while (!LEARN.index) await wait(100); LEARN.use = null; const n = LEARN.index.slices.length;
     for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
+    await learnLazyAsk_(Object.keys(LEARN.index.lazy || {})); /* and every group that comes when its step is chosen (js/learn.js learnLazyOn_) */
     const bad = []; let asked = 0;
     for (const F of files) { const base = F.base.map(([detail, value]) => ({ detail, value }));
       (F.rows || []).forEach(r => (r.v || []).forEach(v => { asked++; STUFF.filters = base.concat((F.pass || []).map(d => ({ detail: d, value: ANY_ }))).concat([{ detail: r.f, value: v }]); DETAIL_PAINT_++;

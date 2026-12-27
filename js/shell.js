@@ -161,13 +161,15 @@ function stuffTasksFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), first under the kind whose rows a
+    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), last under the kind whose rows a
        person owns and that is not the people (schema sheet.owner, kindSignsIn_: derived, no per-kind rule). */
-    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
+    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; out.push(nt); /* moved LAST under its kind once every record is in (below) */ }
     if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
+  /* THE NEW TASK IS THE LAST OF ITS KIND (owner, 26 Dec, as Google Tasks: a blank task waiting at the bottom, never a button). tools/checks/new-task-last.js */
+  out.filter(x => x._sign === 'new').forEach(nt => { out.splice(out.indexOf(nt), 1); let at = out.length; while (at > 0 && out[at - 1].kind !== nt.kind) at--; out.splice(at || out.length, 0, nt); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (TASK_KINDS.ends || []).indexOf((TASK_KINDS.endOf || {})[x.kind]);
@@ -242,7 +244,21 @@ const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
 /* (each school detail read from its column as the row spells it, detailCol_: a card's `key_stage` is its keyStage; read by the detail's own name only, STA's KS2 English papers stated no stage and took both of SATs', KS1 too, live 26 Dec) */
 const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => { const c = detailCol_(f, x); return [].concat(c == null ? [] : x[c]).map(t => String(t).trim()); })).filter(Boolean))];
-const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+/* A STAGE IS ITS OWN COUNTRY'S WORD (owner, 26 Dec: key stage is a UK term, never above or under Brazil): with a country other than the UK
+   chosen, a record's school words are that country's own (settings.json iscedLevels school.<country>): its stage from the years its skills
+   name (a BNCC code EFnn is the nn-th ano, EM the Ensino Médio), a level only one of that country's (levels `country`); no UK stage, exam or
+   level is said there. The country step comes first wherever cards differ by country (nextStepsNow_). tools/checks/country-stage.js */
+let CHOSEN_CC_ = [null, -1, ''];
+const chosenCountry_ = () => { const F = STUFF.filters; if (CHOSEN_CC_[0] === F && CHOSEN_CC_[1] === DETAIL_PAINT_) return CHOSEN_CC_[2];
+  const c = F.find(c => c.detail === 'country' && c.value !== ANY_ && c.value != null), S = SHARED_SETTINGS.school || {}; let cc = '';
+  if (c) cc = Object.keys(S).find(k => k !== 'uk' && [countryName_(k), sayCountry_(k)].indexOf(c.value) !== -1) || '';
+  CHOSEN_CC_ = [F, DETAIL_PAINT_, cc]; return cc; };
+const sayCountry_ = k => { try { return new Intl.DisplayNames([lang_()], { type: 'region' }).of(k.toUpperCase()) || ''; } catch (e) { return ''; } };
+const countryStages_ = (x, cc) => { const Y = ((SHARED_SETTINGS.school || {})[cc] || {}).years || [], C = curriculumOf_(x), name = countryName_(cc), em = (Y.find(y => /médio/i.test(y.stage)) || {}).year;
+  return [...new Set((C.skill || []).filter(s => (C.skillIn || {})[s] === name).map(s => { const m = /^EF(\d\d)/.exec(s), yr = m ? +m[1] : /^EM/.test(s) ? em : null; return (Y.find(y => y.year === yr) || {}).stage; }).filter(Boolean))]; };
+const countryWords_ = (f, x, cc) => { if (f.school === 'stage') return countryStages_(x, cc); if (f.school === 'exam') return [];
+  const own = new Set(((SHARED_SETTINGS.levels || {}).list || []).filter(l => l.country === cc).map(l => l.level)); return schoolWords_(x).filter(v => own.has(v)); };
+const schoolOwn_ = (f, x) => { const cc = chosenCountry_(); if (cc) return countryWords_(f, x, cc); const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   /* AN EXAM ANSWERS UNDER A CHOSEN STAGE ONLY WHERE THE RECORD STILL ANSWERS THAT STAGE WITH IT CHOSEN (build sweep, 23 Dec: Practicals › any ›
      KS4 offered A-Level, held by two GCSE+A-Level records whose stages come only from their exams; choosing it left them at KS5 alone, the
      screen emptied and the path stepped back): a stage the record states keeps every exam it holds (stage-stays); else only the exams that
@@ -290,7 +306,7 @@ const detailLang_ = f => { const L = typeof learnCounts_ === 'function' && learn
   if (LANG_STEADY_[0] !== L || LANG_STEADY_[1] !== n) LANG_STEADY_ = [L, n, new Set(L.lang.concat(n ? [] : L.langTried || []))]; return LANG_STEADY_[2].has(f.detail); };
 /* A SCHOOL DETAIL IS STILL WHILE NOTHING IT READS IS CHOSEN (schoolOwn_: a record's stages narrow only by a chosen exam, its exams only by a
    chosen stage, its qualifications by nothing): its answer then reads only the record, so it is kept with the row as a steady detail's is, and asked afresh only once one is chosen. */
-const schoolStill_ = f => !!f.school && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
+const schoolStill_ = f => !!f.school && !chosenCountry_() && !STUFF.filters.some(c => c.value !== ANY_ && c.value != null && (f.school === 'stage' ? EXAM_ORDER_ : f.school === 'exam' ? SCHOOL_STAGES : []).indexOf(c.value) !== -1);
 /* ONE SOURCE FOR WHAT A SUBJECT IS SAID AS (25 Dec, path-files-backed: a subject chosen with no maker, then AQA › subject kept the maker-less
    names in the answers carried from paint to paint): the record's version and whether a maker stands before the subject (view.js
    subjectMakerOn_); every keeping of a `spec` answer keys on it, the build's too (tools/learn-paths.js moves). */
@@ -438,8 +454,10 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => listOrder
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.detail === 'type' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES detail f's row offers (nextRows_ draws the same). because: should.now */
-const rowReal_ = (all, tasks, f) => { const vs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f).flatMap(c => c.values));
-  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length; };
+/* A VALUE BESIDE ONE EVERY CARD HOLDS (view.js nextStepsNow_ `aside`: Brazil where every card is also the UK's) is a real choice with the
+   held-by-all one as its other: never passed as one choice. tools/checks/country-some.js */
+const rowReal_ = (all, tasks, f) => { const cs = nextSteps(tasks).flatMap(g => g.filter(c => c.step === f)), vs = cs.flatMap(c => c.values);
+  return rowOf_(f.detail, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, tasks)).some.length + (cs.some(c => c.aside) ? 1 : 0); };
 /* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
    only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
 const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => {
@@ -447,13 +465,18 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
   return [...at].sort((a, b) => a[1] - b[1]); };
 /* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
-function nextRowsData_(all, tasks, f) { const out = [];
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
-    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: step.detail, v: vs, n }); }));
+const ROW_ASIDE_ = new Set(); /* the details last drawn as one value beside a held-by-all one (tools/sweep.js one-choice reads it) */
+function nextRowsData_(all, tasks, f) { const out = []; ROW_ASIDE_.clear();
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    if (aside) ROW_ASIDE_.add(step.detail);
+    const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push(Object.assign({ end: g.end, f: step.detail, v: vs, n }, aside ? { a: 1 } : {})); }));
   return out; }
 function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, step) => { (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(step)); }; /* one per detail, after its values: its place says which. because: should.still */
+  /* A PATH FILE'S ROWS SAY THEIR ASIDE TOO (`a`; live sweep, 26 Dec: Task › Read › Statistics drew KS3 beside the KS4 every card holds from its
+     path file, and ROW_ASIDE_ stayed empty, so it read as a one-choice step) */
+  if (pv) { ROW_ASIDE_.clear(); pv.rows.forEach(r => { if (r.a) ROW_ASIDE_.add(r.f); }); }
   (pv ? pv.rows.map(r => Object.assign({}, r, { v: r.v.filter(v => typeof doorOpen_ !== 'function' || doorOpen_(detailDef_(r.f), v)) })) : nextRowsData_(all, tasks, f)).forEach(r => { const step = detailDef_(r.f); putAny(r.end, step); r.v.forEach(v => put(r.end, filterPill_(all, step, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
@@ -518,9 +541,9 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
 /* EVERY COUNTRY IS A VIEW (owner, 22 Dec: any country, any language; content is stored once): the countries whose curriculum teaches a task,
    derived from its nodes (`dfe`) and the views that exist (SHARED_SETTINGS.curricula, built from settings.json curriculumViews and the subject
    trees by tools/cards-gen.js), never a typed list: a tree's own country teaches every node of it, a view's country each node a skill points at.
-   Each named in the person's language (Intl, lang_), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
+   Each named in English, the records' language, and said in the person's by sayWords_ (Intl), each skill its code (its statement on a tap of its tag: view.js cardToolPart_). tools/checks/finder-country.js */
 const CURRIC_NAME_ = new Map();
-const countryName_ = c => { const k = lang_() + ':' + c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames([lang_()], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
+const countryName_ = c => { const k = c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames(['en'], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
 const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
 /* (A PAST PAPER OF A COUNTRY'S OWN EXAM is that country's whatever its nodes, `boards`: its exam maker's country, owner 26 Dec: Brazil's OBMEP under Brazil) */
 function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()]; if ((!d && !own) || !C) return {};
@@ -597,6 +620,11 @@ const cardDetailWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every task's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open details are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
+/* EVERY DATED TASK SAYS ITS DATE (owner's Docket order; live walk, 26 Dec: a Made by me card and a shared one showed their notes but not their
+   When, every sibling task being due that day): on a card shown alone, a detail read from its when or deadline is said even where every
+   sibling (none of them in view) shares it; among cards in view, a tag they all say is still said by none (tools/checks/tag-shared.js).
+   tools/checks/card-dated.js */
+const cardDated_ = f => /^(when|deadline)$/.test(String((f && f.of) || ''));
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathSteps_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathSteps_) */
   /* A CARD SAYS ITS OWN DETAILS ONLY (owner, 22 Dec): with its set on the path, what every question of the set shares is the set's (its topics,
      its level), so a set of one question says none of them again on its card. tools/checks/card-own.js */
@@ -616,7 +644,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     const say = fs != null ? fs : CARD_PILL_SAY_[f.detail] ? CARD_PILL_SAY_[f.detail](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.detail) ? v /* a detail worked out as words (a Docket task's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.detail === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && setCard && detailOwn_(f, setCard).some(w => spellKey_(String(w)) === spellKey_(String(v)))) return; /* its set says it */
-    if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    if (!f.attempt && !(one && cardDated_(f)) && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
@@ -664,7 +692,10 @@ const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|
    from it even once allowed, so it never played): its picture (Drive's thumbnail of the file), a play mark over it, and a tap opens the file's
    own page in a tab of its own (on an iPhone the Drive app), where it streams. A picture that will not load leaves the play mark. */
 const playHref_ = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[\w-]+)\/(?:preview|edit)\b.*$/, '$1/view');
-const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') };
+/* A REEL (owner, 26 Dec: "they click it and scroll up and down"): a file of the tall type (settings.json videos.tall) marks its picture tall; the
+   page then draws it a screen high, and a list of nothing but reels snaps one card to a screen as the page scrolls (css/030-card.css), so
+   swiping up or down is the page's own scroll through the Finder's selection: no reels page, no list, no touch listener. tools/checks/reels.js */
+const playPill_ = (u, title, tall) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : ''), 'data-tall': tall ? '1' : null };
   return (pic !== h ? pill_('play', { attrs: a, html: '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" src="' + esc(pic) + '">' }) : '')
     + pill_('row', { html: pill_('play', { attrs: a, text: '\u25b6 ' + sayRaw_({ w: 'play' }) }) }); };
 /* A FILE'S OWN PICTURE (owner, 13 Dec: films and videos show a poster or the Drive thumbnail of the video file; no invented pictures): a
@@ -729,7 +760,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
   const u = (face ? drivePic_(cardPhoto_(x, C.photo)) : taskPic_(cardPhoto_(x, C.photo))) || cardFilePic_(x), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(sentenceEnd_(x[f])).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
-  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
+  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''), !!x.videoType && x.videoType === ((SHARED_SETTINGS.videos || {}).tall))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : draw ? (lazyJs_(), '') : ''; /* a draw in a file loaded on demand: asked for, the card drawn again once it is in */
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
@@ -784,7 +815,11 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 /* ONE MEANING, ONE STEP ON THE PATH (owner, 21 Dec: "Task › Questions › … › Question › …"): a path tag whose words say again what an earlier
    tag says (the same words, a plural alike: Questions and Question, Videos and Video) is drawn once, at its LAST place (the later, narrower
    step speaks for both; taken off, the earlier comes back, so no chosen step is ever hidden for good). Derived from the words, never a hand list. tools/checks/path-once.js. because: word:word */
-const meaning_ = h => String(h).replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(es|s)$/, '');
+/* A VALUE'S MEANING, THE SAME WHETHER READ AS A TAG'S MARKUP OR AS THE ADDRESS HOLDS IT (sweep, 26 Dec: a topic holding "&", Atomic Structure &
+   the Periodic Table, read as "&amp;" in its tag, whose entity was dropped, and as "&" in the address, so the path and the address disagreed on
+   what it said once): an escaped "&" is the "&" it stands for, and "&" is "and", as the Finder keys a value (shared-levels.js spellKey_).
+   tools/checks/path-amp.js */
+const meaning_ = h => String(h).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/&/g, ' and ').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(es|s)$/, '');
 const pathOnce_ = () => (h, i, all) => { const m = h && meaning_(h); return !m || !all.slice(i + 1).some(g => g && meaning_(g) === m); };
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's tasks as its rows (learn.js listRows_). */
 /* THE SCREEN'S RECORDS, ONCE A BUILD AND MINUTE (15 Dec: a tap built the listed order of ~8,000 records several times, once for the path file's
@@ -1056,9 +1091,7 @@ const DO_ = {
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
   'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */
-  'task-eink': el => einkTap_(el), /* the e-ink screen's source, under Share (learn.js einkPills_) */
-  'task-image': el => imageTap_(el), /* the card as a PNG, under Share (learn.js imagePills_) */
-  'task-link': () => linkTap_(), /* the page's link, copied, under Share (learn.js linkPills_) */
+  'task-eink': el => einkTap_(el), /* the e-ink screen's keys, on the owner's own card (learn.js einkPad_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });

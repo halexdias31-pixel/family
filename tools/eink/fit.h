@@ -38,6 +38,39 @@ inline bool parseList(const std::string &body, List &out) {
   return !first;
 }
 
+// A CARD'S PICTURE (owner, 26 Dec: Send > "Send to e-ink"; backend/eink.gs einkPicText_): the first line exactly "eink-pic", then
+// "~ <minutes>" as a list's, then "* <base64>": the panel's 200x200 pixels, one bit each, rows top to bottom, each byte's high bit leftmost,
+// 1 = black (drawBitmap's order), derived on the backend by js/shared-eink.js. Anything else, or not exactly PIC_BYTES, is not a picture.
+const char *const PIC_HEAD = "eink-pic";
+const int PIC_W = 200, PIC_H = 200, PIC_BYTES = PIC_W * PIC_H / 8;
+struct Pic { int minutes = SLEEP_DEFAULT; std::vector<unsigned char> bits; };
+inline int b64val(char c) { return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1; }
+inline bool parsePic(const std::string &body, Pic &out) {
+  out = Pic();
+  size_t at = 0; int n = 0; bool gotBits = false;
+  while (at <= body.size()) {
+    size_t nl = body.find('\n', at);
+    std::string line = body.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (n == 0) { if (line != PIC_HEAD) return false; }
+    else if (line.size() >= 3 && line[0] == '~' && line[1] == ' ') {
+      int m = 0; for (size_t i = 2; i < line.size(); i++) { if (line[i] < '0' || line[i] > '9') return false; if (m < 100000) m = m * 10 + (line[i] - '0'); }
+      out.minutes = m < SLEEP_MIN ? SLEEP_MIN : m > SLEEP_MAX ? SLEEP_MAX : m;
+    }
+    else if (line.size() >= 2 && line[0] == '*' && line[1] == ' ') {
+      unsigned acc = 0; int bitsIn = 0;
+      for (size_t i = 2; i < line.size(); i++) { if (line[i] == '=') break; int v = b64val(line[i]); if (v < 0) return false;
+        acc = (acc << 6) | (unsigned)v; bitsIn += 6; if (bitsIn >= 8) { bitsIn -= 8; out.bits.push_back((unsigned char)((acc >> bitsIn) & 0xFF)); } }
+      gotBits = true;
+    }
+    else if (!line.empty()) return false;
+    n++;
+    if (nl == std::string::npos) break;
+    at = nl + 1;
+  }
+  return gotBits && (int)out.bits.size() == PIC_BYTES;
+}
+
 // The panel's fonts (Adafruit GFX) hold ASCII 0x20-0x7E only: curly quotes and dashes become straight ones,
 // common accented letters lose their accent, anything else (an emoji) is dropped; runs of spaces become one.
 inline std::string asciiOf(const std::string &s) {

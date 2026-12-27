@@ -10,7 +10,7 @@
 const LM_ = { fn: 'ledgerMoveStep', rows: 200, libRows: 60, ms: 270000, afterMs: 60000, confirm: 6, empty: ['backup_machine_rows', 'backup_machine_answers'] };
 /* PHASE 2 (22 Dec): lib_questions alone, from the book it is read from into a questions book of its own, its pictures to the Figures book;
    its own state, beside phase 1's */
-const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', name: '@family. Questions' } };
+const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', get name() { return SHARED_SETTINGS.questionBooks.name; } } };
 const lmPhase_ = p => (S(p) === '2' ? 2 : 1);
 function lmState_(ph) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_PHASE_[ph || 1].prop) || 'null'); } catch (err) { return null; } }
 function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_PHASE_[st.phase === 2 ? 2 : 1].prop, JSON.stringify(st)); }
@@ -111,7 +111,10 @@ function ledgerMoveDoor_(p) {
     return out;
   }
   if (what === 'svgout') return svgOutBatch_(p.n);
-  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout' };
+  /* THE QUESTIONS SPLIT BY BOARD (backend/question-books.gs): a batch of home rows to their own books; `books`: every questions book's bytes */
+  if (what === 'split') return qSplitBatch_(p.n);
+  if (what === 'books') { const ids = qBookIds_(), out = { cap: SHARED_SETTINGS.storeLimits.bookBytes }; Object.keys(ids).forEach(k => { out[k] = bookBytes_(ids[k]); }); return out; }
+  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout|split|books' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {
