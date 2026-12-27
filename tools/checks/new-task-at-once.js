@@ -17,7 +17,7 @@ function run(read, tracked, plant) {
     this.then = f => new SyncP(r => { const go = v => r(f ? f(v) : v); if (done) go(val); else cbs.push(go); }); this.catch = () => this; ex(fire); };
   SyncP.resolve = v => new SyncP(r => r(v));
   const mk = () => { const C = { USER: { personId: 'P1' }, NEW_: { has: {}, last: '', said: '' }, NEW_DETAILS_: () => ((JSON.parse(read('data/settings/settings.json')).newTask || {}).value || {}).details || [], newIso_: d => String(d), sent: [], adds: [],
-      paint: () => {}, load: () => {}, loadFailed_: () => {}, api: b => b, Promise: SyncP };
+      paint: () => {}, load: () => {}, KINDS_: () => ({}), askPendingAdd_: () => ({}), askPendingDrop_: () => {}, kindAsks_: () => {}, loadFailed_: () => {}, api: b => b, Promise: SyncP };
     C.saved_ = (b, o) => { C.sent.push(b); if (b.words) return new SyncP(r => C.adds.push(r)); return SyncP.resolve({ success: true }); };
     vm.runInNewContext(code + '\nthis.add = newTaskAnswer_;', C); return C; };
   const C = mk(); C.add('Walk the dog', { value: 'Walk the dog' });
