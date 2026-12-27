@@ -1090,7 +1090,6 @@ const DO_ = {
   'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
-  'task-order': el => orderTap_(el), /* an order of a product (learn.js orderPad_) */
   'task-eink': el => einkTap_(el), /* the e-ink screen's keys, on the owner's own card (learn.js einkPad_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
