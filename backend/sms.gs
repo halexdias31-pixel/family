@@ -19,6 +19,7 @@ function smsToOk_(to) { return /^\+[1-9]\d{6,14}$/.test(String(to || '')); }
 function smsMask_(n) { const s = String(n || ''); return s.length > 2 ? '…' + s.slice(-2) : '…'; }
 
 function smsSend_(to, body) {
+  if (SHARED_SETTINGS.textsOn !== true) return { ok: false, off: true }; /* settings.json textsOn (owner, 27 Dec: no texts for now) */
   const P = PropertiesService.getScriptProperties();
   const K = SHARED_SETTINGS.adapterKeys.text /* settings.json: SID, token, from */, sid = String(P.getProperty(K[0]) || ''), token = String(P.getProperty(K[1]) || ''), from = String(P.getProperty(K[2]) || '');
   if (!sid || !token || !from) return { ok: false, off: true };
