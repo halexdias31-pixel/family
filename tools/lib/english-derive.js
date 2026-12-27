@@ -297,7 +297,27 @@ const gapOut = (z, w) => z.replace(new RegExp('(^|[^' + CFG.upper + CFG.lower + 
 /* AN ID IN PLAIN LETTERS (ids become file names and addresses): a letter outside a-z written as u and its code (ã: ue3) */
 const ascii = l => l.replace(/[^a-z]/g, c => 'u' + c.charCodeAt(0).toString(16));
 
-/* ---------- THE WEB ---------- */
+/* ---------- THE WEB ----------
+   ONE ROOT, ONE ROUTE (owner, 26 Dec: the web deepens without breaking): the root is the language's sounds (the premise); every other step rests
+   on exactly one step before it, by what that step says (its claim, `def`), never by how it was reached, so a deeper root later only adds steps
+   under it. The steps are one chain: each link (a sound and the letters that spell it), and between them each CONCEPT, born at the first level
+   whose questions ask it. A concept's `on` is the concept its claim needs (segmenting undoes blending; a word's job is seen in a sentence), so
+   their order is derived, never chosen; `kinds` are the questions that ask it. */
+const CONCEPTS = [
+  { id: 'alphabet', kinds: ['after', 'before', 'vowel', 'abc'] },
+  { id: 'blend', kinds: ['blend', 'aloud'] },
+  { id: 'segment', on: 'blend', kinds: ['count', 'first', 'last', 'middle', 'spell'] },
+  { id: 'tricky', on: 'blend', kinds: ['spell-tricky'] },
+  { id: 'rhyme', on: 'segment', kinds: ['rhyme', 'beats'] },
+  { id: 'split', on: 'blend', kinds: ['split'] },
+  { id: 'forms', on: 'blend', kinds: ['plural', 'ending'] },
+  { id: 'sentence', on: 'blend', kinds: ['order', 'mark', 'capital'] },
+  { id: 'verb', on: 'sentence', kinds: ['verb'] },
+  { id: 'meaning', on: 'blend', kinds: ['opposite', 'synonym', 'family', 'odd', 'homophone'] },
+  { id: 'days', on: 'blend', kinds: ['day-after', 'day-before'] },
+  { id: 'comprehension', on: 'sentence', kinds: ['passage', 'who'] }];
+/* THE SOUNDS, as the dictionary records them: every phoneme in the records' pronunciations (stress marks aside), counted, never listed */
+const phonemes = () => [...new Set([].concat(...Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, CFG.records), 'utf8')).words).map(r => [].concat(...(r.sounds || []).map(z => String(z).replace(/[0-9]/g, '').split(/\s+/))))))].filter(Boolean).sort();
 const sounds = (O, g) => g.map(x => O.links[x]);
 function build(S) {
   S = S || settings(); WT = S.words.value;
@@ -306,11 +326,13 @@ function build(S) {
   const W0 = freqWords(), rank = new Map(W0.map((w, i) => [w, i]));
   /* AN EXAMPLE WORD is the one found in the most texts (ties: the commoner), so a word common in one book only (ass) is never the example */
   const W = W0.slice().sort((a, b) => (spread()[b] || 0) - (spread()[a] || 0) || rank.get(a) - rank.get(b));
-  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement, steps: 0, levels: [] }];
-  const templates = {}, questions = [], written_ = [];
+  const nodes = [{ id: CFG.stem + 'premise', name: say('rd-premise'), parent: '', rule: 'premise', from: [], premise: P.id, def: P.statement + (CFG.lang === 'en' ? ' ' + say('rd-sounds', { n: phonemes().length, o: phonemes().join(' ') }) : ''), steps: 0, levels: [] }];
+  const templates = {}, questions = [], written_ = [], have = new Set(); let tail = nodes[0].id;
   O.seq.forEach((l, i) => {
     const L = i + 1, id = CFG.stem + 'link-' + ascii(l), prev = i ? CFG.stem + 'link-' + ascii(O.seq[i - 1]) : CFG.stem + 'premise';
-    const from = [prev].concat(l.length > 1 ? l.split('').map(c => CFG.stem + 'link-' + ascii(c)) : []).filter((x, j, a) => a.indexOf(x) === j);
+    /* ONE ROUTE (owner, 26 Dec): a link rests on the step before it alone, whose claim is all the code known so far (a group's letters came
+       earlier on the same chain, so they are said by it already); a step born between two links (a CONCEPT, below) is the one before */
+    const from = [tail];
     const fresh = (byLevel.get(L) || []).filter(w => !O.tricky.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
     const trick = (byLevel.get(L) || []).filter(w => O.tricky.has(w));
     nodes.push({ id, name: say('rd-node', { l, s: O.links[l] }), parent: CFG.stem + 'premise', rule: 'link', from, def: say(l.length > 1 ? 'rd-link-many' : 'rd-link-one', { l, s: O.links[l] }) + (fresh.length ? ' ' + say('rd-new', { o: fresh.slice(0, 8).join(', ') }) : '') + (trick.length ? ' ' + say('rd-tricky', { o: trick.join(', ') }) : ''), steps: L, level_word: settings().words.value.words['rd-level'] /* A VALUE IS STORED IN ENGLISH (audit, 26 Dec): the page says it in the viewer's language (sayWords_) */, ladder_born: say('rd-level') /* the ladder's name as its web was born with it, read into each question's id in level_word's place (tools/lib/qgen.js version), so no id moves */, levels: ['KS1'], words: fresh, tricky: trick });
@@ -453,11 +475,20 @@ function build(S) {
       written_.push(wp);
     }
     /* ANOTHER LANGUAGE'S LEVEL HOLDS TWO SETS (its sounds and letters; its words and sentences), so a level is a step of its own above them */
-    if (ids.length && CFG.lang !== 'en') { const SOUND = ['letters', 'count', 'blend', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'day-after', 'day-before'];
+    if (ids.length && CFG.lang !== 'en') { tail = id; const SOUND = ['letters', 'count', 'blend', 'first', 'last', 'middle', 'after', 'before', 'vowel', 'day-after', 'day-before'];
       const node = nodes[nodes.length - 1], a = ids.filter(q => SOUND.includes(questions.find(y => y.id === q).kind)), b = ids.filter(q => !a.includes(q));
       [[a, 'rd-set-sounds'], [b, 'rd-set-words']].forEach(([list, k]) => { if (!list.length) return; const cid = id + '.' + k.slice(7);
         nodes.push(Object.assign({}, node, { id: cid, name: node.name + ' · ' + say(k), parent: node.parent, from: [id] }));   /* beside it under the premise, so the level, not the link, is the step above them */ templates[cid] = list; }); }
-    else if (ids.length) templates[id] = ids;
+    else if (ids.length) { templates[id] = ids; tail = id;
+      /* THE CONCEPTS BORN HERE: each the first level whose questions ask it, once the concept it rests on is born; its questions of this level
+         move to it, and the chain runs on from it (a later level's question of its kind stays on that level's link, which rests on it) */
+      if (CFG.lang === 'en') { let born = true; while (born) { born = false;
+        CONCEPTS.forEach(c => { if (have.has(c.id) || (c.on && !have.has(c.on))) return; const mine = templates[id].filter(q => c.kinds.includes(questions.find(y => y.id === q).kind)); if (!mine.length) return;
+          const cid = CFG.stem + 'c-' + c.id; have.add(c.id); born = true;
+          nodes.push({ id: cid, name: say('rd-c-' + c.id + '-claim'), parent: CFG.stem + 'premise', rule: 'concept', from: [tail], def: say('rd-c-' + c.id + '-claim'), steps: L, level_word: nodes[nodes.length - 1].level_word, ladder_born: nodes[nodes.length - 1].ladder_born, levels: ['KS1'], words: [], tricky: [] });
+          templates[cid] = mine; templates[id] = templates[id].filter(q => !mine.includes(q)); tail = cid; }); } }
+      if (!templates[id].length) delete templates[id]; }
+    else tail = id;
   });
   return { about: 'THE ENGLISH WEB\'S READING, DERIVED (tools/lib/english-derive.js): built every time from the one premise and the code, never stored.',
     premises: { [P.id]: P.statement }, levels: [], docs: {}, ideas: {}, set: {}, spec: {},
@@ -466,4 +497,4 @@ function build(S) {
 }
 let memo = null;
 function cached() { const f = path.join(ROOT, 'data/settings/settings.json'), m = fs.statSync(f).mtimeMs; if (!memo || memo.m !== m) memo = { m, w: build() }; return memo.w; }
-module.exports = { counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };
+module.exports = { CONCEPTS, phonemes, counted: () => counted(), configure, CFG, isVerb, verbForm, SPLIT, DAYS, NAME, phones, rime, beats, rec, pos, words: () => freqWords().slice(), web: cached, build, order, split, decodes, passages, written, names, wordsOf, get STEM() { return CFG.stem; } };

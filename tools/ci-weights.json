@@ -312,7 +312,7 @@
   "card-marked": 95.5,
   "server-marks": 98.9,
   "gen-all": 453.6,
-  "finder-country": 55.1,
+  "finder-country": 150,
   "finder-mark": 47.3,
   "living-people": 96.1,
   "gen-solve": 37.9,
@@ -408,7 +408,8 @@
   "tool-words": 0.1,
   "guest-lessons": 0.5,
   "kid-rows-kept": 0.2,
-  "gen-render-2": 98.6
+  "gen-render-2": 98.6,
+  "country-stage": 40
  },
  "wall": {
   "learn-tap": 36.2,
@@ -721,7 +722,7 @@
   "card-marked": 104.2,
   "server-marks": 91.8,
   "gen-all": 148.8,
-  "finder-country": 67.5,
+  "finder-country": 160,
   "finder-mark": 76.7,
   "living-people": 95.3,
   "gen-solve": 38.8,
@@ -817,7 +818,8 @@
   "tool-words": 0,
   "guest-lessons": 0.4,
   "kid-rows-kept": 0.1,
-  "gen-render-2": 150.8
+  "gen-render-2": 150.8,
+  "country-stage": 45
  },
  "setup": 22
 }

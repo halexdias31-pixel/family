@@ -69,3 +69,9 @@ math { font-family: var(--font-math); math-style: normal; color: inherit; } /* m
 form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content: flex-end; margin: 0; }
 .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tag-gap); }
 .calc-keys > button { justify-content: center; }
+/* A REEL (owner, 26 Dec: "they click it and just swipe up and down"): a played file of the tall type (js/shell.js playPill_ data-tall) fills a
+   screen, and where every card in the Finder's selection is one, the page's own scroll snaps one reel to a screen, so a swipe up or down is the
+   next or previous reel in that selection; no listener, no reels page. tools/checks/reels.js */
+#s-stuff article.card:has(a.play[data-tall]) { min-height: calc(100svh - var(--safe-top)); scroll-snap-align: start; }
+#s-stuff a.play[data-tall] img { width: 100%; max-height: calc(100svh - var(--safe-top)); object-fit: cover; }
+html:has(#s-stuff a.play[data-tall]):not(:has(#s-stuff article.card:not(:has(a.play[data-tall])))) { scroll-snap-type: y mandatory; }

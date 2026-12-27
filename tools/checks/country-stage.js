@@ -12,6 +12,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
   await SB.settled(pg); await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
+  if (!(await require('../lib/address-slices.js').inHand(pg))) throw new Error('no slice of the library under the address');
   const r = await pg.evaluate(() => {
     const all = stuffTasksBuild_(), base = STUFF.filters.slice();
     /* the steps in the order the Finder asks them, each passed as "Does not matter" to reach the next */
