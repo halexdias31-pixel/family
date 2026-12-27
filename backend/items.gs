@@ -584,7 +584,7 @@ function taskSet_(body, v) {
      handle, an existing account only; any task is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
   const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
   const linked = !!pid;
-  if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
+  if (!linked) return { error: (pid ? text_('msg-nobody-by-that-id-is-on') : text_('msg-no-account-by-that-name', { who: S(who).slice(0, LINE_MAX) })), why: 'who' };
   /* NOBODY TAKES THEMSELVES OFF A SHARED TASK (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose

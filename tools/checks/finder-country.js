@@ -19,16 +19,19 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
   await SB.settled(pg); await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
+  if (!(await require('../lib/address-slices.js').inHand(pg))) throw new Error('no slice of the library under the address');
   const r = await pg.evaluate(() => { const F = detailDef_('country'), S = detailDef_('skill'), all = stuffTasksBuild_(), items = kept_(all);
     const offered = [...new Set([].concat(...items.map(x => detailOwn_(F, x))))].sort(), own = [...new Set([].concat(...items.map(x => curriculumOf_(x).country || [])))].sort(), /* the step's values (counted at build) and the page's own reading */ br = new Intl.DisplayNames([lang_()], { type: 'region' }).of('BR');
     STUFF.filters = STUFF.filters.concat([{ detail: 'country', value: br }]); DETAIL_PAINT_++;
     const kept = kept_(all), bad = kept.filter(x => !detailOwn_(S, x).some(v => /^EF\d{2}MA\d{2}$/.test(v))).length;
     return { offered, own, br: kept.length, bad }; });
   /* ON THE CARDS: a set some skill points at, drawn under each country: Brazil's cards say their skills, the UK's none (`within`) */
-  const set = await pg.evaluate(() => { STUFF.filters = STUFF.base.slice(); const S = detailDef_('set'), K = detailDef_('skill'), n = {}; kept_(stuffTasksBuild_()).forEach(x => { if (detailOwn_(K, x).length) detailOwn_(S, x).forEach(v => { n[v] = (n[v] || 0) + 1; }); }); return Object.keys(n).find(k => n[k] >= 3); });
+  const set = await pg.evaluate(() => { STUFF.filters = STUFF.base.slice(); const S = detailDef_('set'), K = detailDef_('skill'), n = {}; kept_(stuffTasksBuild_()).forEach(x => { const ks = detailOwn_(K, x); if (ks.length) detailOwn_(S, x).forEach(v => { (n[v] = n[v] || new Set()); ks.forEach(k => n[v].add(k)); }); }); return Object.keys(n).sort((a, b) => n[b].size - n[a].size)[0]; }); /* the set its skills differ most in: a skill every card of the set shares is no card's own tag */
   r.cards = {};
   for (const c of ['BR', 'UK']) {
-    await pg.evaluate(([set, c]) => { const name = new Intl.DisplayNames([lang_()], { type: 'region' }).of(c); STUFF.base = STUFF.base.filter(f => f.detail !== 'set' && f.detail !== 'country').concat([{ detail: 'set', value: set }, { detail: 'country', value: name }]); paint(); }, [set, c]);
+    await pg.evaluate(([set, c]) => { const name = new Intl.DisplayNames([lang_()], { type: 'region' }).of(c); /* each country's own stage of its years 8 (the country before any stage: Brazil's Anos Finais, the UK's KS3), from settings.json iscedLevels */
+      const st = ((SHARED_SETTINGS.school[c === 'BR' ? 'br' : 'uk'] || {}).years || []).find(y => y.year === 8).stage;
+      STUFF.base = STUFF.base.filter(f => f.detail !== 'set' && f.detail !== 'country' && f.detail !== 'keyStage').concat([{ detail: 'country', value: name }, { detail: 'keyStage', value: st }, { detail: 'set', value: set }]); paint(); }, [set, c]);
     await SB.settled(pg).catch(() => {});
     for (let i = 0; i < 8; i++) { const any = await pg.evaluate(() => { const b = document.querySelector('#s-stuff .card') ? null : document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (b) b.click(); return !!b; }); if (!any) break; await SB.settled(pg).catch(() => {}); }
     r.cards[c] = await pg.evaluate(() => { const t = document.querySelector('#s-stuff .card [data-f="skill"]'), o = { cards: document.querySelectorAll('#s-stuff .card').length, skill: document.querySelectorAll('#s-stuff .card [data-f="skill"]').length };

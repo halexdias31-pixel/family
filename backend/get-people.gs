@@ -120,6 +120,10 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     /* A WALK'S MADE-UP ACCOUNT IS NOT A PERSON (coordinator, 26 Dec: ~40 Walkadult/Walkchild cards in People before the night's expiry,
        backend/people-sweep.gs): a test sign-up (came_from SWEEP_CAME) is on nobody's Person step but its own. tools/checks/test-accounts-hidden.js */
     if (S(r[colName_('cameFrom')]) === SWEEP_CAME && !(meAsked && pidOf_(meAsked) === pidOf_(r))) return;
+    /* A CHILD IS TOLD ONLY THEIR OWN TUTORS (owner, 26 Dec: the People box suggests only linked people): a tutor not in an under-18 viewer's
+       set (seesWhom_: a shared profile, a lesson together; the site's own account always) never reaches their payload, name included.
+       tools/checks/no-person-toggles.js */
+    if (meAsked && vis && teaches_(r) && minorName_(meAsked) && !seesPerson_(vis, r)) return;
     if (!meAsked) (payload.everybody = payload.everybody || []).push(personPublic_(r, true)); /* signed out: the public card alone, a tutor's too (no fact of theirs is marked public) */
     else if (teaches_(r)) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */

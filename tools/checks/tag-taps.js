@@ -24,7 +24,7 @@ function faults(read, plant) {
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
-  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "share", "tap": "share"}', '{"word": "shareable", "tap": "share"}');
+  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "send", "tap": "send"}', '{"word": "sendable", "tap": "send"}');
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
   /* A PICTURE: full size */
   const pt = (/^const cardPicTag_ = [^\n]*/m.exec(sh) || [''])[0], P = { pill_: (is, o) => is + ' ' + JSON.stringify(o.attrs), sayRaw_: () => 'Full size' };
@@ -32,7 +32,7 @@ function faults(read, plant) {
   if (!/^picture /.test(P.r) || !/"href":"https:\/\/drive\.google\.com\/thumbnail\?id=A&sz=w2000"/.test(P.r)) out.push('js/shell.js cardPicTag_: a picture tag is not a link to the picture full size: ' + P.r);
   /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION TAG IS NAMED BY WHAT TAPPING IT DOES (owner, 25 Dec: Share, Read aloud, Draw; never Shareable) */
   if (/pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
-  { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['share', 'read-aloud', 'draw'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action tag is named by what tapping it does)'); }); A.filter(w => /able$/.test(w)).forEach(w => out.push('kinds.json actions: ' + w + ' is an adjective, not what tapping it does')); }
+  { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['send', 'read-aloud', 'draw'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action tag is named by what tapping it does)'); }); A.filter(w => /able$/.test(w)).forEach(w => out.push('kinds.json actions: ' + w + ' is an adjective, not what tapping it does')); }
   /* A LINK: opens */
   { const jl = plant === 'nohref' ? ln.replace("attrs: { href: u, target: '_blank', rel: 'noopener' }", "attrs: { target: '_blank', rel: 'noopener' }") : ln;
     const src = ['tickHost_', 'TICK_MEET_HOSTS'].map(n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(jl) || [''])[0]).join('\n') + '\n' + ((/^const tickJoinPill_ = [^\n]*\n[^\n]*/m.exec(jl) || [''])[0]);
