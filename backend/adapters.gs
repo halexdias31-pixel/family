@@ -1,5 +1,5 @@
 /* @family. — backend/adapters.gs THE SERVICE ADAPTERS, BUILT AND SWITCHED OFF UNTIL THE OWNER ADDS HIS ACCOUNTS (owner, 26 Dec: yes to adapters
-   that wait for the account details). Each is one mode of the one action `task` (items.gs taskAnswer_), reached from the existing task, Send and
+   that wait for the account details). Each is one mode of the one action `task` (taskAnswer_), reached from the existing task, Send and
    shop-order paths; none makes a button of its own. Every key is read from Script Properties alone; a key that is missing, or still the
    placeholder PASTE_HERE (access-job-adapterKeys26Dec.gs makes them), answers "Add X in Script Properties" and nothing is fetched.
      pay       Stripe: a Checkout link for a priced lesson or order task (its `price`, pounds) for anyone who may see the task. STRIPE_KEY.
