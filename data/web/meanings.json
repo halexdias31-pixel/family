@@ -1,0 +1,368 @@
+{
+ "about": "THE MEANING LAYER, AN INTERLINGUA (owner, 26 Dec: every language rests on one meaning layer, never hand-built per language). primes: the semantic primes of Natural Semantic Metalanguage, recorded facts (given, not derived), named by their English exponents only as labels. steps: the language-free steps of the one web (tools/lib/web-core.js); each language rests on \"Spoken language is made of sounds.\" and gets its words from the primes through tools/lib/lang-sources.js. Checked by tools/checks/meanings.js.",
+ "sources": {
+  "nsm-2017": {
+   "what": "Table of semantic primes (65), English exponents, NSM Homepage, Griffith University; after Goddard and Wierzbicka, Words and Meanings (OUP 2014)",
+   "url": "https://intranet.secure.griffith.edu.au/schools-departments/natural-semantic-metalanguage/what-is-nsm/semantic-primes"
+  }
+ },
+ "primes": [
+  {
+   "prime": "I",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "YOU",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SOMEONE",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SOMETHING/THING",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "PEOPLE",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BODY",
+   "group": "substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "KIND",
+   "group": "relational substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "PART",
+   "group": "relational substantives",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "THIS",
+   "group": "determiners",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "THE SAME",
+   "group": "determiners",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "OTHER",
+   "group": "determiners",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "ONE",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "TWO",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SOME",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "ALL",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MUCH/MANY",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "LITTLE/FEW",
+   "group": "quantifiers",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "GOOD",
+   "group": "evaluators",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BAD",
+   "group": "evaluators",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BIG",
+   "group": "descriptors",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SMALL",
+   "group": "descriptors",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "THINK",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "KNOW",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "WANT",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "DON'T WANT",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "FEEL",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SEE",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "HEAR",
+   "group": "mental predicates",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SAY",
+   "group": "speech",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "WORDS",
+   "group": "speech",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "TRUE",
+   "group": "speech",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "DO",
+   "group": "actions, events, movement",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "HAPPEN",
+   "group": "actions, events, movement",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MOVE",
+   "group": "actions, events, movement",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BE (somewhere)",
+   "group": "location, existence, specification, possession",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "THERE IS",
+   "group": "location, existence, specification, possession",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BE (someone/something)",
+   "group": "location, existence, specification, possession",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MINE",
+   "group": "location, existence, specification, possession",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "LIVE",
+   "group": "life and death",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "DIE",
+   "group": "life and death",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "WHEN/TIME",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "NOW",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BEFORE",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "AFTER",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "A LONG TIME",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "A SHORT TIME",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "FOR SOME TIME",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MOMENT",
+   "group": "time",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "WHERE/PLACE",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "HERE",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "ABOVE",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BELOW",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "FAR",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "NEAR",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "SIDE",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "INSIDE",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "TOUCH",
+   "group": "space",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "NOT",
+   "group": "logical concepts",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MAYBE",
+   "group": "logical concepts",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "CAN",
+   "group": "logical concepts",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "BECAUSE",
+   "group": "logical concepts",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "IF",
+   "group": "logical concepts",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "VERY",
+   "group": "intensifier",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "MORE",
+   "group": "augmentor",
+   "source": "nsm-2017"
+  },
+  {
+   "prime": "LIKE/AS",
+   "group": "similarity",
+   "source": "nsm-2017"
+  }
+ ],
+ "steps": [
+  {
+   "claim": "Meaning comes before words: every language names the same meanings.",
+   "on": "God, the Logos, is the source from which all knowledge flows.",
+   "rule": "given"
+  },
+  {
+   "claim": "Spoken language is made of sounds.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "given"
+  },
+  {
+   "claim": "Some words name someone or something: naming words.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "from the primes SOMEONE and SOMETHING/THING"
+  },
+  {
+   "claim": "Some words say what someone does or what happens: doing words.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "from the primes DO and HAPPEN"
+  },
+  {
+   "claim": "What happened before now is the past; what happens now is the present.",
+   "on": "Some words say what someone does or what happens: doing words.",
+   "rule": "from the primes HAPPEN, BEFORE and NOW"
+  },
+  {
+   "claim": "Some words mean the same as other words, and some mean the opposite.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "from the primes THE SAME, OTHER and NOT"
+  }
+ ]
+}

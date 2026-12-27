@@ -171,7 +171,11 @@ const LEARN_HELD_ = new WeakSet(), LEARN_BARE_ = new WeakSet(); /* held; of them
 /* A GROUP THAT COMES WHEN ITS STEP IS CHOSEN (tools/split-library.js index.lazy: a collection, a writing beyond the Bible): until the address
    chooses its value, one stand-in answers for it (what all its records share); once chosen, its records, fetched once (learnWant_), and none
    while they are coming. The rows are a function of the address, as a slice's are (learnAdmit_). tools/checks/tap-work.js */
-const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1]); };
+/* OR WHEN ITS STAND-IN IS ALL THE PATH HOLDS (checks sweep, 27 Dec: guest Task › Read › Engineering held only the Car models stand-in, a
+   row of one is no step, so its genre was never chosen, the stand-in drew nothing, the screen stepped back and the Engineering tap changed
+   nothing): that path admits the group as if its step were chosen (shell.js paintPath_ marks it, LEARN.lazyAlone). */
+const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && (STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1])
+  || (LEARN.lazyAlone || {})[k] === learnPathSaid_(STUFF.filters.filter(c => c.value !== ANY_))); };
 const learnLazyIn_ = k => (learnLazyOn_(k) ? LEARN.lazy[k] || null : undefined);
 const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(k => learnLazyOn_(k) && !LEARN.lazy[k]);
 const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();
@@ -890,7 +894,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
 /* ONE SEND (owner, 26 Dec): the card's picture, its link, printing and the e-ink all leave by the Send tag (sendTap_), the phone's own share
    sheet; Share with keeps only what is shared inside the site: the people it is shared with, the account box, a worksheet to a student, this phone's reminders and the
    owner's Approve print. tools/checks/send-one.js */
-const SHARE_PARTS_ = [x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)];
+const SHARE_PARTS_ = [x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x), x => epsonPills_(x)];
 /* SHARE WITH IS OFFERED WHERE IT HOLDS SOMETHING (schema.json actions `when`). */
 function shareWith_(x) { return !!taskPills_(x); }
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
@@ -946,6 +950,18 @@ function sendTap_(el) {
     if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name, url }).catch(() => {});
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
   () => { STORE.said = { w: 'share-image-failed' }; paint(); });
+}
+/* PRINT ON MY EPSON (owner, 26 Dec), under Share, the owner's alone: the card's Drive file (a bundle's PDF, `file`) or the card as drawn
+   (imageOf_, a PNG) emailed to his printer's Email Print address, which the backend alone holds (backend/epson-print.gs). No tag of its own. */
+const EPSON = { said: {} };
+const epsonPills_ = x => (USER && x && may_('site') ? [EPSON.said[pickKey_(x)] ? pill_('said', { text: EPSON.said[pickKey_(x)] }) : pill_('choice', { do: 'task-epson', data: { k: pickKey_(x) }, text: { w: 'epson-print' } })] : []);
+const epsonFileOf_ = x => { const m = /@([\w-]{20,})$/.exec(String((x && x.target_id) || '')); return m ? m[1] : /^[\w-]{25,}$/.test(String((x && x.file) || '')) ? String(x.file) : ''; };
+function epsonTap_(el) {
+  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k) || {}, card = el.closest && el.closest('article.card'), file = epsonFileOf_(x);
+  const say = t => { EPSON.said[k] = t; paint(); }, ask = b => asked_(() => api(Object.assign({ action: 'task', mode: 'epson', words: nameOf_(x) }, b))).then(r => say(answerSaid_(r)), () => { say(answerLost_()); STORE.said = { w: 'no-connection-retry' }; paint(); });
+  say(sayRaw_({ w: 'epson-print' }) + '\u2026');
+  if (file || !card) return ask({ file });
+  return imageOf_(card).then(b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(b); })).then(png => ask({ png }), () => say(answerLost_()));
 }
 /* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket task, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
