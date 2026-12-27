@@ -10,7 +10,7 @@
 const MORE = /More photos needed/;
 const PLANTS = {
   whole: t => t.replace('w[i % w.length]', "w.join(' ')"),
-  progress: t => t.replace("if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });", ''),
+  progress: t => t.replace("at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n: k, m } });", ''),
   res: t => t.replace("r = Math.pow(10, -((m[2] || '').length));", 'r = 1;'),
   fake: t => t.replace("text: { w: 'lego-more-photos' }", "text: '100%'"),
 };
