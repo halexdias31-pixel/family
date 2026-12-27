@@ -301,12 +301,12 @@ function nextStepsNow_(tasks) {
   const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => !guestIn.has(k) && [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
   /* THE COUNTRY BEFORE ANY STAGE (owner, 26 Dec: key stage is a UK term): while cards in view differ by country and none is chosen, no school
      step (a key stage, an exam, a level) is asked; each country's own are asked once it is (shell.js schoolOwn_). tools/checks/country-stage.js */
-  let differ = null; const countryFirst = () => { if (differ === null) { const ks = new Set(); tasks.forEach(x => { const c = curriculumOf_(x).country; if (c && c.length) ks.add(c.join('|')); }); differ = asked.indexOf('country') === -1 && ks.size > 1; } return differ; };
+  let differ = null; const countryFirst = () => { if (differ === null) { const ks = new Set(); tasks.forEach(x => { const c = curriculumOf_(x).country; if (c && c.length) ks.add(c.join('|')); }); differ = asked.indexOf('country') === -1 && ks.size > 0; /* any country known: it is asked first (schema `first`, owner 27 Dec) */ } return differ; };
   const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
     if (step.school && countryFirst()) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
-    if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
+    if (!full && !step.first && probe.some(x => !detailOwn_(step, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at: at0, covered, every } = answerEnds_(tasks, step, endAt), at = every && every.size ? new Map([...at0].filter(([k]) => !every.has(k))) : at0;
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
@@ -315,8 +315,8 @@ function nextStepsNow_(tasks) {
     const alone = !!(every && every.size) && covered === tasks.length; /* a value held by EVERY card in view, not only by those answering */
     /* A VALUE BESIDE ONE EVERY CARD HOLDS NARROWS ALONE (live walk, 26 Dec: under Maths › @family › KS3 every card is the UK's, so only Brazil was
        left and the country step was dropped as one value: Brazil offered nowhere): with a held-by-all value set aside (`every`), one left is a choice. tools/checks/country-some.js */
-    if ((at.size < (alone ? 1 : 2) && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || stepWhy_(tasks, step)) return;
-    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v))) && doorOpen_(step, v)); if (!vals.length) return;
+    if ((at.size < (alone || step.first ? 1 : 2) && !some && !(heads.has(step.detail) && covered < tasks.length)) || (covered < 2 && !some && !step.first) || (!full && covered < tasks.length && !step.first) || stepWhy_(tasks, step)) return;
+    const vals = detailValues(tasks, step).filter(v => !(every && every.has(spellKey_(v)) && !step.first) && doorOpen_(step, v)); if (!vals.length) return;
     if (alone) aside.add(step);
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.step === step) last.values.push(v); else row.push({ step, values: [v] }); });
@@ -329,7 +329,7 @@ function nextStepsNow_(tasks) {
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.step) || by.set(c.step, []).get(c.step)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
   order.forEach(f => { if (f.attempt) attemptAsked_(f, (by.get(f) || []).length); }); /* what each attempt step was at its first look, held */
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some || aside.has(f)) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.detail)) && (!f.attempt || attemptAsked_(f, v.length)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.detail) || f.some || f.first || aside.has(f)) && (v.length < tasks.length || f.first || f.under || f.attempt || heads.has(f.detail)) && (!f.attempt || attemptAsked_(f, v.length)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
@@ -362,7 +362,7 @@ function nextStepsNow_(tasks) {
   const split = new Map(ok.map(([f]) => { const n = new Map(); let got = 0; vals.get(f).forEach(s => { if (s.size) got++; s.forEach(v => n.set(v, (n.get(v) || 0) + 1 / s.size)); });
     const p = [...n.values()].map(c => c / (got || 1)), h = -p.reduce((a, q) => a + (q > 0 ? q * Math.log2(q) : 0), 0);
     return [f, { cover: f.some ? 1 : got / (tasks.length || 1) /* A DETAIL ONLY SOME HOLD (`some`: whose it is) SPLITS EVERY CARD, holding it or not (owner, 26 Dec: find your own tasks by Made by: Me, early): it covers all. tools/checks/made-me-first.js */, even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
-  const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
+  const lone = f => (split.get(f).groups === 1 && !f.some && !f.first ? 0 : 1); /* (a `first` step, the country, is shown even alone: owner, 27 Dec) */ /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
   const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || x.groups - y.groups || y.even - x.even; };
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ step: best[0], values: [...new Set(best[1])], aside: aside.has(best[0]) }], { end: (groups.find(g => g.some(c => c.step === best[0])) || { end: 0 }).end })] : [];

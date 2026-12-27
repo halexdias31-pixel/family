@@ -924,7 +924,7 @@ function* nextWarmSteps_(base, field, value) {
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, step, endAt); } finally { ENDS_NOW_ = null; } }
     yield; held(); STUFF.filters = path.slice();
     const f = nextStep(items.filter(x => !signTaskOf_(x))); /* as the paint asks it: of the real records, the sign-in card left out (paintPath_ `real`) */
-    if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
+    if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !f.first && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
     path.push({ detail: f.detail, value: ANY_ });
   }
 }
@@ -960,7 +960,7 @@ function paintPath_() {
   NEXT_WARM_NOT_ = false; /* a screen with a Docket task in it is warmed too (22 Dec): the kept choices know such a task by what it says, with its ticks, held entries and the minute (view.js nextStepsLib_, tools/checks/listed-key.js), so a paused owner's tap finds them worked out */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && rowReal_(all, tasks, f) === 1) {
+  if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && !f.first && rowReal_(all, tasks, f) === 1) {
     STUFF.filters.push({ detail: f.detail, value: ANY_ }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only so much at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
