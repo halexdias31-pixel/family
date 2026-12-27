@@ -1,6 +1,6 @@
 /* @family. — backend/epson-print.gs PRINT ON THE OWNER'S EPSON (owner, 26 Dec: "print this pdf to my printer now"): Epson Connect's Email
    Print gives a printer its own address (…@print.epson.com); a PDF or a picture emailed to it is printed. One mode of the one action `task`
-   (items.gs taskAnswer_, mode `epson`), the owner's alone, reached from Share (js/learn.js epsonPills_): a Drive file (`file`, its id) or the
+   (taskAnswer_, mode `epson`), the owner's alone, reached from Share (js/learn.js epsonPills_): a Drive file (`file`, its id) or the
    card as drawn (`png`, base64) is sent through the one mail door (people.gs mailSend_) to the address held in the Script Property
    EPSON_PRINT_EMAIL. The address is never in the repository (tools/checks/epson-print.js). because: owner */
 const EPSON_PROP_ = 'EPSON_PRINT_EMAIL';
@@ -8,7 +8,7 @@ const epsonAddress_ = () => { try { return S(PropertiesService.getScriptProperti
 /* WHAT IS PRINTED: the Drive file by its id, else the card's picture; null for neither. */
 function epsonBlobOf_(body) {
   const id = S(body.file).trim();
-  if (/^[\w-]{20,}$/.test(id)) return DriveApp.getFileById(id).getBlob();
+  if (DRIVE_ID_RE.test(id)) return DriveApp.getFileById(id).getBlob();
   const png = S(body.png).replace(/^data:image\/png;base64,/, '');
   if (png) return Utilities.newBlob(Utilities.base64Decode(png), 'image/png', (S(body.words).replace(/[^\w -]+/g, '').slice(0, 60) || 'card') + '.png');
   return null;
