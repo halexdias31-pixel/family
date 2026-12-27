@@ -183,7 +183,7 @@ function settingsOut() {
     /* `boards`: each exam maker -> the country whose exam it sets (a paper source's `country`, that country's ISO code in settings.json
        examCountries): a past paper belongs to its own country's view, whatever its nodes (owner, 26 Dec: Brazil's papers under Brazil) */
     const EC = (require('./lib/one-settings.js').values().examCountries || {}).countries || {}, boards = {};
-    require('./lib/sources.js').load().list.filter(s => s.kind === 'paper' && s.country && (EC[s.country] || {}).iso).forEach(s => { boards[(s.card || {}).exam_board || s.id] = EC[s.country].iso; });
+    require('./lib/sources.js').load().list.filter(s => s.kind === 'paper' && s.country && (EC[s.country] || {}).iso).forEach(s => { [(s.card || {}).exam_board || s.id, (s.card || {}).company].filter(Boolean).forEach(b => { boards[b] = EC[s.country].iso; }); }); /* (its maker too, `company`: INEP sets ENEM; owner, 27 Dec. tools/checks/paper-stage.js) */
     /* (and every maker whose papers a country's own chain lists, data/settings/curriculum/<country>/chain.json `papers`: its papers' cards name
        the maker (exam_board); live, 26 Dec: Edexcel 1MA1 was carded Brazil, a Brazilian skill pointing at its nodes, the paper's maker no country) */
     Object.keys(EC).filter(c => EC[c].iso).forEach(c => { const f = path.join(dir, c, 'chain.json'); if (!fs.existsSync(f)) return;
