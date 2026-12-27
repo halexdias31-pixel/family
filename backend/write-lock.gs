@@ -30,7 +30,7 @@ function withWriteLock_(fn, opts) {
   if (mine) lockWanted_(false, mine);
   if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held by, before the wait) ' + holder + ' (after) ' + lockNowSaid_(), 0]); }
   const wroteBefore = POST_WROTE, h0 = Date.now();
-  if (o.block) lockNow_(true, W); /* a blocking hold (a job, the library, the Docket) says who holds it, so a waiter can name it */
+  lockNow_(true, W); /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it */
   let out;
   WRITE_LOCK_DEPTH_++;
   try {
@@ -38,7 +38,7 @@ function withWriteLock_(fn, opts) {
   } finally {
     WRITE_LOCK_DEPTH_--;
     lockLong_(Date.now() - h0, W);
-    if (o.block) lockNow_(false, W);
+    lockNow_(false, W);
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;
