@@ -8,13 +8,12 @@
    adapter and a settings change. Keys live only in Script Properties (ANTHROPIC_KEY); a key missing or still PASTE_HERE answers "Add
    ANTHROPIC_KEY in Script Properties." and nothing is fetched. tools/checks/room-vision.js. because: owner+should.safe */
 const RV_ = () => SHARED_SETTINGS.roomVision;
-const RV_KINDS_ = ['shelves', 'desk', 'floor'];
+const RV_KINDS_ = SHARED_SETTINGS.roomVision.kinds; /* settings.json roomVision.kinds */
+const rvObj_ = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
 /* WHAT ONE PHOTO IS ASKED FOR: its surfaces and the objects on each, sizes in cm. */
-const rvSchema_ = kinds => ({ type: 'object', additionalProperties: false, required: ['surfaces', 'objects'], properties: {
-  surfaces: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['kind', 'w', 'd', 'top', 'shelves'], properties: {
-    kind: { type: 'string', enum: RV_KINDS_ }, w: { type: 'number' }, d: { type: 'number' }, top: { type: 'number' }, shelves: { type: 'integer' } } } },
-  objects: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['kind', 'w', 'd', 'h', 'on'], properties: {
-    kind: { type: 'string', enum: kinds.concat('box') }, w: { type: 'number' }, d: { type: 'number' }, h: { type: 'number' }, on: { type: 'integer' } } } } } });
+const rvSchema_ = kinds => rvObj_({
+  surfaces: { type: 'array', items: rvObj_({ kind: { type: 'string', enum: RV_KINDS_ }, w: { type: 'number' }, d: { type: 'number' }, top: { type: 'number' }, shelves: { type: 'integer' } }) },
+  objects: { type: 'array', items: rvObj_({ kind: { type: 'string', enum: kinds.concat('box') }, w: { type: 'number' }, d: { type: 'number' }, h: { type: 'number' }, on: { type: 'integer' } }) } });
 const rvAsk_ = kinds => 'This is one photo of a room. List every storage surface you can see: a set of shelves (kind shelves: its width, depth, ' +
   'total height as top, and how many shelves), a desk or table (kind desk: width, depth, height of its top as top, shelves 0), a patch of floor ' +
   'used for storage (kind floor: width, depth, top 0, shelves 0). Then every object standing on one of them: its kind, one of ' + kinds.join(', ') +
@@ -95,11 +94,11 @@ function rvPhoto_(id, folderId) {
 }
 function roomAnswer_(body, v) {
   if (!v || !v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const A = rvAdapter_(); if (!A) return { error: 'Add a room vision provider in settings.', why: 'provider', off: true };
+  const A = rvAdapter_(); if (!A) return errOf_('err-not-found', 'provider');
   const k = rvKeys_(A); if (k.off) return { error: 'Add ' + k.off + ' in Script Properties.', why: 'off', off: true };
   const ids = [].concat(body.files || []).map(S).filter(x => /^[\w-]{10,}$/.test(x)).slice(0, RV_().maxPhotos);
   if (!ids.length) return errOf_('err-not-found', 'photos');
-  const kinds = [].concat(body.kinds || []).map(x => S(x).toLowerCase().slice(0, 40)).filter(Boolean).slice(0, 60);
+  const kinds = [].concat(body.kinds || []).map(x => S(x).toLowerCase().slice(0, NAME_MAX)).filter(Boolean).slice(0, 60);
   /* each photo's answer kept a while by its file and model, so adding photos asks only about the new ones */
   const P = RV_().providers[S(RV_().provider)] || {}, cache = (() => { try { return CacheService.getScriptCache(); } catch (e) { return null; } })();
   const ck = id => 'roomv:' + S(P.model) + ':' + id, answers = ids.map(id => { try { const c = cache && cache.get(ck(id)); return c ? JSON.parse(c) : undefined; } catch (e) { return undefined; } });

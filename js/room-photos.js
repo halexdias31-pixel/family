@@ -6,7 +6,7 @@
    same plain numbers the add tags change (js/view.js roomText_, the Docket cell `room`), and the organiser arranges and draws it. No words
    typed: the example room's own names number each shelf and surface, its own kinds name each object, anything else a box.
    tools/checks/room-vision.js */
-const ROOM_PHOTO_ = { side: 1568, sideSrc: 'the Messages API: an image whose long side is over 1568 px is scaled down by the service (claude-api reference, vision)', jpeg: 0.85, most: 6 };
+const ROOM_PHOTO_ = SHARED_SETTINGS.roomVision.photo; /* settings.json roomVision.photo: the long side, JPEG quality, the most of a kind */
 let ROOM_PHOTO_IDS_ = null;
 const roomPhotoIds_ = () => { if (ROOM_PHOTO_IDS_ == null) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; ROOM_PHOTO_IDS_ = Array.isArray(c.roomPhotos) ? c.roomPhotos.slice() : []; } return ROOM_PHOTO_IDS_; };
 /* one photo as a small JPEG's base64, or as it was when it cannot be drawn */
