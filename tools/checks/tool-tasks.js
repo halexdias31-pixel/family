@@ -13,6 +13,7 @@ const PLANTS = {
   progress: t => t.replace("at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n: k, m } });", ''),
   res: t => t.replace("r = Math.pow(10, -((m[2] || '').length));", 'r = 1;'),
   fake: t => t.replace("text: { w: 'lego-more-photos' }", "text: '100%'"),
+  repaint: t => t.replace('if (lego) Promise.resolve().then(send).catch(() => null); else entry_(send);', 'entry_(send);'),
   unkept: t => t.replace(".then(d => keep(i, d, 'image/jpeg'))", ''),
 };
 async function page(plant) {
@@ -38,14 +39,15 @@ async function page(plant) {
        (made small first: js/room-photos.js roomShrink_; this page has no canvas, so the bytes go as they are) */
     const sent = []; USER = { personId: 'p-walk' }; const api0 = window.api; window.api = b => { if (!(b && b.what === 'file')) return api0(b); sent.push(b.mime); return Promise.resolve({}); };
     const Img = window.Image; window.Image = function () { const i = new Img(); let s = ''; Object.defineProperty(i, 'src', { set(v) { s = v; if (/^data:image\/jpeg/.test(v)) setTimeout(() => i.onload && i.onload()); }, get() { return s; } }); return i; };
+    let painted = 0; const paint0 = window.paint; window.paint = (...a) => { painted++; return paint0(...a); };
     const lf2 = (() => { const d = document.createElement('div'); d.innerHTML = card_(lg, null, false, xs, xs); return d.querySelector('.lego-set').closest('form'); })();
     photosTaken_(lf2.querySelector('.task-photos'), ['c.jpg', 'd.jpg'].map(n => Object.assign(new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' }), { name: n })));
-    await wait(() => sent.length >= 2); USER = null;
-    return { ids, html: html.slice(0, 4000), seen: [...seen], sent, name, progress, tags, batches, tagsAfter, result };
+    await wait(() => sent.length >= 2); await new Promise(r => setTimeout(r, 300)); USER = null; window.paint = paint0;
+    return { ids, html: html.slice(0, 4000), seen: [...seen], sent, painted, name, progress, tags, batches, tagsAfter, result };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'unkept'];
+const PAGE_PLANTS = ['', 'whole', 'progress', 'res', 'fake', 'unkept', 'repaint'];
 function faults(read, plant) {
   const out = [];
   if (JSON.parse(read('data/settings/settings.json')).gmailSync.on !== false) out.push('Gmail sync is not switched off (settings.json gmailSync.on)');
@@ -61,6 +63,7 @@ function faults(read, plant) {
   const [b1, b2] = g.batches || [];
   if ((g.batches || []).length !== 2 || !/^Batch 1: 184 g, to within 1 g$/.test(b1 || '') || !/^Batch 2: 0[.,]18 kg, to within 0[.,]01 kg$/.test(b2 || '')) out.push('typed weights do not close batches at their resolution: ' + JSON.stringify(g.batches));
   if ((g.sent || []).length !== 2 || g.sent.some(m => m !== 'image/jpeg')) out.push('two LEGO photos are not each kept once as a JPEG (the file door): ' + JSON.stringify(g.sent));
+  if (g.painted) out.push('keeping the LEGO photos repaints the screen (' + g.painted + '), so the card being checked is drawn again and its photos lost');
   if (g.tagsAfter !== 0) out.push('a closed batch keeps its photo tags (' + g.tagsAfter + ')');
   if (!MORE.test(g.result) || /%|\bmissing\b|\bcomplete\b/i.test(g.result)) out.push('the LEGO result does not say more photos are needed, or shows a result: "' + g.result + '"');
   return out;
@@ -70,7 +73,7 @@ module.exports = {
   pass: 'Speed reader one word at a time; the LEGO check task takes photos (tags, Photo 2 of 2), closes batches by typed weight at its resolution, and shows no result while not sure; the Room organiser listed (proven by tools/checks/room-organiser.js); Gmail sync not shown',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   MORE, /* the LEGO card's "more photos needed", read by tools/checks/lego-check.js too */
-  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'LEGO photos never kept', p: 'unkept' }],
+  breaks: [{ what: 'the whole text at once', p: 'whole' }, { what: 'no progress tag', p: 'progress' }, { what: 'resolution ignored', p: 'res' }, { what: 'a made-up result', p: 'fake' }, { what: 'LEGO photos never kept', p: 'unkept' }, { what: 'keeping LEGO photos repaints the card', p: 'repaint' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
