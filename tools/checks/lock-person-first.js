@@ -2,7 +2,7 @@
    imported a chunk of library rows at a time, every New task card add waited the whole 30 s for the script lock and then went ahead unlocked).
    backend/write-lock.gs alone, with a stand-in lock and cache: a person's write that cannot have the lock at once says so in the cache while
    it waits, and drops it once it holds the lock; a background write (`yield`, the library's rows: library-drive.gs libRowsLocked_) naps while
-   that is said, and goes ahead once it is not, or after lockWait.try; an uncontended ordinary write touches no cache; a blocking hold says who holds it while it does. Planted: the yield taken out. because: should.now */
+   that is said, and goes ahead once it is not, or after lockWait.try; an uncontended write says no wait; every hold says who holds it while it does. Planted: the yield taken out. because: should.now */
 'use strict';
 const vm = require('vm');
 function box(read, plant) {
@@ -22,7 +22,7 @@ function run(read, tracked, plant) {
   try {
     /* uncontended: no cache touched */
     let b = box(read, plant); b.W(() => 1, {});
-    if (b.S.puts) out.push('an uncontended write wrote to the cache (' + b.S.puts + ' time(s)); it should cost nothing');
+    if (b.K in b.S.cache || b.S.cache['lock:long']) out.push('an uncontended write said it was waiting or held long');
     /* a person's write while a background one holds the lock: says it is waiting, and the saying is gone once it goes ahead */
     b = box(read, plant); b.S.held = true; let saidInside = true;
     b.W(() => { saidInside = b.K in b.S.cache; }, { block: true });
@@ -49,6 +49,6 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a background write does not let a waiting person go first', pass: 'a waiting person\'s write goes before a background one; uncontended writes cost nothing',
-  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'the holder not said', edit: t => t.replace("if (o.block) lockNow_(true, W);", '') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
+  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'the holder not said', edit: t => t.replace("lockNow_(true, W);", '') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
 if (require.main === module) { const f = run(); f.forEach(y => console.error('lock-person-first: ' + y)); const c = module.exports.breaks.every(b => run(null, null, b).length > 0);
   console.log('lock-person-first: ' + (f.length || !c ? 'FAIL' : module.exports.pass)); process.exit(f.length || !c ? 1 : 0); }

@@ -23,13 +23,14 @@ function withWriteLock_(fn, opts) {
      write yields to it before taking the lock. Uncontended, nothing more is done. tools/checks/lock-person-first.js. because: should.now */
   if (o.yield) lockYield_(W);
   const had = !o.yield && lock.tryLock(0), mine = had || o.yield ? '' : lockWanted_(true);
+  const holder = had || o.yield || typeof READ_LOG_ === 'undefined' || !READ_LOG_ ? '' : lockNowSaid_() + ' ' + lockLongSaid_(); /* asked BEFORE the wait (after it, the holder has gone) */
   if (had) { /* had at once */ }
   else if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
   else if (!lock.tryLock(o.wait || W.try)) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
   if (mine) lockWanted_(false, mine);
-  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held by) ' + lockNowSaid_() + ' (held long by) ' + lockLongSaid_(), 0]); }
+  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held by, before the wait) ' + holder + ' (after) ' + lockNowSaid_(), 0]); }
   const wroteBefore = POST_WROTE, h0 = Date.now();
-  if (o.block) lockNow_(true, W); /* a blocking hold (a job, the library, the Docket) says who holds it, so a waiter can name it */
+  lockNow_(true, W); /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it */
   let out;
   WRITE_LOCK_DEPTH_++;
   try {
@@ -37,7 +38,7 @@ function withWriteLock_(fn, opts) {
   } finally {
     WRITE_LOCK_DEPTH_--;
     lockLong_(Date.now() - h0, W);
-    if (o.block) lockNow_(false, W);
+    lockNow_(false, W);
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;
