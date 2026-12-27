@@ -891,7 +891,7 @@ const personMe_ = p => !!USER && (String(USER.personId || '') === String(p) || (
 const personSay_ = (p, x) => { const q = sharePeople_().find(o => o.personId === p || (o.handle && personHandle_(o.handle) === personHandle_(p)));
   return q ? String(q.title || q.handle || '').split(/\s+/)[0] : x && x.sharedId ? String(p).replace(/^@+/, '') : ''; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
-  return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
+  return [].concat(D.family || [], (D.tutors || []).filter(t => t && t.linked)).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
 /* ONE SEND (owner, 26 Dec): the card's picture, its link, printing and the e-ink all leave by the Send tag (sendTap_), the phone's own share

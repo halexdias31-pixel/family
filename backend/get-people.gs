@@ -128,7 +128,9 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     else if (teaches_(r)) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */
       const qp = qualsParts_(r);
-      payload.tutors.push(tutorOut_(r, i, publicName_(r), qp, placesTab));
+      /* LINKED OR NOT (owner, 27 Dec: an adult's People box suggested every tutor): `linked` marks a tutor in the viewer's set (seesPerson_),
+         the only tutors js/learn.js sharePeople_ offers. tools/checks/linked-both-ways.js */
+      payload.tutors.push(Object.assign(tutorOut_(r, i, publicName_(r), qp, placesTab), { linked: seesPerson_(vis, r) }));
     } else (payload.everybody = payload.everybody || []).push(personPublic_(r));
     /* NO LIST OF CHILDREN BY ROLE (owner, 9 Dec: every account is the same; a profile is seen only by those it is shared with). */
     const meRow = meAsked;

@@ -509,7 +509,10 @@ function sharedProfiles_(meId) {
   if (!me) return [];
   let rows = [];
   try { rows = readKind_('person').rows; } catch (err) { return []; }
-  return rows.filter(r => pidOf_(r) !== me && profileSet_(r).indexOf(me) !== -1);
+  /* LINKED BOTH WAYS (owner, 27 Dec: a child typing their linked parent's handle got "Not found"): a row whose set holds me, and every id
+     in my own row's set (the parent who made a child's profile is the child's too). tools/checks/linked-both-ways.js */
+  const mine = rows.filter(r => pidOf_(r) === me).map(profileSet_)[0] || [];
+  return rows.filter(r => pidOf_(r) !== me && (profileSet_(r).indexOf(me) !== -1 || mine.indexOf(pidOf_(r)) !== -1));
 }
 /* THE PEOPLE A PROFILE IS SHARED WITH (its `made_by` and `shared_with` ids, itself left out), as rows. */
 function profileSet_(row) {
