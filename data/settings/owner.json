@@ -172,7 +172,11 @@
    "A task's details (owner, 26 Dec, like Google Tasks): When (date), Due by (deadline), Repeats, Place (typing 'online' gives the card its video call in the picture's place), People, Price, Seats (capacity), Files (+, each a chip with its name, many, any type; the first picture or video attached becomes the card's picture), Link (one), Notes, Done, Paid. No Subject detail (a list of subjects would be arbitrary; the Finder derives areas), no Reminder. How long (duration) and Quantity are details too (owner, 26 Dec). Each shows as a chip only when set.",
    "Languages on the learning web come from one meaning layer, an interlingua (owner, 26 Dec). Under every language sit the meanings: the semantic primes every language has a word for (I, you, someone, something, good, bad, do, happen, before, after, because, not…). Steps about ideas (what a naming word is, what past means) are written once on the meanings. Each language only names them, and its words, sounds and grammar are read from shared public sources (concepts: Open Multilingual WordNet / Wikidata; grammar: Universal Dependencies; sounds: IPA / PHOIBLE), checked by hand, never written per language. Order: Logos → meanings → spoken language is made of sounds → each language.",
    "Deepen-safe (owner, 26 Dec): a step stores only the one step it rests on, word for word. A deeper step goes in between and re-parents only the step just above it; a reworded step keeps its old words as 'was'. Nothing built on top changes. Only a step found to rest on the wrong thing moves, together with what's built on it.",
-   "No Google Calendar sync (owner, 26 Dec: it complicates things). Placeholder adapters, switched off until the owner adds keys: Twilio texts, Stripe (check what already exists), Craft Cloud 3D-print quotes, a kit-supplier slot."
+   "No Google Calendar sync (owner, 26 Dec: it complicates things). Placeholder adapters, switched off until the owner adds keys: Twilio texts, Stripe (check what already exists), Craft Cloud 3D-print quotes, a kit-supplier slot.",
+   "No texts for now (owner, 27 Dec): no lesson reminders and no owner-only lesson text; texting is not a thing right now, so any text sending stays switched off.",
+   "Mark scheme (owner, 27 Dec): the § tag, tapped, grows in place into a bigger tag holding the scheme; tapped again it shrinks back.",
+   "Sharing a task from a card (owner, 27 Dec): decided: the typed @ Share with tag.",
+   "Meal portions are the owner’s personal tasks, not a site decision (owner, 27 Dec)."
   ],
   "Docket": [
    "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
@@ -933,8 +937,5 @@
   "Messaging or texting between people: the only way to communicate on the site is sharing tasks (owner, 13 Dec).",
   "LEGO trade-in: replaced by the LEGO verifier tool (owner, 13 Dec)."
  ],
- "open": [
-  "Sharing a task with an account from a card (owner, 13 Dec): undecided, left as it is.",
-  "Meal portions measured by his own hand (palm protein, fist carbs and veg, cupped hand fruit, thumb fats), not NHS figures: held, for the owner to confirm (owner, 30 Nov)."
- ]
+ "open": []
 }
