@@ -36,7 +36,11 @@ async function main() {
   const dir = path.join(ROOT, P.DIR), files = {}, wantBy = new Map(want.map(w => [w.wire, w]));
   if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json') && n !== 'index.json' && n !== STATE).forEach(n => { let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { o = {}; }
     Object.keys(o || {}).forEach(t => { const w = wantBy.get(t); if (w) (files[w.group] = files[w.group] || {})[t] = o[t]; }); });
-  const key = keyNow(), gen = await genNow(), st = readState(), at = st.key === key ? st.at : {}, had = st.key === key ? st.sums : {}, SUMS = sumsNow(), sums = {}; /* each whole group's library generation, under this rule */
+  const key = keyNow(), gen = await genNow();
+  /* THE ROWS ARE READ (deploy speed, 26 Dec): every read of the library's files (wanted(), here and in genNow) is done by now, so the deploy,
+     which fetches in the background beside the build, starts the build once this file exists (PUBLIC_WORDS_READ; tools/checks/deploy-overlap.js). */
+  if (process.env.PUBLIC_WORDS_READ) fs.writeFileSync(process.env.PUBLIC_WORDS_READ, 'read');
+  const st = readState(), at = st.key === key ? st.at : {}, had = st.key === key ? st.sums : {}, SUMS = sumsNow(), sums = {}; /* each whole group's library generation, under this rule */
   const whole = g => !!files[g] && byGroup.get(g).every(w => files[g][w.wire] !== undefined), byGroup = new Map();
   want.forEach(w => (byGroup.get(w.group) || byGroup.set(w.group, []).get(w.group)).push(w));
   /* A ROW WHOSE WORDS CHANGED IS FETCHED AGAIN, ALWAYS (live, 25 Dec: AQA 2019 1H re-read into the Ledger still served its old words, and its

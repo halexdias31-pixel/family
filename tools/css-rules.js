@@ -309,7 +309,7 @@ const CHESS_ = { rules: { from: 51, to: 56 } };
 const PICTURES_ = { rules: { from: 56, to: 57 } };
 /* PRINTED AS THE SITE (owner, 13 Dec: print and post is the site's own cards): one @media print rule, each paper from a new page (css/030-card.css). */
 /* THE CALCULATOR (owner, 21 Dec: "the calculator looks awful… just needs to look better"): four rules (its width, its display, its key grid, a key's centred sign). */
-const CALC_ = { rules: { from: 65, to: 69 } };
+const CALC_ = { rules: { from: 70, to: 73 } }; /* the one raise, now REELS (owner, 26 Dec): a reel a screen high, its picture filling it, a list of only reels snapping one to a screen (css/030-card.css); was the calculator 65 to 69 */
 const PRINT_CARDS_ = { rules: { from: 57, to: 58 } };
 /* THE ONE PENDING LOOK (owner, 13 Dec: every tap answers in the same frame; what is not ready is a blank tag outline, gently pulsing): three
    rules (the pending tag, its pulse, its stillness under reduced motion), in css/030-card.css; every value derived. */

@@ -15,7 +15,7 @@ const WORK_TITLES_ = new Set();
 let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -158,7 +158,7 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = []; /* the last few lists by what they hold: a next tap worked out ahead (shell.js nextWarmSteps_) keeps its own and the screen's */
-function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:'), learnLazyKey_()].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   const m = LR_MEMO_.find(e => e[0] === LEARN.index && e[1] === LEARN.books && e[2] === key); if (m) return m[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [[LEARN.index, LEARN.books, key, r]].concat(LR_MEMO_.filter(e => e[0] === LEARN.index && e[1] === LEARN.books)).slice(0, 6); return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
@@ -168,6 +168,18 @@ const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 /* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.detail] === S.question) delete x[S.detail]; return learnScheme_(x); };
 const LEARN_HELD_ = new WeakSet(), LEARN_BARE_ = new WeakSet(); /* held; of them, those the index alone shows hold nothing (the same with any slices in hand) */ /* the cards of papers whose every question is withheld */
+/* A GROUP THAT COMES WHEN ITS STEP IS CHOSEN (tools/split-library.js index.lazy: a collection, a writing beyond the Bible): until the address
+   chooses its value, one stand-in answers for it (what all its records share); once chosen, its records, fetched once (learnWant_), and none
+   while they are coming. The rows are a function of the address, as a slice's are (learnAdmit_). tools/checks/tap-work.js */
+const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1]); };
+const learnLazyIn_ = k => (learnLazyOn_(k) ? LEARN.lazy[k] || null : undefined);
+const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(k => learnLazyOn_(k) && !LEARN.lazy[k]);
+const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();
+/* each group wanted (or, given `ks`, those: a check holding the whole library, tools/checks/path-files-backed.js), fetched once; done when all came */
+function learnLazyAsk_(ks) { return Promise.all((ks || learnLazyWant_()).map(k => { const L = LEARN.index.lazy[k]; if (LEARN.lazy[k] || !askOnce_('lazy:' + k)) return null;
+  return learnGet_(L.file).then(d => { const K = libKindNamed_(L.slim), rows = d && d.rows; if (!Array.isArray(rows)) { setTimeout(() => { askDone_('lazy:' + k); paint(); }, LEARN_.missMs); return; }
+    if (LEARN.index && d.gen) LEARN.index.gen = Object.assign({}, LEARN.index.gen, d.gen); /* where its words are */
+    LEARN.lazy[k] = rows.map(r => Object.assign({}, r, K ? learnKindOf_(K) : {})); paint(); }); })); }
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return asking_('index') ? [] : learnStubs_();
@@ -176,7 +188,7 @@ function learnRowsNow_(use) {
   /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the detail's own name), a list it answers whole (shell.js detailRead_). because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
-  LEARN.books.filter(on).forEach(r => out.push(r));
+  LEARN.books.filter(on).forEach(r => { if (!r._lazy) return out.push(r); const g = learnLazyIn_(r._lazy); if (g === undefined) out.push(r); else if (g) g.forEach(x => out.push(x)); }); /* a group's stand-in, or its records once its step is chosen (learnLazyOn_) */
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   const pre = []; /* A QUESTION'S SHARED START IS ITS OWN CARD (owner, 25 Dec): the text, diagram or table above 7a and 7b is a card of its own, first among
      its parts (its number before theirs, shell.js orderOf_), with no answer box and no marks (it holds no key); each part shows only what sits under it. */
@@ -289,6 +301,7 @@ const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !mark
   return String(x.lib_has || '').split(/\s+/).filter(f => f && keys.indexOf(f) === -1); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
+const LEARN_QONLY_ = new WeakMap(); /* per index: the details its paper cards never carry the source of */
 function learnSlicesAt_() {
   const ix = LEARN.index;
   if (!ix || !ix.at) return { use: [], want: [] };
@@ -304,7 +317,8 @@ function learnSlicesAt_() {
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); recE_(x).src = x; LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.detail] != null ? S[f.detail] : (S[f.detail] = cards.some(c => detailOwn_(f, c).length)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web; }); /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
+  const Q = LEARN_QONLY_.get(ix) || LEARN_QONLY_.set(ix, {}).get(ix), qOnly = F => (Q[F.detail] != null ? Q[F.detail] : (Q[F.detail] = !!F.of && F.of !== F.detail && !cards.some(c => c[F.of] != null)));
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web || qOnly(F); }); /* A DETAIL READ FROM WHAT ONLY QUESTIONS HOLD (its `of`, a question's nodes: country from `dfe`; finder-country, 26 Dec: with AQA's papers carded the UK, an @family paper holding no country put Brazil's slices out) is asked of the questions, as a topic is */ /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
   if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
@@ -335,6 +349,7 @@ const learnNextFiles_ = tasks => { const ix = LEARN.index; if (!ix || !ix.slices
 function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   if (typeof offlineNow_ === 'function' && offlineNow_()) return; /* with no signal nothing is asked; the one retry asks once back */
+  learnLazyAsk_();
   const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
@@ -348,7 +363,7 @@ function learnWant_(tasks) {
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
 const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
   return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
-    || (shown || []).some(x => asking_('words:' + learnWire_(x))); };
+    || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0; };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */
@@ -447,8 +462,8 @@ function learnFill_(t) {
   askOnce_('entry:' + t);
   askBatch_('entries', t, keys => asked_(() => api({ action: 'task', mode: 'entries', keys })).then(r => { const got = (r && (r.tasks || r.items)) || {};
       keys.forEach(k => { const g = got[k]; if (!g) { ENTRY_FILL[k] = ENTRY_FILL[k] || []; return; } /* none sent back (a guest, a key it does not keep): asked, so never asked again this visit, or every paint asks and paints again for ever (23 Dec, 5,000 changes in 3 s after a guest's answer). tools/checks/card-marked.js */ ENTRY_FILL[k] = g.entries || [];
-        const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-          Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
+        const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const G = givenInks_(g.answer);
+          Object.assign(tr, { typed: G.typed, ink: G.inks[0] || '', given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
       paint(); }, () => keys.forEach(k => askDone_('entry:' + k))));
 }
 const entryKeyOf_ = x => learnKeyOf_(x) || ''; /* a task's key (a Docket line's, chess's), and a question's: its earlier answers are its attempts (owner, 13 Dec tag rule; backend doget.gs entryKey_) */
@@ -467,8 +482,8 @@ function learnSeed_() {
   Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict;
     if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     if (v === 'back' || v === 'forgot' || v === 'said') return; /* taken back, an older forget row, or a note: nothing stands said. because: persons */
-    const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-    LEARN.tried[t] = Object.assign({ lazy: !given, typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
+    const given = String(r.answer || ''), G = givenInks_(given), ink = G.inks[0] || '';
+    LEARN.tried[t] = Object.assign({ lazy: !given, typed: G.typed, ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
 /* A SHARED TASK'S ROWS CAME: its done is still the person's own; the one reader again. */
 const sharedSeed_ = () => learnSeed_();
@@ -480,6 +495,10 @@ const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWING PAD ONLY WHERE THE ANSWER IS DRAWN: the server says a drawn key is there (`asks.pad`, js/shared-mark-one.js markAsks_); the key never comes. because: should.grow */
 const learnDrawKey_ = x => !!(x && x.asks && x.asks.pad);
+/* THE ANSWER IS DRAWN (kinds.json question answer.form.pad): its figure the drawing space. There the Draw tool's pad, a copy of the figure, is
+   a drawing space too, sent and marked as the figure's is (owner, 26 Dec, owner.json "Drawing answers"); on any other card it is scratch. */
+const learnPadIs_ = x => { const P = learnForm_(x).pad || {}; return !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; };
+const LEARN_SCRATCH_ = 'scratch:';
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
 const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>/gi) || []).concat(s.match(SVG_ALL_) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
@@ -503,7 +522,7 @@ function learnPad_(x, t, done) {
     .map(s => pill_('stroke', { attrs: { points: learnLine_(s) } }));
   const snap = done == null && fig ? learnSnapOf_(x) : null; if (snap) LEARN.snaps[t] = snap; /* the grid the strokes snap to when the finger lifts, derived from the answer (js/mark-draw.js padSnapGrid_) */
   const vb = fig && done == null && (typeof rulerToScale_ !== 'function' || rulerToScale_(own ? x[F.figure] : made, ...Object.values(x).filter(v => typeof v === 'string'))) ? learnVb_(own ? x[F.figure] : made) : null, R = vb && LEARN.rulers[t]; /* no ruler on a figure not drawn to scale (owner, 25 Dec; mark-draw.js rulerToScale_) */
-  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
+  return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t, snap: snap ? '1' : null, sends: done == null && String(t).indexOf(LEARN_SCRATCH_) === 0 && learnPadIs_(x) ? '1' : null }, join: '', html: lines }), R ? learnRuler_(t, vb, R, rulerScale_(own ? x[F.figure] : made)) : ''] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     + (vb ? pill_('row', { html: pill_('choice', { data: { ruler: t }, on: !!R, text: { w: 'ruler' } }) }) : ''); /* the ruler-protractor's tag, on a drawing over a figure: a part of the drawing surface, worked by its own touch as the pen is */
 }
 /* THE RULER-PROTRACTOR (owner, 25 Dec, owner.json "Diagrams and drawing": one tool, a ruler with a protractor on it, opened by a tag on the
@@ -577,7 +596,7 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (something false shown makes a person know less) */
   if (learnShown_(x).some(f => x[f] == null || x[f] === '')) return ''; /* what marks it stays on the server (owner, 24 Dec) */
   const tr = LEARN.tried[t];
-  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
+  const pad = learnPadIs_(x); /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
@@ -653,10 +672,10 @@ const learnDoneOf_ = (x, tr) => { if (rowDone_(x)) return 1; if (!tr) return 0; 
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null && !ask ? doneShare_(tr.v) : ok === false ? 0 : ask && ok == null ? 0 : 1; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes; its mark is asked of the server (learnMark_), kept as sent until the server marks it. because: should.grow */
 function learnGiven_(el, x) {
-  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
+  const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', fig = learnInk_(t), pad = learnPadIs_(x) ? learnInk_(LEARN_SCRATCH_ + t) : '', ink = fig || pad; /* the figure's strokes, then the Draw pad's on a drawn answer: one line each (js/shared-marking.js givenInks_) */
   /* ENTER ON AN EMPTY BOX IS AN ATTEMPT SCORING 0 (owner, 25 Dec, owner.json PR #2944): kept as answered, nothing given, wrong */
   if (!typed && !ink) return { typed: '', ink: '', given: '', ok: false, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
-  const given = [typed, ink].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
+  const given = [typed, fig, pad].filter(Boolean).join('\n'); /* typed and drawn answer together. because: should.grow */
   learnMark_(x, given, 'sent'); /* asked now, so the mark is on its way as the screen shows the answer */
   return { typed, ink, given, ok: null, was: LEARN.tried[t] ? Object.assign({}, LEARN.tried[t], { was: null }) : null };
 }
@@ -672,7 +691,13 @@ const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) 
   P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* each pen point kept in thousandths of the pad. because: should.grow (a person answers by drawing) */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null; learnSnapLift_(P, t); learnInkSoon_(t); } }));
+/* A DOUBLE TAP TAKES BACK THE LAST LINE (owner, 26 Dec), on every surface alike (js/mark-draw.js padTapUndo_): the two taps draw nothing, the
+   surface is drawn again from what is kept, and the answer is sent again. */
+LEARN.taps = {};
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const P = learnPen_, t = P.pad.dataset.k; learnPen_ = null;
+  const all = LEARN.strokes[t] || [], U = typeof padTapUndo_ === 'function' ? padTapUndo_(all, P.s, LEARN.taps[t], Date.now(), LEARN_INK_REST_MS) : { all, tap: null };
+  if (U.undone) { LEARN.strokes[t] = U.all; LEARN.taps[t] = null; [].slice.call(P.pad.querySelectorAll('polyline')).forEach(l => l.remove()); U.all.forEach(s => pillStroke_(P.pad).setAttribute('points', learnLine_(s))); learnInkSoon_(t, P.pad); return; }
+  const had = all.filter(s => s !== P.s); learnSnapLift_(P, t); if (U.tap) U.tap.made = (LEARN.strokes[t] || []).filter(s => had.indexOf(s) === -1); LEARN.taps[t] = U.tap; learnInkSoon_(t, P.pad); } }));
 /* THE STROKE LIFTED, SNAPPED (js/mark-draw.js padSnap_): on a pad that snaps, the stroke just ended becomes its exact lines on the grid's points
    (a tap a cross; a cross already there adds nothing), drawn in its place; the strokes kept are the snapped ones, so what is sent is what shows. */
 /* ELSE THE STROKE TIDIED BY WHAT IT MEANS (js/mark-draw.js padTidy_; owner, 25 Dec): nearly straight a line, a closing curve a circle, an even
@@ -736,7 +761,7 @@ function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0
   const dl = tickMin_(x.deadline), dlAt = /T\d\d:\d\d/.test(String(x.deadline || '')) ? String(x.deadline).slice(LEARN_.hmAt, LEARN_.hmEnd) : '';
   /* PEOPLE ON EVERY SHARED TASK THAT HAS THEM (owner, 13 Dec: lessons showed their place but not their people): each person on it but the
      viewer, by the name the viewer is shown (sharePeople_); one rule for every task. tools/checks/card-people.js */
-  const who = [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !(USER && String(USER.personId || '') === p)).map(p => ((sharePeople_().find(q => q.personId === p) || {}).title || '').split(/\s+/)[0]).filter(Boolean);
+  const who = [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
   const title = String(x.title || '').split('\n')[0];
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, deadline: dl == null ? '' : [dateTags_(dl, x, t0, d0), dlAt].filter(Boolean).join(' \u00b7 '), length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
     in: '' /* NO HOW SOON (owner, 13 Dec): it repeated the date; the weekday tag says Today, Tomorrow or Overdue (tickDayWord_) */, place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
@@ -776,7 +801,7 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
-  /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), above the one order, never one of its rows (sign.js newTask_). */
+  /* THE NEW TASK CARD AT THE BOTTOM OF YOUR TASKS (owner, 26 Dec, as Google Tasks: a blank task waiting, never a button), below the one order, never one of its rows (sign.js newTask_). */
   const nt = x => typeof newTaskOf_ === 'function' && newTaskOf_(x), top = all.filter(nt);
   const tasks = all.filter(x => tickListed_(x) && !nt(x)), rest = all.filter(x => !tickListed_(x) && !nt(x));
   const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
@@ -796,7 +821,7 @@ function listRows_(all) {
   const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
   const byOutcome = (STUFF.base || []).some(c => c && c.detail === 'outcome');
   const gone = o => !byOutcome && o.done && o.t && !tickRep_(o.x) && +((LEARN.tried[o.t] || {}).at) < midnight.getTime();
-  return top.concat(got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)));
+  return got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)).concat(top); /* tools/checks/new-task-last.js */
 }
 /* ONE ROW A RECORD'S OCCURRENCE, KEPT (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's details out ~497,000
    times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the
@@ -846,22 +871,31 @@ const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
   return u && !(m && typeof USER !== 'undefined' && !USER) /* PRIVATE UNLESS SHARED (owner, 26 Dec): a meeting link is never shown to a guest. tools/checks/guest-no-meet.js */ ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (taskDerived_(x) || {}).word ? { w: taskDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* SHARE ON EVERY TASK (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the task's own
-   pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
-   they are in its set, pressed to add or take them out; only people already linked (no user search). A task no one owns (a tutor) is shared
-   as a task naming it (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
-const TASK_SET = {};
+   pill, always shown, never opened: the one People box (sharePart_), a name or handle typed, suggesting only the people the sharer is linked
+   to (shareList_: DATA.family, and DATA.tutors, which for a child holds only their own tutors, backend/get-people.gs). NO GENERATED BUTTONS
+   (owner, 26 Dec): never a toggle per person (tools/checks/no-person-toggles.js). A task no one owns (a tutor) is shared as a task naming it
+   (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
-const taskSetOf_ = x => { const k = pickKey_(x); if (k in TASK_SET) return TASK_SET[k]; const me = USER && USER.personId, list = listOf_;
-  if (taskOwned_(x)) return list(x.person_id);
-  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.target_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
+/* A PERSON ON A TASK, SAID (owner, 13 Dec: first names; live walk, 26 Dec: a shared task's people came as raw ids): one the viewer is shown
+   (sharePeople_) by first name, by their id or handle; else, on a shared task, the handle the server said (sharedRowPure_ sends handles,
+   never ids); an id is never said. tools/checks/shared-people-names.js. because: persons */
+const personHandle_ = h => String(h || '').replace(/^@+/, '').toLowerCase();
+const personMe_ = p => !!USER && (String(USER.personId || '') === String(p) || (!!USER.handle && personHandle_(USER.handle) === personHandle_(p)));
+const personSay_ = (p, x) => { const q = sharePeople_().find(o => o.personId === p || (o.handle && personHandle_(o.handle) === personHandle_(p)));
+  return q ? String(q.title || q.handle || '').split(/\s+/)[0] : x && x.sharedId ? String(p).replace(/^@+/, '') : ''; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* print and post and the e-ink are action tags of their own (owner, 25 Dec): printPostPad_, einkPad_ */
+/* ONE SEND (owner, 26 Dec): the card's picture, its link, printing and the e-ink all leave by the Send tag (sendTap_), the phone's own share
+   sheet; Share with keeps only what is shared inside the site: the people it is shared with, the account box, a worksheet to a student, this phone's reminders and the
+   owner's Approve print. tools/checks/send-one.js */
+const SHARE_PARTS_ = [x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)];
+/* SHARE WITH IS OFFERED WHERE IT HOLDS SOMETHING (schema.json actions `when`). */
+function shareWith_(x) { return !!taskPills_(x); }
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
-   subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
+   subscription with the backend's public key (the one action `task`, mode `push`), and the secret address token the service worker (sw.js)
    asks with, kept in the device's cache, never in the page's storage. Each person is sent their own tasks only (backend/push.gs). */
 const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
@@ -891,48 +925,57 @@ function pushTap_() {
 /* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
    goes into it (children never see prices): any price pill or detail is taken out first. Nothing is sent. */
-const imagePills_ = x => (x ? [pill_('choice', { do: 'task-image', text: { w: 'share-image' } })] : []);
+/* A VALUE INSIDE THE PICTURE'S XML ATTRIBUTE, ESCAPED (live walk, 26 Dec: the page's font list holds "SF Mono" in double quotes, which closed
+   the style attribute, so the SVG never loaded and Share as image did nothing on every card). tools/checks/share-image.js */
+const imageAttr_ = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const imageOf_ = card => { const c = card.cloneNode(true);
   c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
   const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || LEARN_.shotW), h = Math.max(1, Math.ceil(r.height) || LEARN_.shotH), cs = getComputedStyle(document.body);
   const css = [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(q => q.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="' + imageAttr_('background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily) + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
   return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); if (!g) return no(new Error('no canvas')); g.scale(2, 2); g.drawImage(im, 0, 0); cv.toBlob(b => (b ? ok(b) : no(new Error('no png'))), 'image/png'); }; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); };
-function imageTap_(el) {
+/* SEND, THE ONE WAY OUT OF A CARD (owner, 26 Dec: Share, Print and the e-ink are one Send tag; no tag opens more tags): tapped, the card as
+   drawn becomes a PNG (imageOf_, its prices taken out) and the phone's own share sheet is handed it with the page's link, so Print (AirPrint),
+   Messages, Mail, Save and "Send to e-ink" (the owner's iPhone Shortcut, tools/eink/README.md) all come from the phone. Where a phone cannot
+   share files the picture is saved instead. Nothing is sent by the site. */
+function sendTap_(el) {
   const card = el.closest && el.closest('article.card'); if (!card) return;
   const name = (String((card.querySelector('p:not(.item)') || {}).textContent || 'card').trim().replace(/[^\w -]+/g, '').slice(0, 60) || 'card') + '.png';
+  const url = location.origin + location.pathname + pathAddr_();
   return imageOf_(card).then(b => { const f = typeof File === 'function' ? new File([b], name, { type: 'image/png' }) : null, n = typeof navigator === 'object' ? navigator : {};
-    if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name }).catch(() => {});
+    if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name, url }).catch(() => {});
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
   () => { STORE.said = { w: 'share-image-failed' }; paint(); });
-}
-/* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
-const LINK = { said: '' };
-const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'task-link', text: { w: 'share-link' } })] : []);
-function linkTap_() {
-  const a = location.origin + location.pathname + pathAddr_(), cb = typeof navigator === 'object' && navigator.clipboard;
-  const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
-  if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
 }
 /* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket task, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
    them (tasks.gs taskSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
 const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(defOf_(x) || {}).list));
-/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its details as the one change picker draws them (js/view.js changePills_), written
-   by the one door to the shared row itself (tasks.gs taskWrite_: a member writes it), so everyone on it sees the change. */
-const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
-const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
-  [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
+/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner.json Sharing, 11 Dec: full access): by the New task card's own tags and no others
+   (settings.json newTask: due, notes, people), one typeable box each, Enter writing it to the one stored task (js/sign.js sharedEdit_,
+   backend post-account.gs docketSharedEdit_). Never a raw detail of the schema, never an id (live walk, 26 Dec: a child's Share listed every
+   detail, Unit to Deleted, as a change, and its people as ids). Its people said by name (personSay_). tools/checks/shared-edit.js */
+const sharedChange_ = x => (x.sharedId ? [].concat(SHARED_SAID_[x.sharedId] ? [pill_('said', { text: SHARED_SAID_[x.sharedId] })] : [],
+  NEW_DETAILS_().map(f => pill_('answer', { html: pill_('line', { html: [pill_('box', { attrs: { value: '', autocomplete: 'off' }, data: { k: 'shared:' + x.sharedId + ':' + f, sign: 'shared', sid: x.sharedId, f }, label: label_('task', f), hint: label_('task', f) + '\u2026' })] }) }))) : []);
+const sharedWho_ = x => [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !personMe_(p)).map(p => personSay_(p, x)).filter(Boolean);
+const sharePart_ = x => (!taskShareable_(x) ? [] : x.sharedId ? [].concat(sharedWho_(x).length ? [pill_('said', { text: sharedWho_(x).join(' \u00b7 ') })] : [], sharedChange_(x))
+  : [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', list: 'share-people', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } }), shareList_()] })]);
+/* THE PEOPLE BOX'S SUGGESTIONS: the people the account is linked to (sharePeople_), each by name and handle, offered as the box is typed in; never a button each. */
+const shareList_ = () => '<datalist id="share-people">' + sharePeople_().map(p => { const v = p.handle ? '@' + personHandle_(p.handle) : String(p.title || '');
+  return v ? '<option value="' + imageAttr_(v) + '">' + imageAttr_(String(p.title || '')) + '</option>' : ''; }).join('') + '</datalist>';
+/* A NAME OR HANDLE TYPED, AS ONE OF THE LINKED PEOPLE (sharePeople_): their id, or '' (nobody else is ever reached by a typed word). */
+const sharePersonOf_ = w => { const t = String(w || '').trim(), h = personHandle_(t), n = t.toLowerCase();
+  const q = t && sharePeople_().find(p => (p.handle && personHandle_(p.handle) === h) || String(p.title || '').toLowerCase() === n || String(p.title || '').split(/\s+/)[0].toLowerCase() === n);
+  return q ? q.personId : ''; };
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
   saved_(outbox_({ action: 'task', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, task: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function taskPills_(x) {
-  const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
-  if (!ppl.length && !pr.length && !typed.length) return '';
-  const k = pickKey_(x), set = taskSetOf_(x);
-  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'task-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
+  const pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
+  if (!pr.length && !typed.length) return '';
+  return pill_('row', { data: { toggles: true }, html: pr }) + typed.join('');
 }
 /* PRINT AND POST, ITS PRINT TAG (owner, 8 Dec: no new buttons; 25 Dec: an action tag; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
@@ -940,7 +983,11 @@ function taskPills_(x) {
    task (target_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
-const printSel_ = () => printPapersOf_(STUFF.sel);
+/* A BUNDLE IS THE SELECTION (owner, 26 Dec): what the Finder path shows, less any paper or question withheld, hidden or retired (never in a bundle). */
+const printOut_ = x => !x || String(x.active) === 'False' || x.withheld || x.hidden || (typeof LEARN_HELD_ === 'object' && LEARN_HELD_.has(x));
+const printRows_ = sel => [].concat(sel || []).filter(x => !printOut_(x));
+const printSel_ = () => printPapersOf_(printRows_(STUFF.sel));
+const printVars_ = () => ((typeof DATA === 'object' && DATA && DATA.constants) || {}).vars || {};
 const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.target_id || '') === 'print:' + key) || null; };
 /* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
 function printOwnPills_(x) {
@@ -950,19 +997,61 @@ function printOwnPills_(x) {
     pill_('choice', { do: 'task-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   return [];
 }
-/* PRINT AND EINK ARE ACTION TAGS, AS SHAREABLE IS (owner, 25 Dec: no tool cards of their own): each an action of the card's one row
-   (schema.json actions: `when` says where it is offered, `draw` what it opens, js/view.js actsPart_). Print, on every card of a selection that
-   holds papers, for anyone signed in: "Ask for a printed copy" of the whole selection, then its step. tools/checks/print-tags.js */
-function printable_(x) { return !!(USER && x && x.paper_id != null && printSel_().length); } /* functions, not consts: an action's `when` and `draw` are found on the page's global object */
-function printPostPad_(x) { return printable_(x) ? pill_('row', { html: printPills_().join('') }) : ''; }
-function printPills_() {
-  const papers = printSel_();
-  if (!papers.length) return [];
-  const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
-  if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'task-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  return [pill_('choice', { do: 'task-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
+/* A BUNDLE'S PAGES AND WHAT IT COSTS (owner, 26 Dec: past paper bundles), said on the order task (orderTask_) beside its products'
+   prices: js/shared-print.js printPagesOf_, printPriceOf_ by the Ledger's config rows. */
+const PRINT_PAGE_ = '\u{1F4C4} '; /* the page mark (Unicode PAGE FACING UP) */
+function printQuote_(papers) {
+  const pages = printPagesOf_(papers), q = printPriceOf_(pages, printVars_());
+  return [pill_('said', { text: [PRINT_PAGE_, pages] } /* its pages: a page and a number, no new word (tools/checks/schema.js words ratchet) */), pill_('said', { text: q == null ? { w: 'order-price-unset' } : orderSay_(q) })];
 }
-const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+/* ANYTHING IS ORDERED BY MAKING A SHOP ORDER TASK (owner, 26 Dec: "you make a task, and that task is how you order"; one shop, many
+   fulfillers): New task, then Make > order (schema.json activity `order`, `make`). The task holds its own tasks (papers, products), picked from the Finder's last
+   selection (PRINT_SEEN_: its papers and its products): "+ one" puts it in, "x one" takes it out. It says a past paper bundle's pages and
+   price (printQuote_, as derived for any bundle) and its products' prices (orderSay_), and Order it sends them: the papers as the one print ask,
+   fulfilled through Lulu once the owner approves (backend/print-post.gs printAsk_, `task`: this task follows that order), the products as this
+   task shared with their seller (orderGoodsOf_). No tag opens more tags, and no card carries an ordering tag: a product is put in here as a paper is.
+   KEPT ON THE TASK ITSELF (owner, 26 Dec: the task is the one store): each take or drop saves the picks as the task's notes, one line each ending
+   in its unit ([p:paper] or [x:product key]), so a reload reads them back from the task (orderNotesRows_). tools/checks/print-tags.js */
+const ORDER_PICK_ = {}, PRINT_SEEN_ = { rows: [] };
+const printTid_ = t => String((t && (t.task_id || t.id)) || '');
+const orderOne_ = x => !!x && (x.paper_id != null || orderable_(x));
+const printSeen_ = shown => { const r = printRows_(shown).filter(orderOne_); if (r.length) PRINT_SEEN_.rows = r; }; /* js/shell.js, each Finder draw */
+const ORDER_UNIT_RE_ = /\s*\[([px]):([^\]]+)\]\s*$/;
+const orderName_ = x => x.paper_id != null ? ((printPapersOf_([x])[0] || {}).name || String(x.paper_id)) : (x.title || '');
+/* the picks the task's notes hold: each unit's rows from what is loaded (the Finder's last selection, the task store), else a stand-in by its unit and name */
+function orderNotesRows_(notes) {
+  const all = PRINT_SEEN_.rows.concat(typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []), out = [];
+  String(notes || '').split('\n').forEach(l => { const m = ORDER_UNIT_RE_.exec(l); if (!m) return; const u = m[1] + ':' + m[2], name = l.replace(ORDER_UNIT_RE_, '');
+    const rows = all.filter(x => orderOne_(x) && orderUnit_(x) === u), seen = {};
+    rows.filter(x => { const k = x.paper_id != null ? String(x.row_id) : pickKey_(x); return seen[k] ? false : (seen[k] = 1); }).forEach(x => out.push(x));
+    if (!rows.length) out.push(m[1] === 'p' ? { _u: u, paper_id: m[2], row_id: m[2], name } : { _u: u, title: name }); });
+  return out;
+}
+const orderNotes_ = rows => orderUnits_(rows).map(h => h.name + ' [' + h.u + ']').join('\n');
+const ORDER_TASK_ = {}; /* id: the order task as drawn, so a take or drop saves onto it */
+const orderPicked_ = id => ORDER_PICK_[id] || (ORDER_PICK_[id] = orderNotesRows_((ORDER_TASK_[id] || {}).notes));
+const orderSave_ = id => { const notes = orderNotes_(orderPicked_(id)); if (ORDER_TASK_[id]) ORDER_TASK_[id].notes = notes; return writeTask_('task', { id, notes }); };
+const orderUnit_ = x => x._u || (x.paper_id != null ? 'p:' + x.paper_id : 'x:' + pickKey_(x)); /* a paper is taken whole; a product one by one */
+const orderTake_ = (id, unit) => { if (orderPicked_(id).some(x => orderUnit_(x) === unit)) return; ORDER_PICK_[id] = orderPicked_(id).concat(PRINT_SEEN_.rows.filter(x => orderUnit_(x) === unit)); orderSave_(id); };
+const orderDrop_ = (id, unit) => { ORDER_PICK_[id] = orderPicked_(id).filter(x => orderUnit_(x) !== unit); orderSave_(id); };
+const orderUnits_ = rows => { const seen = {}, out = []; rows.forEach(x => { const u = orderUnit_(x); if (!seen[u]) { seen[u] = 1; out.push({ u, name: orderName_(x) }); } }); return out; };
+function orderTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  const id = printTid_(x), key = (/^print:(\w+)$/.exec(String(x.target_id || '')) || [])[1];
+  if (key) return pill_('row', { html: [pill_('said', { text: PRINT_SAID[key] || x.notes || { w: 'print-requested' } }), pill_('choice', { do: 'task-print', data: { op: 'status', key }, text: { w: 'print-check' } })].join('') });
+  if (id) ORDER_TASK_[id] = x;
+  const rows = orderPicked_(id), have = orderUnits_(rows), hasU = new Set(have.map(h => h.u)), papers = printPapersOf_(rows.filter(r => r.paper_id != null)), goods = rows.filter(r => r.paper_id == null);
+  const adds = orderUnits_(PRINT_SEEN_.rows).filter(h => !hasU.has(h.u)).map(h => pill_('choice', { do: 'task-print', data: { op: 'add', t: id, u: h.u }, text: ['+ ', h.name] }));
+  const said = PRINT_SAID['task:' + id];
+  return pill_('form', { html: [pill_('row', { html: (have.length ? have.map(h => pill_('choice', { do: 'task-print', data: { op: 'drop', t: id, u: h.u }, text: ['\u00d7 ', h.name] })) : [pill_('said', { text: { w: 'print-nothing' } })]).join('') }),
+    adds.length ? pill_('row', { html: adds.join('') }) : '',
+    have.length ? pill_('row', { html: (papers.length ? printQuote_(papers) : []).concat(goods.map(g => pill_('said', { text: orderSay_(orderPounds_(g.price)) })),
+      said ? [pill_('said', { text: said })] : [pill_('choice', { do: 'task-print', data: { op: 'ask', t: id }, text: { w: 'order-place' } })]).join('') }) : ''].join('') });
+}
+/* EVERY ANSWER SAYS SOMETHING (sweep, 26 Dec: a print answer with neither `error` nor `said` left the card silent): what the backend said, its
+   error, else Try again; and no connection is said on the card too. tools/checks/answer-said.js. because: site.form */
+const answerSaid_ = r => String((r && (r.error || r.said)) || '') || sayRaw_({ w: 'try-again' });
+const answerLost_ = () => sayRaw_({ w: 'no-connection-retry' });
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = answerSaid_(r); paint(); }, () => { PRINT_SAID[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 /* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
    (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
    (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
@@ -974,17 +1063,26 @@ function printHtml_(sel) {
     + order.map(p => '<section class="print-paper">' + by[p].map(x => card_(x, same, false, all, by[p], null)).join('') + '</section>').join('') + '</body></html>';
 }
 function printAskTap_(el) {
-  const papers = printSel_(), ms = false, key = printKey_(papers, ms);
-  if (!papers.length) return;
-  PRINT_SAID[key] = sayRaw_({ w: 'print-requested' }); paint();
-  printSend_(key, { op: 'ask', papers, ms, html: printHtml_(STUFF.sel), words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  const id = el.dataset.t || '', rows = orderPicked_(id), prows = rows.filter(r => r.paper_id != null), goods = rows.filter(r => r.paper_id == null), papers = printPapersOf_(prows), key = printKey_(papers, false);
+  if (!id || !USER || !rows.length) return;
+  PRINT_SAID['task:' + id] = sayRaw_({ w: papers.length ? 'print-requested' : 'order-pay' }); paint();
+  const sends = [];
+  if (goods.length) { /* the products: this task shared with their seller (orderGoodsOf_) */
+    sends.push(asked_(() => api({ action: 'task', mode: 'write', kind: 'task', task: orderGoodsOf_(id, goods, orderNotes_(rows)) }))
+      .then(r => (r && (r.ok || r.success) ? sayRaw_({ w: 'order-pay' }) : answerSaid_(r)), answerLost_)); }
+  if (papers.length) { PRINT_SAID[key] = PRINT_SAID['task:' + id]; /* the papers: the one print ask, with this task */
+    sends.push(printSend_(key, { op: 'ask', task: id, papers, ms: false, html: printHtml_(prows), words: papers.map(p => p.name).join(' \u203a ') }).then(() => PRINT_SAID[key])); }
+  Promise.all(sends).then(said => { PRINT_SAID['task:' + id] = said.filter(Boolean).join(' '); paint(); });
 }
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
-const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset.op === 'status' ? printCheckTap_(el) : printDeclineTap_(el));
+const printTap_ = el => { const op = el.dataset.op;
+  if (op === 'add') { orderTake_(el.dataset.t, el.dataset.u); paint(); return; } /* one of the Finder's last selection put into one's own order task */
+  if (op === 'drop') { orderDrop_(el.dataset.t, el.dataset.u); paint(); return; }
+  return op === 'ask' ? printAskTap_(el) : op === 'status' ? printCheckTap_(el) : printDeclineTap_(el); };
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
    papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
-   chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
+   chosen, the backend (backend/email-sheet.gs, the one action `task`, mode sheet) emails them the sheet with its PDF. Then it says so, and
    "Mark the emailed answers" reads the entries and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
 function sheetPills_(x) {
@@ -995,79 +1093,61 @@ function sheetPills_(x) {
   const replies = pill_('choice', { do: 'task-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
   if (SHEET.said[key]) return [pill_('said', { text: SHEET.said[key] }), replies];
   if (SHEET.pick !== key) return [pill_('choice', { do: 'task-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
-  return sharePeople_().map(p => pill_('choice', { do: 'task-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
+  return [pill_('form', { data: { sheet: key }, html: [pill_('typed', { attrs: { name: 'w', list: 'share-people', enterkeyhint: 'send', autocomplete: 'off' }, label: { w: 'sheet-email' }, hint: { w: 'sheet-email' } }), pill_('send', { text: { w: 'share' } }), shareList_()] })]; /* the one People box, never a choice per person */
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'task', mode: 'sheet' }, body))).then(r => {
-  SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+  SHEET.said[key] = answerSaid_(r); if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { SHEET.said[key] = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 function sheetTap_(el) {
   const key = el.dataset.key, op = el.dataset.op;
   if (op === 'pick') { SHEET.pick = key; paint(); return; }
   if (op === 'replies') { sheetAsk_(key, { op, id: SHEET.id[key] || '' }); /* none: every send's new entries */ return; }
   const papers = printSel_(); if (!papers.length) return;
+  const who = sharePersonOf_(el.dataset.w); if (!who) { STORE.said = { w: 'err-not-found' }; paint(); return; }
   SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
-  sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  sheetAsk_(key, { op: 'send', who, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
-/* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
-   sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
-   (backend/eink.gs, the one action `item`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
-   address (the backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
-   the key. because: should.once+owner */
-const EINK = { said: '', key: '' };
+/* THE E-INK SCREEN'S SETUP, ON THE OWNER'S OWN CARD (owner, 26 Dec: a card reaches the screen by Send > "Send to e-ink", the iPhone Shortcut;
+   no E-ink tag on cards): the screen's address (typed into its installer, tools/eink/install.html), the Shortcut's send key, a new key of
+   either, and how to add the Shortcut (tools/eink/README.md). The keys are asked when opened, never kept on the page. because: should.once+owner */
+const EINK = { said: '', key: '', send: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
-/* E-INK IS AN ACTION TAG (owner, 25 Dec: as Shareable, on any card; the owner's alone): opened, "Show on e-ink" sends that card's task to his desk screen. */
+const EINK_HOW_ = 'https://github.com/halexdias31-pixel/family/blob/main/tools/eink/README.md#send-to-e-ink-the-iphone-shortcut';
 function einkable_(x) { return !!(USER && x && may_('site')); }
-function einkPad_(x) { return einkable_(x) ? pill_('row', { html: einkPills_(x).join('') }) : ''; }
-function einkPills_(x) {
-  if (!einkable_(x)) return [];
-  const show = pill_('choice', { do: 'task-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
-  if (!EINK.said) return [show];
-  return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
+function einkPad_(x) {
+  if (!einkable_(x)) return '';
+  if (askOnce_('eink:keys')) { asked_(() => api({ action: 'task', mode: 'eink', op: 'keys' })).then(r => { if (r) { EINK.key = r.key || ''; EINK.send = r.send || ''; } paint(); }, () => {}); }
+  const typed = (w, v) => pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w }), value: v } });
+  return pill_('form', { html: [EINK.said ? pill_('said', { text: EINK.said }) : '',
+    pill_('said', { text: { w: 'eink-address' } }), EINK.key ? typed('eink-address', einkAddr_(EINK.key)) : '', pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } }),
+    pill_('said', { text: { w: 'eink-send-key' } }), EINK.send ? typed('eink-send-key', EINK.send) : '', pill_('choice', { do: 'task-eink', data: { op: 'sendkey' }, text: { w: 'eink-send-key-new' } }),
+    pill_('go', { attrs: { href: EINK_HOW_, target: '_blank', rel: 'noopener' }, text: { w: 'eink-shortcut-how' } })].join('') });
 }
-/* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
-   never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the
-   owner alone see it. Paid by bank transfer to the owner; nothing here moves money. tools/checks/shop.js */
-const SHOP_ORDER = { said: {} };
-/* pence are two decimal places of a pound; an order id in the queue's own base (store.js STORE_.idBase). because: world:standards */
+function einkTap_(el) {
+  const op = el.dataset.op === 'sendkey' ? 'sendkey' : 'renew';
+  asked_(() => api({ action: 'task', mode: 'eink', op })).then(r => {
+    EINK.said = (r && r.error) || (r ? '' : answerSaid_(r)); /* a new key is shown in its box: nothing more to say */ if (r && r.key) EINK.key = r.key; if (r && r.send) EINK.send = r.send; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
+}
+/* A PRODUCT IS ORDERED FROM THE ONE SHOP ORDER TASK (owner, 26 Dec: no card carries an ordering tag; orderTask_ "+ product" as "+ paper"):
+   its price said there (none "Price to be set", never \u00a30). Order it writes the order: that task, shared with the products' sellers alone
+   (so the buyer and the seller alone see it: the backend's taskMaySee_), its price their sum, its notes the picks. Paid by bank transfer to
+   the owner; nothing here moves money. tools/checks/shop.js */
+/* pence are two decimal places of a pound. because: world:standards */
 const SHOP_ = { places: 2 };
 function orderable_(x) { return !!(x && (((typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {})[x.activity] || {}).sells); } /* its activity sells (schema.json activities.shop `sells`) */
 const orderPounds_ = v => { const p = parseFloat(v); return isFinite(p) && p > 0 ? p : null; };
 const orderSay_ = p => p == null ? sayRaw_({ w: 'order-price-unset' }) : '\u00a3' + p.toFixed(SHOP_.places);
 const orderWho_ = x => [...new Set([].concat(x.seller || []).map(String).filter(Boolean))].filter(p => p !== String((USER && USER.personId) || ''));
-const shopOrderOf_ = (x, me) => Object.assign({ id: 'order-' + Date.now().toString(STORE_.idBase), title: sayRaw_({ w: 'order' }) + ': ' + (x.title || ''),
-  shared_with: orderWho_(x), person_id: me }, orderPounds_(x.price) != null ? { price: orderPounds_(x.price).toFixed(SHOP_.places) } : {});
-function orderPad_(x) {
-  if (!orderable_(x)) return '';
-  const k = pickKey_(x);
-  return pill_('row', { html: [pill_('said', { text: orderSay_(orderPounds_(x.price)) }),
-    SHOP_ORDER.said[k] ? pill_('said', { text: SHOP_ORDER.said[k] }) : USER ? pill_('choice', { do: 'task-order', data: { k }, text: { w: 'order-place' } }) : pill_('said', { text: { w: 'order-signin' } })].join('') });
-}
-function orderTap_(el) {
-  const k = el.dataset.k, x = stuffTasksBuild_().find(r => pickKey_(r) === k); if (!x || !USER) return;
-  SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); writeTask_('task', shopOrderOf_(x, USER.personId || '')); paint();
-}
-/* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
-   the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
-const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head || x.title || '').split('\n')[0];
-  return { op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: '', words: t, lines: [t] }; };
-function einkTap_(el) {
-  EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
-  asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
-    EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
-}
-function taskSetPerson_(el) {
-  const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
-  if (!x) return;
-  const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
-  const was = TASK_SET[k], had = k in TASK_SET; TASK_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  saved_(outbox_({ action: 'task', mode: 'set', kind: x.kind, id: x.id, task: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
-    { undo: () => { if (had) TASK_SET[k] = was; else delete TASK_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
+function orderGoodsOf_(id, goods, notes) {
+  const sum = goods.reduce((n, g) => n + (orderPounds_(g.price) || 0), 0);
+  return Object.assign({ id, shared_with: [...new Set([].concat(...goods.map(orderWho_)))], notes }, sum > 0 ? { price: sum.toFixed(SHOP_.places) } : {});
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
 const LEARN_INK_REST_MS = LEARN_.inkRestMs; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer) asked_(() => DO_.answer({ dataset: { k: t } })); }; /* every Enter sends: the tag is empty again, so an answer may be given again (owner, 13 Dec) */
-function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
+function learnInkSoon_(t, pad) { if (String(t).indexOf(LEARN_SCRATCH_) === 0) { if (!(pad && pad.dataset.sends)) return; t = String(t).slice(LEARN_SCRATCH_.length); } /* the Draw tool's own pad: scratch, never sent, but where the answer is drawn (learnPadIs_), sent as the figure's is */
+  clearTimeout(learnInkT_); if (!learnInk_(t) && !learnInk_(LEARN_SCRATCH_ + t)) return; /* nothing drawn (a double tap took the last line back): no empty attempt */ learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); else learnSend_(t); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
 /* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
    (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
 function taskSaid_(t, v) { const x = stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;

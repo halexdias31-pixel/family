@@ -1,0 +1,440 @@
+{
+ "about": "MATHS, FROM ONE MORE (owner, 26 Dec: one root, one route per step, the fewest premises). Each step says one claim and rests on exactly one parent's claim (`on`, word for word); where two orders seemed possible the step rests on the one the other derives from, and its rule says how (subtracting is adding undone, so it rests on adding; decimals are tenths written in place, so they rest on tenths). Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "on": "After any amount there is one more.",
+   "rule": "one more, once for each thing"
+  },
+  {
+   "claim": "Before anything is counted there is none: zero, the amount with nothing in it.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting, with nothing to count"
+  },
+  {
+   "claim": "Of two amounts, the one counted later is greater; the one counted first is less.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting: what comes later has had more one-mores"
+  },
+  {
+   "claim": "Two amounts are equal when neither is greater: counting reaches them at the same time.",
+   "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
+   "rule": "order, when neither is later"
+  },
+  {
+   "claim": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting, the groups counted in place of the things"
+  },
+  {
+   "claim": "A numeral writes how many of each group there are, the largest group on the left: in 352 there are 3 hundreds, 5 tens and 2 ones (place value).",
+   "on": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
+   "rule": "grouping in tens, each group written in its own place"
+  },
+  {
+   "claim": "Numbers are named by their places: 352 is three hundred and fifty-two.",
+   "on": "A numeral writes how many of each group there are, the largest group on the left: in 352 there are 3 hundreds, 5 tens and 2 ones (place value).",
+   "rule": "place value, each place read aloud"
+  },
+  {
+   "claim": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting on: one more, b times"
+  },
+  {
+   "claim": "The order of adding does not change the total: a + b = b + a.",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding: putting together is the same whichever comes first"
+  },
+  {
+   "claim": "Large numbers are added place by place; ten in one place is carried as one into the place on its left.",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding, done in each place of the place value"
+  },
+  {
+   "claim": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding, undone"
+  },
+  {
+   "claim": "Counting back past zero gives the negative numbers: −1 is one less than zero, −2 one less again.",
+   "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
+   "rule": "subtracting more than there is"
+  },
+  {
+   "claim": "Multiplying a by b is adding b, a times: a equal groups of b.",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding, repeated"
+  },
+  {
+   "claim": "a groups of b hold as many as b groups of a: a × b = b × a (an array read both ways).",
+   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
+   "rule": "multiplying, the groups laid out in rows and columns"
+  },
+  {
+   "claim": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
+   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
+   "rule": "multiplying, undone"
+  },
+  {
+   "claim": "When a cannot be shared equally into b parts, what is left over is the remainder.",
+   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
+   "rule": "dividing, where no number multiplied by b gives a"
+  },
+  {
+   "claim": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
+   "on": "When a cannot be shared equally into b parts, what is left over is the remainder.",
+   "rule": "dividing, with the remainder shared too"
+  },
+  {
+   "claim": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
+   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
+   "rule": "fractions: each part cut into equal smaller parts"
+  },
+  {
+   "claim": "A fraction is in its simplest form when no number above one divides both its top and its bottom.",
+   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
+   "rule": "equal fractions, made smallest"
+  },
+  {
+   "claim": "Fractions are added when their parts are the same size: change them to a common bottom, then add the tops.",
+   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
+   "rule": "equal fractions, made to share one bottom"
+  },
+  {
+   "claim": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
+   "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
+   "rule": "equal fractions with a bottom of ten, a hundred, a thousand"
+  },
+  {
+   "claim": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
+   "on": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
+   "rule": "tenths written in place value, past the ones"
+  },
+  {
+   "claim": "Rounding gives the nearest number with fewer places: 3.46 to one place is 3.5.",
+   "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
+   "rule": "decimals: the nearer of the two neighbours in the place asked"
+  },
+  {
+   "claim": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
+   "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
+   "rule": "hundredths, named per hundred"
+  },
+  {
+   "claim": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
+   "on": "A fraction is in its simplest form when no number above one divides both its top and its bottom.",
+   "rule": "fractions in their simplest form, the two parts kept side by side"
+  },
+  {
+   "claim": "Amounts are in proportion when one is always the same number of times the other.",
+   "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
+   "rule": "a ratio kept the same as the amounts grow"
+  },
+  {
+   "claim": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
+   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
+   "rule": "multiplying, repeated"
+  },
+  {
+   "claim": "A square root of a is the number whose square is a: √9 = 3.",
+   "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
+   "rule": "powers, undone"
+  },
+  {
+   "claim": "A factor of a divides it with no remainder; a prime has only two factors, 1 and itself.",
+   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
+   "rule": "dividing, where nothing is left over"
+  },
+  {
+   "claim": "The highest common factor of two numbers is the largest factor they share; the lowest common multiple, the smallest number both divide.",
+   "on": "A factor of a divides it with no remainder; a prime has only two factors, 1 and itself.",
+   "rule": "factors shared by two numbers"
+  },
+  {
+   "claim": "A sequence adds the same number each time: 3, 7, 11, 15 … (the term-to-term rule).",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding, repeated from a start"
+  },
+  {
+   "claim": "The nth term of such a sequence is the start, plus the step multiplied by n − 1.",
+   "on": "A sequence adds the same number each time: 3, 7, 11, 15 … (the term-to-term rule).",
+   "rule": "a sequence, its steps counted by multiplying"
+  },
+  {
+   "claim": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
+   "on": "a groups of b hold as many as b groups of a: a × b = b × a (an array read both ways).",
+   "rule": "the laws of multiplying, said once for every number"
+  },
+  {
+   "claim": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
+   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
+   "rule": "letters, with each step undone"
+  },
+  {
+   "claim": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
+   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
+   "rule": "letters: a groups of (b and c) are a groups of b and a groups of c"
+  },
+  {
+   "claim": "Factorising writes a sum as a product: expanding undone.",
+   "on": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
+   "rule": "expanding, undone"
+  },
+  {
+   "claim": "Two equations in two letters are solved together by making one letter go, then solving for the other.",
+   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
+   "rule": "solving, one letter undone by the other equation"
+  },
+  {
+   "claim": "A quadratic x² + bx + c = 0 is solved by factorising it into two brackets; one of them must be zero.",
+   "on": "Factorising writes a sum as a product: expanding undone.",
+   "rule": "factorising, and a product is zero only when a part is"
+  },
+  {
+   "claim": "An inequality is solved like an equation; the order is kept when the same is added or taken from both sides.",
+   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
+   "rule": "solving, with order in place of equal"
+  },
+  {
+   "claim": "The mean of some numbers is their total shared by how many there are.",
+   "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
+   "rule": "dividing a total"
+  },
+  {
+   "claim": "The median is the middle number once the numbers are put in order.",
+   "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
+   "rule": "order, the middle one taken"
+  },
+  {
+   "claim": "The range is the largest number less the smallest.",
+   "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
+   "rule": "subtracting the smallest from the largest"
+  },
+  {
+   "claim": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
+   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
+   "rule": "a fraction of all the ways"
+  },
+  {
+   "claim": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
+   "rule": "multiplying, rows of squares"
+  },
+  {
+   "claim": "The perimeter of a shape is the length all the way round: its sides added.",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding the sides"
+  },
+  {
+   "claim": "A triangle is half of a rectangle on the same base and height: half of base times height.",
+   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "rule": "area, a rectangle cut along its diagonal"
+  },
+  {
+   "claim": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
+   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "rule": "areas of squares on the sides, rearranged"
+  },
+  {
+   "claim": "One less is the number said just before: counting back one step.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting read backwards by one; it rests on counting, and subtracting later generalises it"
+  },
+  {
+   "claim": "Counting in steps of 2, 3 or 5 says every second, third or fifth number: 2, 4, 6 …; 3, 6, 9 …; 5, 10, 15 ….",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one"
+  },
+  {
+   "claim": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting, with a unit of the quantity as the thing counted"
+  },
+  {
+   "claim": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures"
+  },
+  {
+   "claim": "A measure in a larger unit is written as a decimal of it: 1.25 m is 1 m and 25 cm.",
+   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "rule": "the hundredths of the larger unit are its smaller units; decimals enter as the name for those parts, not as a second parent"
+  },
+  {
+   "claim": "Money counts pence and pounds: 100p = £1, and £3.45 is 3 pounds and 45 pence.",
+   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "rule": "a unit relation like the others (100 to 1); its decimal writing follows the same way"
+  },
+  {
+   "claim": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "measuring with units whose groups are 60, 24 and 7 instead of 10; converting is multiplying or dividing by those, brought in by the grouping"
+  },
+  {
+   "claim": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
+   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "rule": "counting hours and minutes from a start; the 24-hour clock is counting on instead of restarting"
+  },
+  {
+   "claim": "A length of time is found by counting on from the start time to the end time, through the next hour.",
+   "on": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
+   "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group"
+  },
+  {
+   "claim": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
+   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "rule": "larger time units, counted as groups of days"
+  },
+  {
+   "claim": "Days between two dates are found by counting on from one date to the other, month by month.",
+   "on": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
+   "rule": "counting on across months of unequal length"
+  },
+  {
+   "claim": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "a length, the first measure, given a place"
+  },
+  {
+   "claim": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "measuring a turn as a quantity, its unit the degree (a whole turn counted as 360)"
+  },
+  {
+   "claim": "An angle less than 90° is acute, between 90° and 180° obtuse, more than 180° reflex.",
+   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "rule": "comparing an angle with a right and a half turn"
+  },
+  {
+   "claim": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "rule": "a half or whole turn split into parts; the parts added make the turn"
+  },
+  {
+   "claim": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
+   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "rule": "from angles on a straight line; the triangle is brought in as the path whose turns are measured, so it needs no second parent"
+  },
+  {
+   "claim": "The angles of a polygon with n sides add to (n − 2) × 180°: it splits into n − 2 triangles.",
+   "on": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
+   "rule": "a polygon cut into triangles from one corner; counting the triangles brings in multiplying"
+  },
+  {
+   "claim": "Parallel lines cut by a straight line make equal alternate angles and equal corresponding angles.",
+   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "rule": "a turn made the same way at two lines that never meet"
+  },
+  {
+   "claim": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "rule": "lines joined end to end, counted"
+  },
+  {
+   "claim": "Quadrilaterals are told apart by their sides and angles: a square has four equal sides and four right angles; a rectangle four right angles; a rhombus four equal sides; a parallelogram two pairs of parallel sides; a trapezium one pair.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on"
+  },
+  {
+   "claim": "A shape has a line of symmetry when folding on that line makes its halves match; it has rotational symmetry of order n when it looks the same n times in one turn.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "matching a shape with its fold or turn; the turn is counted in parts"
+  },
+  {
+   "claim": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "rule": "a length held fixed while turning; π is the number of diameters that go round, given here"
+  },
+  {
+   "claim": "The area of a circle is π times the radius squared.",
+   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "rule": "the circle cut into thin sectors that rearrange into a rectangle of half the circumference by the radius; area enters as that rectangle"
+  },
+  {
+   "claim": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "flat shapes as the faces of a solid, counted"
+  },
+  {
+   "claim": "The net of a 3-D shape is its faces unfolded flat; its surface area is the area of the net.",
+   "on": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
+   "rule": "unfolding the faces; area is brought in by measuring the flat net"
+  },
+  {
+   "claim": "The volume of a cuboid is how many unit cubes fill it: length times width times height; a prism is its cross-section area times its length.",
+   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "rule": "layers of the rectangle area stacked to a height; the solid is brought in as the layers"
+  },
+  {
+   "claim": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "matching shapes; enlarging brings in multiplying by the scale factor"
+  },
+  {
+   "claim": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route"
+  },
+  {
+   "claim": "Coordinates go negative to the left of and below the origin, so a grid has four quadrants.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes"
+  },
+  {
+   "claim": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "a position reached by a turn; angles enter as how far to turn"
+  },
+  {
+   "claim": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "adding the same coordinates to every point"
+  },
+  {
+   "claim": "A reflection flips a shape in a mirror line; a rotation turns it by an angle about a centre; an enlargement scales it from a centre.",
+   "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
+   "rule": "the other moves, told apart from translation by what they keep"
+  },
+  {
+   "claim": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x"
+  },
+  {
+   "claim": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting each kind separately and writing the counts in a grid"
+  },
+  {
+   "claim": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "a count drawn as a length; scales bring in grouping"
+  },
+  {
+   "claim": "A line graph plots a measure at each time and joins the points, to show how it changes.",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "bars replaced by points and joined; time is the scale along"
+  },
+  {
+   "claim": "A pie chart shares the 360° of a whole turn among the groups, each by its fraction of the total.",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "a whole of counts drawn as a turn instead of a length; fractions and angles enter as each group over the total of 360°"
+  },
+  {
+   "claim": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "counting the counts by value"
+  },
+  {
+   "claim": "A scatter graph plots two measures of each thing as coordinates, to show whether they go up together (correlation).",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "each thing a point with two measures; coordinates enter as the two scales"
+  },
+  {
+   "claim": "A two-way table or Venn diagram counts things by two features at once.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "rows for one feature, columns for the other"
+  }
+ ]
+}

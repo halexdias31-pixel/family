@@ -7,12 +7,14 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const B = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), 'utf8');
-function pure(src) { return new Function(src + '\nreturn { figsSplit_, figsJoin_, figsRefs_, FIGS_ };')(); }
+function pure(src) { return new Function('svgGridded_', src + '\nreturn { figsSplit_, figsJoin_, figsRefs_, FIGS_ };')(require('../../js/shared-lost.js').svgGridded_); }
 function faults(plant) {
   const out = []; let figs = B('library-figs.gs'), drive = B('library-drive.gs'), lib = B('library.gs');
   if (plant === 'store') drive = drive.replace('const json = figsOut_(JSON.stringify(next));', 'const json = JSON.stringify(next);');
   if (plant === 'ref') figs = figs.replace('if (back && back.b64 === f.b64) return true;', 'return true;');
   if (plant === 'serve') lib = lib.replace('JSON.parse(figsIn_(have.json)) : null', 'JSON.parse(have.json) : null');
+  if (plant === 'svg') figs = figs.replace("\n    .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = hashOf(m);", "\n    .replace(/$^/, m => { const h = hashOf(m);");
+  if (plant === 'stub') figs = figs.replace("'<svg data-fig' + (typeof svgGridded_ === 'function' && svgGridded_(m) ? ' grid' : '') + '>fig:'", "'fig:'");
   if (plant === 'join') figs = figs.replace("'data:image/' + have[h].type + ';base64,' + have[h].b64", "'data:image/' + have[h].type + ',' + have[h].b64");
   /* (1) */
   if (!/const json = figsOut_\(JSON\.stringify\(next\)\);\s*\n\s*try \{ libCells_\(json\); \}/.test(drive)) out.push('the import stores a row\'s words with their pictures in lib_questions (backend/library-drive.gs: figsOut_ before libCells_)');
@@ -36,8 +38,15 @@ function faults(plant) {
   if (P.figsJoin_(s.json, {}) !== s.json) out.push('a reference with no figure is not left as it is');
   if (P.figsRefs_(s.json).length !== 2) out.push('the references in the words are not all found');
   if (s.json.length > words.length / 3) out.push('the stored words are not much smaller than with their pictures');
+  /* (4) a drawing (<svg>) is a figure too (26 Dec: the Questions book 70 MB, two thirds drawings, every papers pack refused); a short one stays */
+  { const svg = '<svg viewBox=\\"0 0 9 9\\">' + '<line x1=\\"1\\" y1=\\"2\\" x2=\\"3\\" y2=\\"4\\"/>'.repeat(20) + '</svg>', dot = '<svg><circle r=\\"1\\"/></svg>';
+    const w2 = JSON.stringify({ html: 'x' }).replace('x', '<p>Fig. 2</p>' + svg + '<p>again</p>' + svg + dot), s2 = P.figsSplit_(w2, hash);
+    if (s2.json.indexOf('<line') !== -1 || Object.keys(s2.figs).length !== 1) out.push('a drawing (<svg>) stays in the stored words, or one drawn twice is not kept once');
+    if (s2.json.indexOf(dot) === -1) out.push('a drawing shorter than the least kept was taken out');
+    const L = require('../../js/shared-lost.js'), tok = JSON.parse(s2.json).html; if (!/<svg\b/.test(tok) || !L.lostTokens_({ html: tok }).includes('~grid')) out.push('the stored stub of a drawing no longer says a drawing (or a gridded one) to readers of the stored words (lostTokens_)');
+    if (P.figsJoin_(s2.json, s2.figs) !== w2) out.push('a drawing is not served back byte for byte as it was stored'); }
   return out;
 }
 module.exports = { fail: 'a question\'s figures are stored in the Ledger, or are not served back exactly', pass: 'figures kept once in the Figures book, references in the words, served back byte for byte',
-  run: (t, tr, p) => faults(p && p.p), breaks: ['store', 'ref', 'serve', 'join'].map(p => ({ what: p + ' taken out', p })) };
+  run: (t, tr, p) => faults(p && p.p), breaks: ['store', 'ref', 'serve', 'join', 'svg', 'stub'].map(p => ({ what: p + ' taken out', p })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('figures-book: ' + x)); console.log('figures-book: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

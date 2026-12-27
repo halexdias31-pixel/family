@@ -28,7 +28,7 @@ function run(read, tracked, p) {
   let it = read('backend/items.gs'); if (p === 'mode') it = it.replace('return entriesOne_(row, body.keys);', 'return entriesOne_({ id: body.person }, body.keys);');
   const noop = () => ({}), T = vm.createContext({ S: v => (v == null ? '' : String(v)), authWhoIs_: t => (t === 'tok-a' ? { id: 'PA' } : null), errOf_: (m, w) => ({ error: m, why: w }),
     taskViewer_: r => r, text_: k => k, entriesOne_: (who, keys) => ({ who: who && who.id, keys }) });
-  ['taskReadOf_', 'taskWrite_', 'taskEvent_', 'taskSet_', 'taskTimeline_', 'taskDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_'].forEach(n => { T[n] = noop; });
+  ['taskReadOf_', 'taskWrite_', 'taskEvent_', 'taskSet_', 'taskTimeline_', 'taskDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_', 'payAnswer_', 'textAnswer_', 'print3dAnswer_', 'supplierAnswer_' /* backend/adapters.gs */].forEach(n => { T[n] = noop; });
   try { vm.runInContext(fn(it, 'taskAnswer_') + 'this.ta = taskAnswer_;', T);
     const g = T.ta({ token: 'tok-a', mode: 'entries', keys: ['Q-1'], person: 'PB' });
     if (!g || g.who !== 'PA' || String(g.keys) !== 'Q-1') out.push('backend/items.gs mode entries does not answer the token\'s own person for the keys asked: ' + JSON.stringify(g));
@@ -39,6 +39,7 @@ function run(read, tracked, p) {
   const L = vm.createContext({ DATA: { entries: { for: 'PA' } }, LEARN: { tried: { 'Q-1': { lazy: true } } }, ENTRY_FILL: {}, paint: () => {},
     asking_: () => false, askOnce_: () => {}, askDone_: () => {}, askBatch_: (m, k, f) => f([k]), asked_: f => f(),
     api: q => { asks.push(q); return now(q.mode === 'entries' ? { tasks: { 'Q-1': { answer: 'forty-two', entries: [{ at: 1, words: 'ran late' }] } } } : {}); } });
+  vm.runInContext(fn(read('js/shared-marking.js'), 'givenInks_'), L); /* the answer read into typed words and strokes (js/shared-marking.js givenInks_) */
   try { vm.runInContext(lf + 'learnFill_("Q-1");', L);
     if (asks.length !== 1 || asks[0].mode !== 'entries' || String(asks[0].keys) !== 'Q-1') out.push('learnFill_ does not ask once, in mode entries, for its own key: ' + JSON.stringify(asks));
     if (!(L.ENTRY_FILL['Q-1'] || []).length || L.LEARN.tried['Q-1'].typed !== 'forty-two' || L.LEARN.tried['Q-1'].lazy) out.push('learnFill_ does not keep the card\'s entries and fill its typed answer');

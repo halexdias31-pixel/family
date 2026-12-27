@@ -244,7 +244,7 @@ function profileAfter_(P, r, wrote) {
   const refused = P.asked.refused;
   if (refused.length) {
     out.refused = refused.map(p => ({ details: p[0], said: p[1] }));
-    out.said = (out.said || text_('saved')) + ' — the rest. Not saved: ' + refused.map(p => p[1]).join(' ');
+    out.said = text_('saved-not-all', { saved: out.said || text_('saved'), list: refused.map(p => p[1]).join(' ') });
   }
   return out;
 }
@@ -313,22 +313,16 @@ function profileMailAfter_(r, mail) {
 
 /* WHAT HAPPENED TO THE ADDRESS, in words on the answer. */
 function profileMailSaid_(out, mail, r, adminEditing) {
-  const mailPlan = mail.plan, mailWant = mail.want, moving = mail.moving;
+  const mailPlan = mail.plan, mailWant = mail.want, moving = mail.moving, was = S(r.email);
   if (mailPlan === 'move') {
     out.movingEmail = mailWant;
-    out.said = adminEditing
-      ? 'Saved. Their email changes once they open the link we sent to ' + mailWant + ', signed in as '
-        + 'themselves. Until then it stays ' + (S(r.email) || 'as it was') + '.'
-      : 'Saved. To finish changing your email, open the link we sent to ' + mailWant
-        + ' on a phone where you are signed in. Until then it stays ' + (S(r.email) || 'as it was')
-        + (S(r.email) ? ' — sign in with that, or your handle.' : '.');
+    const key = ['mail-move', adminEditing && 'admin', !was && 'none'].filter(Boolean).join('-');
+    out.said = text_(key, { to: mailWant, was });
   } else if (mailPlan === 'correct') {
     out.pendingEmail = pendingEmailOf_(r);
-    out.said = 'Saved. We have sent a new link to ' + mailWant + ' — open it to confirm '
-             + (adminEditing ? 'the address.' : 'your email.');
+    out.said = text_(adminEditing ? 'mail-correct-admin' : 'mail-correct', { to: mailWant });
   } else if (mailPlan === 'keep') {
-    out.said = 'Saved. Your email stays ' + S(r.email) + ', and the link we sent to ' + S(moving.to)
-             + ' no longer does anything.';
+    out.said = text_('mail-keep', { was, to: S(moving.to) });
   }
 }
 
@@ -562,7 +556,50 @@ function docketPeopleOf_(raw) {
     pids.push(pidOf_(same[0])); }
   return { pids: pids };
 }
+/* ONE DETAIL WRITTEN ONTO A LIST TASK (the New task card's tags, and a shared task's): people joined by first name or handle (with the writer),
+   notes, an activity Make offers (`mk`), a when or deadline a day or moment. The error said, or ''. */
+function docketEditOne_(t, f, v, me, mk) {
+  if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return who.error; t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; return ''; }
+  if (f === 'notes') { t.notes = v.slice(0, LINE_MAX); return ''; }
+  if (mk) { t.activity = v; return ''; }
+  if (TASK_FORM_.moment.test(v)) { t[f] = v; return ''; }
+  return text_('err-docket-saved');
+}
+/* A PLAN'S TASKS SAVED BACK INTO ITS PERSON'S OWN CELL, one write. */
+function docketPlanSave_(plan, pid) {
+  const rest = Object.assign({}, plan.got || {}); delete rest.lists;
+  const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
+  if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('err-docket-saved') });
+  return postSavePerson_({ personId: pid }, 'todo', cell);
+}
+/* WHAT ANYONE ON A SHARED TASK MAY CHANGE (owner.json Sharing: full access, everyone on it; the New task card's tags: due, notes, people):
+   exactly the New task card's details (settings.json newTask), written to the one stored task, so everyone on it sees it; nothing else (no
+   title, kind or schema detail), and done stays each person's own (owner, 25 Dec). A task on someone's list, `<maker id>:<task id>`
+   (sharedTasksOf_), is written into its maker's own cell, by its maker, a person on it, or the maker's accepted parent; a task of the
+   tasks tab by the one write (taskWrite_, which keeps it to the people on it), people by the one sharing set (taskSet_).
+   tools/checks/shared-edit.js. because: should.once+persons */
+function docketSharedEdit_(me, sid, f, v) {
+  if ((((SHARED_SETTINGS.newTask || {}).details) || []).indexOf(f) < 0 || !v) return { error: text_('err-not-authorised') };
+  const m = /^([^:]+):(.+)$/.exec(sid), V = taskViewer_(me), myId = S(pidOf_(me));
+  if (!m) { const r = f === 'people' ? taskSet_({ kind: 'task', id: sid, who: v }, V) : taskWrite_({ kind: 'task', item: { task_id: sid, [f]: v } }, V);
+    return r && r.ok ? { success: true } : { error: (r && r.error) || text_('err-docket-saved') }; }
+  const maker = findPerson('', m[1]), plan = maker && docketPlanOf_(false, maker), t = plan && plan.tasks.find(x => x && S(x.id) === m[2] && !S(x[DELETED_F]));
+  if (!t) return { error: text_('err-not-found') };
+  const on = myId === S(pidOf_(maker)) || listOf_(t.people).indexOf(myId) !== -1 || [].concat(V.family || []).map(S).indexOf(S(pidOf_(maker))) !== -1;
+  if (!on) return { error: text_('msg-that-is-not-yours-to-change') };
+  const bad = docketEditOne_(t, f, v, me, false); if (bad) return { error: bad };
+  return docketPlanSave_(plan, pidOf_(maker)); /* the maker's cell, one write (its answer as the New task card's tags have it) */
+}
+/* ONE DOCKET WRITER AT A TIME (live walk, 26 Dec: two tasks added at almost the same moment, one answered "That was not saved"): every
+   read-change-write of a person's own cell (the New task card's add and tags, a shared task's detail, a picture, an import, the private
+   address) runs whole under the one write lock (write-lock.gs) on rows read fresh inside it, so the second reads what the first wrote and
+   neither is lost (the second's write had been refused as dropping the first's task). tools/checks/docket-race.js. because: should.safe */
+function docketOneWriter_(fn) {
+  if (WRITE_LOCK_DEPTH_ > 0) return fn();
+  let out; withWriteLock_(() => { clearCache(); out = fn(); }, { block: true }); return out;
+}
 function postDocketImport_(body, action, began) {
+  if (!body.read && WRITE_LOCK_DEPTH_ === 0) return docketOneWriter_(() => postDocketImport_(body, action, began));
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
@@ -573,27 +610,24 @@ function postDocketImport_(body, action, began) {
      (none or more than one is said, never guessed), joined by the one sharing set (`people`) the task already holds its maker in. */
   if (S(body.words).trim()) {
     const extra = {}, day = v => (TASK_FORM_.moment.test(S(v)) ? S(v) : '');
-    (((SHARED_SETTINGS.newTask || {}).value || {}).details || []).forEach(f => /* no boxes before Add (owner, 24 Dec: details are tags after): the setting may be gone (live, 25 Dec: every add failed on it) */ { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
+    ((SHARED_SETTINGS.newTask || {}).details || []).forEach(f => /* no boxes before Add (owner, 24 Dec: details are tags after): the setting may be gone (live, 25 Dec: every add failed on it) */ { if (f !== 'people' && (f === 'link' ? TICK_TYPE_OK.link(S(body[f])) : day(body[f]))) extra[f] = S(body[f]); });
     const who = docketPeopleOf_(body.people); if (who.error) return jsonOut({ error: who.error }); const pids = who.pids;
     if (pids.length) extra.people = pids;
     const r = docketDo_(me, { do: 'add', words: S(body.words) }, extra); return jsonOut(r.ok ? { success: true, said: r.say } : { error: r.say }); }
+  /* A SHARED TASK'S DETAIL (owner.json Sharing, 11 Dec: sharing is full access; live walk, 26 Dec: a child's change on a shared task was written
+     to the tasks tab under the maker's id and the task's, a row that is not there, so it never reached the maker): `shared` names it. */
+  if (S(body.shared).trim()) { const r = docketSharedEdit_(me, S(body.shared).trim(), S(body.f), S(body.v).trim()); return r && typeof r.getContent === 'function' ? r : jsonOut(r); }
   /* A DETAIL AFTER ADDING (owner, 25 Dec: due time, notes and people are optional tags on the task once added): `edit` names the task just
      added (its title, the newest of that title in their own cell), `f` one of the newTask details, `v` its value; one write of the cell. */
   if (S(body.edit).trim()) {
     const f = S(body.f), v = S(body.v).trim(), plan = docketPlanOf_(false, me);
     /* WHAT IT IS, PICKED IN MAKE (25 Dec: anyone makes their own LEGO check or room organiser): an activity whose kinds entry says `make` */
     const mk = f === 'activity' && (((typeof TASK_KINDS === 'object' && TASK_KINDS.activity) || {})[v] || {}).make === true;
-    if (!plan || ((((SHARED_SETTINGS.newTask || {}).value || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
+    if (!plan || (((SHARED_SETTINGS.newTask || {}).details || []).indexOf(f) < 0 && !mk) || !v) return jsonOut({ error: text_('err-docket-saved') });
     const t = plan.tasks.filter(x => x && S(x.title) === S(body.edit).trim()).pop();
     if (!t) return jsonOut({ error: text_('err-docket-saved') });
-    if (f === 'people') { const who = docketPeopleOf_(JSON.stringify([v])); if (who.error) return jsonOut({ error: who.error }); t.people = [...new Set([].concat(t.people || [], pidOf_(me), who.pids))]; }
-    else if (f === 'notes') t.notes = v.slice(0, LINE_MAX);
-    else if (mk) t.activity = v;
-    else if (TASK_FORM_.moment.test(v)) t[f] = v; else return jsonOut({ error: text_('err-docket-saved') });
-    const rest = Object.assign({}, plan.got || {}); delete rest.lists;
-    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
-    if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('err-docket-saved') });
-    return postSavePerson_({ personId: target }, 'todo', cell); }
+    const bad = docketEditOne_(t, f, v, me, mk); if (bad) return jsonOut({ error: bad });
+    return docketPlanSave_(plan, target); }
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), localIso_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
@@ -822,7 +856,7 @@ function docketAddress_(p, post) {
   if (!who) return say(text_('err-docket-token'));
   const act = S(p.do).toLowerCase();
   if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
-  return say(docketDo_(who, p).say);
+  return say(post ? docketOneWriter_(() => docketDo_(findPerson('', pidOf_(who)) || who, p)).say : docketDo_(who, p).say);
 }
 /* WHAT THE ADDRESS DOES FOR `who` (their person row) with the query `p`: { say, ok }. One way for Siri and for the site's New task card
    (owner, 20 Dec; postDocketImport_ with `words`, the one add). */
@@ -876,12 +910,34 @@ const AVAIL_SLOT_RE = /^(m|tu|w|th|f|sa|su)\d\d$/;
    its id, which the task's `files` (schema.json, a list of Drive ids) holds. While settings.json taskCreate.value.on is false it refuses and
    keeps nothing. tools/checks/task-files.js § */
 function postTaskFile_(body) {
-  if (!((SHARED_SETTINGS.taskCreate || {}).value || {}).on) return refuse_('err-not-authorised', 'off');
+  if (!(SHARED_SETTINGS.taskCreate || {}).on) return refuse_('err-not-authorised', 'off');
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   const data = S(body.data);
   if (!data || data.length > TASK_FILE_MAX_B64) return refuse_('err-not-authorised', 'size');
-  const blob = Utilities.newBlob(Utilities.base64Decode(data), S(body.mime) || 'application/octet-stream', S(body.name).slice(0, TAG_MAX) || 'file');
-  const f = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles).createFile(blob);
-  return { success: true, file: f.getId(), task: S(body.task) };
+  /* A PICTURE ON THE TASK JUST ADDED (owner, 26 Dec: a post is a task you make with a picture): `edit` names it as the New task card's
+     details do; only an image is taken there. */
+  const pic = !!S(body.edit).trim();
+  if (pic && !/^image\//.test(S(body.mime))) return refuse_('err-not-authorised', 'not-a-picture');
+  const bytes = Utilities.base64Decode(data);
+  /* KEPT ONCE BY ITS HASH (as a drawing is, library-figs.gs figsHash_): the same file sent twice is the one Drive file, named by its SHA-256. */
+  const hash = figsHash_(data), ext = (/\.([A-Za-z0-9]{1,5})$/.exec(S(body.name)) || [])[1] || '', name = hash + (ext ? '.' + ext.toLowerCase() : '');
+  const folder = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles), same = folder.getFilesByName(name);
+  const f = same.hasNext() ? same.next() : folder.createFile(Utilities.newBlob(bytes, S(body.mime) || 'application/octet-stream', name));
+  if (!pic) return { success: true, file: f.getId(), task: S(body.task) };
+  const put = docketOneWriter_(() => taskPicturePut_(findPerson('', pidOf_(me)) || me, S(body.edit).trim(), f.getId()));
+  return put.error ? put : { success: true, file: f.getId() };
 }
+/* THE PICTURE WRITTEN ONTO THE TASK (its `image`, a Drive file's address: the one photo detail every card draws, schema.json card.photo), the
+   newest task of that title in their own cell, by the one write of the cell. Who may then see it is the one rule (get-posts.gs postsPublic_). */
+function taskPicturePut_(me, title, id) {
+  const plan = docketPlanOf_(false, me), t = plan && plan.tasks.filter(x => x && S(x.title) === title).pop();
+  if (!t) return { error: text_('err-docket-saved') };
+  t.image = TASK_PIC_URL_(id);
+  const rest = Object.assign({}, plan.got || {}); delete rest.lists;
+  const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', tasks: plan.tasks }] })));
+  if (cell.length > DOCKET_CELL_MAX) return { error: text_('err-docket-saved') };
+  const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
+  return out.success ? { success: true } : { error: text_('err-docket-saved') };
+}
+const TASK_PIC_URL_ = id => DRIVE_FILE_URL_ + id + '/view'; /* a Drive file's page (videos-drive.gs DRIVE_FILE_URL_) */

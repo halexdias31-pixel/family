@@ -7,11 +7,11 @@ function faults(plant) {
   let src = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'view.js'), 'utf8'); const out = [];
   const i = src.indexOf('const schemePart_ = '), j = src.indexOf('\n', src.indexOf("asking_('words:' + learnWire_(m))", i));
   if (i < 0 || j < 0) return ['js/view.js has no schemePart_ that reads whether its words are asked'];
-  let fn = src.slice(i, j + 1); if (plant === 'nowait') fn = fn.replace("pill_('wait', { on: true, data: { scheme: 'waiting' } })", "''");
+  let fn = src.slice(i, j + 1); if (plant === 'nowait') fn = fn.replace("pill_('pending', { text: '\\u00a0'.repeat(9), data: { scheme: 'waiting' } })", "''");
   const run = (asked, words) => { const box = { learnSchemeOf_: () => ({ id: 'q:A|Mark scheme' }), learnSchemeAsk_: () => {}, learnWire_: m => m.id, cardPics_: () => [],
     cardParts_: () => ({ words: words ? ['w'] : [] }), asking_: () => asked, pill_: (k, o) => k + (o && o.data && o.data.scheme ? ':' + o.data.scheme : '') };
     vm.runInNewContext(fn + '\nthis.r = schemePart_({});', box); return box.r; };
-  if (run(true, false) !== 'wait:waiting') out.push('a scheme whose words are asked shows nothing, not the wait');
+  if (run(true, false) !== 'pending:waiting') out.push('a scheme whose words are asked shows nothing, not the wait');
   if (run(false, true) !== 'reading') out.push('a scheme whose words came does not show them');
   if (run(false, false) !== '') out.push('a scheme neither asked nor come shows something');
   return out;

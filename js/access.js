@@ -38,7 +38,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
 const detailServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'object' && TASK_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = detailRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (detailRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = myIds_(u); /* every id a signed-in viewer carries, personId too (owner, 22 Dec: everybody on a task sees all its money) */
-  return partyTo_(x, ids) || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
+  return partyTo_(x, ids) || guestShared_(x) /* A PUBLIC ROW IS PUBLIC WHOLE (owner, 26 Dec: posts are public): the backend sends a row shared with the guest with only its public details (get-posts.gs, get-people.gs) */ || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
    does not answer it is. None is no limit. because: persons (a person notices only so much at once) */
@@ -72,7 +72,7 @@ function madeByName_(x, u = USER) { const id = makerId_(x); if (!id) { const s =
   if (myIds_(u).indexOf(id) !== -1) return { say: text_('me') };
   const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
     .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
-  return { say: p ? fmtName_(p) : '' }; }
+  return { say: p ? fmtName_(p) : String(x.made_by_name || '') }; } /* else the handle the server said with a shared task (sharedRowPure_) */
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = myIds_(u);
   /* THE NEW TASK CARD IS ONE'S OWN (owner, 24 Dec: at the top of your tasks, for anyone signed in): so Whose › Made by me is there from the
      first sign-in, before one owns any task; listed like one's own tasks, so the list stays one plain list, but put on top, never in the Docket order (learn.js listRows_). */

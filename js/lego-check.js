@@ -6,7 +6,7 @@
 // SURE is two measured gates, never hand-picked: the set's margin over the next best (unless typed) and, in every batch, how far its photos
 // agree piece for piece; both thresholds are derived by tools/lego-accuracy.js (`threshold`: the lowest value above every wrong answer it
 // measured) into data/rebrickable/sure.json with the data. No file, or a gate it could not set, means never sure.
-const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of one batch', cands: 5, candsSrc: 'as js/lego-recog.js recognise asks partOf', maxSide: 2000, maxSideSrc: 'about 0.17 mm a pixel over the 335 mm box: finer than the 0.32 mm the recogniser is measured at (tools/lego-render.js DEFAULTS)', pc: 1, pcSrc: 'one decimal place', unseen: '?', unseenSrc: 'a piece found but not named: its own key, so it never agrees' };
+const LEGO_CHECK_ = { piecesSet: 3.18, piecesLibrary: 1.41, piecesLibrarySrc: 'as piecesSetSrc, the set not typed (6 sets a surface)', piecesSetSrc: 'tools/lego-scale-gate.js over tools/lego-accuracy.js --scaledump, tune half, 26 Dec: 18 sets x 3 shakes on each surface (sheet, dim, cardboard, wood, carpet, bedsheet, counter), the set typed, every surface pooled (js/lego-recog.js segment\'s textured flag does not tell a patterned surface: it read cardboard as plain and a dim sheet as textured)', scaleRight: 0.05, scaleRightSrc: 'a scale within 5% keeps every part inside its size gate (js/lego-recog.js sizeGate 0.25-0.3, log)', sameSurface: 6, sameSurfaceSrc: 'CIE76: about 2.3 is just noticeable; a photo of the same surface moments later (light and white balance drifting) stays well under 6, a different surface is far over', minPhotos: 2, minPhotosSrc: 'agreement needs two photos of one batch', cands: 5, candsSrc: 'as js/lego-recog.js recognise asks partOf', maxSide: 2000, maxSideSrc: 'about 0.17 mm a pixel over the 335 mm box: finer than the 0.32 mm the recogniser is measured at (tools/lego-render.js DEFAULTS)', pc: 1, pcSrc: 'one decimal place', unseen: '?', unseenSrc: 'a piece found but not named: its own key, so it never agrees' };
 (function (root) {
   'use strict';
   var K = LEGO_CHECK_;
@@ -33,7 +33,10 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   }
   // sure: every batch's photos agree at least as the measured gate, the set typed or ahead by its measured margin, every weighed batch fits
   function sure(st, T) {
-    if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length) return false;
+    // SURE ONLY WHERE MEASURED: the gates are measured on a plain sheet; photos on a textured surface (wood, carpet, a pattern) are counted,
+    // but sure only once gates measured on such surfaces say so (T.textured); a photo with no box or sheet, its scale worked out from the
+    // pieces (js/lego-recog.js scaleFromPieces), only where its scale was as sharp as the gate measured right for its case (scaleUse)
+    if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length || (st.textured && !T.textured) || (st.noRuler && !st.scaleSure)) return false;
     return st.agree.every(function (a) { return a >= T.agree; }) && (st.typed || st.margin >= T.margin) && st.weights.every(function (w) { return !w || w.fits; });
   }
   // THE CHECK: batches [{photos: [pieces found...], weight: typed or null}]; D: readers (js/lego-data.js) with total(set), refs, pal; opt {set, T}
@@ -57,7 +60,10 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
         out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
         out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, opt.T && opt.T.tol);
-        out.sure = !out.left && out.progress.verdict != null && sure({ agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
+        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); });
+        out.textured = rough; var free = used.some(function (b) { return b.photos.some(function (g) { return g.noRuler; }); }); out.noRuler = free;
+        var scaleSure = used.every(function (b) { return b.photos.every(function (g) { return !g.noRuler || g.scaleSure; }); });
+        out.sure = !out.left && out.progress.verdict != null && sure({ textured: rough, noRuler: free, scaleSure: scaleSure, agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
     });
   }
@@ -66,12 +72,14 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
   // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
   // (with the sheet: only inside it, against the sheet's own colour, so the table around it is never the background)
   function measures(img, mmPerPx, rect, within) {
-    var seg = Rr().segment(img, within ? { within: within } : {}), b = rect || [0, 0, seg.w - 1, seg.h - 1];
-    return seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+    var seg = Rr().segment(img, within ? { within: within, mmPerPx: mmPerPx } : { mmPerPx: mmPerPx }), b = rect || [0, 0, seg.w - 1, seg.h - 1];
+    var ms = seg.regions.filter(function (r) { return r.x0 > b[0] && r.y0 > b[1] && r.x1 < b[2] && r.y1 < b[3]; }).map(function (r) { return Rr().measure(seg, r, mmPerPx); });
+    ms.textured = seg.textured; return ms;
   }
   function piecesOf(ms, refs, pal, coloursOf) {
-    return ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
+    var got = ms.map(function (m) { var p = Rr().partOf(m, refs, K.cands), c = Rr().colourOf(m, pal), j = Rr().decide(m, p, pal, coloursOf);
       return { x: m.x, y: m.y, part: j ? j.part : null, parts: p, color: j ? j.color : (c.length ? c[0][0] : null), colors: c.slice(0, 3), m: m }; });
+    got.textured = !!ms.textured; return got;
   }
   // JOINED LUMPS (owner: pieces are taken apart first): a found piece no LEGO part's reference comes near in size or shape is pieces still
   // joined (or not one piece at all); the card says so, photo by photo
@@ -86,7 +94,30 @@ const LEGO_CHECK_ = { minPhotos: 2, minPhotosSrc: 'agreement needs two photos of
       f[2].forEach(function (r) { for (var q = 0; q < r[2]; q++) out.push({ x: g.x, y: g.y, part: r[0], color: r[1], parts: [[r[0], 0]], fig: f[0] }); }); });
     return { list: out, left: left };
   }
-  var api = { K: K, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  // WHICH SCALE A PHOTO USES, and why not when none (owner 26 Dec: a result only when sure, never a guess). sc: the ruler's (box or sheet), or
+  // js/lego-recog.js scaleFromPieces' ({from: 'pieces', sharp}); seen: what scaleFromPieces saw (size, surface colour, pieces found);
+  // prev: the scale the same batch's last photo used, with what it saw; T: the measured gates (T.pieces: {set, library}, the lowest sharpness
+  // above every scale more than K.scaleRight out, with the set typed or not: tools/lego-scale-gate.js); typed: a set number is typed.
+  //   a ruler: used. From the pieces: used when as sharp as the gate for its case (T.pieces when sure.json carries one, else K.piecesSet / K.piecesLibrary; a
+  //   case where no sharpness was always right has none: never used); else refused, why: 'type-set'
+  //   when no set is typed (the library fits many scales), 'busy' when one is (a pattern's blobs fit any scale); the card's one sentence
+  //   (lego-no-box) asks for both, and for pieces apart (the words stay few: tools/checks/schema.js).
+  //   Too few pieces (a leftover photo): the batch's last scale, when that photo is the same size and on the same surface (a phone held as
+  //   before over the same table); derived from that photo's own measured scale, never guessed. Else "too few pieces".
+  function scaleUse(sc, seen, prev, T, typed) {
+    seen = seen || {};
+    if (sc && !sc.from) return { sc: sc };
+    if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : { set: K.piecesSet, library: K.piecesLibrary }, g = P[typed ? 'set' : 'library'];
+      return g != null && sc.sharp >= g ? { sc: Object.assign({ sure: true }, sc) } : { said: 'lego-no-box', why: typed ? 'busy' : 'type-set' }; }
+    if (prev && prev.seen && prev.seen.surface && seen.surface && seen.of > 0 && prev.seen.w === seen.w && prev.seen.h === seen.h) {
+      var a = prev.seen.surface, b = seen.surface, dE = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
+      if (dE < K.sameSurface) return { sc: { mmPerPx: prev.sc.mmPerPx, from: 'borrowed', sure: !!prev.sc.sure } }; }
+    return { said: 'lego-no-box', why: 'few' };
+  }
+  // ONE PHOTO'S SCALE IN A CHECK: st (the card's state, st.prev the batch's last scale), got (the ruler's sc, else the pieces' sc, seen,
+  // typed); the scale used, or what to say; a scale of its own (not borrowed) becomes the batch's last
+  function photoScale(st, got, T) { var u = scaleUse(got.sc, got.seen, st.prev, T, got.typed); if (u.sc && u.sc.from !== 'borrowed') st.prev = { sc: u.sc, seen: got.seen || {} }; return u; }
+  var api = { K: K, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 
@@ -99,6 +130,12 @@ if (typeof document !== 'undefined') (function () {
     return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json'), get_('data/rebrickable/ref/index.json')]).then(([c, s, T, ix]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
       return Object.assign({}, R, { pal: c ? LegoRecog.palette(c) : null, total: k => total[k], T: T || null, refs: [], have: new Set(), there: ix ? new Set(ix) : null,
         bin: b => bins[b] || (bins[b] = get_('data/rebrickable/ref/' + b + '.json').then(L => (L || []).map(LegoRecog.unpack))) }); }); })());
+  // NO BOX OR SHEET IN THE PHOTO: every reference bin is read once (about 15,000 references), and the scale is the one that makes the
+  // pieces look most like LEGO parts (the typed set's parts when there is one: js/lego-recog.js scaleFromPieces)
+  const allRefs = E => E.all || (E.all = Promise.all([...(E.there || [])].map(b => E.bin(b).then(L => { if (!E.have.has(b)) { E.have.add(b); E.refs.push(...L); } }))));
+  const piecesScale = (E, img, f) => allRefs(E).then(() => { const set = ((f.querySelector('.lego-set') || {}).value || '').trim();
+    return (set ? E.loadSet(set) : Promise.resolve(null)).then(inv => { const mine = inv && new Set(inv.p.map(r => r[0])), refs = mine ? E.refs.filter(r => mine.has(r.part)) : E.refs;
+      const seen = {}; return { sc: LegoRecog.scaleFromPieces(img, refs.length ? refs : E.refs, { seen }), seen, typed: !!inv }; }); }).catch(() => ({ sc: null }));
   const stOf = f => ST.get(f) || (ST.set(f, { batches: [{ photos: [], weight: null }], n: 0, said: [] }), ST.get(f));
   const pixels = file => Promise.resolve().then(() => createImageBitmap(file)).then(bm => { const s = Math.min(1, LC.K.maxSide / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
     c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); const g = c.getContext('2d'); g.drawImage(bm, 0, 0, c.width, c.height);
@@ -110,15 +147,17 @@ if (typeof document !== 'undefined') (function () {
   function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { (res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
-    return Promise.all([env(), pixels(file)]).then(([E, img]) => { const sc = LC.scaleOf(img); if (!sc || !E.pal) { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }
+    return Promise.all([env(), pixels(file)]).then(([E, img]) => Promise.resolve(LC.scaleOf(img)).then(r => r ? { sc: r } : piecesScale(E, img, f)).then(got_ => {
+      // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
+      const u = LC.photoScale(st, got_, E.T), sc = u.sc; if (!sc || !E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
       const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within), bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
         return Promise.all(cands.map(p => E.coloursOf(p).then(c => { cols[p] = c; }))).then(() => {
-          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); got.n = n; // a lump: the photo is left out unless it is one of the set's figures (evaluate)
-          st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); })
+          const got = LC.piecesOf(ms, E.refs, E.pal, p => cols[p]); got.n = n; got.noRuler = !!sc.from; got.scaleSure = !!sc.sure; // a lump: the photo is left out unless it is one of the set's figures (evaluate)
+          st.batches[st.batches.length - 1].photos.push(got); return work(f); }); }); }))
       .catch(() => { st.said.push({ w: 'lego-no-box', vars: { n } }); return work(f); }); };
   window.legoWeighed_ = (f, typed) => { const st = stOf(f), b = st.batches[st.batches.length - 1]; if (!b.photos.length) return Promise.resolve(null);
-    b.weight = typed; st.batches.push({ photos: [], weight: null }); return work(f); };
+    b.weight = typed; st.batches.push({ photos: [], weight: null }); st.prev = null; return work(f); };
   window.legoShow_ = show;
 })();

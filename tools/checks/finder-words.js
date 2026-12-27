@@ -2,7 +2,7 @@
    derived names only): each subject on the one list (js/shared-subjects.js SUBJECTS), each activity's name as the Finder says it (js/view.js
    activityWord_: the plural of its noun) and each value of a closed item column (a kinds.json `items` column with few values: an icon's subject,
    tradition, century) is said by js/shared-country.js sayWords_ from settings.json words.derived in each language, never left in English.
-   Planted: a subject's word gone; the list rule (Byzantine, Cretan) gone; the ordinal rule (6th) gone. because: persons */
+   Planted: a subject's word gone; the ordinal rule (6th) gone. because: persons */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), R = path.join(__dirname, '../..');
 const SETTINGS = 'data/settings/settings.json', CLOSED = 30; /* a column with at most this many values is a closed list, said as words */
@@ -15,7 +15,7 @@ function needed(rd) {
     let rows; try { const j = JSON.parse(fs.readFileSync(path.join(R, it.from), 'utf8')); rows = Array.isArray(j) ? j : Object.values(j).find(Array.isArray); } catch (e) { return; }
     if (!rows) return;
     Object.entries(it.as).forEach(([to, tpl]) => { const m = /^\{(\w+)\}$/.exec(String(tpl)); if (!m || /^(id|title|picture|notes)$/.test(to)) return;
-      const vals = [...new Set(rows.map(r => r[m[1]]).filter(v => typeof v === 'string' && /[A-Za-z]/.test(v)))];
+      const vals = [...new Set(rows.flatMap(r => [].concat(r[m[1]])).filter(v => typeof v === 'string' && /[A-Za-z]/.test(v)))];
       if (vals.length && vals.length <= CLOSED) vals.forEach(v => out.add(v)); }); });
   return [...out];
 }
@@ -35,7 +35,6 @@ function run(read, tracked, plant) {
 module.exports = { run, fail: 'a word the Finder shows (a subject, an activity, a closed value) has no word in a language the site speaks',
   pass: 'every subject, activity and closed value the Finder shows is said in each language',
   breaks: [{ what: 'a subject\'s word gone', file: SETTINGS, edit: t => t.replace('"further mathematics": "matemática avançada",', '') },
-    { what: 'the list rule gone', file: 'js/shared-country.js', edit: t => t.replace("const parts = t.split(', ').map(one)", "const parts = [null]") },
     { what: 'the ordinal rule gone', file: 'js/shared-country.js', edit: t => t.replace("D['{n}th']", "D['{none}']") }] };
 if (require.main === module) { const rd = f => fs.readFileSync(path.join(R, f), 'utf8'), o = run(rd); o.forEach(x => console.error('finder-words: ' + x));
   const caught = module.exports.breaks.map(b => [b.what, run(rd, null, b).length]);

@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'country-papers');
 const FRESH = process.argv.includes('--fresh');
-const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
+const COUNTRY = process.argv.slice(2).filter(a => !a.startsWith('--') && !/[\/*]/.test(a)).pop() || 'england'; /* (the last country named: the card's own `england`, then one a run asks for) */
 
 /* every page through the one polite fetcher (tools/lib/fetch.js): a second apart, kept in the cache so a re-run is the same bytes */
 const F = require('../lib/fetch.js').fetcher({ cache: CACHE, fresh: FRESH, delay: 1, accept: 'application/json' });
@@ -122,6 +122,8 @@ async function main() {
   /* --board=ID: that board's papers found again from its own pages, every other line of the chain kept as it is (a new board, or one whose
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);
+  /* A COUNTRY WITH NO REGISTER (`shape: "ministry"`, Brazil): its ministry, authority and exam makers' own pages (tools/gen/ministry-chain.js) */
+  if (c.shape === 'ministry') return require('./ministry-chain.js').run(COUNTRY, c, countries.boards || {}, out, only, get);
   if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no paper source ' + only + ' in settings.json contentSources');
     /* (`as` "*": a second source of several boards' papers, each read into its own board's ids: every id it gives is its own) */
     const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => b.as === '*' || x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);

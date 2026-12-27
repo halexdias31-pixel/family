@@ -77,8 +77,10 @@ if (typeof window === 'object' && window.addEventListener) { window.addEventList
   setInterval(() => { if (offlineNow_() && !(typeof navigator === 'object' && navigator.onLine === false)) backOnline_(); }, STORE_.retryMs); }
 const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + STORE_.undoMs; setTimeout(waitPaint_, STORE_.undoMs + STORE_.waitMs / 10); }
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
-  return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
-  .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
+  /* A REFUSAL IS SAID AS THE BACKEND SAID IT, NEVER AS NO CONNECTION (live walk, 26 Dec: People named nobody and the card said "Offline · retrying"):
+     an answer with `error` is that error, undone and not sent again; only no answer is no connection. tools/checks/saved-refusal.js. because: should.now */
+  return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; const e = new Error('not saved'); if (r && r.error) e.said = String(r.error); throw e; })
+  .catch(e => { const said = e && e.said; if (o.undo) o.undo(said); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = said ? null : o.again || null; STORE.said = said || { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
 /* THE OUTBOX (owner, 8 Dec: "make it instant"): every save a person makes (a tick, an answer, a task set) is shown at once, written here, and
    sent behind; no answer (no signal, a cold backend) is no failure yet: it is sent again after 1, 2, 4 … 30 s, and survives a reload (the next
    open sends what is left, then loads again so the screen holds it). Only after OUTBOX_TRIES with no answer, or the backend's own refusal, is

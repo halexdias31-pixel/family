@@ -8,7 +8,7 @@ const vm = require('vm');
 const SID = 'AC' + '0'.repeat(32), TOK = 'made-up-token-xyz';
 function sandbox(src, props) {
   const calls = [], logs = [];
-  const ctx = { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null) }) },
+  const ctx = { SHARED_SETTINGS: { adapterKeys: JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/settings.json'), 'utf8')).adapterKeys.value } /* sms.gs reads its key names from settings.json */, PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null) }) },
     quotaUse_: () => {}, UrlFetchApp: { fetch: (u, o) => { calls.push([u, o]); return { getResponseCode: () => 201, getContentText: () => JSON.stringify({ sid: 'SM1' }) }; } },
     Utilities: { base64Encode: s => Buffer.from(s).toString('base64') }, Logger: { log: s => logs.push(String(s)) } };
   vm.createContext(ctx); vm.runInContext(src + '\nthis.smsSend_ = smsSend_; this.smsTest = smsTest; this.smsRemind_ = smsRemind_; this.ON = SMS_REMINDERS_ON_;', ctx);
@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   if ('smsNever' in JSON.parse(get('data/settings/settings.json'))) out.push('settings.json smsNever is back: reminders are opt-in per person, not a subject rule');
   const src = get('backend/sms.gs') + '\n' + require('../lib/url-fetch-src.js')(read);
   /* NO ROUTE IN */
-  tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f) && f !== 'backend/sms.gs').forEach(f => { if (/\bsms(Send_|Test)\b/.test(get(f))) out.push(f + ' reaches the text sender'); });
+  tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f) && f !== 'backend/sms.gs' && f !== 'backend/adapters.gs' /* the owner's own `text` mode, owner-gated: tools/checks/adapters.js */).forEach(f => { if (/\bsms(Send_|Test)\b/.test(get(f))) out.push(f + ' reaches the text sender'); });
   if (/\bsms(Send_|Test)\b|"name":\s*"sms/i.test(require('../lib/kinds-text.js').text(get))) out.push('kinds.json names a texting action');
   if (/function\s+do(Get|Post)\b|function\s+\w*Nightly\b/.test(src)) out.push('sms.gs has a web or nightly entry');
   /* NO NUMBERS OR TOKENS WRITTEN IN */

@@ -62,6 +62,9 @@ function chainOf(country) {
   /* and what an uploaded folder gave (tools/drive-papers.js drive.json, git-ignored): the same entries, read the same way */
   /* a paper's variants share its one scheme where the scheme names them (tools/lib/sources.js variantSchemes) */
   chain.papers = chain.papers.concat(require('../lib/sources.js').variantSchemes(chain.papers));
+  /* (and every other country's papers, its own chain beside this one: tools/gen/ministry-chain.js) */
+  fs.readdirSync(path.join(ROOT, 'data/settings/curriculum')).filter(c => c !== country && fs.existsSync(path.join(ROOT, 'data/settings/curriculum', c, 'chain.json')))
+    .forEach(c => { chain.papers = chain.papers.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum', c, 'chain.json'), 'utf8')).papers || []); });
   const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
   found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push(Object.assign({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }, x.sheet ? { sheet: x.sheet } : {})); } });
@@ -455,6 +458,9 @@ async function read(chain, pid) {
   /* (the source's own rules where the sheet's list entry predates them: a held sheet is read again by today's layout) */
   const sheetSrc = /^W-([A-Z0-9]+)-/.exec(pid), layoutText = sheetSrc ? (((SOURCES = SOURCES || require('../lib/sources.js').load()).byId(sheetSrc[1]) || {}).text || []) : [];
   const sheetText = t => ((qp.sheet || {}).text || layoutText).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
+  /* A PAPER SET IN COLUMNS (its source's read.layout "columns": OBMEP's): read by position, its key a letter a question (tools/lib/columns-paper.js) */
+  if (readOf(pid).layout === 'columns') { const qpPdf = await fetchTo(qp.url, path.join(CACHE, pid + '.pdf')), msPdf = ms ? await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf')) : null;
+    return require('../lib/columns-paper.js').read(qpPdf, msPdf, pid, readOf(pid)); }
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
   q = stopRead(qpText, pid, q);
@@ -732,7 +738,14 @@ function mintFrom(all, chain, school) {
     if (got.some(g => !g.marks || (!noMs && !g.answer && !readOf(pid).keyless) || !g.words)) return { why: 'some part lacks marks or answer' };
     if (readOf(pid).keyless && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
-    const k = kin.get(m[1] + '-' + m[2]), seen = cover(m[1], coverText), from = Object.assign({}, k || seen);
+    /* A SOURCE THAT SAYS WHAT ITS PAPERS ARE (its `card`, settings.json contentSources: a country whose covers name no register's subject,
+       OBMEP's "Nível 2"): its card, and each `by` pattern's fields where the paper's id matches it, over what the cover reads */
+    const sc = sourceOf(pid).card, own = sc ? Object.assign({}, ...Object.entries(sc).filter(([f]) => f !== 'by').map(([f, v]) => ({ [f]: v })), ...(sc.by || []).filter(([re]) => new RegExp(re).test(pid)).map(([, v]) => v)) : null;
+    /* (a tier's level is the one settings.json levels lists it under, of the source's country: never typed on the source) */
+    const tierOf = own && own.tier && !own.level && (require('../lib/one-settings.js').values().levels.list || []).find(e => (e.tiers || []).indexOf(own.tier) !== -1 && e.country === ((require('../lib/one-settings.js').values().examCountries.countries || {})[sourceOf(pid).country] || {}).iso);
+    if (tierOf) Object.assign(own, { level: tierOf.level, band_type: 'stage', band_value: tierOf.level });
+    if (own && got.short) return { why: 'the questions read are not the paper\'s whole run' };
+    const k = kin.get(m[1] + '-' + m[2]), seen = Object.assign(cover(m[1], coverText), own || {}), from = Object.assign({}, k || seen);
     /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */
     /* a kin card of a lower stage than its cover names (live walk, 25 Dec: 9BS0's first paper carded GCSE, its kin after it): the cover's
        sixth-form stage and level stand, with no tier */
@@ -830,6 +843,8 @@ function keyer(pid, got, sheet) {
     let rule = MI.sheetRule({ row_id: w.id, kind: 'question', html: w.html, answer: w.answer });
     if (hand && hand.has(g.id)) { const h = hand.get(g.id), k = MI.handKey(w, h, rule, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (keyer.hand = keyer.hand || []).push([w.id, h.reads, k.why]); }
     if (rule && !w.accept) w.accept = rule;
+    /* (a figure's place held in the words, ⟦fig<n>⟧, whose figure did not fit: the placeholder the site withholds a question for, never the token shown) */
+    w.html = w.html.replace(/⟦fig\d+⟧/g, '[MISSING: a figure too large to hold]');
     return w; };
 }
 /* A WORKSHEET'S FIGURES (tools/sheet-figures.py; owner, 22 Dec: SOHCAHTOA Q1 showed its triangle's labels as lines, no triangle): each region the

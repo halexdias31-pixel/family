@@ -19,7 +19,7 @@ const STEPS = {
   find(ids) {
     const S = require('./lib/sources.js').load();
     if (!ids.length) return node(['tools/gen/regulator-chain.js', 'england']);
-    ids.forEach(id => { const s = S.byId(id); if (!s || s.kind !== 'paper') throw new Error(id + ' is no paper source in data/settings/sources.json'); node(['tools/gen/regulator-chain.js', 'england', '--board=' + id]); });
+    ids.forEach(id => { const s = S.byId(id); if (!s || s.kind !== 'paper') throw new Error(id + ' is no paper source in data/settings/sources.json'); node(['tools/content.js', 'gen', 'data/settings/curriculum/*/chain.json', '--', s.country || 'england', '--board=' + id]); }); /* (through the generator's shape, as `read` runs; a source of another country's papers: that country's chain) */
   },
   sheets(args) { node(['tools/worksheets.js'].concat(args)); },
   drive(args) { node(['tools/drive-papers.js'].concat(args)); },

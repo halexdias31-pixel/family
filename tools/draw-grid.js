@@ -60,8 +60,10 @@ async function draw(ctx, pg, Q, polys, plant) {
   const px = p => [look.r[0] + (S.x0 + p[0] * S.sx) / 1000 * look.r[2], look.r[1] + (S.y0 + (S.ny - p[1]) * S.sy) / 1000 * look.r[3]];
   let seed = 7; const wob = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff - 0.5) * 0.24; };
   const cdp = await ctx.newCDPSession(pg), touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1], id: 1, radiusX: 6, radiusY: 6, force: 1 }] : [] });
+  const tapped = new Set(); /* a cross is one tap on its point: a second tap there would be a double tap, which takes back the last line (owner, 26 Dec; js/mark-draw.js padTapUndo_) */
   for (const pl of polys) {
-    const cross = pl.length === 2 && Math.hypot(pl[0][0] - pl[1][0], pl[0][1] - pl[1][1]) < 1;
+    const cross = pl.length === 2 && Math.hypot(pl[0][0] - pl[1][0], pl[0][1] - pl[1][1]) < 1, at = cross && pl[0].map((v, i) => Math.round((v + pl[1][i]) / 2)).join(',');
+    if (cross && tapped.has(at)) continue; if (cross) tapped.add(at);
     const pts = cross ? [[(pl[0][0] + pl[1][0]) / 2 + wob(), (pl[0][1] + pl[1][1]) / 2 + wob()]] : [].concat(...pl.slice(0, -1).map((a, i) => { const b = pl[i + 1], n = Math.max(6, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 6));
       return Array.from({ length: n }, (_, k) => [a[0] + (b[0] - a[0]) * k / n + wob(), a[1] + (b[1] - a[1]) * k / n + wob()]); }), [pl[pl.length - 1]]);
     await touch('touchStart', px(pts[0])); for (const p of pts.slice(1)) await touch('touchMove', px(p));

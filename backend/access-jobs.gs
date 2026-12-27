@@ -5,6 +5,22 @@ const MIGRATIONS = [
   { id: 'ledger-copies-3-26dec', proof: () => { const n = ledgerCopiesTrim_(null).kept.length; return n > SHARED_SETTINGS.safety.ledgerCopies ? n + ' copies left' : ''; }, retry: true,
     what: "the Ledger's dated backup copies: the newest 3 kept, the older ones moved to Drive's trash (back for 30 days)",
     run: () => { const r = ledgerCopiesTrim_(null); return 'trashed: ' + (r.binned.join(', ') || 'none') + '; kept: ' + r.kept.join(', '); } },
+  /* WHERE THE LULU KEY GOES (owner, 26 Dec): the missing Lulu Script Properties made with placeholders to fill in; none overwritten. */
+  { id: 'lulu-placeholders-26dec', proof: () => proofLuluPlaceholders_(), backups: ['backup_lulu_placeholders_26dec'], retry: true,
+    what: 'the missing Script Properties LULU_CLIENT_KEY, LULU_CLIENT_SECRET (PASTE_HERE) and LULU_API made for the owner to fill in; none with a value is overwritten',
+    change: () => luluPlaceholdersJob_() },
+  /* WHERE THE SERVICE KEYS GO (owner, 26 Dec): the missing adapter Script Properties made PASTE_HERE to fill in; none overwritten. */
+  { id: 'adapter-keys-26dec', proof: () => proofAdapterKeys_(), backups: ['backup_adapter_keys_26dec'], retry: true,
+    what: 'the missing Script Properties STRIPE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM, CRAFTCLOUD_KEY, SUPPLIER_API, SUPPLIER_KEY made PASTE_HERE for the owner to fill in; none with a value is overwritten',
+    change: () => adapterKeysJob_() },
+  /* ONE PRICE FROM LULU (owner, 26 Dec: twenty stapled A4 booklets posted to him; the price only, nothing ordered). */
+  { id: 'lulu-quote-26dec', proof: () => proofLuluQuote_(), backups: ['backup_lulu_quote_26dec'], retry: true,
+    what: "Lulu's price for twenty stapled A4 black and white booklets posted to the owner, asked with the stored live key; nothing is ordered",
+    change: () => luluQuoteJob_() },
+  /* DRAWINGS OUT OF THE QUESTIONS BOOK (26 Dec: 70 MB, two thirds <svg> text; every papers pack refused): each row's drawings kept once as Drive files, a reference in their place, a batch a run (backup first). */
+  { id: 'svg-out-26dec', proof: () => proofSvgOut_(), backups: ['backup_svg_out_26dec'], retry: true,
+    what: 'each library question whose words hold a drawing has it kept once as a Drive file, a short reference in its place; the words served are exactly as before (each row checked before and after)',
+    change: () => svgOutJob_() },
   /* THE MACHINE DOOR'S OLD BACKUP TAB OUT OF THE LEDGER (owner, 23 Dec: "yes copy it then delete it"): kept as Drive files, read back, then the tab deleted. */
   { id: 'machine-rows-out-23dec', proof: () => proofMachineRowsOut_(), backups: ['backup_machine_rows_out_23dec'], retry: true,
     what: 'the backup_machine_rows tab (one day of papers backups, ~40 MB) kept whole as Drive files, every row read back, then deleted from the Ledger',

@@ -13,6 +13,7 @@ function printPapersOf_(tasks) {
   [].concat(tasks || []).forEach(x => { const p = x && x.paper_id != null ? String(x.paper_id) : ''; const id = x && x.row_id != null ? String(x.row_id) : '';
     if (!p || !id) return;
     if (!at[p]) { at[p] = { paper: p, name: String(x.name || x.title || p).slice(0, PRINT_SHARED_.nameMax), rows: [] }; out.push(at[p]); }
+    { const n = Math.floor(Number(x.pages)); if (n > 0 && !(at[p].pages >= n)) at[p].pages = n; } /* the paper's own PDF page count (its joined `pages`) */
     if (!at[p].rows.some(r => r.id === id)) at[p].rows.push({ id, marks: Number(x.marks) || 0 }); });
   return out;
 }
@@ -23,6 +24,23 @@ function printKey_(papers, ms) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(TEXT_.idBase);
+}
+/* A BUNDLE'S PAGES AND PRICE (owner, 26 Dec: past paper bundles; data/settings/owner.json): a bundle is a Finder selection's papers, never a typed
+   list; each paper's pages are the real paper's: its PDF's page count (`pages`, joined from the paper's row), else its questions laid out as
+   printed (its words as one mark, print.linesPerMark answer lines a mark, print.linesPerPage a page, and a front page;
+   owner, 26 Dec: a full AQA Biology paper is never "2 pages"); each paper from a new page, at least print.minPages in all; and
+   its price from its pages by the Ledger's config rows (print_rate_per_page, print_minimum, postage_flat: read, never written here): the larger
+   of pages x rate and the minimum, then one postage for the whole bundle. No rate set: null, said "Price to be set". tools/checks/print-bundle.js */
+function printPagesOf_(papers) {
+  const P = PRINT_(), page = Math.max(1, Number(P.linesPerPage) || 1), per = Number(P.linesPerMark) || 0;
+  const laid = p => 1 + Math.ceil(((p && p.rows) || []).reduce((a, r) => a + per * (1 + (Number(r.marks) || 0)), 0) / page);
+  const n = [].concat(papers || []).reduce((a, p) => a + (p && p.pages > 0 ? p.pages : laid(p)), 0);
+  return n ? Math.max(n, Number(P.minPages) || 1) : 0;
+}
+function printPriceOf_(pages, vars) {
+  const K = PRINT_().priceRows || {}, v = k => { const x = parseFloat(vars && vars[K[k]]); return isFinite(x) && x >= 0 ? x : null; }, rate = v('rate');
+  if (!pages || rate == null || rate <= 0) return null;
+  return Math.round((Math.max(pages * rate, v('minimum') || 0) + (v('postage') || 0)) * 100) / 100;
 }
 /* THE BINDING BY PAGE COUNT (spec): coil up to coilMaxPages, perfect bound beyond; null over the cap or under one page. */
 function printBinding_(pages) {

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get install -y poppler-utils tesseract-ocr potrace python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
+      - run: sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-por potrace python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
       # THE HANDWRITING ENGINE (tools/hand-read.py: TrOCR, open source, beside tesseract; a read is a key only where the two engines agree),
       # CPU only; its model and wheels kept between runs
       - uses: actions/setup-python@v5
@@ -53,6 +53,11 @@ jobs:
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/workflows/board-crawl.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
           [ -n "$id" ] && gh run download "$id" -n crawled -D data/settings/curriculum/england || echo "::notice::no board crawl yet"
+      - name: Each ministry country's papers, read from its exam makers' own listing pages (tools/gen/ministry-chain.js; never committed)
+        run: |
+          for c in $(node -e 'const C=require("./tools/lib/one-settings.js").values().examCountries.countries;console.log(Object.keys(C).filter(k=>C[k].shape==="ministry").join(" "))'); do
+            node tools/content.js gen 'data/settings/curriculum/*/chain.json' -- "$c" || echo "::warning::$c: its makers' pages could not be read"
+          done
       - name: The cards minted before, from the Ledger (read as held)
         if: inputs.shape == ''
         run: |

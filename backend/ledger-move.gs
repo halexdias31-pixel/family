@@ -10,7 +10,7 @@
 const LM_ = { fn: 'ledgerMoveStep', rows: 200, libRows: 60, ms: 270000, afterMs: 60000, confirm: 6, empty: ['backup_machine_rows', 'backup_machine_answers'] };
 /* PHASE 2 (22 Dec): lib_questions alone, from the book it is read from into a questions book of its own, its pictures to the Figures book;
    its own state, beside phase 1's */
-const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', name: '@family. Questions' } };
+const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', get name() { return SHARED_SETTINGS.questionBooks.name; } } };
 const lmPhase_ = p => (S(p) === '2' ? 2 : 1);
 function lmState_(ph) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_PHASE_[ph || 1].prop) || 'null'); } catch (err) { return null; } }
 function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_PHASE_[st.phase === 2 ? 2 : 1].prop, JSON.stringify(st)); }
@@ -92,7 +92,29 @@ function ledgerMoveDoor_(p) {
     part.forEach(([id], i) => { const x = libRowIn_(VA[i]), y = libRowIn_(VB[i]); if (figsIn_(y.json) === x.json) same++; else differ.push(id); });
     return { old: inA.size, new: inB.size, missing: missing, sumsDiffer: maybe.length, from: from, n: n, same: same, differ: differ };
   }
-  return { error: 'ledger=move|status|switch|compare|byid' };
+  /* WHAT FILLS THE QUESTIONS BOOK (`?ledger=sizes`, 26 Dec: 70 MB, every papers pack refused): each tab's grid and characters, and in
+     lib_questions the rows, distinct ids, repeated ids, inactive and empty rows, and characters by id prefix (board) — counts only, never words */
+  if (what === 'sizes') {
+    const ss = SpreadsheetApp.openById(libBookId_()), out = { bytes: bookBytes_(ss.getId()), tabs: [] };
+    ss.getSheets().forEach(sh => { const r = sh.getLastRow(), c = sh.getLastColumn(), t = { name: sh.getName(), maxRows: sh.getMaxRows(), maxCols: sh.getMaxColumns(), rows: r, cols: c, chars: 0 };
+      if (r > 0 && c > 0 && sh.getName() === LIB_FILES.questions.tab) { const V = sh.getRange(1, 1, r, c).getValues(), seen = new Map(), by = {};
+        let dup = 0, dupChars = 0, inactive = 0, inactiveChars = 0, blank = 0, wideCells = 0;
+        V.forEach((cells, i) => { if (!i) return; let n = 0; cells.forEach((v, j) => { const k = String(v).length; n += k; if (j >= 3 + LIB_PARTS && k) wideCells++; }); t.chars += n;
+          const x = libRowIn_(cells); if (!x.id) { blank++; return; }
+          if (seen.has(x.id)) { dup++; dupChars += n; } else seen.set(x.id, 1);
+          if (/"active"\s*:\s*"?(?:False|false)"?/.test(x.json)) { inactive++; inactiveChars += n; }
+          const pre = x.id.split('-').slice(0, 3).join('-'); by[pre] = (by[pre] || 0) + n; });
+        Object.assign(t, { ids: seen.size, dup: dup, dupChars: dupChars, inactive: inactive, inactiveChars: inactiveChars, blank: blank, cellsPastParts: wideCells,
+          top: Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, LM_.confirm * LM_.confirm).map(k => k + ' ' + by[k]) }); }
+
+      out.tabs.push(t); });
+    return out;
+  }
+  if (what === 'svgout') return svgOutBatch_(p.n);
+  /* THE QUESTIONS SPLIT BY BOARD (backend/question-books.gs): a batch of home rows to their own books; `books`: every questions book's bytes */
+  if (what === 'split') return qSplitBatch_(p.n);
+  if (what === 'books') { const ids = qBookIds_(), out = { cap: SHARED_SETTINGS.storeLimits.bookBytes }; Object.keys(ids).forEach(k => { out[k] = bookBytes_(ids[k]); }); return out; }
+  return { error: 'ledger=move|status|switch|compare|byid|sizes|svgout|split|books' };
 }
 /* ONE RUN: rows copied until its time is spent, then the next run booked; the old book only read */
 function ledgerMoveStep() {

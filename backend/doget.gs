@@ -46,6 +46,8 @@ function doGet(e) {
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
     /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (store-shapes.gs shapesOld_). */
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
+    /* `?lulu=quote`: the one Lulu price asked by lulu-quote-26dec (numbers only, no address). */
+    if (S(p.lulu) === 'quote') return jsonRaw_(lqSaid_());
     if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
@@ -181,6 +183,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
   getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload);
   getPersonRows_(meAsked, payload);
+  getPosts_(meAsked, people, payload);
 
   getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload);
 
