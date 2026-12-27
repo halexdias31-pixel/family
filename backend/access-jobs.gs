@@ -1,5 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE LEDGER'S DATED COPIES, THE NEWEST 3 KEPT (owner, 26 Dec: "keep the newest 3 and move the rest to Drive's trash"): nightly.gs ledgerCopiesTrim_,
+     the backups folder's "Ledger yyyy-mm-dd" files alone, never the live Ledger; trashed, so each comes back from Drive's trash for 30 days. */
+  { id: 'ledger-copies-3-26dec', proof: () => { const n = ledgerCopiesTrim_(null).kept.length; return n > SHARED_SETTINGS.safety.ledgerCopies ? n + ' copies left' : ''; }, retry: true,
+    what: "the Ledger's dated backup copies: the newest 3 kept, the older ones moved to Drive's trash (back for 30 days)",
+    run: () => { const r = ledgerCopiesTrim_(null); return 'trashed: ' + (r.binned.join(', ') || 'none') + '; kept: ' + r.kept.join(', '); } },
   /* WHERE THE LULU KEY GOES (owner, 26 Dec): the missing Lulu Script Properties made with placeholders to fill in; none overwritten. */
   { id: 'lulu-placeholders-26dec', proof: () => proofLuluPlaceholders_(), backups: ['backup_lulu_placeholders_26dec'], retry: true,
     what: 'the missing Script Properties LULU_CLIENT_KEY, LULU_CLIENT_SECRET (PASTE_HERE) and LULU_API made for the owner to fill in; none with a value is overwritten',
