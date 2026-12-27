@@ -30,3 +30,12 @@ module.exports.run = (text, tracked, plant) => { const bad = plant && plant.text
   if (!u.sc || u.sc.from !== 'borrowed') bad.push('js/lego-check.js scaleUse: a photo whose pieces\' scale is not sharp is dropped though the batch\'s last scale could be borrowed');
   return bad; };
 module.exports.breaks.push({ what: 'unsharp pieces scale dropped', lc: { scaleUse: () => ({ said: 'lego-no-box' }) } });
+/* AND A SET TYPED AS ON THE BOX ("42218") IS FOUND: js/lego-data.js loads it as "42218-1", and the card names it from the whole database */
+const _run2 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run2(text, tracked, plant);
+  let D; try { D = plant && plant.ld ? plant.ld : require('../../js/lego-data.js'); } catch (e) { return bad.concat('js/lego-data.js: ' + e.message); }
+  if (!D.setKey || D.setKey('42218') !== '42218-1' || D.setKey('42218-2') !== '42218-2') bad.push('js/lego-data.js: a set typed as on the box (42218) is not read as 42218-1');
+  const v = plant && plant.text ? plant.text : text('js/view.js');
+  if (!/get_\('data\/rebrickable\/sets\.json'\)/.test(v)) bad.push('js/view.js: the LEGO card names a typed set from a short list, not the whole database');
+  return bad; };
+module.exports.breaks.push({ what: 'box number not normalised', ld: { setKey: t => t } });
