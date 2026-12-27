@@ -10,7 +10,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 120000, settle: 3000,
     js: t => { t = t.replace(ALL, ALL.replace('!lostGlyphs_(x)', '!lostGlyphs_(x) && (!!x.dfe || x.subject !== \'Maths\' || x.keyStage !== \'KS3\')'));
-      return plant ? t.replace(PLANT, '') : t; } });
+      return plant ? t.replace(PLANT, '').replace('"before":"set","first":true', '"before":"set"') : t; } /* (and the country's own `first`, kinds.json, which offers it even alone: owner, 27 Dec) */ });
   try { for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 500)); if (await pg.evaluate(() => !!LEARN.index && !Object.values(LEARN.slices).some(s => s && s.coming) && !!document.querySelector('#s-stuff button[data-do="filter"]'))) break; }
     await SB.settled(pg, { timeout: 30000 });
     return await pg.evaluate(() => ({ shown: [...new Set([...document.querySelectorAll('#s-stuff button[data-do="filter"]')].map(b => b.dataset.f))], offered: [...document.querySelectorAll('#s-stuff button[data-do="filter"][data-f="country"]')].map(b => b.dataset.v), at: location.hash }));

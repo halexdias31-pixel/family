@@ -5,7 +5,7 @@
 'use strict';
 const AT = '#type=Task&category=Read&subject=Maths&_guest=1';
 const PAGE_MS = 120000;
-const PLANTS = { noland: t => t.replace("|| (x && !x.dfe && stageLand_(x.key_stage || x.keystage || x.level))", ''),
+const PLANTS = { noland: t => t.replace("|| (x && !x.dfe && !x.paper_id && stageLand_(x.key_stage || x.keystage || x.level))", ''),
   notfirst: t => t.replace('f.some || f.first || aside.has(f)', 'f.some || aside.has(f)') /* a lone country no step, as before */ };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

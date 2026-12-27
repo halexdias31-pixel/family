@@ -3,13 +3,13 @@
    (tools/lib/site-browser.js) under Answer › Edexcel › Mathematics with Any exam, tapping Any at each step to the cards, key stage is never
    offered (js/view.js nextStepsNow_ sameSplit_). Planted: the rule taken out. because: should.now (fewest steps) */
 'use strict';
-const AT = '#type=Task&category=Answer&madeBy=Edexcel&subject=Mathematics&exam=%E2%88%97';
+const AT = '#type=Task&category=Answer&madeBy=Edexcel&subject=Mathematics&exam=%E2%88%97&country=United+Kingdom'; /* (the country chosen: no stage is asked before it, owner 27 Dec) */
 const PLANTS = { off: t => t.replace('if (pathSplits_.some(p => sameSplit_(p, s))) ok.splice(i, 1);', '') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true, timeout: 120000, settle: 6000 });
   const asked = [];
-  try { for (let i = 0; i < 3 && asked.indexOf('keyStage') === -1; i++) { await SB.settled(pg, { timeout: 30000 }).catch(() => {}); /* key stage, if asked, comes among the first (exam just passed): three taps are enough */
+  try { for (let i = 0; i < 5 && asked.indexOf('keyStage') === -1; i++) { await SB.settled(pg, { timeout: 30000 }).catch(() => {}); /* key stage, if asked, comes among the first (exam just passed): five taps are enough, the Country step first (owner, 27 Dec) */
       const f = await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!b) return ''; const f = b.dataset.f; b.click(); tapsNow_(); return f; });
       if (!f) break; asked.push(f); }
     return { asked, exam: await pg.evaluate(() => STUFF.filters.some(c => c.detail === 'exam')) };
