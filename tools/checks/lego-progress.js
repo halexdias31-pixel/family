@@ -55,3 +55,15 @@ module.exports.run = (text, tracked, plant) => { const bad = _run3(text, tracked
   return bad; };
 module.exports.breaks.push({ what: 'angled sheet not made flat', rec: { flatten: (img, sc) => ({ img, mmPerPx: sc.mmPerPx }) } },
   { what: 'any pieces lend a scale', lc2: { scaleFromSheetPieces: () => ({ mmPerPx: 0.25 }) } });
+/* AND A SQUARE PIECE TURNED ANY WAY READS ITS SIDE, NOT ITS DIAGONAL (js/lego-recog.js measure, K.squareEig): a 2x2 (15.8 mm) at 0.4 rad */
+const _run4 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run4(text, tracked, plant);
+  const R = require('../../js/lego-recog.js'), K = R.K || {}, keep = K.squareEig; if (plant && plant.flatSquare) K.squareEig = 0;
+  try { const W = 200, H = 200, img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) }, half = 15.8 / 0.3 / 2;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x - 100) * Math.cos(0.4) + (y - 100) * Math.sin(0.4), v = -(x - 100) * Math.sin(0.4) + (y - 100) * Math.cos(0.4);
+      const c = Math.abs(u) < half && Math.abs(v) < half ? [0, 85, 191] : [240, 240, 235]; img.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4); }
+    const seg = R.segment(img, { mmPerPx: 0.3 }), ms = seg.regions.map(r => R.measure(seg, r, 0.3));
+    if (ms.length !== 1 || Math.abs(ms[0].len / 15.8 - 1) > 0.05) bad.push('js/lego-recog.js measure: a turned 15.8 mm square reads ' + JSON.stringify(ms.map(m => m.len.toFixed(1))) + ' mm (its diagonal)');
+  } finally { K.squareEig = keep; }
+  return bad; };
+module.exports.breaks.push({ what: 'a square measured on its moments', flatSquare: true });
