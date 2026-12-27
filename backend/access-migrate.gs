@@ -55,8 +55,12 @@ function migrate_(job) {
   /* THE WRITE, under the lock. */
   /* WHAT IS MADE FROM A ROW goes through the site's own path, which takes the lock itself. */
   list.filter(x => x.make).forEach(x => { const why = x.p.make(x.row); if (why) left.push(migrateKey_(x.row) + ': ' + why); });
+  /* A ROW AT A TIME, A PERSON FIRST (instant feel, 27 Dec: live, svg-out-26dec wrote 40 rows of Drive files under one hold and every task add
+     waited the full 30 s): a part whose rows each write themselves (`lockEach`) takes the lock per row, yielding to a person's waiting write
+     (write-lock.gs `yield`); every other part as before, under one hold. tools/checks/migrate-lock-each.js. because: should.now */
+  list.filter(x => x.set && x.p.write && x.p.lockEach).forEach(x => withWriteLock_(() => { const why = x.p.write(x.row, x.set, x.t); if (why) throw new Error(why); }, { block: true, yield: true }));
   withWriteLock_(() => {
-    list.filter(x => x.set).forEach(x => {
+    list.filter(x => x.set && !(x.p.write && x.p.lockEach)).forEach(x => {
       if (x.p.write) { const why = x.p.write(x.row, x.set, x.t); if (why) throw new Error(why); return; }
       const gone = x.f.filter(k => x.set[k] === undefined);
       x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!setCell(x.t, x.row, k, x.set[k])) throw new Error('the ' + x.p.tab + ' tab has no ' + k + ' column - nothing was saved'); }); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
