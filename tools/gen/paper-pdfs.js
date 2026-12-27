@@ -443,6 +443,17 @@ function markBesideNext(mine, qText) {
 const QU_HEAD = /^\f?[ \t]*Qu(?:estion)?\.?[ \t]+(\d{1,2})[ \t]{2,}Scheme\b.*$/gm;
 function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_HEAD.lastIndex = 0;
   return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
+/* A SCHEME TABLE'S FURNITURE IS NO ANSWER (owner, 27 Dec: Biblical Hebrew 7677's answers ended "Qu Accept Mark Notes", Sociology 7191's "Total Qu
+   Marking guidance"): a line of nothing but a table's column heads, the scheme's running head ("MARK SCHEME – AS SOCIOLOGY – 7191/2 – JUNE
+   2024"), and a section's heading left at a part's end ("Section B", "Topic B3 Health": the next question's) are dropped from each part's
+   scheme text. tools/checks/ms-guidance-table.js */
+const MS_HEAD_WORDS = /^(?:qu(?:estion)?\.?|part|accept|marks?|notes?|total|marking|guidance|answers?|extra|information|ao\d?|spec\.?|ref\.?|level|descriptors?|indicative|content|requirement|additional|comments?|guidance|and|\/)$/i;
+const MS_RUNNING = /^\s*MARK SCHEME\s+[\u2013\u2014-]\s.*$/;
+function schemeClean(t) {
+  const L = String(t).split('\n').filter(l => !MS_RUNNING.test(l) && !(l.trim() && l.trim().split(/\s+/).every(w => MS_HEAD_WORDS.test(w)) && /\b(?:qu(?:estion)?|marks?|accept)\b/i.test(l)));
+  let e = L.length; while (e > 1 && (!L[e - 1].trim() || L[e - 1].trim().split(/\s+/).every(w => MS_HEAD_WORDS.test(w)) || /^\s*(?:Section [A-Z]\b.*|Topic [A-Z]?\d+\b.*|\d{1,3})\s*$/.test(L[e - 1]))) e--;
+  return L.slice(0, e).join('\n');
+}
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 const qpUrl = new Map(), insertUrl = new Map(); /* each paper's question paper address, as read() found it (its figures are cut from it: keyer), and its insert's (a resource booklet's figures, by caption) */
@@ -500,6 +511,7 @@ async function read(chain, pid) {
     runs.forEach(r => { if (r === a) return; r.forEach(x => { const p = placeOf(x.q, x.part); if (/[a-z.]/.test(p) && !have.has(p)) { have.add(p); a.push(x); } }); });
     msLines = lines;
   }
+  a.forEach(x => { x.text = schemeClean(x.text); });
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const schemeText = new Map(a.map(x => [placeOf(x.q, x.part), x.text]));
   /* AN STA PAPER WHOSE NUMBERS ARE DRAWN, NOT PRINTED (KS1 maths: a number in a black box, many questions pictures read aloud): where its own
@@ -530,7 +542,10 @@ async function read(chain, pid) {
      marks, whose page text once became whole keys): each cell read by the one cell reader (tools/lib/ms-flow.js),
      its key taken only where it is sure, its "allow" notes as alternatives; any other cell gives no key (the row keeps what it holds, and an
      unkeyed one says "Can not be marked yet"), never the table's columns run together as a key */
-  const aqaTable = !!readOf(pid).cells /* a board whose source reads its scheme by cells (settings.json contentSources read.cells) */ && /Extra information|Marking guidance/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
+  /* (a "Marking guidance" table is a cell table only for a paper a shape names, 8525: AQA Sociology 7191 heads its essay scheme "Qu  Marking
+     guidance" too, and read as cells it lost every answer to the words-placed reading below, 02 holding 03's guidance; owner, 27 Dec.
+     tools/checks/ms-guidance-table.js) */
+  const aqaTable = !!readOf(pid).cells /* a board whose source reads its scheme by cells (settings.json contentSources read.cells) */ && (/Extra information/.test(msLines.join('\n')) || (/Marking guidance/.test(msLines.join('\n')) && !!MSF.shapeOf(readOf(pid).cells, pid))), accepts = new Map(), cellRead = new Set();
   const shape = aqaTable ? MSF.shapeOf(readOf(pid).cells, pid) : null, csKey = new Map();
   if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
@@ -1222,4 +1237,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
