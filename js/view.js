@@ -432,16 +432,14 @@ const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'ta
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
 const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
-/* A ROW ADDED, DRAWN AT ONCE (live walk, iPhone 13, 27 Dec: a new task stayed inside the New task card 20+ s and came as its own card only
-   after a reload; as Google Tasks, Enter puts it in the list straight away): a row being added is held here by its kind and drawn among that
-   kind's asked rows (its own card, above the blank one) from Enter; it leaves when the rows asked again hold it (one more row of its title
-   than when it was added), or when its save fails (the card says why). Every asked kind's rows come through askPendingWith_. tools/checks/new-task-own-card.js */
-const ASK_PENDING_ = {}, ASK_PENDING_N_ = { n: 0 };
-const askTitles_ = (rows, t) => (rows || []).filter(r => r && !r._pending && String(r.title || '') === t).length;
-const askPendingWith_ = (k, rows) => { const P = ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had); return rows.concat(P.map(p => p.row)); };
-const askPendingAdd_ = (k, title) => { const K = KINDS_()[k] || {}, had = DATA[askKeep_(k)], p = { title, had: askTitles_(had, title), row: Object.assign({ id: 'pending-' + Date.now() + '-' + (++ASK_PENDING_N_.n), title, _pending: true }, (K.ask || {}).stamp || {}) };
-  (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), (Array.isArray(had) ? had.filter(r => !r || !r._pending) : []).concat(ASK_PENDING_[k].map(q => q.row))); return p; };
-const askPendingDrop_ = (k, p) => { ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(q => q !== p); const had = DATA[askKeep_(k)]; if (Array.isArray(had)) keep_(askKeep_(k), had.filter(r => r !== p.row)); };
+/* A ROW BEING ADDED, DRAWN AT ONCE among its kind's asked rows until they hold it, or its save fails (live walk, 27 Dec). tools/checks/new-task-own-card.js */
+const ASK_PENDING_ = {};
+const askTitles_ = (rows, t) => rows.filter(r => r && r.title === t).length;
+const askPendingWith_ = (k, rows) => rows.concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row));
+const askOwn_ = k => (DATA[askKeep_(k)] || []).filter(r => r && !r._pending);
+const askPendingAdd_ = (k, title) => { const p = { title, had: askTitles_(askOwn_(k), title), row: Object.assign({ id: 'pending-' + Date.now() + title, title, _pending: true }, ((KINDS_()[k] || {}).ask || {}).stamp) };
+  (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); return p; };
+const askPendingDrop_ = (k, p) => { ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(q => q !== p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); };
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */

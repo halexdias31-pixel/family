@@ -1,6 +1,7 @@
 /* @family. — tools/checks/english-steps.js THE ENGLISH WEB IS ONE TREE ON ITS SOUNDS (owner, 26 Dec: one root, one route per step, the
    fewest premises, English from its sounds; the web deepens without breaking). Over the derived reading web (tools/lib/english-derive.js):
-   - one root, the premise (the language's sounds, as the dictionary records them), with no route;
+   - one root, the premise (the language's sounds, as the dictionary records them), with no route; the hand-written headings and topics
+     (settings.json englishWeb) are steps of the same tree, each heading on a derived step or a heading before it, so there is no second root;
    - every other step has exactly one route, to a step before it, and following routes from any step reaches the root;
    - every step says its claim (`def`), so what rests on it rests on what it says, never on how it was reached;
    - a concept is born only after the concept its claim needs (`on`), and every question sits on a step.
@@ -16,8 +17,11 @@ function web(read) {
   return MEMO;
 }
 function faults(read, plant) {
-  const { D, W: W0 } = web(read), out = [];
-  const nodes = W0.nodes.map(n => Object.assign({}, n, { from: (n.from || []).slice() }));
+  const { D, W: W0 } = web(read), out = [], S = JSON.parse(read('data/settings/settings.json'));
+  const ES = require('module').createRequire(path.join(ROOT, 'tools', 'x.js'))('./english-web-steps.js');
+  /* the hand-written headings (settings.json englishWeb) are steps of the same tree: a heading rests on its `on`, a topic on its heading */
+  const nodes = ES.folded(W0, S).map(n => Object.assign({}, n, { from: (n.from || []).slice() }));
+  if (plant === 'second') nodes.find(n => n.rule === 'heading').from = [];
   const links = nodes.filter(n => n.rule === 'link'), cons = nodes.filter(n => n.rule === 'concept');
   if (plant === 'two') links[links.length - 1].from.push(links[0].id);
   if (plant === 'cut') links[3].from = ['web.en.read.nowhere'];
@@ -39,9 +43,8 @@ function faults(read, plant) {
   W0.questions.forEach(q => { if (!placed.has(q.id)) out.push(q.id + ': a question on no step'); });
   Object.keys(W0.templates).forEach(id => { if (!at.has(id)) out.push(id + ': questions on no step'); });
   /* the steps the one web loads (data/web/english.json) are this chain, written by tools/english-web-steps.js, never by hand */
-  const ES = require('module').createRequire(path.join(ROOT, 'tools', 'x.js'))('./english-web-steps.js');
   let have = ''; try { have = read(ES.OUT); } catch (e) { /* none */ } if (plant === 'stale') have += ' ';
-  if (have !== ES.text(W0)) out.push(ES.OUT + ' is not the derived chain: run node tools/english-web-steps.js');
+  if (have !== ES.text(W0, S)) out.push(ES.OUT + ' is not the derived chain: run node tools/english-web-steps.js');
   faults.count = { steps: nodes.length, links: links.length, concepts: cons.length, questions: placed.size };
   return out;
 }
@@ -63,7 +66,7 @@ function library(read) {
 module.exports = {
   fail: 'the English web is not one tree on its sounds', pass: 'the English web: one root (its sounds), every step one claim on one route that reaches it, every concept after the one it needs',
   run: (read, tracked, plant) => faults(read, plant && plant.p), library,
-  breaks: [{ what: 'an English step with two routes', p: 'two' }, { what: 'an English step whose route never reaches the sounds', p: 'cut' }, { what: 'a concept born before the one it needs', p: 'order' }, { what: 'the web\'s English steps typed by hand', p: 'stale' }],
+  breaks: [{ what: 'an English step with two routes', p: 'two' }, { what: 'an English step whose route never reaches the sounds', p: 'cut' }, { what: 'a concept born before the one it needs', p: 'order' }, { what: 'the web\'s English steps typed by hand', p: 'stale' }, { what: 'a hand-written heading on no step, a second root', p: 'second' }],
 };
 if (require.main === module) {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read, null);

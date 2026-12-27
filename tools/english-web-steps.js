@@ -7,14 +7,23 @@
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), OUT = 'data/web/english.json';
 const START = 'Spoken English is made of its sounds.';
-function steps(W) {
+/* THE HAND-WRITTEN HEADINGS AND TOPICS (settings.json englishWeb), folded into the one tree (owner, 26 Dec: one root): each heading rests (`on`)
+   on a derived step or a heading before it, each topic on its heading; a hand node's claim is its name */
+const hand = S => (((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))).englishWeb || {}).value || {}).nodes || [];
+const folded = (W, S) => W.nodes.concat(hand(S).map(n => ({ id: n.id, rule: n.parent ? 'topic' : 'heading', def: n.name, from: [n.parent || n.on].filter(Boolean) })));
+/* RESTING ON THE MEANING LAYER (owner, 26 Dec: languages rest on one interlingua, data/web/meanings.json): a concept whose claim is about a
+   meaning every language names, not about English spelling, rests on that meaning's language-free step, not on the English chain */
+const C = require('./lib/lang-sources.js').CONCEPTS;
+const MEANING = { noun: C['naming-word'].claim, verb: C['doing-word'].claim, tense: C.past.claim, meaning: C['same-opposite'].claim };
+const meaningOf = n => n.rule === 'concept' ? MEANING[String(n.id).split('.').pop().replace(/^c-/, '')] : undefined;
+function steps(W, S) {
   W = W || require('./lib/english-derive.js').build();
-  const by = new Map(W.nodes.map(n => [n.id, n])), claim = n => n.rule === 'premise' ? START : n.def;
-  return { about: 'THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes and meanings each born at the first level that asks it. The practice questions stay with the reading web.',
-    steps: W.nodes.filter(n => n.rule !== 'premise').map(n => ({ claim: claim(n), on: claim(by.get(n.from[0])), rule: n.rule })) };
+  const all = folded(W, S), by = new Map(all.map(n => [n.id, n])), claim = n => n.rule === 'premise' ? START : n.def;
+  return { about: 'THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes, grammar and meanings each born at the first level that asks it, and the hand-written reading headings on them. The practice questions stay with the reading web.',
+    steps: all.filter(n => n.rule !== 'premise').map(n => ({ claim: claim(n), on: meaningOf(n) || (by.has(n.from[0]) ? claim(by.get(n.from[0])) : ''), rule: n.rule })) };
 }
-const text = W => JSON.stringify(steps(W), null, 1) + '\n';
-module.exports = { steps, text, OUT, START };
+const text = (W, S) => JSON.stringify(steps(W, S), null, 1) + '\n';
+module.exports = { steps, text, folded, OUT, START, MEANING };
 if (require.main === module) { const t = text(), f = path.join(ROOT, OUT);
   if (process.argv.includes('--check')) { const ok = fs.existsSync(f) && fs.readFileSync(f, 'utf8') === t; console.log('english-web-steps: ' + (ok ? 'up to date' : 'STALE: run node tools/english-web-steps.js')); process.exit(ok ? 0 : 1); }
   fs.writeFileSync(f, t); console.log('english-web-steps: wrote ' + OUT); }

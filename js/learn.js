@@ -171,7 +171,11 @@ const LEARN_HELD_ = new WeakSet(), LEARN_BARE_ = new WeakSet(); /* held; of them
 /* A GROUP THAT COMES WHEN ITS STEP IS CHOSEN (tools/split-library.js index.lazy: a collection, a writing beyond the Bible): until the address
    chooses its value, one stand-in answers for it (what all its records share); once chosen, its records, fetched once (learnWant_), and none
    while they are coming. The rows are a function of the address, as a slice's are (learnAdmit_). tools/checks/tap-work.js */
-const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1]); };
+/* OR WHEN ITS STAND-IN IS ALL THE PATH HOLDS (checks sweep, 27 Dec: guest Task › Read › Engineering held only the Car models stand-in, a
+   row of one is no step, so its genre was never chosen, the stand-in drew nothing, the screen stepped back and the Engineering tap changed
+   nothing): that path admits the group as if its step were chosen (shell.js paintPath_ marks it, LEARN.lazyAlone). */
+const learnLazyOn_ = k => { const L = ((LEARN.index || {}).lazy || {})[k]; return !!L && (STUFF.filters.some(c => c.detail === L.at[0] && String(c.value) === L.at[1])
+  || (LEARN.lazyAlone || {})[k] === learnPathSaid_(STUFF.filters.filter(c => c.value !== ANY_))); };
 const learnLazyIn_ = k => (learnLazyOn_(k) ? LEARN.lazy[k] || null : undefined);
 const learnLazyWant_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(k => learnLazyOn_(k) && !LEARN.lazy[k]);
 const learnLazyKey_ = () => Object.keys((LEARN.index || {}).lazy || {}).filter(learnLazyOn_).map(k => k + (LEARN.lazy[k] ? '+' : '-')).join();

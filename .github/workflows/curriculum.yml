@@ -4,8 +4,6 @@
 # committed to main when they changed, as subjects.yml does. tools/checks/curriculum-live.js fails any tree or concept web that is not theirs.
 name: curriculum
 on:
-  schedule:
-    - cron: '17 4 * * 2'
   push:
     branches: [main]
     paths: ['data/settings/curriculum/**', 'data/settings/settings.json', 'tools/spec-tree.js', 'tools/spec-read.js', 'tools/spec-formulas.js', 'tools/spec-facts.js', 'tools/concept-web.js', 'tools/concept-web-subjects.js', 'tools/lib/curriculum.js', 'tools/lib/qgen*.js', 'tools/lib/*-derive.js']
