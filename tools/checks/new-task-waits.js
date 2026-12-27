@@ -14,8 +14,12 @@ function run(read, tracked, plant) {
   const add = fn('newTaskAnswer_'), edit = fn('newTaskEdit_') + ((/^const newTagVal_ = [^\n]*/m.exec(s) || [''])[0]);
   if (!add || !edit) return ['js/sign.js newTaskAnswer_ or newTaskEdit_ not found'];
   const says = d => /^(Walk the dog|Friday)$/.test(String(d)) ? '' : JSON.stringify(d) || 'nothing';
+  /* A PROMISE THAT SETTLES IN THE SAME TURN (the check runs synchronously; an add waits for the one before it: Promise.resolve(before)). */
+  const SyncP = function (ex) { let done = false, val, cbs = []; const fire = v => { if (done) return; if (v && typeof v.then === 'function') { v.then(fire); return; } done = true; val = v; cbs.splice(0).forEach(f => f(v)); };
+    this.then = f => new SyncP(r => { const go = v => r(f ? f(v) : v); if (done) go(val); else cbs.push(go); }); this.catch = () => this; ex(fire); };
+  SyncP.resolve = v => new SyncP(r => r(v));
   const once = (call, fail) => { const C = { USER: { personId: 'P1' }, NEW_: { has: {}, last: 'Walk the dog', said: '' }, painted: [], NEW_DETAILS_: () => [], newIso_: d => String(d),
-      KINDS_: () => ({}), pending: [], askPendingAdd_: (k, t) => (C.pending.push(t), t), askPendingDrop_: () => {}, kindAsks_: () => {}, api: () => null, saved_: (pr, o) => { C.o = o; return fail ? (o.undo(), Promise.resolve(null)) : new Promise(() => {}); } };
+      KINDS_: () => ({}), pending: [], askPendingAdd_: (k, t) => (C.pending.push(t), t), askPendingDrop_: () => {}, kindAsks_: () => {}, api: () => null, saved_: (pr, o) => { C.o = o; return fail ? (o.undo(), SyncP.resolve(null)) : new SyncP(() => {}); }, Promise: SyncP };
     C.paint = () => C.painted.push(C.NEW_.said || C.pending[C.pending.length - 1]); /* the typed words in view: said on the card, or the task's own card (view.js askPendingAdd_) */
     vm.runInNewContext(add + edit + '\nthis.add = newTaskAnswer_; this.edit = newTaskEdit_;', C); call(C); return C; };
   const a = once(C => C.add('Walk the dog', { value: 'Walk the dog' }));
