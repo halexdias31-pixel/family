@@ -37,7 +37,7 @@ function faults(read, p) {
   if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(x\.text\), [^\n]*, inQ, shape\)/.test(pp) || /keyOf8525/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read 8525 cells by the one reader and its shape');
   if (m.exports.shapeOf(CELLS_OF(read), 'P-AQA-8463-2306-1H') || m.exports.shapeOf(CELLS_OF(read), 'P-9MA0-2406-P1')) out.push('a paper with no shape of its own is read by one');
   if (!/if \(shape\) got\.forEach\(x => \{ x\.answer = csKey\.get\(x\.place\) \|\| ''/.test(pp)) out.push('an 8525 part may keep an answer that is not its sure key');
-  if (!/g\.answer \? \{ answer: html\(g\.answer\) \} : g\.clear \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
+  if (!/g\.answer \? \{ answer: html\(unwrap\(g\.answer\)\) \} : g\.clear \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
   out.push(...door(p));
   return out;
 }
