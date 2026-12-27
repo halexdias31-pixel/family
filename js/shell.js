@@ -1023,7 +1023,12 @@ function paintPath_() {
 /* ONE SCREEN CHANGED IN PLACE: `el`'s children made like `html`'s, node by node in order: the same tag in the same place is kept (its
    attributes made the new ones, its children in turn), a text its new words, anything else put in new. A typed box keeps what is being typed
    unless the new screen writes another value into it. because: persons (what is under the finger stays) */
-function screenMorph_(el, html) { const t = document.createElement(el.tagName); t.innerHTML = html; screenMorphKids_(el, t); }
+/* THE BOX BEING TYPED IN STAYS THE ONE FOCUSED (live walk, iPhone 13, 27 Dec: a new task drawn above the New task card took that card's place,
+   so the focused box became the new task's own Write… and the next task typed went there): a focused box is known by its data-k, data-sign
+   and data-f; when the morph gives its node to another box, the focus goes to the box that is now that one. tools/checks/new-task-own-card.js */
+const morphBoxId_ = b => (b && b.dataset && b.dataset.k != null ? [b.dataset.k, b.dataset.sign || '', b.dataset.f || ''].join('|') : '');
+function screenMorph_(el, html) { const t = document.createElement(el.tagName), f = document.activeElement, id = el.contains(f) ? morphBoxId_(f) : ''; t.innerHTML = html; screenMorphKids_(el, t);
+  if (id && morphBoxId_(document.activeElement) !== id) { const to = [...el.querySelectorAll('[data-k]')].find(b => morphBoxId_(b) === id); if (to) to.focus({ preventScroll: true }); } }
 function screenMorphKids_(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
   B.forEach((n, i) => { const o = A[i];
