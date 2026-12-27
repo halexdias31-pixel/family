@@ -30,5 +30,5 @@ function fetchSiteThenRaw_(path, take, site) {
 function urlFetchOk_(code) { return Math.floor(code / 100) === 2; }
 /* EVERY CALL COUNTED HERE (25 Dec: the daily UrlFetch quota ran out while `?quota=1` said 0.4%, counting only a few callers by hand):
    nightly.gs quotaUse_ 'fetches', one per request, so the quota report is the true use. tools/checks/fetch-counted.js */
-function urlFetch_(url, opts) { quotaUse_('fetches', 1); return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); }
+function urlFetch_(url, opts) { quotaUse_('fetches', 1); return timed_('fetch ' + S(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0].slice(0, 60), () => (opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts))); }
 function urlFetchAll_(reqs) { quotaUse_('fetches', (reqs || []).length); return UrlFetchApp.fetchAll(reqs); }
