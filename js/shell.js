@@ -560,7 +560,7 @@ const STAGE_LAND_ = new Map(); const stageLand_ = v => { if (!STAGE_LAND_.size) 
   /* each of its stages or levels (a task's "KS3,GCSE"): a stage's own country, a level's (its `country`, or the stage it says: GCSE says KS4) */
   const one = t => STAGE_LAND_.get(t) || ((LEVEL_TABLE.find(l => l.level === t) || {}).country) || ((LEVEL_TABLE.find(l => l.level === t) || {}).says || []).map(w => STAGE_LAND_.get(w)).find(Boolean) || '';
   const cs = [...new Set(String(v || '').split(',').map(t => one(t.trim())).filter(Boolean))]; return cs.length === 1 ? cs[0] : ''; };
-function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()] || (x && !x.dfe && stageLand_(x.key_stage || x.keystage || x.level)); if ((!d && !own) || !C) return {};
+function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()] || (x && !x.dfe && !x.paper_id && stageLand_(x.key_stage || x.keystage || x.level)) /* (never a paper's or its question's: a paper card carded the UK by its stage put out the slices a Brazil choice needs, sweep 27 Dec) */; if ((!d && !own) || !C) return {};
   if (CURRIC_LANG_[0] !== DETAIL_PAINT_) CURRIC_LANG_ = [DETAIL_PAINT_, lang_()]; /* the language asked once a paint, never once a record (learn-paths: 1.3 s of a build) */
   const k = CURRIC_LANG_[1] + '|' + (own || '') + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C, own)); return CURRIC_OF_.get(k); }
 function curriculumNow_(d, C, own) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length && !own) return {};
