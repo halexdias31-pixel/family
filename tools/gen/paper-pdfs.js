@@ -388,7 +388,8 @@ const unrun = t => { const n = {}; (String(t).match(/[A-Za-z]+/g) || []).forEach
     const k = GLUE_TAIL.find(g => w.endsWith(g) && own(w.slice(0, -g.length))); return k ? w.slice(0, -k.length) + ' ' + k : w; }); };
 /* A RIGHT-TO-LEFT PAPER'S DIRECTION MARKS (live, 27 Dec: AQA 7677 Biblical Hebrew, every line wrapped in U+202B/U+202A ... U+202C, so no
    question number ("0 3") was seen at a line's start and question 2 swallowed the paper to its end): the invisible bidi controls go */
-const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+  .replace(/\]\[(\d+ marks?)(?=\s|$)/gm, '[$1]').replace(/\)\((\d+)(?=\s|$)/gm, '($1)'); /* and a bracket an RTL run mirrored ("][5 marks": AQA 7677 2022 Q03, its marks unread; "(08" a page's number) set back */
 const pdfText = file => {
   if (keptFresh(file)) return unrun(dotted(unbidi(unmarked(fs.readFileSync(file + '.txt', 'utf8')))));
   const src = mended(file);
