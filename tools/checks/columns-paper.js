@@ -22,7 +22,7 @@ const PLANTS = {
 };
 const PID = 'P-OBMEP-N2-2506-1';
 /* the made-up paper as the position pass leaves it: three questions, the second with a line not read sure */
-const PAPER = { v: 7, questions: [
+const PAPER = { v: 8, questions: [
   { q: 1, lines: ['Quanto é 2 + 3?', '(A) 4', '(B) 5', '(C) 6', '(D) 7', '(E) 8'], figs: 0, withheld: [], ocr: 0 },
   { q: 2, lines: ['Uma folha foi dobrada.', '(A) 1', '(B) 2', '(C) 3', '(D) 4', '(E) 5'], figs: 0, withheld: ['a line drawn as outlines the OCR reads unsure (40): xx'], ocr: 0 },
   { q: 3, lines: ['Qual é o valor de x?', '(A) 10', '(B) 12', '(C) 14', '(D) 20', '(E) 7'], figs: 0, withheld: [], ocr: 1 }], figs: [] };

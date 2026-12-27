@@ -29,7 +29,7 @@ import sys, json, re, base64, io, subprocess, difflib, os
 import pymupdf
 from PIL import Image
 
-V = 7
+V = 8
 SUP = {'2': '²', '3': '³'}
 
 
@@ -360,6 +360,7 @@ def main():
     start = re.compile(layout.get('start', r'^(\d{1,2})\.(?:\s|$)'))
     ocr = layout.get('ocr') == 'merge'
     lang, sure = layout.get('lang', 'eng'), float(layout.get('sure', 80))
+    pic_unsure = not layout.get('withholdUnsure')  # (a check's planted break: the old way, a question withheld for one such line)
     room = int(layout.get('room', 100000))  # (all one question's figures: tools/gen/paper-pdfs.js withFigs takes them while they fit 3 cells)
     doc = pymupdf.open(pdf)
     # every column of every page, in reading order, with its rows and its question starts
@@ -435,10 +436,38 @@ def main():
             # (a table ruled in lines is read as its rows, never cut as a picture with its numbers loose: tables_in)
             tabs = tables_in(page, c['rect'], band)
             sureT = [t for t, tl in tabs if tl]
-            withheld += ['a table not read sure' for t, tl in tabs if not tl]
+            # (A LINE OF MATHS OR A TABLE NOT READ SURE IS CUT AS A PICTURE, never the question withheld for it (ENEM 2024 Q139, 141, 150, 158:
+            # stacked factorials and a Symbol font's brackets; Q166's table): the lines it sits on, whole, as one figure; a choice's letter
+            # on such a line stays a word before it, so the five choices are still answered by letter. tools/checks/columns-enem.js)
+            mb = [t for t, tl in tabs if not tl]
+            for p in c['unsure']:
+                if y0 - 1 <= p[1] and p[3] <= y1 + 1:
+                    rr = pymupdf.Rect(p[0], p[1] - 2, p[2], p[3] + 2)
+                    for r in rows:
+                        if min(r[1], p[3]) - max(r[0], p[1]) > 0:
+                            rr |= pymupdf.Rect(r[2], r[0] - 2, r[3], r[1] + 2)
+                    mb.append(rr)
+            mboxes = clusters(mb, gap=1) if pic_unsure else []
+            # (and once one choice is a picture, every choice of the question is: ENEM 2024 Q139's (A) and (B) read "sure" as (7 ! 6 !)/(4 ! 4 !)×,
+            # their stacked factorials flattened wrong, beside (C) to (E) cut whole)
+            choice = lambda r: re.match(r'^\s*\(?[A-E]\)', r[4])
+            inside = lambda r, bs: any(b.x0 - 2 <= (r[2] + r[3]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (r[0] + r[1]) / 2 <= b.y1 + 2 for b in bs)
+            chosen = []
+            if any(choice(r) and inside(r, mboxes) for r in rows):
+                top = min(r[0] for r in rows if choice(r))
+                low = max([r[1] for r in rows if r[0] >= top - 1] + [b.y1 - 2 for b in mboxes if b.y1 > top])
+                low_rows = [r for r in rows if r[0] >= top - 1]
+                whole = pymupdf.Rect(min([r[2] for r in low_rows] + [b.x0 for b in mboxes if b.y1 > top]) - 4, top - 2,
+                                     max([r[3] for r in low_rows] + [b.x1 for b in mboxes if b.y1 > top]) + 4, low + 2) & band  # (the choices' own width: never the page's margin)
+                chosen = [choice(r).group(0).strip().strip('()') for r in sorted((r for r in rows if choice(r)), key=lambda r: r[0])]
+                mboxes = [b for b in mboxes if b.y1 <= top] + [whole]
+            if not pic_unsure:
+                withheld += ['a table not read sure' for t, tl in tabs if not tl]
             inT = lambda x, y: any(t.x0 - 2 <= x <= t.x1 + 2 and t.y0 - 2 <= y <= t.y1 + 2 for t in sureT)
             rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]
             boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s) and not inT((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2)]) if b.height >= 12]
+            boxes = clusters(boxes + mboxes, gap=1) if mboxes else boxes
+            labels = [[mboxes[-1].y1 + 0.1, mboxes[-1].y1 + 1, '(' + l.strip('(') + ')', 'text', band.x0 + i * 0.01, 0] for i, l in enumerate(chosen)]
             withheld += ['maths not read sure: ' + p[4][:20] for p in c['unsure'] if y0 - 1 <= p[1] and p[3] <= y1 + 1
                          and not any(b.x0 - 2 <= (p[0] + p[2]) / 2 <= b.x1 + 2 and b.y0 - 2 <= (p[1] + p[3]) / 2 <= b.y1 + 2 for b in boxes)]
             # (a figure's label: a short row, a letter or a number or two, set within a few points of the drawing)
@@ -454,6 +483,7 @@ def main():
                     boxes[i] = b | pymupdf.Rect(r[2], r[0], r[3], r[1])
             got = [[r[0], r[1], r[4], 'text', r[2], id(r)] for r in words]
             got += [[t.y0, t.y1, '\n'.join(tl), 'table', t.x0, 0] for t, tl in tabs if tl]
+            got += labels
             if ocr:
                 for o in [o for o in c['ocr'] if y0 - 1 <= (o[0] + o[1]) / 2 <= y1 + 1]:
                     # (each OCR word inside a figure is the figure's: a line read across a drawing keeps only its words outside it)

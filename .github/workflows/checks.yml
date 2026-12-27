@@ -182,6 +182,9 @@ jobs:
       - name: A table in a columns paper read as its rows, or its question withheld
         timeout-minutes: 2
         run: node tools/columns-table.js --plants
+      - name: A maths line not read sure cut as a picture, its choices still answered by letter
+        timeout-minutes: 1
+        run: node tools/columns-choices.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep, draw, redraw]

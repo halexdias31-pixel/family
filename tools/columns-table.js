@@ -3,14 +3,14 @@
    173, 2023 144 and OBMEP came as a cut of the table's shaded column and loose rows "30 / 50 / 100"). A made-up paper in two columns, drawn
    here with pymupdf, read by tools/columns-paper.py: question 1's ruled table comes as its rows, cells three spaces apart (the site's own table
    form, tools/gen/paper-pdfs.js wordsHtml), with no picture of it and no loose number; question 2's table, its heading across two columns, is
-   not read sure and withholds its question; question 3, a picture, stays a picture. `--plants`: each rule taken out of the reader is caught. */
+   not read sure and is cut whole as a picture (27 Dec: never its question withheld for it); question 3, a picture, stays a picture. `--plants`: each rule taken out of the reader is caught. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'tools/columns-paper.py');
 const PLANTS = {
   found: ["            tabs = tables_in(page, c['rect'], band)", '            tabs = []'],
   sure: ['out.append((b, lines if sure else None))', 'out.append((b, lines))'],
-  withhold: ["withheld += ['a table not read sure' for t, tl in tabs if not tl]", 'pass'],
+  picture: ["mb = [t for t, tl in tabs if not tl]", 'mb = []'],
   loose: ["rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]", 'rows = rows']
 };
 const MAKE = `
@@ -53,12 +53,12 @@ function check(plant) {
   if (want.some(w => !q1.lines.includes(w))) out.push('question 1\'s ruled table not read as its rows: ' + JSON.stringify(q1.lines));
   if (q1.figs || q1.lines.some(l => /^(30|50|1 050,00)$/.test(l))) out.push('question 1\'s table cut as a picture or its numbers loose: ' + JSON.stringify(q1.lines));
   if (q1.withheld.length) out.push('question 1 withheld: ' + q1.withheld.join('; '));
-  if (!Q(2).withheld.some(w => /table/.test(w))) out.push('question 2\'s table, its heading across two columns, not withheld: ' + JSON.stringify(Q(2).lines));
+  if (Q(2).figs !== 1 || Q(2).withheld.length || Q(2).lines.some(l => /Precos dos|^I$|3,00/.test(l))) out.push('question 2\'s table, its heading across two columns, not cut whole as a picture (never withheld, never loose words): ' + JSON.stringify(Q(2)));
   if (Q(3).figs !== 1 || Q(3).lines.some(l => /   /.test(l))) out.push('question 3\'s picture not kept a picture: ' + JSON.stringify(Q(3)));
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('columns-table: ' + b));
 let missed = 0;
 if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('columns-table: planted break "' + p + '" was NOT caught'); } else console.log('columns-table: planted "' + p + '" caught: ' + g[0]); }
-console.log('columns-table: ' + (bad.length || missed ? 'FAIL' : 'a ruled table read as its rows, one not read sure withheld'));
+console.log('columns-table: ' + (bad.length || missed ? 'FAIL' : 'a ruled table read as its rows, one not read sure cut as a picture'));
 process.exit(bad.length || missed ? 1 : 0);

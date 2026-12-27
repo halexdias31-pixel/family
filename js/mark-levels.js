@@ -652,7 +652,7 @@ const markChoiceVal_ = t => String(t == null ? '' : t).replace(/&nbsp;/g, ' ').r
 function markChoices_(html) { /* the question's choices: letter -> its value as printed */
   const lines = String(html == null ? '' : html).replace(/<br\s*\/?>|<\/(?:p|li|div|tr)>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
     .split('\n').flatMap(l => l.split(/\s+(?=\([A-H]\)\s)/)), C = {};
-  lines.forEach(l => { const m = /^\s*(?:\(([A-H])\)|([A-H])[).])\s+(\S.*)$/.exec(l); if (m) { const k = m[1] || m[2]; if (!(k in C)) C[k] = m[3]; } });
+  lines.forEach(l => { const m = /^\s*(?:\(([A-H])\)|([A-H])[).])(?:\s+(\S.*))?\s*$/.exec(l); if (m && (m[3] || m[1])) { const k = m[1] || m[2]; if (!(k in C)) C[k] = m[3] || ''; } }); /* (a choice printed as a picture is its letter alone, "(C)": its value the picture's, its letter still a choice; ENEM 2024 Q139) */
   return C;
 }
 function markChoice_(x, g, A) {
