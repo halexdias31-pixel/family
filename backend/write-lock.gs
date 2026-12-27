@@ -43,7 +43,7 @@ function withWriteLock_(fn, opts) {
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;
   }
   if (o.keepPayload === 'after' && POST_WROTE && !wroteBefore) POST_WROTE = false;
-  return out;
+  return typeof jsonNow_ === 'function' ? jsonNow_(out) : out; /* an answer made inside is netted now, outside (core.gs jsonLater_) */
 }
 
 /* A PERSON'S WRITE WAITING FOR THE LOCK, in the script cache (one key, the latest waiter's stamp, lapsing on its own): `on` says it and answers
