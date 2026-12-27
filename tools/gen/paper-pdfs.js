@@ -386,10 +386,13 @@ const unrun = t => { const n = {}; (String(t).match(/[A-Za-z]+/g) || []).forEach
   return String(t).replace(/\b[a-z]{6,}\b/g, w => { if (n[w] !== 1) return w;
     const h = GLUE_HEAD.find(g => w.startsWith(g) && own(w.slice(g.length))); if (h) return h + ' ' + w.slice(h.length);
     const k = GLUE_TAIL.find(g => w.endsWith(g) && own(w.slice(0, -g.length))); return k ? w.slice(0, -k.length) + ' ' + k : w; }); };
+/* A RIGHT-TO-LEFT PAPER'S DIRECTION MARKS (live, 27 Dec: AQA 7677 Biblical Hebrew, every line wrapped in U+202B/U+202A ... U+202C, so no
+   question number ("0 3") was seen at a line's start and question 2 swallowed the paper to its end): the invisible bidi controls go */
+const unbidi = t => String(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
 const pdfText = file => {
-  if (keptFresh(file)) return unrun(dotted(unmarked(fs.readFileSync(file + '.txt', 'utf8'))));
+  if (keptFresh(file)) return unrun(dotted(unbidi(unmarked(fs.readFileSync(file + '.txt', 'utf8')))));
   const src = mended(file);
-  try { return unrun(dotted(pdfTextOf(file, src))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+  try { return unrun(dotted(unbidi(pdfTextOf(file, src)))); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 /* the pages (from 0) that hold a picture, from pdfimages -list: an image no thinner than one to five (a margin strip is not one) */
 const picturedPages = list => new Set(String(list).split('\n').slice(2).map(l => l.trim().split(/\s+/)).filter(c => +c[3] > 0 && +c[4] > 0 && Math.min(+c[3], +c[4]) / Math.max(+c[3], +c[4]) >= 0.2).map(c => +c[0] - 1));
@@ -1245,4 +1248,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
