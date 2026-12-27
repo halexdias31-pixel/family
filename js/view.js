@@ -728,7 +728,7 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
     return side.filter(q => q.v > 0).map(q => q.f).concat([hi]); };
   const solid = (box, parts) => { const [x0, y0, z0, w, d, h] = box; return parts.map(p => ({ p, at: [x0 + p[1] * w, y0 + p[2] * d, z0 + p[3] * h, p[4] * w, p[5] * d, p[6] * h] }))
     .sort((a, b) => (a.at[0] + a.at[1] + a.at[2]) - (b.at[0] + b.at[1] + b.at[2])).map(q => (q.p[0] === 'c' ? cyl : faces)(...q.at).map(poly).join('')).join(''); };
-  const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [];
+  const { w: W, d: D, h: H } = Pl.room, objs = [], keyed = [], over = [], taps = [];
   const parts = bare ? [] : [[[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], [[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], [[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]].map(poly);
   Pl.places.forEach(p => { if (!(bare && p.holds.length)) keyed.push({ key: [p.x, p.z, 0], html: pill_('obj', { attrs: { class: 'room-place', role: null, tabindex: null, 'data-room-place': p.k, 'data-room-u': p.ui, 'data-room-f': p.fi }, html: faces(p.x, 0, p.z - I.slab, p.w, p.d, I.slab).map(poly).join('') }) });
     const fit = Math.min(1, p.w / Math.max(1, p.holds.reduce((n, t) => n + t.w, 0))); let tx = p.x;
@@ -745,7 +745,12 @@ const roomIso_ = (Pl, R, bare) => { const I = ROOM_ISO_, k = I.width / Math.max(
   const u = I.tap * (r - l) / I.width;
   objs.forEach(o => { const r = o.r, name = String(o.t.name), shape = roomShape_(R, o.t), hw = Math.max(r.w, u), hh = Math.max(r.h, u), hit = [r.x + (r.w - hw) / 2, r.y + (r.h - hh) / 2, hw, hh];
     over.push({ key: o.key, html: pill_('obj', { attrs: { 'aria-label': name, 'data-room-name': name, 'data-room-i': o.t.i, style: 'touch-action:none;cursor:grab', 'data-room-box': [r.x, r.y, r.w, r.h].map(n1).join(' '), 'data-room-size': boxOf(o).slice(3).map(n1).join(' '), 'data-room-shape': JSON.stringify(shape), 'data-room-hit': bare ? null : hit.map(n1).join(' ') },
-      html: (bare ? '' : '<rect x="' + n1(hit[0]) + '" y="' + n1(hit[1]) + '" width="' + n1(hw) + '" height="' + n1(hh) + '" fill="transparent" stroke="none"></rect>') + solid(boxOf(o), shape) }) }); });
+      html: solid(boxOf(o), shape) }) });
+    if (!bare) taps.push({ key: o.key, html: '<rect class="room-hit" data-room-for="' + o.t.i + '" x="' + n1(hit[0]) + '" y="' + n1(hit[1]) + '" width="' + n1(hw) + '" height="' + n1(hh) + '" fill="transparent" stroke="none"></rect>' }); });
+  /* TAP AREAS BENEATH EVERY DRAWING (owner, 27 Dec: the stationery pot's tap selected the desk lamp, the dumbbells' a shelf): an object's
+     finger-sized area is drawn under the whole picture, so wherever a drawn thing shows, the tap is that thing (the drawing's own order
+     decides), and an area only catches the empty margin round its object. roomTapOf_ reads it. tools/checks/room-tap-order.js */
+  taps.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).forEach(o => parts.push(o.html));
   /* painter's order from the geometry (owner, 26 Dec: the shelf above covers what stands below it): each stack, low to high, a board then what stands on it */
   keyed.concat(over).sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).forEach(o => parts.push(o.html));
   return pill_('fig', { attrs: { viewBox: [l, top, r - l, bot - top].map(n1).join(' '), 'aria-label': Pl.places.filter(p => p.holds.length).map(p => p.name + ': ' + p.holds.map(t => t.name).join(', ')).join('; ') }, html: parts.join('') }); };
@@ -782,7 +787,7 @@ const roomSize_ = (r, s, up) => { const x = s.k === 'o' ? r.objects[s.i] : s.k =
   else if (s.k === 'u') { const n = x.shelves.length, g = (x.height - (x.base || 0)) / n; if (up ? n >= MEASURE_.roomShelvesMax : n <= 1) return; if (up) x.shelves.push(Object.assign({}, x.shelves[0])); else x.shelves.pop(); x.height = roomCm_((x.base || 0) + g * x.shelves.length); }
   else x.w = roomCm_(up ? x.w * MEASURE_.roomStep : x.w / MEASURE_.roomStep); };
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target; if (!t) return; const f = t.closest('form'); if (!f || !f.querySelector('.room-out')) return;
-  const add = t.closest('[data-room-add]'), act = t.closest('[data-room-act]'), g = t.closest('.room-out [data-room-name], .room-out [data-room-place]');
+  const add = t.closest('[data-room-add]'), act = t.closest('[data-room-act]'), g = roomTapOf_(t);
   if (add) { e.preventDefault(); const a = add.getAttribute('data-room-add'); roomEdit_(f, (r, R) => { const n = k => (r[k] || []).length + 1;
       if (a === 'u') { r.units.push(JSON.parse(JSON.stringify(Object.assign({}, R.units[0], { name: R.units[0].name + ' ' + n('units') })))); ROOM_SEL_ = { k: 'u', i: r.units.length - 1 }; }
       else if (a === 's') { r.surfaces.push(Object.assign({}, R.surfaces[0], { name: R.surfaces[0].name + ' ' + n('surfaces') })); ROOM_SEL_ = { k: 'f', i: r.surfaces.length - 1 }; }
@@ -794,7 +799,10 @@ document.addEventListener('click', e => { const t = e.target && e.target.closest
   ROOM_SEL_ = g.hasAttribute('data-room-i') ? { k: 'o', i: +g.getAttribute('data-room-i') } : g.getAttribute('data-room-u') ? { k: 'u', i: +g.getAttribute('data-room-u') } : { k: 'f', i: +g.getAttribute('data-room-f') };
   roomRoom_().then(R => { if (R) roomDraw_(f, R); }); });
 /* an object dragged by finger or mouse: dropped on a place (or the nearest one), it stays there */
-document.addEventListener('pointerdown', e => { const g = e.target && e.target.closest && e.target.closest('.room-out [data-room-i]'); ROOM_DRAG_ = g ? { i: +g.getAttribute('data-room-i'), x: e.clientX, y: e.clientY, g, moved: false } : null;
+/* WHAT A TAP IS ON: the drawn object or place under the finger, else the object whose tap area (beneath every drawing) it fell in */
+const roomTapOf_ = t => { if (!t || !t.closest) return null; const g = t.closest('.room-out [data-room-name], .room-out [data-room-place]'); if (g) return g;
+  const h = t.closest('.room-out .room-hit'), o = h && h.closest('.room-out'); return o ? o.querySelector('[data-room-name][data-room-i="' + h.getAttribute('data-room-for') + '"]') : null; };
+document.addEventListener('pointerdown', e => { const g0 = roomTapOf_(e.target), g = g0 && g0.hasAttribute('data-room-i') ? g0 : null; ROOM_DRAG_ = g ? { i: +g.getAttribute('data-room-i'), x: e.clientX, y: e.clientY, g, moved: false } : null;
   if (g && e.pointerId != null && g.setPointerCapture) try { g.setPointerCapture(e.pointerId); } catch (x) {} });
 document.addEventListener('pointermove', e => { const d = ROOM_DRAG_; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > MEASURE_.roomDragPx) d.moved = true;
   if (d.moved) d.g.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
