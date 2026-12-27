@@ -299,7 +299,11 @@ function nextStepsNow_(tasks) {
   /* A STEP ONLY FOR THOSE SIGNED IN (live, 26 Dec: a guest on Person was asked "min capacity" before any card, the Sign in card among them): signed out, a detail of kinds that open to no guest (their `audience`), declaring none of its own, is asked of nobody. tools/checks/finder-person.js */
   const guestIn = new Set(USER ? [] : tasks.filter(guestShared_).map(detailKind_)); /* a kind the guest holds a card of here, shared with the guest account (a post, owner 26 Dec), opens to them. tools/checks/posts.js */
   const shut = f => !USER && !f.audience && !!f.kinds && f.kinds.every(k => !guestIn.has(k) && [].concat((KINDS_()[k] || {}).audience || []).indexOf('anyone') === -1);
+  /* THE COUNTRY BEFORE ANY STAGE (owner, 26 Dec: key stage is a UK term): while cards in view differ by country and none is chosen, no school
+     step (a key stage, an exam, a level) is asked; each country's own are asked once it is (shell.js schoolOwn_). tools/checks/country-stage.js */
+  let differ = null; const countryFirst = () => { if (differ === null) { const ks = new Set(); tasks.forEach(x => { const c = curriculumOf_(x).country; if (c && c.length) ks.add(c.join('|')); }); differ = asked.indexOf('country') === -1 && ks.size > 1; } return differ; };
   const scan = full => stepOrder_().forEach(step => { if (none(step) || shut(step)) return;
+    if (step.school && countryFirst()) return;
     if (step.before && STUFF.filters.some(c => c.detail === step.before && c.value !== ANY_)) return; /* ASKED ONLY BEFORE (`before`, schema.json: a country's view is no choice once a paper is chosen, owner 25 Dec: Brazil under an Edexcel paper). tools/checks/card-no-topic.js */
     if (step.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(step.detail)) || asked.indexOf(step.detail) !== -1 || (full && stepNot_(step)) || !underOpen_(step, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(step, x).length)) return;
@@ -428,6 +432,14 @@ const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'ta
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
 const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
+/* A ROW BEING ADDED, DRAWN AT ONCE among its kind's asked rows until they hold it, or its save fails (live walk, 27 Dec). tools/checks/new-task-own-card.js */
+const ASK_PENDING_ = {};
+const askTitles_ = (rows, t) => rows.filter(r => r && r.title === t).length;
+const askPendingWith_ = (k, rows) => rows.concat((ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had)).map(p => p.row));
+const askOwn_ = k => (DATA[askKeep_(k)] || []).filter(r => r && !r._pending);
+const askPendingAdd_ = (k, title) => { const p = { title, had: askTitles_(askOwn_(k), title), row: Object.assign({ id: 'pending-' + Date.now() + title, title, _pending: true }, ((KINDS_()[k] || {}).ask || {}).stamp) };
+  (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); return p; };
+const askPendingDrop_ = (k, p) => { ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(q => q !== p); keep_(askKeep_(k), askPendingWith_(k, askOwn_(k))); };
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
@@ -437,7 +449,7 @@ function kindAsks_(tag) {
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
-    .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
+    .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), askPendingWith_(k, [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {})))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
    `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.detail`, while that record is in hand —
@@ -522,8 +534,8 @@ function actsPart_(x) {
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownTask_(x)) && (!t.listen || !!(window.SpeechRecognition || window.webkitSpeechRecognition)) /* Speakable: only where the browser can listen */ && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */ && (!t.when || !!(typeof globalThis[t.when] === 'function' && globalThis[t.when](x))) /* an action's own test (schema.json actions `when`: Print, E-ink) */;
-  const sh = T.filter(may).findIndex(t => t.tap === 'share'), sch = schemeTag_(x, k, on);
-  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Share, Share last */
+  const sh = T.filter(may).findIndex(t => t.tap === 'send'), sch = schemeTag_(x, k, on);
+  const row = pill_('row', { data: { toggles: true }, html: [].concat(...T.filter(may).map((t, i) => [i === sh ? sch : '', pill_('choice', { do: 'card-tool', data: Object.assign({ k, t: t.tap }, x.language ? { lang: x.language } : {}) /* the words' own language for Read aloud and Speakable */, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })]), sh < 0 ? [sch] : []) }); /* the Mark scheme tag before Send, Send last */
   /* A QUESTION'S MARK SCHEME IS READ ON ITS OWN CARD (owner, 24 Dec): one Mark scheme tag where the question has one (learn.js learnSchemeOf_),
      tapped to open its scheme under the card as every tool opens, tapped again closed (schemeTag_, in the row above). tools/checks/scheme-card.js */
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
@@ -553,7 +565,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
 /* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
    ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
    its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
-const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomShelvesMax: 20, roomDragPx: 8, roomSelStroke: 3, roomStep: 1.25 };
+const MEASURE_ = { legoSaveMs: 800, ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 }, keepMax: 2000, keepMs: 60000, enterKey: 13, speedMs: 240, roomShelvesMax: 20, roomDragPx: 8, roomSelStroke: 3, roomStep: 1.25, roomStepSrc: 'the room organiser\'s own step in cm (room-fit, 26 Dec)' };
 const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
   return on === 'ruler'
   ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -826,6 +838,7 @@ const cardSaid_ = n => { const k = n.cloneNode(true); if (k.dataset && k.dataset
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
+  if (t === 'send') { sendTap_(el); return; } /* SEND ACTS AT ONCE (owner, 26 Dec): the phone's share sheet, never a part that opens (js/learn.js sendTap_) */
   /* PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; backend post-account.gs postDocketAddressOf_): one's own Docket's address, asked when tapped, shown
      under one's own card to copy; never kept on the page. docs/siri.md. */
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
@@ -859,6 +872,7 @@ function entry_(send, then) {
 document.addEventListener('submit', e => {
   if (e.target && e.target.dataset && e.target.dataset.share != null) { e.preventDefault(); const k = e.target.dataset.share, x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
     if (x) { taskShareTyped_(x, e.target.elements.w && e.target.elements.w.value); e.target.reset(); } return; }
+  if (e.target && e.target.dataset && e.target.dataset.sheet != null) { e.preventDefault(); sheetTap_({ dataset: { key: e.target.dataset.sheet, op: 'send', w: e.target.elements.w && e.target.elements.w.value } }); e.target.reset(); return; }
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();

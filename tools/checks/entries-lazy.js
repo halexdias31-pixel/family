@@ -28,7 +28,7 @@ function run(read, tracked, p) {
   let it = read('backend/items.gs'); if (p === 'mode') it = it.replace('return entriesOne_(row, body.keys);', 'return entriesOne_({ id: body.person }, body.keys);');
   const noop = () => ({}), T = vm.createContext({ S: v => (v == null ? '' : String(v)), authWhoIs_: t => (t === 'tok-a' ? { id: 'PA' } : null), errOf_: (m, w) => ({ error: m, why: w }),
     taskViewer_: r => r, text_: k => k, entriesOne_: (who, keys) => ({ who: who && who.id, keys }) });
-  ['taskReadOf_', 'taskWrite_', 'taskEvent_', 'taskSet_', 'taskTimeline_', 'taskDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_'].forEach(n => { T[n] = noop; });
+  ['taskReadOf_', 'taskWrite_', 'taskEvent_', 'taskSet_', 'taskTimeline_', 'taskDocket_', 'printAnswer_', 'sheetAnswer_', 'pushAnswer_', 'einkAnswer_', 'payAnswer_', 'textAnswer_', 'print3dAnswer_', 'supplierAnswer_' /* backend/adapters.gs */].forEach(n => { T[n] = noop; });
   try { vm.runInContext(fn(it, 'taskAnswer_') + 'this.ta = taskAnswer_;', T);
     const g = T.ta({ token: 'tok-a', mode: 'entries', keys: ['Q-1'], person: 'PB' });
     if (!g || g.who !== 'PA' || String(g.keys) !== 'Q-1') out.push('backend/items.gs mode entries does not answer the token\'s own person for the keys asked: ' + JSON.stringify(g));

@@ -143,7 +143,36 @@
    "E-ink shows the card as it looks (owner, 26 Dec): tapping e-ink on any card (image, question, task) draws that card in black and white on the Waveshare screen.",
    "Games are each their own card (owner, 26 Dec): no console card holding games; each game is a card reached through the Finder like any other (replaces the earlier one-console idea).",
    "Speed reader is a task (owner, 26 Dec): you make a task and choose the text to read in it; it reads with you, with play and pause as tags. Not a button.",
-   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap."
+   "No button opens more buttons (owner, 26 Dec): every tag does its one job in one tap.",
+   "LEGO box (25 Dec): the recommended box is the Really Useful Box 9 litre clear (published inner size 335 × 210 mm), used as the ruler; until it is bought, a white A4 sheet (297 × 210 mm) is the ruler.",
+   "Past paper bundles in the shop (owner, 26 Dec): each past paper is an item a person can order printed and posted; a bundle is the papers a Finder path selects (e.g. AQA Combined Science Higher Biology, last 5 years), not a list typed by hand, ordered in one payment and one delivery. Printed in the site's own format, as cards already look on the site. Purpose now: the owner posts students the papers they need before their exams so they don't have to print them.",
+   "Posts are tasks (owner, 26 Dec): a post is a task you make with a picture (and words); nothing separate is built. A feed is just the Finder: people reach posts through its derived steps like any other cards, never through a hand-made feed page. Public as decided for the social feed.",
+   "One Send tag (owner, 26 Dec): Share, Print and e-ink are one Send tag that opens the phone own share sheet with a picture/PDF of the card; printing (AirPrint) and apps come from the phone; the e-ink screen appears there through a one-time iPhone Shortcut \"Send to e-ink\". Replaces separate Share/Print/e-ink tags.",
+   "E-ink look is derived, never hand-made (owner, 26 Dec): one mechanism turns any card into what the Waveshare screen shows well (its size, black and white, dithering or line drawing as the old icon sync did); on the site the card looks as it is, on the screen it is reformatted automatically.",
+   "Games as cards (owner, 26 Dec): 4-player chess, normal chess, hometown racer, Flappy Bird, Super Mario Bros. and Halo CE (from the owner Drive, an Xbox XISO, played in a browser Xbox emulator), each its own card reached through the Finder; ROM and disc games playable only on the owner account.",
+   "Posts are public for anyone (owner, 26 Dec): every task with a picture is a public post, whoever made it (children included); there is no per-task choice. Uploading files and pictures onto your own tasks is on for everyone.",
+   "Make it flammable, not marketed (owner, 26 Dec): growth is never forced or marketed; the work is to make every part so well thought out and frictionless that one client is enough for it to spread by itself (a recommendation). So the quality of every part of the experience is the work, never a distraction from it; Claude never tells the owner not to worry about polishing a part.",
+   "The learning web can always get deeper without breaking (owner, 26 Dec): arbitrariness is killed in rounds, never all at once, so the web is built so a premise can later be derived from something deeper without rebuilding anything above it. Each step rests on what earlier steps say (their claims), never on how those were reached; turning a premise into a derived step only adds steps underneath it, and everything that follows stays as it is. The same holds for merging two premises into one or renaming one.",
+   "Learning web roots, first round (owner, 26 Dec): Claude picks the fewest premises for now (maths from one premise, \"one more\"; English from its sounds), knowing they will be broken down further later without breaking anything. Everything derives from one source of truth; where a step seems to come from two, one of them derives from the other, so each step has one route and the web is a tree under one root.",
+   "A library, not Duolingo (owner, 26 Dec): the site is a library you navigate yourself through the Finder, which makes you know what area and level you are at instead of doing questions blind. Never suggest or build pushed learning: no \"next step\" chosen for you, no mistakes coming back on their own, no streaks or nudges.",
+   "A history of questions done, shareable (owner, 26 Dec; to be workshopped): the old Sunday email returns in an integrated form, roughly a task holding the history of the questions someone has done, which they can optionally share with parents. Shape not decided; do not build it until the owner workshops it.",
+   "Video lessons are part of the lesson task (owner, 26 Dec): an online lesson opens its video call straight from the lesson task itself; no outside links to send. Build now.",
+   "A thought, not decided (owner, 26 Dec): an outside service that makes hardware (circuit boards made and assembled, metal or plastic parts machined, kits) the way Lulu prints paper, since hardware is the one thing the owner cannot make himself. Eventually; not to build yet.",
+   "Live class screen (owner, 26 Dec): in a group lesson of any size, the teacher sees every student answer to the current card as they type it, so who is stuck shows at once; part of the lesson task.",
+   "Lessons recorded as tasks (owner, 26 Dec): an online lesson recording is saved automatically to the site Drive and kept on the lesson task to rewatch, seen only by that lesson own people.",
+   "Reels (owner, 26 Dec): some videos the owner adds are reels, which is just a detail on a video task. People reach reels through the Finder like everything else; once there, opening one plays it and they swipe up and down between reels with the same swipe the site already uses. No separate reels page.",
+   "Taxonomy is knowledge too (owner, 26 Dec): beside the derived learning web (logic, one thing from another), the library holds recorded collections (taxonomy): chemical elements, substances, reactions, experiments, scriptures and other texts, manuscripts and fragments (with their images where a public source allows), historical figures and timelines, Egyptian items, car models and their parts (with prices and manuals, for mechanics teaching). Each is reachable through the Finder like everything else and read by topics that use it; the collections retired on 25 Dec (manuscripts, figures, timeline, works, car models, the full Bible tab) come back that way.",
+   "Stages belong to their country (owner, 26 Dec): key stage is a UK term, so it is never asked before the country. The Finder asks the country (or the jurisdiction) first, and only then that country's own stages and names: KS1–KS5 and GCSE/A-level for England, Ensino Fundamental anos/Ensino Médio, SAEB and ENEM for Brazil. Shared levels across countries come only from the international scale (UNESCO ISCED), never from one country's terms.",
+   "No generated buttons (owner, 26 Dec): nothing makes a button per person or per item. Sharing is one typed tag, \"Share with…\", that works like Write…: tap it, type an account's name or handle, press enter, and the task is shared with that account; suggestions come only from people the account is linked to (a child: their family and their own tutors). Send stays the one tag that sends a card out of the site.",
+   "Email Print (owner, 26 Dec): the owner's Epson prints by Epson Connect Email Print; the site emails a PDF to the printer's address, kept only as the Script Property EPSON_PRINT_EMAIL, owner only.",
+   "New task waits at the bottom (owner, 26 Dec, like Google Tasks): making a task is never a button; the last card of any list of the viewer's own tasks is a blank task already waiting to be made: type its title and press Enter, and it becomes a task.",
+   "Symbols, not words, on tags (owner, 26 Dec): card tags are small grey text symbols (never emoji, forced to text style). One set: ✎ Write (any card that takes writing), ◁ Read aloud, ✐ Draw, ◉ Speak (a card that asks for an answer), § Mark scheme (a card with a mark scheme), ◷ When (a card that can have a date), @ Share with… (a shareable card), + Upload and × Delete (the viewer's own), ↗ Send (every card). Only the symbol shows on the card, never its word beside it; the word is kept only as its accessible name (screen readers, long-press). A symbol that takes text opens a box in place; one that acts does so at once. Settled (owner, 26 Dec): every card has the whole set (✎ ◁ ✐ ◉ ◷ ↗, and § where a mark scheme exists), plain tasks included; only the viewer's own items also get + Upload, @ Share with… and × Delete, so a library question never has those three. Two rules, nothing per kind. Still open with the owner: how Mark scheme shows.",
+   "No Submit: Enter sends (owner, 26 Dec). Typing in ✎ and pressing Enter sends and marks the answer; a drawing or spoken answer is sent with the same Enter (or Enter on an empty ✎ sends what the card holds). There is no ✓ Submit symbol.",
+   "Video in the picture's place (owner, 26 Dec): a video lesson's card is its title plus the video where a question's picture goes; tapping it joins the call, as tapping a film's picture plays it; no Call tag.",
+   "A task's details (owner, 26 Dec, like Google Tasks): When (date), Due by (deadline), Repeats, Place (typing 'online' gives the card its video call in the picture's place), People, Price, Seats (capacity), Files (+, each a chip with its name, many, any type; the first picture or video attached becomes the card's picture), Link (one), Notes, Done, Paid. No Subject detail (a list of subjects would be arbitrary; the Finder derives areas), no Reminder. How long (duration) and Quantity are details too (owner, 26 Dec). Each shows as a chip only when set.",
+   "Languages on the learning web come from one meaning layer, an interlingua (owner, 26 Dec). Under every language sit the meanings: the semantic primes every language has a word for (I, you, someone, something, good, bad, do, happen, before, after, because, not…). Steps about ideas (what a naming word is, what past means) are written once on the meanings. Each language only names them, and its words, sounds and grammar are read from shared public sources (concepts: Open Multilingual WordNet / Wikidata; grammar: Universal Dependencies; sounds: IPA / PHOIBLE), checked by hand, never written per language. Order: Logos → meanings → spoken language is made of sounds → each language.",
+   "Deepen-safe (owner, 26 Dec): a step stores only the one step it rests on, word for word. A deeper step goes in between and re-parents only the step just above it; a reworded step keeps its old words as 'was'. Nothing built on top changes. Only a step found to rest on the wrong thing moves, together with what's built on it.",
+   "No Google Calendar sync (owner, 26 Dec: it complicates things). Placeholder adapters, switched off until the owner adds keys: Twilio texts, Stripe (check what already exists), Craft Cloud 3D-print quotes, a kit-supplier slot."
   ],
   "Docket": [
    "Docket is just a name, not a kind or a screen (owner, 9 and 10 Dec): there is no My tasks category; made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks, reached as Task › Whose › Made by me (or Shared with me); the docket kind folds into ordinary tasks.",
@@ -274,7 +303,10 @@
    "Theology and ethics as a secular study (owner, 22 Dec): the web records what each tradition or thinker holds (\"Orthodoxy teaches X\") as observations, never asserting the claim itself; every tradition can sit side by side.",
    "Records live in the web and exist only because a derived topic needs them (owner, 22 Dec; that is the only reason): icons, books and writings (the Bible, the Church Fathers, set texts, textbooks) are records inside the learning web, under the topics that need them, found through the Finder like anything else, never separate sections. A person's own task pointing at something does not justify a record: personal content stays inside that person's own task. None is added just because it is wanted; records join as the web reaches topics that need them, so the selection grows from the web, not from a hand-picked list.",
    "Tools, games and films follow the same rule (owner, 22 Dec): a tool or game (calculator, LEGO verifier, room organiser, Imposter, print and post) exists only because a derived topic uses it (the calculator from arithmetic, Imposter from word meaning), or because it acts on a person's own things (widened, 22 Dec: the room organiser on your room, the LEGO verifier on your builds), so those stay. A film, video or reel is a record and stays only if a topic needs it; anything with no topic needing it goes, and films no topic uses are made inactive, not deleted. Chess: played games are recorded events under a chess topic the web derives from the rules of chess (moves, check, mate); until that topic exists, chess stays as it is.",
-   "Order of growth is measured, never picked (owner, 22 Dec): languages are added most-spoken first (by speakers worldwide); countries' curricula and past papers largest first (by number of students)."
+   "Order of growth is measured, never picked (owner, 22 Dec): languages are added most-spoken first (by speakers worldwide); countries' curricula and past papers largest first (by number of students).",
+   "The Finder is the only way through the learning web (owner, 22 Dec): the student chooses what to do by navigating it; no automatic next topic, no mastery state, no scheduled review, no moving on after answering.",
+   "A question's state is only its own mark (owner, 22 Dec): unanswered, answered (not yet markable), correct (all marks) or incorrect; the Finder offers it as a step like any other detail, derived from the person's own answers.",
+   "The learning web covers every subject from the fewest premises (owner, 22 Dec): each subject starts from the simplest presuppositions (maths: a series of numbers) and works out every next topic logically from earlier ones; fewest sources of truth, everything else derived."
   ],
   "Sources and records": [
    "Imports: one machine for every paper in every country (owner, 9 and 22 Dec): past papers and worksheets from any publisher, board or country go through the same reader, presenter and marker. It is slow to make it good on the first source (UK papers), but every source after that costs little, because each fault fixed teaches the machine for all. Every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository; no code names a source: how its papers read (`read`), its spec codes (`spec_code`) and its own sets are properties of its entry (tools/checks/source-ratchet.js, allowlist tools/source-ratchet.json, only shrinks). Made by for imported items is the source or company, recorded per item. Paper sources are not items.",
@@ -419,7 +451,7 @@
    "status": "progress",
    "name": "One importer for every source",
    "say": "Papers, worksheets, mark schemes: each new source one entry in sources.json.",
-   "where": "data/settings/sources.json"
+   "where": "data/settings/settings.json"
   },
   {
    "id": "sats",
@@ -427,7 +459,7 @@
    "status": "progress",
    "name": "KS1/KS2 SATs complete from 2016",
    "say": "Reading papers with their booklets.",
-   "where": "data/settings/sources.json"
+   "where": "data/settings/settings.json"
   },
   {
    "id": "edexcel-higher",
@@ -568,7 +600,7 @@
   {
    "id": "notifications",
    "area": "Docket, food and exercise",
-   "status": "parked",
+   "status": "built",
    "name": "Notifications are Docket items due now",
    "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone; still to figure out (owner, 13 Dec).",
    "where": "backend/push.gs"
@@ -651,7 +683,7 @@
    "status": "progress",
    "name": "Chess with friends",
    "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
-   "where": ""
+   "where": "js/games.js"
   },
   {
    "id": "games",

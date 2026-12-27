@@ -33,8 +33,9 @@ function bookRoom_(books) {
 /* every book the backend writes, by name -> id (ids from Script Properties, never the repository) */
 function bookIds_() {
   const p = PropertiesService.getScriptProperties(), out = { Ledger: ledgerId_() };
-  const q = p.getProperty('LIB_QUESTIONS_ID'), f = p.getProperty(FIGS_.prop);
-  if (q && q !== out.Ledger) out.Questions = q;
+  const f = p.getProperty(FIGS_.prop);
+  /* (every questions book, by board: backend/question-books.gs) */
+  const qs = qBookIds_(); Object.keys(qs).forEach(k => { if (qs[k] !== out.Ledger) out[k] = qs[k]; });
   if (f) out.Figures = f;
   return out;
 }

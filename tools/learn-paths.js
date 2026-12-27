@@ -18,7 +18,7 @@ const OUT = path.join(ROOT, path.dirname(LIBRARY.question.slices), 'path');
 async function walk() {
   /* nothing here is fetched but the library itself: no path file (this writes them), no warming, no paper's words */
   learnPathView_ = () => null; learnPathAsk_ = () => {}; nextWarm_ = () => {}; learnPrefetch_ = () => {}; learnWords_ = () => {};
-  let need = false; learnWant_ = items => { if (learnSlicesNeed_(items).length) need = true; };
+  let need = false; learnWant_ = items => { if (learnSlicesNeed_(items).length || learnLazyWant_().length) need = true; }; /* a group not yet in hand (learn.js learnLazyOn_): the Finder asks the library there */
   let cap = null; const rowsWas = nextRows_; nextRows_ = function (all, items, f, listed) { cap = { all, items, f, listed }; return rowsWas.apply(this, arguments); };
   SIGN.step = 'guest';
   learnLoad_(); for (let i = 0; i < 600 && !LEARN.index; i++) await new Promise(r => setTimeout(r, 100));

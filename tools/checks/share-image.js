@@ -6,8 +6,8 @@ const vm = require('vm');
 function faults(read, plant) {
   let ln = read('js/learn.js');
   if (plant === 'raw') ln = ln.replace("imageAttr_('background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily)", "'background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily");
-  const a = ln.indexOf('const imageAttr_ = '), b = ln.indexOf('function imageTap_(');
-  if (a < 0 || b < 0) return ['js/learn.js has no imageAttr_ … imageTap_ (Share as image)'];
+  const a = ln.indexOf('const imageAttr_ = '), b = ln.indexOf('function sendTap_(');
+  if (a < 0 || b < 0) return ['js/learn.js has no imageAttr_ … sendTap_ (Send)'];
   const { JSDOM } = require('jsdom'), W = new JSDOM('<article class="card"><p>A &amp; B</p></article>').window;
   let src = '';
   const C = { document: { styleSheets: [] }, LEARN_: { shotW: 300, shotH: 200 }, XMLSerializer: W.XMLSerializer, encodeURIComponent,

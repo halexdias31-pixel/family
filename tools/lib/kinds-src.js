@@ -7,7 +7,7 @@ const KINDS = 'data/settings/kinds.json'; /* its old name, kept as the kinds' na
 /* kindsJson(): kinds.json, fresh each call. */
 /* AN ACTIVITY THAT DEFINES ITS ITEMS (owner, 10 Dec: everything is a task; kinds.json activities.<a> with `is`: question, icon, video) is read by
    every tool as a kind of that name (its rows are tasks carrying the activity, js/shell.js recOf_); `kindsRaw` is the file as written. */
-const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead'];
+const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead', 'collection', 'writings'];
 /* THE PARTS A KIND DECLARES IN THE SCHEMA (schema.json kinds.<k>): laid on the kinds as every tool reads them. */
 const PARTS = ['sheet', 'list', 'order', 'with', 'facts', 'sample', 'source', 'items', 'ask', 'verbs'];
 const layOn = (j, S) => { Object.keys((S || {}).kinds || {}).forEach(k => PARTS.forEach(p => { const v = (S.kinds[k] || {})[p]; if (v !== undefined && (j.kinds || {})[k]) j.kinds[k][p] = JSON.parse(JSON.stringify(v)); })); return j; };

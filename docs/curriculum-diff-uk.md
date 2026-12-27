@@ -20,7 +20,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | maths questions tagged | 22601 of 25313 | 22601 of 25313 |
-| distinct nodes tagged | 2508 | 2508 |
+| distinct nodes tagged | 2520 | 2520 |
 | generated questions | 3254 | 3254 |
 
 ### split (340)
@@ -710,7 +710,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 32018 of 41439 | 32018 of 41439 |
-| distinct nodes tagged | 2508 | 2508 |
+| distinct nodes tagged | 2520 | 2520 |
 | generated questions | 6692 | 6692 |
 
 ### split (794)
@@ -2172,8 +2172,8 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| english questions tagged | 21093 of 22046 | 21093 of 22046 |
-| distinct nodes tagged | 2508 | 2508 |
+| english questions tagged | 21099 of 22052 | 21099 of 22052 |
+| distinct nodes tagged | 2520 | 2520 |
 | generated questions | 6228 | 6228 |
 
 ### split (342)

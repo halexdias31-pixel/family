@@ -84,13 +84,10 @@ function ledgerBackup_() {
   try { folder = DriveApp.getFolderById(S(props.getProperty('BACKUP_FOLDER_ID'))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder) { folder = DriveApp.createFolder('@family. Ledger backups'); props.setProperty('BACKUP_FOLDER_ID', folder.getId()); }
   const day = tzNow_('yyyy-MM-dd'), name = 'Ledger ' + day;
-  if (!folder.getFilesByName(name).hasNext()) DriveApp.getFileById(ledgerId_()).makeCopy(name, folder);
-  const all = [], it = folder.getFiles();
-  while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName())) all.push(f); }
-  all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
-  /* the owner's settled way (data/settings/settings.json choices): choices:copies. because: owner */
-  const binned = all.slice(SHARED_SETTINGS.safety.keepDays);
-  binned.forEach(f => f.setTrashed(true));
+  /* A COPY ONLY WHEN THE LEDGER CHANGED since the last one (owner, 26 Dec: work runs when something needs it, never because a clock says so) */
+  const changed = S(DriveApp.getFileById(ledgerId_()).getLastUpdated().getTime()) !== S(props.getProperty('BACKUP_LEDGER_AT'));
+  if (changed && !folder.getFilesByName(name).hasNext()) { DriveApp.getFileById(ledgerId_()).makeCopy(name, folder); props.setProperty('BACKUP_LEDGER_AT', S(DriveApp.getFileById(ledgerId_()).getLastUpdated().getTime())); }
+  const trim = ledgerCopiesTrim_(folder), all = trim.kept, binned = trim.binned;
   /* AND THE FIGURES BOOK (backend/library-figs.gs), copied beside it on a night it grew; its copies kept as the Ledger's */
   let figs = '';
   try { const fid = S(props.getProperty(FIGS_.prop)); if (fid) { const n = String(SpreadsheetApp.openById(fid).getSheets().map(sh => sh.getLastRow()).join(','));
@@ -99,9 +96,20 @@ function ledgerBackup_() {
     fl.sort((a2, b2) => b2.getName() < a2.getName() ? -1 : 1); fl.slice(SHARED_SETTINGS.safety.keepDays).forEach(f => f.setTrashed(true)); } } catch (err) { figs = 'the Figures book was not copied (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')'; }
   /* and every book's size (backend/book-room.gs), so one nearing its limit is seen before it locks */
   let books = ''; try { books = bookSizes_(); } catch (err) { books = 'the books were not measured'; }
-  return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length, figs: figs, books: books };
+  return { copy: changed ? name : 'unchanged, no copy', kept: all.length, binned: binned.length, figs: figs, books: books };
 }
 
+/* THE LEDGER'S DATED COPIES, THE NEWEST safety.ledgerCopies KEPT (owner, 26 Dec: keep the newest 3, the rest to Drive's trash, never deleted for
+   good): only files named exactly "Ledger yyyy-mm-dd" in the backups folder, never the live Ledger (its id), whatever its name. Returns the names. */
+function ledgerCopiesTrim_(folder) {
+  if (!folder) { const fid = S(PropertiesService.getScriptProperties().getProperty('BACKUP_FOLDER_ID')); if (!fid) return { kept: [], binned: [] }; folder = DriveApp.getFolderById(fid); }
+  const live = S(ledgerId_()), all = [], it = folder.getFiles();
+  while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName()) && S(f.getId()) !== live && !f.isTrashed()) all.push(f); }
+  all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
+  const binned = all.slice(SHARED_SETTINGS.safety.ledgerCopies);
+  binned.forEach(f => f.setTrashed(true));
+  return { kept: all.slice(0, SHARED_SETTINGS.safety.ledgerCopies).map(f => f.getName()), binned: binned.map(f => f.getName()) };
+}
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
 function nightlyJob_(id, fn) {
   requestFresh_();
