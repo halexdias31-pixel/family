@@ -596,7 +596,7 @@ function docketSharedEdit_(me, sid, f, v) {
    neither is lost (the second's write had been refused as dropping the first's task). tools/checks/docket-race.js. because: should.safe */
 function docketOneWriter_(fn) {
   if (WRITE_LOCK_DEPTH_ > 0) return fn();
-  let out; withWriteLock_(() => { clearCache(); out = fn(); }, { block: true }); return jsonNow_(out); /* its answer netted outside the lock (core.gs jsonLater_) */
+  let out; withWriteLock_(() => { clearCache(); out = fn(); }, { block: true }); return typeof jsonNow_ === 'function' ? jsonNow_(out) : out; /* its answer netted outside the lock (core.gs jsonLater_) */
 }
 function postDocketImport_(body, action, began) {
   if (!body.read && WRITE_LOCK_DEPTH_ === 0) return docketOneWriter_(() => postDocketImport_(body, action, began));
