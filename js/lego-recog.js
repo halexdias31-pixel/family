@@ -326,9 +326,9 @@ const LEGO_RECOG_ = { flatEdgeMm: 6, flatEdgeMmSrc: 'a corner read a few pixels 
     var W = Math.round(mm[0] / k), H = Math.round(mm[1] / k), h = homography([[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]], c); if (!h) return null;
     var ch = img.ch || 4, out = new Uint8ClampedArray(W * H * 4), d = img.data;
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var z = h[6] * x + h[7] * y + h[8], sx = (h[0] * x + h[1] * y + h[2]) / z, sy = (h[3] * x + h[4] * y + h[5]) / z;
-      var x0 = Math.floor(sx), y0 = Math.floor(sy), o = (y * W + x) * 4; if (x0 < 0 || y0 < 0 || x0 >= img.w - 1 || y0 >= img.h - 1) { out[o] = out[o + 1] = out[o + 2] = 255; out[o + 3] = 255; continue; }
+      var x0 = Math.floor(sx), y0 = Math.floor(sy), o = (y * W + x) * 4; if (x0 < 0 || y0 < 0 || x0 >= img.w - 1 || y0 >= img.h - 1) { out[o] = out[o + 1] = out[o + 2] = out[o + 3] = K.byte; continue; }
       var fx = sx - x0, fy = sy - y0, i00 = (y0 * img.w + x0) * ch, i10 = i00 + ch, i01 = i00 + img.w * ch, i11 = i01 + ch;
-      for (var q = 0; q < 3; q++) out[o + q] = (d[i00 + q] * (1 - fx) + d[i10 + q] * fx) * (1 - fy) + (d[i01 + q] * (1 - fx) + d[i11 + q] * fx) * fy; out[o + 3] = 255; }
+      for (var q = 0; q < 3; q++) out[o + q] = (d[i00 + q] * (1 - fx) + d[i10 + q] * fx) * (1 - fy) + (d[i01 + q] * (1 - fx) + d[i11 + q] * fx) * fy; out[o + 3] = K.byte; }
     // the sheet's own edge (a corner found a pixel or two off lets the table show there) is cut away: K.flatEdgeMm each side
     var m = Math.round(K.flatEdgeMm / k), w2 = W - 2 * m, h2 = H - 2 * m, cut = new Uint8ClampedArray(w2 * h2 * 4);
     for (y = 0; y < h2; y++) cut.set(out.subarray(((y + m) * W + m) * 4, ((y + m) * W + m + w2) * 4), y * w2 * 4);
