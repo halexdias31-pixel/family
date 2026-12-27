@@ -37,3 +37,21 @@ module.exports.run = (text, tracked, plant) => { const bad = _run2(text, tracked
   if (!D.setKey || D.setKey('42218') !== '42218-1' || D.setKey('42218-2') !== '42218-2') bad.push('js/lego-data.js: a set typed as on the box (42218) is not read as 42218-1');
   return bad; };
 module.exports.breaks.push({ what: 'box number not normalised', ld: { setKey: t => t } });
+/* AND A SHEET PHOTOGRAPHED AT AN ANGLE READS ITS PIECES AT THEIR TRUE SIZE (js/lego-recog.js flatten from the sheet's four corners), and a
+   photo without the sheet takes its scale from the same pieces measured on the sheet (js/lego-check.js scaleFromSheetPieces) */
+const _run3 = module.exports.run;
+function skewed_(R, dst) { const W = 900, H = 680, img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) }, inv = R.homography(dst, [[0, 0], [297, 0], [297, 210], [0, 210]]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const z = inv[6] * x + inv[7] * y + 1, u = (inv[0] * x + inv[1] * y + inv[2]) / z, v = (inv[3] * x + inv[4] * y + inv[5]) / z;
+    let c = [60, 50, 40]; if (u >= 0 && u <= 297 && v >= 0 && v <= 210) c = u > 132 && u < 163.8 && v > 97 && v < 112.8 ? [200, 30, 20] : [240, 240, 235]; img.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4); }
+  return img; }
+module.exports.run = (text, tracked, plant) => { const bad = _run3(text, tracked, plant);
+  const R = plant && plant.rec ? Object.assign({}, require('../../js/lego-recog.js'), plant.rec) : require('../../js/lego-recog.js');
+  const LC = plant && plant.lc2 ? plant.lc2 : require('../../js/lego-check.js');
+  const img = skewed_(R, [[260, 110], [760, 80], [880, 640], [40, 600]]), sc = R.scaleFromSheet(img, R.RULERS.a4), f = sc && R.flatten(img, sc);
+  const ms = f ? (s => s.regions.map(r => R.measure(s, r, f.mmPerPx)))(R.segment(f.img, { mmPerPx: f.mmPerPx })) : [];
+  if (ms.length !== 1 || Math.abs(ms[0].len / 31.8 - 1) > 0.05 || Math.abs(ms[0].wid / 15.8 - 1) > 0.08) bad.push('js/lego-recog.js flatten: a 31.8 x 15.8 mm brick on an angled sheet does not read at its size: ' + JSON.stringify(ms.map(m => [m.len, m.wid])));
+  const mm = [31.8, 31.8, 15.8, 23.8, 7.8], b = LC.scaleFromSheetPieces(mm, mm.map(v => v / 0.25)), no = LC.scaleFromSheetPieces(mm, [100, 30, 12, 90, 4]);
+  if (!b || Math.abs(b.mmPerPx - 0.25) > 1e-6 || no) bad.push('js/lego-check.js scaleFromSheetPieces: the same pieces do not lend the sheet\'s scale, or pieces that disagree do');
+  return bad; };
+module.exports.breaks.push({ what: 'angled sheet not made flat', rec: { flatten: (img, sc) => ({ img, mmPerPx: sc.mmPerPx }) } },
+  { what: 'any pieces lend a scale', lc2: { scaleFromSheetPieces: () => ({ mmPerPx: 0.25 }) } });
