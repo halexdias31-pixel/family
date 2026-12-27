@@ -706,7 +706,14 @@ function accessMail_(to, key, vars, tail) {
     lines: emailLines_(text_(key + '-body', v) + (tail || '')), footer: text_('mail-sign-off', { brand: BRAND_NAME }) }) });
 }
 
+/* THE ANSWER'S NET AFTER THE LOCK (instant feel, 27 Dec: live, a task add's answer ran the child-name net inside the docket lock, and the net
+   re-read the whole people tab the write had just dropped, ~1 s every writer waited): an answer made while the write lock is held is kept as
+   it is (its getContent the raw JSON, for the code inside that reads it) and netted once the lock is let go (write-lock.gs withWriteLock_,
+   dopost.gs). tools/checks/net-after-lock.js. because: should.now */
+function jsonLater_(obj) { return { jsonLater: obj, getContent: () => JSON.stringify(obj) }; }
+const jsonNow_ = o => (o && o.jsonLater !== undefined ? jsonOut(o.jsonLater) : o);
 function jsonOut(obj) {
+  if (typeof WRITE_LOCK_DEPTH_ === 'number' && WRITE_LOCK_DEPTH_ > 0) return jsonLater_(obj);
   /* AFTER the write, not before it. § */
   if (POST_WROTE) { POST_WROTE = false; clearPayloadCache(); }
   if (obj && typeof obj === 'object' && WRITE_MISSES.length) {

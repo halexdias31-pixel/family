@@ -129,7 +129,7 @@ function postRun_(body, action, began) {
   /* EVERY ACTION BY NAME (1130): the handlers live in backend/post-*.gs; one that returns nothing is an unknown action, as the old chain was. */
   const actions = postActions_();
   if (Object.prototype.hasOwnProperty.call(actions, action)) {
-    const out = actions[action](body, action, began);
+    const out = (o => (typeof jsonNow_ === 'function' ? jsonNow_(o) : o))(actions[action](body, action, began)); /* (an answer kept inside a lock, netted at last: core.gs jsonLater_) */
     /* A HANDLER MAY ANSWER WITH ITS ENTRY ITSELF (step 6): sent as JSON here, as jsonOut would have. */
     if (out !== undefined) return out && typeof out.getContent === 'function' ? out : jsonOut(out);
   }
