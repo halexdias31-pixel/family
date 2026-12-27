@@ -235,6 +235,206 @@
    "claim": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
    "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
    "rule": "areas of squares on the sides, rearranged"
+  },
+  {
+   "claim": "One less is the number said just before: counting back one step.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting read backwards by one; it rests on counting, and subtracting later generalises it"
+  },
+  {
+   "claim": "Counting in steps of 2, 3 or 5 says every second, third or fifth number: 2, 4, 6 …; 3, 6, 9 …; 5, 10, 15 ….",
+   "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
+   "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one"
+  },
+  {
+   "claim": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting, with a unit of the quantity as the thing counted"
+  },
+  {
+   "claim": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures"
+  },
+  {
+   "claim": "A measure in a larger unit is written as a decimal of it: 1.25 m is 1 m and 25 cm.",
+   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "rule": "the hundredths of the larger unit are its smaller units; decimals enter as the name for those parts, not as a second parent"
+  },
+  {
+   "claim": "Money counts pence and pounds: 100p = £1, and £3.45 is 3 pounds and 45 pence.",
+   "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
+   "rule": "a unit relation like the others (100 to 1); its decimal writing follows the same way"
+  },
+  {
+   "claim": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "measuring with units whose groups are 60, 24 and 7 instead of 10; converting is multiplying or dividing by those, brought in by the grouping"
+  },
+  {
+   "claim": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
+   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "rule": "counting hours and minutes from a start; the 24-hour clock is counting on instead of restarting"
+  },
+  {
+   "claim": "A length of time is found by counting on from the start time to the end time, through the next hour.",
+   "on": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
+   "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group"
+  },
+  {
+   "claim": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
+   "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
+   "rule": "larger time units, counted as groups of days"
+  },
+  {
+   "claim": "Days between two dates are found by counting on from one date to the other, month by month.",
+   "on": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
+   "rule": "counting on across months of unequal length"
+  },
+  {
+   "claim": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "a length, the first measure, given a place"
+  },
+  {
+   "claim": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "measuring a turn as a quantity, its unit the degree (a whole turn counted as 360)"
+  },
+  {
+   "claim": "An angle less than 90° is acute, between 90° and 180° obtuse, more than 180° reflex.",
+   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "rule": "comparing an angle with a right and a half turn"
+  },
+  {
+   "claim": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
+   "rule": "a half or whole turn split into parts; the parts added make the turn"
+  },
+  {
+   "claim": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
+   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "rule": "from angles on a straight line; the triangle is brought in as the path whose turns are measured, so it needs no second parent"
+  },
+  {
+   "claim": "The angles of a polygon with n sides add to (n − 2) × 180°: it splits into n − 2 triangles.",
+   "on": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
+   "rule": "a polygon cut into triangles from one corner; counting the triangles brings in multiplying"
+  },
+  {
+   "claim": "Parallel lines cut by a straight line make equal alternate angles and equal corresponding angles.",
+   "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
+   "rule": "a turn made the same way at two lines that never meet"
+  },
+  {
+   "claim": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "rule": "lines joined end to end, counted"
+  },
+  {
+   "claim": "Quadrilaterals are told apart by their sides and angles: a square has four equal sides and four right angles; a rectangle four right angles; a rhombus four equal sides; a parallelogram two pairs of parallel sides; a trapezium one pair.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on"
+  },
+  {
+   "claim": "A shape has a line of symmetry when folding on that line makes its halves match; it has rotational symmetry of order n when it looks the same n times in one turn.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "matching a shape with its fold or turn; the turn is counted in parts"
+  },
+  {
+   "claim": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
+   "rule": "a length held fixed while turning; π is the number of diameters that go round, given here"
+  },
+  {
+   "claim": "The area of a circle is π times the radius squared.",
+   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "rule": "the circle cut into thin sectors that rearrange into a rectangle of half the circumference by the radius; area enters as that rectangle"
+  },
+  {
+   "claim": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "flat shapes as the faces of a solid, counted"
+  },
+  {
+   "claim": "The net of a 3-D shape is its faces unfolded flat; its surface area is the area of the net.",
+   "on": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
+   "rule": "unfolding the faces; area is brought in by measuring the flat net"
+  },
+  {
+   "claim": "The volume of a cuboid is how many unit cubes fill it: length times width times height; a prism is its cross-section area times its length.",
+   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "rule": "layers of the rectangle area stacked to a height; the solid is brought in as the layers"
+  },
+  {
+   "claim": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
+   "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
+   "rule": "matching shapes; enlarging brings in multiplying by the scale factor"
+  },
+  {
+   "claim": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
+   "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route"
+  },
+  {
+   "claim": "Coordinates go negative to the left of and below the origin, so a grid has four quadrants.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes"
+  },
+  {
+   "claim": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "a position reached by a turn; angles enter as how far to turn"
+  },
+  {
+   "claim": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "adding the same coordinates to every point"
+  },
+  {
+   "claim": "A reflection flips a shape in a mirror line; a rotation turns it by an angle about a centre; an enlargement scales it from a centre.",
+   "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
+   "rule": "the other moves, told apart from translation by what they keep"
+  },
+  {
+   "claim": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
+   "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
+   "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x"
+  },
+  {
+   "claim": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
+   "rule": "counting each kind separately and writing the counts in a grid"
+  },
+  {
+   "claim": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "a count drawn as a length; scales bring in grouping"
+  },
+  {
+   "claim": "A line graph plots a measure at each time and joins the points, to show how it changes.",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "bars replaced by points and joined; time is the scale along"
+  },
+  {
+   "claim": "A pie chart shares the 360° of a whole turn among the groups, each by its fraction of the total.",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "a whole of counts drawn as a turn instead of a length; fractions and angles enter as each group over the total of 360°"
+  },
+  {
+   "claim": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "counting the counts by value"
+  },
+  {
+   "claim": "A scatter graph plots two measures of each thing as coordinates, to show whether they go up together (correlation).",
+   "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
+   "rule": "each thing a point with two measures; coordinates enter as the two scales"
+  },
+  {
+   "claim": "A two-way table or Venn diagram counts things by two features at once.",
+   "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
+   "rule": "rows for one feature, columns for the other"
   }
  ]
 }
