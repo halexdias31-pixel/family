@@ -554,7 +554,13 @@ const CURRIC_NAME_ = new Map();
 const countryName_ = c => { const k = c; if (!CURRIC_NAME_.has(k)) { let n = c.toUpperCase(); try { n = new Intl.DisplayNames(['en'], { type: 'region' }).of(n) || n; } catch (e) { /* no Intl: the code */ } CURRIC_NAME_.set(k, n); } return CURRIC_NAME_.get(k); };
 const CURRIC_OF_ = new Map(); let CURRIC_LANG_ = [-1, '']; /* one answer per node list and language: thousands of questions share a few hundred lists */
 /* (A PAST PAPER OF A COUNTRY'S OWN EXAM is that country's whatever its nodes, `boards`: its exam maker's country, owner 26 Dec: Brazil's OBMEP under Brazil) */
-function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()]; if ((!d && !own) || !C) return {};
+/* A STAGE BELONGS TO ITS COUNTRY (owner, 27 Dec: Task › Read › Maths offered KS1–KS5 with no country): a card with no nodes and no exam maker
+   of a country is the country whose school years name its stage (settings.json iscedLevels school: KS1 the UK's, Ensino Médio Brazil's) */
+const STAGE_LAND_ = new Map(); const stageLand_ = v => { if (!STAGE_LAND_.size) { const sc = SHARED_SETTINGS.school || {}; Object.keys(sc).forEach(c => ((sc[c] || {}).years || []).forEach(y => { if (y.stage && !STAGE_LAND_.has(y.stage)) STAGE_LAND_.set(y.stage, c); })); STAGE_LAND_.set('', ''); }
+  /* each of its stages or levels (a task's "KS3,GCSE"): a stage's own country, a level's (its `country`, or the stage it says: GCSE says KS4) */
+  const one = t => STAGE_LAND_.get(t) || ((LEVEL_TABLE.find(l => l.level === t) || {}).country) || ((LEVEL_TABLE.find(l => l.level === t) || {}).says || []).map(w => STAGE_LAND_.get(w)).find(Boolean) || '';
+  const cs = [...new Set(String(v || '').split(',').map(t => one(t.trim())).filter(Boolean))]; return cs.length === 1 ? cs[0] : ''; };
+function curriculumOf_(x) { const d = String((x && x.dfe) || ''), C = SHARED_SETTINGS.curricula, own = C && C.boards && x && x.paper_id && C.boards[String(x.exam_board || '').trim()] || (x && !x.dfe && stageLand_(x.key_stage || x.keystage || x.level)); if ((!d && !own) || !C) return {};
   if (CURRIC_LANG_[0] !== DETAIL_PAINT_) CURRIC_LANG_ = [DETAIL_PAINT_, lang_()]; /* the language asked once a paint, never once a record (learn-paths: 1.3 s of a build) */
   const k = CURRIC_LANG_[1] + '|' + (own || '') + '|' + d; if (!CURRIC_OF_.has(k)) CURRIC_OF_.set(k, curriculumNow_(d, C, own)); return CURRIC_OF_.get(k); }
 function curriculumNow_(d, C, own) { const ids = d.split(/\s+/).filter(Boolean); if (!ids.length && !own) return {};
