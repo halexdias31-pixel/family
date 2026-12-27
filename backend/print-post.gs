@@ -25,6 +25,9 @@ const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token'
 const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, titleMax: 250, saidMax: LINE_MAX, idBase: 36 };
 
 /* ---------- LULU ---------- */
+/* THE PLACEHOLDER (access-job-luluPlaceholders26Dec.gs) is not a key: a key or secret still PASTE_HERE counts as not set. */
+const PRINT_KEY_PLACEHOLDER_ = 'PASTE_HERE';
+function printKeySet_(v) { return !!S(v) && S(v).trim() !== PRINT_KEY_PLACEHOLDER_; }
 /* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). AND ONLY LULU'S SANDBOX
    (owner, 14 Dec: test keys only; nothing is printed or charged): a base whose host is not a sandbox one is refused, nothing fetched, until
    the owner switches settings.json print `live` on. The switch is his alone. */
@@ -44,7 +47,7 @@ function luluToken_() {
   const base = luluBase_(), cache = CacheService.getScriptCache(), kept = cache.get('lulu-token:' + base);
   if (kept) return kept;
   const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
-  if (!id || !secret) throw new Error('print-off: LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set');
+  if (!printKeySet_(id) || !printKeySet_(secret)) throw new Error('print-off: fill in LULU_CLIENT_KEY and LULU_CLIENT_SECRET in Script Properties');
   const res = urlFetch_(base + PRINT_TOKEN_PATH_, printTokenAsk_(id, secret));
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { j = {}; }
   if (!j.access_token) throw new Error('lulu: no token (' + res.getResponseCode() + ')');
@@ -114,7 +117,7 @@ function printQuoteFetch_(path, opts) {
 function printPdfQuote_(pages, ship) {
   const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
   const js = r => { try { return JSON.parse(r.getContentText()); } catch (e) { return {}; } }, num = v => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
-  if (!id || !secret) return { accepted: false, why: 'LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set' };
+  if (!printKeySet_(id) || !printKeySet_(secret)) return { accepted: false, why: 'fill in LULU_CLIENT_KEY and LULU_CLIENT_SECRET in Script Properties' };
   const tr = printQuoteFetch_(PRINT_QUOTE_PATHS_[0], printTokenAsk_(id, secret));
   const token = js(tr).access_token;
   if (!token) return { accepted: false, code: tr.getResponseCode() };
