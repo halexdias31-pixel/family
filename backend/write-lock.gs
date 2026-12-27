@@ -24,21 +24,23 @@ function withWriteLock_(fn, opts) {
   if (o.yield) lockYield_(W);
   const had = !o.yield && lock.tryLock(0), mine = had || o.yield ? '' : lockWanted_(true);
   const holder = had || o.yield || typeof READ_LOG_ === 'undefined' || !READ_LOG_ ? '' : lockNowSaid_() + ' ' + lockLongSaid_(); /* asked BEFORE the wait (after it, the holder has gone) */
+  let held = had;
   if (had) { /* had at once */ }
-  else if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
-  else if (!lock.tryLock(o.wait || W.try)) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
+  else if (o.block) { try { lock.waitLock(o.wait || W.block); held = true; } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
+  else if (!(held = lock.tryLock(o.wait || W.try))) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
   if (mine) lockWanted_(false, mine);
   if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held by, before the wait) ' + holder + ' (after) ' + lockNowSaid_(), 0]); }
   const wroteBefore = POST_WROTE, h0 = Date.now();
-  lockNow_(true, W); /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it */
+  /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it; a write that went ahead
+     WITHOUT the lock says nothing (live, 27 Dec: such writes overwrote, then dropped, the real holder's note) */
+  if (held) lockNow_(true, W);
   let out;
   WRITE_LOCK_DEPTH_++;
   try {
     out = fn();
   } finally {
     WRITE_LOCK_DEPTH_--;
-    lockLong_(Date.now() - h0, W);
-    lockNow_(false, W);
+    if (held) { lockLong_(Date.now() - h0, W); lockNow_(false, W); }
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;
