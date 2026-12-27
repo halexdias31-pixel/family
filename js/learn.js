@@ -890,7 +890,12 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* the e-ink is an action tag of its own (owner, 25 Dec): einkPad_; print and post is ordered from a shop order task (orderTask_) */
+/* ONE SEND (owner, 26 Dec): the card's picture, its link, printing and the e-ink all leave by the Send tag (sendTap_), the phone's own share
+   sheet; Share with keeps only what is shared inside the site: the people it is shared with, the account box, a worksheet to a student, this phone's reminders and the
+   owner's Approve print. tools/checks/send-one.js */
+const SHARE_PARTS_ = [x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)];
+/* SHARE WITH IS OFFERED WHERE IT HOLDS SOMETHING (schema.json actions `when`). */
+function shareWith_(x) { return !!taskPills_(x); }
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `task`, mode `push`), and the secret address token the service worker (sw.js)
@@ -923,7 +928,6 @@ function pushTap_() {
 /* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
    goes into it (children never see prices): any price pill or detail is taken out first. Nothing is sent. */
-const imagePills_ = x => (x ? [pill_('choice', { do: 'task-image', text: { w: 'share-image' } })] : []);
 /* A VALUE INSIDE THE PICTURE'S XML ATTRIBUTE, ESCAPED (live walk, 26 Dec: the page's font list holds "SF Mono" in double quotes, which closed
    the style attribute, so the SVG never loaded and Share as image did nothing on every card). tools/checks/share-image.js */
 const imageAttr_ = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -933,21 +937,18 @@ const imageOf_ = card => { const c = card.cloneNode(true);
   const css = [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(q => q.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="' + imageAttr_('background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily) + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
   return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); if (!g) return no(new Error('no canvas')); g.scale(2, 2); g.drawImage(im, 0, 0); cv.toBlob(b => (b ? ok(b) : no(new Error('no png'))), 'image/png'); }; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); };
-function imageTap_(el) {
+/* SEND, THE ONE WAY OUT OF A CARD (owner, 26 Dec: Share, Print and the e-ink are one Send tag; no tag opens more tags): tapped, the card as
+   drawn becomes a PNG (imageOf_, its prices taken out) and the phone's own share sheet is handed it with the page's link, so Print (AirPrint),
+   Messages, Mail, Save and "Send to e-ink" (the owner's iPhone Shortcut, tools/eink/README.md) all come from the phone. Where a phone cannot
+   share files the picture is saved instead. Nothing is sent by the site. */
+function sendTap_(el) {
   const card = el.closest && el.closest('article.card'); if (!card) return;
   const name = (String((card.querySelector('p:not(.item)') || {}).textContent || 'card').trim().replace(/[^\w -]+/g, '').slice(0, 60) || 'card') + '.png';
+  const url = location.origin + location.pathname + pathAddr_();
   return imageOf_(card).then(b => { const f = typeof File === 'function' ? new File([b], name, { type: 'image/png' }) : null, n = typeof navigator === 'object' ? navigator : {};
-    if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name }).catch(() => {});
+    if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name, url }).catch(() => {});
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
   () => { STORE.said = { w: 'share-image-failed' }; paint(); });
-}
-/* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
-const LINK = { said: '' };
-const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'task-link', text: { w: 'share-link' } })] : []);
-function linkTap_() {
-  const a = location.origin + location.pathname + pathAddr_(), cb = typeof navigator === 'object' && navigator.clipboard;
-  const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
-  if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
 }
 /* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket task, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
@@ -1085,21 +1086,26 @@ function sheetTap_(el) {
   SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
   sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
-/* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
-   sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
-   (backend/eink.gs, the one action `task`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
-   address (the backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
-   the key. because: should.once+owner */
-const EINK = { said: '', key: '' };
+/* THE E-INK SCREEN'S SETUP, ON THE OWNER'S OWN CARD (owner, 26 Dec: a card reaches the screen by Send > "Send to e-ink", the iPhone Shortcut;
+   no E-ink tag on cards): the screen's address (typed into its installer, tools/eink/install.html), the Shortcut's send key, a new key of
+   either, and how to add the Shortcut (tools/eink/README.md). The keys are asked when opened, never kept on the page. because: should.once+owner */
+const EINK = { said: '', key: '', send: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
-/* E-INK IS AN ACTION TAG (owner, 25 Dec: as Shareable, on any card; the owner's alone): opened, "Show on e-ink" sends that card's task to his desk screen. */
+const EINK_HOW_ = 'https://github.com/halexdias31-pixel/family/blob/main/tools/eink/README.md#send-to-e-ink-the-iphone-shortcut';
 function einkable_(x) { return !!(USER && x && may_('site')); }
-function einkPad_(x) { return einkable_(x) ? pill_('row', { html: einkPills_(x).join('') }) : ''; }
-function einkPills_(x) {
-  if (!einkable_(x)) return [];
-  const show = pill_('choice', { do: 'task-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
-  if (!EINK.said) return [show];
-  return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
+function einkPad_(x) {
+  if (!einkable_(x)) return '';
+  if (askOnce_('eink:keys')) { asked_(() => api({ action: 'task', mode: 'eink', op: 'keys' })).then(r => { if (r) { EINK.key = r.key || ''; EINK.send = r.send || ''; } paint(); }, () => {}); }
+  const typed = (w, v) => pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w }), value: v } });
+  return pill_('form', { html: [EINK.said ? pill_('said', { text: EINK.said }) : '',
+    pill_('said', { text: { w: 'eink-address' } }), EINK.key ? typed('eink-address', einkAddr_(EINK.key)) : '', pill_('choice', { do: 'task-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } }),
+    pill_('said', { text: { w: 'eink-send-key' } }), EINK.send ? typed('eink-send-key', EINK.send) : '', pill_('choice', { do: 'task-eink', data: { op: 'sendkey' }, text: { w: 'eink-send-key-new' } }),
+    pill_('go', { attrs: { href: EINK_HOW_, target: '_blank', rel: 'noopener' }, text: { w: 'eink-shortcut-how' } })].join('') });
+}
+function einkTap_(el) {
+  const op = el.dataset.op === 'sendkey' ? 'sendkey' : 'renew';
+  asked_(() => api({ action: 'task', mode: 'eink', op })).then(r => {
+    EINK.said = (r && r.error) || (r ? '' : answerSaid_(r)); /* a new key is shown in its box: nothing more to say */ if (r && r.key) EINK.key = r.key; if (r && r.send) EINK.send = r.send; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 /* ORDER IS AN ACTION TAG (owner, 25-26 Dec: the shop back; schema.json activities.shop): on a product its price (none said "Price to be set",
    never \u00a30) and Order it; tapped, the one save writes an order: a task shared with the seller (its `seller`) alone, so the buyer and the
@@ -1125,15 +1131,6 @@ function orderTap_(el) {
   if (SHOP_ORDER.busy[k]) return; SHOP_ORDER.busy[k] = 1; paint();
   entry_(() => api({ action: 'task', mode: 'write', kind: 'task', task: shopOrderOf_(x, USER.personId || '') }), () => { SHOP_ORDER.said[k] = sayRaw_({ w: 'order-pay' }); kindAsks_(); })
     .then(() => { delete SHOP_ORDER.busy[k]; paint(); });
-}
-/* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
-   the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
-const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head || x.title || '').split('\n')[0];
-  return { op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: '', words: t, lines: [t] }; };
-function einkTap_(el) {
-  EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
-  asked_(() => api(Object.assign({ action: 'task', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
-    EINK.said = answerSaid_(r); if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = answerLost_(); STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function taskSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
