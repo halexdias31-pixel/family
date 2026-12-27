@@ -8,8 +8,7 @@ function run(text, tracked, plant) {
   const un = plant && plant.keep ? t => t : P.unbidi, out = [];
   const line = '\u202b\u202a0 3\u202c\u202c    \u202b\u202aPoint the following passage:\u202c\u202c';
   const got = un(line);
-  if (/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(got)) out.push('a direction mark is left in the text');
-  if (!/^0 3\s+Point/.test(got)) out.push('a wrapped question number does not begin its line (' + JSON.stringify(got.slice(0, 12)) + ')');
+  if (got !== '0 3    Point the following passage:') out.push('a direction mark is left, or a wrapped question number does not begin its line (' + JSON.stringify(got.slice(0, 12)) + ')');
   if (un('\u05d0\u05d1 abc') !== '\u05d0\u05d1 abc') out.push('Hebrew letters themselves were touched');
   return out;
 }
