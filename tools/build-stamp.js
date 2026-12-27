@@ -46,10 +46,10 @@ const RE = /var BUILD_STAMP = '([0-9a-f]*)';/;
 function run() {
   const html = fs.readFileSync(HTML, 'utf8');
   const m = RE.exec(html);
-  /* GIT HOLDS NO STAMP (owner, 1 Dec: a generated value committed is where parallel jobs clash): the committed index.html says '' and the
-     build fills it in; in CI a committed stamp fails, so `git restore index.html` before committing. */
-  if (process.env.GITHUB_ACTIONS) { let head = ''; try { head = execFileSync('git', ['show', 'HEAD:index.html'], { cwd: ROOT }).toString(); } catch (e) {}
-    const c = RE.exec(head); if (c && c[1]) throw new Error("build-stamp: index.html is committed with BUILD_STAMP '" + c[1] + "'; commit it as '' (git restore index.html after a build)"); }
+  /* GIT HOLDS NO STAMP (owner, 1 Dec: a generated value committed is where parallel jobs clash): the committed index.src.html says '' and the
+     build fills it into the built index.html (tools/page.js); in CI a committed stamp fails. */
+  if (process.env.GITHUB_ACTIONS) { let head = ''; try { head = execFileSync('git', ['show', 'HEAD:index.src.html'], { cwd: ROOT }).toString(); } catch (e) {}
+    const c = RE.exec(head); if (c && c[1]) throw new Error("build-stamp: index.src.html is committed with BUILD_STAMP '" + c[1] + "'; commit it as ''"); }
   if (!m) throw new Error("build-stamp: index.html has no `var BUILD_STAMP = '…';` line — nothing to stamp");
   const { stamp: now, n } = stamp();
   fs.writeFileSync(path.join(path.dirname(HTML), 'stamp.txt'), now + '\n');

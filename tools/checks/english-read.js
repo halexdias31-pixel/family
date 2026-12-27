@@ -74,6 +74,16 @@ function faults(read, plant) {
       if (q.kind === 'who') { const p = W.written.find(y => y.id === d.passage), x = p && p.sentences[d.asked];
         if (!p || p.level !== L || !x || p.sentences.filter(y => y.rest === x.rest).length !== 1) out.push(id + ': its passage is not at level ' + L + ' or its question has not one answer');
         else { want = x.S; marks = 1 + (tricky.has(x.S) ? 1 : (D.decodes(x.S, known, tricky) || [x.S]).length); } }
+      /* KS2 GRAMMAR, each worked out again: the one word of its class; the suffix or prefix the records show; the word before the comma; the
+         past form's base; the passive; the form the texts put after the pronoun */
+      const CL = { noun: w => (R(w).pos || []).join() === 'n' && D.noun(w), adjective: w => (R(w).pos || []).join() === 'a', adverb: w => (R(w).pos || []).join() === 'r', pronoun: w => D.PRON().has(w) };
+      if (CL[q.kind]) { marks = 1; const hit = D.wordsOf(d.sentence).filter(CL[q.kind]); if (hit.length === 1) want = hit[0]; else out.push(id + ': ' + hit.length + ' words of its class in its sentence, not one'); }
+      if (q.kind === 'suffix') { marks = 1; if ((R(d.word).family || []).includes(d.longer) && d.longer.startsWith(d.word)) want = d.longer.slice(d.word.length); else out.push(id + ': ' + d.longer + ' is not ' + d.word + ' and a suffix'); }
+      if (q.kind === 'prefix') { marks = 1; if (D.PREFIX().has(d.prefix)) want = d.prefix + d.word; else out.push(id + ': ' + d.prefix + ' is no recorded prefix'); }
+      if (q.kind === 'clause' || q.kind === 'comma') { marks = 1; if ((d.sentence.match(/,/g) || []).length === 1) want = q.kind === 'clause' ? '2' : d.sentence.split(',')[0].split(' ').pop(); else out.push(id + ': not one comma between two clauses'); }
+      if (q.kind === 'tense') { marks = 1; const b = (R(d.word).of || {}).v; if (b && D.wordsOf(d.sentence).includes(d.word)) want = b; else out.push(id + ': ' + d.word + ' is no past form in its sentence'); }
+      if (q.kind === 'voice') { marks = 1; if (D.PASSIVE_RX.test(d.sentence)) want = q.key; else out.push(id + ': its sentence is not passive'); }
+      if (q.kind === 'standard') { marks = 1; const b = D.BE()[d.pronoun] || {}; if (!!b.was !== !!b.were) want = d.pronoun + ' ' + (b.was ? 'was' : 'were'); else out.push(id + ': the texts do not settle was or were after ' + d.pronoun); }
       if (want == null) { out.push(id + ': a kind the web does not derive (' + q.kind + ')'); return; }
       if (q.key !== want) out.push(id + ': its key ' + q.key + ' is not the worked-out ' + want);
       if (+q.marks !== marks) out.push(id + ': ' + q.marks + ' marks, not its ' + marks + ' steps');

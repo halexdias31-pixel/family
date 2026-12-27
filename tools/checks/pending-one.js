@@ -30,7 +30,7 @@ function readFaults(read, plant) {
   css = css.replace(require('../lib/gen.js').COMMENT_RE, ' '); /* a comment's words are not a style */
   if (/spinner|skeleton|\.loading\b/i.test(css)) out.push('a second waiting look is styled (spinner, skeleton or loading)');
   if (!/\.pill\.pending[^{]*\{/.test(css)) out.push('the one pending tag is not styled (css .pill.pending)');
-  fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && ['kinds.js', 'core.js', 'shared.js'].indexOf(f) === -1).forEach(f => { const s = strip(read('js/' + f));
+  fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && ['kinds.js', 'core.js', 'shared.js', 'shared-plain.js'].indexOf(f) === -1).forEach(f => { const s = strip(read('js/' + f));
     if (/spinner|skeleton|\bloading_\s*\(/.test(s)) out.push('js/' + f + ' draws a waiting look of its own');
     if (f !== 'view.js' && /['"`][^'"`]*\bpending\b[^'"`]*['"`]\s*\]?\s*[,}]?/.test(s) && /class[^\n]{0,40}pending|pill_\(\s*['"`]pending/.test(s)) out.push('js/' + f + ' draws the pending tag itself (only view.js pending_)'); });
   return out;
