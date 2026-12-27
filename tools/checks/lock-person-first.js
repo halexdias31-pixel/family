@@ -7,10 +7,10 @@
 const vm = require('vm');
 function box(read, plant) {
   const S = { held: false, cache: {}, puts: 0, naps: 0, onNap: null, t: 1798000000000 }; /* a held clock: each nap moves it on */
-  const ctx = { SHARED_SETTINGS: { lockWait: { try: 2000, block: 30000 } }, POST_WROTE: false, String, Math, JSON, Date: { now: () => S.t },
+  const ctx = { SHARED_SETTINGS: { lockWait: { try: 2000, block: 30000 } }, POST_WROTE: false, String, Math, JSON, Date: Object.assign(function () { return { toISOString: () => 'held' }; }, { now: () => S.t }),
     LockService: { getScriptLock: () => ({ tryLock: () => (S.held ? false : (S.held = true)), waitLock: () => { if (S.held) throw new Error('held'); S.held = true; }, releaseLock: () => { S.held = false; } }) },
     CacheService: { getScriptCache: () => ({ get: k => (k in S.cache ? S.cache[k] : null), put: (k, v) => { S.puts++; S.cache[k] = v; }, remove: k => { delete S.cache[k]; } }) },
-    Utilities: { getUuid: () => 'u' + S.t, sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy' };
+    Utilities: { getUuid: () => 'u' + S.t, sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy', S: v => (v == null ? '' : String(v)), Error };
   let src = read('backend/write-lock.gs');
   if (plant && plant.edit) src = plant.edit(src);
   vm.createContext(ctx); vm.runInContext(src + '\nthis.W = withWriteLock_; this.K = LOCK_WANT_KEY_;', ctx);
@@ -37,10 +37,15 @@ function run(read, tracked, plant) {
     b = box(read, plant); b.S.cache[b.K] = 'stuck'; ran = false;
     b.W(() => { ran = true; }, { block: true, yield: true });
     if (!ran || b.S.naps > 11) out.push('a background write waited past lockWait.try for a person who never came (' + b.S.naps + ' naps)');
+    /* a long hold is noted (who, how long); a short one is not */
+    b = box(read, plant); b.W(() => 1, { block: true });
+    if (b.S.cache['lock:long']) out.push('a short hold was noted as long');
+    b = box(read, plant); b.W(() => { b.S.t += 3000; }, { block: true });
+    if (!/\[\[/.test(b.S.cache['lock:long'] || '')) out.push('a hold longer than lockWait.try was not noted (who held the lock long)');
   } catch (e) { out.push('backend/write-lock.gs did not run: ' + e.message); }
   return out;
 }
 module.exports = { run, fail: 'a background write does not let a waiting person go first', pass: 'a waiting person\'s write goes before a background one; uncontended writes cost nothing',
-  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }] };
+  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
 if (require.main === module) { const f = run(); f.forEach(y => console.error('lock-person-first: ' + y)); const c = module.exports.breaks.every(b => run(null, null, b).length > 0);
   console.log('lock-person-first: ' + (f.length || !c ? 'FAIL' : module.exports.pass)); process.exit(f.length || !c ? 1 : 0); }
