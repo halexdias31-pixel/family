@@ -8,14 +8,16 @@ const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let s = read('tools/gen/paper-pdfs.js');
   if (p === 'heads') s = s.replace(".filter(l => !MS_RUNNING.test(l)", ".filter(l => l || !MS_RUNNING.test(l)");
-  if (p === 'cells') s = s.replace("(/Marking guidance/.test(msLines.join('\\n')) && !!MSF.shapeOf(readOf(pid).cells, pid))", "/Marking guidance/.test(msLines.join('\\n'))");
+  if (p === 'cells') s = s.replace(' && !!MSF.shapeOf(cells, pid)', '');
   const a = s.indexOf('const MS_HEAD_WORDS = '), b = s.indexOf('\n/* A PAPER, READ WHOLE', a), C = {};
   const txt = '   Define the term high culture.     2\n\n   Two marks for a satisfactory definition.\n   MARK SCHEME – AS SOCIOLOGY – 7191/2 – JUNE 2024\n   No marks for no definition.\n\n                Section B\n          Topic B1 Culture and Identity\n                                       Total\nQu                                     Marking guidance\n                                       marks\nQu          Accept        Mark        Notes\n';
   try { vm.runInNewContext((a < 0 ? '' : s.slice(a, b)) + '; this.r = schemeClean(' + JSON.stringify(txt) + ');', C); } catch (e) { C.r = 'throws ' + e.message; }
   const want = '   Define the term high culture.     2\n\n   Two marks for a satisfactory definition.\n   No marks for no definition.';
   if (C.r !== want) out.push('tools/gen/paper-pdfs.js schemeClean leaves a scheme table\'s heads in an answer: ' + JSON.stringify(C.r));
-  if (!/a\.forEach\(x => \{ x\.text = schemeClean\(x\.text\); \}\);/.test(s)) out.push('tools/gen/paper-pdfs.js read does not clean each scheme part (schemeClean)');
-  if (!s.includes("(/Marking guidance/.test(msLines.join('\\n')) && !!MSF.shapeOf(readOf(pid).cells, pid))")) out.push('tools/gen/paper-pdfs.js reads any "Marking guidance" scheme as cells, not only a paper a shape names');
+  const k = s.indexOf('const cellTable = '), D = { MSF: { shapeOf: (c, pid) => (/^P-AQA-8525-/.test(pid) ? {} : null) } };
+  try { vm.runInNewContext((k < 0 ? '' : s.slice(k, s.indexOf('\n', k))) + '; this.soc = cellTable("Qu   Marking guidance   Total marks", [{}], "P-AQA-7191-2406-2"); this.cs = cellTable("Question  Part  Marking guidance", [{}], "P-AQA-8525-2206-1A"); this.sci = cellTable("Answers   Extra information   Mark", [{}], "P-AQA-8464-2206-1F");', D); } catch (e) { D.soc = 'throws ' + e.message; }
+  if (D.soc !== false || D.cs !== true || D.sci !== true) out.push('tools/gen/paper-pdfs.js cellTable reads an essay scheme as cells, or a shaped one not: ' + JSON.stringify([D.soc, D.cs, D.sci]));
+  if (!s.includes('a.forEach(x => { x.text = schemeClean(x.text); });')) out.push('tools/gen/paper-pdfs.js read does not clean each scheme part (schemeClean)');
   return out;
 }
 module.exports = { run, fail: 'a mark scheme\'s table heads reach an answer, or an essay scheme is read as cells', pass: 'scheme table heads are dropped; only a shaped paper is read as cells',

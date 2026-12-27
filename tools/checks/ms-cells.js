@@ -24,7 +24,7 @@ const CELLS = [['      9                                                     1  
   ['      osmosis                                                   2       AO1\n', 2, null, null]];
 function faults(read, plant, tracked) {
   let src = read('tools/lib/ms-flow.js');
-  let pp = read('tools/gen/paper-pdfs.js'); if (plant === 'cs') pp = pp.replace('/Extra information|Marking guidance/', '/Extra information/');
+  let pp = read('tools/gen/paper-pdfs.js'); if (plant === 'cs') pp = pp.replace('Marking guidance where shaped', 'shaped');
   if (plant === 'columns') src = src.replace("if (FURN.test(x.t)) return;", '');
   if (plant === 'allow') src = src.replace('alts.push(...m[1].split(', '[].push(...m[1].split(');
   if (plant === 'notes') src = src.replace('if (NOTE.test(x.t)) { e.push(x.t); return; }', '');

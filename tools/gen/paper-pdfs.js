@@ -443,6 +443,8 @@ function markBesideNext(mine, qText) {
 const QU_HEAD = /^\f?[ \t]*Qu(?:estion)?\.?[ \t]+(\d{1,2})[ \t]{2,}Scheme\b.*$/gm;
 function quHeads(t) { QU_HEAD.lastIndex = 0; if (!QU_HEAD.test(t)) return t; QU_HEAD.lastIndex = 0;
   return t.replace(/^[ \t]*Notes[ \t]*$[\s\S]*?(?=^\f?[ \t]*Qu(?:estion)?\.?[ \t]+\d{1,2}[ \t]{2,}Scheme\b|(?![\s\S]))/gm, '').replace(QU_HEAD, '$1'); }
+/* A SCHEME READ BY CELLS: its source reads cells, and its table heads "Extra information", or "Marking guidance" for a paper a shape names. */
+const cellTable = (t, cells, pid) => !!cells && (/Extra information/.test(t) || (/Marking guidance/.test(t) && !!MSF.shapeOf(cells, pid)));
 /* A SCHEME TABLE'S FURNITURE IS NO ANSWER (owner, 27 Dec: Biblical Hebrew 7677's answers ended "Qu Accept Mark Notes", Sociology 7191's "Total Qu
    Marking guidance"): a line of nothing but a table's column heads, the scheme's running head ("MARK SCHEME – AS SOCIOLOGY – 7191/2 – JUNE
    2024"), and a section's heading left at a part's end ("Section B", "Topic B3 Health": the next question's) are dropped from each part's
@@ -545,7 +547,7 @@ async function read(chain, pid) {
   /* (a "Marking guidance" table is a cell table only for a paper a shape names, 8525: AQA Sociology 7191 heads its essay scheme "Qu  Marking
      guidance" too, and read as cells it lost every answer to the words-placed reading below, 02 holding 03's guidance; owner, 27 Dec.
      tools/checks/ms-guidance-table.js) */
-  const aqaTable = !!readOf(pid).cells /* a board whose source reads its scheme by cells (settings.json contentSources read.cells) */ && (/Extra information/.test(msLines.join('\n')) || (/Marking guidance/.test(msLines.join('\n')) && !!MSF.shapeOf(readOf(pid).cells, pid))), accepts = new Map(), cellRead = new Set();
+  const aqaTable = cellTable(msLines.join('\n'), readOf(pid).cells /* a board whose source reads its scheme by cells (settings.json contentSources read.cells) */, pid) /* Extra information, or Marking guidance where shaped */, accepts = new Map(), cellRead = new Set();
   const shape = aqaTable ? MSF.shapeOf(readOf(pid).cells, pid) : null, csKey = new Map();
   if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
