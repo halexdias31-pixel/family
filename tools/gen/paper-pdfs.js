@@ -845,6 +845,8 @@ function wordsHtml(s) {
   return out.join('');
 }
 /* (a line that is only a bullet, AQA's answer-space mark "•" (25 Dec, 2019 1H 18b), is no words) */
+/* A MACHINE PAPER TO MAKE AGAIN: every held row minted by the machine, and every read part with its marks */
+const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0));
 /* A SCHEME'S SENTENCES WHOLE (live walk, 27 Dec: AQA 7191's level descriptors and 7677's accepts came one printed line a paragraph, "on some of
    the" / "advantages of ..."): a line that ends no sentence, followed by one that begins in lower case (or after a trailing "/", or a line ending on "of", "from", "the"...), is the same line */
 const unwrap = s => String(s).replace(/[ \t]*\n+[ \t]*(?=[a-z(])/g, (m, at, all) => (/[.!?:;]$/.test(all.slice(0, at).trimEnd()) ? m : ' ')).replace(/\/[ \t]*\n+[ \t]*/g, '/ ')
@@ -1112,6 +1114,14 @@ async function words_main(argv) {
         console.log('paper-parse --words: ' + pid + ': one held part of ' + one.marks + ' marks now reads as ' + got.length + ' parts: retired, to be made again whole'); continue; } }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
+    /* A MACHINE-MADE PAPER ITS OWN FIXED READ NO LONGER MATCHES (live, 27 Dec: AQA 7677 minted while its direction marks hid "0 3", question 2
+       holding 102 marks; read again, "marks differ" left it so for ever): when every held row is a card the machine minted (none typed by hand)
+       and the read gives every part its marks, its cards are retired (inactive, kept in the Ledger's backup) and the next run makes it again
+       from the read, as a paper read whole as one part is (above). tools/checks/remint.js */
+    if (miss.length && remintable(held.get(pid), got, id => machineCard.get(id)) && machineCard.get('D-' + pid)) {
+      held.get(pid).concat([machineCard.get('D-' + pid)]).forEach(x => { const c = machineCard.get(x.row_id) || x; paperOf.set(c.row_id, pid);
+        made_rows.push({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }); });
+      console.log('paper-parse --words: ' + pid + ': its machine cards no longer match its read (' + miss.length + ' unmatched): retired, to be made again'); continue; }
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
@@ -1253,4 +1263,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { remintable, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
