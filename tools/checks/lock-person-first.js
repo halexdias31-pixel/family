@@ -7,7 +7,7 @@
 const vm = require('vm');
 function box(read, plant) {
   const S = { held: false, cache: {}, puts: 0, naps: 0, onNap: null, t: 1798000000000 }; /* a held clock: each nap moves it on */
-  const ctx = { SHARED_SETTINGS: { lockWait: { try: 2000, block: 30000 } }, POST_WROTE: false, String, Math, JSON, Date: Object.assign(function (t) { return new global.Date(t); }, { now: () => S.t }),
+  const ctx = { SHARED_SETTINGS: { lockWait: { try: 2000, block: 30000 } }, POST_WROTE: false, String, Math, JSON, Date: Object.assign(function () { return { toISOString: () => 'held' }; }, { now: () => S.t }),
     LockService: { getScriptLock: () => ({ tryLock: () => (S.held ? false : (S.held = true)), waitLock: () => { if (S.held) throw new Error('held'); S.held = true; }, releaseLock: () => { S.held = false; } }) },
     CacheService: { getScriptCache: () => ({ get: k => (k in S.cache ? S.cache[k] : null), put: (k, v) => { S.puts++; S.cache[k] = v; }, remove: k => { delete S.cache[k]; } }) },
     Utilities: { getUuid: () => 'u' + S.t, sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy', S: v => (v == null ? '' : String(v)), Error };
@@ -46,6 +46,6 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a background write does not let a waiting person go first', pass: 'a waiting person\'s write goes before a background one; uncontended writes cost nothing',
-  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'long holds not noted', edit: t => t.replace('lockLong_(Date.now() - h0, W);', '') }] };
+  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
 if (require.main === module) { const f = run(); f.forEach(y => console.error('lock-person-first: ' + y)); const c = module.exports.breaks.every(b => run(null, null, b).length > 0);
   console.log('lock-person-first: ' + (f.length || !c ? 'FAIL' : module.exports.pass)); process.exit(f.length || !c ? 1 : 0); }
