@@ -108,11 +108,13 @@ const LEGO_CHECK_ = { piecesSet: 3.18, piecesLibrary: 1.41, piecesLibrarySrc: 'a
     seen = seen || {};
     if (sc && !sc.from) return { sc: sc };
     if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : { set: K.piecesSet, library: K.piecesLibrary }, g = P[typed ? 'set' : 'library'];
-      return g != null && sc.sharp >= g ? { sc: Object.assign({ sure: true }, sc) } : { said: 'lego-no-box', why: typed ? 'busy' : 'type-set' }; }
+      if (g != null && sc.sharp >= g) return { sc: Object.assign({ sure: true }, sc) }; }
+    // the pieces' own scale not sharp enough (or none): the batch's last scale, on the same terms as a leftover photo (owner, 27 Dec: a photo
+    // was dropped while the photo before it, same phone and table, had a scale to lend); refused only when that cannot be borrowed either
     if (prev && prev.seen && prev.seen.surface && seen.surface && seen.of > 0 && prev.seen.w === seen.w && prev.seen.h === seen.h) {
       var a = prev.seen.surface, b = seen.surface, dE = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
       if (dE < K.sameSurface) return { sc: { mmPerPx: prev.sc.mmPerPx, from: 'borrowed', sure: !!prev.sc.sure } }; }
-    return { said: 'lego-no-box', why: 'few' };
+    return { said: 'lego-no-box', why: sc ? (typed ? 'busy' : 'type-set') : 'few' };
   }
   // ONE PHOTO'S SCALE IN A CHECK: st (the card's state, st.prev the batch's last scale), got (the ruler's sc, else the pieces' sc, seen,
   // typed); the scale used, or what to say; a scale of its own (not borrowed) becomes the batch's last

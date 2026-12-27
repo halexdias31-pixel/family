@@ -73,7 +73,11 @@ function figsOutMany_(list) {
     .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = figsHash_(m); return at[h] ? figsStub_(m, h) : m; })));
 }
 /* THE WORDS AS SERVED: each reference put back, from the script cache or the book */
-function figsIn_(json) {
+/* A PICTURE INSIDE A DRAWING (27 Dec: live, 67 rows skipped by svg-out-26dec, "its words would not serve back as they were"): a drawing's
+   file can hold a picture's reference (its data:image moved first), which the stored words do not show; so the words are joined again
+   while a join brings references back, a few rounds at most. tools/checks/figs-nested.js. because: should.now */
+function figsIn_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
+function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
   const have = {}, cache = CacheService.getScriptCache(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });

@@ -4,19 +4,21 @@
    left. As figs-out-22dec: a row is written only when its new words serve back byte for byte the words it held, and read back after. The proof:
    no row's words still hold a drawing long enough to move. because: owner+should.safe */
 /* A ROW THAT CANNOT MOVE NEVER BLOCKS THE REST (26 Dec: one row that would not serve back stopped every batch at its head): its id kept in
-   SVG_OUT_SKIP, the row left exactly as it was, the next run takes the rows after it; the proof still counts it */
+   SVG_OUT_SKIPPED, the row left exactly as it was, the next run takes the rows after it; the proof still counts it */
 /* EVERY SKIPPED ROW KEPT, WITH WHY (27 Dec: live, the list was cut to its last 300, so past 300 the oldest were tried again and skipped again,
    batch after batch, and left never reached 0; and no run said why a row was skipped): ids in as many SVG_OUT_SKIP properties as they need
-   (SVG_OUT_SKIP, SVG_OUT_SKIP1, ... each under a property's size), each reason counted once in SVG_OUT_WHY with up to 3 ids, said by every
+   (SVG_OUT_SKIPPED0, SVG_OUT_SKIPPED1, ... each under a property's size), each reason counted once in SVG_OUT_WHY with up to 3 ids, said by every
    batch. tools/checks/svgout-skip-kept.js. */
-const SVG_OUT_PER_ = 300;
+/* (27 Dec, second: the 300 ids the old list held were kept with no reason; read under a new name, so each is tried once more and, if it
+   fails again, kept with why. SVG_OUT_SKIP, the old list, is read by nothing now.) */
+const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS_'; /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
 function svgOutSkip_() { const p = PropertiesService.getScriptProperties(); let out = [];
-  for (let i = 0; ; i++) { let v = null; try { v = JSON.parse(p.getProperty('SVG_OUT_SKIP' + (i || '')) || 'null'); } catch (err) { v = null; } if (!v || !v.length) return out; out = out.concat(v); } }
-function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SVG_OUT_WHY') || '{}'); } catch (err) { return {}; } }
+  for (let i = 0; ; i++) { let v = null; try { v = JSON.parse(p.getProperty(SVG_OUT_KEY_ + i) || 'null'); } catch (err) { v = null; } if (!v || !v.length) return out; out = out.concat(v); } }
+function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SVG_OUT_KEY_ + 'WHY') || '{}'); } catch (err) { return {}; } }
 function svgOutSkipAdd_(id, why) { const p = PropertiesService.getScriptProperties(), skip = svgOutSkip_(); if (skip.indexOf(id) !== -1) return;
-  skip.push(id); const i = Math.floor((skip.length - 1) / SVG_OUT_PER_); p.setProperty('SVG_OUT_SKIP' + (i || ''), JSON.stringify(skip.slice(i * SVG_OUT_PER_)));
+  skip.push(id); const i = Math.floor((skip.length - 1) / SVG_OUT_PER_); p.setProperty(SVG_OUT_KEY_ + i, JSON.stringify(skip.slice(i * SVG_OUT_PER_)));
   const kind = String(why).split(id).join('#').replace(/row \d+/g, 'row #').slice(0, 120), w = svgOutWhy_(), e = w[kind] || (w[kind] = { n: 0, ids: [] });
-  e.n++; if (e.ids.length < 3) e.ids.push(id); try { p.setProperty('SVG_OUT_WHY', JSON.stringify(w)); } catch (err) { /* reasons too many to keep: the ids are kept */ } }
+  e.n++; if (e.ids.length < 3) e.ids.push(id); try { p.setProperty(SVG_OUT_KEY_ + 'WHY', JSON.stringify(w)); } catch (err) { /* reasons too many to keep: the ids are kept */ } }
 function svgOutRead_(n) { return { headers: ['id', 'row'], rows: figsFirst_(n || FIGS_JOB_BATCH, FIGS_FIND_SVG_, svgOutSkip_()).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
 function svgOutWrite_(r, set, t, prep) { const why = figsMoveCommit_(r._row, prep || figsMovePrep_(r._row)); if (!why || why.indexOf(FIGS_CHANGED_) !== -1) return ''; /* a row changed meanwhile is not skipped: the next run takes it */
   svgOutSkipAdd_(r.id, why); return ''; }
