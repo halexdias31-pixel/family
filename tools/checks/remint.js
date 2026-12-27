@@ -1,0 +1,17 @@
+/* @family. — tools/checks/remint.js A MACHINE PAPER WHOSE FIXED READ DIFFERS IS MADE AGAIN (live, 27 Dec: AQA 7677 minted under a misread, its
+   question 2 holding 102 marks, then left so by "marks differ"). tools/gen/paper-pdfs.js remintable: a paper whose held rows are all minted by the
+   machine, read with marks on every part, is retired and made again; a paper with any hand-typed row, or a read missing a part's marks, never.
+   Planted: nothing made again. A rule of tools/ci.js. */
+'use strict';
+const P = require('../gen/paper-pdfs.js');
+function run(text, tracked, plant) {
+  const R = plant && plant.never ? () => false : P.remintable, out = [];
+  const held = [{ row_id: 'Q-X-02' }, { row_id: 'Q-X-0212' }], mint = new Set(['Q-X-02', 'Q-X-0212']), got = [{ id: 'Q-X-02', marks: 12 }, { id: 'Q-X-03', marks: 5 }];
+  if (!R(held, got, id => mint.has(id))) out.push('a machine paper whose read differs is not made again');
+  if (R(held, got, id => id === 'Q-X-02')) out.push('a paper with a hand-typed row would be made again');
+  if (R(held, [{ id: 'Q-X-02', marks: 12 }, { id: 'Q-X-03' }], id => mint.has(id))) out.push('a read missing a part\'s marks would be made again');
+  return out;
+}
+module.exports = { run, breaks: [{ what: 'nothing made again', never: true }], fail: 'a machine paper stays misread', pass: 'a machine paper whose fixed read differs is made again' };
+if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length);
+  o.forEach(x => console.error('remint: ' + x)); console.log('remint: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
