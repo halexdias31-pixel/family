@@ -375,6 +375,9 @@ function learnWords_(shown) {
   if (shown.some(fig)) { const want = new Set(shown.filter(fig).map(r => r.paper_id + '|' + r.question)), ids = new Set(shown.map(learnWire_));
     shown = shown.concat(learnRows_().filter(r => /\bdiagram\b/.test(String(r.lib_has || '')) && want.has(r.paper_id + '|' + r.question) && !ids.has(learnWire_(r)))); }
   { const ids = new Set(shown.map(learnWire_)); shown.forEach(x => { const s = LEARN_STEM_.get(x.row_id); if (s && !ids.has(learnWire_(s))) { ids.add(learnWire_(s)); shown = shown.concat([s]); } }); }
+  /* A QUESTION'S MARK SCHEME ASKED WITH ITS WORDS (live sweep, 27 Dec: Biblical Hebrew 7677 June 2023 Paper 2 Q1's Mark scheme taps waited
+     7-20 s on the backend each and never settled): a card on screen asks its scheme's words in the same call, so the tag opens at once. */
+  { const ids = new Set(shown.map(learnWire_)); shown.forEach(x => { const m = learnSchemeOf_(x); if (m && !ids.has(learnWire_(m))) { ids.add(learnWire_(m)); shown = shown.concat([m]); } }); }
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !asking_('words:' + learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */

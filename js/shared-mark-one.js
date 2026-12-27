@@ -37,9 +37,16 @@ function markPublic_(x, A) {
   return o;
 }
 /* A MARK SCHEME'S WORDS: only the details it shows (answer.side shows), from the question's row. */
+/* NEVER THE QUESTION AGAIN (live, 27 Dec: AQA 7191 June 2024 Paper 2's Mark scheme opened with "Outline two characteristics of field
+   experiments… 4", the question's own words and its marks, as the boards print them above their guidance): a leading paragraph that is the
+   question's own words (what it shows that is not the scheme's) is left out. tools/checks/scheme-not-stem.js */
 function markSchemeWords_(x, A) {
   if (!x || typeof x !== 'object' || !A || !A.side) return {};
-  const o = {}; (A.side.shows || []).forEach(f => { if (x[f] != null && x[f] !== '') o[f] = x[f]; });
+  const shows = A.side.shows || [], asked = String(x.lib_has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
+  const echo = p => { const t = markPlain_(p).replace(/\s*\d+$/, ''); return t.length >= 12 && asked.indexOf(t) !== -1; };
+  const o = {}; shows.forEach(f => { if (x[f] == null || x[f] === '') return; let v = x[f];
+    if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); while (ps.length > 1 && echo(ps[0])) ps.shift(); v = ps.join(''); }
+    o[f] = v; });
   return o;
 }
 /* A DRAWN ANSWER (js/mark-draw.js, the one geometric marker): its strokes are the last lines of what was given; a key whose own example does
