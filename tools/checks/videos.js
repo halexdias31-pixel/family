@@ -11,7 +11,7 @@ const vm = require('vm');
 const REEL = { id: 'video-r1', kind: 'task', activity: 'video', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', length: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
 const MOVIE = { id: 'video-m1', kind: 'task', activity: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', length: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
 const PLANTS = {
-  tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
+  tall: t => t.replace("w && h > w ? V.tall", "w && h < w ? V.tall"),
   leak: t => t.replace('.filter(r => taskMaySee_(', '.filter(r => true || taskMaySee_('),
   noplay: t => t.replace('const play = [].concat(C.play || [])', 'const play = [].concat([])'),
   nosubmit: t => t.replace("if (TASK_RIGHT_(v) ? !done : done && !v) {", 'if (false) {'),
