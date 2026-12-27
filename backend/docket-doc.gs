@@ -95,7 +95,10 @@ function docketDocSync_() {
 }
 /* AFTER A DOCKET WRITE: only the owner's Docket is mirrored. ANYONE ELSE'S WRITE READS NO PEOPLE (instant feel, 27 Dec: live, every task add
    re-read the whole people tab after its write, 1 s under the docket lock, to learn it was not the owner's): the site's holders are asked
-   first (siteHolders_, the settings task alone). tools/checks/docket-lazy-tried.js. because: should.now */
-function docketDocAfter_(pid) {
-  try { if (siteHolders_().indexOf(key(pid)) === -1) return; const me = siteHolderRow_(); if (me && pidOf_(me) === pid) docketDocSync_(); } catch (err) { /* a view never fails a write */ }
+   first (siteHolders_, the settings task alone, asked before the write). tools/checks/docket-lazy-tried.js. because: should.now */
+/* the site's holders, asked BEFORE a write while the tasks are still read (live, 27 Dec: asked after it, the write's clearCache made it
+   re-read the whole tasks tab, 1 s under the docket lock); [] if they cannot be read. */
+function docketDocOwners_() { try { return siteHolders_().slice(); } catch (err) { return []; } }
+function docketDocAfter_(pid, owners) {
+  try { if ((owners || siteHolders_()).indexOf(key(pid)) === -1) return; const me = siteHolderRow_(); if (me && pidOf_(me) === pid) docketDocSync_(); } catch (err) { /* a view never fails a write */ }
 }

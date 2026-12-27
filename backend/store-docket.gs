@@ -140,6 +140,7 @@ function docketLossOf_(was, now, drops) {
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
+  const owners = docketDocOwners_(); /* asked while the rows are still read, not re-read after the write (docket-doc.gs docketDocAfter_) */
   const lost = docketLossOf_(b.rows.map(x => docketTaskOf_(x.d)), w.items, DOCKET_DROPS_);
   if (lost.length) { const why = 'docket write refused for ' + pid + ': ' + lost.length + ' task(s) would go that nobody deleted (' + lost.slice(0, 5).join(' | ') + ')';
     try { console.error(why); } catch (e) { /* no console */ } throw new Error(why); }
@@ -169,7 +170,7 @@ function docketWrite_(pid, value, also) {
   }
   POST_WROTE = true;
   clearCache();
-  docketDocAfter_(pid); /* the owner's "My tasks" Doc, a view rewritten from the rows (docket-doc.gs) */
+  docketDocAfter_(pid, owners); /* the owner's "My tasks" Doc, a view rewritten from the rows (docket-doc.gs) */
   return docketCellOf_(w.head, want);
 }
 
