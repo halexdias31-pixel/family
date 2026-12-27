@@ -1,0 +1,300 @@
+{
+ "about": "THE ENGLISH STEPS (written by tools/english-web-steps.js from tools/lib/english-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order, and blending, segmenting, tricky words, sentences, word classes and meanings each born at the first level that asks it. The practice questions stay with the reading web.",
+ "steps": [
+  {
+   "claim": "The letter “e” stands for the sound /e/.",
+   "on": "Spoken English is made of its sounds.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters that spell the sounds are kept in one order, the alphabet; a, e, i, o and u spell the vowel sounds and are vowels, the rest are consonants. Words are put in order by their first letters.",
+   "on": "The letter “e” stands for the sound /e/.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “s” stands for the sound /s/.",
+   "on": "The letters that spell the sounds are kept in one order, the alphabet; a, e, i, o and u spell the vowel sounds and are vowels, the rest are consonants. Words are put in order by their first letters.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “t” stands for the sound /t/. New words to read: set, sets.",
+   "on": "The letter “s” stands for the sound /s/.",
+   "rule": "link"
+  },
+  {
+   "claim": "To read a word, say the sound of each letter or letter group in turn and run the sounds together: the word is the sounds blended.",
+   "on": "The letter “t” stands for the sound /t/. New words to read: set, sets.",
+   "rule": "concept"
+  },
+  {
+   "claim": "A word heard can be pulled apart into its sounds, first to last (the opposite of blending); writing each sound's letters in turn spells the word.",
+   "on": "To read a word, say the sound of each letter or letter group in turn and run the sounds together: the word is the sounds blended.",
+   "rule": "concept"
+  },
+  {
+   "claim": "Words rhyme when their sounds are the same from the last vowel sound to the end; each vowel sound is one beat (syllable).",
+   "on": "A word heard can be pulled apart into its sounds, first to last (the opposite of blending); writing each sound's letters in turn spells the word.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “i” stands for the sound /i/. New words to read: is, it, its. Tricky words: i.",
+   "on": "Words rhyme when their sounds are the same from the last vowel sound to the end; each vowel sound is one beat (syllable).",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “l” stands for the sound /l/. New words to read: still, list, less, tells.",
+   "on": "The letter “i” stands for the sound /i/. New words to read: is, it, its. Tricky words: i.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “w” stands for the sound /w/. New words to read: will, west, well, wet. Tricky words: we.",
+   "on": "The letter “l” stands for the sound /l/. New words to read: still, list, less, tells.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “a” stands for the sound /a/. New words to read: as, at, law, laws, last, saw. Tricky words: a, was, all, state, sea, eat.",
+   "on": "The letter “w” stands for the sound /w/. New words to read: will, west, well, wet. Tricky words: we.",
+   "rule": "link"
+  },
+  {
+   "claim": "A vowel letter, one consonant, then a final e: the e is not said, and the vowel says its own name (cake).",
+   "on": "The letter “a” stands for the sound /a/. New words to read: as, at, law, laws, last, saw. Tricky words: a, was, all, state, sea, eat.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “n” stands for the sound /n/. New words to read: in, an, went, sent, ten, win.",
+   "on": "A vowel letter, one consonant, then a final e: the e is not said, and the vowel says its own name (cake).",
+   "rule": "link"
+  },
+  {
+   "claim": "Words said in a usual order make a sentence; it starts with a capital letter, a name has one too, and it ends with a full stop, or a question mark when it asks.",
+   "on": "The letter “n” stands for the sound /n/. New words to read: in, an, went, sent, ten, win.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “o” stands for the sound /o/. New words to read: on, not, now, own, town, lot, lots, low. Tricky words: to, no, into, so, one, also, two.",
+   "on": "Words said in a usual order make a sentence; it starts with a capital letter, a name has one too, and it ends with a full stop, or a question mark when it asks.",
+   "rule": "link"
+  },
+  {
+   "claim": "Adding an ending changes a word but keeps its meaning: s or es makes more than one, ing says it is happening.",
+   "on": "The letter “o” stands for the sound /o/. New words to read: on, not, now, own, town, lot, lots, low. Tricky words: to, no, into, so, one, also, two.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “d” stands for the sound /d/. New words to read: and, land, did, island, old, islands, down, oldest. Tricky words: said, do, does, died, inside.",
+   "on": "Adding an ending changes a word but keeps its meaning: s or es makes more than one, ing says it is happening.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “g” stands for the sound /g/. New words to read: adding, long, gas, got, dogs, goddess, legs, gods. Tricky words: go, against, get.",
+   "on": "The letter “d” stands for the sound /d/. New words to read: and, land, did, island, old, islands, down, oldest. Tricky words: said, do, does, died, inside.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “f” stands for the sound /f/. New words to read: often, if, few, left, soft, find, follow, off. Tricky words: of, life.",
+   "on": "The letter “g” stands for the sound /g/. New words to read: adding, long, gas, got, dogs, goddess, legs, gods. Tricky words: go, against, get.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “c” stands for the sound /k/. New words to read: can, cannot, cold, insects, connects, act, cats, class. Tricky words: called, science, official, second, cities, ancient, since, scientists, local.",
+   "on": "The letter “f” stands for the sound /f/. New words to read: often, if, few, left, soft, find, follow, off. Tricky words: of, life.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “r” stands for the sound /r/. New words to read: written, grow, strong, control, district, grew, grown, rest. Tricky words: are, were, for, or, related, article, first, largest, large, water, later, area, region, religion, areas, art, word, red, near, color, great, eastern, created, federal.",
+   "on": "The letter “c” stands for the sound /k/. New words to read: can, cannot, cold, insects, connects, act, cats, class. Tricky words: called, science, official, second, cities, ancient, since, scientists, local.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ee” stand for the sound /ee/. New words to read: see, free, trees, seen, need, green, needed, seeds.",
+   "on": "The letter “r” stands for the sound /r/. New words to read: written, grow, strong, control, district, grew, grown, rest. Tricky words: are, were, for, or, related, article, first, largest, large, water, later, area, region, religion, areas, art, word, red, near, color, great, eastern, created, federal.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “er” stand for the sound /er/. New words to read: different, after, western, winter, letters, letter, older, sister.",
+   "on": "The letters “ee” stand for the sound /ee/. New words to read: see, free, trees, seen, need, green, needed, seeds.",
+   "rule": "link"
+  },
+  {
+   "claim": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some name kinds of one wider word, some share a root, and some sound alike but are spelled apart.",
+   "on": "The letters “er” stand for the sound /er/. New words to read: different, after, western, winter, letters, letter, older, sister.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “m” stands for the sound /m/. New words to read: from, most, common, man, mass, men, matter, mild. Tricky words: me, some, come, made, media, more, time, sometimes, small, name, animals, named, same, modern, means, form, metal, climate, came, comes, similar, almost, element, metals, smaller, mammals, animal, atoms.",
+   "on": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some name kinds of one wider word, some share a root, and some sound alike but are spelled apart.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “y” stands for the sound /y/. New words to read: many, only, may, system, any, mostly, day, say. Tricky words: my, city, today, years, family, year, early, way, energy, ways.",
+   "on": "The letter “m” stands for the sound /m/. New words to read: from, most, common, man, mass, men, matter, mild. Tricky words: me, some, come, made, media, more, time, sometimes, small, name, animals, named, same, modern, means, form, metal, climate, came, comes, similar, almost, element, metals, smaller, mammals, animal, atoms.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “p” stands for the sound /p/. New words to read: plants, types, person, copper, play, plant, stop, plays. Tricky words: people, capital, part, president, species, place, parts, places, special, political, power.",
+   "on": "The letter “y” stands for the sound /y/. New words to read: many, only, may, system, any, mostly, day, say. Tricky words: my, city, today, years, family, year, early, way, energy, ways.",
+   "rule": "link"
+  },
+  {
+   "claim": "A few common words are not spelled the way the code says their sounds; they are learned whole.",
+   "on": "The letter “p” stands for the sound /p/. New words to read: plants, types, person, copper, play, plant, stop, plays. Tricky words: people, capital, part, president, species, place, parts, places, special, political, power.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “b” stands for the sound /b/. New words to read: been, between, big, body, symbol, better, web, problems. Tricky words: be, by, became, football, before, biology, born, become, biggest, being, began, based.",
+   "on": "A few common words are not spelled the way the code says their sounds; they are learned whole.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “u” stands for the sound /u/. New words to read: but, up, number, industry, under, study, must, summer. Tricky words: you, out, put, pull, full, used, about, country, usually, use, language, countries, found, popular, because, group, famous, music, around, population, include, would, languages, natural, county, could, groups, built, culture, includes, compounds, four, using, religious, mountains.",
+   "on": "The letter “b” stands for the sound /b/. New words to read: been, between, big, body, symbol, better, web, problems. Tricky words: be, by, became, football, before, biology, born, become, biggest, being, began, based.",
+   "rule": "link"
+  },
+  {
+   "claim": "The seven days come in one order, Monday to Sunday, then again.",
+   "on": "The letter “u” stands for the sound /u/. New words to read: but, up, number, industry, under, study, must, summer. Tricky words: you, out, put, pull, full, used, about, country, usually, use, language, countries, found, popular, because, group, famous, music, around, population, include, would, languages, natural, county, could, groups, built, culture, includes, compounds, four, using, religious, mountains.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letter “h” stands for the sound /h/. New words to read: has, help, his, had, him, how, held, hot. Tricky words: the, he, she, they, her, there, what, when, push, these, their, short, which, each, who, through, another, humans, human, where, philosophy, chemical, light, chemistry, change, thought, white, high, technology, together, northern, home, southern, those.",
+   "on": "The seven days come in one order, Monday to Sunday, then again.",
+   "rule": "link"
+  },
+  {
+   "claim": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
+   "on": "The letter “h” stands for the sound /h/. New words to read: has, help, his, had, him, how, held, hot. Tricky words: the, he, she, they, her, there, what, when, push, these, their, short, which, each, who, through, another, humans, human, where, philosophy, chemical, light, chemistry, change, thought, white, high, technology, together, northern, home, southern, those.",
+   "rule": "concept"
+  },
+  {
+   "claim": "The letters “th” stand for the sound /th/. New words to read: this, with, that, other, them, than, then, both.",
+   "on": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “k” stands for the sound /k/. New words to read: known, black, back, kind, kinds, skin, think, rock. Tricky words: like, make, makes, work, speak.",
+   "on": "The letters “th” stand for the sound /th/. New words to read: this, with, that, other, them, than, then, both.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “or” stand for the sound /or/. New words to read: important, history, historic, transport, according, forest, forests, emperor.",
+   "on": "The letter “k” stands for the sound /k/. New words to read: known, black, back, kind, kinds, skin, think, rock. Tricky words: like, make, makes, work, speak.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “oo” stand for the sound /oo/. New words to read: food, too, good, book, books, soon, moon, took.",
+   "on": "The letters “or” stand for the sound /or/. New words to read: important, history, historic, transport, according, forest, forests, emperor.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ai” stand for the sound /ai/. New words to read: main, air, mainly, contains, rain, contain, trains, brain.",
+   "on": "The letters “oo” stand for the sound /oo/. New words to read: food, too, good, book, books, soon, moon, took.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ar” stand for the sound /ar/. New words to read: started, carbon, artists, market, parents, standard, gardens, farming.",
+   "on": "The letters “ai” stand for the sound /ai/. New words to read: main, air, mainly, contains, rain, contain, trains, brain.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ur” stand for the sound /ur/. New words to read: during, cultural, cultures, current, currently, occur, urban, pictures.",
+   "on": "The letters “ar” stand for the sound /ar/. New words to read: started, carbon, artists, market, parents, standard, gardens, farming.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ch” stand for the sound /ch/. New words to read: such, much, school, children, schools, channel, rich, branches.",
+   "on": "The letters “ur” stand for the sound /ur/. New words to read: during, cultural, cultures, current, currently, occur, urban, pictures.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ng” stand for the sound /ng/. New words to read: longer, changes, longest, changing, singing, singer, stronger, strongest.",
+   "on": "The letters “ch” stand for the sound /ch/. New words to read: such, much, school, children, schools, channel, rich, branches.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “x” stands for the sound /ks/. New words to read: next, six, complex, text, extinct, box, mix. Tricky words: example, oxygen.",
+   "on": "The letters “ng” stand for the sound /ng/. New words to read: longer, changes, longest, changing, singing, singer, stronger, strongest.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “sh” stand for the sound /sh/. New words to read: show, shows, fish, ships, fishing, shown.",
+   "on": "The letter “x” stands for the sound /ks/. New words to read: next, six, complex, text, extinct, box, mix. Tricky words: example, oxygen.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “oa” stand for the sound /oa/. New words to read: coast, road, goal, coal, coastal, roads.",
+   "on": "The letters “sh” stand for the sound /sh/. New words to read: show, shows, fish, ships, fishing, shown.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “v” stands for the sound /v/. New words to read: silver, themselves, invented, dissolves. Tricky words: have, very, government, however, live, river, over, several, every, even, lived, living, five, evolution.",
+   "on": "The letters “oa” stand for the sound /oa/. New words to read: coast, road, goal, coal, coastal, roads.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ow” stand for the sound /ow/. New words to read: growing, powerful, following, flowering.",
+   "on": "The letter “v” stands for the sound /v/. New words to read: silver, themselves, invented, dissolves. Tricky words: have, very, government, however, live, river, over, several, every, even, lived, living, five, evolution.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “oi” stand for the sound /oi/. New words to read: point, oil, doing, soil.",
+   "on": "The letters “ow” stand for the sound /ow/. New words to read: growing, powerful, following, flowering.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “j” stands for the sound /j/. New words to read: just, objects, jobs, join. Tricky words: major.",
+   "on": "The letters “oi” stand for the sound /oi/. New words to read: point, oil, doing, soil.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ear” stand for the sound /ear/. New words to read: nuclear, appear, learning.",
+   "on": "The letter “j” stands for the sound /j/. New words to read: just, objects, jobs, join. Tricky words: major.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “igh” stand for the sound /igh/. New words to read: fighting, highest, sunlight.",
+   "on": "The letters “ear” stand for the sound /ear/. New words to read: nuclear, appear, learning.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “qu” stand for the sound /kw/. New words to read: quickly, liquid, equal.",
+   "on": "The letters “igh” stand for the sound /igh/. New words to read: fighting, highest, sunlight.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letter “z” stands for the sound /z/. New words to read: jazz.",
+   "on": "The letters “qu” stand for the sound /kw/. New words to read: quickly, liquid, equal.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ll” stand for the sound /l/.",
+   "on": "The letter “z” stands for the sound /z/. New words to read: jazz.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ss” stand for the sound /s/.",
+   "on": "The letters “ll” stand for the sound /l/.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ck” stand for the sound /k/.",
+   "on": "The letters “ss” stand for the sound /s/.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “ff” stand for the sound /f/.",
+   "on": "The letters “ck” stand for the sound /k/.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “air” stand for the sound /air/.",
+   "on": "The letters “ff” stand for the sound /f/.",
+   "rule": "link"
+  },
+  {
+   "claim": "The letters “zz” stand for the sound /z/.",
+   "on": "The letters “air” stand for the sound /air/.",
+   "rule": "link"
+  }
+ ]
+}
