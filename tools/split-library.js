@@ -155,7 +155,8 @@ function run() {
   index.slim = { textbooks: REL + 'textbooks.json' };
   /* THE PRACTICALS AND THE INSERTS (owner, 10 Dec: activity values like any other, reached under Task by `activity`): their public rows as
      they are kept (their private half is the Ledger's), read with the textbooks. */
-  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; }); /* each detail list an array (tools/lib/clean.js lists) */
+  /* (the inserts: the hand cards and those derived from the chains' booklets, tools/lib/insert-cards.js) */
+  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify((n === 'inserts' ? require('./lib/insert-cards.js').all(ROOT) : JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8'))).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; }); /* each detail list an array (tools/lib/clean.js lists) */
   /* THE RECORDED COLLECTIONS (owner, 26 Dec: taxonomy is knowledge too): each library activity naming a `collection` (schema.json), its rows as
      records under their subject and collection (tools/lib/collection-rows.js), read with the practicals. tools/checks/collections.js */
   const CR = require('./lib/collection-rows.js'), CR_GEN = {};
@@ -219,5 +220,5 @@ function run() {
 function placeOf(list, slices) { const at = {}; list.forEach((s, i) => { const S = slices[s.file.slice(REL.length, -5)] || { rows: [], status: {} }; S.rows.forEach(r => { if ((S.status || {})[r.row_id] !== 'broken') at[r.paper_id] = i; }); }); return at; }
 module.exports = { run, split, placeOf, FACETS, slug, tierOf, findColumns, FIND_DROP, webCards, supersede, facetKey };
 module.exports.unlisted = unlisted;
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/*/*.json', 'data/texts/*/*/*.json', 'data/chemistry/*.json', 'data/manuscripts.json', 'data/figures.json', 'data/timeline.json', 'data/mechanics/*.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json', 'data/settings/concepts.json', 'data/settings/settings.json#englishWeb', 'data/settings/curriculum/*/*.json', 'data/inserts.json', 'data/practicals.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

@@ -814,12 +814,12 @@ function bookletText(raw) {
     L.forEach(l => { if (!l) flush(); else cur.push(l); }); flush(); });
   return out.join('\n\n').trim();
 }
-/* THE INSERT'S ID a paper's booklet goes under (its card in data/inserts.json, `for_papers` the paper), as the AQA's: INS-<board>-<paper id> */
+/* THE INSERT'S ID a paper's booklet goes under (its card in data/inserts.json or derived from the chain, tools/lib/insert-cards.js; `for_papers` the paper), as the AQA's: INS-<board>-<paper id> */
 /* the id is the card's own: the card in data/inserts.json whose `for_papers` names the paper (INS-AQA-8700-P-…, INS-STA-P-…); '' when no card
    names it, so no booklet is ever sent under an id the site has not got (the backend refused whole packs over that, 8 Dec) */
 let insertCards_ = null;
 const insertIdOf = pid => {
-  if (!insertCards_) { insertCards_ = new Map(); try { JSON.parse(fs.readFileSync(path.join(ROOT, 'data/inserts.json'), 'utf8')).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
+  if (!insertCards_) { insertCards_ = new Map(); try { require(path.join(ROOT, 'tools/lib/insert-cards.js')).all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
     .forEach(p => { if (!insertCards_.has(p)) insertCards_.set(p, c.insert_id); })); } catch (err) { /* no inserts file: no ids */ } }
   return insertCards_.get(String(pid)) || '';
 };
