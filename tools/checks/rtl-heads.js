@@ -10,6 +10,10 @@ function run(text, tracked, plant) {
   const got = un(line);
   if (got !== '0 3    Point the following passage:') out.push('a direction mark is left, or a wrapped question number does not begin its line (' + JSON.stringify(got.slice(0, 12)) + ')');
   if (un('\u05d0\u05d1 abc') !== '\u05d0\u05d1 abc') out.push('Hebrew letters themselves were touched');
+  /* and a Hebrew booklet's page is kept (bookletText counted and read Latin letters only: five 7677 booklets read as no text, 27 Dec) */
+  const verse = '\u05d5\u05d9\u05d0\u05de\u05e8 \u05d4\u05d0\u05d9\u05e9 \u05d0\u05dc \u05e2\u05dc\u05d9 \u05d0\u05e0\u05db\u05d9 \u05d4\u05d1\u05d0 \u05de\u05df \u05d4\u05de\u05e2\u05e8\u05db\u05d4';
+  const page = ['Passage 1'].concat(Array.from({ length: 12 }, () => verse)).join('\n');
+  if (!(plant && plant.keep) && P.bookletText(page).indexOf(verse) < 0) out.push('a Hebrew booklet page reads as no text');
   return out;
 }
 module.exports = { run, breaks: [{ what: 'the direction marks kept', keep: true }],
