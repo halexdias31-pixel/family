@@ -801,7 +801,7 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
-  /* THE NEW TASK CARD AT THE TOP OF YOUR TASKS (owner, 24 Dec), above the one order, never one of its rows (sign.js newTask_). */
+  /* THE NEW TASK CARD AT THE BOTTOM OF YOUR TASKS (owner, 26 Dec, as Google Tasks: a blank task waiting, never a button), below the one order, never one of its rows (sign.js newTask_). */
   const nt = x => typeof newTaskOf_ === 'function' && newTaskOf_(x), top = all.filter(nt);
   const tasks = all.filter(x => tickListed_(x) && !nt(x)), rest = all.filter(x => !tickListed_(x) && !nt(x));
   const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
@@ -821,7 +821,7 @@ function listRows_(all) {
   const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
   const byOutcome = (STUFF.base || []).some(c => c && c.detail === 'outcome');
   const gone = o => !byOutcome && o.done && o.t && !tickRep_(o.x) && +((LEARN.tried[o.t] || {}).at) < midnight.getTime();
-  return top.concat(got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)));
+  return got.filter(o => !gone(o)).map((o, n) => [o, n]).sort(tickRowCmp_(d0)).map(([o]) => listRowOf_(o)).concat(top); /* tools/checks/new-task-last.js */
 }
 /* ONE ROW A RECORD'S OCCURRENCE, KEPT (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's details out ~497,000
    times): each call made every listed row afresh (~190 rows, some 46 calls a tap), so nothing kept on a row (shell.js detailOwn_) outlived the

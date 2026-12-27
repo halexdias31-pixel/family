@@ -161,13 +161,15 @@ function stuffTasksFill_(out) {
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), first under the kind whose rows a
+    /* NEW TASK (owner, 20 Dec): signed in, the New task card among the tasks (sign.js newTask_), last under the kind whose rows a
        person owns and that is not the people (schema sheet.owner, kindSignsIn_: derived, no per-kind rule). */
-    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; const at = out.findIndex(x => x.kind === k); out.splice(at === -1 ? out.length : at, 0, nt); }
+    if (USER && !kindSignsIn_(k) && ((K.sheet || {}).owner || []).length && ownLists_().includes(k) /* only on the person's own list kinds, where it saves (audit, 26 Dec: it showed under Booking and saved a task). tools/checks/new-task-own.js */) { const nt = newTask_(k, [].concat((K.sheet || {}).id || 'id')[0]); recE_(nt).src = nt; out.push(nt); /* moved LAST under its kind once every record is in (below) */ }
     if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); recE_(si).src = si; /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
+  /* THE NEW TASK IS THE LAST OF ITS KIND (owner, 26 Dec, as Google Tasks: a blank task waiting at the bottom, never a button). tools/checks/new-task-last.js */
+  out.filter(x => x._sign === 'new').forEach(nt => { out.splice(out.indexOf(nt), 1); let at = out.length; while (at > 0 && out[at - 1].kind !== nt.kind) at--; out.splice(at || out.length, 0, nt); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (TASK_KINDS.ends || []).indexOf((TASK_KINDS.endOf || {})[x.kind]);
