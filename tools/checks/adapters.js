@@ -14,6 +14,7 @@ function back(src, props) {
     UrlFetchApp: { fetch: (u, o) => { calls.push(u); return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ url: 'https://pay.invalid/x', sid: 'SM1', modelId: 'M1', total: 1 }) }; } },
     Utilities: { base64Encode: s => Buffer.from(String(s)).toString('base64') },
     DriveApp: { getFileById: () => ({ getBlob: () => ({}) }) } } });
+  B.$('SHARED_SETTINGS.textsOn = true;'); /* the switch on (owner, 27 Dec: off for now; tools/checks/texts-off.js holds it off): the keys are what is tested here */
   B.$(`quotaUse_ = () => {}; taskRows_ = () => [{ id: 'T1', data: { title: 'Lesson', price: 20, when: '2026-12-30T10:00', people: ['P-K'] } }]; taskMaySee_ = () => true;
     findPerson = () => ({ person_id: 'P-K', phone: '07700900000' });`);
   return { B, calls };
