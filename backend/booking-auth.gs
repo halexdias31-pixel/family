@@ -12,13 +12,8 @@ function authPepper_() {
   let v = p.getProperty('PIN_PEPPER');
   if (v) return v;
   /* MADE ONCE, UNDER THE SCRIPT LOCK: two first requests making two peppers would lock out whoever was hashed with the lost one. */
-  const lock = LockService.getScriptLock();
-  lock.waitLock(SHARED_SETTINGS.lockWait.block);
-  try {
-    v = p.getProperty('PIN_PEPPER');
-    if (!v) { v = secretKey_(); p.setProperty('PIN_PEPPER', v); }
-  } finally { lock.releaseLock(); }
-  return v;
+  /* (through the one write lock, so its hold is noted like every other: write-lock.gs) */
+  return withWriteLock_(() => { const w = p.getProperty('PIN_PEPPER'); if (w) return w; const k = secretKey_(); p.setProperty('PIN_PEPPER', k); return k; }, { block: true, keepPayload: true });
 }
 function authPinHashed_(cell) { return typeof cell === 'string' && cell.indexOf(PIN_HASH_TAG) === 0; }
 function authPinHashWith_(salt, pin) { return PIN_HASH_TAG + salt + '$' + authDigest_(authPepper_() + '|' + salt + '|' + S(pin)); }

@@ -58,7 +58,8 @@ function migrate_(job) {
   /* A ROW AT A TIME, A PERSON FIRST (instant feel, 27 Dec: live, svg-out-26dec wrote 40 rows of Drive files under one hold and every task add
      waited the full 30 s): a part whose rows each write themselves (`lockEach`) takes the lock per row, yielding to a person's waiting write
      (write-lock.gs `yield`); every other part as before, under one hold. tools/checks/migrate-lock-each.js. because: should.now */
-  list.filter(x => x.set && x.p.write && x.p.lockEach).forEach(x => withWriteLock_(() => { const why = x.p.write(x.row, x.set, x.t); if (why) throw new Error(why); }, { block: true, yield: true }));
+  list.filter(x => x.set && x.p.write && x.p.lockEach).forEach(x => { const prep = x.p.prepare ? x.p.prepare(x.row) : null; /* (its slow part, Drive files, before the hold) */
+    withWriteLock_(() => { const why = x.p.write(x.row, x.set, x.t, prep); if (why) throw new Error(why); }, { block: true, yield: true }); });
   withWriteLock_(() => {
     list.filter(x => x.set && !(x.p.write && x.p.lockEach)).forEach(x => {
       if (x.p.write) { const why = x.p.write(x.row, x.set, x.t); if (why) throw new Error(why); return; }
