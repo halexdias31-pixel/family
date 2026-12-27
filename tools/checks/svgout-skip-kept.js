@@ -8,11 +8,12 @@ function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true, google: { PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); } }) } } });
   const $ = c => B.$('(() => {' + c + '})()');
   if (plant && plant.code) $(plant.code);
-  $('for (let i = 0; i < 700; i++) svgOutSkipAdd_("q" + i, "q" + i + (i % 2 ? " did not read back" : ": no picture could be kept")); svgOutSkipAdd_("q5", "again");');
+  $('for (let i = 0; i < 700; i++) svgOutSkipAdd_("q" + i, "q" + i + (i % 2 ? " did not read back" : ": no picture could be kept @@12 of 40/41: x | y")); svgOutSkipAdd_("q5", "again");');
   const got = JSON.parse($('return JSON.stringify(svgOutSkip_());')), why = JSON.parse($('return JSON.stringify(svgOutWhy_());'));
   if (got.length !== 700 || new Set(got).size !== 700) out.push('the skipped rows did not all read back once (' + got.length + ' of 700)');
   Object.keys(props).forEach(k => { if (props[k].length > 9000) out.push(k + ' is over a property\'s size (' + props[k].length + ')'); });
   const n = Object.keys(why).map(k => why[k].n).sort().join(' ');
+  if (!Object.keys(why).some(k => (why[k].at || [])[0] === '12 of 40/41: x | y')) out.push('where a serve-back first parted was not kept with its reason');
   if (n !== '350 350') out.push('the reasons were not counted by kind (' + n + ')');
   return out;
 }
