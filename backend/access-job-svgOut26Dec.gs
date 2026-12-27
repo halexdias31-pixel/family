@@ -17,7 +17,7 @@ function svgOutBatch_(n) { const m = MIGRATIONS.find(x => x.id === 'svg-out-26de
   /* left: 0 when no row not skipped still holds a drawing, else 1 (more to do); counted whole only by the proof */
   return { said: said, error: error, left: figsFirst_(1, FIGS_FIND_SVG_, svgOutSkip_()).length, skipped: svgOutSkip_().length, bytes: bookBytes_(libBookId_()) }; }
 function svgOutJob_(n) {
-  return { parts: [{ tab: LIB_FILES.questions.tab, read: () => svgOutRead_(n), from: t => t.rows, to: r => ({ row: r.row + ' moved' }), write: r => svgOutWrite_(r) }],
+  return { parts: [{ tab: LIB_FILES.questions.tab, read: () => svgOutRead_(n), from: t => t.rows, to: r => ({ row: r.row + ' moved' }), write: r => svgOutWrite_(r), lockEach: true /* each row re-read and written in its own hold (figsMoveRow_), a person first between rows */ }],
     said: l => { libGenBump_(); return l.length + ' library row(s) had their drawings kept once as Drive files, a reference in their place (each served back exactly as it was)'; } };
 }
 function proofSvgOut_() { const n = figsLeft_(null, FIGS_FIND_SVG_).length; return n ? n + ' library row(s) still hold drawings in their words' : ''; }

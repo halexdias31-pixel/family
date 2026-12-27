@@ -78,8 +78,8 @@ function lockCaller_() { return S((new Error().stack || '').split('\n').slice(3,
 function lockLongSaid_() { try { return S(CacheService.getScriptCache().get(LOCK_LONG_KEY_)); } catch (e) { return ''; } }
 /* A BACKGROUND WRITE WAITS while a person's is waiting, at most lockWait.try ms (what an ordinary write would wait), in tenths of it. */
 function lockYield_(W) {
-  try { const c = CacheService.getScriptCache(), until = Date.now() + W.try;
-    while (c.get(LOCK_WANT_KEY_) && Date.now() < until) Utilities.sleep(W.try / 10);
+  try { const c = CacheService.getScriptCache(); /* ten naps of a tenth, counted (never the clock: a held clock never ends it) */
+    for (let i = 0; i < 10 && c.get(LOCK_WANT_KEY_); i++) Utilities.sleep(W.try / 10);
   } catch (e) { /* no cache: no priority, as before */ }
 }
 
