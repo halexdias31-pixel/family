@@ -1086,7 +1086,6 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
-  'task-set': taskSetPerson_,
   'task-print': el => printTap_(el), /* the order task's tags and the owner's Decline (learn.js orderTask_, printOwnPills_) */
   'task-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'task-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */
