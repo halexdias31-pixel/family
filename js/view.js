@@ -620,9 +620,12 @@ function photosTaken_(b, fs) {
   /* the LEGO check's own photos: its pieces found (js/lego-check.js). "Photo N of M" says the photo being WORKED THROUGH, not one merely read
      (owner, 25 Dec: the progress tag while photos are worked through); one photo that fails never stops the next (each caught on its own) */
   if (lego) lazyJs_().then(() => fs.reduce((p, file, i) => p.then(() => { said(n + i + 1); return legoPhoto_(f, file); }).catch(() => null), Promise.resolve()));
-  const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { if (!lego) said(i + 1 + n);
-      if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
-      next(i + 1); }; rd.onerror = () => next(i + 1); rd.readAsDataURL(fs[i]); };
+  const keep = (i, data, mime) => { if (USER && switchOn_('taskCreate') && data) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime, data })); };
+  /* THE LEGO CHECK'S PHOTOS KEPT SO THEY CAN BE CHECKED AGAIN (27 Dec: none of the owner's phone photos reached the task files folder; a phone
+     photo is 3-10 MB, sent whole): each made a JPEG no longer than the recogniser reads (K.maxSide), as the room organiser's are */
+  if (lego) { lazyJs_().then(() => fs.reduce((p, file, i) => p.then(() => roomShrink_(file, LegoCheck.K.maxSide)).then(d => keep(i, d, 'image/jpeg')).catch(() => null), Promise.resolve())); return; }
+  const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { said(i + 1 + n);
+      keep(i, String(rd.result).split(',')[1] || '', fs[i].type); next(i + 1); }; rd.onerror = () => next(i + 1); rd.readAsDataURL(fs[i]); };
   next(0); }
 /* THE LEGO CHECK IS A TASK (owner, 25 Dec): an optional set number (named from data/rebrickable/sets.json), photos in batches, and each batch closed
    by its typed weight; the scale's resolution is read from how the weight is typed (184 g: 1 g; 0.18 kg: 0.01 kg; 184.32 g: 0.01 g). */

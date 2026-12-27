@@ -10,8 +10,8 @@ const ROOM_PHOTO_ = SHARED_SETTINGS.roomVision.photo; /* settings.json roomVisio
 let ROOM_PHOTO_IDS_ = null;
 const roomPhotoIds_ = () => { if (ROOM_PHOTO_IDS_ == null) { const D = KIND_ANSWER_['docket:fetch'] || {}, c = (USER && D.todo && cellOf_(D.todo)) || {}; ROOM_PHOTO_IDS_ = Array.isArray(c.roomPhotos) ? c.roomPhotos.slice() : []; } return ROOM_PHOTO_IDS_; };
 /* one photo as a small JPEG's base64, or as it was when it cannot be drawn */
-const roomShrink_ = file => new Promise(ok => { const rd = new FileReader(); rd.onload = () => { const src = String(rd.result), img = new Image();
-  img.onload = () => { const k = Math.min(1, ROOM_PHOTO_.side / Math.max(img.width || 1, img.height || 1)), c = document.createElement('canvas');
+const roomShrink_ = (file, side) => new Promise(ok => { /* side: the long side in px (the LEGO check keeps its own, js/lego-check.js K.maxSide) */ const rd = new FileReader(); rd.onload = () => { const src = String(rd.result), img = new Image();
+  img.onload = () => { const k = Math.min(1, (side || ROOM_PHOTO_.side) / Math.max(img.width || 1, img.height || 1)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k)); const g = c.getContext && c.getContext('2d');
     if (!g) return ok(src.split(',')[1] || ''); g.drawImage(img, 0, 0, c.width, c.height); ok((c.toDataURL('image/jpeg', ROOM_PHOTO_.jpeg).split(',')[1]) || ''); };
   img.onerror = () => ok(src.split(',')[1] || ''); img.src = src; }; rd.readAsDataURL(file); });
