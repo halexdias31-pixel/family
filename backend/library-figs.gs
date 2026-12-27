@@ -120,7 +120,7 @@ const FIGS_FIND_ = () => 'data:image/[a-z0-9.+-]{2,12};base64,[A-Za-z0-9+/]{' + 
 /* (and a drawing long enough to move: "<svg" with the least kept after it and no "</s" in that run) */
 const FIGS_FIND_SVG_ = () => '<svg(?:[^<]|<[^/]|</[^s]){' + FIGS_.min + '}';
 function figsLeft_(limit, find) {
-  const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
+  const sh = qHomeSheet_(); if (!sh) return [];
   const rows = []; sh.createTextFinder((find || FIGS_FIND_)()).useRegularExpression(true).findAll().forEach(r => { const n = r.getRow(); if (n > 1 && rows.indexOf(n) === -1) rows.push(n); });
   rows.sort((a, b) => a - b);
   return rows.slice(0, limit == null ? rows.length : limit).map(n => ({ row: n, id: libCellIn_(sh.getRange(n, 1).getValue()) }));
@@ -128,7 +128,7 @@ function figsLeft_(limit, find) {
 /* THE FIRST ROWS ONLY (26 Dec: findAll over 300 million characters, twice, and 150 rows of Drive files outran Apps Script's six minutes, every
    call answered with an error page): the finder walked only until `limit` rows not skipped are found */
 function figsFirst_(limit, find, skip) {
-  const sh = storeSheet_(LIB_FILES.questions.tab); if (!sh) return [];
+  const sh = qHomeSheet_(); if (!sh) return [];
   const f = sh.createTextFinder(find()).useRegularExpression(true), rows = [], seen = {};
   for (let c = f.findNext(); c && rows.length < limit; c = f.findNext()) { const n = c.getRow(); if (n < 2 || seen[n]) continue; seen[n] = 1;
     const id = libCellIn_(sh.getRange(n, 1).getValue()); if ((skip || []).indexOf(id) === -1) rows.push({ row: n, id: id }); }
@@ -136,7 +136,7 @@ function figsFirst_(limit, find, skip) {
 }
 /* ONE HELD ROW'S PICTURES MOVED: its words with references written only when they serve back exactly the words it held, then read back */
 function figsMoveRow_(n) {
-  const sh = storeSheet_(LIB_FILES.questions.tab), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
+  const sh = qHomeSheet_(), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
   if (!have.id) return 'row ' + n + ' holds no id';
   const json = figsOut_(have.json); if (json === have.json) return 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book';
   if (figsIn_(json) !== have.json) return have.id + ': its words would not serve back as they were - left as it was';

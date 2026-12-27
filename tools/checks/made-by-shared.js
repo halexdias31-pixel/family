@@ -12,7 +12,7 @@ function run(read, tracked, plant) {
   if (p === 'read') fe = fe.replace("String(x.made_by_name || '')", "''");
   const f1 = slice(be, 'function sharedRowPure_('), f2 = slice(fe, 'function madeByName_(');
   if (!f1 || !f2) return ['sharedRowPure_ or madeByName_ not found'];
-  const C = { S: x => (x == null ? '' : String(x)), colName_: k => (k === 'madeBy' ? 'made_by' : k), pidsOf_: d => [].concat(d.person_id || []), SHARED_FIELDS_: ['title'],
+  const C = { S: x => (x == null ? '' : String(x)), colName_: k => (k === 'madeBy' ? 'made_by' : k), pidsOf_: d => [].concat(d.person_id || []), listOf_: v => (Array.isArray(v) ? v.map(String).filter(Boolean) : v == null || v === '' ? [] : [String(v)]), SHARED_FIELDS_: ['title'],
     makerId_: x => String(x.made_by || ''), sourceSay_: () => '', myIds_: u => [u.personId], text_: k => k, fmtName_: q => q.first_name, DATA: {} };
   try { vm.runInNewContext(f1 + '\n' + f2 + '\nthis.row = sharedRowPure_; this.say = madeByName_;', C); } catch (e) { return ['they do not run: ' + e.message]; }
   const r = C.row('M:m1', { made_by: 'M', person_id: ['M', 'C'], title: 'Bring the folder' }, id => '@h' + id.toLowerCase(), 'C');

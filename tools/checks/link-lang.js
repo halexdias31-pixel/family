@@ -18,6 +18,9 @@ function run(read, tracked, plant) {
   if (said('Task') !== 'Tarefa' || said('Tarefa') !== 'Tarefa') out.push('an English or pt-BR link is not read in the phone\'s words');
   if (C.wordsEn_('Palavra do site') !== 'Site word') out.push('under pt-BR a word said by key is written back as "' + C.wordsEn_('Palavra do site') + '", not its English (live: whose=Feito+por+mim)');
   if (C.wordsEn_('Novembro') !== 'November') out.push('a month is not written back in English');
+  /* a country (live walk, 26 Dec: country=Brasil in a pt-BR address; country=Brazil fell off on a pt-BR phone): held in English, said in the phone's words, written back */
+  if (C.wordsEn_('Brasil') !== 'Brazil' || C.sayWords_('Brazil') !== 'Brasil') out.push('a country is not said in the phone\'s words and written back in English (Brasil/Brazil)');
+  if (!/new Intl\.DisplayNames\(\['en'\]/.test((/const countryName_ = [^\n]*/.exec(sh) || [''])[0])) out.push('js/shell.js countryName_ does not hold a country by its English name');
   const pa = /function pathAddr_\(\)[^\n]*/.exec(sh); if (!pa) return out.concat('js/shell.js: no pathAddr_');
   C.STUFF = { base: [{ detail: 'type', value: 'Tarefa' }] }; C.URLSearchParams = URLSearchParams; vm.runInContext(pa[0] + '; this.pathAddr_ = pathAddr_;', C);
   if (C.pathAddr_() !== '#type=Task') out.push('js/shell.js pathAddr_ writes ' + C.pathAddr_() + ' under pt-BR, not the English #type=Task');

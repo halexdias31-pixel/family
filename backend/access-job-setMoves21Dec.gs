@@ -5,7 +5,7 @@
    the new id as it is read (qAliasMine_). Each old id and stored text in backup_set_moves_21dec first; the count proof: no lib_questions row
    sits under a moved id whose new id is free. because: should.once+should.safe */
 function setMovesRead_() {
-  const sh = storeSheet_(LIB_FILES.questions.tab), last = sh ? sh.getLastRow() : 0, rows = [];
+  const sh = qHomeSheet_(), last = sh ? sh.getLastRow() : 0, rows = [];
   tabRows_(sh, 2, last - 1, 3 + LIB_PARTS).forEach((cells, i) => { const r = libRowIn_(cells); if (r.id) rows.push({ _row: i + 2, id: r.id, json: r.json }); });
   return { sheet: sh, headers: ['id', 'json'], rows };
 }
