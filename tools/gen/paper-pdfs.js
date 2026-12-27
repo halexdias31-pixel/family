@@ -848,6 +848,8 @@ function wordsHtml(s) {
 /* (a line that is only a bullet, AQA's answer-space mark "•" (25 Dec, 2019 1H 18b), is no words) */
 /* A PART TOO SHORT TO MAKE: no marks, no words, or (with a scheme) no answer, unless the board withdrew it or the paper keeps no key */
 const partShort = (g, noMs, keyless) => !g.marks || (!noMs && !g.answer && !g.void && !keyless) || !g.words;
+/* ITS CARDS RETIRED, AS THE LEDGER'S DOOR TAKES THEM (backend/library-machine.gs libMachineRowOk_): a question's with words, a document's card alone */
+const retireRows = cards => cards.map(c => Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }));
 /* A MACHINE PAPER TO MAKE AGAIN: every held row minted by the machine, and every read part with its marks */
 const remintable = (held, got, minted) => !!(held && held.length && got && got.length && held.every(r => minted(r.row_id)) && got.every(g => +g.marks > 0));
 /* A SCHEME'S SENTENCES WHOLE (live walk, 27 Dec: AQA 7191's level descriptors and 7677's accepts came one printed line a paragraph, "on some of
@@ -1122,8 +1124,7 @@ async function words_main(argv) {
        and the read gives every part its marks, its cards are retired (inactive, kept in the Ledger's backup) and the next run makes it again
        from the read, as a paper read whole as one part is (above). tools/checks/remint.js */
     if (miss.length && remintable(held.get(pid), got, id => machineCard.get(id)) && machineCard.get('D-' + pid)) {
-      held.get(pid).concat([machineCard.get('D-' + pid)]).forEach(x => { const c = machineCard.get(x.row_id) || x; paperOf.set(c.row_id, pid);
-        made_rows.push({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }); });
+      retireRows(held.get(pid).concat([machineCard.get('D-' + pid)]).map(x => machineCard.get(x.row_id) || x)).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
       console.log('paper-parse --words: ' + pid + ': its machine cards no longer match its read (' + miss.length + ' unmatched): retired, to be made again'); continue; }
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
@@ -1161,7 +1162,7 @@ async function words_main(argv) {
     { const sent = new Set(); stemRows(pid, got, key, allIds).forEach(w => { sent.add(w.id); paperOf.set(w.id, pid); made_rows.push(w); });
       /* A START THE MACHINE MADE BEFORE AND NO LONGER READS (7182 Nov 2020's "02-s", Q1's choices, read before the answer rule): retired, inactive */
       [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
-        paperOf.set(c.row_id, pid); made_rows.push({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }); }); }
+        paperOf.set(c.row_id, pid); made_rows.push(Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })); }); /* (a document's card rides alone, no words: the door's rule) */ }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
@@ -1266,4 +1267,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { partShort, remintable, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

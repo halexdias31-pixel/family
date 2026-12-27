@@ -10,8 +10,13 @@ function run(text, tracked, plant) {
   if (!R(held, got, id => mint.has(id))) out.push('a machine paper whose read differs is not made again');
   if (R(held, got, id => id === 'Q-X-02')) out.push('a paper with a hand-typed row would be made again');
   if (R(held, [{ id: 'Q-X-02', marks: 12 }, { id: 'Q-X-03' }], id => mint.has(id))) out.push('a read missing a part\'s marks would be made again');
+  /* and its retired cards pass the Ledger's door (papers run, 27 Dec: a document's card sent with words was refused, the whole pack with it) */
+  const B = require('../lib/backend-vm.js').load({ at: true });
+  const rows = (plant && plant.words ? cs => cs.map(c => ({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })) : P.retireRows)([
+    { row_id: 'Q-AQA-7677-2206-1-02', paper_id: 'P-AQA-7677-2206-1', kind: 'question', marks: '12' }, { row_id: 'D-P-AQA-7677-2206-1', paper_id: 'P-AQA-7677-2206-1', kind: 'document' }]);
+  if (!rows.every(r => B.$('libMachineRowOk_(' + JSON.stringify(r) + ')') === true)) out.push('a retired card is refused by the Ledger\'s door');
   return out;
 }
-module.exports = { run, breaks: [{ what: 'nothing made again', never: true }], fail: 'a machine paper stays misread', pass: 'a machine paper whose fixed read differs is made again' };
+module.exports = { run, breaks: [{ what: 'nothing made again', never: true }, { what: 'a document card sent with words', words: true }], fail: 'a machine paper stays misread', pass: 'a machine paper whose fixed read differs is made again' };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length);
   o.forEach(x => console.error('remint: ' + x)); console.log('remint: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
