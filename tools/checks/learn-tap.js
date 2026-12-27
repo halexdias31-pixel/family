@@ -11,7 +11,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const { gz, served } = require('./first-bytes.js'); /* the same bytes, counted the same way */
-const SLICE_MAX = 60000 /* measured 9 Dec: 23,483 (328,853 with each slice's counts unread) */, BUDGET_KB = 20, ASKED_MAX = 15000; /* measured 9 Dec: 6,625, most of them plain column reads (116,829 with the counts unread) */
+const ALL_MAX = 300000 /* measured 27 Dec on CI's build: 162,868 for the whole visit (482,482 with the build's counts unread) */, SLICE_MAX = 60000 /* measured 9 Dec: 23,483 (328,853 with each slice's counts unread) */, BUDGET_KB = 20, ASKED_MAX = 15000; /* measured 9 Dec: 6,625, most of them plain column reads (116,829 with the counts unread) */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => { if (f.school)', 'const detailOwnNow_ = (f, x) => { window.ASKED_N_ = (window.ASKED_N_ || 0) + 1; if (f.school)');
 const PLANTS = { slice: t => COUNT(t).replace("const learnSliceOf_ = r => {", "const learnSliceOf_ = r => null; const learnSliceOfWas_ = r => {"), lib: t => COUNT(t).replace('const pv = asking || door ? null : learnPathView_()', 'const pv = null'),
   counts: t => COUNT(t).replace('const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;', 'const learnCounts_ = () => null;') };
@@ -28,12 +28,13 @@ async function page(plant) {
   const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(asking_('index') && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'category'), null, { timeout: 120000 });
   await tap('Answer'); await rows(); /* activity is Task's first split (owner, 10 Dec), as a kind is */
   /* (27 Dec: the maker and the board come before the country, and the country before any stage, so GCSE comes after AQA: the deep tap is
-     the board, AQA, past Any maker and Any subject, as deep as GCSE › AQA was) */
-  await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(6000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {}); /* read until every next tap is worked out (shell.js nextWarm_), however slow the runner */
-  const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('AQA', 'examBoard'); await pg.waitForTimeout(300); await rows();
+     GCSE under AQA › Any subject, as deep as GCSE › AQA was; and the whole visit's answers held under ALL_MAX, as the counts unread show there) */
+  await tapTo('AQA', 'madeBy'); await rows(); await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(6000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {}); /* read until every next tap is worked out (shell.js nextWarm_), however slow the runner */
+  const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('GCSE', 'exam'); await pg.waitForTimeout(300); await rows();
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
-  /* A TAP THAT BRINGS A SLICE (back to Questions › GCSE, then Edexcel: GCSE Maths' questions come): each slice's values and answers were counted at build */
-  await pg.evaluate(() => history.back()); await pg.waitForTimeout(500); await rows(); await pg.waitForTimeout(3000);
+  /* A TAP THAT BRINGS A SLICE (back to Answer, then the board Edexcel: its questions come): each slice's values and answers were counted at build */
+  for (let i = 0; i < 6 && await pg.evaluate(() => STUFF.base.some(c => c.value === 'AQA')); i++) { await pg.evaluate(() => history.back()); await pg.waitForTimeout(500); await rows(); } await pg.waitForTimeout(3000); /* back to Answer, before AQA */
+  await tapTo('∗', 'madeBy'); await rows(); await tapTo('∗', 'subject'); await rows(); await pg.waitForTimeout(3000); await pg.waitForFunction(() => NEXT_WARM_IDLE_ === true, null, { timeout: 60000 }).catch(() => {});
   const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('Edexcel', 'examBoard'); await pg.waitForTimeout(300);
   await pg.waitForFunction(() => !Object.values(LEARN.slices).some(s => s.coming), null, { timeout: 120000 }); await rows();
   const slice = (await pg.evaluate(() => window.ASKED_N_ || 0)) - s0;
@@ -46,10 +47,11 @@ async function page(plant) {
 function faults(plant) {
   const r = require('../lib/pages-at-once.js').page(__filename, { plant: plant ? plant.p : '' }, [{ plant: '' }].concat(module.exports.breaks.map(b => ({ plant: b.p })))); /* every page at once */
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('learn-tap: Learn fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
+  if (!plant) console.log('learn-tap: Learn fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA › GCSE) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
   return (o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [])
-    .concat(o.slice > SLICE_MAX ? ['the slice tap (GCSE › Questions › Edexcel) worked out ' + o.slice + ' answers of records to facets, over the ' + SLICE_MAX + ' budget'] : [])
-    .concat(o.asked > ASKED_MAX ? ['the deep tap (GCSE › Questions › AQA) worked out ' + o.asked + ' answers of records to facets, over the ' + ASKED_MAX + ' budget'] : []);
+    .concat(o.slice > SLICE_MAX ? ['the slice tap (Any maker › Any subject › Edexcel) worked out ' + o.slice + ' answers of records to facets, over the ' + SLICE_MAX + ' budget'] : [])
+    .concat(o.all > ALL_MAX ? ['the visit worked out ' + o.all + ' answers of records to facets, over the ' + ALL_MAX + ' budget'] : [])
+    .concat(o.asked > ASKED_MAX ? ['the deep tap (AQA › Any subject › GCSE) worked out ' + o.asked + ' answers of records to facets, over the ' + ASKED_MAX + ' budget'] : []);
 }
 module.exports = {
   fail: 'the first tap on Learn fetches more than its budget', pass: 'the first tap on Learn fetches under ' + BUDGET_KB + ' KB: its own file, not the library',
