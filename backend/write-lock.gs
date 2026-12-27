@@ -27,14 +27,15 @@ function withWriteLock_(fn, opts) {
   else if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
   else if (!lock.tryLock(o.wait || W.try)) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
   if (mine) lockWanted_(false, mine);
-  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) READ_LOG_.push(['(lock wait)', Date.now() - w0]);
-  const wroteBefore = POST_WROTE;
+  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held long by) ' + lockLongSaid_(), 0]); }
+  const wroteBefore = POST_WROTE, h0 = Date.now();
   let out;
   WRITE_LOCK_DEPTH_++;
   try {
     out = fn();
   } finally {
     WRITE_LOCK_DEPTH_--;
+    lockLong_(Date.now() - h0, W);
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;
@@ -53,6 +54,16 @@ function lockWanted_(on, mine) {
   } catch (e) { /* no cache: no priority, as before */ }
   return '';
 }
+/* WHO HELD THE LOCK LONG (instant feel, 27 Dec: task adds waited the full 30 s and nothing said who held it): a hold longer than lockWait.try
+   is noted in the script cache, the caller and how long, the last few; a debugTiming run that waited long says them. Nothing is noted for a
+   short hold. tools/checks/lock-person-first.js. because: should.now */
+const LOCK_LONG_KEY_ = 'lock:long';
+function lockLong_(ms, W) {
+  if (!(ms > W.try)) return;
+  try { const c = CacheService.getScriptCache(), was = JSON.parse(c.get(LOCK_LONG_KEY_) || '[]'), by = S((new Error().stack || '').split('\n').slice(3, 6).map(l => l.trim().replace(/^at /, '').split(' ')[0]).join('<'));
+    c.put(LOCK_LONG_KEY_, JSON.stringify([[by, ms, new Date(Date.now()).toISOString()]].concat(was).slice(0, 10)), Math.ceil(W.block / 1000) * 10); } catch (e) { /* a note only */ }
+}
+function lockLongSaid_() { try { return S(CacheService.getScriptCache().get(LOCK_LONG_KEY_)); } catch (e) { return ''; } }
 /* A BACKGROUND WRITE WAITS while a person's is waiting, at most lockWait.try ms (what an ordinary write would wait), in tenths of it. */
 function lockYield_(W) {
   try { const c = CacheService.getScriptCache(), until = Date.now() + W.try;
