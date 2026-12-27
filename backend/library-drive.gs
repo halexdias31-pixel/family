@@ -75,8 +75,8 @@ function libPublicIds_(def, memo) {
   }).got;
   memo[def.file] = got || {};
   /* THE INSERTS AS SERVED (27 Dec): beside the hand cards, those derived from the chains' booklets (tools/lib/insert-cards.js), which the
-     build writes to data/q/inserts.json only; a card there is a card like any other */
-  if (def.kind === 'insert' && def.file !== 'data/q/inserts.json') Object.assign(memo[def.file], libPublicIds_(Object.assign({}, def, { file: 'data/q/inserts.json' }), memo));
+     build writes to data/q/insert-cards.json only; a card there is a card like any other */
+  if (def.kind === 'insert' && def.file !== 'data/q/insert-cards.json') Object.assign(memo[def.file], libPublicIds_(Object.assign({}, def, { file: 'data/q/insert-cards.json' }), memo));
   return memo[def.file];
 }
 

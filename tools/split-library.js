@@ -155,8 +155,10 @@ function run() {
   index.slim = { textbooks: REL + 'textbooks.json' };
   /* THE PRACTICALS AND THE INSERTS (owner, 10 Dec: activity values like any other, reached under Task by `activity`): their public rows as
      they are kept (their private half is the Ledger's), read with the textbooks. */
-  /* (the inserts: the hand cards and those derived from the chains' booklets, tools/lib/insert-cards.js) */
-  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify((n === 'inserts' ? require('./lib/insert-cards.js').all(ROOT) : JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8'))).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; }); /* each detail list an array (tools/lib/clean.js lists) */
+  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; });
+  /* THE BOOKLET CARDS DERIVED FROM THE CHAINS (tools/lib/insert-cards.js): the ids the reader sends a booklet under and the backend takes it
+     by (backend/library-drive.gs libPublicIds_); not in the index, so no screen lists them */
+  fs.writeFileSync(path.join(OUT, 'insert-cards.json'), JSON.stringify(require('./lib/insert-cards.js').derived(ROOT))); /* each detail list an array (tools/lib/clean.js lists) */
   /* THE RECORDED COLLECTIONS (owner, 26 Dec: taxonomy is knowledge too): each library activity naming a `collection` (schema.json), its rows as
      records under their subject and collection (tools/lib/collection-rows.js), read with the practicals. tools/checks/collections.js */
   const CR = require('./lib/collection-rows.js'), CR_GEN = {};
