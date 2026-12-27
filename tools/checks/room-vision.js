@@ -1,7 +1,7 @@
 /* @family. — tools/checks/room-vision.js THE ROOM BUILT FROM ONE'S OWN PHOTOS (owner, 27 Dec; backend/room-vision.gs). Run in the backend
    (tools/lib/backend-vm.js), the vision service stood in by a fake that answers canned JSON (nothing leaves this process): two photos of the
    same shelf are one shelf, two shelves in one photo are two, the same laptop in three photos is one laptop, more photos make a surface surer,
-   and with enough photos a thing only one saw is let go; with ANTHROPIC_KEY missing or PASTE_HERE it answers "Add ANTHROPIC_KEY in Script
+   and with enough photos a object only one saw is let go; with ANTHROPIC_KEY missing or PASTE_HERE it answers "Add ANTHROPIC_KEY in Script
    Properties." and fetches nothing; a Drive file outside the task-files folder is never sent. Made-up values only. Planted: every sighting a
    new shelf; no key check. because: owner+should.safe */
 'use strict';
@@ -58,7 +58,7 @@ const RV = () => fs.readFileSync(path.join(ROOT, 'backend', 'room-vision.gs'), '
 const BREAKS = [
   { what: 'every sighting a new shelf', src: () => ({ 'room-vision.gs': RV().replace('let ci = C.findIndex(c => c.photos.indexOf(pi) < 0 && rvSameSurface_(c, s, f));', 'let ci = -1;') }) },
   { what: 'no key check', src: () => ({ 'room-vision.gs': RV().replace('const k = rvKeys_(A); if (k.off)', 'const k = { got: { ANTHROPIC_KEY: \'\' } }; if (k.off)') }) }];
-module.exports = { fail: 'the room from photos counts one thing seen twice as two, or runs without its key', pass: 'the room from photos merges what several photos saw, and waits for ANTHROPIC_KEY',
+module.exports = { fail: 'the room from photos counts one object seen twice as two, or runs without its key', pass: 'the room from photos merges what several photos saw, and waits for ANTHROPIC_KEY',
   run: (t, tr, p) => faults(p), breaks: BREAKS };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('room-vision: ' + x));

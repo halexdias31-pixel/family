@@ -3,22 +3,23 @@
    room organiser task's photos (each kept by the file door, post-account.gs postTaskFile_, in the private task-files folder) are each shown
    to a vision service, which answers in fixed JSON the surfaces it sees (shelves, desks, floor) and the objects on them, named from the
    organiser's own kinds (data/room.json, sent by the page), anything else a plain box. The answers are then MERGED (roomMerge_): one surface
-   or object seen in several photos counts once, and the more photos agree on it the surer it is; with enough photos a thing only one photo saw
+   or object seen in several photos counts once, and the more photos agree on it the surer it is; with enough photos a object only one photo saw
    is let go as a mistake. The provider is settings.json roomVision.provider; each provider is ONE ADAPTER below, so a different one is a new
    adapter and a settings change. Keys live only in Script Properties (ANTHROPIC_KEY); a key missing or still PASTE_HERE answers "Add
    ANTHROPIC_KEY in Script Properties." and nothing is fetched. tools/checks/room-vision.js. because: owner+should.safe */
 const RV_ = () => SHARED_SETTINGS.roomVision;
 const RV_KINDS_ = SHARED_SETTINGS.roomVision.kinds; /* settings.json roomVision.kinds */
+const rvList_ = of => ({ type: 'array', items: of });
 const rvObj_ = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
 /* WHAT ONE PHOTO IS ASKED FOR: its surfaces and the objects on each, sizes in cm. */
 const rvSchema_ = kinds => rvObj_({
-  surfaces: { type: 'array', items: rvObj_({ kind: { type: 'string', enum: RV_KINDS_ }, w: { type: 'number' }, d: { type: 'number' }, top: { type: 'number' }, shelves: { type: 'integer' } }) },
-  objects: { type: 'array', items: rvObj_({ kind: { type: 'string', enum: kinds.concat('box') }, w: { type: 'number' }, d: { type: 'number' }, h: { type: 'number' }, on: { type: 'integer' } }) } });
+  surfaces: rvList_(rvObj_({ kind: { type: 'string', enum: RV_KINDS_ }, w: { type: 'number' }, d: { type: 'number' }, top: { type: 'number' }, shelves: { type: 'integer' } })),
+  objects: rvList_(rvObj_({ kind: { type: 'string', enum: kinds.concat('box') }, w: { type: 'number' }, d: { type: 'number' }, h: { type: 'number' }, on: { type: 'integer' } })) });
 const rvAsk_ = kinds => 'This is one photo of a room. List every storage surface you can see: a set of shelves (kind shelves: its width, depth, ' +
   'total height as top, and how many shelves), a desk or table (kind desk: width, depth, height of its top as top, shelves 0), a patch of floor ' +
   'used for storage (kind floor: width, depth, top 0, shelves 0). Then every object standing on one of them: its kind, one of ' + kinds.join(', ') +
   ', or box for anything else; its width, depth and height; and on, the index in your surfaces list of the surface it is on. All sizes in ' +
-  'centimetres, estimated from things of known size. Each object once, even if partly hidden. Nothing you cannot see.';
+  'centimetres, estimated from objects of known size. Each object once, even if partly hidden. Nothing you cannot see.';
 /* THE ADAPTERS, by provider name. Each: `props` (the Script Properties it needs), `see(photos, kinds, keys)` -> one answer per photo, in order,
    each { surfaces, objects } or null when the service could not read it. */
 const ROOM_VISION_ADAPTERS_ = {
