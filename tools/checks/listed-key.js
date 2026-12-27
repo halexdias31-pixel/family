@@ -23,7 +23,7 @@ async function page(plant, file) {
     const b = shift(3 * 864e5); o.clockMoved = b.fresh !== a.fresh; o.clockKept = b.kept === b.fresh;
     /* a minute on, no record moves place, yet a due time said as how soon may: the key moves with the minute itself */
     const m0 = at(), m1 = shift(6e4); o.minuteKey = !!(m0.lib && m1.lib && JSON.stringify(m0.lib.key.slice(2)) !== JSON.stringify(m1.lib.key.slice(2))); o.minuteKept = m1.kept === m1.fresh;
-    const c0 = at(), x = c0.it.find(tickListed_), t = x && (learnKeyOf_(x) || pickKey_(x)), k0 = c0.lib && JSON.stringify(c0.lib.key.slice(2));
+    const c0 = at(), x = c0.it.find(y => tickListed_(y) && y._sign === 'new') || c0.it.find(tickListed_), /* the tick that moves no record's words (the New task card, last since 26 Dec, was first) */ t = x && (learnKeyOf_(x) || pickKey_(x)), k0 = c0.lib && JSON.stringify(c0.lib.key.slice(2));
     if (x) { LEARN.tried[t] = { typed: 'done', ink: '', given: 'done', ok: null, at: 1 }; TICK_HOLD[pickKey_(x)] = t; }
     const c1 = at(); o.tickKey = !!(k0 && c1.lib && JSON.stringify(c1.lib.key.slice(2)) !== k0); o.tickKept = c1.kept === c1.fresh; o.libs = !!(c0.lib && c1.lib);
     return o; });

@@ -7,7 +7,8 @@ function run(read, tracked, plant) {
   const p = plant && plant.p; let ln = read('js/learn.js');
   if (p === 'none') ln = ln.replace("const who = [].concat(x.people || [])", "const who = [].concat([])");
   if (p === 'joined') ln = ln.replace("who: who.join(' \\u00b7 ')", "who: who.join(' and ')");
-  const a = ln.indexOf('  const who = [].concat('), b = ln.indexOf('\n', a), w = ln.slice(a, b), j = (/who: who\.join\([^)]*\)/.exec(ln) || [''])[0], C = { USER: { personId: 'P1' }, sharePeople_: () => [{ personId: 'P2', title: 'Luca Rossi' }, { personId: 'P3', title: 'Sasha Grey' }] }, out = [];
+  const hl = ['const personHandle_ = ', 'const personMe_ = ', 'const personSay_ = '].map(h => { const i = ln.indexOf(h); return i < 0 ? '' : ln.slice(i, ln.indexOf('\nconst ', i + 1)); }).join('\n');
+  const a = ln.indexOf('  const who = [].concat('), b = ln.indexOf('\n', a), w = hl + '\n' + ln.slice(a, b), j = (/who: who\.join\([^)]*\)/.exec(ln) || [''])[0], C = { USER: { personId: 'P1' }, sharePeople_: () => [{ personId: 'P2', title: 'Luca Rossi' }, { personId: 'P3', title: 'Sasha Grey' }] }, out = [];
   try { vm.runInNewContext('const x = { people: ["P1", "P2", "P3", "P2"] };' + w + '; this.r = ({ ' + j + ' }).who;', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'Luca · Sasha') out.push('js/learn.js tickDetailMore_ does not say a task\'s people (but the viewer), first names, one tag each: ' + C.r);
   return out;
