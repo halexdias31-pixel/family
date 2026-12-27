@@ -432,6 +432,16 @@ const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'ta
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
 const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
+/* A ROW ADDED, DRAWN AT ONCE (live walk, iPhone 13, 27 Dec: a new task stayed inside the New task card 20+ s and came as its own card only
+   after a reload; as Google Tasks, Enter puts it in the list straight away): a row being added is held here by its kind and drawn among that
+   kind's asked rows (its own card, above the blank one) from Enter; it leaves when the rows asked again hold it (one more row of its title
+   than when it was added), or when its save fails (the card says why). Every asked kind's rows come through askPendingWith_. tools/checks/new-task-own-card.js */
+const ASK_PENDING_ = {}, ASK_PENDING_N_ = { n: 0 };
+const askTitles_ = (rows, t) => (rows || []).filter(r => r && !r._pending && String(r.title || '') === t).length;
+const askPendingWith_ = (k, rows) => { const P = ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(p => askTitles_(rows, p.title) <= p.had); return rows.concat(P.map(p => p.row)); };
+const askPendingAdd_ = (k, title) => { const K = KINDS_()[k] || {}, had = DATA[askKeep_(k)], p = { title, had: askTitles_(had, title), row: Object.assign({ id: 'pending-' + Date.now() + '-' + (++ASK_PENDING_N_.n), title, _pending: true }, (K.ask || {}).stamp || {}) };
+  (ASK_PENDING_[k] = ASK_PENDING_[k] || []).push(p); keep_(askKeep_(k), (Array.isArray(had) ? had.filter(r => !r || !r._pending) : []).concat(ASK_PENDING_[k].map(q => q.row))); return p; };
+const askPendingDrop_ = (k, p) => { ASK_PENDING_[k] = (ASK_PENDING_[k] || []).filter(q => q !== p); const had = DATA[askKeep_(k)]; if (Array.isArray(had)) keep_(askKeep_(k), had.filter(r => r !== p.row)); };
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
@@ -441,7 +451,7 @@ function kindAsks_(tag) {
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
-    .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
+    .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), askPendingWith_(k, [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {})))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
    `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.detail`, while that record is in hand —
