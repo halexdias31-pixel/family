@@ -148,8 +148,11 @@ function figsMovePrep_(n) {
   const sh = qHomeSheet_(), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
   if (!have.id) return { why: 'row ' + n + ' holds no id' };
   const json = figsOut_(have.json); if (json === have.json) return { why: 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book' };
-  if (figsIn_(json) !== have.json) return { why: have.id + ': its words would not serve back as they were - left as it was', at: figsWhere_(have.json, figsIn_(json)) };
-  return { have: have, json: json };
+  /* (27 Dec: live, 67 rows skipped here held pictures already moved to the Figures book by figs-out-22dec, "fig:jpeg:<hash>" in their words;
+     the words served back put those pictures in too, so they are compared with what the row serves now, not with its stored text) */
+  const served = figsIn_(have.json);
+  if (figsIn_(json) !== served) return { why: have.id + ': its words would not serve back as they were - left as it was', at: figsWhere_(served, figsIn_(json)) };
+  return { have: have, json: json, served: served };
 }
 /* where two texts first part, a few characters of each around it (said with a skip, so its cause can be read: svgout-skip-kept.js) */
 function figsWhere_(a, b) { let k = 0; while (k < a.length && a[k] === b[k]) k++; return k + ' of ' + a.length + '/' + b.length + ': ' + JSON.stringify(a.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)) + ' | ' + JSON.stringify(b.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)); }
@@ -159,6 +162,6 @@ function figsMoveCommit_(n, prep) {
   if (now.id !== have.id || now.json !== have.json) return have.id + ' ' + FIGS_CHANGED_;
   sh.getRange(n, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_({ id: have.id, json: json, sum: libSum_(json) })]); SpreadsheetApp.flush();
   const back = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
-  return back.id === have.id && back.json === json && figsIn_(back.json) === have.json ? '' : have.id + ' did not read back';
+  return back.id === have.id && back.json === json && figsIn_(back.json) === (prep.served || figsIn_(have.json)) ? '' : have.id + ' did not read back';
 }
 function figsMoveRow_(n) { return figsMoveCommit_(n, figsMovePrep_(n)); }
