@@ -475,7 +475,7 @@ const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k =>
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 const ROW_ASIDE_ = new Set(); /* the details last drawn as one value beside a held-by-all one (tools/sweep.js one-choice reads it) */
 function nextRowsData_(all, tasks, f) { const out = []; ROW_ASIDE_.clear();
-  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+  (f ? nextSteps(tasks) : []).forEach(g => g.forEach(({ step, values, aside }) => { const vs = rowOf_(step.detail, values, spellKey_, v => chipName_(all, step, v), shareOf_(step, tasks)).some; if (vs.length < (step.some || aside || step.first ? 1 : 2)) return; /* a detail only some hold (`some`), or a value beside one every card holds (`aside`, view.js nextStepsNow_): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     if (aside) ROW_ASIDE_.add(step.detail);
     const n = {}; vs.forEach(v => { const c = chipName_(all, step, v); if (c !== v) n[v] = c; }); out.push(Object.assign({ end: g.end, f: step.detail, v: vs, n }, aside ? { a: 1 } : {})); }));
   return out; }
@@ -924,7 +924,7 @@ function* nextWarmSteps_(base, field, value) {
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, step, endAt); } finally { ENDS_NOW_ = null; } }
     yield; held(); STUFF.filters = path.slice();
     const f = nextStep(items.filter(x => !signTaskOf_(x))); /* as the paint asks it: of the real records, the sign-in card left out (paintPath_ `real`) */
-    if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
+    if (!(f && !STUFF.filters.some(x => x.detail === f.detail) && f.detail !== 'type' && !f.first && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
     path.push({ detail: f.detail, value: ANY_ });
   }
 }
@@ -960,7 +960,7 @@ function paintPath_() {
   NEXT_WARM_NOT_ = false; /* a screen with a Docket task in it is warmed too (22 Dec): the kept choices know such a task by what it says, with its ticks, held entries and the minute (view.js nextStepsLib_, tools/checks/listed-key.js), so a paused owner's tap finds them worked out */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every task in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && rowReal_(all, tasks, f) === 1) {
+  if (!lean && f && !STUFF.filters.some(x => x.detail === f.detail) && !learnComing_(tasks, []) && !f.some && !f.first && rowReal_(all, tasks, f) === 1) {
     STUFF.filters.push({ detail: f.detail, value: ANY_ }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only so much at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
