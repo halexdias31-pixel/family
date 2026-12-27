@@ -11,7 +11,7 @@
    batch. tools/checks/svgout-skip-kept.js. */
 /* (27 Dec, second: the 300 ids the old list held were kept with no reason; read under a new name, so each is tried once more and, if it
    fails again, kept with why. SVG_OUT_SKIP, the old list, is read by nothing now.) */
-const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS2_'; /* (and again, with where each serve-back first parts kept beside its reason) */ /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
+const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS3_'; /* (third rename: rows holding already-moved pictures now compare served with served, library-figs.gs figsMovePrep_) */ /* (and again, with where each serve-back first parts kept beside its reason) */ /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
 function svgOutSkip_() { const p = PropertiesService.getScriptProperties(); let out = [];
   for (let i = 0; ; i++) { let v = null; try { v = JSON.parse(p.getProperty(SVG_OUT_KEY_ + i) || 'null'); } catch (err) { v = null; } if (!v || !v.length) return out; out = out.concat(v); } }
 function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SVG_OUT_KEY_ + 'WHY') || '{}'); } catch (err) { return {}; } }

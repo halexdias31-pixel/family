@@ -22,7 +22,7 @@ function faults(plant) {
   /* (each new figure a Drive file of its own since 23 Dec, the book having refused writes at 95 MB: figsFileOut_) */
   if (!/if \(back && back\.b64 === f\.b64\) return true;\s*\n\s*file\.setTrashed\(true\); return false;/.test(figs) || !/if \(figsFileOut_\(all\[h\]\)\) \{ at\[h\] = true;/.test(figs)) out.push('a reference may be written for a figure whose file did not read back whole (figsFileOut_)');
   if (/sh\.getRange\(from, 1, rows\.length, width\)\.setValues/.test(figs)) out.push('figures are still written as cell text into the Figures book: one book grows without end');
-  if (!/if \(figsIn_\(json\) !== have\.json\) return/.test(figs)) out.push('the migration may write a row that does not serve back as it was (figsMoveRow_)');
+  if (!/const served = figsIn_\(have\.json\);\s*if \(figsIn_\(json\) !== served\) return/.test(figs)) out.push('the migration may write a row that does not serve back as it was (figsMoveRow_)');
   /* (3) */
   if (!/tasks\[t\] = JSON\.parse\(figsIn_\(text\)\)/.test(lib)) out.push('a cached row is served with references, not its pictures (libContent_ cache)');
   if (!/JSON\.parse\(figsIn_\(have\.json\)\) : null/.test(lib)) out.push('a row read from the tab is served with references, not its pictures (libContent_)');

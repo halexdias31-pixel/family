@@ -15,10 +15,13 @@ function faults(plant) {
   $('figsFolder_ = () => __figsFolder; figsSheet_ = () => null;');
   if (plant && plant.code) $(plant.code);
   const pic = 'A'.repeat(400), words = JSON.stringify({ q: 'see <svg viewBox="0 0 9 9"><image href="data:image/png;base64,' + pic + '"/>' + '<path d="M0 0L9 9"/>'.repeat(20) + '</svg> here' });
+  const old = 'fig:jpeg:' + 'B'.repeat(32); cache['fg:' + 'B'.repeat(32)] = 'jpeg:' + 'C'.repeat(300);
+  const got2 = JSON.parse($('FIGS_MEM_ = {}; const w = ' + JSON.stringify(JSON.stringify({ q: '<img src="' + old + '">' + JSON.parse(words).q })) + ', out = figsOutMany_([w])[0]; return JSON.stringify({ same: figsIn_(out) === figsIn_(w) });'));
   const got = $('FIGS_MEM_ = {}; const w = ' + JSON.stringify(words) + ', out = figsOutMany_([w])[0]; FIGS_MEM_ = {}; const b = figsIn_(out); return JSON.stringify({  moved: out !== w, back: b === w});');
   const r = JSON.parse(got), out = [];
   if (!r.moved) out.push('the drawing was not moved out at all (the made-up Drive did not take it)');
   else if (!r.back) out.push('words with a picture inside a drawing did not serve back byte for byte');
+  if (!got2.same) out.push('words already holding a moved picture (fig:jpeg:<hash>) did not serve back as they served before');
   return out;
 }
 module.exports = { fail: 'a picture inside a drawing does not serve back', pass: 'a picture inside a drawing serves back byte for byte',
