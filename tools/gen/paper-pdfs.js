@@ -75,7 +75,7 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1   0" (AQA two-digit numbers set apart), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "0 1 . 1 0" (a tenth part, AQA 8035), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^(?:\s{0,3}|\s{4,6}(?=\d{1,2}\s?\(\s?[a-h]\)\s))((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\d(?=\s{2,}[A-Z‘'“(]))?(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?|\s{1,6}[a-h](?=\s{2,})|\s{1,12}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(‘“]|\s*$)/;
+const LABEL = /^(?:\s{0,3}|\s{4,6}(?=\d{1,2}\s?\(\s?[a-h]\)\s))((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\d(?=\s{2,}[A-Z‘'“(]|[a-h]\s{2,}|\s*$|\s{2,}(?:[a-h]\)|[\u2022\u200e\u200f\u202a-\u202e\u0590-\u05ff])))?(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?|(?<=\.\s{0,4}\d{1,2})[a-h](?=\s{2,})|\s{1,6}[a-h](?=\s{2,})|\s{1,12}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(‘“]|\s*$)/;
 /* A MARK SCHEME MAY END ITS NUMBER WITH A FULL STOP ("3. Evaluate ...", OCR's essay schemes): read so only for a paper of whole questions
    (no parts), since a scheme for parts numbers its marking points "1." "2." (AQA 7402) */
 const LABEL_LC = new RegExp(LABEL.source.replace('|\\s+[A-Z(‘“]|', '|\\s[a-z]|'));
@@ -150,6 +150,12 @@ function parts(text, paperId, loose, dotted) {
         if (cur) { const L = cur.text.split('\n'); let k = L.length;
           while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && ((L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) || /^\s*\u27e6[fq]:[\d\u2212\u241f]{1,8}\u27e7\s*$/.test(L[k - 1]) /* a small fraction read on its own row (a power set over the label's line, 64 to the half) */)) k--;
           if (k < L.length && k > 0 && L.length - k <= 2) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
+        /* A NUMBER PRINTED BELOW ITS QUESTION'S FIRST LINE (a scheme's table centres the number in its row: AQA 7191 June 2024 Paper 2, "Applying
+           material ... the Marxist" above "07   20"): a label line with nothing but its marks takes the lines set right above it, touching it and
+           in the words' column, from the part before. tools/checks/ms-number-below.js */
+        if (cur && loose && !above && /^\s*\d{0,2}\s*$/.test(line.slice(m[0].length))) { const L = cur.text.split('\n'); let k = L.length;
+          while (k > 1 && L.length - k < 3 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length) k--;
+          if (k < L.length && k > 0 && L[k - 1].trim() === '') { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         cur = { q: String(q), part: num.replace(/^\d+/, '') + sub, id: base + num.replace(/\./g, '') + sub, text: line.slice(m[0].length) };
         /* a small fraction set over the label's line, its line ending on a number: that number's power (the layout's own rule, ⟦q:⟧) */
         const fr = /^\s*\u27e6[fq]:([\d\u2212]{1,3})\u241f(\d{1,3})\u27e7\s*\n$/.exec(above);
@@ -288,7 +294,7 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    note where a copyright item was taken out. */
 /* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
-const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|section [a-z]|topic [a-z]\d{1,2}\b.*|choose one topic from this section\b.*|answer all questions in this section\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
 /* (26 Dec: ~1,464 papers hidden for a publisher's line read in mid-line, "Copyright © 2019 AQA and its licensors", "UCLES 2021 9709/12/M/J/21",
    "P12345A © 2020 Pearson Education Ltd."; every line holding one is furniture. A note that a figure was taken out for third-party copyright is
    NOT dropped: js/shared-lost.js LEARN_LOST_MARK_ reads it and withholds the question, which dropping it would show without its figure) */
