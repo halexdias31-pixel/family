@@ -12,7 +12,7 @@ function faults(read, plant) {
   if (plant === 'nonotes') ln = ln.replace("orderWho_)))], notes }", "orderWho_)))] }");
   if (plant === 'avatar') shop = shop.replace('[', '[{"item_id":"AV-hair-curls","title":"Curls"},');
   if (plant === 'zero') ln = ln.replace("p == null ? sayRaw_({ w: 'order-price-unset' }) :", "p == null ? '\\u00a30.00' :");
-  if (plant === 'tag') sch = sch.replace('{"word": "share", "tap": "share"}', '{"word": "order", "tap": "order", "when": "orderable_", "draw": "orderPad_"}, {"word": "share", "tap": "share"}');
+  if (plant === 'tag') sch = sch.replace('{"word": "share-with", "tap": "share"', '{"word": "order", "tap": "order", "when": "orderable_", "draw": "orderPad_"}, {"word": "share-with", "tap": "share"');
   const a = ln.indexOf('const SHOP_ = '), b = ln.indexOf('\n}', ln.indexOf('function orderGoodsOf_(')) + 2;
   if (a < 0 || b < 2) return ['js/learn.js has no order code (SHOP_ … orderGoodsOf_)'];
   /* THE PRODUCT ORDER PATH (owner, 26 Dec): Order it on one's order task writes that task (its id), shared with the sellers alone, its price the products' sum, its notes the picks */
