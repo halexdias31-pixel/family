@@ -20,7 +20,7 @@ function run(read, tracked, plant) {
   if (plant && plant.p === 'echo') M = M.replace('while (ps.length > 1 && echo(ps[0])) ps.shift();', '');
   const ms = [(/^const markPlain_ = .*\n/m.exec(read('js/shared-marking.js')) || [''])[0], (/^function markSchemeWords_\(x, A\) \{[\s\S]*?\n\}\n/m.exec(M) || [''])[0]];
   if (ms.some(s => !s)) return out.concat(['js/shared-mark-one.js: markSchemeWords_ not found']);
-  const C = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ lib_has: "html answer", html: "<p>Outline two characteristics of field experiments.</p>", answer: "<p>Outline two characteristics of field experiments.   4</p><p>Two marks for each.</p>" }, { side: ' + JSON.stringify(S) + ' });', C); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
+  const C = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ card: JSON.stringify({ lib_has: "html answer" }), html: "<p>Outline two characteristics of field experiments.</p>", answer: "<p>Outline two characteristics of field experiments.   4</p><p>Two marks for each.</p>" }, { side: ' + JSON.stringify(S) + ' });', C); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
   if (!C.o || /Outline two/.test(C.o.answer || '') || !/Two marks/.test(C.o.answer || '')) out.push('the mark scheme\'s words open with the question\'s own ("' + (C.o && C.o.answer) + '")');
   return out;
 }
