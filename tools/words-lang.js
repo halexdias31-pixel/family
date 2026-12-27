@@ -63,10 +63,22 @@ async function run() {
     const n = Object.keys(en).length;
     console.log('words-lang: ' + lang + ' ' + Object.keys(hand).length + '/' + n + ' keys translated, ' + Object.keys(joined).length + ' texts in all');
   }
-  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\nconst DERIVED_LANG = ' + JSON.stringify(derived) + ';\n');
+  /* THE FIRST SCREEN'S WORDS FIRST, THE REST ON DEMAND (owner, 25 Dec: never raise the first screen's budget; first.js stood at 300 KB, 27 Dec):
+     a key the first bundle's own code names whole ('…' in a js/ file not marked @lazy) is in js/words-lang.js; every other key (one a code
+     builds, msg-…, rd-…, dk-…, or one only a lazy file says) is in js/words-lang-more.js, marked @lazy (tools/files-order.js), which the page
+     asks at once when it reads in another language than English (js/shell.js lazyJs_, langMore_) and then paints again, so pt-BR still says
+     each in its words. */
+  const firstSrc = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && !/^(words-lang|words-lang-more|settings)\.js$/.test(f))
+    .map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).filter(t => !/@lazy\b/.test(t.split('*/')[0])).join('\n');
+  const named = k => firstSrc.includes("'" + k + "'") || firstSrc.includes('"' + k + '"') || firstSrc.includes('`' + k + '`');
+  const first = {}, more = {};
+  Object.keys(all).forEach(l => { first[l] = {}; more[l] = {}; Object.keys(all[l]).forEach(k => { (named(k) ? first : more)[l][k] = all[l][k]; }); });
+  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(first) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\nconst DERIVED_LANG = ' + JSON.stringify(derived) + ';\n');
+  writeIfChanged(path.join(ROOT, 'js/words-lang-more.js'), '/* @lazy BUILT by tools/words-lang.js: the words the first screen does not name (js/words-lang.js has those); never edit, never committed. */\n'
+    + '(M => { Object.keys(M).forEach(l => { WORDS_LANG[l] = Object.assign({}, WORDS_LANG[l] || {}, M[l]); }); if (typeof sayWords_ === \'function\') sayWords_.wb = {}; if (typeof wordsEn_ === \'function\') wordsEn_.said = {}; })(' + JSON.stringify(more) + ');\n');
   onScreen(facts);
 }
 module.exports = { run };
 if (require.main === module) run().catch(e => { console.error(e); process.exit(1); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/settings.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js"]};
+module.exports.io = {"reads": ["data/settings/settings.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js", "js/words-lang-more.js"]};

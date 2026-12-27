@@ -926,6 +926,7 @@ const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   return true; };
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
+  if (typeof lang_ === 'function' && lang_() !== 'en') lazyJs_(); /* another language: the words the first bundle does not hold come at once (tools/words-lang.js js/words-lang-more.js), then a paint */
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
