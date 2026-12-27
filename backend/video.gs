@@ -1,5 +1,5 @@
 /* @family. — backend/video.gs VIDEO LESSONS INSIDE THE LESSON TASK (owner, 26 Dec: "use JaaS ... make it in such a way that if I decide to
-   change it, I can"). One mode of the one action `task` (items.gs taskAnswer_, mode `call`): the lesson task's Call tag (js/learn.js callPad_)
+   change it, I can"). One mode of the one action `task` (taskAnswer_, mode `call`): the lesson task's Call tag (js/learn.js callPad_)
    asks here for its room; only the people on the lesson (booking-store bookingWho_: its maker, person, people and shared_with) are answered, each
    with their own signed pass. The provider is settings.json `video.provider`; each provider is ONE ADAPTER below (start room, join, record), so a
    different one is a new adapter and a settings change. Keys live only in Script Properties, never here (tools/checks/video-call.js);
@@ -13,7 +13,7 @@ const vidB64_ = s => Utilities.base64EncodeWebSafe(s).replace(/=+$/, '');
    `record` (null until built). */
 const VIDEO_ADAPTERS_ = {
   jaas: {
-    props: ['JAAS_APP_ID', 'JAAS_PRIVATE_KEY', 'JAAS_KID'],
+    get props() { return VIDEO_().providers.jaas.keys; }, /* settings.json video.providers.jaas.keys */
     room: (taskId, keys) => VIDEO_().roomPrefix + S(taskId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
     /* JaaS's own JWT (RS256, signed with the app's private key; aud jitsi, iss chat, sub the app id, the one room): a pass for one person,
        moderator if they teach. */
