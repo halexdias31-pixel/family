@@ -93,7 +93,9 @@ function docketDocSync_() {
     return 'written';
   } catch (err) { try { console.error('docket doc: ' + err); } catch (e) { /* no console */ } return 'failed: ' + err; }
 }
-/* AFTER A DOCKET WRITE: only the owner's Docket is mirrored. */
+/* AFTER A DOCKET WRITE: only the owner's Docket is mirrored. ANYONE ELSE'S WRITE READS NO PEOPLE (instant feel, 27 Dec: live, every task add
+   re-read the whole people tab after its write, 1 s under the docket lock, to learn it was not the owner's): the site's holders are asked
+   first (siteHolders_, the settings task alone). tools/checks/docket-lazy-tried.js. because: should.now */
 function docketDocAfter_(pid) {
-  try { const me = siteHolderRow_(); if (me && pidOf_(me) === pid) docketDocSync_(); } catch (err) { /* a view never fails a write */ }
+  try { if (siteHolders_().indexOf(key(pid)) === -1) return; const me = siteHolderRow_(); if (me && pidOf_(me) === pid) docketDocSync_(); } catch (err) { /* a view never fails a write */ }
 }
