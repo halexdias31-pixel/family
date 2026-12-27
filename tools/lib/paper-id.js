@@ -2,9 +2,10 @@
    source's id in capitals, absent for the first sources; SPEC letters and digits with at least one digit); its questions are Q-<the same>-<place>.
    Every reader parses it here; held by tools/checks/paper-id.js. because: owner */
 'use strict';
-const BOARD = '(?:([A-Z]+)-)?', SPEC = '([0-9A-Z]*\\d[0-9A-Z]*)', PAPER = '([0-9A-Z]+)';
+/* (a source's own SPEC may be letters only when the id names its source: ENEM's MT, P-ENEM-MT-2411-2; 27 Dec) */
+const BOARD = '(?:([A-Z]+)-)?', SPEC = '([0-9A-Z]*\\d[0-9A-Z]*|(?<=^[PQ]-[A-Z]+-)[A-Z]+)', PAPER = '([0-9A-Z]+)';
 const FULL = new RegExp('^P-' + BOARD + SPEC + '-(\\d\\d)(\\d\\d)-' + PAPER + '$'), HEAD = new RegExp('^P-' + BOARD + SPEC + '-\\d{4}-');
-const OF_Q = new RegExp('^Q-((?:[A-Z]+-)?[0-9A-Z]*\\d[0-9A-Z]*-\\d{4}-[0-9A-Z]+)-');
+const OF_Q = new RegExp('^Q-((?:[A-Z]+-)?(?:[0-9A-Z]*\\d[0-9A-Z]*|(?<=^Q-[A-Z]+-)[A-Z]+)-\\d{4}-[0-9A-Z]+)-');
 const fill = m => { if (m) m[1] = m[1] || ''; return m; };
 /* [, board ('' none), spec, yy, mm, paper] or null */
 const parse = pid => fill(FULL.exec(String(pid || '')));

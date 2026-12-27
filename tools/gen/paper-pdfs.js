@@ -777,7 +777,7 @@ function mintFrom(all, chain, school) {
     if (seen.tier) from.tier = seen.tier;
     if (k && seen.subject && seen.subject !== k.subject && !flat(String(coverText || '').slice(0, 4000)).includes(flat(k.subject || ''))) from.subject = seen.subject;
     /* a card that names its band but not its level ("KS2 SATs"): the level of the settings ladder that says it */
-    if (!from.level) { const lv = levels.filter(L => [L.level].concat(L.says || []).includes(from.band_value)); if (lv.length === 1) from.level = lv[0].level; }
+    if (!from.level) { const lv = levels.filter(L => [L.level].concat(L.says || []).includes(from.band_value)); if (lv.length === 1) { from.level = lv[0].level; from.band_value = lv[0].level; } } /* (a source's card names its stage by the ladder's short word, ENEM's "EM": the card says the level itself) */
     if (!from.subject || !from.level) return { why: 'cover names no subject and level of the register' };
     /* A SERIES WRITTEN AS ITS YEAR (P-STA-KS2-2025-R: a test sat once a year): the month its kin were sat, the name the source gives the paper */
     const year = +m[4] > 12 ? m[3] + m[4] : '20' + m[3], month = +m[4] > 12 ? +(k && k.month) || 0 : +m[4];
