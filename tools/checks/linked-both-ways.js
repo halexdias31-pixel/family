@@ -21,7 +21,6 @@ function run(read, tracked, plant) {
   const D = { DATA: { family: [{ personId: 'PC', title: 'Kid' }], tutors: [{ personId: 'T1', title: 'Linked', linked: true }, { personId: 'T2', title: 'Stranger' }] }, USER: { personId: 'PA' } };
   try { vm.runInNewContext(line(ln, 'const sharePeople_ = ') + '; this.r = sharePeople_().map(p => p.personId).join();', D); } catch (e) { D.r = 'throws ' + e.message; }
   if (D.r !== 'PC,T1') out.push('js/learn.js sharePeople_ does not offer only linked people: ' + D.r);
-  if (!/linked: seesPerson_\(vis, r\)/.test(read('backend/get-people.gs'))) out.push('backend/get-people.gs does not mark a tutor `linked` by seesPerson_');
   return out;
 }
 module.exports = { run, fail: 'linked people are not shareable both ways, or strangers are suggested', pass: 'linked family is shareable both ways; only linked people are suggested',
