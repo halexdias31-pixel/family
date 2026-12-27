@@ -406,10 +406,12 @@ function storeEventsOf_(kinds, who) {
 const storeTasksTab_ = () => TAB.tasks;
 const storeSheetIn_ = (ss, tab) => tabFind_(ss, tabNames_(tab));
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(WHERE[tab] ? FILES[WHERE[tab].file] : ledgerId_()), tab); /* (a tab in a book of its own read there: constants.gs WHERE) */
+/* THE CALLERS OF A READ, a few names deep: only a debugTiming run asks (dopost.gs). */
+const readBy_ = () => S((new Error().stack || '').split('\n').slice(3, 8).map(l => l.trim().replace(/^at /, '').split(' ')[0]).join('<'));
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);
-  if (READ_LOG_ && !hit) READ_LOG_.push([name, Date.now() - r0]);
+  if (READ_LOG_ && !hit) READ_LOG_.push([name, Date.now() - r0, readBy_()]); /* who asked, in a debugTiming run (instant feel, 27 Dec) */
   /* THE TAB'S NAME ON ITS RESULT, so a write knows whose rules it is under (writeGuard_). */
   if (t && !t.tab) Object.defineProperty(t, 'tab', { value: name, enumerable: false });
   /* EACH PERSON'S DOCKET FROM THEIR ROWS once they are the store (store-docket.gs). */
