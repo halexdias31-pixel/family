@@ -7,7 +7,7 @@
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&_guest=1';
 const PAGE_MS = 120000;
 const PLANTS = { ukstage: t => t.replace('if (cc) return countryWords_(f, x, cc);', ''), /* a UK stage on a Brazilian card */
-  order: t => t.replace('if (step.school && countryFirst()) return;', '').replace("|| (x && !x.dfe && stageLand_(x.key_stage || x.keystage || x.level))", '') /* a stage step before the country step (and no stage telling its country, shell.js stageLand_, which alone puts the country first here) */ };
+  order: t => t.replace('if (step.school && countryFirst()) return;', '').replace("|| (x && !x.dfe && !x.paper_id && stageLand_(x.key_stage || x.keystage || x.level))", '') /* a stage step before the country step (and no stage telling its country, shell.js stageLand_, which alone puts the country first here) */ };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
