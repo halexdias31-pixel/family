@@ -20,7 +20,7 @@ function smsMask_(n) { const s = String(n || ''); return s.length > 2 ? '…' + 
 
 function smsSend_(to, body) {
   const P = PropertiesService.getScriptProperties();
-  const sid = String(P.getProperty('TWILIO_SID') || ''), token = String(P.getProperty('TWILIO_TOKEN') || ''), from = String(P.getProperty('TWILIO_FROM') || '');
+  const K = SHARED_SETTINGS.adapterKeys.text /* settings.json: SID, token, from */, sid = String(P.getProperty(K[0]) || ''), token = String(P.getProperty(K[1]) || ''), from = String(P.getProperty(K[2]) || '');
   if (!sid || !token || !from) return { ok: false, off: true };
   if (!/^AC[0-9a-fA-F]{32}$/.test(sid)) return { ok: false, error: 'TWILIO_SID is not an account SID' };
   if (!smsFromOk_(from)) return { ok: false, error: 'TWILIO_FROM is neither an E.164 number nor a sender name' };

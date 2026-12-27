@@ -590,7 +590,16 @@ function docketSharedEdit_(me, sid, f, v) {
   const bad = docketEditOne_(t, f, v, me, false); if (bad) return { error: bad };
   return docketPlanSave_(plan, pidOf_(maker)); /* the maker's cell, one write (its answer as the New task card's tags have it) */
 }
+/* ONE DOCKET WRITER AT A TIME (live walk, 26 Dec: two tasks added at almost the same moment, one answered "That was not saved"): every
+   read-change-write of a person's own cell (the New task card's add and tags, a shared task's detail, a picture, an import, the private
+   address) runs whole under the one write lock (write-lock.gs) on rows read fresh inside it, so the second reads what the first wrote and
+   neither is lost (the second's write had been refused as dropping the first's task). tools/checks/docket-race.js. because: should.safe */
+function docketOneWriter_(fn) {
+  if (WRITE_LOCK_DEPTH_ > 0) return fn();
+  let out; withWriteLock_(() => { clearCache(); out = fn(); }, { block: true }); return out;
+}
 function postDocketImport_(body, action, began) {
+  if (!body.read && WRITE_LOCK_DEPTH_ === 0) return docketOneWriter_(() => postDocketImport_(body, action, began));
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
@@ -847,7 +856,7 @@ function docketAddress_(p, post) {
   if (!who) return say(text_('err-docket-token'));
   const act = S(p.do).toLowerCase();
   if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
-  return say(docketDo_(who, p).say);
+  return say(post ? docketOneWriter_(() => docketDo_(findPerson('', pidOf_(who)) || who, p)).say : docketDo_(who, p).say);
 }
 /* WHAT THE ADDRESS DOES FOR `who` (their person row) with the query `p`: { say, ok }. One way for Siri and for the site's New task card
    (owner, 20 Dec; postDocketImport_ with `words`, the one add). */
@@ -916,7 +925,7 @@ function postTaskFile_(body) {
   const folder = propFolder_('TASK_FILES_FOLDER', FOLDERS_.taskFiles), same = folder.getFilesByName(name);
   const f = same.hasNext() ? same.next() : folder.createFile(Utilities.newBlob(bytes, S(body.mime) || 'application/octet-stream', name));
   if (!pic) return { success: true, file: f.getId(), task: S(body.task) };
-  const put = taskPicturePut_(me, S(body.edit).trim(), f.getId());
+  const put = docketOneWriter_(() => taskPicturePut_(findPerson('', pidOf_(me)) || me, S(body.edit).trim(), f.getId()));
   return put.error ? put : { success: true, file: f.getId() };
 }
 /* THE PICTURE WRITTEN ONTO THE TASK (its `image`, a Drive file's address: the one photo detail every card draws, schema.json card.photo), the
