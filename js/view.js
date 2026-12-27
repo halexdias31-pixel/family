@@ -615,6 +615,7 @@ function photosTaken_(b, fs) {
   const f = b.closest('form'), P = photosOf_(f), k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
   const tags = f.querySelector('.photo-tags'), at = f.querySelector('.photo-at'), m = P.names.length - P.from + fs.length; let n = P.names.length - P.from;
   fs.forEach(file => { P.names.push(file.name); if (tags) tags.insertAdjacentHTML('beforeend', pill_('said', { text: file.name })); });
+  if (f.querySelector('.room-out')) { lazyJs_().then(() => roomPhotosTaken_(f, fs)); return; } /* the room organiser's own photos: made small, kept, their ids remembered (js/room-photos.js) */
   if (f.querySelector('.lego-set')) lazyJs_().then(() => fs.reduce((p, file) => p.then(() => legoPhoto_(f, file)), Promise.resolve())); /* the LEGO check's own photos: its pieces found (js/lego-check.js) */
   const next = i => { if (i >= fs.length) return; const rd = new FileReader(); rd.onload = () => { n += 1; if (at) at.hidden = false; if (at) at.textContent = sayRaw_({ w: 'photo-n-of', vars: { n, m } });
       if (USER && switchOn_('taskCreate')) entry_(() => api({ action: 'task', door: 'save', what: 'file', personId: USER.personId || '', task: (x && x.id) || '', name: fs[i].name, mime: fs[i].type, data: String(rd.result).split(',')[1] || '' }));
@@ -819,14 +820,16 @@ document.addEventListener('pointerup', e => { const d = ROOM_DRAG_; if (!d || !d
 /* a drag the browser takes back puts the object back */
 document.addEventListener('pointercancel', () => { if (ROOM_DRAG_) ROOM_DRAG_.g.style.transform = ''; ROOM_DRAG_ = null; });
 /* THE ROOM ORGANISER IS A TASK (owner, 25 Dec; 26 Dec: done visually): its drawing first, the whole card wide, in a pill like every other
-   object; the one tapped said with its -, + and remove tags; the add tags, each a picture; then walk-round photos (until objects are recognised
-   from them the card says so). No lines to type, no how-to words. */
+   object; the one tapped said with its -, + and remove tags; the add tags, each a picture; then walk-round photos, and the tag that builds one's own room from
+   them (js/room-photos.js, backend/room-vision.gs). No lines to type, no how-to words. */
 function roomTask_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  lazyJs_(); /* the photos' builder (js/room-photos.js, @lazy) asked for now: never in the first screen's bytes */
   roomRoom_().then(R => { if (R) document.querySelectorAll('form .room-out').forEach(o => { if (!o.firstChild) roomDraw_(o.closest('form'), R); }); });
   const act = (a, t, w) => pill_('choice', { attrs: { class: 'pill', type: 'button', 'data-room-act': a, 'aria-label': sayRaw_({ w }) }, text: t });
   return pill_('form', { html: [pill_('body', { attrs: { class: ['pill', 'room-out'], style: 'display:block' } }),
     pill_('row', { attrs: { class: 'room-tools', hidden: true }, html: [pill_('said', { attrs: { class: ['pill', 'room-tapped'], 'aria-live': 'polite' }, html: '&nbsp;' }), act('smaller', '\u2212', 'room-smaller'), act('bigger', '+', 'room-bigger'), act('remove', '\u00d7', 'remove')] }),
-    pill_('row', { attrs: { class: 'room-adds' }, html: '' }), photoRow_(x), pill_('row', { html: pill_('said', { text: { w: 'room-recog-not-yet' } }) })] });
+    pill_('row', { attrs: { class: 'room-adds' }, html: '' }), photoRow_(x),
+    pill_('row', { html: [pill_('choice', { attrs: { class: 'pill', type: 'button', 'data-room-photos': '1', 'aria-label': sayRaw_({ w: 'room-from-photos' }) }, text: '\u{1F4F7}\u2192\u{1F3E0}' }), pill_('said', { attrs: { class: ['pill', 'room-built'], 'aria-live': 'polite', hidden: true }, text: '' })] })] });
 }
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
