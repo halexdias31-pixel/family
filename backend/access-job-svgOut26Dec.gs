@@ -11,14 +11,14 @@
    batch. tools/checks/svgout-skip-kept.js. */
 /* (27 Dec, second: the 300 ids the old list held were kept with no reason; read under a new name, so each is tried once more and, if it
    fails again, kept with why. SVG_OUT_SKIP, the old list, is read by nothing now.) */
-const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPPED';
+const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS_'; /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
 function svgOutSkip_() { const p = PropertiesService.getScriptProperties(); let out = [];
   for (let i = 0; ; i++) { let v = null; try { v = JSON.parse(p.getProperty(SVG_OUT_KEY_ + i) || 'null'); } catch (err) { v = null; } if (!v || !v.length) return out; out = out.concat(v); } }
-function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SVG_OUT_WHY') || '{}'); } catch (err) { return {}; } }
+function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SVG_OUT_KEY_ + 'WHY') || '{}'); } catch (err) { return {}; } }
 function svgOutSkipAdd_(id, why) { const p = PropertiesService.getScriptProperties(), skip = svgOutSkip_(); if (skip.indexOf(id) !== -1) return;
   skip.push(id); const i = Math.floor((skip.length - 1) / SVG_OUT_PER_); p.setProperty(SVG_OUT_KEY_ + i, JSON.stringify(skip.slice(i * SVG_OUT_PER_)));
   const kind = String(why).split(id).join('#').replace(/row \d+/g, 'row #').slice(0, 120), w = svgOutWhy_(), e = w[kind] || (w[kind] = { n: 0, ids: [] });
-  e.n++; if (e.ids.length < 3) e.ids.push(id); try { p.setProperty('SVG_OUT_WHY', JSON.stringify(w)); } catch (err) { /* reasons too many to keep: the ids are kept */ } }
+  e.n++; if (e.ids.length < 3) e.ids.push(id); try { p.setProperty(SVG_OUT_KEY_ + 'WHY', JSON.stringify(w)); } catch (err) { /* reasons too many to keep: the ids are kept */ } }
 function svgOutRead_(n) { return { headers: ['id', 'row'], rows: figsFirst_(n || FIGS_JOB_BATCH, FIGS_FIND_SVG_, svgOutSkip_()).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
 function svgOutWrite_(r, set, t, prep) { const why = figsMoveCommit_(r._row, prep || figsMovePrep_(r._row)); if (!why || why.indexOf(FIGS_CHANGED_) !== -1) return ''; /* a row changed meanwhile is not skipped: the next run takes it */
   svgOutSkipAdd_(r.id, why); return ''; }
