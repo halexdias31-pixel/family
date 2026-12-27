@@ -6,11 +6,11 @@
 'use strict';
 const vm = require('vm');
 function box(read, plant) {
-  const S = { held: false, cache: {}, puts: 0, naps: 0, onNap: null };
-  const ctx = { SHARED_SETTINGS: { lockWait: { try: 5000, block: 30000, yield: 2000, nap: 250 } }, POST_WROTE: false, String, Math, Date, JSON,
+  const S = { held: false, cache: {}, puts: 0, naps: 0, onNap: null, t: 1798000000000 }; /* a held clock: each nap moves it on */
+  const ctx = { SHARED_SETTINGS: { lockWait: { try: 5000, block: 30000, yield: 2000, nap: 250 } }, POST_WROTE: false, String, Math, JSON, Date: { now: () => S.t },
     LockService: { getScriptLock: () => ({ tryLock: () => (S.held ? false : (S.held = true)), waitLock: () => { if (S.held) throw new Error('held'); S.held = true; }, releaseLock: () => { S.held = false; } }) },
     CacheService: { getScriptCache: () => ({ get: k => (k in S.cache ? S.cache[k] : null), put: (k, v) => { S.puts++; S.cache[k] = v; }, remove: k => { delete S.cache[k]; } }) },
-    Utilities: { sleep: () => { S.naps++; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy' };
+    Utilities: { sleep: ms => { S.naps++; S.t += ms; if (S.onNap) S.onNap(); } }, refuse_: () => 'busy' };
   let src = read('backend/write-lock.gs');
   if (plant && plant.edit) src = plant.edit(src);
   vm.createContext(ctx); vm.runInContext(src + '\nthis.W = withWriteLock_; this.K = LOCK_WANT_KEY_;', ctx);
@@ -34,9 +34,9 @@ function run(read, tracked, plant) {
     if (b.S.naps < 3) out.push('a background write did not wait while a person\'s write was waiting (' + b.S.naps + ' nap(s))');
     if (!ran) out.push('a background write never ran once the person had gone');
     /* and never for ever: at most lockWait.yield */
-    b = box(read, plant); b.S.cache[b.K] = 'stuck'; ran = false; const t0 = Date.now(); b.S.onNap = () => { const e = Date.now() + 300; while (Date.now() < e) { /* time passes */ } };
+    b = box(read, plant); b.S.cache[b.K] = 'stuck'; ran = false;
     b.W(() => { ran = true; }, { block: true, yield: true });
-    if (!ran || Date.now() - t0 > 6000) out.push('a background write waited past lockWait.yield for a person who never came');
+    if (!ran || b.S.naps > 2000 / 250 + 1) out.push('a background write waited past lockWait.yield for a person who never came (' + b.S.naps + ' naps)');
   } catch (e) { out.push('backend/write-lock.gs did not run: ' + e.message); }
   return out;
 }
