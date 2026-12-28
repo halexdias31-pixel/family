@@ -63,6 +63,13 @@ function run(read, tracked, plant) {
     const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
     if (plant && plant.p === 'restated') SJ.labels = { made_by: 'Who made it' };
+    /* LABELS FROM ONE PLACE (owner, One schema: "Labels come from field names", 28 Dec): no `label` or `labels` anywhere in the schema holds
+       wording of its own: a `label` is a words.json key (the word said once, there), never English typed in the schema nor what the name rule gives. */
+    if (plant && plant.p === 'hand-label') SJ.qengine.types.value.label = 'Single value';
+    (function walk(o, at) { if (!o || typeof o !== 'object') return;
+      if (o.labels && typeof o.labels === 'object' && at) out.push('schema.json ' + at + ' has hand-written labels: say each through a words.json key');
+      if (typeof o.label === 'string' && (!Object.prototype.hasOwnProperty.call(WJ.words || {}, o.label))) out.push('schema.json ' + at + ' label ' + JSON.stringify(o.label) + ' is not a words.json key: derive it from the name, or say it once in words.json');
+      Object.keys(o).forEach(k => walk(o[k], at ? at + '.' + k : k)); })(SJ, '');
     if (SJ.labels !== undefined) out.push('schema.json has hand-written labels: every label is the name of its detail in words (owner, 21 Dec); rename a detail that reads badly');
     const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.details || {})))), said = new Set([...fields].map(rule));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
@@ -91,5 +98,5 @@ function run(read, tracked, plant) {
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
+module.exports = { run, breaks: [{ what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a schema field with an English label of its own', p: 'hand-label' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
   fail: 'bring the data no further from settings.json oneSchema', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
