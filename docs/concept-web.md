@@ -93,7 +93,7 @@ A specification (AQA, Edexcel, OCR …) is a list over its country view. Each ro
 **Replaced:** the country tree *as structure*. That means the `parent` links of `uk/maths.json` and `uk/science.json`, the generated `tree-*.json` used as the thing questions hang on, and `taxonomy.json <Subject>.dfe` as a stored copy. Each of these becomes something worked out from a view, or nothing at all. The heading order Find shows is kept, worked out from the view.
 
 **Migration. Each step ships with its own checks (`node tools/build.js --fast <checks>`):**
-1. **Concepts file, drafted.** Write `data/settings/concepts.json` from the idea groups plus the unmapped statements. Check: ids are unique, every current tree leaf maps to exactly one concept, and the counters are printed. Nothing a child sees changes.
+1. **Concepts file, drafted.** Write `data/concepts.json` from the idea groups plus the unmapped statements. Check: ids are unique, every current tree leaf maps to exactly one concept, and the counters are printed. Nothing a child sees changes.
 2. **UK country view.** Write the (statement → concept, level) rows mechanically from the current tree. Check: Find shows the same topics and the same question counts as before. This is the same "switch only if nothing falls" test that `spec-tree.js` uses.
 3. **ISCED levels.** Add `isced` beside every stage. Check: every level in every view has an ISCED number.
 4. **Questions to concepts.** Rewrite each question's `dfe` tag as a `concept`, and each `templates` row as concept → patterns. Check: tagged and generated questions do not fall.
