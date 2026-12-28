@@ -23,7 +23,7 @@ function faults(plant) {
   const out = [];
   if (!g.want.length) out.push('no booklet link built for ' + g.pid + ' (data/q/insert-links.json)');
   if (!g.first) out.push('the booklets\' links were fetched before any paper\'s card was drawn');
-  if (g.want.some(u => g.html.indexOf(u) === -1)) out.push('the paper ' + g.pid + '\'s card has no tag opening its booklet (' + String(g.html).slice(0, 200) + ')');
+  if (g.want.some(([, u]) => g.html.indexOf(u) === -1)) out.push('the paper ' + g.pid + '\'s card has no tag opening its booklet (' + String(g.html).slice(0, 200) + ')');
   return out;
 }
 module.exports = { fail: 'a paper\'s card does not open its booklet', pass: 'a paper\'s card opens its booklet, its link fetched only once a paper is drawn',

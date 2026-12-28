@@ -594,7 +594,7 @@ const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'fun
 let INSERT_LINKS_ = null;
 const insertTags_ = x => { const pid = x && x.kind === 'document' && x.paper_id; if (!pid || typeof learnGet_ !== 'function') return [];
   if (!INSERT_LINKS_) { if (askOnce_('insert-links')) learnGet_('data/q/insert-links.json').then(d => { INSERT_LINKS_ = d || {}; paint(); }); return []; }
-  return (INSERT_LINKS_[pid] || []).map(u => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: u, target: '_blank', rel: 'noopener' }, text: { w: 'insert-booklet' } })); };
+  return (INSERT_LINKS_[pid] || []).map(([label, u]) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: u, target: '_blank', rel: 'noopener' }, text: label })); }; /* (its words the card's own label: "Insert booklet") */
 const cardRank_ = f => { const O = TASK_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
 const tagDetail_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
 const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagDetail_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
