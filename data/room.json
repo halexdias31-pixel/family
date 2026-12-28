@@ -6,7 +6,7 @@
  "headroom": 5,
  "passes": 40,
  "minGap": 15,
- "weights": {"fits":100,"heavyLow":3,"together":8,"reach":2,"headroom":1,"clear":3},
+ "weights": {"fits":100,"heavyLow":3,"together":8,"reach":2,"headroom":1,"clear":1},
  "defaults": {"base":10,"shelfKg":25,"surfaceKg":40,"clear":60},
  "units": [
   {"name": "Left shelves", "base": 10, "height": 180, "shelves": [
@@ -82,7 +82,7 @@
   "delivery bag": [["b",0,0,0,1,1,1],["b",0.2,0.45,1,0.05,0.1,0.15],["b",0.75,0.45,1,0.05,0.1,0.15],["b",0.2,0.45,1.12,0.6,0.1,0.04]],
   "bed": [["b",0,0,0,1,1,0.7],["b",0.02,0.1,0.7,0.2,0.8,0.3]]
  },
- "walkway": 10,
+ "walkway": 30,
  "kinds": [
   {"name":"Barbell","w":150,"d":30,"h":30,"weight":"heavy","group":"sport","use":"weekly"},
   {"name":"Weight bench","w":110,"d":45,"h":45,"weight":"heavy","group":"sport","use":"weekly"},
