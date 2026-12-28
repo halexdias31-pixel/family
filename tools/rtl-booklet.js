@@ -37,6 +37,7 @@ function check(plant) {
     const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8');
     fs.writeFileSync(path.join(root, 'tools/rtl-text.py'), P0 && P0[0] === 'tools/rtl-text.py' ? py.replace(P0[1], P0[2]) : py);
     const r = spawnSync('python3', ['-I', path.join(root, 'tools/rtl-text.py'), pdf], { encoding: 'utf8' });
+    if (r.status) return ['tools/rtl-text.py failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
     let text = r.stdout || '';
     const P = require('./gen/paper-pdfs.js');
     if (P0 && P0[0] === 'tools/gen/paper-pdfs.js') text = P.pdfText(pdf); else if (!P0) text = P.rtlOr(pdf);
