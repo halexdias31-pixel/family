@@ -37,8 +37,8 @@ function run(read, tracked, plant) {
   /* REFUSED AT IMPORT (tools/lib/library-schema.js validate, which tools/content.js import and library split call through refuse): each planted
      unclean row is a fresh problem, so nothing is written. */
   const SC = require('../lib/library-schema.js'), IMP = [PL[0], { row_id: 'D-PLANT-4', paper_id: 'PLANT-4', kind: 'document', name: 'Cell biology (AQA)', exam_board: 'AQA', active: 'True' }];
-  IMP.push({ row_id: 'Q-PLANT-5', paper_id: 'PLANT-5', kind: 'question', active: 'True', web_level: 'N\u00edvel de leitura 1' });
-  IMP.forEach(r => { const probs = plant && plant.p === 'accept' ? [] : SC.validate(r, 'questions').filter(x => x.rule === 'clean' || x.rule === 'web-level'); if (!probs.length) add('an unclean row not refused at import', r.row_id, r.name || r.topics); });
+  IMP.push({ row_id: 'Q-PLANT-5', paper_id: 'PLANT-5', kind: 'question', active: 'True', web_level: 'N\u00edvel de leitura 1' }, { row_id: 'Q-PLANT-6', paper_id: 'PLANT-6', kind: 'question', active: 'True', subject: 'Matem\u00e1tica' });
+  IMP.forEach(r => { const probs = plant && plant.p === 'accept' ? [] : SC.validate(r, 'questions').filter(x => x.rule === 'clean' || x.rule === 'web-level' || x.rule === 'english'); if (!probs.length) add('an unclean row not refused at import', r.row_id, r.name || r.topics); });
   return Object.keys(bad).map(k => k + ': ' + bad[k].length + ' (' + bad[k].slice(0, 3).join('; ') + ')');
 }
 module.exports = { guards: 'rows', run, fail: 'the built library holds broken names', pass: 'every built name is clean: no entity, scrap, glued parent, maker, statement name, recasing or bad century',
