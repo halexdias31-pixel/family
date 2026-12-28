@@ -41,6 +41,9 @@ function soRun_() {
 }
 /* HOW MANY SCRIPT PROPERTIES THERE ARE (`?props=count`): the number alone. */
 function soCount_() { return PropertiesService.getScriptProperties().getKeys().length; }
+/* AND BY KIND (28 Dec: 708 left once the sessions moved, still past the page's 50): each key's leading capitals only (MIGRATED_, AUTH_TRIES_),
+   so no id or name after them is ever said; counts only. */
+function soKinds_() { const by = {}; PropertiesService.getScriptProperties().getKeys().forEach(k => { const m = /^[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)*_?/.exec(k), p = m ? m[0] : '?'; by[p] = (by[p] || 0) + 1; }); return by; }
 function proofSessionsOut_() {
   const n = PropertiesService.getScriptProperties().getKeys().filter(k => k.indexOf(SO_.prefix) === 0).length;
   return n ? n + ' sessions still in Script Properties' : '';
