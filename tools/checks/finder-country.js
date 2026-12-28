@@ -5,7 +5,6 @@
    skills, each tag its code and its statement on a tap, and the UK's none. Planted: the views' countries left out; a skill said under any country; a country typed. because: should.true+persons */
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&_guest=1';
-const PAGE_MS = 120000;
 const PLANTS = { views: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = [...new Set(C.trees)]"),
   says: t => t.replace("/^says:/.test(on) ? ", 'false ? '), /* a tapped skill says nothing */
   within: t => t.replace('if (inOf && !inOf(v)) return;', ''), /* a skill said under any country */
@@ -40,10 +39,12 @@ async function page(plant) {
       return o; }); }
   SB.closeAll && SB.closeAll(); return r;
 }
+/* ALL FIVE PAGES AT ONCE (CI, 28 Dec: one page after another, 174-300 s, ran shards out of their 6 minutes): the clean page and every planted
+   page are asked for together on the first call (SB.pages, side by side, each kept), so the run and its breaks share that one round. */
+const KINDS = ['', 'views', 'within', 'says', 'typed'];
 function faults(plant) {
-  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: PAGE_MS });
-  if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s'];
-  let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const k = plant && plant.kind || '', all = require('../lib/site-browser.js').pages(__filename, KINDS.map(p => ({ plant: p })), 3), s = all[KINDS.indexOf(k)];
+  if (!s || s.error) return ['the page did not open: ' + String(s && s.error).slice(0, 300)];
   const out = [], w = want();
   [['the Country step offers', s.offered], ['the page reads the countries as', s.own]].forEach(([say, got]) => { if (JSON.stringify(got) !== JSON.stringify(w)) out.push(say + ' ' + JSON.stringify(got) + ', the views that exist give ' + JSON.stringify(w)); });
   if (!s.br) out.push('choosing Brazil keeps no card'); else if (s.bad) out.push(s.bad + ' card(s) kept under Brazil have no BNCC skill');

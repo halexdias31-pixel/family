@@ -310,19 +310,19 @@ async function settled(pg, o) {
    inputs)` runs `node file --page` once per input, two at a time, each given its input on stdin, and answers each one's stdout read as JSON
    (or { error }), in the inputs' order. Kept per file and input, so a check's run and its breaks open each page once. */
 const PAGES_ = new Map();
-function pages(file, inputs, wide) {
+function pages(file, inputs, wide, ms) { /* ms: each page's own time box (a planted page that never settles is killed then, and said as an error) */
   const key = file + '\n' + JSON.stringify(inputs);
   if (PAGES_.has(key)) return PAGES_.get(key);
-  const r = require('child_process').spawnSync(process.execPath, [__filename, '--pages', file, String(wide || 2)], { input: JSON.stringify(inputs), encoding: 'utf8', timeout: 400000, maxBuffer: 1 << 27 });
+  const r = require('child_process').spawnSync(process.execPath, [__filename, '--pages', file, String(wide || 2), String(ms || 200000)], { input: JSON.stringify(inputs), encoding: 'utf8', timeout: 400000, maxBuffer: 1 << 27 });
   let out; try { out = JSON.parse(r.stdout); } catch (e) { out = inputs.map(() => ({ error: 'the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 300) })); }
   PAGES_.set(key, out); return out;
 }
 if (require.main === module && process.argv[2] === '--pages') {
-  const { spawn } = require('child_process'), file = process.argv[3], wide = +process.argv[4] || 2; let s = '';
+  const { spawn } = require('child_process'), file = process.argv[3], wide = +process.argv[4] || 2, ms = +process.argv[5] || 200000; let s = '';
   process.stdin.on('data', c => { s += c; }).on('end', () => { const inputs = JSON.parse(s), out = new Array(inputs.length); let next = 0;
     const one = () => { if (next >= inputs.length) return Promise.resolve(); const i = next++;
       return new Promise(res => { const c = spawn(process.execPath, [file, '--page']); let o = '', e = '';
-        c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); const kill = setTimeout(() => c.kill(), 200000);
+        c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); const kill = setTimeout(() => { e = 'the page did not finish in ' + ms / 1000 + ' s; ' + e; c.kill(); }, ms);
         c.on('close', () => { clearTimeout(kill); try { out[i] = JSON.parse(o); } catch (x) { out[i] = { error: String(e || o).slice(0, 300) }; } res(); });
         c.stdin.end(JSON.stringify(inputs[i])); }).then(one); };
     Promise.all(Array.from({ length: wide }, one)).then(() => process.stdout.write(JSON.stringify(out), () => process.exit(0))); }); /* exit once written: a pipe takes a large write in parts, and an exit at once cut it short */

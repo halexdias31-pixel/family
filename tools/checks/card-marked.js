@@ -56,10 +56,11 @@ async function page(plant) {
   SB.closeAll();
   return { before, after, again, still, kept, k: first.k, right: !!right };
 }
+/* EVERY PAGE AT ONCE (CI, 28 Dec: one page after another ran shards out of their 6 minutes): the clean page and each planted one asked for
+   together on the first call (SB.pages, side by side, each kept, each still time-boxed at PAGE_MS). */
 function faults(plant) {
-  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: PAGE_MS });
-  if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s (a mark that never settles)'];
-  let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const K = [''].concat(Object.keys(PLANTS)), s = require('../lib/site-browser.js').pages(__filename, K.map(p => ({ plant: p })), 3, PAGE_MS)[K.indexOf(plant && plant.kind || '')];
+  if (!s || s.error) return ['the page did not open or finish: ' + String(s && s.error).slice(0, 300)];
   if (s.none) return ['no question card was drawn'];
   const out = [], B = s.before, A = s.after, G = s.again;
   B.forEach(c => { if (c.said.length) out.push('a card repeats the path\'s choice: ' + c.said.join(', '));

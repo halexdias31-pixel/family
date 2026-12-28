@@ -66,7 +66,7 @@ async function page(plant) {
 }
 const PAGE_PLANTS = [''].concat(Object.keys(PLANTS));
 function faults(read, plant) {
-  const out = [], g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
+  const out = [], g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })), 4)[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const F = g.form || {};
   if (F.longBox || F.how) out.push('the room card still has a lines box or how-to words');

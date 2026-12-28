@@ -40,10 +40,11 @@ async function page(plant) {
   SB.closeAll && SB.closeAll();
   return { un, stay, before: before.length, gone: after.indexOf(k) === -1, mark };
 }
+/* EVERY PAGE AT ONCE (CI, 28 Dec: one page after another ran shards out of their 6 minutes): the clean page and each planted one asked for
+   together on the first call (SB.pages, side by side, each kept, each still time-boxed at PAGE_MS). */
 function faults(plant) {
-  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: PAGE_MS });
-  if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s (a mark that never settles)'];
-  let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const K = [''].concat(module.exports.breaks.map(b => b.kind)), s = require('../lib/site-browser.js').pages(__filename, K.map(p => ({ plant: p })), 3, PAGE_MS)[K.indexOf(plant && plant.kind || '')];
+  if (!s || s.error) return ['the page did not open or finish: ' + String(s && s.error).slice(0, 300)];
   const out = [];
   if (!s.stay) out.push('a question answered among the cards put a step over them (Your mark is asked only where it split the view when the path was reached)');
   if (!s.before) out.push('with Your mark › ' + s.un + ' chosen, no question that can be answered is in view (an untried question has no Unanswered value)');
