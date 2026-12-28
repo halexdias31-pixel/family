@@ -760,7 +760,7 @@ function cacheGet_(key) {
   if (!c) return '';
   try {
     const head = c.get(CACHE_TAG + key);
-    if (!head) return '';
+    if (!head) { if (READ_LOG_) READ_LOG_.push(['(kept miss: no head ' + String(key).split('|').slice(0, 2).join('|') + ')', 0]); return ''; }
     const n = Number(head);
     if (!(n >= 1)) return ''; /* any count the write made: CacheService sets no count, only each value's size. because: word:derive (least work: a copy is work that helps nobody) */
     const names = [];
@@ -772,7 +772,7 @@ function cacheGet_(key) {
       /* ONE CHUNK SHORT IS A MISS, NOT A SHORTER ANSWER. Chunks expire on their own clocks, and
          half a JSON document parses as nothing at all — an error the app would report as a broken
          backend. */
-      if (part === undefined || part === null) return '';
+      if (part === undefined || part === null) { if (READ_LOG_) READ_LOG_.push(['(kept miss: part ' + i + ' of ' + n + ')', 0]); return ''; }
       out += part;
     }
     return out;
