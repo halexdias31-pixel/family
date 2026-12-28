@@ -37,7 +37,7 @@ if (require.main === module) {
   if (argv.includes('--plants')) { const b = plants(); b.forEach(x => console.error('words-asked plant: ' + x)); console.log('words-asked --plants: ' + (b.length ? 'FAIL' : 'every planted break caught')); process.exit(b.length ? 1 : 0); }
   const P = require('../lib/public-words.js'), held = P.heldFiles(ROOT);
   if (!Object.keys(held).filter(n => n !== 'index.json' && n !== 'state.json').length) { console.log('words-asked: no public words restored; nothing to compare'); process.exit(0); }
-  const A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).activities.question;
+  const A = require('../lib/schema-text.js').object().activities.question;
   const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
   const f = faults(rows, P.unheld(held), r => P.wire(r, A), asked(arg('--asked'))), papers = Object.keys(f).sort(), n = papers.reduce((t, p) => t + f[p].length, 0);
   const body = n ? 'The deploy found ' + n + ' active question row(s) in ' + papers.length + ' paper(s) the backend holds no words for, and no import ask names them (tools/checks/words-asked.js). Ask them: `gh api -X POST repos/OWNER/REPO/actions/workflows/papers.yml/dispatches -f ref=main -f inputs[papers]="<ids>"` (each needs its qp/ms in the country chain).\n\n'

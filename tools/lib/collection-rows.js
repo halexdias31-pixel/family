@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const { ROOT } = require('./gen.js');
 const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 /* the collections, by activity: each library activity that names a `collection`. */
-const collections = () => { const A = json('data/settings/schema.json').activities || {};
+const collections = () => { const A = require('./schema-text.js').object().activities || {};
   return Object.keys(A).filter(a => A[a] && A[a].library && A[a].collection && A[a].file).map(a => Object.assign({ activity: a }, A[a])); };
 /* a collection's rows as its file holds them. */
 const source = c => { const j = json(c.file), L = c.collection.list; return (L ? j[L] : j) || []; };
@@ -30,7 +30,7 @@ function rows(c) { const C = c.collection, key = 'row_id', used = new Set([key, 
   /* PUBLIC, AS A BUILT TASK SAYS IT (schema.json sees: public = shared with the guest account, its token `sees.guest`): a recorded collection is
      the site's own public knowledge, so each detail it holds is served to anyone (js/access.js guestShared_), its picture too (live walk, 26 Dec:
      the manuscripts' pictures were held back from a guest as a private task's would be) */
-  const G = (json('data/settings/schema.json').sees || {}).guest;
+  const G = (require('./schema-text.js').object().sees || {}).guest;
   return source(c).map(r => { const o = Object.assign({ _in: inOf(c), [key]: String(r[C.idFrom || key]), name: String(r[C.title || 'name'] || ''), subject: C.subject, genre: C.genre, active: 'True', lib_has: 'text' }, G ? { shared_with: [G] } : {});
     Object.keys(C.as || {}).forEach(d => { const v = first(r[C.as[d]]); if (v) o[d] = v; });
     if (C.year) { const y = centuryOf(r[C.year]); if (y) o.century = y; }

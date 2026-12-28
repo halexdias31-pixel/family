@@ -9,7 +9,6 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 const FILE = 'data/settings/schema.json', PLANTED = 'data/settings/kinds.json';
 /* THE SCHEMA'S OWN ENTRIES (tools/lib/schema.js reads them): every other top-level entry is a section of the kinds' object. */
 const OWN = new Set(['_about', 'version', '_changes', 'types', 'lists', 'ids', 'kinds', 'can', 'sees', 'labels', 'extract']);
-const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 /* the top-level entries of a JSON object's text: [{ key, a, b }] with t.slice(a, b) its value as written */
 function entries(t, from) {
   const out = []; let i = t.indexOf('{', from || 0) + 1, depth = 0, key = null, a = -1, lead = i, ks = -1;
@@ -24,7 +23,7 @@ function entries(t, from) {
 }
 const trimEnd = (t, i) => { while (/\s/.test(t[i - 1])) i--; return i; };
 const text = read => { if (read) { let p = null; try { p = read(PLANTED); } catch (e) { p = null; } if (typeof p === 'string' && p) return p; }
-  const t = (read || disk)(FILE), parts = [];
+  const t = read ? read(FILE) : require('./schema-text.js').text(), parts = [];
   entries(t).filter(e => !OWN.has(e.key)).forEach(e => { if (e.key === 'model') entries(t, e.a).forEach(m => parts.push(m.lead + t.slice(m.ks, m.b)));
     else parts.push(e.lead + t.slice(e.ks, e.b)); });
   return '{' + parts.join(',') + '\n}\n'; };

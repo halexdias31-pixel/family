@@ -19,7 +19,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
-  const S0 = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/schema.json'), 'utf8')), ownTasks = S0.kinds.task.items.filter(x => x.activity === 'ownGame');
+  const S0 = require('../lib/schema-text.js').object(), ownTasks = S0.kinds.task.items.filter(x => x.activity === 'ownGame');
   const r = await pg.evaluate(own => {
     const xs = stuffTasksBuild_(), games = xs.filter(x => ((TASK_KINDS.activity || {})[x.activity] || {}).group === 'game'), by = a => xs.find(x => x.activity === a);
     EMU_OWN_ = [{ id: 'made-up', name: 'Made-up Game.nes' }]; /* the owner's list as if it were in hand: a guest's card still shows none of it */

@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const SCHEMA = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
+const SCHEMA = () => require('./schema-text.js').object();
 function answerFields(S) {
   S = S || SCHEMA(); const out = new Set();
   const add = v => [].concat(v || []).forEach(f => { if (typeof f === 'string' && f) out.add(f); });

@@ -8,7 +8,7 @@ const T = require('./texts.js'), DIR = T.DIR + '/bible', WORK = 'Bible';
    tools/lib/text-rows.js's) gives its books, in the work's own order, each with its place `n` and its chapter count; its subject is the one the
    texts' library activity names for scripture (schema.json activities.libcard `writings`), so the Finder reaches it by Subject › Writing.
    The Bible's books keep their keys (bible-<n>); another text's are <id>-<n>. because: site.form */
-const ACT = () => (JSON.parse(require('fs').readFileSync(require('path').join(require('./gen.js').ROOT, 'data/settings/schema.json'), 'utf8')).activities.libcard || {});
+const ACT = () => (require('./schema-text.js').object().activities.libcard || {});
 const works = () => (T.index().texts || []).filter(t => !t.subject && (t.works || []).length);
 const books = () => [].concat(...works().map(t => T.books(t.id).map((b, i) => Object.assign({}, b, { t, n: b.n || i + 1, book: b.name, chapters: b.parts.length }))));
 const paperOf = b => (b.t && b.t.id !== 'bible' ? b.t.id : 'bible') + '-' + b.n;

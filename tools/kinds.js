@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
    list's type (`of`), its master list (`from`), system and secret marks; every label derived in the browser (js/view.js label_), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
    built library carries no field it does not declare (a ratchet). because: should.once (every fact once, the rest derived) */
 function schemaOf_() {
-  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), N = require('./lib/names.js');
+  const S = require('./lib/schema-text.js').object(), N = require('./lib/names.js');
   const field = (f, d) => { const v = typeof d === 'string' ? { type: d } : d, o = { type: v.type };
     ['of', 'from', 'to', 'also', 'keys', 'min', 'system', 'secret', 'required', 'unique'].forEach(k => { if (v[k] !== undefined) o[k] = v[k]; });
     if (v.details) o.details = Object.fromEntries(Object.keys(v.details).map(k => [N.detailName(k), field(k, v.details[k])]));
@@ -172,7 +172,7 @@ function run() {
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
     + 'const TASK_KINDS = ' + JSON.stringify(PROSE_OUT_({ kinds: SD.kindsBare(), library: SD.library().activities || {}, steps: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, card: ((j.details || {}).card) || {} /* one card rule for every kind (owner, 13 Dec card v4) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_(),
       /* A TASK'S TIME (schema.json task fields `timing`, and details.task.std.timingOld): js/learn.js tickWhenSig_. What makes a row a question (schema.json qengine.answers): js/shared-marking.js markLeadIn_. */
-      timing: (F => Object.keys(F).filter(f => F[f] && F[f].timing))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.task.details).concat((((j.details || {}).task || {}).std || {}).timingOld || []), answers: ((j.qengine || {}).answers || {}).details || [], readNoun: ((j.details || {}).read || {}).noun || '' })) + ';\n'
+      timing: (F => Object.keys(F).filter(f => F[f] && F[f].timing))(require('./lib/schema-text.js').object().kinds.task.details).concat((((j.details || {}).task || {}).std || {}).timingOld || []), answers: ((j.qengine || {}).answers || {}).details || [], readNoun: ((j.details || {}).read || {}).noun || '' })) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions

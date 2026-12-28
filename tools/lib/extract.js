@@ -3,7 +3,7 @@
    A source never reads a cover itself: it is a layout (an entry of data/settings/sources.json), and tools/checks/extract-schema.js holds it so. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/settings/schema.json'), 'utf8')).extract; /* schema.json `extract` (was extract.json) */
+const SCHEMA = require('./schema-text.js').object().extract; /* schema.json `extract` (was extract.json) */
 function paperFacts(text) {
   const t = String(text || '').slice(0, 12000), out = {};
   for (const [k, re] of Object.entries(SCHEMA.paper)) { const m = new RegExp(re, 'i').exec(t); if (m && m.groups && m.groups[k]) out[k] = m.groups[k].replace(/\s+/g, ' ').trim(); }

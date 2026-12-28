@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const { colName: snake, libTitle } = require('./names.js'); /* the one field<->column rule (js/shared-names.js) */
 
 function load(over) {
-  const S = over || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
+  const S = over || require('./schema-text.js').object();
   const lists = {};
   const DL = require('./derived-lists.js').lists(S);
   Object.keys(S.lists || {}).filter(k => k !== '_about').forEach(k => {
@@ -150,7 +150,7 @@ function seeWhoOf(aud, at) {
 /* A STEP DECLARED ON ITS FIELD (schema.json `find`): laid on kinds.json as it is read, a task field's among the site's facets (everything is a
    task: every record may carry it), another kind's among that kind's, so every reader (the Finder, the field rules, the audiences) sees one list. */
 function findInto(j, S) {
-  const K = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  const K = ((S || require('./schema-text.js').object()).kinds) || {};
   Object.keys(K).forEach(k => Object.entries(K[k].details || {}).filter(([, d]) => d && d.find).forEach(([fd, d]) => {
     const f = Object.assign({ detail: fd }, typeof d.find === 'object' ? d.find : {});
     if (k === 'task') { j.site = j.site || {}; (j.site.facets = j.site.facets || []).push(f); return; }
@@ -158,7 +158,7 @@ function findInto(j, S) {
   return j;
 }
 function audienceInto(j, S) {
-  const SS = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}), P = SS.public || {}, A0 = SS.audience || {};
+  const SS = ((S || require('./schema-text.js').object()).sees || {}), P = SS.public || {}, A0 = SS.audience || {};
   /* SHARED WITH EVERYONE (sees.public) is the audience anyone, said once there. */
   const A = { kinds: Object.assign({}, A0.kinds, Object.fromEntries((P.kinds || []).map(k => [k, ['anyone']]))), stored: Object.assign({}, A0.stored, Object.fromEntries((P.stored || []).map(k => [k, ['anyone']]))), details: A0.details };
   Object.keys(A.kinds || {}).forEach(k => { const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (!K) throw new Error('schema.json sees.audience.kinds names ' + k + ', no kind or activity'); K.audience = A.kinds[k].slice(); });
@@ -170,7 +170,7 @@ function audienceInto(j, S) {
 /* WHO MAY POST EACH ACTION OR ITEM DOOR, FROM THE SCHEMA ALONE (step 5): data/settings/schema.json can.posts laid on kinds.json as it is read:
    an action's, an item door's or a verb's `roles`. kinds.json never says it (tools/checks/schema.js). */
 function canInto(j, S) {
-  const C = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).can || {}).posts || {}, P = j.posts || {};
+  const C = ((S || require('./schema-text.js').object()).can || {}).posts || {}, P = j.posts || {};
   Object.keys(C).filter(r => r !== '_about').forEach(role => C[role].forEach(name => {
     const on = [];
     if (name.indexOf(':') === -1) on.push(...(P.actions || []).filter(a => a && a.name === name));
@@ -188,7 +188,7 @@ const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
 /* A WORD'S VALUES NAMED BY A LIST, NOT COPIED (owner, 22 Dec): "languages" is English and every language settings.json words.languages has. */
 const namedValues_ = v => v === 'languages' ? ['en'].concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).words.value.languages || []) : v;
 function fieldsInto(j, S) {
-  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  const SK = ((S || require('./schema-text.js').object()).kinds) || {};
   Object.keys(SK).forEach(k => { const own = SK[k].details || {}, K = (j.kinds || {})[k]; if (!K) return;
     Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(namedValues_(v.values))))) return;
       const o = {}; Object.keys(v).filter(p => p !== 'type' && p !== 'show').forEach(p => { o[p === 'values' ? 'options' : p] = p === 'values' ? namedValues_(v[p]) : v[p]; });
@@ -198,7 +198,7 @@ function fieldsInto(j, S) {
 /* WHICH OF A KIND'S FIELDS A VIEWER MAY BE SENT IS THE SCHEMA'S (13 Dec): a kind's own schema fields marked `show`, in the schema's order, laid on
    as its sheet's `show` (backend items.gs reads it by indexOf); kinds.json no longer lists them. */
 function showInto(j, S) {
-  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  const SK = ((S || require('./schema-text.js').object()).kinds) || {};
   Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}, show = Object.keys(F).filter(f => F[f] && F[f].show === true);
     if (K && K.sheet && show.length) K.sheet.show = show; });
   return j;
@@ -206,14 +206,14 @@ function showInto(j, S) {
 /* A KIND'S ROW ID IS ITS NAME AND _id (owner, 9 Dec: kind is just a detail; schema.json `ids`): laid on as its sheet's `id` (person_id,
    task_id) where kinds.json does not say one, the column every reader (items.gs, the phone's rows) finds a row by. tools/checks/kind-derived.js */
 function idInto(j, S) {
-  const SS = S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), SK = SS.kinds || {}, by = (SS.ids || {}).suffix;
+  const SS = S || require('./schema-text.js').object(), SK = SS.kinds || {}, by = (SS.ids || {}).suffix;
   if (by) Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k]; if (K && K.sheet && K.sheet.id == null) { const { tab, ...rest } = K.sheet; K.sheet = Object.assign(tab !== undefined ? { tab } : {}, { id: k + by }, rest); } }); /* in its place, after the tab, as it was written */
   return j;
 }
 /* A KIND'S STORED COLUMNS ARE ITS SCHEMA FIELDS MARKED `column`, in that order (owner, 9 Dec: kind is just a detail; was kinds.json task
    sheet.columns): laid on as its sheet's `columns`, the headers a new tab starts from (backend core.gs storeBase_). tools/checks/kind-derived.js */
 function columnsInto(j, S) {
-  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  const SK = ((S || require('./schema-text.js').object()).kinds) || {};
   Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number').sort((a, b) => F[a].column - F[b].column);
     if (K && K.sheet && !K.sheet.columns && cols.length) { const { tab, id, owner, ...rest } = K.sheet; K.sheet = Object.assign({}, tab !== undefined ? { tab } : {}, id !== undefined ? { id } : {}, owner !== undefined ? { owner } : {}, { columns: cols }, rest); } });
   return j;
@@ -221,7 +221,7 @@ function columnsInto(j, S) {
 /* A LIST'S OWN STORE AND NEEDS ARE THE KIND'S (owner, 9 Dec: kind is just a detail; was kinds.json task list.store, list.need): a list kind
    is kept in its sheet's tab (list.store.tab), and needs the schema's `required` fields (list.need). tools/checks/kind-derived.js */
 function listInto(j, S) {
-  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  const SK = ((S || require('./schema-text.js').object()).kinds) || {};
   Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].details || {}; if (!K || !K.list) return;
     if (!K.list.store && K.sheet && K.sheet.tab) K.list.store = { tab: K.sheet.tab };
     /* A LIST'S FIELDS ARE THE SCHEMA'S (owner, 14 Dec: one schema; was kinds.json task list.details): each schema field with a `form` (its place `at`,

@@ -9,6 +9,7 @@ function raw(rel) {
   const f = path.join(ROOT, rel);
   if (rel === KS.KINDS) return resolve(KS.kindsJson(), rel);
   if (rel === require('./words-file.js').WORDS) return resolve(JSON.parse(JSON.stringify(require('./words-file.js').of())), rel); /* the words: settings.json words */ /* the kinds: schema.json's model (tools/lib/kinds-text.js) */
+  if (rel === require('./schema-text.js').PATH) return resolve(require('./schema-text.js').object(), rel); /* the one schema (tools/lib/schema-text.js) */
   return fs.existsSync(f) ? resolve(JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
 }
 /* THE DERIVE METAS (owner, 29 Nov; written by hand where wanted: tools/derive.js only reports where one would fit): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items
