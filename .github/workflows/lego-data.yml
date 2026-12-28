@@ -35,8 +35,61 @@ jobs:
           name: derived
           path: derived.tgz
           retention-days: 2
-  measure:
+  lit:
+    # the shadowed views (tools/lego-refs.js --lit-only, 28 Dec: four lights round the sheet), every fourth part in each job
     needs: derive
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: derived
+      - name: Shadowed views
+        run: |
+          tar -xzf derived.tgz -C data
+          mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
+          node tools/lego-refs.js --ldraw ../ldraw/ldraw --lights 4 --lit-only --shard ${{ matrix.shard }}/4 --out lit-out
+          tar -czf lit-${{ matrix.shard }}.tgz lit-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lit-${{ matrix.shard }}
+          path: lit-${{ matrix.shard }}.tgz
+          retention-days: 2
+  join:
+    # every shard's views beside the flat bins; over the download caps (tools/lego-refs.js budget) it fails and nothing is published
+    needs: lit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Join
+        run: |
+          tar -xzf art/derived/derived.tgz -C data
+          for k in 0 1 2 3; do mkdir -p lit-$k && tar -xzf art/lit-$k/lit-$k.tgz -C lit-$k; done
+          node tools/lego-refs.js --out data/rebrickable/ref --join lit-0/lit-out lit-1/lit-out lit-2/lit-out lit-3/lit-out
+          test "$(ls data/rebrickable/ref/lit | wc -l)" -gt 0
+          tar -czf derived.tgz -C data rebrickable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: joined
+          path: derived.tgz
+          retention-days: 2
+  measure:
+    needs: join
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -57,7 +110,7 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: derived
+          name: joined
       - name: Measure (the sure gates on rendered sets, against these very references, with strays in the pile)
         run: |
           tar -xzf derived.tgz -C data
@@ -85,7 +138,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tar -xzf art/derived/derived.tgz -C data
+          tar -xzf art/joined/derived.tgz -C data
           node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-[0-9]*/gates-*.json --photo art/gates-sheet-photo/gates-*.json --textured art/gates-tex-*/gates-*.json
           tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
           gh release view rebrickable-data >/dev/null 2>&1 || gh release create rebrickable-data --title "Rebrickable data (derived, weekly)" --notes "Built by .github/workflows/lego-data.yml from cdn.rebrickable.com public downloads. Not source."

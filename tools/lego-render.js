@@ -58,7 +58,8 @@ function layout(pieces, getTris, opt, seed) {
 function render(placed, colours, opt, seed) {
   const SS = 2, s = opt.scale * SS, W = SS * Math.ceil(opt.boxW * opt.scale), H = SS * Math.ceil(opt.boxH * opt.scale);
   const depth = new Float32Array(W * H).fill(-Infinity), col = new Float32Array(W * H * 3).fill(255), id = new Int32Array(W * H).fill(-1);
-  const L = (() => { const v = [0.35, 1, 0.45], n = Math.hypot(...v); return v.map(x => x / n); })();
+  // the key light (opt.lightAz: its direction round the sheet, radians; the elevation stays the default's), else the default's
+  const L = (() => { const v = [0.35, 1, 0.45], g = Math.hypot(v[0], v[2]), u = opt.lightAz == null ? v : [g * Math.cos(opt.lightAz), v[1], g * Math.sin(opt.lightAz)], n = Math.hypot(...u); return u.map(x => x / n); })();
   placed.forEach((pl, pi) => {
     const own = pl.piece.color;
     for (const t of pl.tris) {
