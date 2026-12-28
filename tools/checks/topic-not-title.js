@@ -14,5 +14,5 @@ function run(read, tracked, plant) {
   Object.keys(bad).forEach(c => out.push(c + ': ' + bad[c] + ' question(s) carry their document\'s own name, a paper\'s name, or not their idea, as a topic'));
   return out;
 }
-module.exports = { guards: 'rows', run, fail: 'a document\'s own title is offered as a topic', pass: 'every topic is a topic: never its document\'s own name or a paper\'s',
+module.exports = { run, fail: 'a document\'s own title is offered as a topic', pass: 'every topic is a topic: never its document\'s own name or a paper\'s',
   breaks: [{ what: 'the stored topics kept', p: 'keep' }] };
