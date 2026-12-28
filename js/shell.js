@@ -597,7 +597,10 @@ const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'fun
 /* A PAPER'S BOOKLET, A TAG ON ITS CARD (owner, 27 Dec: chain-derived booklets reached from their paper): its own link, the board's PDF,
    from data/q/insert-links.json (tools/split-library.js), fetched only once a paper's card is drawn, never on a tap that lists none. tools/checks/insert-links.js */
 let INSERT_LINKS_ = null;
-const insertTags_ = x => { const pid = x && x.kind === 'document' && x.paper_id; if (!pid || typeof learnGet_ !== 'function') return [];
+/* (the paper's card as drawn: its row read under the questions' joined kind, js/learn.js learnKindOf_, kind task, activity paper; the
+   stored row's kind document, 28 Dec: the tag looked only for that, so no drawn card ever had it) */
+const paperCard_ = x => !!(x && x.paper_id && (x.kind === 'document' || (typeof libOf_ === 'function' && x.activity && x.activity === (libOf_('question').joined || {}).kind)));
+const insertTags_ = x => { const pid = paperCard_(x) && x.paper_id; if (!pid || typeof learnGet_ !== 'function') return [];
   if (!INSERT_LINKS_) { if (askOnce_('insert-links')) learnGet_('data/q/insert-links.json').then(d => { INSERT_LINKS_ = d || {}; paint(); }); return []; }
   return (INSERT_LINKS_[pid] || []).map(([label, u]) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: u, target: '_blank', rel: 'noopener' }, text: label })); }; /* (its words the card's own label: "Insert booklet") */
 const cardRank_ = f => { const O = TASK_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
