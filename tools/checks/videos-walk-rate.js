@@ -11,16 +11,16 @@ function faults(plant) {
     globalThis.__n = 0; globalThis.__kept = {};
     urlFetch_ = () => { __n++; return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ files: [{ id: 'V1', name: 'A.mp4', mimeType: 'video/mp4', permissions: [] }] }) }; };
     config = () => ({ [VIDEOS_FOLDER_KEY]: 'ROOTFOLDER1' }); cacheGet_ = k => __kept[k] || ''; cachePut_ = (k, b) => { __kept[k] = b; };
-    keepWarm_ = () => 'pinged'; libWarm_ = () => ''; setupWork_ = () => ''; pushStep_ = () => ''; deletedPurge_ = () => ''; requestFresh_ = () => {};
+    keepWarm_ = () => 'pinged'; libWarm_ = () => ''; quotaToday_ = () => ''; alarmMail_ = () => null; warmPayload = () => ''; quotaUse_ = () => {}; setupWork_ = () => ''; pushStep_ = () => ''; deletedPurge_ = () => ''; requestFresh_ = () => {};
   })()`);
-  if (plant === 'tick') re('keepWarm', '!videosKept_()', 'true');
+  if (plant === 'tick') re('setupRun', '!videosKept_()', 'true');
   if (plant === 'signin') re('videosAll_', 'if (!fresh && VIDEOS_LAST_OK_) { VIDEOS_COLD_ = true; return []; }', '');
   B.$('VIDEOS_LAST_OK_ = true; videosAll_(); VIDEOS_LAST_OK_ = false;');
   const signin = B.$('__n');
   if (signin) out.push('a sign-in with no videos kept walked Drive (' + signin + ' fetches)');
-  B.$('__n = 0; for (let i = 0; i < 12; i++) keepWarm();');
+  B.$('__n = 0; for (let i = 0; i < 12; i++) setupRun(); /* (the setup run, booked by writes, does the videos now: keepWarm only pings) */');
   const ticks = B.$('__n');
-  if (ticks !== 1) out.push('twelve keep-awake ticks inside keepMinutes made ' + ticks + ' Drive fetches, not one walk');
+  if (ticks !== 1) out.push('twelve setup runs inside keepMinutes made ' + ticks + ' Drive fetches, not one walk');
   return out;
 }
 module.exports = {

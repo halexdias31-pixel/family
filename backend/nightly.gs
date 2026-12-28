@@ -120,7 +120,6 @@ function nightlyJob_(id, fn) {
 /* ---------- ALARMS (owner, 30 Nov): a backend exception, a failed time-trigger job, or a red workflow on main emails the owner only,
    batched: lines wait in ALARM_QUEUE and the hourly `alarmFlush` trigger (booked in nightlyKeepBooked_) sends what waits, so at most one
    email an hour. The queue keeps its newest lines that fit one script property (settings.json safety.google.propertyValueBytes). ---------- */
-const ALARM_FLUSH = 'alarmFlush';
 function fitProperty_(list) {
   const cap = SHARED_SETTINGS.safety.google.propertyValueBytes;
   while (list.length && Utilities.newBlob(JSON.stringify(list)).getBytes().length > cap) list.shift();
