@@ -45,6 +45,8 @@ function faults(plant) {
     if (!typed(s.key, s.key, s.accept)) out.push(s.what + ': its key ' + s.key + ' does not score full marks');
   });
   if (M(PART) !== PART_UP) out.push('a part label was set as maths: ' + M(PART));
+  /* a choice's letter opening a line of maths, on a card holding a root (live walk, 28 Dec: ENEM 2023 Q170's "(A) 6,7%") */
+  { const c = M('<p>Use 5,29 for √28 .</p><p>(A) 6,7%</p><p>(B) 2<i>x</i></p>'); if (!/<p>\(A\) 6,7%<\/p>/.test(c) || !/<p>\(B\) <math/.test(c)) out.push('a choice\'s letter before maths was set as maths: ' + c.slice(0, 200)); }
   { const c = M('<p>(A) hexágono regular, pois a área será (k² √3)/24 .</p>'); if (!/^<p>\(A\) hex/.test(c)) out.push('a choice\'s letter was set as maths: ' + c.slice(0, 120)); }
   if (M(PROSE) !== PROSE) out.push('prose was changed: ' + M(PROSE));
   const card = M(ty('v^2 = u^2 + 2as &amp; x^(1/2) and 3&frasl;4'), true);
