@@ -4,7 +4,7 @@
    (the owner's values), or stays as named reference data; it never comes back. A rule of tools/ci.js. */
 'use strict';
 const R = require('../lib/ratchet.js');
-const ALLOW = 9;
+const ALLOW = 8;
 const count = files => files.filter(f => /^data\/settings\/.+\.json$/.test(f) && f !== require('../lib/words-file.js').WORDS /* the words' old path, now settings.json words */).length;
 function run(text, tracked, plant) {
   const files = (plant && plant.files) ? tracked.concat(plant.files) : tracked, n = count(files), out = [];
