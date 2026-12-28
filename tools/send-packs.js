@@ -55,7 +55,7 @@ async function sendOne(pack, sentRec, o) {
 async function main(dir) {
   const c = require('crypto');
   const key = c.createHash('sha256').update(process.env.CLASP_CREDENTIALS + ':papers').digest('hex');
-  const api = /const API\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..', 'js/store.js'), 'utf8'))[1];
+  const api = require('./content/library.js').api(); /* the Ledger's address, read where the import tools read it */
   /* a bounded batch per run: after 40 minutes the rest wait for the next run (the step's own limit is 50) */
   fs.mkdirSync('.cache/papers', { recursive: true });
   const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + 40 * 60e3;

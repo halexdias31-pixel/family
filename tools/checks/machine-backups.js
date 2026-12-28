@@ -24,9 +24,10 @@ function faults(plant) {
   if (!/backupKeepDays \* DAY_MS_/.test(room) || !/setTrashed\(true\)/.test(room)) out.push('the backup files never expire');
   /* and no one call or sample holds the papers queue (22 Dec: the next run waited 40 minutes behind a review pack): each import call is bounded,
      and the review pack too */
-  let wf = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8'); if (plant === 'queue') wf = wf.replace('signal:AbortSignal.timeout(', 'x:(');
-  if (!/action:"libImportMachine"[^\n]*signal:AbortSignal\.timeout\(\d+\)/.test(wf)) out.push('an import call to the Ledger has no time limit: one stuck call holds the papers chain');
-  const rp = /name: The review pack[\s\S]*?timeout-minutes: (\d+)/.exec(wf); if (!rp || +rp[1] > 15) out.push('the review pack may hold the papers queue more than 15 minutes');
+  /* (the sender is tools/send-packs.js, which papers.yml runs) */
+  let wf = fs.readFileSync(path.join(__dirname, '..', 'send-packs.js'), 'utf8'); if (plant === 'queue') wf = wf.replace('signal: AbortSignal.timeout(', 'x: (');
+  if (!/action: 'libImportMachine'[^\n]*signal: AbortSignal\.timeout\(\d+\)/.test(wf)) out.push('an import call to the Ledger has no time limit: one stuck call holds the papers chain');
+  const rp = /name: The review pack[\s\S]*?timeout-minutes: (\d+)/.exec(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8')); if (!rp || +rp[1] > 15) out.push('the review pack may hold the papers queue more than 15 minutes');
   return out;
 }
 module.exports = { fail: 'a machine-door backup tab can be pruned mid-import or written on a stale handle', pass: 'the machine door\'s backups are live and written by name',

@@ -101,7 +101,36 @@ jobs:
         run: |
           [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: no uploaded folder read"; exit 0; }
           d="$RUNNER_TEMP/drive"; mkdir -p "$d"
-          node tools/send-packs.js "$RUNNER_TEMP/packs"
+          node -e '
+            const fs=require("fs"),path=require("path"),c=require("crypto");
+            const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
+            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
+            /* a request the backend is slow to answer is tried again (7 Dec: one header timeout stopped the whole step) */
+            const ask=async b=>{ let e; for (let t=0;t<4;t++) { try { const r=await fetch(api,{method:"POST",body:JSON.stringify(Object.assign({action:"papersDrive",ciKey:key,folder:process.env.PAPERS_FOLDER||""},b)),redirect:"follow"}); return await r.json(); } catch (x) { e=x; await new Promise(ok=>setTimeout(ok,15000*(t+1))); } } return { error: "no answer: "+(e&&e.message) }; };
+            (async()=>{ const l=await ask({op:"list"}); if(l.error){ console.log("::notice::uploaded folder: "+l.error); return; }
+              const list=[]; let n=0;
+              for (const f of l.files||[]) { const g=await ask({op:"get",record:f.record}); if(g.error||!g.base64){ console.log("not fetched: "+f.name+" ("+(g.error||"empty")+")"); continue; }
+                const local=String(++n)+".pdf"; fs.writeFileSync(path.join(dir,local),Buffer.from(g.base64,"base64")); list.push({name:f.name,file:local}); }
+              fs.writeFileSync(path.join(dir,"list.json"),JSON.stringify(list)); console.log(list.length+" PDFs from the uploaded folder"); })();' "$d"
+          [ -f "$d/list.json" ] && node tools/import.js drive "$d/list.json" "$d" || true
+      - name: Show the shape of some papers
+        if: inputs.shape != ''
+        run: node tools/import.js shape ${{ inputs.shape }}
+      - name: Read the papers
+        if: inputs.shape == ''
+        timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
+        run: |
+          set -o pipefail; node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
+          # papers left on the reader's budget: the next run takes them up (below)
+          if grep -q "budget spent" "$RUNNER_TEMP/read.log"; then echo read > "$RUNNER_TEMP/more.txt"; fi
+      - name: Put them in the Ledger
+        if: inputs.shape == ''
+        timeout-minutes: 50
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+        run: |
+          [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: nothing sent"; exit 0; }
+          node tools/send-packs.js "$RUNNER_TEMP/packs"   # (packs halved when a call outruns Apps Script's six minutes; tools/send-packs-test.js)
       # only what a later run needs is kept: each paper's text (<pdf>.txt) and sent.json; PDFs, OCR intermediates and half files go
       - name: Keep text only
         if: always()
