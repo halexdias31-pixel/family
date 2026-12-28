@@ -44,6 +44,9 @@ function doGet(e) {
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
+    /* `?triggers=list`: each installed trigger's handler and kind, and how many (no ids; coordinator, 28 Dec: which jobs run on a clock). */
+    if (S(p.triggers) === 'list') { let t = []; try { t = ScriptApp.getProjectTriggers().map(x => S(x.getHandlerFunction()) + ' ' + S(x.getEventType())); } catch (e) { t = ['unreadable']; }
+      const n = {}; t.forEach(k => { n[k] = (n[k] || 0) + 1; }); return jsonRaw_(JSON.stringify(n)); }
     /* `?pay=gen`: the kept payloads' generation and Ledger stamp, and the code that last moved the generation (function names only). */
     if (S(p.pay) === 'gen') { let by = ''; try { by = scriptProps_().getProperty('PAYLOAD_GEN_BY') || ''; } catch (e) { by = ''; } return jsonRaw_(JSON.stringify({ gen: payloadGenRead_(), by: by, writes: ledgerBySeen_() })); }
     /* `?props=count`: how many Script Properties there are, the number alone (access-job-sessionsOut28Dec.gs). */
@@ -108,6 +111,8 @@ function doGet(e) {
 const GET_ASKS_TTL = DOGET_.asksS;
 /* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
 const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'video:fetch', body: {} }];
+/* ONE PERSON'S KEPT ASKS (their Docket, their films): their id in the key, never another's (tools/checks/signed-in-cost.js A then B) */
+function asksKey_(pid) { return 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + entrysStamp_(pid) + '|' + new Date().toDateString() + '|'; }
 function getAsks_(out, p, askedBy_) {
   const viewer = S(p.asks) === '1' ? askedBy_() : null;
   if (!viewer || !out || typeof out.getContent !== 'function') return out;
@@ -115,7 +120,7 @@ function getAsks_(out, p, askedBy_) {
   JSONP_CB = '';
   /* KEPT PER VIEWER (owner, 8 Dec: speed): each ask's answer is kept GET_ASKS_TTL s under the payload's own generation and this viewer's
      entries stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
-  const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + entrysStamp_(pid) + '|' + new Date().toDateString() + '|';
+  const pid = pidOf_(viewer), key = asksKey_(pid);
   GET_ASKS_.forEach(a => {
     try {
       const kept = cacheGet_(key + a.ask);
