@@ -31,7 +31,7 @@ async function flow(web, source, nopack) {
     const papers = await RC.papers({ [source.id]: source }, quals);
     const chain = { qualifications: quals, papers };
     /* the PDF's text layer, as pdftotext gives it, kept beside each fetched file (the reader reads the kept text) */
-    for (const x of papers) { const f = path.join(dir, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf'); await P.fetchTo(x.url, f); fs.writeFileSync(f + '.txt', fs.readFileSync(f, 'utf8')); }
+    for (const x of papers) { const f = path.join(dir, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf'); await P.fetchTo(x.url, f); fs.writeFileSync(f + '.txt', fs.readFileSync(f, 'utf8')); fs.writeFileSync(f + '.txt.v', P.TEXT_RULES()); }
     /* read, split, mark scheme, guards, mint, rules, packs */
     const got = await P.read(chain, PID);
     const M = P.mintFrom([], chain, { exams: { KS4: 'GCSE' } }), c = got ? M.mint(PID, got, P.pdfText(path.join(dir, PID + '.pdf')), false) : { why: 'not read' };
