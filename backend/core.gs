@@ -824,6 +824,8 @@ function clearPayloadCache() {
     const props = scriptProps_();
     const n = Number(props.getProperty('PAYLOAD_GEN') || '0') + 1;
     props.setProperty('PAYLOAD_GEN', String(n));
+    /* WHO DROPPED EVERY KEPT PAYLOAD (28 Dec: live, every other returning sign-in rebuilt): the code's own function names, a few deep, for `?pay=gen` */
+    try { const c = payloadCache_(); if (c) c.put('PAYLOAD_GEN_BY', readBy_(), CORE_.cacheS); } catch (e) { /* said only when it can be */ }
     delete _cache['~payGen'];
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }

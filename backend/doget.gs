@@ -44,6 +44,8 @@ function doGet(e) {
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
+    /* `?pay=gen`: the kept payloads' generation and Ledger stamp, and the code that last moved the generation (function names only). */
+    if (S(p.pay) === 'gen') { let by = ''; try { by = CacheService.getScriptCache().get('PAYLOAD_GEN_BY') || ''; } catch (e) { by = ''; } return jsonRaw_(JSON.stringify({ gen: payloadGenRead_(), by: by })); }
     /* `?props=count`: how many Script Properties there are, the number alone (access-job-sessionsOut28Dec.gs). */
     if (S(p.props) === 'count') return jsonRaw_(JSON.stringify({ count: soCount_(), by: soKinds_(), move: propsState_() }));
     /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (store-shapes.gs shapesOld_). */
