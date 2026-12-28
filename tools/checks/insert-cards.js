@@ -13,9 +13,18 @@ function run(text, tracked, plant) {
   if (ids.join() !== 'INS-AQA-P-AQA-7677-2206-1') out.push('a chain booklet whose paper is held and no hand card names gets one card (got ' + (ids.join() || 'none') + ')');
   const c = got[0] || {};
   if (c.for_papers !== 'P-AQA-7677-2206-1' || c.lib_has !== 'source_text' || c.active !== 'True' || c.subject !== 'Sociology') out.push('the derived card names its paper, promises its text and is active');
+  /* a tree as the papers run holds it: the minted paper's card only in data/machine/cards.json (run 52236858121: four 7677 booklets "with no card") */
+  { const fs = require('fs'), os = require('os'), path = require('path'), root = fs.mkdtempSync(path.join(os.tmpdir(), 'ic-'));
+    try { const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), JSON.stringify(v)); };
+      put('data/inserts.json', []); put('data/questions.json', []); put('data/settings/curriculum/x/chain.json', { papers: [{ paper_id: 'P-AQA-7677-2306-1', role: 'insert', url: 'u' }] });
+      put('data/machine/cards.json', [{ row_id: 'D-P-AQA-7677-2306-1', paper_id: 'P-AQA-7677-2306-1', kind: 'document', exam_board: 'AQA', active: 'False' }]);
+      const D = plant && plant.minted ? (() => { const src = fs.readFileSync(require.resolve('../lib/insert-cards.js'), 'utf8').replace(".concat(readJson(path.join(root, 'data/machine/cards.json')) || [])", ''), m = { exports: {} };
+        new Function('module', 'require', '__dirname', src)(m, require, path.dirname(require.resolve('../lib/insert-cards.js'))); return m.exports; })() : IC;
+      if (!D.derived(root).some(k => k.for_papers === 'P-AQA-7677-2306-1')) out.push('a booklet whose paper is minted (its card read from the Ledger, data/machine/cards.json) gets no card');
+    } finally { fs.rmSync(root, { recursive: true, force: true }); } }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a chain booklet left without its card', drop: true }],
+module.exports = { run, breaks: [{ what: 'a chain booklet left without its card', drop: true }, { what: 'the minted cards not read', minted: true }],
   fail: 'a booklet the chain lists has no card', pass: 'every booklet the chain lists has a card, none hand-listed' };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length);
   o.forEach(x => console.error('insert-cards: ' + x)); console.log('insert-cards: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

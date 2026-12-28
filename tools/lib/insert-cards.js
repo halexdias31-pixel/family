@@ -31,7 +31,10 @@ function derived(root) {
   const hand = readJson(path.join(root, 'data/inserts.json')) || [];
   const dir = path.join(root, 'data/settings/curriculum'), entries = [];
   (fs.existsSync(dir) ? fs.readdirSync(dir) : []).forEach(c => { const ch = readJson(path.join(dir, c, 'chain.json')); if (ch && Array.isArray(ch.papers)) ch.papers.forEach(p => entries.push(p)); });
-  const docs = new Map((readJson(path.join(root, 'data/questions.json')) || []).filter(r => r && r.kind === 'document').map(r => [r.paper_id, r]));
+  /* (and the minted papers' cards as read from the Ledger, data/machine/cards.json: the papers run reads them so, never data/questions.json's
+     built rows; run 52236858121, 28 Dec: four 7677 booklets "with no card", their papers minted and in the Ledger) */
+  const rows = (readJson(path.join(root, 'data/questions.json')) || []).concat(readJson(path.join(root, 'data/machine/cards.json')) || []);
+  const docs = new Map(rows.filter(r => r && r.kind === 'document' && r.paper_id).map(r => [r.paper_id, r]));
   return derive(hand, entries, docs);
 }
 const all = root => (readJson(path.join(root || ROOT, 'data/inserts.json')) || []).concat(derived(root));
