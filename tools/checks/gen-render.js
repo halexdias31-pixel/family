@@ -15,15 +15,17 @@ const PLANTS = { box: t => t.replace("box: ['input', { class: 'ans-box', type: '
 /* WHICH TEMPLATES: each with a figure or a drawing, and the first of each subject (data/questions.json order) */
 /* IN TWO HALVES (26 Dec: one page walking every template took 302 s on the runner, past a shard's share of its 6 minutes): this rule opens
    the first half, tools/checks/gen-render-2.js the second, each its own pages; together every template, as before. */
-function picks(few, half) {
+/* THE CLEAN WALK IN TWO PAGES, SIDE BY SIDE (28 Dec: one page walking a half's 26 templates took 120-170 s on the runner, a shard's longest pole):
+   `part` 1 or 2 takes every other template of the half; both pages run at once with the planted ones, and their faults are put together. */
+function picks(few, half, part) {
   const QG = require('../lib/qgen.js'), CU = require('../lib/curriculum.js'), seen = new Set(), subj = new Set(), out = [];
   QG.bindings(QG.table(), CU.entries()).filter(x => x.b).forEach(x => { const t = x.b; if (seen.has(t.id)) return;
     const s = String(x.e.subject || x.e.file); if (t.diagram || t.draw || !subj.has(s)) { out.push(t.id); subj.add(s); } seen.add(t.id); });
-  const mid = Math.ceil(out.length / 2), part = half === 2 ? out.slice(mid) : out.slice(0, mid);
-  return few ? part.slice(0, 3) : part;
+  const mid = Math.ceil(out.length / 2), these = half === 2 ? out.slice(mid) : out.slice(0, mid);
+  return few ? these.slice(0, 3) : these.filter((t, i) => !part || i % 2 === part - 1);
 }
-async function page(plant, half) {
-  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant, half));
+async function page(plant, half, part) {
+  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant, half, part));
   const ready = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 };
   /* FIRST, EACH PICKED TEMPLATE'S FIRST QUESTION AND THE ADDRESS OF ITS SET (every slice in hand, once) */
   const pg = await SB.open(ready);
@@ -77,10 +79,11 @@ async function page(plant, half) {
   return { n: Object.keys(ONE).length, faults };
 }
 function faults(plant, file, half) {
-  const r = require('../lib/pages-at-once.js').page(file || __filename, { plant: plant ? plant.p : '', half: half || 1 }, [{ plant: '', half: half || 1 }].concat(BREAKS.map(b => ({ plant: b.p, half: half || 1 })))); /* every page at once */
-  let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('gen-render: ' + o.n + ' generated templates opened on their cards (half ' + (half || 1) + ')');
-  return o.faults;
+  const h = half || 1, PO = require('../lib/pages-at-once.js'), all = [{ plant: '', half: h, part: 1 }, { plant: '', half: h, part: 2 }].concat(BREAKS.map(b => ({ plant: b.p, half: h })));
+  const ins = plant ? [{ plant: plant.p, half: h }] : all.slice(0, 2), os = []; /* every page at once */
+  for (const x of ins) { const r = PO.page(file || __filename, x, all); try { os.push(JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; } }
+  if (!plant) console.log('gen-render: ' + os.reduce((n, o) => n + o.n, 0) + ' generated templates opened on their cards (half ' + h + ')');
+  return [].concat(...os.map(o => o.faults));
 }
 const BREAKS = [{ what: 'the answer box not drawn', p: 'box' }, { what: 'Enter sends nothing', p: 'send' }];
 module.exports = { RAW,
@@ -91,5 +94,5 @@ module.exports = { RAW,
   ADDR_FIELDS, page, faults,
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (j => page(j.plant, j.half))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (j => page(j.plant, j.half, j.part))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('gen-render: ' + x)); process.exit(f.length ? 1 : 0); }
