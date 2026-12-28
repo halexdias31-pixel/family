@@ -763,6 +763,7 @@ function mintFrom(all, chain, school) {
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
     if (got.some(g => partShort(g, noMs, readOf(pid).keyless))) return { why: 'some part lacks marks or answer' }; /* (a question its board withdrew has no key, and is made withheld: ENEM 2023 Q177 "Anulado") */
+    got = madeParts(got); /* A WITHDRAWN QUESTION IS NOT MADE (walk, 28 Dec: ENEM 2023 Q177's row, no key, set broken at deploy, hid the whole paper) */
     if (readOf(pid).keyless && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
     /* A SOURCE THAT SAYS WHAT ITS PAPERS ARE (its `card`, settings.json contentSources: a country whose covers name no register's subject,
@@ -852,6 +853,7 @@ function wordsHtml(s) {
 }
 /* (a line that is only a bullet, AQA's answer-space mark "•" (25 Dec, 2019 1H 18b), is no words) */
 /* A PART TOO SHORT TO MAKE: no marks, no words, or (with a scheme) no answer, unless the board withdrew it or the paper keeps no key */
+const madeParts = got => got.filter(g => !g.void); /* the parts made into rows: never one its board withdrew (tools/checks/void-part.js) */
 const partShort = (g, noMs, keyless) => !g.marks || (!noMs && !g.answer && !g.void && !keyless) || !g.words;
 /* ITS CARDS RETIRED, AS THE LEDGER'S DOOR TAKES THEM (backend/library-machine.gs libMachineRowOk_): a question's with words, a document's card alone */
 const retireRows = cards => cards.map(c => Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) }));
@@ -1272,4 +1274,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

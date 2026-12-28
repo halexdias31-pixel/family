@@ -11,8 +11,10 @@ function run(text, tracked, plant) {
   if (P.partShort(got[1], false, false)) out.push('a withdrawn question holds back its paper');
   if (!P.partShort(got[2], false, false)) out.push('a question with no answer in a keyed paper is let through');
   if (P.partShort(got[0], false, false)) out.push('a whole question is held back');
+  const made = (plant && plant.made ? g => g : P.madeParts)(got);
+  if (made.some(g => g.void) || made.length !== 2) out.push('a withdrawn question is made a row (no key: set broken at deploy, its whole paper hidden)');
   return out;
 }
-module.exports = { run, breaks: [{ what: 'the withdrawn part not marked void', p: 1 }], fail: 'a withdrawn question holds back its paper', pass: 'a question its board withdrew is made withheld, its paper with it' };
+module.exports = { run, breaks: [{ what: 'the withdrawn part not marked void', p: 1 }, { what: 'the withdrawn part made a row', made: 1 }], fail: 'a withdrawn question holds back its paper', pass: 'a question its board withdrew is not made; its paper is' };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length);
   o.forEach(x => console.error('void-part: ' + x)); console.log('void-part: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
