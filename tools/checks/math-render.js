@@ -45,6 +45,7 @@ function faults(plant) {
     if (!typed(s.key, s.key, s.accept)) out.push(s.what + ': its key ' + s.key + ' does not score full marks');
   });
   if (M(PART) !== PART_UP) out.push('a part label was set as maths: ' + M(PART));
+  { const c = M('<p>(A) hexágono regular, pois a área será (k² √3)/24 .</p>'); if (!/^<p>\(A\) hex/.test(c)) out.push('a choice\'s letter was set as maths: ' + c.slice(0, 120)); }
   if (M(PROSE) !== PROSE) out.push('prose was changed: ' + M(PROSE));
   const card = M(ty('v^2 = u^2 + 2as &amp; x^(1/2) and 3&frasl;4'), true);
   if (!/<msup><mi>v<\/mi><mn>2<\/mn><\/msup>/.test(card) || !/<mfrac><mn>3<\/mn><mn>4<\/mn><\/mfrac>/.test(card)) out.push("an info card's formula (typeset_ then mathml_) is not drawn as maths: " + card);

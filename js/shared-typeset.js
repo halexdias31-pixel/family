@@ -423,8 +423,9 @@ function mmlParse_(toks) {
   return { ml: it.length === 1 ? it[0].ml : '<mrow>' + it.map(x => x.ml).join('') + '</mrow>', say: it.map(x => x.say).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() };
 }
 const MML_UNIT = /^[mgslNJW]$/;
-/* A PART'S LABEL IS WORDS (owner, 25 Dec: "part (a)" set italic in the maths face): a lone letter or numeral in brackets, as "(a)", "(ii)". */
-const MML_PART = /^\((?:[a-h]|i{1,3}|iv|vi{0,3}|ix)\)$/;
+/* A PART'S LABEL IS WORDS (owner, 25 Dec: "part (a)" set italic in the maths face): a lone letter or numeral in brackets, as "(a)", "(ii)";
+   and a choice's letter, "(A)" to "(E)" (live walk, 28 Dec: ENEM 2024 Q147's choices, each line holding maths, lettered in the maths face). */
+const MML_PART = /^\((?:[a-h]|[A-E]|i{1,3}|iv|vi{0,3}|ix)\)$/;
 const MML_SHAPE = /^(id|sup|sub|frac|bar|rad|fn)$/;
 /* ONE ELEMENT'S CHILDREN: each run of maths among its words made one <math>; an element that is words itself is read the same way, inside. */
 function mmlKids_(n, whole) {
