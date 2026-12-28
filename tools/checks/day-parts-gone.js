@@ -12,7 +12,7 @@ function faults(plant) {
   /* NOTHING HOLDS A PART OF THE DAY */
   /* settings.json as it ships: a build-only entry (site: false, tools/checks/build-only.js) never reaches a page or the backend, so its words (a topic id such as ...eco.cycles) hold no part of anyone's day */
   const shipped = t => { const S = JSON.parse(t); Object.keys(S).forEach(k => { if (S[k] && S[k].site === false) delete S[k]; }); return JSON.stringify(S, null, 1); };
-  SRC.forEach(f => { let t = plant.file && plant.file[0] === f ? plant.file[1] : fs.readFileSync(path.join(ROOT, f), 'utf8'); if (f === 'data/settings/settings.json') t = shipped(t);
+  SRC.forEach(f => { let t = plant.file && plant.file[0] === f ? plant.file[1] : f === require('../lib/schema-text.js').PATH ? require('../lib/schema-text.js').text() : fs.readFileSync(path.join(ROOT, f), 'utf8'); if (f === 'data/settings/settings.json') t = shipped(t);
     [/TICK_CYCLE/, /tickCycleSet_/, /ownerDay/, /shared-when/, /whenOf_|ownerWhen_/, /"cycle"/, /"8h"/, /firstPart/, /\.cycles\b/].forEach(re => { if (re.test(t)) out.push(f + ' holds a part of the day: ' + re); }); });
   if (fs.existsSync(path.join(ROOT, 'js/shared-when.js'))) out.push('js/shared-when.js (the day-part reader) is back');
   const $ = L().book({ v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Start' }] }] }).$;
