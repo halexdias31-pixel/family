@@ -18,7 +18,7 @@ function statics(plant) {
   const dir = path.join(ROOT, 'backend'), out = [];
   fs.readdirSync(dir).filter(f => f.endsWith('.gs')).forEach(f => { let t = fs.readFileSync(path.join(dir, f), 'utf8');
     if (plant === 'raw' && f === 'store-tasks.gs') t += "\nfunction plantedRaw_(sh) { sh.getRange(2, 1, 1, 1).setValues([['x']]); }\n";
-    if (FREE[f]) return; t.split('\n').forEach((l, i) => { if (RAW.test(l.replace(/\/\*.*?\*\/|\/\/.*$/g, ''))) out.push('backend/' + f + ':' + (i + 1) + ' writes cells itself, not through tabPut_/tabAppend_/tabCut_ (the payload counter would not move)'); }); });
+    if (FREE[f]) return; t.split('\n').forEach((l, i) => { if (RAW.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)) out.push('backend/' + f + ':' + (i + 1) + ' writes cells itself, not through tabPut_/tabAppend_/tabCut_ (the payload counter would not move)'); }); });
   return out;
 }
 function behaves(plant) {
