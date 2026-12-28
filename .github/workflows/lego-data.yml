@@ -3,7 +3,8 @@
 # on deploy, so the site serves it and git never holds it. Part weights are estimated from the LDraw library's models (no public source). Rebrickable is asked only when this is run, not on every deploy.
 # SIDE BY SIDE (28 Dec: one job of derive + 150 sets + three textured runs neared the 6-hour limit, and a job past it publishes nothing): derive
 # once; measure the sure gates in parallel jobs (the sheet in three set ranges, each textured surface on its own), each well under its limit;
-# publish only when every one finished (tools/lego-sure-merge.js keeps the strictest of each gate). Any job that fails or times out: nothing
+# a phone photo's look (28 Dec: perspective from 400 mm and cast shadows, tools/lego-render.js) is one more sheet part, so the gates reflect
+# real photos; publish only when every one finished (tools/lego-sure-merge.js keeps the strictest of each gate). Any job that fails or times out: nothing
 # is published and the release keeps its last whole data.
 name: LEGO data
 on:
@@ -45,6 +46,7 @@ jobs:
           - { name: sheet-1, surface: sheet, sets: 50, skip: 0 }
           - { name: sheet-2, surface: sheet, sets: 50, skip: 50 }
           - { name: sheet-3, surface: sheet, sets: 50, skip: 100 }
+          - { name: sheet-photo, surface: sheet, sets: 50, skip: 0, real: '--camera 400 --shadow' }
           - { name: tex-wood, surface: wood, sets: 30, skip: 0 }
           - { name: tex-carpet, surface: carpet, sets: 30, skip: 0 }
           - { name: tex-bedsheet, surface: bedsheet, sets: 30, skip: 0 }
@@ -60,7 +62,7 @@ jobs:
         run: |
           tar -xzf derived.tgz -C data
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
-          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets ${{ matrix.part.sets }} --skip ${{ matrix.part.skip }} --split tune --shakes 3 --strays 5 --surface ${{ matrix.part.surface }} --sure gates-${{ matrix.part.name }}.json
+          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets ${{ matrix.part.sets }} --skip ${{ matrix.part.skip }} --split tune --shakes 3 --strays 5 --surface ${{ matrix.part.surface }} ${{ matrix.part.real }} --sure gates-${{ matrix.part.name }}.json
           test -s gates-${{ matrix.part.name }}.json
       - uses: actions/upload-artifact@v4
         with:
