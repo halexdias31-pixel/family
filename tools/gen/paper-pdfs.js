@@ -349,13 +349,13 @@ const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.rena
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
 const withMaths = (file, t, src) => { src = src || file;
   if (!isMaths(file)) { if (!MATHS.DING_RE.test(t)) return t;
-    try { return WORDS_MARK + MATHS.fontGlyphs(t, MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 }))); } catch (e) { return t; } }
-  let geo = null; try { geo = { words: MATHS.bboxPages(PDFT.pdftotext(src, ['-bbox'], { maxBuffer: 1 << 28 })),
+    try { return WORDS_MARK + MATHS.fontGlyphs(t, MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: Infinity }))); } catch (e) { return t; } }
+  let geo = null; try { geo = { words: MATHS.bboxPages(PDFT.pdftotext(src, ['-bbox'], { maxBuffer: Infinity })),
     segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
   /* each piece of text with its font's family (pdftohtml -xml), so a font whose codes are not its letters is read by its own map */
   /* and each font's glyph names behind its codes (its /Differences) */
   try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(src)); } catch (e) { /* none */ }
-  try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch (e) { /* none */ }
+  try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: Infinity })); } catch (e) { /* none */ }
   /* (a Wingdings tick, box or arrow read by its own font first: the layout reads a private code as Symbol's) */
   if (geo && geo.pieces) t = MATHS.fontGlyphs(t, geo.pieces, /Wingdings/i);
   return MATHS_MARK + MATHS.layout(t, geo); };
@@ -926,6 +926,23 @@ const FIG_LABEL_P = new RegExp('^\\s*(?:' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + '
 const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*\\s*(?=<\\/p>)', 'g');
 /* a figure's size in the item: its redrawing, else its picture */
 const figLen = f => (f.svg || f.png || '').length;
+/* A PICTURE MADE TO FIT `room` characters of base64: scaled down and set as a JPEG (pillow), each try smaller, until it fits; unchanged where it
+   can not be (no pillow here: it stays too large, and its question withheld as before) */
+const SHRINK_PY = `
+import sys, io, base64
+from PIL import Image
+room = int(sys.argv[1]); im = Image.open(io.BytesIO(base64.b64decode(sys.stdin.read()))).convert('RGB')
+for k in range(12):
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=max(40, 85 - 5 * k)); t = base64.b64encode(b.getvalue()).decode()
+    if len(t) <= room: print(t); break
+    im = im.resize((max(1, int(im.width * 0.8)), max(1, int(im.height * 0.8))))
+`;
+function shrinkPic(f, room) {
+  if (!(room > 0)) return f;
+  const r = require('child_process').spawnSync('python3', ['-c', SHRINK_PY, String(room)], { input: f.png, encoding: 'utf8', maxBuffer: Infinity });
+  const t = String(r.stdout || '').trim(); if (!r.status && t && t.length <= room) { f.png = t; f.mime = 'jpeg'; }
+  return f;
+}
 /* A FIGURE AS THE CARD SHOWS IT: redrawn by the site (tools/pdf_redraw.py: its lines, shapes and words in the site's look, full width, a grid
    keeping its coordinates), else -- a photograph, scanned art the tracer can not read -- its picture */
 /* (a private-use code a redrawing kept from before tools/pdf_redraw.py glyphs, Wingdings' pen U+F0C0, is dropped: a lost glyph withholds the paper whole) */
@@ -955,6 +972,10 @@ function withFigs(w, g, figs, done) {
      holds, and the Ledger refused its whole pack): figures are taken in order while they fit half the item's room (its words and answer the
      rest); one left out leaves its question withheld as missing a figure, never a pack refused */
   const room = 3 * require('../lib/one-settings.js').values().storeLimits.libCell; let used = 0;
+  /* (a photograph over what is left is drawn smaller, never dropped: walk, 28 Dec, ENEM 2023 Q146's cistern photo held "[MISSING: a figure too
+     large to hold]" and hid the paper whole; tools/checks/fig-room.js) */
+  mine.forEach(f => { if (!f.svg && f.png && used + figLen(f) > room) shrinkPic(f, room - used); if (used + figLen(f) <= room) used += figLen(f); });
+  used = 0;
   mine = mine.filter(f => (used + figLen(f) <= room ? (used += figLen(f), true) : false));
   mine.forEach(f => done.add(f));
   /* EACH FIGURE WHERE ITS WORDS WERE (the line the flat text read it as), else before the words */
@@ -1289,4 +1310,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });

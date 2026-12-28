@@ -29,7 +29,7 @@ import sys, json, re, base64, io, subprocess, difflib, os
 import pymupdf
 from PIL import Image
 
-V = 8
+V = 9
 SUP = {'2': '²', '3': '³'}
 
 
@@ -201,7 +201,10 @@ def shapes_in(page, rect):
             continue
         # (only a shape wholly in its column: one across the gutter is neither column's)
         if rect.x0 - 2 <= r.x0 and r.x1 <= rect.x1 + 2:
-            out.append(pymupdf.Rect(r))
+            # (a straight stroke has no area, and an empty rectangle meets nothing: it is as wide as its pen; walk, 28 Dec: ENEM 2023 Q159's
+            # arrows' shafts and dashed depths dropped, the scheme lost)
+            w = max(0.5, (d.get('width') or 1) / 2)
+            out.append(pymupdf.Rect(r.x0 - w, r.y0 - w, r.x1 + w, r.y1 + w) if r.width < 1 or r.height < 1 else pymupdf.Rect(r))
     for im in page.get_image_info():
         r = pymupdf.Rect(im['bbox'])
         c = (r.x0 + r.x1) / 2
@@ -465,7 +468,9 @@ def main():
                 withheld += ['a table not read sure' for t, tl in tabs if not tl]
             inT = lambda x, y: any(t.x0 - 2 <= x <= t.x1 + 2 and t.y0 - 2 <= y <= t.y1 + 2 for t in sureT)
             rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]
-            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s) and not inT((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2)]) if b.height >= 12]
+            # (a table's own rules are the table's: read as its rows, or cut whole as one picture above, never a figure of their own)
+            inTab = lambda r: any(t.x0 - 2 <= r.x0 and r.x1 <= t.x1 + 2 and t.y0 - 2 <= r.y0 and r.y1 <= t.y1 + 2 for t, tl in tabs)
+            boxes = [b for b in clusters([s & band for s in shapes_in(page, c['rect']) if s.intersects(band) and not glyph(s) and not mine(s) and not inT((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2) and not inTab(s)]) if b.height >= 12]
             boxes = clusters(boxes + mboxes, gap=1) if mboxes else boxes
             labels = [[mboxes[-1].y1 + 0.1, mboxes[-1].y1 + 1, '(' + l.strip('(') + ')', 'text', band.x0 + i * 0.01, 0] for i, l in enumerate(chosen)]
             withheld += ['maths not read sure: ' + p[4][:20] for p in c['unsure'] if y0 - 1 <= p[1] and p[3] <= y1 + 1
