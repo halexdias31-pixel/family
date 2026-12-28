@@ -40,7 +40,7 @@ function withWriteLock_(fn, opts) {
     out = fn();
   } finally {
     WRITE_LOCK_DEPTH_--;
-    if (held) { lockLong_(Date.now() - h0, W); lockNow_(false, W); }
+    if (held) { lockLong_(Date.now() - h0, W); lockNow_(false, W); if (typeof ledgerBySaid_ === 'function') ledgerBySaid_('lock', lockCaller_()); }
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;

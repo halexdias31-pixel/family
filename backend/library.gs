@@ -274,7 +274,7 @@ function libIndex_(def, sh, gen, cache, fresh, book) {
 function libContent_(ids, fresh) {
   const gen = libGen_();
   const cache = rowCache_();
-  const tasks = {}, missing = [];
+  const tasks = {}, missing = [], moved = [];
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
   if (!fresh) libHotAdd_(cache, ids);
@@ -318,6 +318,7 @@ function libContent_(ids, fresh) {
         let content = null;
         /* (its pictures put back from the Figures book: what is served is what was written) */
         try { content = have.id === rows[k].d.id ? JSON.parse(figsIn_(have.json)) : null; } catch (err) { content = null; }
+        if (!content && have.id !== rows[k].d.id && !fresh) { moved.push(t); continue; }
         if (!content) { missing.push(t); continue; }
         tasks[t] = content;
         libCachePut_(cache, keyOf(t), have.json);
@@ -326,6 +327,10 @@ function libContent_(ids, fresh) {
     }
     });
   });
+  /* A KEPT INDEX THAT POINTS AT ANOTHER ROW IS STALE, NOT A MISSING ROW (deploy walk, 28 Dec: AQA 8145 June 2022 1AD's Mark scheme "opened to
+     nothing" once and opened when walked again: rows moved under a kept index while an import ran, and the id read where its row had been was
+     another's, so it was said missing and the page kept it empty). Those ids are read again once, the index fresh. tools/checks/lib-index-stale.js */
+  if (moved.length) { const again = libContent_(moved, true); Object.assign(tasks, again.tasks); again.missing.forEach(t => missing.push(t)); }
   return { tasks: tasks, missing: missing };
 }
 
