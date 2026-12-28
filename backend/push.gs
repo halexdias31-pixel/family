@@ -20,7 +20,7 @@ const PUSH_HOSTS_RE = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleap
    in hours (`jwtHours`, an hour `hourS` seconds), a push service's answers for a subscription gone (`gone`), a title's most characters. */
 const PUSH_ = { byte: 255, hex: 16, keyHex: 64, signTries: 64, b64Bits: 6, b64Mask: 63, jwtHours: 12, hourS: 3600, gone: [404, 410], titleMax: 120 };
 const PUSH_TITLES_MAX = 5, PUSH_TITLE_MAX = PUSH_.titleMax;
-const pushProps_ = () => PropertiesService.getScriptProperties();
+const pushProps_ = () => scriptProps_();
 
 /* ---------- P-256 (secp256r1), BigInt, affine. */
 const P256_ = {

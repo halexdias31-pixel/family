@@ -32,7 +32,7 @@ function bookRoom_(books) {
 }
 /* every book the backend writes, by name -> id (ids from Script Properties, never the repository) */
 function bookIds_() {
-  const p = PropertiesService.getScriptProperties(), out = { Ledger: ledgerId_() };
+  const p = scriptProps_(), out = { Ledger: ledgerId_() };
   const f = p.getProperty(FIGS_.prop);
   /* (every questions book, by board: backend/question-books.gs) */
   const qs = qBookIds_(); Object.keys(qs).forEach(k => { if (qs[k] !== out.Ledger) out[k] = qs[k]; });
@@ -47,7 +47,7 @@ function bookSizes_() {
 
 /* THE ROW BACKUPS' FOLDER, made once (its id a Script Property) */
 function bookBackupFolder_() {
-  const props = PropertiesService.getScriptProperties(); let folder = null;
+  const props = scriptProps_(); let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty(BOOK_ROOM_.folderProp))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder) { folder = DriveApp.createFolder(BOOK_ROOM_.folderName); props.setProperty(BOOK_ROOM_.folderProp, folder.getId()); }
   return folder;

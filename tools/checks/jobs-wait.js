@@ -13,6 +13,7 @@ function faults(plant) {
   if (/jobs-wait\.js[^\n]*(\|\||&&)/.test(pages) && !/jobs-wait\.js \|\| true/.test(pages)) out.push('the wait could fail the deploy');
   { const fn = (/^function jobsDone_\(\) \{[\s\S]*?\n\}/m.exec(setup) || [''])[0], J = { S: String, MIGRATIONS: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
       PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ MIGRATED_a: '1', FAILED_b: 'no' }) }) } };
+    J.scriptProps_ = () => J.PropertiesService.getScriptProperties(); /* (backend/props.gs, the one door to properties) */
     try { require('vm').runInNewContext(fn + '; this.r = jobsDone_().pending.join();', J); } catch (e) { J.r = 'throws ' + e.message; }
     if (J.r !== 'c') out.push('`?jobs=done` no longer names the jobs not run yet (neither migrated nor failed): ' + J.r); }
   if (pending({ done: ['a-1'], failed: ['c-3'], pending: ['a-1', 'b-2', 'c-3'] }).join() !== 'b-2') out.push('a job done or failed is still waited for, or a pending one is not');

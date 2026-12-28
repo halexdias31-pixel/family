@@ -94,10 +94,10 @@ const LIB_TRIES = 3;
 /* THE FILES THE COPY FILLS: those still on a tab of their own (a file kept in tasks, library-tasks.gs, is filled by its move job and by import). */
 const libCopyKeys_ = () => Object.keys(LIB_FILES).filter(k => !libInTasks_(LIB_FILES[k]));
 function libMigState_() {
-  try { const st = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_MIG_KEY) || 'null'); if (st && st.files) return st; } catch (err) { /* a malformed stored value counts as absent */ }
+  try { const st = JSON.parse(scriptProps_().getProperty(LIB_MIG_KEY) || 'null'); if (st && st.files) return st; } catch (err) { /* a malformed stored value counts as absent */ }
   return { files: {} };
 }
-function libMigSave_(st) { PropertiesService.getScriptProperties().setProperty(LIB_MIG_KEY, JSON.stringify(st)); }
+function libMigSave_(st) { scriptProps_().setProperty(LIB_MIG_KEY, JSON.stringify(st)); }
 /* READY TO SERVE: every file copied and checked. Until then `libItems` says the copy is still going. */
 function libReady_() { return !!libMigState_().done; }
 function libProgress_(st) {
@@ -218,7 +218,7 @@ function libCopy_(o) {
       delete st.error;
       libGenBump_();
       /* WHAT THE SETUP CARD SAYS UNDER THE JOB once it is done (`SAID_<id>`, 379's note). */
-      try { PropertiesService.getScriptProperties().setProperty('SAID_library-to-ledger', JSON.stringify({ said: text_('msg-copied-from-and-checked', { v1: LIB_SOURCE_COMMIT.slice(0, 7), v2: libProgress_(st) })})); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+      try { scriptProps_().setProperty('SAID_library-to-ledger', JSON.stringify({ said: text_('msg-copied-from-and-checked', { v1: LIB_SOURCE_COMMIT.slice(0, 7), v2: libProgress_(st) })})); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
     }
     return st;
   } finally {
@@ -230,8 +230,8 @@ function libCopy_(o) {
 
 /* ---------- SERVING: a task's private details, by id, from the cache or the tab ---------- */
 /* THE GENERATION: bumped when the copy finishes and on every import, so no cache outlives an edit. */
-function libGen_() { return S(PropertiesService.getScriptProperties().getProperty('LIB_GEN')) || '0'; }
-function libGenBump_() { PropertiesService.getScriptProperties().setProperty('LIB_GEN', String(Date.now())); }
+function libGen_() { return S(scriptProps_().getProperty('LIB_GEN')) || '0'; }
+function libGenBump_() { scriptProps_().setProperty('LIB_GEN', String(Date.now())); }
 /* A VALUE IS 100KB AT MOST, so anything longer is cut — 30,000 characters is under it even at three bytes a character. */
 const LIB_CACHE_CHUNK = LIB_.cacheChunk;
 const LIB_CACHE_S = LIB_.cacheS;
@@ -433,7 +433,7 @@ function libHotAdd_(cache, ids) {
   } catch (err) { /* the list is extra; the answer stands */ }
 }
 function libWarm_() {
-  const P = PropertiesService.getScriptProperties(), last = Number(P.getProperty(LIB_WARM_AT)) || 0;
+  const P = scriptProps_(), last = Number(P.getProperty(LIB_WARM_AT)) || 0;
   if (Date.now() - last < LIB_WARM_S * 1000 || !libReady_()) return 'lib warm: not due';
   const cache = CacheService.getScriptCache(), had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY];
   let hot = []; try { hot = had ? JSON.parse(had) : []; } catch (err) { hot = []; }

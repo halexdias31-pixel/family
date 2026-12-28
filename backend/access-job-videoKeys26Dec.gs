@@ -4,9 +4,9 @@
    pastes its value over. A property that exists is never touched, whatever it holds. Nothing is read from or written to the Ledger.
    because: owner+should.safe */
 const VK_ = { id: 'video-keys-26dec' };
-const vkMissing_ = () => { const A = videoAdapter_(), P = PropertiesService.getScriptProperties().getProperties();
+const vkMissing_ = () => { const A = videoAdapter_(), P = scriptProps_().getProperties();
   return A ? A.props.filter(k => !Object.prototype.hasOwnProperty.call(P, k)) : []; };
-function vkMake_(k) { const P = PropertiesService.getScriptProperties(); if (P.getProperty(k) == null) P.setProperty(k, ADAPT_.placeholder); return ''; }
+function vkMake_(k) { const P = scriptProps_(); if (P.getProperty(k) == null) P.setProperty(k, ADAPT_.placeholder); return ''; }
 function videoKeysJob_() {
   return { parts: [{ tab: 'video-keys', read: () => ({ headers: ['id'], rows: vkMissing_().map((k, i) => ({ id: k, _row: i + 1 })) }),
     from: t => t.rows, make: r => vkMake_(r.id) }],

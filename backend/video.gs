@@ -6,7 +6,7 @@
    a key still `PASTE_HERE` (access-job-videoKeys26Dec.gs) is not set. Recording to Drive and a live class screen are follow-ups: an adapter's
    `record` is where they go. because: owner+should.private */
 const VIDEO_ = () => SHARED_SETTINGS.video;
-const videoProp_ = k => { const v = S(PropertiesService.getScriptProperties().getProperty(k)).trim(); return v && v !== ADAPT_.placeholder ? v : ''; };
+const videoProp_ = k => { const v = S(scriptProps_().getProperty(k)).trim(); return v && v !== ADAPT_.placeholder ? v : ''; };
 const vidB64_ = s => Utilities.base64EncodeWebSafe(s).replace(/=+$/, '');
 /* THE ADAPTERS, by provider name. Each: `props` (the Script Properties it needs), `room(taskId, keys)` (the room's name, from the lesson
    task's id), `join(room, who, keys, now)` (what the page needs to open the room for one person: its own adapter on the page reads it),

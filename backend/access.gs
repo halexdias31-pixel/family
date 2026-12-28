@@ -14,7 +14,7 @@ function runRegeocode_() { return geocodeVenues_(true); }
 function runLibImportDrive_() { return libImportDrive_(null); }
 /* FORGET A ONE-OFF JOB, so it runs again on the next request. § */
 function runRerun_(a) {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   const id = S(a);
   if (id === 'schema') { props.deleteProperty('SCHEMA_VERSION'); return 'the schema will rebuild'; }
   if (!MIGRATIONS.some(m => m.id === id)) {

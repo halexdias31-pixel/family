@@ -5,13 +5,13 @@
 const LQ_ = { prop: 'LULU_QUOTE_26DEC', pages: [8, 12, 12, 16, 16, 12, 12, 16, 12, 8, 12, 16, 12, 16, 16, 8, 8, 12, 12, 8] };
 function lqMake_() {
   const owner = siteHolderRow_(), q = printPdfQuote_(LQ_.pages, owner && printShipTo_(owner));
-  PropertiesService.getScriptProperties().setProperty(LQ_.prop, JSON.stringify(Object.assign({ at: new Date().toISOString() }, q)));
+  scriptProps_().setProperty(LQ_.prop, JSON.stringify(Object.assign({ at: new Date().toISOString() }, q)));
   return '';
 }
-const lqSaid_ = () => S(PropertiesService.getScriptProperties().getProperty(LQ_.prop)) || '{}';
+const lqSaid_ = () => S(scriptProps_().getProperty(LQ_.prop)) || '{}';
 function luluQuoteJob_() {
-  return { parts: [{ tab: 'lulu-quote', read: () => ({ headers: ['id'], rows: PropertiesService.getScriptProperties().getProperty(LQ_.prop) ? [] : [{ id: 'lulu-quote-26dec', _row: 1 }] }),
+  return { parts: [{ tab: 'lulu-quote', read: () => ({ headers: ['id'], rows: scriptProps_().getProperty(LQ_.prop) ? [] : [{ id: 'lulu-quote-26dec', _row: 1 }] }),
     from: t => t.rows, make: () => lqMake_() }],
     said: () => 'Lulu asked for the price of twenty stapled A4 booklets (nothing ordered); the answer kept for ?lulu=quote' };
 }
-function proofLuluQuote_() { return PropertiesService.getScriptProperties().getProperty(LQ_.prop) ? '' : 'no Lulu quote kept yet'; }
+function proofLuluQuote_() { return scriptProps_().getProperty(LQ_.prop) ? '' : 'no Lulu quote kept yet'; }

@@ -11,7 +11,7 @@ const AUTH = (s => ({ FREE_TRIES: s.freeTries, WAITS: s.waits, QUIET_HOURS: s.qu
 let LEDGER_ID_CACHE_ = '';
 function ledgerId_() {
   if (LEDGER_ID_CACHE_) return LEDGER_ID_CACHE_;
-  let id = PropertiesService.getScriptProperties().getProperty('LEDGER_ID') || '';
+  let id = scriptProps_().getProperty('LEDGER_ID') || '';
   if (!id) { try { const ss = SpreadsheetApp.getActive(); if (ss) id = ss.getId(); } catch (err) { /* standalone project */ } }
   if (!id) throw new Error('No Ledger id: set the Script Property LEDGER_ID (Project Settings > Script properties).');
   return (LEDGER_ID_CACHE_ = id);
@@ -24,7 +24,7 @@ function ledgerId_() {
 /* `installSheetWatch` walks this to put an edit trigger on every file, so a fourth database is one line here and nothing else. § */
 /* THE QUESTIONS' BOOK (22 Dec: the Ledger too large to edit; backend/ledger-move.gs moved every other tab to a fresh Ledger): lib_questions is read
    from the book Script Property LIB_QUESTIONS_ID names (the old Ledger, read-only, until it has a book of its own), else from the Ledger. */
-const libBookId_ = () => PropertiesService.getScriptProperties().getProperty('LIB_QUESTIONS_ID') || ledgerId_();
+const libBookId_ = () => scriptProps_().getProperty('LIB_QUESTIONS_ID') || ledgerId_();
 const FILES = { get ledger() { return ledgerId_(); }, get questions() { return libBookId_(); } };
 
 /* ---------- WHICH FILE EACH TAB IS IN § */

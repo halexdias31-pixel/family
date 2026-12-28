@@ -40,7 +40,7 @@ function digestInk_() {
 function removeWeeklyDigest() {
   let n = 0;
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === DIGEST_RUN) { ScriptApp.deleteTrigger(t); n++; } });
-  try { PropertiesService.getScriptProperties().deleteProperty(DIGEST_BOOKED); } catch (err) { /* best-effort; the next load tries again */ }
+  try { scriptProps_().deleteProperty(DIGEST_BOOKED); } catch (err) { /* best-effort; the next load tries again */ }
   return { removed: n };
 }
 /* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: word:owner (the owner answers for the site and is a person it should help) */

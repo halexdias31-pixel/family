@@ -7,7 +7,7 @@ function tpPdf_() {
   return Utilities.newBlob(html, 'text/html', 'family-test-print.html').getAs('application/pdf').setName('family-test-print.pdf');
 }
 function tpRun_() {
-  const P = PropertiesService.getScriptProperties();
+  const P = scriptProps_();
   if (P.getProperty(TP_.mark)) return 'already sent';
   const to = epsonAddress_();
   if (!to) return 'no printer address set';
@@ -16,4 +16,4 @@ function tpRun_() {
   P.setProperty(TP_.mark, new Date().toISOString());
   return 'sent';
 }
-function proofTestPrint_() { return PropertiesService.getScriptProperties().getProperty(TP_.mark) ? '' : 'not sent yet'; }
+function proofTestPrint_() { return scriptProps_().getProperty(TP_.mark) ? '' : 'not sent yet'; }

@@ -79,8 +79,8 @@ function placesOf_(personId) {
 /* THE ROUTE MINUTES ASKED OF THE MAPS SERVICE: a cache, worked out, never a fact (a script property). */
 const ROUTES_PROP = 'PLACE_ROUTES';
 function routesOf_(row) {
-  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(ROUTES_PROP) || '{}'); } catch (e) { return {}; }
+  try { return JSON.parse(scriptProps_().getProperty(ROUTES_PROP) || '{}'); } catch (e) { return {}; }
 }
 function routesPut_(row, R) {
-  try { PropertiesService.getScriptProperties().setProperty(ROUTES_PROP, JSON.stringify(R)); } catch (e) { /* a cache not kept is asked again */ }
+  try { scriptProps_().setProperty(ROUTES_PROP, JSON.stringify(R)); } catch (e) { /* a cache not kept is asked again */ }
 }

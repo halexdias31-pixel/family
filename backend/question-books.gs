@@ -19,7 +19,7 @@ const qProp_ = key => QB_().prop + String(key).toUpperCase();
 /* a book's id: the home book's is LIB_QUESTIONS_ID; another's its own Script Property, made (a new spreadsheet) when `make` and none yet */
 function qBookId_(key, make) {
   if (key === QB_().home) return libBookId_();
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   let id = props.getProperty(qProp_(key));
   if (id || !make) return id || '';
   id = SpreadsheetApp.create(QB_().name + ' ' + key).getId(); props.setProperty(qProp_(key), id);
@@ -29,7 +29,7 @@ function qBookId_(key, make) {
 function qBookKeys_() {
   const pre = QB_().prop, keys = {};
   Object.keys(QB_().books).forEach(b => { keys[QB_().books[b]] = 1; });
-  Object.keys(PropertiesService.getScriptProperties().getProperties()).forEach(p => { if (p.indexOf(pre) === 0) keys[p.slice(pre.length).toLowerCase()] = 1; });
+  Object.keys(scriptProps_().getProperties()).forEach(p => { if (p.indexOf(pre) === 0) keys[p.slice(pre.length).toLowerCase()] = 1; });
   delete keys[QB_().home];
   return Object.keys(keys).sort().concat([QB_().home]);
 }

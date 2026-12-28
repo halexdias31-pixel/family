@@ -12,7 +12,7 @@
 const SHEET_MAIL_ = { idLen: 20, inboxMax: 20 };
 
 const SHEET_PROP_ = 'SHEET:';
-const sheetProps_ = () => PropertiesService.getScriptProperties();
+const sheetProps_ = () => scriptProps_();
 function sheetSendOf_(id) { try { return JSON.parse(sheetProps_().getProperty(SHEET_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function sheetKeep_(o) { sheetProps_().setProperty(SHEET_PROP_ + o.id, JSON.stringify(o)); return o; }
 /* WHERE IT GOES: the person's own email, else the first of those their profile is shared with who has one. */

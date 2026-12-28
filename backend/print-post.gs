@@ -34,7 +34,7 @@ function printKeySet_(v) { return !!S(v) && S(v).trim() !== PRINT_KEY_PLACEHOLDE
 const printBaseOk_ = b => /^https:\/\/[a-z0-9.-]+$/i.test(S(b));
 function printSandboxPure_(base) { return /^https:\/\/([a-z0-9-]+\.)*sandbox\.[a-z0-9.-]+$/i.test(S(base)); }
 function luluBase_() {
-  const b = S(PropertiesService.getScriptProperties().getProperty('LULU_API')).replace(/\/+$/, '');
+  const b = S(scriptProps_().getProperty('LULU_API')).replace(/\/+$/, '');
   if (!printBaseOk_(b)) throw new Error('print-off: the Script Property LULU_API is not set');
   if (!printSandboxPure_(b) && PRINT_().live !== true) throw new Error('print-off: LULU_API is not Lulu\'s sandbox, and print is not switched live');
   return b;
@@ -46,7 +46,7 @@ const printTokenAsk_ = (id, secret) => ({ method: 'post', muteHttpExceptions: tr
 function luluToken_() {
   const base = luluBase_(), cache = CacheService.getScriptCache(), kept = cache.get('lulu-token:' + base);
   if (kept) return kept;
-  const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
+  const P = scriptProps_(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
   if (!printKeySet_(id) || !printKeySet_(secret)) throw new Error('print-off: fill in LULU_CLIENT_KEY and LULU_CLIENT_SECRET in Script Properties');
   const res = urlFetch_(base + PRINT_TOKEN_PATH_, printTokenAsk_(id, secret));
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { j = {}; }
@@ -98,7 +98,7 @@ function printCost_(pages, ship) {
    nothing, so print.live does not gate it); no print job is made here (tools/checks/lulu-quote.js). Ordering stays the approve path above,
    behind print.live. The key, the secret and the token are never kept or said. */
 /* the live base is LULU_API with its sandbox label taken out (no host written here) */
-const printQuoteBase_ = () => S(PropertiesService.getScriptProperties().getProperty('LULU_API')).replace(/\/+$/, '').replace(/\bsandbox\./i, '');
+const printQuoteBase_ = () => S(scriptProps_().getProperty('LULU_API')).replace(/\/+$/, '').replace(/\bsandbox\./i, '');
 const PRINT_QUOTE_PATHS_ = [PRINT_TOKEN_PATH_, '/print-job-cost-calculations/', '/cover-dimensions/'];
 function printPdfBindPure_(pages, P, noSaddle) {
   const n = Number(pages) || 0; if (n < 1) return null;
@@ -115,7 +115,7 @@ function printQuoteFetch_(path, opts) {
 }
 /* pages: each PDF's page count; ship: printShipTo_. Returns numbers and Lulu's words (address words blanked), never a secret. */
 function printPdfQuote_(pages, ship) {
-  const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
+  const P = scriptProps_(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
   const js = r => { try { return JSON.parse(r.getContentText()); } catch (e) { return {}; } }, num = v => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
   if (!printKeySet_(id) || !printKeySet_(secret)) return { accepted: false, why: 'fill in LULU_CLIENT_KEY and LULU_CLIENT_SECRET in Script Properties' };
   const tr = printQuoteFetch_(PRINT_QUOTE_PATHS_[0], printTokenAsk_(id, secret));
@@ -169,7 +169,7 @@ function printPdf_(html, name) {
 const printPagesPure_ = pdf => (String(pdf).match(/\/Type\s*\/Page(?!s)\b/g) || []).length;
 
 /* ---------- AN ORDER ---------- */
-const printProps_ = () => PropertiesService.getScriptProperties();
+const printProps_ = () => scriptProps_();
 function printOrder_(id) { try { return JSON.parse(printProps_().getProperty(PRINT_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function printKeep_(o) { printProps_().setProperty(PRINT_PROP_ + o.id, JSON.stringify(o)); return o; }
 function printOrders_() { const all = printProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(PRINT_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); }

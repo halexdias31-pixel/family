@@ -43,4 +43,4 @@ function proofDocketIds_() {
   return n ? n + ' person(s) still hold a Docket item with no id' : '';
 }
 let DOCKET_IDS_ON_ = null;
-function docketIdsOn_() { if (DOCKET_IDS_ON_ === null) { try { DOCKET_IDS_ON_ = !!PropertiesService.getScriptProperties().getProperty('PROVEN_' + DOCKET_IDS_JOB); } catch (e) { DOCKET_IDS_ON_ = false; } } return DOCKET_IDS_ON_; }
+function docketIdsOn_() { if (DOCKET_IDS_ON_ === null) { try { DOCKET_IDS_ON_ = !!scriptProps_().getProperty('PROVEN_' + DOCKET_IDS_JOB); } catch (e) { DOCKET_IDS_ON_ = false; } } return DOCKET_IDS_ON_; }

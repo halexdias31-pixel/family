@@ -5,7 +5,7 @@
 const INBOX_TABS_JOB = 'inbox-tabs-5dec';
 const INBOX_TABS_ = [{ tab: 'docket_inbox', to: 'docket' }, { tab: 'booking_inbox', to: 'booking' }];
 /* whether the old tabs are retired: the job ran (the runs then read the inbox tasks only). */
-function inboxTabsRetired_() { try { return !!PropertiesService.getScriptProperties().getProperty('MIGRATED_' + INBOX_TABS_JOB); } catch (e) { return false; } }
+function inboxTabsRetired_() { try { return !!scriptProps_().getProperty('MIGRATED_' + INBOX_TABS_JOB); } catch (e) { return false; } }
 /* a cell as the runs read it: a sheet date as its day (and time), a sheet time as hh:mm. */
 function inboxTabsCell_(v) {
   if (!(v instanceof Date)) return S(v).trim();

@@ -11,6 +11,7 @@ function run(text, tracked, plant) {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => ({ TWILIO_SID: 'AC' + '0'.repeat(32), TWILIO_TOKEN: 't', TWILIO_FROM: '+447700900000' })[k] || '' }) },
     urlFetch_: (u) => { posted.push(u); return { getResponseCode: () => 201, getContentText: () => '{"sid":"SM1"}' }; }, urlFetchOk_: c => c >= 200 && c < 300,
     Utilities: { base64Encode: s => Buffer.from(String(s)).toString('base64') }, console };
+  ctx.scriptProps_ = () => ctx.PropertiesService.getScriptProperties(); /* (backend/props.gs, the one door to properties) */
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'backend/sms.gs'), 'utf8'), ctx);
   try { ctx.smsSend_('+447700900001', 'Lesson at 4'); } catch (e) { /* a send that throws past the switch still counts if it posted */ }

@@ -10,7 +10,7 @@
 const ADAPT_ = { placeholder: 'PASTE_HERE',
   stripe: 'https://api.stripe.com/v1/checkout/sessions', craftcloud: 'https://api.craftcloud3d.com/v5', country: 'GB', stripeLine: 'line_items[0]',
   keys: SHARED_SETTINGS.adapterKeys /* settings.json adapterKeys */ };
-const adaptProp_ = k => { try { return S(PropertiesService.getScriptProperties().getProperty(k)); } catch (e) { return ''; } };
+const adaptProp_ = k => { try { return S(scriptProps_().getProperty(k)); } catch (e) { return ''; } };
 const adaptSet_ = v => !!S(v) && S(v) !== ADAPT_.placeholder;
 /* THE KEYS A MODE NEEDS, or the plain answer naming the first one not set. */
 function adaptKeys_(mode) {

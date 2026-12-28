@@ -395,7 +395,7 @@ function deletedOld_(when, now) {
 /* KEPT WHOLE BEFORE IT GOES: core.gs deletedBackup_ (the sheet touched in core alone). */
 /* THE PURGE (keepWarm, once a day): every kind's rows and every Docket task deleted more than safety.deletedDays ago, backed up, then cut. */
 function deletedPurge_(force) {
-  const P = PropertiesService.getScriptProperties(), day = new Date().toISOString().slice(0, 10);
+  const P = scriptProps_(), day = new Date().toISOString().slice(0, 10);
   if (!force && P.getProperty(DELETED_PURGE_DAY) === day) return { skipped: 'done today' };
   const now = Date.now(), at = new Date().toISOString(), out = { rows: 0, items: 0 };
   const K = TASK_STORE_KINDS.kinds;
