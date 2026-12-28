@@ -316,7 +316,7 @@ function validate(row, file) {
       if (C.stripMaker(row.name || '', row).maker) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' holds its maker');
       if (S(row.active) === 'True' && C.isStatement(row.name) && !row.objective) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' is a curriculum statement (its objective)');
     }
-    if (file === 'questions' && kind === 'question') [].concat(row.topics || []).forEach(t => { if (C.isScrap(t) || String(t).split(/\s+/).length > 12 || /:$|\[for example/.test(t)) bad('clean', 'topics', 'topic ' + JSON.stringify(String(t).slice(0, 60)) + ' is a scrap or a sentence'); });
+    if (file === 'questions' && kind === 'question') [].concat(row.topics || []).forEach(t => { if (C.isBadTopic(t)) bad('clean', 'topics', 'topic ' + JSON.stringify(String(t).slice(0, 60)) + ' is a scrap or a sentence'); });
     if (file === 'textbooks') {
       if (C.stripMaker(row.title || '', row).maker) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' holds its maker');
       if (row.chapter && C.isGlued(row.title, row)) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' is glued to its parents');
