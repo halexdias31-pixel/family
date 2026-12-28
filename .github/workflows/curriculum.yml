@@ -1,6 +1,6 @@
 # THE LIVE CURRICULUM, MADE BY ITSELF (owner.json: nothing hand-made; 25 Dec): whenever the government documents' stored text, the rule
 # table or the tools that read them change on main, and weekly, tools/spec-tree.js rewrites the live trees (data/settings/curriculum/<country>/
-# <subject>.json, the diff and gaps docs, the manifest headings) and tools/concept-web.js rewrites data/settings/concepts.json from them;
+# <subject>.json, the diff and gaps docs, the manifest headings) and tools/concept-web.js rewrites data/concepts.json from them;
 # committed to main when they changed, as subjects.yml does. tools/checks/curriculum-live.js fails any tree or concept web that is not theirs.
 name: curriculum
 on:
@@ -26,7 +26,7 @@ jobs:
         env: { GEN_KEEP: '1' }
       - run: node tools/spec-tree.js && node tools/concept-web.js
       - run: |
-          git add data/settings/curriculum data/settings/concepts.json docs/curriculum-diff-*.md docs/curriculum-gaps.md
+          git add data/settings/curriculum data/concepts.json docs/curriculum-diff-*.md docs/curriculum-gaps.md
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Curriculum: live trees and concept web from the stored documents (tools/spec-tree.js, tools/concept-web.js)"
           git stash -q -u || true

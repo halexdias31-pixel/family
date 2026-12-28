@@ -1,1 +1,0 @@
-{ "_about": "THE SETTINGS-FILES RATCHET: the most files (json, tsv) under data/settings/ (tools/checks/settings-files-ratchet.js). Only ever lower it: fold a file into settings.json or schema.json, or move data out. owner.json always stays its own.", "max": 22 }

@@ -229,7 +229,7 @@ const SET_PREFIX = 'P-FAM-GEN-';
 let CONCEPT_OF = null;
 const SHORT_NAME = 5; /* words: a name, not a sentence */
 const conceptOfNode = (node, e) => {
-  if (!CONCEPT_OF) { CONCEPT_OF = new Map(); ((SD.json('data/settings/concepts.json') || {}).concepts || []).forEach(c => (c.statements || []).forEach(st => { if (!CONCEPT_OF.has(st)) CONCEPT_OF.set(st, []); CONCEPT_OF.get(st).push(c); })); }
+  if (!CONCEPT_OF) { CONCEPT_OF = new Map(); ((SD.json('data/concepts.json') || {}).concepts || []).forEach(c => (c.statements || []).forEach(st => { if (!CONCEPT_OF.has(st)) CONCEPT_OF.set(st, []); CONCEPT_OF.get(st).push(c); })); }
   const short = c => String(c.label || '').trim().split(/\s+/).length <= SHORT_NAME;
   const best = cs => cs.filter(short).sort((a, b) => a.statements.length - b.statements.length || String(a.label).length - String(b.label).length)[0];
   /* the node itself, else its parts; never a node above it (its name would say more than the set holds: all shown is true). */

@@ -1,6 +1,6 @@
 /* @family. — tools/lib/web-cards.js ONE INFO CARD PER LEARNING-WEB TOPIC, DERIVED (owner, 21 Dec: "info cards look arbitrary in the code;
    nothing hand-written that can be derived"). A web topic is a node the one generator (tools/lib/qgen.js) makes a question set for, in the
-   maths web (the UK maths file, its concepts in data/settings/concepts.json) or the English web (settings.json englishWeb). Its card is read
+   maths web (the UK maths file, its concepts in data/concepts.json) or the English web (settings.json englishWeb). Its card is read
    off the node's own data, at build time, no AI, never edited by hand:
    - what it rests on: its concept's `needs` (maths) or its own `needs` and its heading's premise (English);
    - its statement: the curriculum's words for the node (a premise's own `statement` where the concept is one);
@@ -16,7 +16,7 @@ const html = s => QG.html(s); /* the generator's own: one way to raise a power *
 /* THE WEBS: the maths web (the UK maths file the concepts stand for) and the English web. */
 const WEBS = [{ country: 'uk', subject: 'maths', web: 'maths' }, { country: 'web', subject: 'english', web: 'english' }, { country: 'web', subject: 'portuguese', web: 'portuguese' }, { country: 'web', subject: 'maths', web: 'derived' }, { country: 'web', subject: 'science', web: 'derived' }];
 const PREFIX = 'WEB-';
-function concepts() { try { return require('../../data/settings/concepts.json').concepts || []; } catch (e) { return []; } }
+function concepts() { try { return require('../../data/concepts.json').concepts || []; } catch (e) { return []; } }
 /* THE TEMPLATE THAT BEST MATCHES ITS TOPIC (owner, 21 Dec: "Expanding Brackets" showed an HCF question): a node the web maps its templates to
    by hand (the English web's `templates`) is matched by that; else the bound template whose own id and words share the most words with the
    topic's name (its set's name; then its curriculum statement's words), the web's order between equals; none sharing a word: no example (never the simplest by default). */
