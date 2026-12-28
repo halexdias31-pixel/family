@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* NO JOB ON A CLOCK (owner, 28 Dec): the listed clock triggers deleted (access-job-clockOff28Dec.gs); retried as each one joins the list. */
+  { id: 'clock-off-28dec', proof: () => proofClockOff_(), retry: true,
+    what: 'the clock triggers named in CLOCK_OFF_ deleted, their work done on demand or on write; counts only',
+    run: () => clockOff_() },
   /* THE STRAYS OUT OF SCRIPT PROPERTIES (28 Dec: GEN_KEYS_H_*, QUOTA_USE written there during the move): props.gs propsStrays_. */
   { id: 'props-strays-28dec', proof: () => proofPropsStrays_(), retry: true,
     what: 'each bookkeeping key left in Script Properties moved to User Properties, so the settings page holds the real keys alone; counts only',
