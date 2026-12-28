@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
-const LDU_MM = 0.4; // 1 LDraw unit = 0.4 mm (the LDraw file format)
+const LDU_MM = 0.4, AMBIENT = 0.62; // ambient: the sky's share of the light, the key light the rest // 1 LDraw unit = 0.4 mm (the LDraw file format)
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const hexRgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 
@@ -54,7 +54,7 @@ function layout(pieces, getTris, opt, seed) {
   return placed;
 }
 
-// DRAW: orthographic from above (LDraw -Y is up), z-buffer, Lambert + ambient, occlusion, 2x supersampled.
+// DRAW: from above (LDraw -Y is up), orthographic unless opt.camH (perspective) and with a cast shadow when opt.shadow, z-buffer, Lambert + ambient, occlusion, 2x supersampled.
 function render(placed, colours, opt, seed) {
   const SS = 2, s = opt.scale * SS, W = SS * Math.ceil(opt.boxW * opt.scale), H = SS * Math.ceil(opt.boxH * opt.scale);
   const depth = new Float32Array(W * H).fill(-Infinity), col = new Float32Array(W * H * 3).fill(255), id = new Int32Array(W * H).fill(-1);
@@ -63,13 +63,16 @@ function render(placed, colours, opt, seed) {
     const own = pl.piece.color;
     for (const t of pl.tris) {
       const c = t[9] === 16 || t[9] === 24 ? own : t[9], cc = colours[c] || colours[own] || ['?', '808080', 0];
-      const P = [0, 3, 6].map(k => [(t[k] + pl.dx) * s, (t[k + 2] + pl.dz) * s, -(t[k + 1] + pl.dy)]);
+      // PERSPECTIVE (opt.camH, the phone's height over the sheet in LDU): a point h above the sheet is drawn camH / (camH - h) farther from the
+      // photo's centre, so a brick's top is larger than a plate's and its sides show toward the edges, as in a phone photo; the sheet keeps its scale
+      const P = [0, 3, 6].map(k => { const h = -(t[k + 1] + pl.dy), f = opt.camH ? opt.camH / (opt.camH - h) : 1;
+        return [W / 2 + ((t[k] + pl.dx) * s - W / 2) * f, H / 2 + ((t[k + 2] + pl.dz) * s - H / 2) * f, h]; });
       const ux = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[1][2] - P[0][2]], vx = [P[2][0] - P[0][0], P[2][1] - P[0][1], P[2][2] - P[0][2]];
       const n = [ux[1] * vx[2] - ux[2] * vx[1], ux[2] * vx[0] - ux[0] * vx[2], ux[0] * vx[1] - ux[1] * vx[0]], nl = Math.hypot(...n) || 1;
       // n in (x right, y down-the-image, h up) space; the image plane normal is h. Two-sided.
       const nn = [n[0] / nl, n[1] / nl, n[2] / nl], up = Math.abs(nn[2] * s / s);
       const lam = Math.abs(nn[0] * L[0] + nn[1] * L[2] + nn[2] * L[1]);
-      const shade = 0.62 + 0.38 * lam, rgb = hexRgb(cc[1]), trans = cc[2];
+      const shade = AMBIENT + (1 - AMBIENT) * lam, rgb = hexRgb(cc[1]), trans = cc[2];
       const minX = Math.max(0, Math.floor(Math.min(P[0][0], P[1][0], P[2][0]))), maxX = Math.min(W - 1, Math.ceil(Math.max(P[0][0], P[1][0], P[2][0])));
       const minY = Math.max(0, Math.floor(Math.min(P[0][1], P[1][1], P[2][1]))), maxY = Math.min(H - 1, Math.ceil(Math.max(P[0][1], P[1][1], P[2][1])));
       const d = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1]);
@@ -96,12 +99,19 @@ function render(placed, colours, opt, seed) {
         if (h - h0 > 2) occ += Math.min(1, (h - h0) / 8); } }
     ao[i] = occ / (dirs * 2);
   }
+  // A CAST SHADOW (opt.shadow): the sheet (and lower parts) darkened where the key light L is blocked by a piece; walked from each point toward
+  // the light one pixel at a time, the ray rising L's elevation per pixel, until it is above every piece. A brick's shadow is three plates long.
+  const shadow = new Float32Array(W * H);
+  if (opt.shadow) { const g = Math.hypot(L[0], L[2]), sx = L[0] / g, sy = L[2] / g, rise = L[1] / g / s; let top = 0; for (let i = 0; i < W * H; i++) if (depth[i] > top) top = depth[i];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, h0 = depth[i] === -Infinity ? 0 : depth[i];
+      for (let k = 1, rh = h0 + rise; rh < top; k++, rh += rise) { const qx = Math.round(x + sx * k), qy = Math.round(y + sy * k); if (qx < 0 || qy < 0 || qx >= W || qy >= H) break;
+        if (depth[qy * W + qx] > rh) { shadow[i] = 1; break; } } } }
   // THE SURFACE (opt.surface, tools/lego-surfaces.js): what the pieces lie on, if not the white sheet; opt.light dims the whole photo.
   if (opt.surface) { const mm = LDU_MM / s; for (let i = 0; i < W * H; i++) if (id[i] < 0) { const c = opt.surface((i % W) * mm, Math.floor(i / W) * mm); col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; } }
-  const LIGHT = opt.light || 1, NOISE = 3 / Math.sqrt(LIGHT);
+  const LIGHT = opt.light || 1, NOISE = 3 / Math.sqrt(LIGHT), SHADOW = 1 - AMBIENT; // in a shadow only the ambient light is left: the key light's share is gone
   const out = new Uint8Array((W / SS) * (H / SS) * 3), w = W / SS, h = H / SS, R2 = rng(seed ^ 0x9e3779b9);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-    let v = 0; for (let j = 0; j < SS; j++) for (let ii = 0; ii < SS; ii++) { const i = (y * SS + j) * W + x * SS + ii; v += col[i * 3 + k] * (1 - (id[i] < 0 ? 0.35 : 0.55) * ao[i]); }
+    let v = 0; for (let j = 0; j < SS; j++) for (let ii = 0; ii < SS; ii++) { const i = (y * SS + j) * W + x * SS + ii; v += col[i * 3 + k] * (1 - (id[i] < 0 ? 0.35 : 0.55) * ao[i]) * (1 - SHADOW * shadow[i]); }
     const noise = (R2() + R2() + R2() - 1.5) * NOISE;
     out[(y * w + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(LIGHT * v / (SS * SS) + noise)));
   }
