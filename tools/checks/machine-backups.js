@@ -26,7 +26,7 @@ function faults(plant) {
      and the review pack too */
   /* (the sender is tools/send-packs.js, which papers.yml runs) */
   let wf = fs.readFileSync(path.join(__dirname, '..', 'send-packs.js'), 'utf8'); if (plant === 'queue') wf = wf.replace('signal: AbortSignal.timeout(', 'x: (');
-  if (!/action: 'libImportMachine'[^\n]*signal: AbortSignal\.timeout\(\d+\)/.test(wf)) out.push('an import call to the Ledger has no time limit: one stuck call holds the papers chain');
+  if (!/action: 'libImportMachine'[^\n]*signal: AbortSignal\.timeout\(CALL\)/.test(wf) || !/SEND_CALL_MS=\d+ /.test(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8'))) out.push('an import call to the Ledger has no time limit: one stuck call holds the papers chain');
   const rp = /name: The review pack[\s\S]*?timeout-minutes: (\d+)/.exec(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'papers.yml'), 'utf8')); if (!rp || +rp[1] > 15) out.push('the review pack may hold the papers queue more than 15 minutes');
   return out;
 }

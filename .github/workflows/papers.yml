@@ -130,7 +130,7 @@ jobs:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
         run: |
           [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: nothing sent"; exit 0; }
-          node tools/send-packs.js "$RUNNER_TEMP/packs"   # (packs halved when a call outruns Apps Script's six minutes; tools/send-packs-test.js)
+          SEND_BUDGET_MS=2400000 SEND_CALL_MS=420000 SEND_WAIT_MS=30000 node tools/send-packs.js "$RUNNER_TEMP/packs"   # (packs halved when a call outruns Apps Script's six minutes; tools/send-packs-test.js)
       # only what a later run needs is kept: each paper's text (<pdf>.txt) and sent.json; PDFs, OCR intermediates and half files go
       - name: Keep text only
         if: always()

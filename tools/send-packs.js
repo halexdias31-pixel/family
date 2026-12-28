@@ -56,17 +56,20 @@ async function main(dir) {
   const c = require('crypto');
   const key = c.createHash('sha256').update(process.env.CLASP_CREDENTIALS + ':papers').digest('hex');
   const api = require('./content/library.js').api(); /* the Ledger's address, read where the import tools read it */
-  /* a bounded batch per run: after 40 minutes the rest wait for the next run (the step's own limit is 50) */
+  /* its times papers.yml gives (SEND_BUDGET_MS: after it the rest wait for the next run; SEND_CALL_MS: a call longer than Apps Script ever
+     runs is a dropped one; SEND_WAIT_MS: the first wait on a held lock, longer each time) */
+  const [BUDGET, CALL, WAIT] = ['SEND_BUDGET_MS', 'SEND_CALL_MS', 'SEND_WAIT_MS'].map(k => +process.env[k]);
+  if (![BUDGET, CALL, WAIT].every(n => n > 0)) throw new Error('send-packs: SEND_BUDGET_MS, SEND_CALL_MS and SEND_WAIT_MS come from papers.yml');
   fs.mkdirSync('.cache/papers', { recursive: true });
-  const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + 40 * 60e3;
-  const post = pack => fetch(api, { method: 'POST', body: JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), redirect: 'follow', signal: AbortSignal.timeout(420000) })
+  const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + BUDGET;
+  const post = pack => fetch(api, { method: 'POST', body: JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), redirect: 'follow', signal: AbortSignal.timeout(CALL) })
     .then(r => r.json().catch(() => ({ error: 'not json (' + r.status + ')' })), e => ({ error: 'dropped: ' + e.message })); /* (past Apps Script's six minutes: dropped) */
   let bad = 0, later = 0, took = 0;
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort() : []) {
     if (Date.now() > end) { later++; continue; }
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
     const t0 = Date.now();
-    const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, 30000 * (t + 1))), log: s => console.log(s),
+    const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, WAIT * (t + 1))), log: s => console.log(s),
       landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
         console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
     console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
