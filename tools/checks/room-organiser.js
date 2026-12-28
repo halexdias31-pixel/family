@@ -42,7 +42,7 @@ async function page(plant) {
     const taps = [...q('.room-out svg').querySelectorAll('[data-room-name]')].map(g => { const h = (g.getAttribute('data-room-hit') || '0 0 0 0').split(' ').map(Number); return { name: g.getAttribute('data-room-name'), w: h[2] / vb[2], h: h[3] / vb[2] }; });
     const Pl = roomPlacement_(roomNow_(R).R, roomBest_(roomNow_(R).R).lay), deep = Math.max(0, ...Pl.places.map(p => Math.max(p.d, ...p.holds.map(t => t.d))));
     const outlines = [...f.querySelectorAll('.room-adds [data-room-add]')].map(b => ({ a: b.getAttribute('data-room-add'), loose: [...b.querySelectorAll('polygon')].filter(g => !g.closest('[data-room-name], .room-place')).length, slab: /^o/.test(b.getAttribute('data-room-add')) ? b.querySelectorAll('.room-place').length : 0 }));
-    const first = look(), form = { longBox: f.querySelectorAll('textarea').length, how: /One line each|shelves Name/.test(f.textContent), firstIsPill: !!(f.firstElementChild && f.firstElementChild.matches('.pill.room-out') && f.firstElementChild.querySelector('.room-fig')), notYet: !!f.querySelector('[data-room-photos]') && !/not built yet/.test(f.textContent), photos: !!f.querySelector('.task-photos') };
+    const first = look(), form = { longBox: f.querySelectorAll('textarea').length, how: /One line each|shelves Name/.test(f.textContent), firstIsPill: !!(f.firstElementChild && f.firstElementChild.matches('.pill.room-out') && f.firstElementChild.querySelector('.room-fig')), notYet: !f.querySelector('[data-room-photos]') && /isn't built/.test(f.textContent) /* no AI (owner, 28 Dec): photos kept, recognising them not built */, photos: !!f.querySelector('.task-photos') };
     const shapes = (R.objects || []).map(o => JSON.stringify(roomShape_(R, o))), want = (R.objects || []).map(o => JSON.stringify(roomShape_(R, o)));
     const n0 = roomNow_(R).R.objects.length, pi = R.objects.findIndex(o => o.name === 'Printer'), add = q('[data-room-add="o' + pi + '"]'); if (add) add.click(); await sleep(300);
     const afterAdd = roomNow_(R).R.objects, added = afterAdd.length === n0 + 1 && afterAdd[afterAdd.length - 1].name === 'Printer' && roomParse_(ROOM_TEXT_ || '', R).R.objects.length === n0 + 1;
@@ -71,7 +71,7 @@ function faults(read, plant) {
   const F = g.form || {};
   if (F.longBox || F.how) out.push('the room card still has a lines box or how-to words');
   if (!F.firstIsPill) out.push('the room drawing is not first on the card inside a pill (.pill.room-out)');
-  if (!F.notYet || !F.photos) out.push('the room card has no photo tag or no tag that builds the room from them (or still says not built yet)');
+  if (!F.notYet || !F.photos) out.push('the room card has no photo tag, or does not say plainly that recognising objects from photos is not built (no AI, owner 28 Dec)');
   const T = g.first.things || [];
   if (g.first.flat !== 0) out.push('the room drawing holds a flat picture or text (image, use, inner svg, text): ' + g.first.flat);
   if (!T.length) out.push('no object drawn in the room');
