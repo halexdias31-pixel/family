@@ -9,7 +9,7 @@
      3. PAPERS  each board's published past papers and mark schemes, found from its own listing pages (a board's layout is data in
                 sources.json, never a link list) — stage 3 onwards in tools/lib/board-papers.js as each board is taught;
      4. QUESTIONS by the repeatable parser, ids reproduced exactly (tools/papers-reproduce.js compares with data/questions.json).
-   Out: data/settings/curriculum/<country>/chain.json (public: titles, codes and links only; no outside text). Network answers are kept
+   Out: data/curriculum/<country>/chain.json (public: titles, codes and links only; no outside text). Network answers are kept
    in .cache/country-papers/ (git-ignored) so a re-run is the same bytes; --fresh fetches again. Usage: node tools/country-papers.js england because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -118,7 +118,7 @@ async function main() {
   countries.boards = require('../lib/sources.js').load().boards();
   const c = countries.countries[COUNTRY];
   if (!c) throw new Error('no country ' + COUNTRY + ' in settings.json examCountries');
-  const out = path.join(ROOT, 'data/settings/curriculum', COUNTRY, 'chain.json');
+  const out = path.join(ROOT, 'data/curriculum', COUNTRY, 'chain.json');
   /* --board=ID: that board's papers found again from its own pages, every other line of the chain kept as it is (a new board, or one whose
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);

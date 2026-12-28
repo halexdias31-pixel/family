@@ -30,7 +30,7 @@ function check(plant) {
   KEEP.forEach(k => { if (!got.includes(k)) out.push('the question\'s words lost: ' + k); });
   got.filter(l => !KEEP.includes(l)).forEach(l => out.push('furniture kept as words: ' + JSON.stringify(l)));
   /* an A Level cover is the A-Level's stage (Pearson 9BS0 was minted as GCSE); a GCSE cover stays GCSE */
-  const C = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), M = m.exports.mintFrom([], C('data/settings/curriculum/england/chain.json'), require('./lib/one-settings.js').values().iscedLevels.school.uk);
+  const C = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), M = m.exports.mintFrom([], C('data/curriculum/england/chain.json'), require('./lib/one-settings.js').values().iscedLevels.school.uk);
   const lv = t => M.cover('9BS0', t).level;
   if (lv('Pearson Edexcel Level 3 GCE\nBusiness\nAdvanced\nPAPER 2') !== 'A-Level') out.push('an A Level cover (Level 3 GCE Business) made as ' + lv('Pearson Edexcel Level 3 GCE\nBusiness\nAdvanced\nPAPER 2'));
   if (lv('Pearson Edexcel Level 1/Level 2 GCSE (9-1)\nBusiness\nPaper 1') !== 'GCSE') out.push('a GCSE cover not made as GCSE');

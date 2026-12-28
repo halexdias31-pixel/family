@@ -1,6 +1,6 @@
 /* @family. — tools/gen/board-sitemaps.js (shape of tools/gen.js; was tools/board-crawl.js) A BOARD'S PAPERS, FOUND WITHOUT A PERSON (L11, owner 30 Nov: "the design must not need a person to find
    websites"). Nothing here names a board, a site or a file grammar:
-     1. BOARDS   the regulator's register (data/settings/curriculum/<country>/chain.json `qualifications`, from its public API): each
+     1. BOARDS   the regulator's register (data/curriculum/<country>/chain.json `qualifications`, from its public API): each
                  board's site is the address its qualifications' links most often point at.
      2. PAGES    the site's own sitemap (robots.txt `Sitemap:` lines, else /sitemap.xml; indexes followed), every page on it fetched.
      3. LINKS    every PDF a page names (a link, or an address in the page's data), with the words beside it.
@@ -12,7 +12,7 @@
                  through a search service (its key in the page) is not read but logged as unreachable, with the reason.
    6. ELSEWHERE  public pages off the board's site that link its PDFs (the register's government subject pages, other boards' pages),
                  robots.txt honoured; a PDF is the board's by the host it sits on.
-   Out: data/settings/curriculum/<country>/crawled.json [{ paper_id, role, url }], `report` per board (reachable, found, converted,
+   Out: data/curriculum/<country>/crawled.json [{ paper_id, role, url }], `report` per board (reachable, found, converted,
    unreachable with the reason), and how it compares with the papers already found.
    Usage: node tools/gen.js <the crawled.json card> -- [country] [--board=OCR] [--pages=N] because: world:dfe */
 'use strict';
@@ -161,7 +161,7 @@ function readWords(text, board, codes, learned) {
 }
 
 async function main() {
-  const dir = path.join(ROOT, 'data/settings/curriculum', COUNTRY), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
+  const dir = path.join(ROOT, 'data/curriculum', COUNTRY), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
   /* the id our paper ids already use for a board: the one its register name contains */
   const segs = [...new Set(chain.papers.map(p => p.paper_id.split('-')[1]))], idOf = b => segs.find(s => b.toUpperCase().split(/\s+/).includes(s)) || b.toUpperCase().split(/\s+/).pop();
   const known = new Map(chain.papers.map(p => [p.url, p]));

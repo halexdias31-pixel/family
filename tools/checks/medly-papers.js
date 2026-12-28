@@ -47,7 +47,7 @@ function run(read, tracked, plant) {
   if (heldKey('P-1MA1-1906-1H') !== heldKey('P-1MA1-1905-1H')) bad.push('heldKey: a June paper held as May is not the same paper');
   if (heldKey('P-1MA1-1911-1H') === heldKey('P-1MA1-1906-1H') || heldKey('P-1MA1-1906-1H') === heldKey('P-1MA1-1906-1F')) bad.push('heldKey: two papers read as one');
   /* (3) the chain takes no held paper twice */
-  const chain = plant.chain || J('data/settings/curriculum/england/chain.json'), ledger = J('data/questions.json');
+  const chain = plant.chain || J('data/curriculum/england/chain.json'), ledger = J('data/questions.json');
   const keys = new Map(), put = (k, id) => { if (k) (keys.get(k) || keys.set(k, new Set()).get(k)).add(id); };
   chain.papers.forEach(x => put(heldKey(x.paper_id), x.paper_id));
   ledger.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id), r.paper_id); put(heldKey(r.paper_id, r.paper_code), r.paper_id); } });
@@ -75,7 +75,7 @@ module.exports = { run,
     { what: 'AQA\'s pages read again', boards: boardsWith(L => { L.index = L.index.concat('https://www.medlyai.com/uk/past-papers/gcse/aqa'); }) },
     { what: 'heldKey blind to the printed code', heldKey: (pid, printed) => RC.heldKey(pid) },
     { what: 'heldKey blind to May and June', heldKey: pid => String(pid) },
-    { what: 'a held paper taken again', chain: (c => Object.assign({}, c, { papers: c.papers.concat({ paper_id: 'P-1SC0-2406-1BH', role: 'qp', url: 'https://firebasestorage.googleapis.com/v0/b/newcontent-a3a1e/o/x.pdf' }) }))(J0('data/settings/curriculum/england/chain.json')) },
+    { what: 'a held paper taken again', chain: (c => Object.assign({}, c, { papers: c.papers.concat({ paper_id: 'P-1SC0-2406-1BH', role: 'qp', url: 'https://firebasestorage.googleapis.com/v0/b/newcontent-a3a1e/o/x.pdf' }) }))(J0('data/curriculum/england/chain.json')) },
     { what: 'an insert with no card', inserts: J0('data/inserts.json').filter(r => !/^INS-OCR-P-OCR-J351-2406-01$/.test(r.insert_id)) },
     { what: 'no permission recorded', names: { permissions: {} } }
   ]

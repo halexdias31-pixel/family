@@ -22,7 +22,7 @@ const { ROOT, writeIfChanged } = require('./lib/gen.js');
 const OUT = path.join(ROOT, 'js/shared-subjects.js');
 const SUBJECT_AT = /"subject":"([^"]+)"/, BOARD_AT = /"exam_board":"([^"]*)"/; /* a question line's subject and board, as the library writes them */
 function trees() {
-  const cdir = path.join(ROOT, 'data/settings/curriculum'), out = [];
+  const cdir = path.join(ROOT, 'data/curriculum'), out = [];
   fs.readdirSync(cdir).filter(c => fs.statSync(path.join(cdir, c)).isDirectory()).forEach(c => fs.readdirSync(path.join(cdir, c)).filter(f => /\.json$/.test(f)).forEach(f => {
     const t = JSON.parse(fs.readFileSync(path.join(cdir, c, f), 'utf8')); if (!t.nodes) return;
     out.push({ name: f.replace(/\.json$/, ''), docs: t.docs || {}, nodes: Array.isArray(t.nodes) ? t.nodes : Object.keys(t.nodes).map(id => Object.assign({ id }, t.nodes[id])) });
@@ -112,5 +112,5 @@ function build() {
 }
 async function run() { return build(); }
 module.exports = { run, build, listShort };
-module.exports.io = { reads: ['data/settings/settings.json', 'data/settings/curriculum/**', 'data/settings/settings.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared-subjects.js'] };
+module.exports.io = { reads: ['data/settings/settings.json', 'data/curriculum/**', 'data/settings/settings.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared-subjects.js'] };
 if (require.main === module) Promise.resolve(build()).catch(e => { console.error('subjects: ' + (e.stack || e)); process.exit(1); });

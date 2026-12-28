@@ -16,7 +16,7 @@ function run(text, tracked, plant) {
   /* a tree as the papers run holds it: the minted paper's card only in data/machine/cards.json (run 52236858121: four 7677 booklets "with no card") */
   { const fs = require('fs'), os = require('os'), path = require('path'), root = fs.mkdtempSync(path.join(os.tmpdir(), 'ic-'));
     try { const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), JSON.stringify(v)); };
-      put('data/inserts.json', []); put('data/questions.json', []); put('data/settings/curriculum/x/chain.json', { papers: [{ paper_id: 'P-AQA-7677-2306-1', role: 'insert', url: 'u' }] });
+      put('data/inserts.json', []); put('data/questions.json', []); put('data/curriculum/x/chain.json', { papers: [{ paper_id: 'P-AQA-7677-2306-1', role: 'insert', url: 'u' }] });
       put('data/machine/cards.json', [{ row_id: 'D-P-AQA-7677-2306-1', paper_id: 'P-AQA-7677-2306-1', kind: 'document', exam_board: 'AQA', active: 'False' }]);
       const D = plant && plant.minted ? (() => { const src = fs.readFileSync(require.resolve('../lib/insert-cards.js'), 'utf8').replace(".concat(readJson(path.join(root, 'data/machine/cards.json')) || [])", ''), m = { exports: {} };
         new Function('module', 'require', '__dirname', src)(m, require, path.dirname(require.resolve('../lib/insert-cards.js'))); return m.exports; })() : IC;

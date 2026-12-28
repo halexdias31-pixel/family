@@ -1,6 +1,6 @@
 /* @family. — tools/lib/qgen.js GENERATED MATHS QUESTIONS (owner queue item 6; owner 25 Nov: first-class @family questions). One format,
    data/settings/qgen.json: a template is a country-neutral skill (its `id`), whole-number ranges and conditions, a question pattern and an
-   answer key the site's one marker reads (js/find-marking.js markAnswer_). Each country file (data/settings/curriculum/<country>/<subject>.json,
+   answer key the site's one marker reads (js/find-marking.js markAnswer_). Each country file (data/curriculum/<country>/<subject>.json,
    tools/lib/curriculum.js) maps its sub-topics to skills (`templates`); a template bound to a node is what makes questions. THE VERSION IS A
    FINGERPRINT, never written by hand: 8 hex of the bound template's canonical JSON with its node's record, so the questions are a pure function
    of the two — edit either and they change, revert and they come back exactly. A seed picks the numbers; the numbers make the id

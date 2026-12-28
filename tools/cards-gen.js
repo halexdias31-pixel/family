@@ -172,10 +172,10 @@ function settingsOut() {
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
   /* AND EACH COUNTRY'S CURRICULUM AS A VIEW (owner, 22 Dec: any country; a country is a view over the one store): `curricula`, derived, never
-     typed. `trees`: the countries whose own subject trees hold the nodes (data/settings/curriculum/<country>/<subject>.json with nodes);
+     typed. `trees`: the countries whose own subject trees hold the nodes (data/curriculum/<country>/<subject>.json with nodes);
      `views`: each node -> the 'country code' skills of settings.json curriculumViews that point at it; `say`: each skill's statement as its
      document prints it. js/shell.js curriculumOf_ reads it (the Finder's Country and Skill). */
-  { const dir = path.join(ROOT, 'data/settings/curriculum'), trees = fs.readdirSync(dir).filter(c => fs.statSync(path.join(dir, c)).isDirectory()
+  { const dir = path.join(ROOT, 'data/curriculum'), trees = fs.readdirSync(dir).filter(c => fs.statSync(path.join(dir, c)).isDirectory()
       && fs.readdirSync(path.join(dir, c)).some(f => { if (!/\.json$/.test(f)) return false; try { return Array.isArray(JSON.parse(fs.readFileSync(path.join(dir, c, f), 'utf8')).nodes); } catch (e) { return false; } })).sort();
     const V = (require('./lib/one-settings.js').values().curriculumViews) || {}, views = {}, say = {};
     Object.keys(V).sort().forEach(k => { const c = k.split('-')[0]; (V[k].skills || []).forEach(sk => { say[sk.code] = sk.statement; });
@@ -184,7 +184,7 @@ function settingsOut() {
        examCountries): a past paper belongs to its own country's view, whatever its nodes (owner, 26 Dec: Brazil's papers under Brazil) */
     const EC = (require('./lib/one-settings.js').values().examCountries || {}).countries || {}, boards = {};
     require('./lib/sources.js').load().list.filter(s => s.kind === 'paper' && s.country && (EC[s.country] || {}).iso).forEach(s => { [(s.card || {}).exam_board || s.id, (s.card || {}).company].filter(Boolean).forEach(b => { boards[b] = EC[s.country].iso; }); }); /* (its maker too, `company`: INEP sets ENEM; owner, 27 Dec. tools/checks/paper-stage.js) */
-    /* (and every maker whose papers a country's own chain lists, data/settings/curriculum/<country>/chain.json `papers`: its papers' cards name
+    /* (and every maker whose papers a country's own chain lists, data/curriculum/<country>/chain.json `papers`: its papers' cards name
        the maker (exam_board); live, 26 Dec: Edexcel 1MA1 was carded Brazil, a Brazilian skill pointing at its nodes, the paper's maker no country) */
     Object.keys(EC).filter(c => EC[c].iso).forEach(c => { const f = path.join(dir, c, 'chain.json'); if (!fs.existsSync(f)) return;
       const specs = new Set((JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).map(x => String(x.paper_id).split('-').slice(0, -2).join('-')));

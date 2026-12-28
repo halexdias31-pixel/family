@@ -1,4 +1,4 @@
-/* @family. — tools/gen/pdf-text.js A SHAPE OF tools/gen.js: each PDF a country's manifest lists (`country`; data/settings/curriculum/<country>/
+/* @family. — tools/gen/pdf-text.js A SHAPE OF tools/gen.js: each PDF a country's manifest lists (`country`; data/curriculum/<country>/
    sources/manifest.json) downloaded, stored as its text with its type (one row per run: page, top, left, size, bold, text, pdftohtml's own
    reading) and its sha256 recorded in the manifest; tools/spec-read.js reads the stored text. Writes its own files, so it returns null. because: world:dfe */
 'use strict';

@@ -1,6 +1,6 @@
 /* @family. — tools/checks/finder-country.js EVERY COUNTRY IS A VIEW, OFFERED IN THE FINDER (owner, 22 Dec: any country, any language;
    owner.json "Universal"): on the guest's page under Maths › @family (the country before any stage: tools/checks/country-stage.js), the Country step offers exactly the countries the views that exist
-   give (settings.json curriculumViews' countries and the subject trees' own, data/settings/curriculum/<country>/), each named by Intl in the
+   give (settings.json curriculumViews' countries and the subject trees' own, data/curriculum/<country>/), each named by Intl in the
    person's language; choosing Brazil keeps only cards a BNCC skill points at, each with its code and statement. On the cards, Brazil's say their
    skills, each tag its code and its statement on a tap, and the UK's none. Planted: the views' countries left out; a skill said under any country; a country typed. because: should.true+persons */
 'use strict';
@@ -9,7 +9,7 @@ const PLANTS = { views: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s
   says: t => t.replace("/^says:/.test(on) ? ", 'false ? '), /* a tapped skill says nothing */
   within: t => t.replace('if (inOf && !inOf(v)) return;', ''), /* a skill said under any country */
   typed: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = ['uk', 'br', 'fr']") };
-function want() { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'), dir = path.join(ROOT, 'data/settings/curriculum');
+function want() { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'), dir = path.join(ROOT, 'data/curriculum');
   const trees = fs.readdirSync(dir).filter(c => fs.statSync(path.join(dir, c)).isDirectory() && fs.readdirSync(path.join(dir, c)).some(f => { try { return /\.json$/.test(f) && Array.isArray(JSON.parse(fs.readFileSync(path.join(dir, c, f), 'utf8')).nodes); } catch (e) { return false; } }));
   const V = ((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).curriculumViews || {}).value) || {};
   const d = new Intl.DisplayNames(['en'], { type: 'region' });

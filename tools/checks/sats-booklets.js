@@ -44,7 +44,7 @@ function run(read, tracked, plant) {
   plant = plant || {};
   const bad = [], J = s => JSON.parse(read(s));
   /* (1) a card for every booklet */
-  const chain = J('data/settings/curriculum/england/chain.json'), ins = plant.inserts || J('data/inserts.json'), idOf = plant.idOf || P.insertIdOf;
+  const chain = J('data/curriculum/england/chain.json'), ins = plant.inserts || J('data/inserts.json'), idOf = plant.idOf || P.insertIdOf;
   const byId = new Map(ins.map(r => [r.insert_id, r]));
   const lacking = chain.papers.filter(x => x.role === 'insert' && /^P-STA-/.test(x.paper_id)).map(x => x.paper_id).filter(pid => {
     const c = byId.get(idOf(pid)); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !require('../lib/patterns.js').SOURCE_TEXT_WORD.test(c.lib_has || '') || c.active !== 'True'; });

@@ -1212,7 +1212,7 @@ function lineValue(src, all, W) {
 const ukRoots = (t, min = 4) => [...new Set((String(t || '').toLowerCase().match(new RegExp('[a-z]{' + min + ',}', 'g')) || []).map(w => w.slice(0, 3)))];
 const ukStems = t => [...new Set((String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 7)))];
 function ukView(all, byId, S, W) {
-  let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
+  let U = null; try { U = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum/uk/maths.json'), 'utf8')); } catch (e) { /* no UK file: no view */ }
   if (!U) return { of: () => null, levels: [], rows: {} };
   /* EACH LEVEL'S ROW: the UK file's own, else the generator's default row for a level beyond them (GCSE: KS4), less its tier (no tier on
      @family content); EARLIEST FIRST by key stage, then the UK file's own order within one (Foundation before Higher) */

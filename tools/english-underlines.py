@@ -3,14 +3,14 @@
 # UNDERLINING it, which a PDF's text does not carry: the underline is a drawn line. This reads the drawn lines of the glossary pages of the
 # KS3 English programme of study (the PDF the manifest names for english-nc-ks3; Crown copyright, Open Government Licence v3.0) with PyMuPDF
 # and writes, per example sentence of the Example column, its glossary term, the sentence and the words drawn over:
-#   data/settings/curriculum/uk/sources/english-glossary-examples.tsv   term <TAB> sentence <TAB> underlined words (space-separated, in order)
+#   data/curriculum/uk/sources/english-glossary-examples.tsv   term <TAB> sentence <TAB> underlined words (space-separated, in order)
 # An example under a "Not …:" or "Contrast:" line is a counter-example and left out; a bracketed comment is not part of a sentence.
 # Like the pdf-text card (node tools/gen.js), it runs only when the source is fetched again (`python3 tools/english-underlines.py <pdf>`); the build
 # reads the stored file (tools/english-words.js).
 import sys, re
 import pymupdf
 
-OUT = 'data/settings/curriculum/uk/sources/english-glossary-examples.tsv'
+OUT = 'data/curriculum/uk/sources/english-glossary-examples.tsv'
 
 def main(pdf):
     d = pymupdf.open(pdf)

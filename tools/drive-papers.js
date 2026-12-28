@@ -5,7 +5,7 @@
    month) is read from the PDF's cover. The paper id is the one a board crawl would give; a held id wins over the name's month.
    Out: each PDF in .cache/papers as <paper_id>.pdf / .ms.pdf (where tools/gen/paper-pdfs.js reads it, so nothing is fetched), its
    paper-level facts (code, spec, tier, series, date, time, total, calculator rule, inserts) in .cache/papers/<paper_id>.facts.json,
-   and data/settings/curriculum/england/drive.json (git-ignored: it names local files) that chainOf adds to the chain like crawled.json.
+   and data/curriculum/england/drive.json (git-ignored: it names local files) that chainOf adds to the chain like crawled.json.
    No folder or file id is ever written into the repository. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -63,7 +63,7 @@ function main() {
   }
   const ids = new Set(out.map(x => x.paper_id));
   ids.forEach(id => { if (!out.some(x => x.paper_id === id && x.role === 'ms')) console.log('no mark scheme: ' + id); });
-  if (dir) fs.writeFileSync(path.join(ROOT, 'data/settings/curriculum/england/drive.json'), JSON.stringify({ papers: out }, null, 1));
+  if (dir) fs.writeFileSync(path.join(ROOT, 'data/curriculum/england/drive.json'), JSON.stringify({ papers: out }, null, 1));
 }
 if (require.main === module) main();
 module.exports = { read };

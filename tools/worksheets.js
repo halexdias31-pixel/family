@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/worksheets.js WORKSHEETS FROM A PUBLISHER'S INDEX, BY ITS LAYOUT (data/settings/sources.json, kind worksheet; owner, 7 Dec: a source is data).
    Reads each source's index once, each row's title, sheet PDF, solutions PDF and its grade by the layout, and writes the papers pipeline's
-   list (data/settings/curriculum/england/worksheets.json, git-ignored): a qp and an ms entry per sheet not yet held, each with its card. The
+   list (data/curriculum/england/worksheets.json, git-ignored): a qp and an ms entry per sheet not yet held, each with its card. The
    reader (tools/gen/paper-pdfs.js) does the rest, as for any paper. No site has code of its own here.
      node tools/worksheets.js                              list each source's sheets not held (a held sheet's name may be spelled otherwise
                                                             than the index spells it, so nothing is read on a list alone)
@@ -11,7 +11,7 @@
      node tools/worksheets.js --days                       the dated sets only: how many each series has and how many are held */
 'use strict';
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/curriculum/england/worksheets.json');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/curriculum/england/worksheets.json');
 const slug = s => String(s).toLowerCase().replace(/&/g, 'and').normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const text = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&nbsp;/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const flat = s => slug(s).replace(/-(and|the|of|a|with|in|form|to)-/g, '-');

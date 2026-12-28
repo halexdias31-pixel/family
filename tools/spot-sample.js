@@ -33,7 +33,7 @@ function cardsAll() {
   return JSON.parse(execFileSync('curl', ['-sSfL', API + '?cards=machine'], { encoding: 'utf8', maxBuffer: 1 << 30 }));
 }
 function pick(cards) {
-  /* a board's paper has no address on its card: its question paper's address is the chain's (data/settings/curriculum, as the reader reads it) */
+  /* a board's paper has no address on its card: its question paper's address is the chain's (data/curriculum, as the reader reads it) */
   let qp = new Map(); try { qp = new Map(require('./gen/paper-pdfs.js').chainOf('england').papers.filter(x => x.role === 'qp').map(x => [x.paper_id, x.url])); } catch (e) { /* worksheets only */ }
   const docs = new Map(cards.filter(c => c.kind === 'document').map(d => [d.paper_id, Object.assign({}, d, { source_url: d.source_url || qp.get(d.paper_id) || '' })]));
   let want = arg('papers', '').split(/\s+/).filter(Boolean);
