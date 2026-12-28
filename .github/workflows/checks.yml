@@ -185,6 +185,9 @@ jobs:
       - name: A maths line not read sure cut as a picture, its choices still answered by letter
         timeout-minutes: 1
         run: node tools/columns-choices.js --plants
+      - name: A Hebrew booklet read whole and pointed, in its own order
+        timeout-minutes: 1
+        run: node tools/rtl-booklet.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep, draw, redraw]

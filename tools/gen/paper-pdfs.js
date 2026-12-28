@@ -822,6 +822,11 @@ function bookletText(raw) {
 /* THE INSERT'S ID a paper's booklet goes under (its card in data/inserts.json or derived from the chain, tools/lib/insert-cards.js; `for_papers` the paper), as the AQA's: INS-<board>-<paper id> */
 /* the id is the card's own: the card in data/inserts.json whose `for_papers` names the paper (INS-AQA-8700-P-…, INS-STA-P-…); '' when no card
    names it, so no booklet is ever sent under an id the site has not got (the backend refused whole packs over that, 8 Dec) */
+/* A RIGHT-TO-LEFT BOOKLET READ IN LOGICAL ORDER (tools/rtl-text.py): a booklet whose text holds Hebrew is read by its spans, each point on its
+   letter, never by position; any other by pdfText. tools/checks/rtl-heads.js */
+const HEBREW = /[\u05d0-\u05ea]/;
+const rtlText = f => { const r = require('child_process').spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); return r.status ? '' : r.stdout; };
+const rtlOr = f => { const t = pdfText(f); return HEBREW.test(t) ? rtlText(f) || t : t; };
 let insertCards_ = null;
 const insertIdOf = pid => {
   if (!insertCards_) { insertCards_ = new Map(); try { require(path.join(ROOT, 'tools/lib/insert-cards.js')).all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
@@ -1214,7 +1219,7 @@ async function words_main(argv) {
      because their papers' questions were held back) */
   /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
   for (const pid of new Set([...paperOf.values(), ...pidsRead])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
-    try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
+    try { const t = bookletText(rtlOr(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
@@ -1267,4 +1272,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
