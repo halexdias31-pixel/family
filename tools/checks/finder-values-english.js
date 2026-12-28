@@ -19,7 +19,7 @@ function run(read, tracked, b) { const plant = b && b.plant, out = [];
     if (other.has(w) && !en.has(w) && !seen.has(f + v)) { seen.add(f + v); out.push(r.row_id + ' ' + f + ' "' + v + '" is in ' + other.get(w) + ', not the records\' English'); } }));
   return out.slice(0, 20);
 }
-module.exports = { run,
+module.exports = { guards: 'rows', run,
   fail: 'a Finder value in data/questions.json is written in another language than the records\' English',
   pass: 'every Finder value in data/questions.json is the records\' English; each phone says it in its own words',
   breaks: [

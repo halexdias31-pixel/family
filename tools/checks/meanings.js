@@ -39,7 +39,7 @@ function faults(read, tracked, plant) {
   faults.count = { primes: primes.length, layer: steps.filter(s => s.file === LAYER).length };
   return out;
 }
-module.exports = { fail: 'a language does not rest on the one meaning layer (a prime with no source, a language-free step resting on a language, or a word that names no meaning)',
+module.exports = { guards: 'rows', fail: 'a language does not rest on the one meaning layer (a prime with no source, a language-free step resting on a language, or a word that names no meaning)',
   pass: 'every language rests on the one meaning layer: 65 sourced primes, language-free steps on no language, each language\'s words naming a prime or concept from a listed source',
   run: (read, tracked, plant) => faults(read, tracked, plant),
   breaks: [{ what: 'a language-free step resting on English', p: 'free' }, { what: 'a prime missing its source', p: 'source' }, { what: 'a Portuguese word naming no prime or concept', p: 'word' }] };

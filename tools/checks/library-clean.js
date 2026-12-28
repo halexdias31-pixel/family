@@ -36,5 +36,5 @@ function run(read, tracked, plant) {
   icons.forEach(r => { if (!C.isCentury(r.century)) add('a century that is a year or a range', r.id, r.century); });
   return Object.keys(bad).map(k => k + ': ' + bad[k].length + ' (' + bad[k].slice(0, 3).join('; ') + ')');
 }
-module.exports = { run, fail: 'the built library holds broken names', pass: 'every built name is clean: no entity, scrap, glued parent, maker, statement name, recasing or bad century',
+module.exports = { guards: 'rows', run, fail: 'the built library holds broken names', pass: 'every built name is clean: no entity, scrap, glued parent, maker, statement name, recasing or bad century',
   breaks: [{ what: 'the rows built without the rules', p: 'raw' }] };
