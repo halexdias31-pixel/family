@@ -175,6 +175,8 @@ const raceRoads_ = map => { const P = (map && map.pts) || []; return ((map && ma
 const raceOnRoad_ = (roads, x, y) => roads.some(r => r.line.some((a, k) => { const b = r.line[k + 1]; if (!b) return false;
   const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)), ex = a[0] + t * dx - x, ey = a[1] + t * dy - y;
   return ex * ex + ey * ey <= (r.w / 2) * (r.w / 2); }));
+/* THE CAR'S START, pure (live walk, 28 Dec: it faced east whatever the road, so a held finger drove it straight off): the first road's first point, facing along it. */
+const raceStart_ = roads => { const [a, b] = roads[0].line; return { x: a[0], y: a[1], a: Math.atan2(b[1] - a[1], b[0] - a[0]), v: 0, m: 0 }; };
 /* ONE STEP OF THE CAR, pure: keys held { up, down, left, right }; on the road it keeps its speed, off it slows; the metres on road counted. */
 const raceStep_ = (S, roads, keys) => { if (keys.up) S.v = Math.min(RACE_.top, S.v + RACE_.accel); if (keys.down) S.v = Math.max(-RACE_.top / 2, S.v - RACE_.accel);
   if (keys.left) S.a += RACE_.turn * Math.sign(S.v || 1); if (keys.right) S.a -= RACE_.turn * Math.sign(S.v || 1);
@@ -197,7 +199,7 @@ document.addEventListener('pointerdown', raceTouch_, { passive: false }); docume
 document.addEventListener('pointerup', raceTouch_); document.addEventListener('pointercancel', raceTouch_);
 /* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
-  get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };
+  get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: raceStart_(roads) };
     const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); });
 
 /* ---------- IMPOSTER (owner, 21 Dec): the party game passed round one phone. A number of players (3 or more, Write…); one is the imposter,
