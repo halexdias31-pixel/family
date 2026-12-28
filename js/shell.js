@@ -6,9 +6,14 @@ const STUFF = { base: [], filters: [] };
 /* THE ONE REDUCER ON THE PATH (owner, 6 Dec: the spine never bugs out): every change to what is chosen (a choice added, a path pill taken off,
    cleared) is one action on { base, make }; back, forward and a reload read the address (addrRead_). Taking a pill off takes that pill
    alone, a Does not matter too (each is its own pill, owner 7 Dec). Pure. because: site.form */
+const pathOtherLand_ = (d, v) => d === 'country' && Object.keys(SHARED_SETTINGS.school || {}).some(k => k !== 'uk' && [countryName_(k), sayCountry_(k)].indexOf(v) !== -1);
 function pathReduce_(st, act) {
   const base = (st.base || []).slice();
   if (act.t === 'add') { for (let j = base.length - 1; j >= 0; j--) if (base[j].detail === String(act.detail)) base.splice(j, 1); base.push({ detail: String(act.detail), value: String(act.value) }); } /* ONE VALUE A DETAIL (live, 25 Dec: a year the empty door took back stayed in the address, the next year was added after it, examYear=2022&examYear=2023&…, until a pt-BR walk's page ran out of memory): a detail chosen again replaces its value. tools/checks/one-value.js */
+  /* A COUNTRY CHOSEN UNDER A UK STAGE LANDS ON ITS OWN STAGES (live sweep, 28 Dec: Maths › Level 11 › KS3 › Brazil emptied the screen, a dead
+     tap; key stage is the UK's word, owner 26 Dec): choosing another country takes off the school words chosen before it (a key stage, an
+     exam, a level), so that country's own are asked next. tools/checks/country-stage.js */
+  if (act.t === 'add' && typeof pathOtherLand_ === 'function' && pathOtherLand_(String(act.detail), String(act.value))) { const sch = new Set((TASK_KINDS.steps || []).filter(f => f.school).map(f => f.detail)); for (let j = base.length - 1; j >= 0; j--) if (sch.has(base[j].detail)) base.splice(j, 1); }
   else if (act.t === 'remove') { const i = Number(act.i); if (i >= 0 && i < base.length) base.splice(i, 1); } /* that pill alone: every step, a Does not matter too, is its own pill (owner, 7 Dec) */
   else if (act.t === 'clear') { base.length = 0; }
   /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,

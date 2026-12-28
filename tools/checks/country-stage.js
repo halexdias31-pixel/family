@@ -6,7 +6,8 @@
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&_guest=1';
 const PAGE_MS = 120000;
-const PLANTS = { ukstage: t => t.replace('if (cc) return countryWords_(f, x, cc);', ''), /* a UK stage on a Brazilian card */
+const PLANTS = { land: t => t.replace(/ *if \(act\.t === 'add' && typeof pathOtherLand_[^\n]*\n/, ''), /* a country chosen under a UK stage keeps it (a dead tap) */
+  ukstage: t => t.replace('if (cc) return countryWords_(f, x, cc);', ''), /* a UK stage on a Brazilian card */
   order: t => t.replace('if (step.school && countryFirst()) return;', '').replace("|| (x && !x.dfe && !x.paper_id && stageLand_(x.key_stage || x.keystage || x.level))", '') /* a stage step before the country step (and no stage telling its country, shell.js stageLand_, which alone puts the country first here) */ };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -22,9 +23,12 @@ async function page(plant) {
     const own = (cc) => { const name = new Intl.DisplayNames([lang_()], { type: 'region' }).of(cc); STUFF.filters = base.concat([{ detail: 'country', value: name }]); DETAIL_PAINT_++;
       const items = kept_(all), words = {}; school.forEach(d => { const F = detailDef_(d); if (F) words[d] = [...new Set([].concat(...items.map(x => detailOwn_(F, x))))]; });
       const out = { n: items.length, words }; STUFF.filters = base.slice(); DETAIL_PAINT_++; return out; };
+    /* Brazil chosen under KS3 lands on Brazil's own stages: the UK stage is taken off, the rest kept; the UK chosen keeps it */
+    const nm = cc => new Intl.DisplayNames([lang_()], { type: 'region' }).of(cc), under = [{ detail: 'subject', value: 'Maths' }, { detail: 'keyStage', value: 'KS3' }];
+    const onBr = pathReduce_({ base: under }, { t: 'add', detail: 'country', value: nm('BR') }).base.map(c => c.detail).join(), onUk = pathReduce_({ base: under }, { t: 'add', detail: 'country', value: nm('GB') }).base.map(c => c.detail).join();
     const br = own('BR'), uk = own('GB');
     const brUK = [].concat(...Object.values(br.words)).filter(v => UKW.has(v)), brOwn = new Set(SHARED_SETTINGS.school.br.years.map(y => y.stage));
-    return { ci, early, br: { n: br.n, uk: brUK, stages: br.words.keyStage || [], bad: (br.words.keyStage || []).filter(v => !brOwn.has(v)) }, uk: { n: uk.n, stages: uk.words.keyStage || [] } }; });
+    return { ci, early, onBr, onUk, br: { n: br.n, uk: brUK, stages: br.words.keyStage || [], bad: (br.words.keyStage || []).filter(v => !brOwn.has(v)) }, uk: { n: uk.n, stages: uk.words.keyStage || [] } }; });
   SB.closeAll && SB.closeAll(); return r;
 }
 function faults(plant) {
@@ -34,6 +38,8 @@ function faults(plant) {
   const out = [];
   if (s.ci === -1) out.push('the Country step is not offered under Maths › @family');
   if (s.early.length) out.push('asked before the country: ' + s.early.join(', '));
+  if (s.onBr !== 'subject,country') out.push('Brazil chosen under KS3 does not land on Brazil\'s own stages (the path: ' + s.onBr + ')');
+  if (s.onUk !== 'subject,keyStage,country') out.push('the United Kingdom chosen under KS3 loses its key stage (the path: ' + s.onUk + ')');
   if (!s.br.n) out.push('choosing Brazil keeps no card');
   if (s.br.uk.length) out.push('a UK school word under Brazil: ' + s.br.uk.join(', '));
   if (!s.br.stages.length) out.push('Brazil\'s cards say no stage of Brazil\'s own'); else if (s.br.bad.length) out.push('a stage under Brazil not Brazil\'s own: ' + s.br.bad.join(', '));
@@ -41,7 +47,7 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a key stage is asked before the country, or a UK stage is said under Brazil', pass: 'Country first; Brazil says its own stages, the UK its key stages',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'a UK stage on a Brazilian card', kind: 'ukstage' }, { what: 'a stage step before the country step', kind: 'order' }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'a UK stage on a Brazilian card', kind: 'ukstage' }, { what: 'a stage step before the country step', kind: 'order' }, { what: 'Brazil under KS3 keeping KS3', kind: 'land' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const pl = process.argv[2] && module.exports.breaks.find(b => b.kind === process.argv[2]); const f = faults(pl); f.forEach(x => console.error('country-stage: ' + x)); console.log('country-stage: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
