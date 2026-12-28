@@ -323,6 +323,13 @@ function validate(row, file) {
     }
   }
 
+  /* A STORED LEVEL IS IN ENGLISH (audit, 26 Dec: "Nível de leitura 1" on the en-GB site; was tools/checks/level-english.js): a live question's
+     web_level is its ladder's English words and a step ("Level 3", "Reading level 2"); the page says it in the viewer's language. */
+  if (file === 'questions' && S(row.active) !== 'False' && S(row.web_level)) {
+    const W = require('./one-settings.js').values().words, ok = new RegExp('^(Level|' + W.words['rd-level'] + ') \\d+$');
+    if (!ok.test(S(row.web_level))) bad('web-level', 'web_level', 'web_level ' + JSON.stringify(S(row.web_level)) + ' is not stored in English');
+  }
+
   /* No lib_pending rule: the marker stays on once the words arrive (docs/library.md), so its presence says nothing. */
   return out;
 }

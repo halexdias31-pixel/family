@@ -30,6 +30,8 @@ function run(read, tracked, plant) {
     const bare = needed(rd).filter(w => { const s = typeof C.say === 'function' ? String(C.say(w)) : w; return s.split(', ').some(p => p.indexOf(MARK) < 0 && !/^\d+$/.test(p)); });
     if (bare.length) out.push(lang + ': ' + bare.length + ' Finder word(s) left in English: ' + bare.slice(0, 15).join(' | ') + ' (should: add each to settings.json words.derived.' + lang + ')');
   }
+  /* A LEVEL'S LADDER WORD (web_level "Reading level 2", was tools/checks/level-english.js): said in every language the site translates to. */
+  Object.keys(W.translations || {}).forEach(l => { if (typeof ((W.derived || {})[l] || {})[String(W.words['rd-level']).toLowerCase()] !== 'string') out.push('"' + W.words['rd-level'] + '" has no ' + l + ' word in words.derived'); });
   return out;
 }
 module.exports = { run, fail: 'a word the Finder shows (a subject, an activity, a closed value) has no word in a language the site speaks',
