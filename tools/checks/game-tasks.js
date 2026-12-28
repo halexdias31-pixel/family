@@ -37,8 +37,7 @@ async function page(plant) {
     const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
     const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
     const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
-    const diag = raceRoads_({ pts: [0, 0, 0, 0, 10000, 0], roads: [['Made-up Lane', 'residential', 80, 0, 0, [0, 1], 0]] }), up = raceStart_(diag); for (let i = 0; i < 60; i++) raceStep_(up, diag, { up: true });
-    return { memberOwn, upM: up.m, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
+    return { memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
   }, ownTasks);
   /* THE OWNER'S SIGN-IN PLAYS THE FILE (stand-ins: the backend's answer, jsnes and EmulatorJS): a tap on the card's own game fetches that file and starts its emulator */
   r.ownPlay = await pg.evaluate(async own => { const seen = { asked: [], rom: 0, frames: 0, ejs: null }, was = USER, wasApi = api;
@@ -52,7 +51,7 @@ async function page(plant) {
     USER = was; api = wasApi; return out; }, ownTasks);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate', 'nopad', 'heading', 'nofetch'];
+const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate', 'nopad', 'nofetch'];
 /* THE OWNER'S GAMES ARE REFUSED BY THE BACKEND to anyone else (backend/games-drive.gs postGames_ run on stand-ins): a tutor's request and a
    guest's are refused before Drive is touched; the owner's lists. And no game file is ever in the repository (so never on the Pages site). */
 function ownBackend_(read, plant) {
@@ -70,6 +69,10 @@ function ownBackend_(read, plant) {
   const ok = C.postGames_({ personId: 'owner' }); if (!ok || !ok.games || ok.games.length !== 1) out.push('the owner is not listed the games in their own Drive: ' + JSON.stringify(ok));
   return out;
 }
+/* THE CAR STARTS ALONG ITS ROAD (live walk, 28 Dec): js/games.js's racer, pure, on a made-up road running north, driven 60 steps */
+function raceUp_(read, plant) { const vm = require('vm'), C = {}, g = (PLANTS[plant] || (t => t))(read('js/games.js'));
+  vm.createContext(C); vm.runInContext(['const RACE_ =', 'const raceRoads_ =', 'const raceOnRoad_ =', 'const raceStep_ =', 'const raceStart_ ='].map(h => { const a = g.indexOf(h), e = [g.indexOf('\nconst ', a + 1), g.indexOf('\n/*', a), g.indexOf('\nfunction ', a)].filter(i => i > 0); return g.slice(a, Math.min(...e)); }).join('\n')
+    + "\nconst d = raceRoads_({ pts: [0, 0, 0, 0, 10000, 0], roads: [['Made-up Lane', 'residential', 80, 0, 0, [0, 1], 0]] }), car = raceStart_(d); for (let i = 0; i < 60; i++) raceStep_(car, d, { up: true }); this.m = car.m;", C); return C.m; }
 function faults(read, plant, tracked) {
   const out0 = ownBackend_(read, plant);
   const exts = Object.keys(JSON.parse(read('data/settings/settings.json')).games.systems), files = (tracked || []).concat(plant === 'romfile' ? ['data/made-up.nes'] : []);
@@ -82,7 +85,8 @@ function faults(read, plant, tracked) {
   if (!games.some(x => x.activity === 'ownGame')) out0.push('no game of the owner\'s own is its own card');
   games.filter(x => x.activity === 'ownGame').forEach(x => { const sw = plant === 'shared' ? ['$guest'] : [].concat(x.sharedWith || []); if (sw.length) out0.push('the owner\'s own game ' + x.id + ' is shared with ' + sw.join()); if (!x.ownFile) out0.push('the owner\'s own game ' + x.id + ' names no file');
     if ((plant === 'unmade' ? '' : x.madeBy) !== '$site') out0.push('the owner\'s own game ' + x.id + ' is not made by the site\'s account, so every signed-in account is drawn its empty card (live walk, 28 Dec)'); });
-  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade'].indexOf(plant) !== -1) return out0;
+  if (!(raceUp_(read, plant) > 50)) out0.push('the racer\'s car does not start facing along its road, so a held finger drives it off');
+  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade', 'heading'].indexOf(plant) !== -1) return out0;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
@@ -95,7 +99,6 @@ function faults(read, plant, tracked) {
   const smb = (g.ownerOwn || []).find(o => /emu-own/.test(o.html)); if (!smb || !/emu-pad/.test(smb.html)) out.push('the owner\'s console game has no buttons to press on a phone');
   if (g.race.len !== 1000) out.push('the racer does not read a map\'s roads in metres: ' + JSON.stringify(g.race));
   if (!(g.race.onM > 50) || !(g.race.offX < g.race.onX - 10) || g.race.offM) out.push('the racer\'s car does not drive on the road and slow off it: ' + JSON.stringify(g.race));
-  if (!(g.upM > 50)) out.push('the racer\'s car does not start facing along its road, so a held finger drives it off: ' + g.upM);
   Object.keys(g.ownPlay || {}).forEach(id => { const o = g.ownPlay[id]; if (!/^made-up-/.test(o.asked || '') || !(o.frames || /^\w+:true$/.test(o.ejs || ''))) out.push('a tap on the owner\'s ' + id + ' does not fetch its file and start the emulator: ' + JSON.stringify(o)); });
   if (!Object.keys(g.ownPlay || {}).length) out.push('no owner game was played through a sign-in with stand-ins');
   if (/geolocation/.test(read('js/games.js'))) out.push('a game asks where the player is (owner, 13 Dec: public maps only, no location)');
