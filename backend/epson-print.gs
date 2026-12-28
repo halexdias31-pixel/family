@@ -21,7 +21,7 @@ function epsonAnswer_(body, v) {
   let blob = null;
   try { blob = epsonBlobOf_(body); } catch (e) { return { error: text_('err-not-found'), why: 'file' }; }
   if (!blob) return { error: text_('err-not-found'), why: 'file' };
-  const sent = mailSend_({ to, subject: S(body.words).slice(0, LINE_MAX) || BRAND_NAME, body: BRAND_NAME, name: BRAND_NAME, attachments: [blob] }, false);
+  const sent = mailSend_({ to, print: EPSON_PROP_, subject: S(body.words).slice(0, LINE_MAX) || BRAND_NAME, body: BRAND_NAME, name: BRAND_NAME, attachments: [blob] }, false);
   if (sent === false) return { error: text_('err-not-authorised'), why: 'mail' }; /* the one mail switch is off (settings.json mail.send) */
   return { ok: true, said: text_('epson-sent') };
 }
