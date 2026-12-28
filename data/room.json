@@ -1,12 +1,12 @@
 {
- "say": "THE ROOM ORGANISER'S EXAMPLE ROOM AND RULES (owner, 21 Dec): plain numbers (cm, kg) read by js/view.js roomTask_. Its objects, units and surfaces are the room a person starts from (saved as roomText_'s numbers); each person changes it by pictures. kg, uses, reach, headroom, weights and defaults are the rules every room is arranged by. shapes: each kind of object as a few 3D parts (b a box, c an upright cylinder) at [x, y, z, w, d, h] as parts of its own width, depth and height; a name's, else its group's, else box.",
+ "say": "THE ROOM ORGANISER'S EXAMPLE ROOM AND RULES (owner, 21 Dec): plain numbers (cm, kg) read by js/view.js roomTask_. Its objects, units and surfaces are the room a person starts from (saved as roomText_'s numbers); each person changes it by pictures. kg, uses, reach, headroom, weights and defaults are the rules every room is arranged by. shapes: each kind of object as a few 3D parts (b a box, c an upright cylinder) at [x, y, z, w, d, h] as parts of its own width, depth and height; a name's, else its group's, else box. kinds: further kinds one can add (an add tag each), not in the example room. A surface ', walkway' is floor to keep clear; an object ', now N' says where it stands now (drawn as it is, then arranged); ', on N' fixes it there.",
  "kg": {"light":1,"medium":5,"heavy":15},
  "uses": {"daily":3,"weekly":1,"rarely":0},
  "reach": {"low":70,"high":165},
  "headroom": 5,
  "passes": 40,
  "minGap": 15,
- "weights": {"fits":100,"heavyLow":3,"together":8,"reach":2,"headroom":1},
+ "weights": {"fits":100,"heavyLow":3,"together":8,"reach":2,"headroom":1,"clear":1},
  "defaults": {"base":10,"shelfKg":25,"surfaceKg":40,"clear":60},
  "units": [
   {"name": "Left shelves", "base": 10, "height": 180, "shelves": [
@@ -67,6 +67,33 @@
   "stationery pot": [["c",0,0,0,1,1,0.6],["b",0.3,0.4,0.6,0.05,0.05,0.4],["b",0.55,0.3,0.6,0.05,0.05,0.35],["b",0.45,0.6,0.6,0.05,0.05,0.3]],
   "desk lamp": [["c",0,0,0,1,1,0.06],["b",0.45,0.45,0.06,0.1,0.1,0.55],["b",0.45,0.45,0.55,0.45,0.1,0.08],["c",0.6,0.3,0.35,0.4,0.4,0.25]],
   "board games": [["b",0,0,0,1,1,0.3],["b",0.05,0.05,0.3,0.9,0.9,0.25],["b",0,0,0.55,1,1,0.45]],
-  "keepsakes box": [["b",0,0,0,1,1,0.6],["b",0,0.2,0.6,1,0.6,0.4]]
- }
+  "keepsakes box": [["b",0,0,0,1,1,0.6],["b",0,0.2,0.6,1,0.6,0.4]],
+  "barbell": [["b",0,0.45,0.45,1,0.1,0.1],["b",0.1,0,0,0.05,1,1],["b",0.85,0,0,0.05,1,1],["b",0.15,0.3,0.3,0.03,0.4,0.4],["b",0.82,0.3,0.3,0.03,0.4,0.4]],
+  "weight bench": [["b",0.05,0.1,0,0.1,0.8,0.06],["b",0.85,0.1,0,0.1,0.8,0.06],["b",0.07,0.4,0.06,0.06,0.2,0.74],["b",0.87,0.4,0.06,0.06,0.2,0.74],["b",0,0.2,0.8,1,0.6,0.2]],
+  "floor mattress": [["b",0,0,0,1,1,0.7],["b",0.02,0.1,0.7,0.2,0.8,0.3]],
+  "wardrobe": [["b",0,0,0,1,1,0.05],["b",0,0,0.05,0.65,1,0.95],["b",0.68,0,0.05,0.32,1,0.95],["b",0.2,0.98,0.2,0.25,0.02,0.6],["b",0.72,0.98,0.1,0.24,0.02,0.12],["b",0.72,0.98,0.25,0.24,0.02,0.12],["b",0.72,0.98,0.4,0.24,0.02,0.12]],
+  "steel shelving unit": [["b",0,0,0,0.04,0.08,1],["b",0.96,0,0,0.04,0.08,1],["b",0,0.92,0,0.04,0.08,1],["b",0.96,0.92,0,0.04,0.08,1],["b",0,0,0.05,1,1,0.03],["b",0,0,0.28,1,1,0.03],["b",0,0,0.51,1,1,0.03],["b",0,0,0.74,1,1,0.03],["b",0,0,0.97,1,1,0.03]],
+  "storage box": [["b",0,0,0,1,1,0.92],["b",-0.02,-0.02,0.92,1.04,1.04,0.08],["b",0.45,-0.03,0.92,0.1,1.06,0.09]],
+  "storage": [["b",0,0,0,1,1,0.92],["b",-0.02,-0.02,0.92,1.04,1.04,0.08],["b",0.45,-0.03,0.92,0.1,1.06,0.09]],
+  "pet carrier": [["b",0,0,0,1,1,0.45],["b",0.04,0.04,0.45,0.92,0.92,0.4],["b",0.12,0.12,0.85,0.76,0.76,0.08],["b",0.35,0.4,0.93,0.3,0.2,0.07],["b",0.98,0.2,0.15,0.03,0.6,0.6]],
+  "3d printer": [["b",0,0,0,1,1,0.08],["b",0,0.42,0.08,0.08,0.16,0.92],["b",0.92,0.42,0.08,0.08,0.16,0.92],["b",0,0.42,0.9,1,0.16,0.1],["b",0.12,0.08,0.22,0.76,0.84,0.04],["b",0.42,0.32,0.55,0.16,0.3,0.15]],
+  "speaker": [["b",0,0,0,1,1,1],["c",0.15,0.9,0.25,0.25,0.1,0.5],["c",0.6,0.9,0.25,0.25,0.1,0.5]],
+  "football": [["c",0.2,0.2,0,0.6,0.6,0.15],["c",0,0,0.15,1,1,0.7],["c",0.2,0.2,0.85,0.6,0.6,0.15]],
+  "delivery bag": [["b",0,0,0,1,1,1],["b",0.2,0.45,1,0.05,0.1,0.15],["b",0.75,0.45,1,0.05,0.1,0.15],["b",0.2,0.45,1.12,0.6,0.1,0.04]],
+  "bed": [["b",0,0,0,1,1,0.7],["b",0.02,0.1,0.7,0.2,0.8,0.3]]
+ },
+ "walkway": 30,
+ "kinds": [
+  {"name":"Barbell","w":150,"d":30,"h":30,"weight":"heavy","group":"sport","use":"weekly"},
+  {"name":"Weight bench","w":110,"d":45,"h":45,"weight":"heavy","group":"sport","use":"weekly"},
+  {"name":"Floor mattress","w":190,"d":90,"h":20,"weight":"heavy","group":"bed","use":"daily"},
+  {"name":"Wardrobe","w":100,"d":60,"h":200,"weight":"heavy","group":"clothes","use":"daily"},
+  {"name":"Steel shelving unit","w":90,"d":45,"h":180,"weight":"heavy","group":"furniture","use":"rarely"},
+  {"name":"Storage box","w":40,"d":30,"h":30,"weight":"light","group":"storage","use":"rarely"},
+  {"name":"Pet carrier","w":50,"d":32,"h":32,"weight":"light","group":"storage","use":"rarely"},
+  {"name":"3D printer","w":50,"d":45,"h":50,"weight":"heavy","group":"electronics","use":"weekly"},
+  {"name":"Speaker","w":18,"d":7,"h":7,"weight":"light","group":"electronics","use":"daily"},
+  {"name":"Football","w":22,"d":22,"h":22,"weight":"light","group":"sport","use":"weekly"},
+  {"name":"Delivery bag","w":45,"d":30,"h":40,"weight":"light","group":"storage","use":"weekly"}
+ ]
 }
