@@ -15,7 +15,7 @@ const WORK_TITLES_ = new Set();
 let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), unheard: new Set(), askedTwice: new Set(), index: null, books: [], slices: {}, words: {}, lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), unheard: new Set(), index: null, books: [], slices: {}, words: {}, lazy: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -387,7 +387,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); else if (!tasks[t] && !LEARN.askedTwice.has(t)) { LEARN.askedTwice.add(t); LEARN.unheard.add(t); learnHearAgain_(t); } /* SAID MISSING IS ASKED ONCE MORE (deploy walk, 28 Dec: a Mark scheme said missing while an import moved rows stayed empty for the visit) */ } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
   const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
