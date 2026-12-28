@@ -15,8 +15,12 @@ function run(text, tracked, plant) {
   const rows = (plant && plant.words ? cs => cs.map(c => ({ id: c.row_id, html: '<p>Retired.</p>', card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })) : P.retireRows)([
     { row_id: 'Q-AQA-7677-2206-1-02', paper_id: 'P-AQA-7677-2206-1', kind: 'question', marks: '12' }, { row_id: 'D-P-AQA-7677-2206-1', paper_id: 'P-AQA-7677-2206-1', kind: 'document' }]);
   if (!rows.every(r => B.$('libMachineRowOk_(' + JSON.stringify(r) + ')') === true)) out.push('a retired card is refused by the Ledger\'s door');
+  /* and a retired paper whose shared starts stayed active is made again, not left between held and made (walk, 28 Dec: 7677 2206-1 off the site) */
+  const pid = 'P-AQA-7677-2206-1', mf = plant && plant.starts ? (a, c, sc) => P.mintFrom(a.map(r => (r.kind === 'preamble' ? Object.assign({}, r, { kind: 'question' }) : r)), c, sc) : P.mintFrom;
+  const M = mf([{ row_id: 'Q-AQA-7677-2206-1-02', paper_id: pid, kind: 'preamble', active: 'True' }, { row_id: 'Q-AQA-7677-2206-1-021', paper_id: pid, kind: 'question', active: 'False' }, { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'False' }], null, null);
+  if (M.papers.has(pid)) out.push('a retired paper held by a shared start alone is never made again');
   return out;
 }
-module.exports = { run, breaks: [{ what: 'nothing made again', never: true }, { what: 'a document card sent with words', words: true }], fail: 'a machine paper stays misread', pass: 'a machine paper whose fixed read differs is made again' };
+module.exports = { run, breaks: [{ what: 'nothing made again', never: true }, { what: 'a document card sent with words', words: true }, { what: 'a shared start holding its paper', starts: true }], fail: 'a machine paper stays misread', pass: 'a machine paper whose fixed read differs is made again' };
 if (require.main === module) { const o = run(), caught = module.exports.breaks.every(b => run(null, null, b).length);
   o.forEach(x => console.error('remint: ' + x)); console.log('remint: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

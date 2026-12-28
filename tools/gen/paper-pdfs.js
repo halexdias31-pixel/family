@@ -686,7 +686,9 @@ function mintFrom(all, chain, school) {
   /* A RETIRED PAPER (every row inactive: read short, job papers-short-7dec) is made again when it now reads whole: its ids are reused (the
      import replaces each by id, active again, full words), and an old part the new read lacks stays inactive. A paper with any active row is held. */
   const live = all.filter(r => r.active !== 'False');
-  const papers = new Set(live.map(r => r.paper_id).concat(live.map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
+  /* (a paper is held by its questions and its document card: a shared start left active, kind preamble, holds none; walk, 28 Dec: AQA 7677
+     2206-1 retired to be made again kept its two passage starts, so it was neither held nor made, and left the site) */
+  const papers = new Set(live.filter(r => r.kind === 'question' || r.kind === 'document').map(r => r.paper_id).concat(live.filter(r => r.kind === 'question').map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
   /* (every held subject is one a cover may name, whatever its papers' ids: "English", held on generated papers, names the STA's English tests) */
   all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = PID.head(r.kind === 'document' && r.paper_id); if (!m) return;
@@ -826,8 +828,14 @@ function bookletText(raw) {
 /* A RIGHT-TO-LEFT BOOKLET READ IN LOGICAL ORDER (tools/rtl-text.py): a booklet whose text holds Hebrew is read by its spans, each point on its
    letter, never by position; any other by pdfText. tools/checks/rtl-heads.js */
 const HEBREW = /[\u05d0-\u05ea]/;
-const rtlText = f => { const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); return r.status ? '' : r.stdout; };
+const rtlText = f => { const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); if (r.status || r.error) { console.log('::warning::tools/rtl-text.py could not read ' + path.basename(f) + ': ' + String(r.error || r.stderr || '').trim().split('\n').pop()); return ''; } return r.stdout; }; /* (said, never quiet: papers run 28 Dec sent no booklet anew) */
 const rtlOr = f => { const t = pdfText(f); return HEBREW.test(t) ? rtlText(f) || t : t; };
+/* (its reading kept beside the paper's text, <file>.rtl.txt, as the text is: a later run keeps only text, the PDF gone, so the PDF is fetched
+   again once to read it; the papers run of 28 Dec read the booklets' old text so, and sent none) */
+const rtlBooklet = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.rtl.txt'; if (!HEBREW.test(t)) return t;
+  if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
+  if (!fs.existsSync(f)) FETCH.to(url, f);
+  const r = rtlText(f); if (r) fs.writeFileSync(c, r); return r || t; };
 let insertCards_ = null;
 const insertIdOf = pid => {
   if (!insertCards_) { insertCards_ = new Map(); try { require(path.join(ROOT, 'tools/lib/insert-cards.js')).all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
@@ -1131,7 +1139,7 @@ async function words_main(argv) {
        and the read gives every part its marks, its cards are retired (inactive, kept in the Ledger's backup) and the next run makes it again
        from the read, as a paper read whole as one part is (above). tools/checks/remint.js */
     if (miss.length && remintable(held.get(pid), got, id => machineCard.get(id)) && machineCard.get('D-' + pid)) {
-      retireRows(held.get(pid).concat([machineCard.get('D-' + pid)]).map(x => machineCard.get(x.row_id) || x)).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
+      retireRows(held.get(pid).concat([machineCard.get('D-' + pid)], all.filter(r => r.kind === 'preamble' && r.active !== 'False' && paperOfRow(r) === pid)).map(x => machineCard.get(x.row_id) || x)) /* (its shared starts with it) */.forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
       console.log('paper-parse --words: ' + pid + ': its machine cards no longer match its read (' + miss.length + ' unmatched): retired, to be made again'); continue; }
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
@@ -1221,7 +1229,7 @@ async function words_main(argv) {
      because their papers' questions were held back) */
   /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
   for (const pid of new Set([...paperOf.values(), ...pidsRead])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
-    try { const t = bookletText(rtlOr(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
+    try { const t = bookletText(await rtlBooklet(e.url, path.join(CACHE, pid + '.insert.pdf'))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
@@ -1274,4 +1282,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
