@@ -8,6 +8,7 @@ const fs = require('fs'), path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, 'send-packs.js'), 'utf8');
 const PLANTS = {
   resend: ["DROPPED.test(d.error) || !BUSY.test(d.error)", "!BUSY.test(d.error) && !DROPPED.test(d.error)"],
+  ids: ["ROW_HEADS.some(p => id === p + b || id.startsWith(p + b + '-'))", "id.indexOf(k) !== -1"],
   whole: ["Object.fromEntries(keys.map(k => [k, sentRec[k]]))", "sentRec"],
 };
 function load(plant) {
@@ -16,11 +17,11 @@ function load(plant) {
   return m.exports;
 }
 async function check(plant) {
-  const S = load(plant), papers = Array.from({ length: 9 }, (_, i) => 'P-X-' + i), rec = Object.fromEntries(papers.map(p => [p, 'h' + p]));
-  const pack = { version: 1, files: { questions: [].concat(...papers.map(p => [{ id: 'Q-' + p + '-01' }, { id: 'Q-' + p + '-02' }, { id: 'D-' + p }])) } };
+  const S = load(plant), papers = Array.from({ length: 12 }, (_, i) => 'P-X-' + i), rec = Object.fromEntries(papers.map(p => [p, 'h' + p]));
+  const pack = { version: 1, files: { questions: [].concat(...papers.map(p => [{ id: 'Q-' + p.slice(2) + '-01' }, { id: 'Q-' + p.slice(2) + '-02' }, { id: 'D-' + p }] /* as the reader names them: Q-X-1-01, D-P-X-1 (P-X-1 and P-X-11 both) */)) } };
   const CAP = 2, got = new Map(), landed = {}, dropped = new Map(), out = []; let busy = 1, calls = 0, last = '';
   const post = async p => {
-    calls++; const rows = p.files.questions, ps = new Set(rows.map(r => r.id.replace(/^[QD]-/, '').replace(/-0\d$/, '')));
+    calls++; const rows = p.files.questions, ps = new Set(rows.map(r => r.id.replace(/^Q-/, 'P-').replace(/^D-/, '').replace(/-0\d$/, '')));
     if (calls > papers.length * 4) return { error: 'no answer' };
     if (busy-- > 0) return { error: 'busy (lock held)' };
     const set = [...ps].sort().join();
