@@ -193,7 +193,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
   const fs = require('fs'), path = require('path'), Mod = require('module'), R = require('../../js/lego-recog.js'), K = R.K, keep = K.boxShare;
   let LC = require('../../js/lego-check.js');
   if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
-    m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why);'), f); LC = m.exports; }
+    m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9, why && why.box);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why);'), f); LC = m.exports; }
   if (plant && plant.anyPatch) K.boxShare = 0;
   const keepRamp = K.bgRamp; K.bgRamp = Infinity; // the scene's light falls off so the plain sheet reads it wrong: left unleveled, so the order is what is tested
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
@@ -259,3 +259,28 @@ module.exports.run = (text, tracked, plant) => { const bad = _run18(text, tracke
   } catch (e) { bad.push('the light from the sheet: ' + e.message); } finally { R.K.bgRamp = keep; }
   return bad; };
 module.exports.breaks.push({ what: 'the sheet light not leveled', levelOff: true });
+
+/* AND THE BOX FINDER'S GATE COMES FROM THE DATA WORKFLOW TOO (28 Dec): tools/lego-sure-merge.js --edges writes box.share as the widest walls any
+   shard's sheet photos fooled the box finder with, never under K.boxShare (the strictest), and js/lego-recog.js scaleFromBox uses why.boxShare. */
+const _run19 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run19(text, tracked, plant);
+  const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process'), R = require('../../js/lego-recog.js'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'box-'));
+  try { const e = o => JSON.stringify(Object.assign({ outside: 0.02, photos: 30, right: 20, wrong: 2, none: 8 }, o)), K = R.K;
+    fs.writeFileSync(path.join(d, 's.json'), JSON.stringify({ agree: 0, margin: 0.1, tol: { completeAt: 0, incompleteAbove: 2 }, sets: 1, batches: 1 }));
+    fs.writeFileSync(path.join(d, 'a.json'), e({ box: K.boxShare + 0.1 })); fs.writeFileSync(path.join(d, 'b.json'), e({ box: K.boxShare + 0.2 })); fs.writeFileSync(path.join(d, 'c.json'), e({ box: 0.1 }));
+    let tool = path.join(__dirname, '..', 'lego-sure-merge.js');
+    if (plant && plant.boxLoose) { tool = path.join(d, 'm.js'); fs.writeFileSync(tool, fs.readFileSync(path.join(__dirname, '..', 'lego-sure-merge.js'), 'utf8').replace("require('../js/lego-recog.js')", 'require(' + JSON.stringify(path.join(__dirname, '..', '..', 'js', 'lego-recog.js')) + ')').replace('Math.max(Rec_K().boxShare, ...E.map(e => e.box || 0))', 'Math.min(...E.map(e => e.box || 0))')); }
+    const run = (...f) => { fs.rmSync(path.join(d, 'o.json'), { force: true }); const r = spawnSync(process.execPath, [tool, '--out', path.join(d, 'o.json'), '--sheet', path.join(d, 's.json'), '--edges', ...f.map(x => path.join(d, x))], { encoding: 'utf8' }); return r.status === 0 ? JSON.parse(fs.readFileSync(path.join(d, 'o.json'), 'utf8')) : null; };
+    const o1 = run('a.json', 'b.json'), o2 = run('c.json');
+    if (!o1 || !o1.box || Math.abs(o1.box.share - (K.boxShare + 0.2)) > 1e-9) bad.push('tools/lego-sure-merge.js --edges: the box gate is not the widest walls any part was fooled by: ' + JSON.stringify(o1 && o1.box));
+    if (!o2 || !o2.box || o2.box.share < K.boxShare) bad.push('tools/lego-sure-merge.js --edges: the box gate fell under K.boxShare: ' + JSON.stringify(o2 && o2.box));
+    // the gate passed in is used: a box spanning the whole photo is refused when the gate asks for more than it spans
+    const W = 300, H = 250, p = new Uint8ClampedArray(W * H * 4), b = [20, 20, 280, 20 + 260 * K.rub9[1] / K.rub9[0]];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wall = (Math.abs(x - b[0]) < 2 || Math.abs(x - b[2]) < 2) && y >= b[1] && y <= b[3] || (Math.abs(y - b[1]) < 2 || Math.abs(y - b[3]) < 2) && x >= b[0] && x <= b[2]; p.set((wall ? [90, 90, 95] : [236, 236, 240]).concat(255), (y * W + x) * 4); }
+    const img = { w: W, h: H, ch: 4, data: p }, w0 = {}, ok = R.scaleFromBox(img, R.RULERS.rub9, w0);
+    const scale = plant && plant.boxGateIgnored ? (i, m, w) => R.scaleFromBox(i, m) : R.scaleFromBox;
+    if (ok && w0.share > 0 && scale(img, R.RULERS.rub9, { boxShare: w0.share + 0.01 })) bad.push('js/lego-recog.js scaleFromBox: the gate measured by the data workflow (why.boxShare) is not the one used');
+    if (!ok) bad.push('js/lego-recog.js scaleFromBox: a plain box filling the photo was not read (the box gate check has nothing to test)');
+  } catch (e) { bad.push('the box finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  return bad; };
+module.exports.breaks.push({ what: 'the loosest box gate kept', boxLoose: true }, { what: 'the measured box gate ignored', boxGateIgnored: true });

@@ -5,6 +5,7 @@
    sure.json's `textured` (js/lego-check.js sure and evaluate use them for a photo read as textured). A run that wrote nothing, or a gate any run
    could not set, leaves `textured` unset: never sure there. Usage: node tools/lego-sure-merge.js <sure.json> <textured run file>... */
 'use strict';
+const Rec_K = () => require('../js/lego-recog.js').K;
 const fs = require('fs');
 function merge(runs) {
   if (!runs.length || runs.some(r => !r || r.agree == null || r.margin == null || !r.tol)) return null;
@@ -25,6 +26,7 @@ if (require.main === module) {
   const ph = list('--photo'); if (ph.length) S.photo = merge(ph.map(read));
   /* --edges: the sheet finder's gate (tools/lego-edges.js), the strictest (smallest) of its parts; a part missing or unset publishes nothing */
   const ed = list('--edges'); if (ed.length) { const E = ed.map(read); if (E.some(e => !e || typeof e.outside !== 'number')) { console.error('lego-sure-merge: an edges part is missing or set no gate: nothing published'); process.exit(1); }
+    S.box = { share: Math.max(Rec_K().boxShare, ...E.map(e => e.box || 0)) }; // the box's walls must span more than any it was fooled by: the strictest
     S.edges = { outside: Math.min(...E.map(e => e.outside)), photos: E.reduce((t, e) => t + e.photos, 0), right: E.reduce((t, e) => t + e.right, 0), wrong: E.reduce((t, e) => t + e.wrong, 0), none: E.reduce((t, e) => t + e.none, 0), parts: E.length }; }
   fs.writeFileSync(out, JSON.stringify(S)); console.log('lego-sure-merge: ' + JSON.stringify(S));
 }

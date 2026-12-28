@@ -335,7 +335,7 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
   // THE SCALE FROM THE BOX (owner: the same known transparent box every time): its walls are long straight faint lines, so the outermost
   // rows and columns where at least K.wallShare of the pixels differ from the sheet are its inner edges; the box's stated inner size over
   // their spacing is millimetres a pixel. boxMm: [long side, short side] (a fact only the owner can give). Null when no walls are found.
-  function scaleFromBox(img, boxMm) {
+  function scaleFromBox(img, boxMm, why) {
     var seg = segment(img, { minPx: 1 }), w = seg.w, h = seg.h, col = new Float32Array(w), row = new Float32Array(h), x, y;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (seg.label[y * w + x] >= 0) { col[x]++; row[y]++; }
     var edge = function (a, n, len) { var lo = -1, hi = -1; for (var i = 0; i < n; i++) if (a[i] >= K.wallShare * len) { if (lo < 0) lo = i; hi = i; } return [lo, hi]; };
@@ -343,7 +343,9 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
     var pw = cx[1] - cx[0], ph = ry[1] - ry[0], big = Math.max(pw, ph), small = Math.min(pw, ph);
     // (not the recommended box unless its walls make the box's own shape: rows full of anything else, a pile or another box, are not walls)
     if (Math.abs(big / small / (boxMm[0] / boxMm[1]) - 1) > K.boxAspectTol) return null;
-    if (pw < w * K.boxShare || ph < h * K.boxShare) return null;
+    // (the share the walls must span: sure.json's box.share as the data workflow measured it, passed in why.boxShare, else K.boxShare; why.share says it)
+    var share = Math.min(pw / w, ph / h), need = why && why.boxShare != null ? why.boxShare : K.boxShare; if (why) why.share = share;
+    if (share < need) return null;
     return { mmPerPx: (boxMm[0] / big + boxMm[1] / small) / 2, rect: [cx[0], ry[0], cx[1], ry[1]] };
   }
   // THE RULERS a photo can carry, inner sizes as published, long side first: the recommended box, and a white A4 sheet as the fallback.
