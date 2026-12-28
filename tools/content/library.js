@@ -132,7 +132,7 @@ function seed(name) {
 /* ---------- PULL AND PUSH: the Ledger, through the admin's own token ---------- */
 function api() {
   if (process.env.FAMILY_API) return process.env.FAMILY_API;
-  const m = /const API\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(L.ROOT, 'js', 'data.js'), 'utf8'));
+  const m = /const API\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(L.ROOT, 'js', 'store.js'), 'utf8'));
   if (!m) throw new Error('no API address in js/store.js — set FAMILY_API');
   return m[1];
 }
@@ -305,4 +305,4 @@ async function main(argv) {
   for (const n of names) await run(n);
 }
 
-module.exports = { main, splitGate, splitRow, split, functionVerified, drivePack };
+module.exports = { main, api, splitGate, splitRow, split, functionVerified, drivePack };

@@ -1,5 +1,13 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE TEST PRINT (owner, 28 Dec: printing only may email): access-job-testPrint28Dec.gs, to EPSON_PRINT_EMAIL alone, the address never said. */
+  { id: 'test-print-28dec', proof: () => proofTestPrint_(), retry: true,
+    what: 'one one-page PDF, "@family test print", sent once to the owner\'s printer (the Script Property EPSON_PRINT_EMAIL); the address never said',
+    run: () => tpRun_() },
+  /* THE OWNER'S DRIVE TIDIED (owner, 28 Dec): access-job-driveTidy28Dec.gs, from a private plan file in his Drive; move and rename only. */
+  { id: 'drive-tidy-28dec', proof: () => proofDriveTidy_(), retry: true,
+    what: 'the owner\'s Drive tidied from his private plan file: folders made in My Drive, the listed files and folders moved and renamed (never a kept or @family entry), then the plan file trashed; counts only',
+    run: () => dtRun_() },
   /* A SCRIPT PROPERTY FROM A DRIVE FILE (owner, 27 Dec: more than 50 properties, the settings page read-only): access-job-driveProps27Dec.gs. */
   { id: 'drive-props-27dec', proof: () => proofDriveProps_(), retry: true,
     what: 'each allow-listed Script Property (EPSON_PRINT_EMAIL) set from its private Drive file family-prop-<NAME>.txt, then the file moved to the trash; the value never said',

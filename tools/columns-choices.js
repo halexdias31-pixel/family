@@ -3,7 +3,7 @@
    2024 Q139, 141, 150 and 158 withheld, so the whole paper was never offered). A made-up paper drawn here with pymupdf, its five choices each a
    line holding a Symbol-font glyph ENEM's Symbol font says wrong ("=" read as "O"), read by tools/columns-paper.py with ENEM's own layout
    (data/settings/settings.json): the question is not withheld, its choices come as one picture and the five letters (A) to (E) after it; those
-   letters are the question's choices (js/mark-levels.js markChoices_, the five taps js/learn.js learnAnswerPart_ draws), and through the one
+   letters are the question's choices (js/mark-levels.js markChoices_: a letter typed in the answer box), and through the one
    marker (tools/checks/key-self.js) the key's letter, tapped, is right and another wrong. `--plants`: the old withholding, the letters dropped,
    a letter alone not a choice: each caught. */
 'use strict';

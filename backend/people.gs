@@ -889,9 +889,18 @@ function mailOut_(o) {
   return mailSend_(o, bare);
 }
 /* `viewer`: a redirected parent's email is netted as that parent would read it, so it can be passed on as it stands. */
+function mailPrintOk_(o) {
+  if (!(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.printOnly === true) || !o || o.print !== EPSON_PROP_ || o.cc || o.bcc) return false;
+  const at = epsonAddress_();
+  return !!at && S(o.to).trim() === at;
+}
 function mailSend_(o, bare, viewer) {
   /* THE ONE MAIL SWITCH (owner, 9 Dec; settings.json `mail`): while off, nothing is sent, the refusal is logged, and false comes back. */
-  if (!(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.send)) {
+  /* THE ONE EXCEPTION (owner, 28 Dec; settings.json mail.printOnly): the owner's own print, marked print: EPSON_PROP_, to the Script Property
+     EPSON_PRINT_EMAIL alone (no cc, no bcc), goes even with the switch off. Nothing else does. */
+  const printOk = mailPrintOk_(o);
+  if (o && 'print' in o) delete o.print;
+  if (!printOk && !(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.send)) {
     try { console.log('mail off: not sent (' + S(o && o.subject).slice(0, LINE_MAX) + ')'); } catch (err) { /* logging never stops the caller */ }
     return false;
   }
