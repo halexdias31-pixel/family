@@ -140,3 +140,17 @@ module.exports.run = (text, tracked, plant) => { const bad = _run10(text, tracke
   return bad; };
 module.exports.breaks.push({ what: 'reference download not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: () => [] }) },
   { what: 'shadowed views not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: (o, d, c) => require('../lego-refs.js').budget(o, d, Object.assign({}, c, { litSetMaxBytes: Infinity })) }) });
+/* AND NO RULER IS TAKEN FROM WHAT IS NOT ONE (owner photo, 28 Dec: a cardboard box read as the recommended box, and a sheet run into a pale box wall
+   read as the sheet): walls not in the box's shape are no box, and a sheet with corners on the photo's edge is no sheet (js/lego-recog.js) */
+const _run11 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run11(text, tracked, plant);
+  const R = require('../../js/lego-recog.js'), K = R.K, keep = [K.boxAspectTol, K.sheetEdgeCorners];
+  if (plant && plant.anyBox) K.boxAspectTol = Infinity; if (plant && plant.edgeSheet) K.sheetEdgeCorners = 4;
+  try { const W = 160, H = 150, pic = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set(f(x, y).concat(255), (y * W + x) * 4); return { w: W, h: H, ch: 4, data: d }; };
+    // a near-square block filling the middle: rows and columns full, but not the box's 335 x 210 shape
+    if (R.scaleFromBox(pic((x, y) => x > 20 && x < 140 && y > 10 && y < 140 ? [240, 240, 235] : [120, 90, 60]), R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: walls not in the box\'s shape were taken for the box');
+    // a pale region running off the photo's top edge (two corners on it)
+    if (R.scaleFromSheet(pic((x, y) => x > 40 && x < 120 && y < 130 ? [240, 240, 235] : [120, 90, 60]), R.RULERS.a4)) bad.push('js/lego-recog.js scaleFromSheet: a sheet with corners on the photo\'s edge was taken for the sheet');
+  } catch (e) { bad.push('js/lego-recog.js rulers: ' + e.message); } finally { K.boxAspectTol = keep[0]; K.sheetEdgeCorners = keep[1]; }
+  return bad; };
+module.exports.breaks.push({ what: 'any full rows taken for the box', anyBox: true }, { what: 'a sheet run off the photo taken for the sheet', edgeSheet: true });
