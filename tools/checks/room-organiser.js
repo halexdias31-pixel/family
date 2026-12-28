@@ -12,7 +12,7 @@ const PLANTS = {
   image: t => t.replace("+ solid(boxOf(o), shape) })", "+ '<image href=\"x.svg\" width=\"9\" height=\"9\"></image>' })"),
   flat: t => t.replace("+ solid(boxOf(o), shape) })", "+ faces(boxOf(o)[0], 0, boxOf(o)[2], 1, 1, 1).map(poly).join('') })"),
   same: t => t.replace("return S[String(t.name || '').toLowerCase()] || S[String(t.group || '').toLowerCase()] || S.box", 'return S.box'),
-  noadd: t => t.replace("r.objects.push(Object.assign({}, R.objects[+a.slice(1)], { on: null }));", ''),
+  noadd: t => t.replace("r.objects.push(Object.assign({}, roomKinds_(R)[+a.slice(1)], { on: null, now: null }));", ''),
   nopin: t => t.replace("pin = its.map(it => (it.on >= 1 && it.on <= P.length ? it.on - 1 : null))", 'pin = its.map(() => null)'),
   bigger: t => t.replace("else roomSize_(r, s, a === 'bigger');", ''),
   heavy: t => t.replace('f: ({ L }) => L.reduce((n, l) => n + l.kg * l.top / 100, 0) }', 'f: () => 0 }'),
