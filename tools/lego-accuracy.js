@@ -55,7 +55,7 @@ const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
 console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
 const KSET = arg('--recog', null); // --recog name=value: one of the recogniser's constants (js/lego-recog.js K), for tuning on the tune half
-if (KSET && Rec.K) { const [k, v] = KSET.split('='); Rec.K[k] = +v; console.log('recog', k, '=', v); }
+if (KSET && Rec.K) KSET.split(',').forEach(kv => { const [k, v] = kv.split('='); Rec.K[k] = +v; console.log('recog', k, '=', v); });
 if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; console.log('weight', k, '=', v); }
 
 (async () => {
