@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: word:derive (least work: code does it, not a person) */
-/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json and data/settings/schema.json (TASK_KINDS.schema) (every kind and every facet and its order: SD.facets()). */
+/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json and settings.json oneSchema (TASK_KINDS.schema) (every kind and every facet and its order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
 const SD = require('./lib/site-data.js');
@@ -10,7 +10,7 @@ const { main } = require('./lib/gen.js');
 const deriveOf_ = j => (((j.derive || {}).value) || []).map(r => { let rows = []; try { rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', r.from), 'utf8')); } catch (e) { rows = []; }
   return Object.assign({}, r, { names: rows.reduce((o, x) => (x && x[r.detail] ? (o[x[r.detail]] = { name: x.name || '', theme: x.theme || '' }, o) : o), {}) }); });
 const ROOT = path.resolve(__dirname, '..');
-/* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into TASK_KINDS.schema at
+/* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): settings.json oneSchema drawn into TASK_KINDS.schema at
    build, never typed in js/: each kind's fields by the site's own name (js/shared-names.js detailName_: made_by -> madeBy) with its type, its
    list's type (`of`), its master list (`from`), system and secret marks; every label derived in the browser (js/view.js label_), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
    built library carries no field it does not declare (a ratchet). because: should.once (every fact once, the rest derived) */
@@ -58,7 +58,7 @@ const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 const routesOf_ = j => { const used = new Set(); Object.values(j.kinds || {}).concat([{ actions: ((j.actions || {}).value) || [] }]).forEach(k => [].concat((k && k.actions) || []).forEach(a => a && a.route && used.add(a.route)));
   const out = {}; ((j.posts || {}).actions || []).forEach(a => { if (a && used.has(a.name)) out[a.name] = a.roles == null ? 'admin' : a.roles; }); return out; };
 /* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price.details`, the fields that make a price, every kind alike; hidden from nobody. */
-/* step 3b (13 Dec): the money fields data/settings/schema.json declares (a `money` field, the keys of an object `of` money: price and a
+/* step 3b (13 Dec): the money fields settings.json oneSchema declares (a `money` field, the keys of an object `of` money: price and a
    booking's costs) come from it, never restated; `details.price.details` holds only the older names the schema does not declare. */
 const pricesOf = j => { const F = require('./lib/schema.js').load().kinds.task, m = [];
   Object.keys(F).forEach(f => { const s = F[f]; if (s.type === 'money') m.push(f); if (s.type === 'object' && s.of === 'money') m.push(...(s.keys || [])); });

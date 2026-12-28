@@ -1,5 +1,5 @@
 /* @family. — js/shared-age.js CHILDREN SEE LESS ONLY BY AGE RATING (owner, 22 Dec, owner.json "People, sharing and privacy"): a record whose
-   `age_rating` (data/settings/schema.json kinds.task.details) is a number of years is hidden from a person under that age, counted from their
+   `age_rating` (settings.json oneSchema kinds.task.details) is a number of years is hidden from a person under that age, counted from their
    birthday; a person whose age is not known is not shown to be old enough, so it is hidden from them too (a guest included). Nothing else
    about being a child hides anything. Both sides run it (backend/files.json js/shared*.js): backend/items.gs taskMaySee_ sends no such row,
    js/access.js sees_ draws none. tools/checks/age-rating.js. because: owner */

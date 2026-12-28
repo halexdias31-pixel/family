@@ -1,4 +1,4 @@
-/* @family. — tools/lib/schema.js THE ONE SCHEMA, READ-ONLY VALIDATOR (docs/schema-plan.md step 2). Loads data/settings/schema.json and checks
+/* @family. — tools/lib/schema.js THE ONE SCHEMA, READ-ONLY VALIDATOR (docs/schema-plan.md step 2). Loads settings.json oneSchema and checks
    one task or person row against it: every field declared once with its type (minutes, money, datetime, text, url/file, ref, list, word from a
    master list, repeat, entry, object), the required core fields, and allowed values. It never changes a row; it only says what is wrong:
    validate(row, kind) -> [{ field, rule, value }]. Field names are read as the schema's snake_case (madeBy -> made_by).
@@ -136,7 +136,7 @@ function formFields(kinds, M) {
   return n;
 }
 
-/* WHO EACH KIND IS FOR, FROM THE SCHEMA ALONE (docs/schema-plan.md step 5): data/settings/schema.json `sees.audience` laid on kinds.json as
+/* WHO EACH KIND IS FOR, FROM THE SCHEMA ALONE (docs/schema-plan.md step 5): settings.json oneSchema `sees.audience` laid on kinds.json as
    it is read (tools/lib/kinds-src.js): a kind's or activity's `audience`, a stored kind's `see.who` (seeWhoOf: the words the site and backend
    read, taskMaySee_). kinds.json never says either (tools/checks/schema.js). */
 const AUDIENCE_WORDS = { self: 'self', parent: 'family', tutor: 'staff', signedIn: 'signedIn', anyone: 'anyone', guest: 'anyone', owner: 'owner' };
@@ -167,7 +167,7 @@ function audienceInto(j, S) {
   Object.keys(A.details || {}).forEach(f => { const on = facets.filter(x => x && x.detail === f); if (!on.length) throw new Error('schema.json sees.audience.details names ' + f + ', no facet'); on.forEach(x => { x.audience = A.details[f].slice(); }); });
   return j;
 }
-/* WHO MAY POST EACH ACTION OR ITEM DOOR, FROM THE SCHEMA ALONE (step 5): data/settings/schema.json can.posts laid on kinds.json as it is read:
+/* WHO MAY POST EACH ACTION OR ITEM DOOR, FROM THE SCHEMA ALONE (step 5): settings.json oneSchema can.posts laid on kinds.json as it is read:
    an action's, an item door's or a verb's `roles`. kinds.json never says it (tools/checks/schema.js). */
 function canInto(j, S) {
   const C = ((S || require('./schema-text.js').object()).can || {}).posts || {}, P = j.posts || {};

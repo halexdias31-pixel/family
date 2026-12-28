@@ -1,5 +1,5 @@
 /* @family. — tools/lib/kinds-text.js THE KINDS ARE PART OF THE ONE SCHEMA (owner, 14 Dec, "One schema": kinds.json folded into
-   data/settings/schema.json). The kinds' sections (hooks, shape, derive, parts, actions, details, activities, cells, stored, ledger, site,
+   settings.json oneSchema). The kinds' sections (hooks, shape, derive, parts, actions, details, activities, cells, stored, ledger, site,
    tagSet, qengine, posts...) are schema.json's own top-level entries, each under its own name; the schema's own vocabulary (OWN) is the rest.
    The kinds by kind that are not yet the schema's (answer, and each kind's `find`) stay in `model.kinds`, since a schema kind is one the Finder
    and the audience rules see. Every tool reads the kinds' object here: `text` (as written, each section's own layout, so a check's planted

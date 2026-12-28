@@ -239,7 +239,7 @@ const DETAIL_COLS_ = new Map(); /* each detail's candidate columns, worked out o
 const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.detail).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; DETAIL_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
-   that holds several values comes as an array (data/settings/schema.json `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
+   that holds several values comes as an array (settings.json oneSchema `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
    of its tasks one value; a string is one value, whatever commas it holds. No reader splits a value (tools/checks/real-lists.js). because: word:word */
 /* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
    name it a stage, an exam when they name it an exam, else a qualification (the Level); so each is its own question, whatever cell it was

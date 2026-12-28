@@ -1,5 +1,5 @@
 /* @family. — tools/checks/sees-matrix.js WHO SEES WHAT, HELD BYTE FOR BYTE (docs/schema-plan.md step 5: each permission fact moves into
-   data/settings/schema.json `sees`/`can`, and nothing a viewer sees may change on the way). On one made-up page (jsdom, tools/lib/site-browser.js)
+   settings.json oneSchema `sees`/`can`, and nothing a viewer sees may change on the way). On one made-up page (jsdom, tools/lib/site-browser.js)
    every kind's rows (its items, its sample, a made-up row, the payload's first rows, two library rows per activity) are asked, for each viewer
    (guest, self, parent, tutor, the site's holder): who the row opens to (kindWho_), whether it is seen (sees_) and which of its fields are not;
    and every permissions row (can_) for every role word. The answer must equal tools/fixtures/sees-matrix.json, captured before the first move.

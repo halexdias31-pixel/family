@@ -9,12 +9,12 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
 const detailRule_ = x => { if (!x || typeof TASK_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
   return (TASK_KINDS.steps || []).find(f => (f.audience || f.end != null) && h(x[f.detail])) || null; };
-/* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
+/* SHARED WITH THE GUEST ACCOUNT (settings.json oneSchema `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
 const guestShared_ = x => { const g = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
-/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (both from data/settings/schema.json sees.audience, laid on by the build). No typed group says it (owner, 1 Dec). */
+/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (both from settings.json oneSchema sees.audience, laid on by the build). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
-  if (guestShared_(x)) return ['anyone']; /* a row shared with the guest account is public (data/settings/schema.json sees.guest: chess) */
+  if (guestShared_(x)) return ['anyone']; /* a row shared with the guest account is public (settings.json oneSchema sees.guest: chess) */
   const D = detailRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (detailRule_: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's

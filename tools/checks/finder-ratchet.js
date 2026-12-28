@@ -36,4 +36,4 @@ module.exports = { run, breaks: [
   { what: 'the first split typed', files: { 'js/shell.js': S.replace('const topSplit_ = rows => { const fs = SYSTEM_WORDS_()', "const topSplit_ = rows => { const fs = ['kind', 'activity']") } },
   { what: 'a tie broken by file order', files: { 'js/shell.js': S + "\nconst stepOrder_ = () => F.sort((a, b) => n(a) - n(b) || a[1] - b[1]).map(x => x[0]);" } }],
   count: () => count(K, S),
-  fail: 'the Finder grew more hand-picked: declare the detail in data/settings/schema.json and let the Finder derive it', pass: 'the Finder no more hand-picked than before' };
+  fail: 'the Finder grew more hand-picked: declare the detail in settings.json oneSchema and let the Finder derive it', pass: 'the Finder no more hand-picked than before' };
