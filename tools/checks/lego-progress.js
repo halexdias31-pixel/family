@@ -99,3 +99,13 @@ module.exports.run = (text, tracked, plant) => { const bad = _run6(text, tracked
   } catch (e) { bad.push('js/lego-recog.js again: ' + e.message); } finally { K.strayGap = keep; }
   return bad; };
 module.exports.breaks.push({ what: 'strays counted as the set\'s', noStray: true });
+/* AND THE MERGED SURE.JSON COUNTS EVERY SHEET PART'S SETS AND BATCHES (tools/lego-sure-merge.js, 28 Dec: it showed the first part's batches) */
+const _run7 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run7(text, tracked, plant);
+  const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'sure-'));
+  try { const g = { agree: 0, margin: 0.1, tol: { completeAt: 0, incompleteAbove: 2 } };
+    fs.writeFileSync(path.join(d, 'a.json'), JSON.stringify(Object.assign({ sets: 50, batches: 80 }, g))); fs.writeFileSync(path.join(d, 'b.json'), JSON.stringify(Object.assign({ sets: 50, batches: 90 }, g)));
+    execFileSync(process.execPath, [plant && plant.mergeTool ? plant.mergeTool : path.join(__dirname, '..', 'lego-sure-merge.js'), '--out', path.join(d, 'o.json'), '--sheet', path.join(d, 'a.json'), path.join(d, 'b.json')], { stdio: 'ignore' });
+    const o = JSON.parse(fs.readFileSync(path.join(d, 'o.json'), 'utf8')); if (o.sets !== 100 || o.batches !== 170) bad.push('tools/lego-sure-merge.js: the merged sets/batches are ' + o.sets + '/' + o.batches + ', not every part\'s (100/170)');
+  } catch (e) { bad.push('tools/lego-sure-merge.js: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  return bad; };
