@@ -22,7 +22,7 @@ const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token'
    it says none), at most `tokenMaxS` (the script cache's longest); a sent page at most `htmlMax` characters; a selection at most `papers`
    papers of `rows` rows, a paper's id and a row's id `idMax` characters, a name `PRINT_SHARED_.nameMax` (js/shared-print.js); Lulu's title `titleMax`; an error said in
    `saidMax`; an order's id in base `idBase` (letters and digits). */
-const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, titleMax: 250, saidMax: LINE_MAX, idBase: 36 };
+const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: CORE_.cacheS, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, titleMax: 250, saidMax: LINE_MAX, idBase: 36 };
 
 /* ---------- LULU ---------- */
 /* THE PLACEHOLDER (access-job-luluPlaceholders26Dec.gs) is not a key: a key or secret still PASTE_HERE counts as not set. */

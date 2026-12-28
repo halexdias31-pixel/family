@@ -5,7 +5,7 @@
    reference where the picture was, "fig:png:<hash>", and every door that serves the words puts the picture back, the same bytes as before
    (libContent_, libExport_), so the site, the marker and the withholding rule see what they always saw. A reference is written only after its
    figure reads back whole. tools/checks/figures-book.js. because: owner+should.safe */
-const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: 21600, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
+const FIGS_ = { prop: 'FIGS_ID', name: '@family. Figures', tab: 'lib_figs', head: ['hash', 'type', 'pieces'], min: 200, hashLen: 32, maxPieces: 12, cacheS: CORE_.cacheS, folderProp: 'FIGS_FOLDER_ID', folderName: '@family. Figures files' };
 /* a picture written inside the words, and the reference that stands for it */
 /* (26 Dec: the Questions book reached 70 MB, 307 million characters, two thirds of them drawn figures, <svg> written inside the words; every
    papers pack was refused. A drawing is a figure as a picture is: kept once as a Drive file by its hash, "fig:svg:<hash>" in its place, its

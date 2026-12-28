@@ -86,7 +86,7 @@ const LIB_STEP_MS = 4 * 60 * 1000;
    (`checkPass`), a cache piece (`cacheChunk`) and its life (`cacheS`, the cache's six hours), rows an export and an import hold at most
    (`exportMax`, `importMax`), how far a Drive walk goes (`walkFolders`, `walkFiles`), the hot rows kept (`hotMax`) and how long a warm-up
    lasts (`warmHours`). */
-const LIB_ = { batch: 200, checkPass: 500, cacheChunk: 30000, cacheS: 21600, exportMax: 500, importMax: 300, walkFolders: 20, walkFiles: 2000, hotMax: 3000, warmHours: 5 };
+const LIB_ = { batch: 200, checkPass: 500, cacheChunk: 30000, cacheS: CORE_.cacheS, exportMax: 500, importMax: 300, walkFolders: 20, walkFiles: 2000, hotMax: 3000, warmHours: 5 };
 const LIB_BATCH = LIB_.batch;
 /* A COPY THAT FAILS ITS CHECK THREE TIMES STOPS AND SAYS SO, rather than copying for ever. */
 const LIB_TRIES = 3;

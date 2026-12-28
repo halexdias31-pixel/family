@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const B = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), 'utf8');
-function pure(src) { return new Function('svgGridded_', src + '\nreturn { figsSplit_, figsJoin_, figsRefs_, FIGS_ };')(require('../../js/shared-lost.js').svgGridded_); }
+function pure(src) { return new Function('svgGridded_', 'CORE_', src + '\nreturn { figsSplit_, figsJoin_, figsRefs_, FIGS_ };')(require('../../js/shared-lost.js').svgGridded_, { cacheS: 21600 }); }
 function faults(plant) {
   const out = []; let figs = B('library-figs.gs'), drive = B('library-drive.gs'), lib = B('library.gs');
   if (plant === 'store') drive = drive.replace('const json = figsOut_(JSON.stringify(next));', 'const json = JSON.stringify(next);');
