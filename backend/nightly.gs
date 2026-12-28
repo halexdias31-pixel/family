@@ -25,9 +25,7 @@ function nightlyKeepBooked_() {
     props.setProperty('NIGHT_AT_' + fn, String(hour));
     out.push({ installed: fn, at: hour });
   });
-  /* THE ALARM BATCH: an hourly trigger, the finest recurring granularity of an Apps Script hours trigger (everyHours(1)). */
-  const fl = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === ALARM_FLUSH);
-  if (fl.length !== 1) { fl.forEach(t => ScriptApp.deleteTrigger(t)); ScriptApp.newTrigger(ALARM_FLUSH).timeBased().everyHours(1).create(); out.push({ installed: ALARM_FLUSH }); }
+  /* THE ALARM BATCH IS OFF THE CLOCK (owner, 28 Dec): an alarm books the setup run (setup.gs setupRun), which mails it; no hourly trigger. */
   return out;
 }
 
@@ -122,7 +120,6 @@ function nightlyJob_(id, fn) {
 /* ---------- ALARMS (owner, 30 Nov): a backend exception, a failed time-trigger job, or a red workflow on main emails the owner only,
    batched: lines wait in ALARM_QUEUE and the hourly `alarmFlush` trigger (booked in nightlyKeepBooked_) sends what waits, so at most one
    email an hour. The queue keeps its newest lines that fit one script property (settings.json safety.google.propertyValueBytes). ---------- */
-const ALARM_FLUSH = 'alarmFlush';
 function fitProperty_(list) {
   const cap = SHARED_SETTINGS.safety.google.propertyValueBytes;
   while (list.length && Utilities.newBlob(JSON.stringify(list)).getBytes().length > cap) list.shift();
@@ -133,15 +130,12 @@ function alarm_(what) {
     const props = scriptProps_(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
     q.push(tzNow_('yyyy-MM-dd HH:mm') + '  ' + S(what));
     props.setProperty('ALARM_QUEUE', fitProperty_(q));
+    setupSoon_(); /* mailed by the setup run it books (setup.gs), never by a clock */
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }
-function alarmFlush() {
-  requestFresh_();
-  try { eventQueueFlush_(); } catch (err) { /* the sign-in rows wait for the next run */ }
-  try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
-  /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
-     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.once */
-  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.once (a failed run says why by itself)
+/* THE ALARMS MAILED, from the setup run an alarm or a write books (setup.gs setupRun); alarmFlush is its old name, kept for a run by hand. */
+function alarmFlush() { requestFresh_(); try { eventQueueFlush_(); } catch (err) { /* the rows wait for the next run */ } return alarmMail_(); }
+function alarmMail_() {
   const props = scriptProps_(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
   if (!alert_(null, 'owner', { to: to, name: null, email: () => ({ subject: text_(q.length === 1 ? 'mail-alarm-subject-one' : 'mail-alarm-subject-many', { brand: BRAND_NAME, n: q.length }), lines: emailLines_(text_('mail-alarm-body', { list: q.join('\n') })) }) }).email) return null; // the owner's alarm, its words as before. because: should.private

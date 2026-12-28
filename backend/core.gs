@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
@@ -851,6 +851,7 @@ function clearPayloadCache() {
        `?pay=gen`, in the same one write */
     props.setProperties({ PAYLOAD_GEN: String(n), PAYLOAD_GEN_BY: readBy_() });
     delete _cache['~payGen']; PAYLOAD_DIRTY_ = false;
+    if (typeof setupSoon_ === 'function') setupSoon_(); /* a write books the setup run: the queued rows, the inboxes, the alarms (setup.gs) */
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
@@ -964,7 +965,7 @@ const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
 /* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
    so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
-function keepWarm() { requestFresh_(); const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { if (!videosKept_()) videosAll_(true); } catch (err) { Logger.log('keepWarm videos: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
+function keepWarm() { requestFresh_(); return keepWarm_(); } /* the ping alone (owner, 28 Dec): its other work is the setup run's (setup.gs setupRun) */
 function keepWarm_() {
   try {
     const url = webAppUrl_();

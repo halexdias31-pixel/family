@@ -867,6 +867,9 @@ function backupJobRanAt_() {
   });
   return at;
 }
+/* BOOKED BY A WRITE OR AN ALARM: the same one-shot, never from inside the run itself (its own writes would book it again). */
+let SETUP_RUNNING_ = false;
+function setupSoon_() { if (!SETUP_RUNNING_ && !(typeof STORE_WHOLE_ !== 'undefined' && STORE_WHOLE_)) setupOnAdminLoad_(); } /* (not from a sign-in: it waits on nothing the run does, and pays no booking) */
 function setupOnAdminLoad_() {
   try {
     const props = scriptProps_(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
@@ -880,8 +883,12 @@ function setupOnAdminLoad_() {
 function setupRun() {
   requestFresh_();
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
-  const t0 = Date.now();
+  const t0 = Date.now(); SETUP_RUNNING_ = true;
   setupWork_();
+  /* WHAT THE CLOCK DID, NOW ON DEMAND (owner, 28 Dec: no job on a clock; the five-minute keep-warm only pings): booked by an admin's load, by
+     any write a payload reads (core.gs clearPayloadCache), by an alarm (nightly.gs alarm_); each step its own, so one failing stops none. */
+  [() => quotaToday_(), () => alarmMail_(), () => pushStep_(), () => deletedPurge_(), () => libWarm_(), () => { if (!videosKept_()) videosAll_(true); }]
+    .forEach(f => { try { f(); } catch (err) { Logger.log('setup run: ' + err); } });
   /* THEN EVERY KEPT PAYLOAD BUILT for this version (core.gs warmPayload): after the jobs, so a job's write does not undo it. */
   try { Logger.log(warmPayload()); } catch (err) { Logger.log('setup warm: ' + err); }
   quotaUse_('runMs', Date.now() - t0);
