@@ -57,10 +57,13 @@ async function signIn(w) {
   if (!people) return 'sign-in: no Person on the home';
   people.click();
   /* the Sign in card through Person's steps (owner, 15 Dec: no Sign in exception; tools/lib/own-card.js SIGN_STEP) */
+  let lastStep = 'none taken';
   { const { SIGN_STEP, STEPS } = require('./lib/own-card.js');
-    for (let i = 0; i < STEPS && !d.querySelector('#s-stuff [data-sign]'); i++) { await wait(1500); if (d.querySelector('#s-stuff [data-sign]')) break; const r = w.eval('(' + SIGN_STEP + ')()'); if (r !== 'there' && !/^chose /.test(r)) break; } }
+    /* A SLOW PEOPLE LIST (pages run 52241755812, 28 Dec: the walk stopped at its first unanswered step while the list was still coming, and said
+       nothing): a step that can not go on yet is tried again, within STEPS * 2 tries; the last step's reason is said when no Sign in item came. */
+    for (let i = 0, chose = 0; i < STEPS * 2 && chose < STEPS && !d.querySelector('#s-stuff [data-sign]'); i++) { await wait(1500); if (d.querySelector('#s-stuff [data-sign]')) break; lastStep = w.eval('(' + SIGN_STEP + ')()'); if (/^chose /.test(lastStep)) chose++; } }
   const box = await until(() => d.querySelector('#s-stuff [data-sign]'), 40);
-  if (!box) return 'sign-in: no Sign in item under Person';
+  if (!box) return 'sign-in: no Sign in item under Person (last step: ' + lastStep + ')';
   box.value = TEST.handle + ' ' + TEST.pin; box.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); box.value = '';
   /* WHERE THE TIME WENT (6 Dec: three runs said "not signed in" with the backend unchanged): the seconds until the PIN was answered and until
      the payload came, said either way, so a slow run names its slow step. Never the handle or PIN. */
