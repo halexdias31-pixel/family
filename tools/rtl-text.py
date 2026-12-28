@@ -14,7 +14,8 @@ FORM0 = lambda t: unicodedata.normalize('NFC', ''.join(unicodedata.normalize('NF
 # (and within a word, no gap: a thin or hair space the setter put between a meteg's letters is no word's end; and a point standing before any letter,
 # a pashta set at a word's left edge, has no letter of its own and is dropped: 28 Dec, 7677 June 2023 booklet "וַֽ יְחַזְּ קֵֽנִי", lines opening "֙")
 NOGAP = re.compile('(?<=[\u0591-\u05ea])[\u2009\u200a\u200b\u202f](?=[\u0591-\u05ea])')
-LONE = re.compile('(?:(?<=^)|(?<=\\s))[\u0591-\u05c7]+(?=[\u05d0-\u05ea\ufb1d-\ufb4f])')
+PT = '[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]'  # (a point or accent: not the maqaf, paseq or sof pasuq, which stand alone)
+LONE = re.compile('(?:(?<=^)|(?<=\\s))' + PT + '+(?:(?=[\u05d0-\u05ea\ufb1d-\ufb4f])|\\s+(?=' + PT + '*[\u05d0-\u05ea\ufb1d-\ufb4f])|\\s*$)', re.M)  # (or its own span, a space after it, or a line's last: 7677 June 2022 "8 ֙ אוֹתָ֖ם")
 FORM = lambda t: LONE.sub('', NOGAP.sub('', FORM0(t)))
 LAYOUT = '--layout' in sys.argv[2:]
 

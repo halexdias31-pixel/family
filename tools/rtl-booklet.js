@@ -70,13 +70,13 @@ function paper(plant) {
    setter spaced a meteg, a pashta stored before the line's first letter: read with the word whole and no point before any letter. Plants:
    the inner gap kept; the lone point kept. */
 const STORED_PLANTS = { nogap: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "LONE.sub('', FORM0(t))"], lone: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "NOGAP.sub('', FORM0(t))"] };
-const STORED = '\u0599\u05d5\u05b7\u05bd\u2009\u05d9\u05b0\u05d7\u05b7\u05d6\u200a\u05e7\u05b5\u05e0\u05b4\u05d9', STORED_WANT = '\u05d5\u05b7\u05bd\u05d9\u05b0\u05d7\u05b7\u05d6\u05e7\u05b5\u05e0\u05b4\u05d9';
+const STORED = '\u0599 \u0599\u05d5\u05b7\u05bd\u2009\u05d9\u05b0\u05d7\u05b7\u05d6\u200a\u05e7\u05b5\u05e0\u05b4\u05d9 \u0599', STORED_WANT = '\u05d5\u05b7\u05bd\u05d9\u05b0\u05d7\u05b7\u05d6\u05e7\u05b5\u05e0\u05b4\u05d9';
 function stored(plant) {
   /* the reader's own words step (FORM) on the line as the booklet stores it, run alone */
   const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = STORED_PLANTS[plant];
   if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
   const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nLAYOUT =')[0].replace(/^#!.*\n/, '');
-  const r = spawnSync('python3', ['-c', head + '\nimport sys\nsys.stdout.write(FORM(sys.argv[1]))', STORED], { encoding: 'utf8' });
+  const r = spawnSync('python3', ['-c', head + '\nimport sys\nsys.stdout.write(" ".join(FORM(sys.argv[1]).split()))', STORED], { encoding: 'utf8' });
   if (r.status) return ['tools/rtl-text.py words step failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
   if (r.stdout !== STORED_WANT) return ['a stored line is not read with its word whole and no point before a letter: ' + JSON.stringify(r.stdout)];
   return [];
