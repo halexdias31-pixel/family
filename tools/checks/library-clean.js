@@ -22,7 +22,7 @@ function run(read, tracked, plant) {
   const icons = JSON.parse(read('data/icons.json')), texts = JSON.parse(read('data/texts/index.json')).texts || [], pd = JSON.parse(read('data/pdtexts/index.json')).texts || [];
   const named = [].concat(built, tb, tx);
   named.forEach(r => C.PLAIN.forEach(k => { if (typeof r[k] === 'string' && C.hasEntity(r[k])) add('an HTML entity in a plain field', r.row_id || r.book_id, r[k]); }));
-  built.forEach(r => { if (r.kind === 'question') [].concat(r.topics || []).forEach(t => { if (C.isScrap(t) || t.split(/\s+/).length > 12 || /:$|\[for example/.test(t)) add('a topic that is a scrap or a sentence', r.row_id, t); }); });
+  built.forEach(r => { if (r.kind === 'question') [].concat(r.topics || []).forEach(t => { if (C.isBadTopic(t)) add('a topic that is a scrap or a sentence', r.row_id, t); }); });
   [].concat(built.filter(r => r.kind === 'document'), tx).forEach(r => {
     if (C.isGlued(r.name, r) || (r.writing && String(r.name).indexOf(r.writing + ', ') === 0)) add('a name glued to its parents', r.row_id, r.name);
     if (C.stripMaker(r.name, r).maker) add('a maker in a name', r.row_id, r.name);
@@ -34,7 +34,11 @@ function run(read, tracked, plant) {
   const was = new Map(src.map(r => [r.row_id, r.name]));
   built.forEach(r => { const w = was.get(r.row_id); if (typeof w === 'string' && w !== r.name && C.decode(w).toLowerCase() === String(r.name).toLowerCase()) add('a name recased from its source', r.row_id, w + ' -> ' + r.name); });
   icons.forEach(r => { if (!C.isCentury(r.century)) add('a century that is a year or a range', r.id, r.century); });
+  /* REFUSED AT IMPORT (tools/lib/library-schema.js validate, which tools/content.js import and library split call through refuse): each planted
+     unclean row is a fresh problem, so nothing is written. */
+  const SC = require('../lib/library-schema.js'), IMP = [PL[0], { row_id: 'D-PLANT-4', paper_id: 'PLANT-4', kind: 'document', name: 'Cell biology (AQA)', exam_board: 'AQA', active: 'True' }];
+  IMP.forEach(r => { const probs = plant && plant.p === 'accept' ? [] : SC.validate(r, 'questions').filter(x => x.rule === 'clean'); if (!probs.length) add('an unclean row not refused at import', r.row_id, r.name || r.topics); });
   return Object.keys(bad).map(k => k + ': ' + bad[k].length + ' (' + bad[k].slice(0, 3).join('; ') + ')');
 }
 module.exports = { guards: 'rows', run, fail: 'the built library holds broken names', pass: 'every built name is clean: no entity, scrap, glued parent, maker, statement name, recasing or bad century',
-  breaks: [{ what: 'the rows built without the rules', p: 'raw' }] };
+  breaks: [{ what: 'the rows built without the rules', p: 'raw' }, { what: 'the schema accepting an unclean row at import', p: 'accept' }] };

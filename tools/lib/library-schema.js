@@ -13,7 +13,7 @@ function app() {
   const LEVEL_TABLE = require('./one-settings.js').values().levels.list;
   /* THE SITE'S OWN levelsIn_ (js/shared-levels.js), run here as the backend runs it, never a copy (tools/ssot-audit.js `logic`) */
   const levelsIn_ = (() => { const vm = require('vm'), fs = require('fs'), path = require('path');
-    const ctx = { SHARED_SETTINGS: Object.assign({}, require('./one-settings.js').values(), { school: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school }) };
+    const ctx = { SHARED_SETTINGS: Object.assign({}, require('./one-settings.js').values(), { school: require('./one-settings.js').values().iscedLevels.school }) };
     vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/shared-levels.js'), 'utf8') + '\n;this.levelsIn_ = levelsIn_;', ctx); return ctx.levelsIn_; })();
   
   /* THE MAKERS: every company a paper card names that is no board (the cards are the source, never a hand list). */
@@ -262,7 +262,7 @@ function validate(row, file) {
     const names = lv.map(l => l.level).join(', ');
     if (f.keystage) atoms(row[f.keystage]).forEach(k => { if (KEY_STAGES.indexOf(k) !== -1 && stages.indexOf(k) === -1) bad('agree', f.keystage, 'key stage ' + k + ' is not one of ' + names + "'s (" + (stages.join(', ') || 'none') + ')'); });
     /* EACH LEVEL HAS ITS KEY STAGE: a key stage cell that names some of a row's levels' stages names them all, so `KS3, GCSE` is never
-       `KS3` alone (the stages are isced.json school.uk's, read through LEVEL_TABLE). */
+       `KS3` alone (the stages are settings.json iscedLevels school.uk's, read through LEVEL_TABLE). */
     if (f.keystage && atoms(row[f.keystage]).length) lv.forEach(l => { if (l.stages.length && !l.stages.some(k => atoms(row[f.keystage]).indexOf(k) !== -1)) bad('agree', f.keystage, 'level ' + l.level + ' has none of its key stages (' + l.stages.join(', ') + ') in ' + f.keystage); });
     if (f.tier) atoms(row[f.tier]).forEach(t => { if (TI.indexOf(t) !== -1 && tiers.indexOf(t) === -1) bad('agree', f.tier, 'tier ' + t + ' is not one of ' + names + "'s (" + (tiers.join(', ') || 'none') + ')'); });
     if (file === 'questions' && S(row.band_type) === 'stage' && S(row.band_value) && S(row.level)) {
@@ -302,6 +302,24 @@ function validate(row, file) {
     if (kind === 'question' && live && !S(row.cells) && !CELLS_EXEMPT[S(row.row_id)] && !schemeOwed(row)) {
       const ask = fillIn(row.html);
       if (ask) bad('cells', 'cells', 'its words ask to ' + JSON.stringify(ask) + ' and it has no cells — a table of cells, laid out as the paper\'s');
+    }
+  }
+
+  /* NAMES AS THE SOURCE WROTE THEM (owner, 12 Dec: data refused if it doesn't fit; was tools/checks/library-clean.js): no HTML entity in a
+     plain field; a document's or textbook's name holds no maker and is not glued to its parents' details; a live document is not named by a
+     curriculum statement (that is its objective); a question's topic is a topic, never a scrap or a sentence. The rules are tools/lib/clean.js's. */
+  if (file === 'questions' || file === 'textbooks') {
+    const C = require('./clean.js'), kind = S(row.kind);
+    C.PLAIN.forEach(k => { if (typeof row[k] === 'string' && C.hasEntity(row[k])) bad('clean', k, k + ' ' + JSON.stringify(row[k].slice(0, 60)) + ' holds an HTML entity'); });
+    if (file === 'questions' && kind === 'document') {
+      if (C.isGlued(row.name, row) || (row.writing && String(row.name).indexOf(row.writing + ', ') === 0)) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' is glued to its parents');
+      if (C.stripMaker(row.name || '', row).maker) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' holds its maker');
+      if (S(row.active) === 'True' && C.isStatement(row.name) && !row.objective) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' is a curriculum statement (its objective)');
+    }
+    if (file === 'questions' && kind === 'question') [].concat(row.topics || []).forEach(t => { if (C.isBadTopic(t)) bad('clean', 'topics', 'topic ' + JSON.stringify(String(t).slice(0, 60)) + ' is a scrap or a sentence'); });
+    if (file === 'textbooks') {
+      if (C.stripMaker(row.title || '', row).maker) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' holds its maker');
+      if (row.chapter && C.isGlued(row.title, row)) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' is glued to its parents');
     }
   }
 

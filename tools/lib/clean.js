@@ -102,4 +102,6 @@ function rows(rs) {
   (rs || []).forEach(r => { const c = row(r); if (c.held) held.push({ id: r.row_id || r.book_id || r.id, why: c.held }); else out.push(lists(c.row)); });
   return { rows: out, held };
 }
-module.exports = { lists, listFields, decode, hasEntity, stripMaker, unglue, isGlued, isStatement, isScrap, topicsCell, isCentury, century, row, rows, PLAIN, makers };
+/* A TOPIC THAT IS NO TOPIC: a scrap, a sentence (over twelve words), a heading (ends in a colon) or an example list. */
+const isBadTopic = t => isScrap(t) || String(t).split(/\s+/).length > 12 || /:$|\[for example/.test(String(t));
+module.exports = { isBadTopic, lists, listFields, decode, hasEntity, stripMaker, unglue, isGlued, isStatement, isScrap, topicsCell, isCentury, century, row, rows, PLAIN, makers };
