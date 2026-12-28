@@ -74,7 +74,7 @@
   "tools/lego-accuracy.js": 8,
   "tools/lego-data.js": 0,
   "tools/lego-ldraw.js": 0,
-  "tools/lego-render.js": 35,
+  "tools/lego-render.js": 34,
   "tools/lib/backend-vm.js": 2,
   "tools/lib/clean.js": 4,
   "tools/lib/concept-name.js": 1,
