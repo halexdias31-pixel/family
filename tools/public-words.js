@@ -11,7 +11,7 @@
 const fs = require('fs'), path = require('path'), P = require('./lib/public-words.js');
 const ROOT = path.join(__dirname, '..'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const API = (/^const API = '([^']+)'/m.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[1]; /* the backend's one address (js/store.js) */
-const S = J('data/settings/schema.json'), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = +(process.env.PUBLIC_WORDS_WIDE || 8), REFRESH_S = 900; /* eight at once leaves the backend room for people's own asks */
+const S = require('./lib/schema-text.js').object(), R = P.rule(S), PER = J('data/settings/settings.json').storeLimits.value.libPerCall, WIDE = +(process.env.PUBLIC_WORDS_WIDE || 8), REFRESH_S = 900; /* eight at once leaves the backend room for people's own asks */
 const BUDGET_S = +((a => a > 0 ? process.argv[a + 1] : 0)(process.argv.indexOf('--budget')) || 300); /* seconds of fetching a run: the deploy tops up for a few minutes; public-words.yml fetches until whole */
 /* WHAT TO ASK: per activity, its public rows by wire id, each with its group and the fields it holds. */
 function wanted() {

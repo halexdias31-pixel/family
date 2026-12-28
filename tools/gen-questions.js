@@ -34,7 +34,7 @@ function writeSets(rows, words) {
   const KEYS = require('./lib/public-words.js').answerFields(), KEY_DIR = path.join(GEN_DIR, 'keys');
   /* in the key's place, what the phone needs of it (js/shared-mark-one.js markAsks_, the server's own code): the keypad, the pad, can not be marked yet */
   const box = { module: undefined, WORDS_FILE: {} }; require('vm').runInNewContext(['js/shared-lost.js', 'js/shared-marking.js', 'js/mark-draw.js', 'js/shared-mark-one.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n') + '\nthis.asks = markAsks_;', box);
-  const QA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/schema.json'), 'utf8')).activities.question.answer;
+  const QA = require('./lib/schema-text.js').object().activities.question.answer;
   const by = {}, keys = {};
   rows.filter(r => r.kind === 'question').forEach(r => { const w = words[r.row_id] || {}, pub = {}, key = {};
     Object.keys(w).forEach(f => { (KEYS.has(f) ? key : pub)[f] = w[f]; }); const asks = box.asks(w, QA); if (asks) pub.asks = asks;

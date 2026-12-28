@@ -102,7 +102,7 @@ function supersede(slim, web) {
    before this step by pages.yml) keep as {} is the backend's own "no words", and with no file of its own (a generated set's) it is left out,
    with any paper all of whose questions went. Where no words were fetched (the checks), nothing is left out. tools/checks/listed-words.js */
 function unlisted(rows, none, act) {
-  const PW = require('./lib/public-words.js'), A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).activities[act];
+  const PW = require('./lib/public-words.js'), A = require('./lib/schema-text.js').object().activities[act];
   if (!none.size || !A) return rows;
   /* a row with words (`lib_has`) the backend lacks goes; a row without (a paper's card, a book itself) goes once every worded row of its group did */
   const worded = r => r && String(r.active) !== 'False' && /\S/.test(String(r.lib_has || '')), out = r => worded(r) && !PW.ownFile(r) && none.has(PW.wire(r, A));

@@ -10,7 +10,7 @@ const colsOf = K => { const sh = K.sheet || {}, f = Array.isArray(K.details) ? K
   return [].concat(sh.columns || [], f, ((K.list || {}).details || []).map(x => x.f)); };
 /* itemOf(K, end): { words, goal, set, time } for one kind; a part that cannot be read is ''. */
 /* A KIND'S WORDS FROM THE SCHEMA (owner, 9 Dec: kind is just a detail; was kinds.json person thing.words): the schema field marked `words`. */
-const schemaWords = k => { if (!k) return ''; const S = require('../../data/settings/schema.json').kinds || {}, F = (S[k] || {}).details || {}; return Object.keys(F).find(f => F[f] && F[f].words === true) || ''; };
+const schemaWords = k => { if (!k) return ''; const S = require('./schema-text.js').object().kinds || {}, F = (S[k] || {}).details || {}; return Object.keys(F).find(f => F[f] && F[f].words === true) || ''; };
 function itemOf(K, end, k) {
   const T = K.thing || {}, cols = colsOf(K), card = K.card || {}, nm = (card.record || {}).name || card.name || card.title;
   const words = T.words || schemaWords(k) || cols.find(c => PART.words.indexOf(c) >= 0) || (typeof nm === 'string' && /^[a-z_]+$/i.test(nm) ? nm : '');

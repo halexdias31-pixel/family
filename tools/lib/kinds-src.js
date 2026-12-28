@@ -17,14 +17,14 @@ const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
      `find`) is a thing; one it never offers is a record. Never typed per kind. */
   Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k]; if (K && !('is' in K)) j.kinds[k] = Object.assign({ is: K.find ? 'thing' : 'record' }, K); });
   /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): data/settings/schema.json sees.audience, laid on as it is read. */
-  { const S = root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined; /* WHERE A KIND'S ROWS ARE KEPT AND HOW ITS LIST IS LAID OUT ARE THE SCHEMA'S (One schema, 14 Dec): schema.json kinds.<k> `sheet` (its tab and
+  { const S = root ? require('./schema-text.js').object(root) : undefined; /* WHERE A KIND'S ROWS ARE KEPT AND HOW ITS LIST IS LAID OUT ARE THE SCHEMA'S (One schema, 14 Dec): schema.json kinds.<k> `sheet` (its tab and
        owner columns), `list` (its own list's name, header row, save and most) and `order` (the details its items sort by), laid on first */
-    layOn(j, S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')));
+    layOn(j, S || require('./schema-text.js').object());
     require('./schema.js').findInto(j, S); require('./schema.js').audienceInto(j, S); require('./schema.js').canInto(j, S); require('./schema.js').fieldsInto(j, S); require('./schema.js').showInto(j, S); require('./schema.js').idInto(j, S); require('./schema.js').columnsInto(j, S); require('./schema.js').listInto(j, S); }
   Object.keys(A).filter(a => a !== 'say' && A[a] && A[a].is && !(j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1)); });
   /* AN ACTIVITY OF A STORED KIND'S NAME (a booking, owner 10 Dec: its card and letter said on the activity) lays its own parts under the kind's. */
   Object.keys(A).filter(a => a !== 'say' && A[a] && !A[a].is && (j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.assign(Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1 && p !== 'shared')), j.kinds[a]); });
   /* A DECLARED FIELD'S TYPE IS THE SCHEMA'S (docs/schema-plan.md step 3b): list.details entries take it from data/settings/schema.json. */
-  require('./schema.js').formFields(j.kinds, require('./schema.js').load(root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined));
+  require('./schema.js').formFields(j.kinds, require('./schema.js').load(root ? require('./schema-text.js').object(root) : undefined));
   return j; };
 module.exports = { KINDS, kindsJson, kindsRaw, PARTS, layOn };
