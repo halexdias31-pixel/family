@@ -170,6 +170,7 @@ jobs:
       - name: Build (generators, bundles, stamp)
         env:
           LIB_PRIVATE: absent
+          GEN_LIVE: '1' # the outside facts read live here alone (tools/gen.js)
         run: |
           BUILD_WAIT_FILE="$RUNNER_TEMP/words.done" node tools/build.js --fast
           echo "::group::The public words, fetched beside the build"; cat "$RUNNER_TEMP/words.log"; echo "::endgroup::"

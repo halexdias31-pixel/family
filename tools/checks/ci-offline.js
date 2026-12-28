@@ -7,6 +7,8 @@ function faults(plant) {
   let c = R('.github/workflows/checks.yml'); if (plant) c = c.replace("env: { GEN_KEEP: '1' }", '');
   const step = (c.split(/\n\s*- /).find(s => /tools\/build\.js --fast/.test(s)) || '');
   if (!/GEN_KEEP:\s*'1'/.test(step)) out.push('checks.yml builds with live outside reads (no GEN_KEEP=1 on its build step)');
+  if (!/GEN_LIVE: '1'/.test(R('.github/workflows/pages.yml'))) out.push('pages.yml no longer reads the outside facts live (GEN_LIVE=1 on its build)');
+  if (!/process\.env\.GEN_LIVE !== '1'/.test(R('tools/gen.js'))) out.push('tools/gen.js reads the outside facts live on any build (a local build rewrites settings.json)');
   if (/GEN_KEEP/.test(R('.github/workflows/pages.yml').split('\n').filter(l => /build\.js/.test(l)).join('\n'))) out.push('pages.yml no longer reads the outside facts live');
   return out;
 }

@@ -77,7 +77,9 @@ function writeTarget_(f, v, c) { const [file, key] = splitTarget_(f), full = pat
 async function run(files) {
   const C = cards(sources());
   /* GEN_KEEP=1 (apps-script.yml): the build's live reads are skipped and the committed files stand, so the backend's hash moves only with a commit */
-  if (files === 'build' && process.env.GEN_KEEP === '1') { console.log('gen: GEN_KEEP, the committed files stand'); return; }
+  /* AND EVERY BUILD BUT THE DEPLOY'S (28 Dec: a local `build.js --fast` rewrote settings.json's term dates from a live read, a change nobody
+     made): the live reads run only with GEN_LIVE=1, which pages.yml's build alone sets; the committed files stand everywhere else. */
+  if (files === 'build' && (process.env.GEN_KEEP === '1' || process.env.GEN_LIVE !== '1')) { console.log('gen: the committed files stand (live reads only with GEN_LIVE=1, the deploy)'); return; }
   for (const f of files === 'build' ? Object.keys(C).filter(k => C[k].every === 'build') : files.length ? files : Object.keys(C)) {
     const c = C[f];
     if (!c || !SHAPES[c.shape]) throw new Error('gen: no card with a known shape for ' + f);
