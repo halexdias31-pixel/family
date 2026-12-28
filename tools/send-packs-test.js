@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, 'send-packs.js'), 'utf8');
 const PLANTS = {
   resend: ["DROPPED.test(d.error) || !BUSY.test(d.error)", "!BUSY.test(d.error) && !DROPPED.test(d.error)"],
-  ids: ["['Q-', 'D-P-', 'D-'].some(p => id === p + b || id.startsWith(p + b + '-'))", "id.indexOf(k) !== -1"],
+  ids: ["ROW_HEADS.some(p => id === p + b || id.startsWith(p + b + '-'))", "id.indexOf(k) !== -1"],
   whole: ["Object.fromEntries(keys.map(k => [k, sentRec[k]]))", "sentRec"],
 };
 function load(plant) {

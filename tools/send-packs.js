@@ -17,7 +17,7 @@ function groups(pack, sentRec) {
   const kind = (pack.files || {}).questions ? 'questions' : 'inserts', rows = (pack.files || {})[kind] || [];
   /* (a paper's key is its id, P-AQA-7677-2206-1; its rows are Q-AQA-7677-2206-1-01 and D-P-AQA-7677-2206-1: matched without the P-, on a
      whole id's edge, so P-X-1 never takes P-X-12's rows; a booklet's key is its own row's id) */
-  const own = (id, k) => { const b = k.replace(/^P-/, ''); return id === k || ['Q-', 'D-P-', 'D-'].some(p => id === p + b || id.startsWith(p + b + '-')); };
+  const own = (id, k) => { const b = k.replace(/^P-/, ''); return id === k || ROW_HEADS.some(p => id === p + b || id.startsWith(p + b + '-')); };
   const of = r => keys.find(k => own(String(r.id), k)) || '';
   const by = new Map(); rows.forEach(r => { const k = of(r); (by.get(k) || by.set(k, []).get(k)).push(r); });
   return { kind, list: [...by].map(([k, rs]) => ({ key: k, rows: rs })) };
@@ -31,6 +31,7 @@ function packOf(pack, kind, gs) {
   return out;
 }
 const DROPPED = /^dropped: |^not json/;
+const ROW_HEADS = ['Q-', 'D-P-', 'D-']; /* a paper's rows: its questions Q-<id less P->, its document card D-<id> */
 const BUSY = /busy|waiting|\(5\d\d\)/i;
 
 /* send(pack, sentRec): post(pack) -> {error}|{counts}; landed(rec) records what went; returns the refusals */
