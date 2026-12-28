@@ -37,7 +37,12 @@ const WORDS_MARK = '\u2063words-1\n', unmarked = k => k.startsWith(MATHS_MARK) ?
    cut at the edge, "Question Working" and nothing of the answers): read again with no edge; a text kept cut so is read again */
 /* (and any scheme whose table is set far in, "Question Working Answer" past the 30th column, as a specimen set's: read at the margin) */
 const SET_IN = (t, col = 30) => /\.ms\.pdf$/.test(t[0]) && new RegExp('^\\s{' + col + ',}Question\\s+Working', 'm').test(t[1]);
+/* A KEPT TEXT IS READ UNDER TODAY'S PAGE RULES (28 Dec: Edexcel 9BS0 Nov 2020 Paper 2 Q2e held a table of OCR junk, "<a see / See / SKS", from
+   a page of margin strips read by tesseract before 22 Dec's rule, its text kept and never read again): each kept text carries the page
+   rules' stamp beside it (<file>.txt.v, the rules' own source hashed: pdfTextOf, picturedPages); one written under other rules is read again */
+const TEXT_RULES = () => TEXT_RULES.v = TEXT_RULES.v || require('crypto').createHash('sha1').update(String(pdfTextOf) + String(picturedPages)).digest('hex').slice(0, 8);
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false;
+  try { if (fs.readFileSync(file + '.txt.v', 'utf8') !== TEXT_RULES()) return false; } catch (e) { return false; }
   if (SET_IN([file, fs.readFileSync(file + '.txt', 'utf8').slice(0, 20000)])) return false;
   if (!isMaths(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); if (MATHS_PRINT.test(k)) { mathsByPrint.add(pidOf(file)); return false; } return k.startsWith(WORDS_MARK) || !MATHS.DING_RE.test(k); }
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
@@ -346,7 +351,7 @@ const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
    text layer holds nothing but furniture -- page numbers, barcodes, marks, and lines every other page repeats. Cached beside the PDF. */
 /* its text is kept beside it as <file>.txt, so the papers cache holds text only (the workflow drops the PDFs before saving) */
-const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return unmarked(out); };
+const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); fs.writeFileSync(file + '.txt.v', TEXT_RULES()); return unmarked(out); };
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
 const withMaths = (file, t, src) => { src = src || file;
   if (!isMaths(file)) { if (!MATHS.DING_RE.test(t)) return t;
@@ -1314,4 +1319,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
