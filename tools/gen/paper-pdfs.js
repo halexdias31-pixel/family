@@ -1056,7 +1056,7 @@ function packs(packDir, made_rows, paperOf, booklets, asked) {
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
     console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
     const packs = []; let cur = [], keys = {};
-    todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 300) { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
+    todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 100) /* (100 rows: 300 ran past a call's six minutes, 28 Dec; tools/send-packs.js halves any that still does) */ { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
     if (cur.length) packs.push([cur, keys]);
     for (let i = 0; i < packs.length; i++) { const [part, k] = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })), name = path.join(packDir, 'machine-' + String(i).padStart(3, '0'));
       fs.writeFileSync(name + '.json', JSON.stringify(Object.assign({ version: 1, note: Object.keys(k).length + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {})));

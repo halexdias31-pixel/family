@@ -101,60 +101,7 @@ jobs:
         run: |
           [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: no uploaded folder read"; exit 0; }
           d="$RUNNER_TEMP/drive"; mkdir -p "$d"
-          node -e '
-            const fs=require("fs"),path=require("path"),c=require("crypto");
-            const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
-            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
-            /* a request the backend is slow to answer is tried again (7 Dec: one header timeout stopped the whole step) */
-            const ask=async b=>{ let e; for (let t=0;t<4;t++) { try { const r=await fetch(api,{method:"POST",body:JSON.stringify(Object.assign({action:"papersDrive",ciKey:key,folder:process.env.PAPERS_FOLDER||""},b)),redirect:"follow"}); return await r.json(); } catch (x) { e=x; await new Promise(ok=>setTimeout(ok,15000*(t+1))); } } return { error: "no answer: "+(e&&e.message) }; };
-            (async()=>{ const l=await ask({op:"list"}); if(l.error){ console.log("::notice::uploaded folder: "+l.error); return; }
-              const list=[]; let n=0;
-              for (const f of l.files||[]) { const g=await ask({op:"get",record:f.record}); if(g.error||!g.base64){ console.log("not fetched: "+f.name+" ("+(g.error||"empty")+")"); continue; }
-                const local=String(++n)+".pdf"; fs.writeFileSync(path.join(dir,local),Buffer.from(g.base64,"base64")); list.push({name:f.name,file:local}); }
-              fs.writeFileSync(path.join(dir,"list.json"),JSON.stringify(list)); console.log(list.length+" PDFs from the uploaded folder"); })();' "$d"
-          [ -f "$d/list.json" ] && node tools/import.js drive "$d/list.json" "$d" || true
-      - name: Show the shape of some papers
-        if: inputs.shape != ''
-        run: node tools/import.js shape ${{ inputs.shape }}
-      - name: Read the papers
-        if: inputs.shape == ''
-        timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
-        run: |
-          set -o pipefail; node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
-          # papers left on the reader's budget: the next run takes them up (below)
-          if grep -q "budget spent" "$RUNNER_TEMP/read.log"; then echo read > "$RUNNER_TEMP/more.txt"; fi
-      - name: Put them in the Ledger
-        if: inputs.shape == ''
-        timeout-minutes: 50
-        env:
-          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
-        run: |
-          [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: nothing sent"; exit 0; }
-          node -e '
-            const fs=require("fs"),path=require("path"),c=require("crypto");
-            const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
-            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
-            /* a bounded batch per run: the reader packed only papers not sent before (sent.json: paper id -> hash of its rows, in the cache);
-               a pack taken records its papers there; after 40 minutes the rest wait for the next run */
-            fs.mkdirSync(".cache/papers",{recursive:true}); const sentF=".cache/papers/sent.json", sent=fs.existsSync(sentF)?JSON.parse(fs.readFileSync(sentF,"utf8")):{}, end=Date.now()+40*60e3;
-            (async()=>{ let bad=0, later=0, took=0;
-              for (const f of fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith(".json")).sort():[]) {
-                if (Date.now()>end) { later++; continue; }
-                const pack=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
-                let d;
-                for (let t=0;t<6;t++) { /* the import lock is held while a person saves: wait and try again */
-                  const r=await fetch(api,{method:"POST",body:JSON.stringify({action:"libImportMachine",ciKey:key,pack}),redirect:"follow",signal:AbortSignal.timeout(420000)}) /* (a call longer than Apps Script ever runs, 6 minutes, is a stuck one: tried again) */.catch(e=>({json:async()=>({error:"busy: "+e.message})}));
-                  d=await r.json().catch(()=>({error:"not json ("+r.status+")"}));
-                  if (!d.error || !/busy|waiting|\(5\d\d\)/i.test(d.error)) break;
-                  await new Promise(ok=>setTimeout(ok,30000*(t+1)));
-                }
-                console.log(f+": "+(d.error?"refused: "+d.error:"imported "+JSON.stringify(d.counts||{})+(d.skipped&&d.skipped.length?"; left out (no card): "+d.skipped.join(" "):"")+(d.kept&&d.kept.length?"; held words kept (the re-read was worse): "+d.kept.length:"")));
-                if (d.error) bad++; else { took++; Object.assign(sent, JSON.parse(fs.readFileSync(path.join(dir,f.replace(/json$/,"sent")),"utf8"))); fs.writeFileSync(sentF+".part", JSON.stringify(sent)); fs.renameSync(sentF+".part", sentF); }
-              }
-              console.log(took+" packs sent; "+later+" left for the next run; "+Object.keys(sent).length+" papers sent in all");
-              /* (work left and work done: the run asks for the next one itself, below) */
-              if (took && later) fs.writeFileSync(path.join(dir,"..","more.txt"),"packs\n");
-              process.exit(bad?1:0); })();' "$RUNNER_TEMP/packs"
+          node tools/send-packs.js "$RUNNER_TEMP/packs"
       # only what a later run needs is kept: each paper's text (<pdf>.txt) and sent.json; PDFs, OCR intermediates and half files go
       - name: Keep text only
         if: always()

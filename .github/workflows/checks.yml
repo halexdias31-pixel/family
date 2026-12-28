@@ -188,6 +188,9 @@ jobs:
       - name: A Hebrew booklet read whole and pointed, in its own order
         timeout-minutes: 1
         run: node tools/rtl-booklet.js --plants
+      - name: A pack too big for one call lands in parts
+        timeout-minutes: 1
+        run: node tools/send-packs-test.js --plants
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
     needs: [build, shard, sweep, draw, redraw]

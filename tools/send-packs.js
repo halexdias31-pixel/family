@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/* @family. — tools/send-packs.js THE PAPERS' PACKS SENT TO THE LEDGER (.github/workflows/papers.yml "Put them in the Ledger").
+   A PACK TOO BIG FOR ONE CALL IS HALVED, NOT SENT AGAIN WHOLE (push run 52187864017, 28 Dec: machine-000, 300 rows, ran past the six minutes
+   Apps Script gives a call; the connection dropped, was taken for the import lock being held, and the same pack went five more times, 36
+   minutes, the step timing out at 50 with nothing in the Ledger). Now:
+   - a refusal that says the lock is held (busy, waiting, a 5xx) waits and tries the same pack again, as before;
+   - a call that drops or answers no JSON (the six minutes passed) splits the pack in two, on a paper's edge, and sends each half; a single
+     paper that still drops is refused, named, and the rest go on;
+   - each part that lands records its own papers in sent.json at once, so nothing that landed is sent again.
+   tools/checks/send-packs.js drives it with a pretend Ledger that drops any call of more than so many rows. */
+'use strict';
+const fs = require('fs'), path = require('path');
+
+/* the papers (or booklets) a pack's rows belong to, by the pack's .sent record: a row's id names its paper (Q-<paper>-01, D-<paper>) */
+function groups(pack, sentRec) {
+  const keys = Object.keys(sentRec).sort((a, b) => b.length - a.length);
+  const kind = (pack.files || {}).questions ? 'questions' : 'inserts', rows = (pack.files || {})[kind] || [];
+  const of = r => keys.find(k => String(r.id) === k || String(r.id).indexOf(k) !== -1) || '';
+  const by = new Map(); rows.forEach(r => { const k = of(r); (by.get(k) || by.set(k, []).get(k)).push(r); });
+  return { kind, list: [...by].map(([k, rs]) => ({ key: k, rows: rs })) };
+}
+/* a pack of some of those groups, its vouched cards only its own rows' */
+function packOf(pack, kind, gs) {
+  const rows = [].concat(...gs.map(g => g.rows)), ids = new Set(rows.map(r => String(r.id)));
+  const out = Object.assign({}, pack, { note: gs.length + (kind === 'questions' ? ' papers' : ' reading booklets'), files: { [kind]: rows } });
+  const v = ((pack.cards || {}).questions || []).filter(c => ids.has(String(c.id)));
+  if (v.length) out.cards = { questions: v }; else delete out.cards;
+  return out;
+}
+const DROPPED = /^dropped: |^not json/;
+const BUSY = /busy|waiting|\(5\d\d\)/i;
+
+/* send(pack, sentRec): post(pack) -> {error}|{counts}; landed(rec) records what went; returns the refusals */
+async function sendOne(pack, sentRec, o) {
+  const { kind, list } = groups(pack, sentRec), bad = [];
+  const go = async gs => {
+    const p = packOf(pack, kind, gs); let d;
+    for (let t = 0; t < o.tries; t++) {
+      d = await o.post(p);
+      if (!d.error || DROPPED.test(d.error) || !BUSY.test(d.error)) break;
+      await o.wait(t);
+    }
+    if (d.error && DROPPED.test(d.error) && gs.length > 1) {
+      o.log('  ' + gs.length + ' ' + (kind === 'questions' ? 'papers' : 'booklets') + ' too many for one call (' + d.error + '): sent in two');
+      const h = Math.ceil(gs.length / 2); await go(gs.slice(0, h)); await go(gs.slice(h)); return;
+    }
+    const keys = gs.map(g => g.key).filter(Boolean);
+    if (d.error) { bad.push(keys.join(' ') + ': ' + d.error); o.log('  refused (' + keys.join(' ') + '): ' + d.error); return; }
+    o.landed(Object.fromEntries(keys.map(k => [k, sentRec[k]])), d, gs.length);
+  };
+  await go(list);
+  return bad;
+}
+
+async function main(dir) {
+  const c = require('crypto');
+  const key = c.createHash('sha256').update(process.env.CLASP_CREDENTIALS + ':papers').digest('hex');
+  const api = /const API\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..', 'js/store.js'), 'utf8'))[1];
+  /* a bounded batch per run: after 40 minutes the rest wait for the next run (the step's own limit is 50) */
+  fs.mkdirSync('.cache/papers', { recursive: true });
+  const sentF = '.cache/papers/sent.json', sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, end = Date.now() + 40 * 60e3;
+  const post = pack => fetch(api, { method: 'POST', body: JSON.stringify({ action: 'libImportMachine', ciKey: key, pack }), redirect: 'follow', signal: AbortSignal.timeout(420000) })
+    .then(r => r.json().catch(() => ({ error: 'not json (' + r.status + ')' })), e => ({ error: 'dropped: ' + e.message })); /* (past Apps Script's six minutes: dropped) */
+  let bad = 0, later = 0, took = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort() : []) {
+    if (Date.now() > end) { later++; continue; }
+    const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), rec = JSON.parse(fs.readFileSync(path.join(dir, f.replace(/json$/, 'sent')), 'utf8'));
+    const t0 = Date.now();
+    const refused = await sendOne(pack, rec, { post, tries: 6, wait: t => new Promise(ok => setTimeout(ok, 30000 * (t + 1))), log: s => console.log(s),
+      landed: (r, d, n) => { took++; Object.assign(sent, r); fs.writeFileSync(sentF + '.part', JSON.stringify(sent)); fs.renameSync(sentF + '.part', sentF);
+        console.log(f + ' (' + n + '): imported ' + JSON.stringify(d.counts || {}) + (d.skipped && d.skipped.length ? '; left out (no card): ' + d.skipped.join(' ') : '') + (d.kept && d.kept.length ? '; held words kept (the re-read was worse): ' + d.kept.length : '')); } });
+    console.log(f + ': ' + Math.round((Date.now() - t0) / 1000) + ' s' + (refused.length ? ', ' + refused.length + ' part(s) refused' : ''));
+    if (refused.length) bad++;
+  }
+  console.log(took + ' parts sent; ' + later + ' packs left for the next run; ' + Object.keys(sent).length + ' papers sent in all');
+  /* (work left and work done: the run asks for the next one itself) */
+  if (took && later) fs.writeFileSync(path.join(dir, '..', 'more.txt'), 'packs\n');
+  process.exit(bad ? 1 : 0);
+}
+module.exports = { sendOne, groups };
+if (require.main === module) main(process.argv[2]);
