@@ -30,6 +30,10 @@ async function cases(LC) {
     mixed: await ev([{ photos: [PILE.concat(Array(9).fill(pc('c', 0))), PILE.concat(Array(9).fill(pc('c', 0)))], weight: null }], { T }),
     // the F-1 pile photographed with its minifigure assembled: a 40 x 18 mm lump no part fits counts as the head and the torso at once
     fig: await ev([{ photos: [[pc('a', 4), FIG], [pc('a', 4), FIG]], weight: null }], { set: 'F-1', T }),
+    // THE SHADOWED VIEWS (28 Dec): asked for only once the set is known, for that set's parts, and added to the references the pile is looked at again with
+    lit: await (async () => { const seen = { asked: [], added: 0 }, R = []; R.concat = (...a) => { seen.added += [].concat(...a).length; return Array.prototype.concat.apply([], [R].concat(a)); };
+      await LC.evaluate([{ photos: [PILE, PILE], weight: null }], Object.assign({}, D, { refs: R, litFor: inv => { seen.asked.push(inv.p.map(r => r[0]).join()); return Promise.resolve([{ part: 'z', len: 1, wid: 1 }]); } }), { set: 'T-1', T });
+      return seen; })(),
     lumps: LC.lumps ? LC.lumps([{ parts: [] }, { parts: [['a', 0]] }]) : null,
   };
 }
@@ -79,6 +83,7 @@ async function pure(read, plant) {
   if (C.mixed.set !== 'U-1' || !C.mixed.progress || C.mixed.progress.total !== 18) out.push('a mixed pile does not report only its best single set (U-1, 18 pieces): ' + JSON.stringify({ set: C.mixed.set, total: C.mixed.progress && C.mixed.progress.total }));
   if (!C.fig.progress || C.fig.progress.missing.length || C.fig.left) out.push('an assembled minifigure does not count as its pieces at once: ' + JSON.stringify(C.fig.progress && C.fig.progress.missing));
   if (typeof C.lumps !== 'number' || C.lumps !== 1) out.push('a piece no reference comes near (pieces still joined) is not counted as a lump to warn about: ' + C.lumps);
+  if (!C.lit || C.lit.asked.join('|') !== 'a,b,b' || !C.lit.added) out.push('the shadowed views are not fetched for the chosen set\'s parts alone and added when the pile is looked at again: ' + JSON.stringify(C.lit));
   if (C.ungated.sure) out.push('with no measured gates (no sure.json) a result is taken as sure');
   return out;
 }
@@ -97,6 +102,8 @@ const BREAKS = [
   { what: 'not the best single set', file: 'js/lego-check.js', edit: t => t.replace('D.loadSet(ranked[0].set)', 'D.loadSet(ranked[ranked.length - 1].set)') },
   { what: 'joined lumps not warned about', file: 'js/lego-check.js', edit: t => t.replace('return !g.parts.length;', 'return false;') },
   { what: 'loaded eagerly', file: 'js/lego-check.js', edit: t => t.replace('// @lazy (loaded when', '// (loaded when') },
+  { what: 'shadowed views never fetched', file: 'js/lego-check.js', edit: t => t.replace('D.litFor ? D.litFor(p.inv) : []', '[]') },
+  { what: 'shadowed views fetched but not used', file: 'js/lego-check.js', edit: t => t.replace('(L || []).length ? D.refs.concat(L) : D.refs', 'D.refs') },
   { what: 'an unsure result shown', page: 'shown' }, { what: 'a sure result hidden', page: 'hidden' },
 ];
 module.exports = {

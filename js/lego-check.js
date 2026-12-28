@@ -60,8 +60,11 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
         return D.loadSet(ranked[0].set).then(function (inv) { return inv ? { set: ranked[0].set, inv: inv, typed: false } : null; }); });
     }).then(function (p) {
       if (!p) return out;
+      return Promise.resolve(D.litFor ? D.litFor(p.inv) : []).catch(function () { return []; }).then(function (L) { return knowing(p, (L || []).length ? D.refs.concat(L) : D.refs); });
+    });
+    function knowing(p, refs) {
       // looked at again knowing the set; a figure-sized lump becomes the figure's parts, and a photo with any other lump is left out
-      var again = used.map(function (b) { return b.photos.map(function (g) { var r = figsIn(Rr().again(g, D.refs, D.pal, p.inv), p.inv.f); r.n = g.n; return r; })
+      var again = used.map(function (b) { return b.photos.map(function (g) { var r = figsIn(Rr().again(g, refs, D.pal, p.inv), p.inv.f); r.n = g.n; return r; })
         .filter(function (r) { if (r.left) { out.left++; out.leftPhotos.push(r.n); } return !r.left; }).map(function (r) { return r.list; }); });
       var parts = {}; p.inv.p.forEach(function (r) { parts[r[0]] = 1; }); var W = {};
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
@@ -73,7 +76,7 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
         var scaleSure = used.every(function (b) { return b.photos.every(function (g) { return !g.noRuler || g.scaleSure; }); });
         out.sure = !out.left && out.progress.verdict != null && sure({ textured: rough, noRuler: free, scaleSure: scaleSure, agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
         return out; });
-    });
+    }
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
   function scaleOf(img) { return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4); }
@@ -147,9 +150,12 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
 if (typeof document !== 'undefined') (function () {
   const LC = LegoCheck, ST = new WeakMap();
   let ENV = null;
-  const env = () => ENV || (ENV = (() => { const R = LegoData.readers(get_), bins = {};
-    return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json'), get_('data/rebrickable/ref/index.json')]).then(([c, s, T, ix]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
+  const env = () => ENV || (ENV = (() => { const R = LegoData.readers(get_), bins = {}, lits = {};
+    return Promise.all([R.colours(), R.sets(), get_('data/rebrickable/sure.json'), get_('data/rebrickable/ref/index.json'), get_('data/rebrickable/ref/lit.json')]).then(([c, s, T, ix, lx]) => { const total = {}; (s || []).forEach(r => { total[r[0]] = r[3]; });
       return Object.assign({}, R, { pal: c ? LegoRecog.palette(c) : null, total: k => total[k], T: T || null, refs: [], have: new Set(), there: ix ? new Set(ix) : null,
+        // the shadowed views (tools/lego-refs.js lit/): only the chosen set's parts, once the set is known
+        litFor: inv => { const there = new Set(lx || []); return Promise.all([...new Set(inv.p.map(r => r[0]))].filter(q => there.has(q)).map(q => lits[q] || (lits[q] = get_('data/rebrickable/ref/lit/' + encodeURIComponent(q) + '.json').then(L => (L || []).map(LegoRecog.unpack)))))
+          .then(Ls => [].concat(...Ls)); },
         bin: b => bins[b] || (bins[b] = get_('data/rebrickable/ref/' + b + '.json').then(L => (L || []).map(LegoRecog.unpack))) }); }); })());
   // NO BOX OR SHEET IN THE PHOTO: every reference bin is read once (about 15,000 references), and the scale is the one that makes the
   // pieces look most like LEGO parts (the typed set's parts when there is one: js/lego-recog.js scaleFromPieces)

@@ -1,0 +1,6 @@
+{
+  "flatMaxBytes": 2340000,
+  "flatMaxBytesSrc": "the flat reference bins together, gzip: measured 2,332,080 bytes on 28 Dec (never raised; tools/lego-refs.js budget)",
+  "litSetMaxBytes": 1000000,
+  "litSetMaxBytesSrc": "one set's shadowed views, gzip, fetched once the set is known: estimated 28 Dec from the flat views at median 10 KB, largest about 313 KB"
+}

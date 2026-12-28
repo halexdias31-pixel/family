@@ -124,3 +124,19 @@ module.exports.run = (text, tracked, plant) => { const bad = _run9(text, tracked
   const LC = require('../../js/lego-check.js'), T = { agree: 0, margin: 0, tol: {}, textured: { agree: 1, margin: 0, tol: {} } };
   if (LC.sure({ textured: true, agree: [0.5], margin: 1, typed: true, weights: [] }, T)) bad.push('js/lego-check.js sure: a textured photo below the textured agreement gate (1) was sure');
   return bad; };
+/* AND THE REFERENCE DOWNLOAD PER CHECK IS CAPPED (tools/lego-refs.js budget, 28 Dec: the flat bins in all, and one set's shadowed views; over
+   either, the data build fails and publishes nothing) */
+const _run10 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run10(text, tracked, plant);
+  const fs = require('fs'), os = require('os'), path = require('path'), RF = plant && plant.refs ? plant.refs : require('../lego-refs.js'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'refs-'));
+  try { const O = path.join(d, 'ref'), S = path.join(d, 'set'); [path.join(O, 'lit'), S].forEach(x => fs.mkdirSync(x, { recursive: true }));
+    fs.writeFileSync(path.join(O, 'b1.json'), JSON.stringify([['a', 1, 1]])); fs.writeFileSync(path.join(O, 'index.json'), '["b1"]');
+    fs.writeFileSync(path.join(O, 'lit', RF.litFile('a/1')), JSON.stringify([['a/1', 1, 1]])); fs.writeFileSync(path.join(S, '00.json'), JSON.stringify({ 'T-1': { p: [['a/1', 4, 1, 0]] } }));
+    const none = { flatMaxBytes: 0, litSetMaxBytes: 0 }, ample = { flatMaxBytes: 1e3, litSetMaxBytes: 1e3 }, over = RF.budget(O, d, none);
+    if (!over.some(x => /flat/.test(x))) bad.push('tools/lego-refs.js budget: flat references over their cap pass');
+    if (!over.some(x => /T-1/.test(x))) bad.push('tools/lego-refs.js budget: a set\'s shadowed views over their cap pass');
+    if (RF.budget(O, d, ample).length) bad.push('tools/lego-refs.js budget: references within their caps fail');
+  } catch (e) { bad.push('tools/lego-refs.js budget: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  return bad; };
+module.exports.breaks.push({ what: 'reference download not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: () => [] }) },
+  { what: 'shadowed views not capped', refs: Object.assign({}, require('../lego-refs.js'), { budget: (o, d, c) => require('../lego-refs.js').budget(o, d, Object.assign({}, c, { litSetMaxBytes: Infinity })) }) });

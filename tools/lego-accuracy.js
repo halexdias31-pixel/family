@@ -45,9 +45,11 @@ console.log(`${SPLIT} half; test sets: ${test.join(' ')}; library: ${libParts.le
 
 // THE REFERENCES: made by tools/lego-refs.js, as the site gets them. With --refs <dir> (its built bins) the whole database is the
 // library, packed and unpacked exactly as the page reads it; otherwise only the test and distractor sets' parts.
-const REFS = arg('--refs', null), refs = [];
-if (REFS) fs.readdirSync(REFS).filter(f => f !== 'index.json').forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
-else { const { refsOf } = require('./lego-refs.js'); libParts.forEach(p => refsOf(p, getTris, colours).forEach(m => refs.push(Rec.unpack(Rec.pack(p, m))))); }
+const REFS = arg('--refs', null), refs = [], lit = {}; // lit: the shadowed views by part, used only knowing the set, as the page does
+if (REFS) { fs.readdirSync(REFS).filter(f => f.endsWith('.json') && f !== 'index.json' && f !== 'lit.json').forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
+  const LD = path.join(REFS, 'lit'); if (fs.existsSync(LD)) fs.readdirSync(LD).forEach(f => { lit[decodeURIComponent(f.replace(/\.json$/, ''))] = JSON.parse(fs.readFileSync(path.join(LD, f))).map(Rec.unpack); }); }
+else { const { refsOf } = require('./lego-refs.js'); libParts.forEach(p => refsOf(p, getTris, colours).forEach(m => { const u = Rec.unpack(Rec.pack(p, m)); if (m.lit) (lit[p] = lit[p] || []).push(u); else refs.push(u); })); }
+const KNOWN = new Map(), knownRefs = I => KNOWN.get(I) || (KNOWN.set(I, (() => { const L = [].concat(...[...new Set(I.p.map(r => r[0]))].map(p => lit[p] || [])); return L.length ? refs.concat(L) : refs; })()), KNOWN.get(I));
 const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
 // --camera <mm>: the phone that high over the sheet, in perspective (tools/lego-render.js camH, in LDU); --shadow: the key light casts shadows
 const CAM = arg('--camera', null) ? +arg('--camera') / R_.LDU_MM : 0, SHADOW = process.argv.includes('--shadow');
@@ -81,7 +83,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
         for (let tr = 0; tr < 8; tr++) { seed = SEED * 7919 + test.indexOf(s) * 131 + b * 17 + k * 1000 + tr * 100003;
           pl = R_.layout(mine, getTris, opt, seed); if (pl.length === mine.length || k === 0) break; }
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
-        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom, camH: CAM, shadow: SHADOW }), seed);
+        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom, camH: CAM, shadow: SHADOW, lightAz: SHADOW ? R_.rng(seed + 1)() * 2 * Math.PI : null }), seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
         // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
@@ -106,15 +108,15 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     }
     if (VERBOSE) console.log('  colour mistakes', JSON.stringify(conf));
     // THE WEIGHT CHECK, per batch: typed grams are the true pieces' estimated grams to 1 g; does `fits` agree with the count being right?
-    batches.forEach((ph, b) => { const ag = ph.map(got => Rec.again(got, refs, pal, inv(s))), c = Mat.count([ag]), tc = {};
+    batches.forEach((ph, b) => { const ag = ph.map(got => Rec.again(got, knownRefs(inv(s)), pal, inv(s))), c = Mat.count([ag]), tc = {};
       ph[0].truthKeys.forEach(k => tc[k] = (tc[k] || 0) + 1);
       const wOf = p => (getShard('part', p)[p] || {}).w, trueG = Object.keys(tc).reduce((t, k) => t + (wOf(k.split('|')[0]) || 0) * tc[k], 0);
       const chk = Mat.weigh(c, trueG.toFixed(0), wOf), right = Object.keys(tc).every(k => c[k] === tc[k]) && Object.keys(c).every(k => c[k] === tc[k]);
       S.agreeS.push({ v: LC.agreement(ag), right }); S.wBatches++; if (chk && chk.fits === right) S.wAgree++; if (!right) { S.wWrong++; if (chk && !chk.fits) S.wCaught++; } });
-    const agMin = Math.min(...batches.map(ph => LC.agreement(ph.map(got => Rec.again(got, refs, pal, inv(s)))))); S.agreeMin.push(agMin);
+    const agMin = Math.min(...batches.map(ph => LC.agreement(ph.map(got => Rec.again(got, knownRefs(inv(s)), pal, inv(s)))))); S.agreeMin.push(agMin);
     const counts = Mat.count(batches), ranked = await Mat.match(counts, loaders);
     // the pieces looked at again knowing the set: worked out (what the card shows with no set number) and given (with one)
-    const redo = set => Mat.count(batches.map(ph => ph.map(got => Rec.again(got, refs, pal, inv(set)))));
+    const redo = set => Mat.count(batches.map(ph => ph.map(got => Rec.again(got, knownRefs(inv(set)), pal, inv(set)))));
     const worked = ranked[0] ? ranked[0].set : null, truth = Mat.progress(truthCounts, inv(s));
     const TOL = GATES && GATES.tol, est = worked ? Mat.progress(redo(worked), inv(worked), null, TOL) : { percent: 0, verdict: null }, estKnown = Mat.progress(redo(s), inv(s), null, TOL);
     S.netS.push({ net: estKnown.net, whole }); const truthV = whole ? 'complete' : 'incomplete';
@@ -124,7 +126,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     if (GATES && !(rough && !GATES.textured) && !(NORULER && batches.some(ph => ph.some(g => g.refused))) && GATES.margin != null && GATES.agree != null && est.verdict != null && LC.margin(ranked) >= GATES.margin && agMin >= GATES.agree) { S.sureN++; if (worked === s && est.verdict === truthV) S.sureRight++; }
     S.sets++; if (worked === s) S.setRight++; S.marginS.push({ v: LC.margin(ranked), right: worked === s });
     const again = redo(s);
-    if (DUMP) DUMPED.push({ set: s, whole, truth: truthCounts, again, photos: batches.map(ph => ph.map(got => Mat.count([[Rec.again(got, refs, pal, inv(s))]]))), ranked: ranked.slice(0, 5).map(r => [r.set, r.score]) }); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === whole) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
+    if (DUMP) DUMPED.push({ set: s, whole, truth: truthCounts, again, photos: batches.map(ph => ph.map(got => Mat.count([[Rec.again(got, knownRefs(inv(s)), pal, inv(s))]]))), ranked: ranked.slice(0, 5).map(r => [r.set, r.score]) }); let tp = 0; for (const k in again) tp += Math.min(again[k], truthCounts[k] || 0); S.againRight += tp; S.againOf += kept.length; S.pctErr.push(Math.abs(estKnown.percent - truth.percent)); if (estKnown.complete === whole) S.completeRight++; if (whole) { S.whole++; if (estKnown.complete) S.wholeRight++; }
     console.log(`${s}: worked out ${ranked.slice(0, 3).map(r => r.set + ' ' + r.score.toFixed(2)).join(', ')}; true ${truth.percent.toFixed(1)}% (${truth.missing.length} missing), measured ${estKnown.percent.toFixed(1)}% with the set known, ${est.percent.toFixed(1)}% with the set worked out`);
   }
   // THE TOLERANCE, from this run's sets: complete at or under one less than the smallest net shortfall any set with pieces missing had (and
