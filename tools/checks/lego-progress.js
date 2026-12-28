@@ -154,3 +154,17 @@ module.exports.run = (text, tracked, plant) => { const bad = _run11(text, tracke
   } catch (e) { bad.push('js/lego-recog.js rulers: ' + e.message); } finally { K.boxAspectTol = keep[0]; K.sheetEdgeCorners = keep[1]; }
   return bad; };
 module.exports.breaks.push({ what: 'any full rows taken for the box', anyBox: true }, { what: 'a sheet run off the photo taken for the sheet', edgeSheet: true });
+/* AND THE REFERENCES PACK TIGHT AND COME BACK THE SAME (js/lego-recog.js pack/unpack, 28 Dec: the shadowed views went over their download cap):
+   a measured piece packed and unpacked is the same picture, and its packed picture is no longer than the old base64 bytes */
+const _run12 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run12(text, tracked, plant);
+  const R = plant && plant.rec2 ? plant.rec2 : require('../../js/lego-recog.js'), G = R.K.grid, m = { len: 31.8, wid: 15.8, fill: 0.9, holes: 0, mask: new Float32Array(G * G), shd: new Float32Array(G * G) };
+  for (let i = 0; i < G * G; i++) { const x = i % G, y = (i - x) / G; if (x > 3 && x < 16 && y > 6 && y < 13) { m.mask[i] = 1; m.shd[i] = (x - 10) / 10; } }
+  try { const p = R.pack('3001', m), u = R.unpack(p), q = R.unpack(R.pack('3001', u));
+    if ([...u.mask].some((v, i) => Math.abs(v - q.mask[i]) > 1e-6) || [...u.shd].some((v, i) => Math.abs(v - q.shd[i]) > 1e-6)) bad.push('js/lego-recog.js pack/unpack: a reference does not come back the same');
+    if ([...u.mask].some((v, i) => Math.abs(v - m.mask[i]) > 1 / R.K.levels) || [...u.shd].some((v, i) => m.mask[i] && Math.abs(v - m.shd[i]) > 2 / R.K.levels)) bad.push('js/lego-recog.js pack/unpack: the mask or the shade is lost in packing');
+    if (p.slice(5).join('').length > Math.ceil(G * G / 3) * 4) bad.push('js/lego-recog.js pack: the packed picture is longer than the old base64 bytes');
+  } catch (e) { bad.push('js/lego-recog.js pack/unpack: ' + e.message); }
+  return bad; };
+module.exports.breaks.push({ what: 'the shade lost in unpacking', rec2: Object.assign({}, require('../../js/lego-recog.js'), { unpack: r => { const u = require('../../js/lego-recog.js').unpack(r); u.shd = u.shd.map(() => 0); return u; } }) },
+  { what: 'packed loose', rec2: Object.assign({}, require('../../js/lego-recog.js'), { pack: (p, m) => require('../../js/lego-recog.js').pack(p, m).concat('x'.repeat(1000)) }) });
