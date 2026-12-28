@@ -51,14 +51,14 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
 /* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's
    holdsSite_, said to whoever holds the site's settings task by its sign-in reply's `site`, else a tutor row's), by its account id; `$site` in a built task's
    `madeBy` (kinds.json tasks: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
-const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.site === true);
+const siteAccount_ = (v = typeof USER === 'object' && USER) => { const u = v, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.site === true);
   return String((u && u.site === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
 /* ONE'S OWN IDS and A ROW'S MAKER: said once, read everywhere. */
 const myIds_ = u => [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
-const makerId_ = x => { const raw = String((x && (x.made_by || x.madeBy)) || ''); return raw === '$site' ? siteAccount_() : raw; };
+const makerId_ = (x, u) => { const raw = String((x && (x.made_by || x.madeBy)) || ''); return raw === '$site' ? siteAccount_(u === undefined ? USER : u) : raw; }; /* the viewer asked of (sees_'s `u`), else the one signed in */
 /* MADE BY YOU, OR SHARED WITH YOU (owner, 9 Dec: who sees a task is decided only by the task): a task that says who made it is seen by that
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */
-const madeSeen_ = (x, u) => { const me = myIds_(u), by = makerId_(x);
+const madeSeen_ = (x, u) => { const me = myIds_(u), by = makerId_(x, u);
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
 /* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, a task made by
    my account, a row that names me as its owner); else nothing, and the task takes no part in the step. */
