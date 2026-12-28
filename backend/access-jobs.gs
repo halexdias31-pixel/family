@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A SCRIPT PROPERTY FROM A DRIVE FILE (owner, 27 Dec: more than 50 properties, the settings page read-only): access-job-driveProps27Dec.gs. */
+  { id: 'drive-props-27dec', proof: () => proofDriveProps_(), retry: true,
+    what: 'each allow-listed Script Property (EPSON_PRINT_EMAIL) set from its private Drive file family-prop-<NAME>.txt, then the file moved to the trash; the value never said',
+    run: () => dpRun_() },
   /* THE VIDEO KEYS' PLACES (owner, 26 Dec: video lessons, placeholders): each missing Script Property the video adapter needs made as PASTE_HERE; none overwritten. */
   { id: 'video-keys-26dec', proof: () => proofVideoKeys_(), backups: ['backup_video_keys_26dec'], retry: true,
     what: 'each Script Property the video lessons need (the provider app id, key id and private key) made as a placeholder where missing; an existing one never changed',
