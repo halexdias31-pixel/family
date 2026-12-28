@@ -78,10 +78,28 @@ const SPAN_WANT = '\u05d0\u05b1-\u05dc\u05b9\u05d4\u05b4\u05d9\u05bc';
 function span(plant) {
   const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = SPAN_PLANTS[plant];
   if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
-  const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nfor pg in pymupdf.open').shift().replace(/^#!.*\n/, '').replace("LAYOUT = '--layout' in sys.argv[2:]", 'LAYOUT = False');
+  const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nDOC = pymupdf.open').shift().replace(/^#!.*\n/, '').replace("LAYOUT = '--layout' in sys.argv[2:]", 'LAYOUT = False');
   const r = spawnSync('python3', ['-c', head + '\nimport json\nsys.stdout.write(" ".join(FORM(spanText(json.loads(sys.argv[1]))).split()))', JSON.stringify(SPAN)], { encoding: 'utf8' });
   if (r.status) return ['tools/rtl-text.py span step failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
   if (r.stdout !== SPAN_WANT) return ['a span the face stores out of order, or with its ligature, is not read by position with its letters: ' + JSON.stringify(r.stdout)];
+  return [];
+}
+/* AND A LINE READ FROM THE GLYPHS DRAWN (28 Dec: each point placed by where its ink is set against each letter's box, not by the order the face stores it):
+   a letter given two vowels passing the one at its edge to a neighbour with none (2023 Paper 1's "לֹוֶה", 2023 Paper 3's "יַחְדָּו"), a holam at its letter's upper left (2024 Paper 1's "וַיֹּא"). Each glyph as the June booklets
+   draw it: its code points, its box's left and right edge, its ink's. */
+const DRAWN_PLANTS = { holam: ["if c['c'] in '\\u05b9\\u05c2':", "if False:"], two: ["if len(vs) < 2 or not HEB(b['c']): continue", "continue"] };
+const GLYPHED = ['17 05d4:0.0:10.1:0.9:9.1 05a3:10.6:10.6:9.4:11.8 05b6:14.7:14.7:12.8:16.5 05d5:10.1:15.0:10.6:14.0 05dc.05b9:15.0:23.3:13.6:22.4',
+  '17 05d5:0.0:4.7:0.5:3.8 05b8:10.3:10.3:8.8:11.7 fb33:4.7:13.7:5.4:13.1 05b0:18.8:18.8:18.1:19.5 05d7:13.7:23.3:14.9:22.6 05b7:22.9:22.9:21.5:24.3 0596:26.0:26.0:25.2:26.7 05d9:23.3:28.1:24.0:27.4',
+  '17 05d0:3.6:14.2:4.5:13.8 05a7:16.9:16.9:15.8:17.9 05b9:14.5:14.5:12.0:13.5 05d9.05bc:14.2:19.9:15.0:19.1 05b7:23.0:23.0:21.5:24.5 05d5:19.9:24.8:20.4:23.8']
+  .map(w => w.split(' ')).map(([size, ...gs]) => ({ font: 'TaameyDavidCLM-Medium', size: +size, drawn: true, chars: gs.map(g => g.split(':')).map(([c, a, b, i, j]) => ({ c: c.split('.').map(h => String.fromCharCode(Number('0x' + h))).join(''), bbox: [+a, 0, +b, 1], ink: [+i, +j], y: 0, size: +size })) })); /* (each word: its size, then its glyphs) */
+const DRAWN_WANT = ['\u05dc\u05b9\u05d5\u05b6\u05a3\u05d4', '\u05d9\u05b7\u0596\u05d7\u05b0\u05d3\u05b8\u05bc\u05d5', '\u05d5\u05b7\u05d9\u05b9\u05bc\u05a7\u05d0'].join(' ');
+function drawnLine(plant) {
+  const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = DRAWN_PLANTS[plant];
+  if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
+  const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nDOC = pymupdf.open').shift().replace(/^#!.*\n/, '').replace("LAYOUT = '--layout' in sys.argv[2:]", 'LAYOUT = False');
+  const r = spawnSync('python3', ['-c', head + '\nimport json\nsys.stdout.write(" ".join(" ".join(FORM(spanText(s)).split()) for s in json.loads(sys.argv[1])))', JSON.stringify(GLYPHED)], { encoding: 'utf8' });
+  if (r.status) return ['tools/rtl-text.py drawn step failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
+  if (r.stdout !== DRAWN_WANT) return ['a line read from its drawn glyphs does not put each point on the letter its place shows: ' + JSON.stringify(r.stdout)];
   return [];
 }
 const STORED_PLANTS = { nogap: ["NOGAP.sub('', FORM0(t))", "FORM0(t)"], lone: ["LONE.sub('', HOP.sub(", "(lambda x: x)(HOP.sub("] };
@@ -118,11 +136,12 @@ function check(plant) {
     return [];
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-const bad = check(null).concat(paper(null), stored(null), span(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
+const bad = check(null).concat(paper(null), stored(null), span(null), drawnLine(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
 let missed = 0;
 if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(PAPER_PLANTS)) { const g = paper(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(SPAN_PLANTS)) { const g = span(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
+if (process.argv.includes('--plants')) for (const p of Object.keys(DRAWN_PLANTS)) { const g = drawnLine(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(STORED_PLANTS)) { const g = stored(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 console.log('rtl-booklet: ' + (bad.length || missed ? 'FAIL' : 'a Hebrew booklet read whole and pointed, in its own order'));
 process.exit(bad.length || missed ? 1 : 0);
