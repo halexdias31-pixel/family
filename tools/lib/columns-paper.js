@@ -53,7 +53,7 @@ function parts(paper, key, pid, layout) {
 function read(qpPdf, msPdf, pid, layout, schemeText) {
   const paper = readPaper(qpPdf, layout);
   /* the figures where the one figure step reads them (sheetFigs: <pdf>.figs.json, v 6) */
-  fs.writeFileSync(qpPdf + '.figs.json', JSON.stringify({ v: 6, figs: paper.figs }));
+  fs.writeFileSync(qpPdf + '.figs.json', JSON.stringify({ v: 6, columns: true, figs: paper.figs }));
   /* (the scheme's text read once, kept beside it: <ms>.key.txt) */
   const text = schemeText != null ? schemeText : !msPdf ? '' : fs.existsSync(msPdf + '.key.txt') ? fs.readFileSync(msPdf + '.key.txt', 'utf8') : !fs.existsSync(msPdf) ? ''
     : (t => (fs.writeFileSync(msPdf + '.key.txt', t), t))(execFileSync('python3', ['-I', path.join(ROOT, 'tools', 'columns-paper.py'), '--text', msPdf], { encoding: 'utf8', maxBuffer: Infinity }));

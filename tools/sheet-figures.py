@@ -185,11 +185,15 @@ def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
         txt = page.get_text()
-        if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
+        if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
+        if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
         pend = []
         for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
             if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
+            over0 = [w[4] for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
+            if x0 > 0.9 * W and all(re.fullmatch(r'_*|\d{1,3}', t) for t in over0): continue  # (a section's marks box in the right margin, "____ / 50": walk, 28 Dec, AQA 7677 Q3, Q5, Q6)
+            if txt and any(re.search('[\u0590-\u05ff]', t) for t in over0): continue  # (a line holding Hebrew is read as words, right to left by tools/rtl-text.py, never redrawn: 7677 Q02.6)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
             eq = not txt and len(over) > 0 and (pic or (y1 - y0) < 40)
             if eq:  # a sum set as a picture or drawn (a root, a fraction's bar) among words: the words it stands among, on its own lines only
@@ -264,7 +268,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 6, 'figs': figs}))
+    print(json.dumps({'v': 7, 'figs': figs}))
 
 
 if __name__ == '__main__':

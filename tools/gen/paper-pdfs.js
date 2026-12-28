@@ -278,7 +278,7 @@ function placeOfId(suffix) {
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
-const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?|@[a-z0-9_]{3,}|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
+const FURNITURE = /^(?:(?:www\.\S+\s+)?©.*|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?|@[a-z0-9_]{3,}|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|answer in the spaces provided\.?|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 /* AN ANSWER LINE'S LABEL ("u₂ =", "x =", "a = ……" with nothing after it; owner, 21 Dec: Iteration showed "u2 =" as question words): where the
    answer is written, which the card's own answer box is, never words of the question (and OCR's "Your answer", AQA's "Answer cm2": 22 Dec) */
 const ANSWER_LINE = /^(?:(?:Your )?[Aa]nswer(?:\s+(?:[£$€]|[a-z%°]{1,10}[23²³]?))?\s*[….]*|[£$€%°]|(?:[A-Za-z]{1,2}(?:\u27e6[dp]:[^\u27e6\u27e7]{1,6}\u27e7)?(?:\([a-z0-9.]{1,4}\))?|[A-Za-z]\s?\([a-z]\))\s*=\s*[….\s]*)$/;
@@ -302,7 +302,8 @@ function words(text) {
   const all = text.split('\n'); let end = all.findIndex(l => PAPER_END.test(l.trim()));
   if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
-    .filter(l => l && !FURNITURE.test(l) && !FURNITURE_MORE.test(l) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+    /* (a line letter-spaced in caps, "ANSWER  IN  THE  SPACES" as a paper read by position sets it, is the same furniture: walk, 28 Dec, AQA 7677 Q03, Q06) */
+    .filter(l => l && !FURNITURE.test(l.trim().replace(/\s+/g, ' ')) && !FURNITURE_MORE.test(l.trim().replace(/\s+/g, ' ')) && !ANSWER_LINE.test(l) && !LABEL_LEADER.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* FOLLOW-THROUGH KEPT (owner, 25 Dec: "marked using the student's own earlier answer wherever the scheme allows follow-through"): a scheme
@@ -912,7 +913,7 @@ function keyer(pid, got, sheet) {
    (<pdf>.figs.json); the sheet fetched again where only its text was kept. None where PyMuPDF can not run here. */
 function sheetFigs(pid, sheet, booklet) {
   const pdf = path.join(CACHE, pid + '.pdf'), keep = pdf + '.figs.json';
-  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 6) return k.figs; /* (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
+  try { const k = JSON.parse(fs.readFileSync(keep, 'utf8')); if (k.v >= 7 || k.columns) return k.figs; /* (v7: a paper's furniture no figure, tools/figs-furniture.js; a columns paper's own figures, tools/lib/columns-paper.js) (v6: redrawn as SVG by the site, tools/pdf_redraw.py, each on its part) (v4: one figure one picture, with its words; a large rectangle is a figure; v5: OCR's starred numbers, tables to complete) */ } catch (e) { /* not read yet */ }
   if (!fs.existsSync(pdf) && sheet && sheet.url) try { FETCH.to(sheet.url, pdf); } catch (e) { return null; }
   if (!fs.existsSync(pdf)) return null;
   const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'sheet-figures.py'), pdf].concat(booklet ? ['--booklet'] : []), { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });

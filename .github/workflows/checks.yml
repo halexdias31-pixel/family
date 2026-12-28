@@ -179,6 +179,9 @@ jobs:
       - name: A photograph too large for its Ledger item drawn smaller, never dropped
         timeout-minutes: 1
         run: node tools/fig-room.js --plants
+      - name: A paper's furniture never a question's figure
+        timeout-minutes: 1
+        run: node tools/figs-furniture.js --plants
       - name: Page furniture kept off a question's words
         timeout-minutes: 1
         run: node tools/paper-furniture.js --plants
