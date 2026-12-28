@@ -17,20 +17,26 @@ function soPlan_(all, now, ids) {
   });
   return { copy, drop };
 }
-/* ONE RUN: copy, read back, delete; the property count before and after (counts only). */
+/* PURE: the Script Properties kept, every one but the sessions held whole in the new store (`moved`, a set) and the dead (`drop`). */
+function soKeep_(now, moved, drop) {
+  const out = {}, gone = {}; drop.forEach(k => { gone[k] = 1; });
+  Object.keys(now).forEach(k => { if (!(k.indexOf(SO_.prefix) === 0 && (moved[k] || gone[k]))) out[k] = now[k]; });
+  return out;
+}
+/* ONE RUN: copy, read back, then Script Properties written once with every other property (28 Dec: live, 3,307 properties; one delete a
+   session took six minutes for 2,160 and the run was cut off), all under the write lock; the property count before and after (counts only). */
 function soRun_() {
-  const P = PropertiesService.getScriptProperties(), U = authSessions_(), all = P.getProperties(), ids = {};
+  const P = PropertiesService.getScriptProperties(), U = authSessions_(), ids = {};
   readKind_('person').rows.forEach(r => { const id = pidOf_(r); if (id) ids[id] = 1; });
-  const plan = soPlan_(all, Date.now(), ids), before = Object.keys(all).length;
   return withWriteLock_(() => {
-    const put = {};
+    const all = P.getProperties(), plan = soPlan_(all, Date.now(), ids), before = Object.keys(all).length, put = {};
     plan.copy.forEach(k => { put[k] = all[k]; });
     if (plan.copy.length) U.setProperties(put);
-    let moved = 0;
-    plan.copy.forEach(k => { if (U.getProperty(k) === all[k]) { P.deleteProperty(k); moved++; } });
-    plan.drop.forEach(k => P.deleteProperty(k));
+    const held = U.getProperties(), moved = {};
+    plan.copy.forEach(k => { if (held[k] === all[k]) moved[k] = 1; });
+    P.setProperties(soKeep_(all, moved, plan.drop), true);
     authWhoForget_();
-    return 'sessions moved: ' + moved + ', dropped: ' + plan.drop.length + '; script properties ' + before + ' before, ' + soCount_() + ' after';
+    return 'sessions moved: ' + Object.keys(moved).length + ', dropped: ' + plan.drop.length + '; script properties ' + before + ' before, ' + soCount_() + ' after';
   }, { block: true });
 }
 /* HOW MANY SCRIPT PROPERTIES THERE ARE (`?props=count`): the number alone. */

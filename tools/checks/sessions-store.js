@@ -7,7 +7,7 @@
 'use strict';
 function faults(read, plant) {
   const out = [], mk = () => { const s = {}; return { s, getProperty: k => (k in s ? s[k] : null), getProperties: () => Object.assign({}, s), getKeys: () => Object.keys(s),
-    setProperty: (k, v) => { s[k] = String(v); }, setProperties: o => { Object.keys(o).forEach(k => { s[k] = String(o[k]); }); }, deleteProperty: k => { delete s[k]; } }; };
+    setProperty: (k, v) => { s[k] = String(v); }, setProperties: (o, only) => { if (only) Object.keys(s).forEach(k => { delete s[k]; }); Object.keys(o).forEach(k => { s[k] = String(o[k]); }); }, deleteProperty: k => { delete s[k]; } }; };
   const SP = mk(), UP = mk();
   let uid = 0;
   const google = { PropertiesService: { getScriptProperties: () => SP, getUserProperties: () => UP }, Utilities: { getUuid: () => 'made-up-' + (++uid) } };
@@ -41,5 +41,5 @@ module.exports = { run: (read, tracked, plant) => faults(read, plant),
   fail: 'sign-in sessions fill Script Properties again, or their move signs someone out or keeps a dead one',
   pass: 'sessions live in their own store; the move kept every live one and dropped the dead',
   breaks: [{ what: 'a session written to Script Properties again', code: "authSessions_ = () => PropertiesService.getScriptProperties();" },
-    { what: 'the move leaves a property behind', code: "const r = soRun_; soRun_ = function () { const d = PropertiesService.getScriptProperties().deleteProperty; let n = 0; const P = PropertiesService.getScriptProperties(); P.deleteProperty = k => { if (n++) d(k); }; try { return r(); } finally { P.deleteProperty = d; } };" },
+    { what: 'the move leaves a property behind', code: "const k = soKeep_; soKeep_ = function (now, moved, drop) { const o = k(now, moved, drop); const one = Object.keys(now).find(x => x.indexOf('AUTH_S_') === 0); if (one) o[one] = now[one]; return o; };" },
     { what: 'an expired session copied', code: "const p = soPlan_; soPlan_ = function (a, n, ids) { const o = p(a, n, ids); return { copy: o.copy.concat(o.drop), drop: [] }; };" }] };
