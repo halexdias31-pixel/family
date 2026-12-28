@@ -129,7 +129,7 @@ function look(o) {
   const cards = [...S.querySelectorAll('article.card')];
   const cid = c => { const k = c.querySelector('[data-k]'); return k ? k.dataset.k : '"' + (c.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) + '"'; };
   cards.forEach(c => { const t = (c.innerText || '');
-    if (/\b(?:the )?(?:diagram|figure|graph|grid|picture|image)\b(?: (?:below|above|shown|opposite))|\bshown (?:below|opposite|above)\b|\bFigure \d/i.test(t) && !c.querySelector('img, svg, canvas, object, iframe, figure'))
+    if (/\b(?:the )?(?:diagram|figure|graph|grid|picture|image)\b(?: (?:below|above|shown|opposite))|\bshown (?:below|opposite|above)\b|\bFigure \d/i.test(t) && !c.querySelector('img, svg, canvas, object, iframe, figure') && !(/\bFigure \d+:?\s/i.test(t) && c.querySelector('table')))  /* (a figure that is a table of data, read as its rows: AQA 7131 June 2023 Paper 2 Q2's "Figure 2: BB financial data", whole as a table) */
       say('missing-diagram', cid(c) + ' ' + t.replace(/\s+/g, ' ').slice(0, 140)); });
   /* TAGS: in the Finder's step order; none every card shares */
   /* the order the Finder itself asks in on this screen (js/shell.js stepOrder_, which a card's tags follow: cardSplit_ by pathSteps_), else the steps' list */
