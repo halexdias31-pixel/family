@@ -184,7 +184,7 @@ if (typeof document !== 'undefined') (function () {
       // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
       let u = LC.photoScale(st, got_, E.T);
       if (!u.sc && st.sheetLens && E.pal) { const g = got_.sc && got_.sc.mmPerPx || st.sheetMmPerPx, px = LC.measures(img, g).map(m => m.len / g), b = LC.scaleFromSheetPieces(st.sheetLens, px); if (b) u = { sc: b }; }
-      const sc = u.sc; if (sc && !sc.from) st.sheetMmPerPx = sc.mmPerPx; if (!sc || !E.pal) { st.said.push({ w: why.hidden ? 'lego-sheet-hidden' : u.said || 'lego-no-box', vars: { n } }); return work(f); }
+      const sc = u.sc; if (sc && !sc.from) st.sheetMmPerPx = sc.mmPerPx; if (!sc || !E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
       const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within); if (!sc.from) st.sheetLens = ms.map(m => m.len); const bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};

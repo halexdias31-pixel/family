@@ -193,7 +193,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
   const fs = require('fs'), path = require('path'), Mod = require('module'), R = require('../../js/lego-recog.js'), K = R.K, keep = K.boxShare;
   let LC = require('../../js/lego-check.js');
   if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
-    m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4) || Rr().scaleFromBox(img, Rr().RULERS.rub9);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4);'), f); LC = m.exports; }
+    m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why);'), f); LC = m.exports; }
   if (plant && plant.anyPatch) K.boxShare = 0;
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
@@ -220,17 +220,3 @@ module.exports.run = (text, tracked, plant) => { const bad = _run15(text, tracke
   } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgeOutside = keep; }
   return bad; };
 module.exports.breaks.push({ what: 'the plain sheet kept as a fallback', crossSheet: true });
-/* AND A SHEET SEEN WITH ITS EDGES HIDDEN IS SAID SO (owner photo, 28 Dec: refused with only "no box or sheet"): js/lego-check.js scaleOf marks
-   why.hidden for a sheet cut across by a pile, so the card says lego-sheet-hidden (the sheet's four edges could not all be seen) */
-const _run16 = module.exports.run;
-module.exports.run = (text, tracked, plant) => { const bad = _run16(text, tracked, plant);
-  const R = require('../../js/lego-recog.js'), LC = require('../../js/lego-check.js'), K = R.K, keep = K.edgePaper; if (plant && plant.neverHidden) K.edgePaper = Infinity;
-  try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]];
-    const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
-    const pic = paper => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = x > 840 ? [200, 197, 190] : [175, 150, 115]; if (paper && inq(x, y)) c = [236, 236, 240];
-      if (y > 420 && y < 510 && x > 100 && x < 920) c = Math.floor(x / 40) % 2 ? [30, 30, 35] : [200, 30, 20]; const k = 1 - 0.3 * x / W; d.set([c[0] * k, c[1] * k, c[2] * k, 255], (y * W + x) * 4); } return { w: W, h: H, ch: 4, data: d }; };
-    const a = {}; LC.scaleOf(pic(true), a);
-    if (!a.hidden) bad.push('js/lego-check.js scaleOf: a sheet cut across by a pile was refused without saying its edges are hidden');
-  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgePaper = keep; }
-  return bad; };
-module.exports.breaks.push({ what: 'hidden sheet edges never said', neverHidden: true });
