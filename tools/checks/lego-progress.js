@@ -185,3 +185,23 @@ module.exports.run = (text, tracked, plant) => { const bad = _run13(text, tracke
   } catch (e) { bad.push('js/lego-recog.js scaleFromSheetEdges: ' + e.message); } finally { K.edgeOutside = keep[0]; K.edgeStep = keep[1]; }
   return bad; };
 module.exports.breaks.push({ what: 'a sheet\'s edges taken whatever they leave out', edgeAny: true }, { what: 'the sheet in a box not found by its edges', edgeNone: true });
+/* AND THE SHEET'S EDGES ARE ASKED FIRST, AND THE BOX ONLY WHEN IT FILLS THE PHOTO (rendered sheet scenes, 28 Dec: the box and the plain sheet
+   gave a wrong scale in 5 of 80 photos, the edges none): a sheet beside a wall that the plain sheet also reads is scaled by its edges, and a
+   small patch of full rows in the box's shape is no box */
+const _run14 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracked, plant);
+  const fs = require('fs'), path = require('path'), Mod = require('module'), R = require('../../js/lego-recog.js'), K = R.K, keep = K.boxShare;
+  let LC = require('../../js/lego-check.js');
+  if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
+    m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4) || Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4);'), f); LC = m.exports; }
+  if (plant && plant.anyPatch) K.boxShare = 0;
+  try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
+    const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
+    const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = x > 840 ? [200, 197, 190] : [175, 150, 115]; if (inq(x, y)) c = [236, 236, 240];
+      for (const o of occ) if (x > o[0] && x < o[2] && y > o[1] && y < o[3]) c = [30, 30, 35]; const k = 1 - 0.3 * x / W; d.set([c[0] * k, c[1] * k, c[2] * k, 255], (y * W + x) * 4); }
+    const r = LC.scaleOf({ w: W, h: H, ch: 4, data: d }); if (!r || !r.edges) bad.push('js/lego-check.js scaleOf: a sheet beside a wall was scaled by the plain sheet, not by its four edges');
+    const w2 = 400, h2 = 350, p = new Uint8ClampedArray(w2 * h2 * 4); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) p.set(((x > 100 && x < 150) || (y > 100 && y < 180) ? [240, 240, 235] : [120, 90, 60]).concat(255), (y * w2 + x) * 4);
+    if (R.scaleFromBox({ w: w2, h: h2, ch: 4, data: p }, R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: a small patch of full rows in the box\'s shape was taken for the box');
+  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; }
+  return bad; };
+module.exports.breaks.push({ what: 'the plain sheet asked before the sheet\'s edges', oldOrder: true }, { what: 'any patch of full rows taken for the box', anyPatch: true });
