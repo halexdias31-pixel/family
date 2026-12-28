@@ -4,6 +4,7 @@
    made-up rows (js/shell.js cardName_). Who sees what is held unchanged by tools/checks/sees-matrix.js. Planted: a kind's card back; the
    whole name said; the site-wide rule dropped. because: should.once+should.private */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 /* card_ READS THE ONE RULE, RUN ON THE PAGE (15 Dec; tools/fixtures/rich-cards.js): a video task's description is drawn as its body (details.card body) */
 const PLANTS_PAGE = { norule: t => t.replace('const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ') };
@@ -18,11 +19,11 @@ async function page(plant) {
 const got = plant => require('../lib/site-browser.js').pages(__filename, PAGE_LIST.map(q => ({ plant: q })))[Math.max(0, PAGE_LIST.indexOf(plant || ''))];
 function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
-  if (p === 'kindcard') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "card": {"hide": ["at"]},');
-  if (p === 'whole') schema = schema.replace('"name": { "detail": "title", "show": "first"', '"name": { "detail": "title", "show": "whole"');
-  if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
+  if (p === 'kindcard') kinds = ST.edit(kinds, j => ST.first(j.kinds.person, 'card', { hide: ['at'] }));
+  if (p === 'whole') schema = ST.edit(schema, j => { j.kinds.person.name.show = 'whole'; });
+  if (p === 'nophoto') kinds = ST.edit(kinds, j => { (function walk(o) { if (!o || typeof o !== 'object') return false; for (const k of Object.keys(o)) { if (k === 'photo' && Array.isArray(o[k]) && o[k][0] === 'photo' && o[k].length > 1) { o[k].shift(); return true; } if (walk(o[k])) return true; } return false; })(j); });
   if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
-  if (p === 'nonotes') kinds = kinds.replace('"body": ["description", "notes"]', '"body": ["description"]');
+  if (p === 'nonotes') kinds = ST.edit(kinds, j => { (function walk(o) { if (!o || typeof o !== 'object') return false; for (const k of Object.keys(o)) { if (k === 'body' && JSON.stringify(o[k]) === '["description","notes"]') { o[k] = ['description']; return true; } if (walk(o[k])) return true; } return false; })(j); });
   if (p === 'nohide') sh = sh.replace('(TASK_KINDS.card || {}).hide || [], ', '');
   if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
   const out = []; let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse']; }

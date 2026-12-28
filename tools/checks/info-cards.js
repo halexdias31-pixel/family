@@ -11,22 +11,23 @@
    - schema.json task declares `book`; tools/split-library.js gives each chapter its book and the book's empty details.
    Planted: each put back. because: should.once+site.form */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 const AW_ = /^const activityWord_ = [^\n]*/m; /* the one rule that says an activity's name */
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js').replace(plant && plant.p === 'noun' ? '.noun || a' : '\u0000', '.word || a'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
-  if (p === 'activity') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "info": true,\n');
-  if (p === 'noun') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "noun": "textbook",\n');
-  if (p === 'hand') kinds = kinds.replace('  "content": {\n', '  "content": {\n   "noun": "info card",\n');
+  if (p === 'activity') kinds = ST.edit(kinds, j => ST.first(j.activities.content, 'info', true));
+  if (p === 'noun') kinds = ST.edit(kinds, j => ST.first(j.activities.content, 'noun', 'textbook'));
+  if (p === 'hand') kinds = ST.edit(kinds, j => ST.first(j.activities.content, 'noun', 'info card'));
   let tbRows = null; try { tbRows = JSON.parse(read('data/textbooks.json')); } catch (e) { tbRows = null; }
   if (p === 'answered' && tbRows) tbRows = tbRows.map((r, i) => i === tbRows.findIndex(x => String(x.lib_has || '').trim()) ? Object.assign({}, r, { lib_has: r.lib_has + ' answer' }) : r);
-  if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
-  if (p === 'door') kinds = kinds.replace('"profile:save": {', '"textbook:get": {}, "profile:save": {');
+  if (p === 'kind') kinds = ST.edit(kinds, j => ST.first(j.kinds, 'textbook', { is: 'task' }));
+  if (p === 'door') kinds = ST.edit(kinds, j => { (function walk(o) { if (!o || typeof o !== 'object') return false; if ('profile:save' in o) { ST.first(o, 'textbook:get', {}); return true; } return Object.keys(o).some(k => walk(o[k])); })(j); });
   if (p === 'join') view = view.replace('say: g ? activityWord_(g) : activitySay_(x).say', 'say: activitySay_(x).say');
   if (p === 'say') view = view.replace("PLURAL_(String(d.noun || a))", "PLURAL_(String(d.name || a))");
   if (p === 'book') split = split.replace("{ book: String(b.title || '').trim(), _at: +r.chapter || 0 }", "{ book: String(b.title || '').trim() }");
-  if (p === 'schema') schema = schema.replace('"book":      {', '"bookx":     {');
+  if (p === 'schema') schema = ST.edit(schema, j => { const D = j.kinds.task.details, c = Object.assign({}, D); Object.keys(D).forEach(k => delete D[k]); Object.keys(c).forEach(k => { D[k === 'book' ? 'bookx' : k] = c[k]; }); });
   let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse: ' + e.message]; }
   const A = K.activities || {}, tb = Object.keys(A).filter(k => A[k] && A[k].file === 'data/textbooks.json');
   if (!tb.length) out.push('kinds.json: no library holds the textbook chapters');

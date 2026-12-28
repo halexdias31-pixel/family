@@ -6,14 +6,15 @@
    card's, `self`), no action named for printing at home, emailing, sharing as an image or showing on e-ink. Each break is planted and
    must be caught. because: owner+should.once */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 const SENDISH = /^(send|share-image|share-link|eink|eink-show|print|print-own|airprint|email|mail)$/; /* a Print tag too (owner, 26 Dec: a bundle is a shop order task) */;
 function faults(read, plant) {
   const out = [];
   let K = require('../lib/kinds-text.js').text(read), L = read('js/learn.js'), V = read('js/view.js'), H = read('js/shell.js');
-  if (plant === 'second') K = K.replace('{"word": "send", "tap": "send"}', '{"word": "share-image", "tap": "image"}, {"word": "send", "tap": "send"}');
-  if (plant === 'opens') K = K.replace('{"word": "send", "tap": "send"}', '{"word": "send", "tap": "send", "draw": "taskPills_"}');
-  if (plant === 'eink') K = K.replace('{"word": "eink", "tap": "eink", "self": true,', '{"word": "eink", "tap": "eink",');
+  if (plant === 'second') K = ST.edit(K, j => ST.before(j, 'send', { word: 'share-image', tap: 'image' }));
+  if (plant === 'opens') K = ST.edit(K, j => { ST.tag(j, 'send').draw = 'taskPills_'; });
+  if (plant === 'eink') K = ST.edit(K, j => { delete ST.tag(j, 'eink').self; });
   if (plant === 'notnow') V = V.replace("if (t === 'send') { sendTap_(el); return; }", '');
   if (plant === 'price') L = L.replace(', [data-f*="price" i], [data-f*="pence" i]', ', [data-f*="pence" i]');
   if (plant === 'nosheet') L = L.replace('return n.share({ files: [f], title: name, url })', 'return null');

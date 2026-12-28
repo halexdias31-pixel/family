@@ -3,21 +3,22 @@
    adding `account`), never a kind's `find.self` (js/shell.js kindSignsIn_, run on made-up schema); no kind keeps a setting that says nothing
    (a `see` with only a note, an empty `find`). Planted: find.self back; the rule read by kind name. because: should.once */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), sh = read('js/shell.js');
   if (p === 'owncard') sh = sh.replace('kindSignsIn_(x.kind) && ', '');
-  if (p === 'self') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "find": {"self": true},');
+  if (p === 'self') kinds = ST.edit(kinds, j => ST.first(j.kinds.person, 'find', { self: true }));
   if (p === 'byname') sh = sh.replace("const kindSignsIn_ = k => { const S", "const kindSignsIn_ = k => k === 'person' || { const S".replace(' || {', ' ? true : (() => {')) ;
   let schema = read('data/settings/schema.json'), sd = read('tools/lib/site-data.js'), cg = read('tools/cards-gen.js');
-  if (p === 'leak') schema = schema.replace('"note": {"type": "notes", "hide": "admin",', '"note": {"type": "notes",');
-  if (p === 'nowords') schema = schema.replace('"show": true, "words": true,', '"show": true,');
+  if (p === 'leak') schema = ST.edit(schema, j => { delete j.kinds.person.details.note.hide; });
+  if (p === 'nowords') schema = ST.edit(schema, j => { delete j.kinds.person.details.first_name.words; });
   if (p === 'einkkind') cg = cg.replace("filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])", "filter(([k]) => k === 'task').map(([k]) => [k, 'plan'])");
   if (p === 'pinsent') kinds = JSON.stringify(Object.assign(JSON.parse(kinds), { ledger: Object.assign({}, JSON.parse(kinds).ledger, { never: ['token'] }) }));
-  if (p === 'noids') schema = schema.replace('"ids": { "suffix": "_id",', '"ids": {');
-  if (p === 'nosetting') schema = schema.replace('"name": {"type": "text", "words": true}', '"name": {"type": "text"}');
-  if (p === 'nocols') schema = schema.replace(/, "column": \d+/g, '');
-  if (p === 'listneed') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "list": {"need": ["title"]},');
+  if (p === 'noids') schema = ST.edit(schema, j => { delete j.ids.suffix; });
+  if (p === 'nosetting') schema = ST.edit(schema, j => { delete j.kinds.setting.details.name.words; });
+  if (p === 'nocols') schema = ST.edit(schema, j => { (function walk(o) { if (!o || typeof o !== 'object') return; if (typeof o.column === 'number' && Object.keys(o)[0] !== 'column') delete o.column; Object.values(o).forEach(walk); })(j); });
+  if (p === 'listneed') kinds = ST.edit(kinds, j => ST.first(j.kinds.person, 'list', { need: ['title'] }));
   if (p === 'listfields') { const o = JSON.parse(kinds); (o.kinds.task.list = o.kinds.task.list || {}).details = []; kinds = JSON.stringify(o); }
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }

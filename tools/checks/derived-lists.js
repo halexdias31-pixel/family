@@ -4,6 +4,7 @@
    settings.json types no days of the week (the build takes them from Intl); and js/learn.js, the one card path for every subject, names
    no subject in a function. A rule of tools/ci.js. */
 'use strict';
+const ST = require('../lib/schema-text.js');
 function run(read, tracked, plant) {
   const t = f => (plant && plant.file === f ? plant.edit(read(f)) : read(f)), out = [];
   const S = JSON.parse(t('data/settings/schema.json')), ST = JSON.parse(t('data/settings/settings.json'));
@@ -22,9 +23,9 @@ function run(read, tracked, plant) {
 }
 const tracked = () => require('child_process').execSync('git ls-files', { cwd: require('path').join(__dirname, '../..') }).toString().split('\n').filter(Boolean);
 module.exports = { run: (read, tr, plant) => run(read, tr || tracked(), plant),
-  breaks: [{ what: 'a typed age list', file: 'data/settings/schema.json', edit: s => s.replace(/"age": \{[^}]*\}/, '"age": ["4", "5", "Adults"]') },
-    { what: 'a second currency list', file: 'data/settings/schema.json', edit: s => s.replace(/"currency": \{ "source": "derived:currency"[^}]*\}/, '"currency": ["GBP"]') },
-    { what: 'a currency on money', file: 'data/settings/schema.json', edit: s => s.replace('"base": "number", "step": 0.01', '"base": "number", "currency": "GBP", "step": 0.01') },
+  breaks: [{ what: 'a typed age list', file: 'data/settings/schema.json', edit: s => ST.edit(s, j => { j.lists.age = ['4', '5', 'Adults']; }) },
+    { what: 'a second currency list', file: 'data/settings/schema.json', edit: s => ST.edit(s, j => { j.lists.currency = ['GBP']; }) },
+    { what: 'a currency on money', file: 'data/settings/schema.json', edit: s => ST.edit(s, j => { const m = Object.values(j.types || {}).find(t => t && t.base === 'number' && t.step === 0.01); m.currency = 'GBP'; }) },
     { what: 'typed days back', file: 'data/settings/settings.json', edit: s => JSON.stringify(Object.assign(JSON.parse(s), { days: { value: [['m', 'Monday']] } })) },
     { what: 'a typed currency code', file: 'backend/print-post.gs', edit: s => s.replace('|| SHARED_SETTINGS.currency }', "|| 'GBP' }") },
     { what: 'a subject in a card-path name', file: 'js/learn.js', edit: s => s.replace(/learnKeypad_/g, 'learnMathsAid_') }],
