@@ -287,16 +287,20 @@ const LEGO_RECOG_ = { boxAspectTol: 0.25, sheetEdgeCorners: 1, sheetEdgeCornersS
   function binsNear(m) { var out = [], a = Math.round(Math.log(m.len) / K.bin), b = Math.round(Math.log(m.wid) / K.bin), ra = Math.ceil(K.sizeGate[0] / K.bin), rb = Math.ceil(K.sizeGate[1] / K.bin);
     for (var i = -ra; i <= ra; i++) for (var j = -rb; j <= rb; j++) out.push((a + i) + '_' + (b + j)); return out; }
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var HEX = '0123456789abcdef'; // one symbol a packed value (K.levels below sixteen)
   var NB = K.nibble, SX = K.sextet, BY = NB + NB, LO = (1 << NB) - 1, S6 = (1 << SX) - 1;
   function pack(part, m) {
     var bytes = [], i; for (i = 0; i < G * G; i++) bytes.push((Math.round(m.mask[i] * K.levels) << NB) | Math.round((m.shd[i] + 1) / 2 * K.levels));
-    var s = ''; for (i = 0; i < bytes.length; i += 3) { var n = (bytes[i] << BY + BY) | ((bytes[i + 1] || 0) << BY) | (bytes[i + 2] || 0);
-      s += B64[n >> SX * 3 & S6] + B64[n >> SX + SX & S6] + B64[n >> SX & S6] + B64[n & S6]; }
+    // PACKED TIGHT (28 Dec, the download caps: tools/lego-refs.js budget): the mask one hex digit a cell, then the shade one a cell only where the
+    // mask is not empty (an empty cell's shade is the middle level, as it always packed); one symbol a value packs far smaller than base64 bytes
+    var ms = '', ss = ''; for (i = 0; i < G * G; i++) { ms += HEX[bytes[i] >> NB]; if (bytes[i] >> NB) ss += HEX[bytes[i] & LO]; }
     var q = function (x) { return Math.round(x * K.sizeDp) / K.sizeDp; };
-    return [part, q(m.len), q(m.wid), q(m.fill), m.holes, s];
+    return [part, q(m.len), q(m.wid), q(m.fill), m.holes, ms, ss];
   }
   function unpack(r) {
-    var s = r[5], bytes = [], i; for (i = 0; i < s.length; i += 4) { var n = (B64.indexOf(s[i]) << SX * 3) | (B64.indexOf(s[i + 1]) << SX + SX) | (B64.indexOf(s[i + 2]) << SX) | B64.indexOf(s[i + 3]);
+    var s = r[5], bytes = [], i;
+    if (r.length > 6) { var mid = Math.round(K.levels / 2), k = 0; for (i = 0; i < G * G; i++) { var mk = HEX.indexOf(s[i]); bytes.push(mk << NB | (mk ? HEX.indexOf(r[6][k++]) : mid)); } }
+    else for (i = 0; i < s.length; i += 4) { var n = (B64.indexOf(s[i]) << SX * 3) | (B64.indexOf(s[i + 1]) << SX + SX) | (B64.indexOf(s[i + 2]) << SX) | B64.indexOf(s[i + 3]);
       bytes.push(n >> BY + BY & K.byte, n >> BY & K.byte, n & K.byte); }
     var mask = new Float32Array(G * G), shd = new Float32Array(G * G);
     for (i = 0; i < G * G; i++) { mask[i] = (bytes[i] >> NB) / K.levels; shd[i] = (bytes[i] & LO) / K.levels * 2 - 1; }
