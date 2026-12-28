@@ -44,9 +44,9 @@ function markSchemeWords_(x, A) {
   if (!x || typeof x !== 'object' || !A || !A.side) return {};
   const has = x.lib_has != null ? x.lib_has : (() => { try { return (typeof x.card === 'object' ? x.card : JSON.parse(x.card || '{}') || {}).lib_has; } catch (e) { return ''; } })() || 'html'; /* the Ledger's words hold it in their `card` (live, 27 Dec: no lib_has of their own, so nothing was left out); with neither, its words are its `html` (live, 28 Dec: AQA 8145 June 2022 1A/A's words carry no card, and its scheme opened with its question) */
   const shows = A.side.shows || [], asked = String(has || '').split(/\s+/).filter(f => f && shows.indexOf(f) === -1 && typeof x[f] === 'string').map(f => markPlain_(x[f])).join(' ');
-  const echo = p => { const t = markPlain_(p).replace(/\s*\d+$/, ''); return t.length >= 12 && asked.indexOf(t) !== -1; };
+  const echo = (p, on) => { const t = markPlain_(p).replace(/\s*\d+$/, ''); return t.length >= (on ? 1 : 12) && asked.indexOf(t) !== -1; }; /* (once it opens with the question, a short line of it too: "Plains?", live 28 Dec, AQA 8145) */
   const o = {}; shows.forEach(f => { if (x[f] == null || x[f] === '') return; let v = x[f];
-    if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); while (ps.length > 1 && echo(ps[0])) ps.shift(); v = ps.join(''); }
+    if (typeof v === 'string' && asked) { const ps = v.split(/(?=<p[\s>])/); let on = false; while (ps.length > 1 && echo(ps[0], on)) { ps.shift(); on = true; } v = ps.join(''); }
     o[f] = v; });
   return o;
 }
