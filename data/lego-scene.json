@@ -163,5 +163,7 @@
  ],
  "overColoursSrc": "what lies over the edges: black, red, yellow, blue, green and grey bricks, as seen",
  "photos": 30,
- "photosSrc": "seeds a measuring run of tools/lego-edges.js takes by default (each drawn plain, hard and with a pile across)"
+ "photosSrc": "seeds a measuring run of tools/lego-edges.js takes by default (each drawn plain, hard and with a pile across)",
+ "boxShareTop": 0.9,
+ "boxShareTopSrc": "the box's walls fill the photo when it is held over the box as asked: a gate this high would refuse the box itself, so a sheet photo fooling the box finder this wide publishes nothing"
 }
