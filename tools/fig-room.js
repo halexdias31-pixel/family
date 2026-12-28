@@ -2,12 +2,13 @@
 /* @family. — tools/fig-room.js A PHOTOGRAPH TOO LARGE FOR ITS LEDGER ITEM IS DRAWN SMALLER, NEVER DROPPED (walk, 28 Dec: ENEM 2023 Q146's
    cistern photo left "[MISSING: a figure too large to hold]" in its words, which withheld the question and so the whole paper). A made-up
    photograph (noise, pillow) larger than an item's figure room, given to a question by tools/gen/paper-pdfs.js withFigs: its words hold it,
-   as a JPEG within the room. `--plants`: the picture not shrunk (shrinkPic a no-op); withFigs not asking for it. */
+   as a JPEG within the room. `--plants`: the picture not shrunk (shrinkPic a no-op); withFigs not asking for it; a table's end not a block's (a figure after a table set first, its token left). */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'tools/gen/paper-pdfs.js');
 const PLANTS = {
   shrink: ["if (!(room > 0)) return f;", 'return f;'],
+  table: ["split(/(?<=<\\/p>|<\\/table>|<\\/[ou]l>)/)", "split(/(?<=<\\/p>)/)"],
   call: ["mine.forEach(f => { if (!f.svg && f.png && used + figLen(f) > room) shrinkPic(f, room - used);", 'mine.forEach(f => { if (false) shrinkPic(f, room - used);'],
 };
 const ROOM = 3 * require('./lib/one-settings.js').values().storeLimits.libCell;
@@ -32,6 +33,10 @@ function check(plant) {
     const img = /<img src="data:image\/(\w+);base64,([^"]+)"/.exec(w.html);
     if (!img) return ['the photograph too large for its item was dropped from its question\u2019s words'];
     if (img[2].length > ROOM) return ['the photograph is held larger than an item\u2019s room (' + img[2].length + ' > ' + ROOM + ')'];
+    /* a figure's place on the line after a table (ENEM 2023 Q146: "…</table><p>⟦fig10⟧</p>" read as one block, the figure set first and its token left) */
+    const t = { id: 'Q-X-2', html: '<p>Conforme o quadro.</p><table><tr><td>6:00</td><td>0,5</td></tr></table><p>⟦fig1⟧</p><p>Qual foi a vazão?</p>' };
+    P.withFigs(t, { place: '2', id: 'Q-X-2', words: 'Conforme o quadro.' }, [{ q: 2, page: 1, clip: [0, 0], png: 'iVBORw0KGgo=', mime: 'png', words: ['⟦fig1⟧'] }], new Set());
+    if (/⟦fig/.test(t.html) || t.html.indexOf('<img') < t.html.indexOf('</table>')) return ['a figure whose place is the line after a table is not set there: ' + t.html.replace(/base64,[^"]*/, 'base64,…')];
     return [];
   } finally { if (file !== SRC) fs.rmSync(file, { force: true }); }
 }

@@ -963,7 +963,8 @@ function withFigs(w, g, figs, done) {
   const named = new Set([...String(g.words || '').matchAll(/\b(?:Figure|Fig\.?|Table|Item|Extract|Source)\s+([A-Z]\b|\d+(?:\.\d+)?)/g)].map(m => m[1]));
   if (named.size) mine = mine.concat(figs.filter(f => f.q === q && done.has(f) && f.name != null && named.has(String(f.name)) && !mine.includes(f)));
   if (!q || !mine.length) return;
-  const P = String(w.html).split(/(?<=<\/p>)/), drawn = mine.some(f => !f.eq);
+  /* (each block its own: a table's end too, so the line after a table, ENEM 2023 Q146's "⟦fig10⟧", is read as its own; walk, 28 Dec) */
+  const P = String(w.html).split(/(?<=<\/p>|<\/table>|<\/[ou]l>)/), drawn = mine.some(f => !f.eq);
   /* (and a short line whose every word the picture holds, "Costs /", "MC", "Q1 Q2Q3 Q4 Quantity": the picture shows it, never twice) */
   const wordsOf = F => new Set(F.flatMap(f => f.words || [])), made = (shown, x) => { for (let i = x.length; i > 0; i--) if (shown.has(x.slice(0, i)) && (i === x.length || made(shown, x.slice(i)))) return true; return false; };
   /* (a line the redrawing holds whole, any length: AQA's choices "11 7.5 9 4", a table's row; a picture's, six words at most) */
