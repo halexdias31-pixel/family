@@ -320,7 +320,8 @@
    "Real exam past papers stay as practice (owner, 22 Dec): they are what real exams look like. Their answers are worked out by the site from the question, the same way as the web's; a borrowed or handwritten answer sheet is only a cross-check, and no answer key is transcribed.",
    "Company worksheets retire now (owner, 22 Dec; replaces retiring them topic by topic as the web covers each): all company worksheets (1st Class Maths, Corbett and other unstandardised publishers) are made inactive, not deleted.",
    "Borrowed info cards and textbook pages retire (owner, 24 Dec; replaces folding textbook chapters into info cards and hiding them as the web covers them, 13 Dec): exam boards' own info cards and textbook pages retire; there is one way, derived; @family's derived cards replace them.",
-   "Year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected. People and places are items like everything else."
+   "Year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected. People and places are items like everything else.",
+   "Fix the extractor, never a paper (owner, 28 Dec): when a paper comes out wrong (words, marks, figures, Hebrew), the machine that reads papers is fixed and every paper re-imported through it; no paper is ever hand-edited. And no new button or tap on a card without the owner asking for it: a multiple-choice answer is typed in the one answer box like any other."
   ],
   "Languages and countries": [
    "Any country, any language (owner, 22 Dec): content is stored once, language-free where possible (concepts, numbers, maths), and every language and every country's curriculum is only a view over it. English and Brazilian Portuguese first; the UK and Brazil (BNCC) curricula first; adding a language or a country never means rebuilding content.",
