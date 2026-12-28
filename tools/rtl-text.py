@@ -19,7 +19,8 @@ LONE = re.compile('(?:(?<=^)|(?<=\\s))' + PT + '+(?:(?=[\u05d0-\u05ea\ufb1d-\ufb
 DASH = re.compile('(?<=[\u0591-\u05ea]) +(?=-[\u05d0-\u05ea])')  # (and a divine name's hyphen against its first letter: "אֱ -לֹהִים" as "אֱ-לֹהִים")
 HOP = re.compile('([\u05d0-\u05ea])-\\s+(' + PT + '+)\\s*')  # (its first letter's point set beyond the hyphen: "א- ֱ לֹהִים" as "אֱ-לֹהִים")
 DASH2 = re.compile('(?<=[\u0591-\u05ea]-) +(?=[\u05d0-\u05ea])')
-FORM = lambda t: DASH2.sub('', DASH.sub('', LONE.sub('', HOP.sub('\\1\\2-', NOGAP.sub('', FORM0(t))))))
+ONCE = lambda t: re.sub('([\u0591-\u05c7])\\1+', '\\1', t)  # (a point twice on its letter once, after the marks' canonical order sets them side by side)
+FORM = lambda t: ONCE(DASH2.sub('', DASH.sub('', LONE.sub('', HOP.sub('\\1\\2-', NOGAP.sub('', FORM0(t)))))))
 LAYOUT = '--layout' in sys.argv[2:]
 
 
@@ -53,16 +54,182 @@ def laid(ss):
 
 
 
-# A SPAN'S CHARACTERS (28 Dec, 7677 booklets): as stored, each point after its letter; but where the store's order is not the page's (a letter
-# stored left of the one after it: June 2024 Paper 1 line 1 read "תִמְנָ֔תָהוָּּּיָבֹ֙אִַּּ"), its letters by position right to left, each point on
-# the letter it sits over (the nearest whose left edge it stands at), a space drawn inside a letter dropped. Always: a point stored twice once,
-# a glyph with no character (U+FFFD) none, and the TaameyDavid face's lamed-holam ligature, stored as U+0101 "ā" (June 2022 Paper 3's divine
-# name "א- ֱ֝ āה"), its letter and point.
+# A SPAN'S CHARACTERS (28 Dec, 7677 booklets; owner: about one fault in 10,000). Where the page's own fonts can be read (fontTools), a span set
+# in a Hebrew face is read from the glyphs the page draws (pymupdf texttrace: each glyph's id, origin and size), not from the text layer's guess:
+# its letters by position right to left, each point on the letter its drawn ink stands over (the glyph's outline bounds in its font, set at its
+# origin and size), so a point at the edge between two letters goes where it is drawn; a glyph the font gives no character (its ToUnicode
+# U+FFFD) is named by its outline, by GLYPHS below; a point drawn twice once. June 2024 Paper 1's line 1 was read "תִמְנָ֔תָהוָּּּיָבֹ֙אִַּּ", June
+# 2022 Paper 3's divine name "א- ֱ֝ āה". Without fontTools, the text layer as before.
 SOLO = '\u05be\u05c0\u05c3\u05c6'
 ISPT = lambda c: '\u0591' <= c <= '\u05c7' and c not in SOLO
-GLYPH0 = {'\u0101': '\u05dc\u05b9', '\u0100': '\u05da\u05b8', '\u00ff': '\u05da\u05b0', '\u00fe': '\u05d5\u05b9', '\u00e5': '\u05d5\u05bc', '\u016c': '\u05b1'}
+# (glyphs the TaameyDavid and David faces draw with no character, by their outline (its contours, from their least corner, hashed): each one's
+# contours matched to the same font's own lamed, vav and points, the rest drawn and read, 28 Dec, every 7677 booklet's fonts)
+GLYPHS = {'fe103261e122eeb7': '\u05dc\u05b9', 'da70752000f7d291': '\u05da\u05b8', 'c88f84dfa26ff929': '\u05da\u05b0',
+          '0b5055c2359f9180': '\u05d5\u05b9', 'f8b05be3984847cb': '\u05d5\u05bc', 'e225440701a9d5b3': '\u05b1\u05bd'}
+try:
+    import io, hashlib, bisect, unicodedata
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.pens.boundsPen import BoundsPen
+except Exception:
+    TTFont = None
+def toUnicode(doc, xref):
+    tu = doc.xref_get_key(xref, 'ToUnicode'); m = {}
+    if tu[0] != 'xref': return m
+    st = doc.xref_stream(int(tu[1].split()[0])).decode('latin1')
+    for blk in re.findall(r'beginbfchar(.*?)endbfchar', st, re.S):
+        for a, b in re.findall(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>', blk): m[int(a, 16)] = bytes.fromhex(b).decode('utf-16-be', 'replace')
+    for blk in re.findall(r'beginbfrange(.*?)endbfrange', st, re.S):
+        for a, b, c in re.findall(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>', blk):
+            for k in range(int(a, 16), int(b, 16) + 1): m[k] = chr(int(c, 16) + k - int(a, 16))
+    return m
+FACES = {}
+def face(doc, xref):
+    if xref in FACES: return FACES[xref]
+    f = None
+    try:
+        t = TTFont(io.BytesIO(doc.extract_font(xref)[3])); gs = t.getGlyphSet(); order = t.getGlyphOrder()
+        f = {'upm': t['head'].unitsPerEm, 'gs': gs, 'order': order, 'tu': toUnicode(doc, xref), 'cmap': ('cmap' in t and t.getBestCmap()) or {}, 'ink': {}, 'name': {}}
+    except Exception:
+        f = None
+    FACES[xref] = f; return f
+def ink(f, g):
+    if g not in f['ink']:
+        b = BoundsPen(f['gs']); f['gs'][f['order'][g]].draw(b); f['ink'][g] = b.bounds
+    return f['ink'][g]
+def cont(f, g):
+    """glyph g's contours, each from its own least corner"""
+    if g not in f.setdefault('cont', {}):
+        p = DecomposingRecordingPen(f['gs']); f['gs'][f['order'][g]].draw(p); cs = []; cur = []
+        for op, pts in p.value:
+            if op == 'moveTo': cur = [pts[0]]
+            elif op in ('closePath', 'endPath'): cs.append(cur); cur = []
+            else: cur += list(pts)
+        f['cont'][g] = [tuple((round(x) - min(round(q[0]) for q in c), round(y) - min(round(q[1]) for q in c)) for x, y in c) for c in cs]
+    return f['cont'][g]
+DOTS = '\u05bc\u05c1\u05c2\u05bf'  # (a dagesh, shin or sin dot, rafe: inside a letter's own form)
+def lig(f, g):
+    """a glyph its ToUnicode names as a letter and points: the letter, and only the points it draws (28 Dec, 2024 Paper 1: its bet-dagesh named
+    "בָּ", its shin "שֶׁ", a vowel the glyph does not hold): a dot of the letter's own form as named, any other point only if its contours are there"""
+    t = f['tu'][g]
+    if 'known' not in f:
+        f['known'] = {}
+        for k, u in f['tu'].items():
+            if len(u) == 1 and ISPT(u) and 0 <= k < len(f['order']): f['known'].setdefault(u, cont(f, k))
+    have = set(cont(f, g))
+    return t[0] + ''.join(m for m in t[1:] if m in DOTS or (m in f['known'] and f['known'][m] and set(f['known'][m]) <= have))
+def named(f, g):
+    if g not in f['name']:
+        p = DecomposingRecordingPen(f['gs']); f['gs'][f['order'][g]].draw(p); cs = []; cur = []
+        for op, pts in p.value:
+            if op == 'moveTo': cur = [pts[0]]
+            elif op in ('closePath', 'endPath'): cs.append(cur); cur = []
+            else: cur += list(pts)
+        pts = [q for c in cs for q in c]
+        x0 = min((round(x) for x, y in pts), default=0); y0 = min((round(y) for x, y in pts), default=0)
+        k = hashlib.sha1(repr(sorted(tuple((round(x) - x0, round(y) - y0) for x, y in c) for c in cs)).encode()).hexdigest()[:16]
+        f['name'][g] = GLYPHS.get(k)
+    return f['name'][g]
+def drawn(doc, pg):
+    """the page's spans in a Hebrew face, from the glyphs it draws: [{'bbox', 'size', 'chars': [{'c', 'bbox', 'ink'}]}], or None"""
+    if TTFont is None: return None
+    fonts = {}
+    for fx in pg.get_fonts():
+        if 'David' in fx[3]: fonts.setdefault(fx[3].split('+')[-1], []).append(fx[0])
+    if not fonts: return []
+    allc = []; drew = set()
+    shown = sorted((c['origin'][0], c['origin'][1], c['c']) for b in pg.get_text('rawdict', flags=pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_CLIP)['blocks'] for l in b.get('lines', []) for t in l['spans'] for c in t['chars'] if not ISPT(c['c']))  # (the letters the page shows, where they are set, its clipping kept)
+    BASE = lambda ch: unicodedata.normalize('NFD', ch)[:1]
+    shown = [(x, y, BASE(c)) for x, y, c in shown]
+    clipped = sum(not ISPT(chr(c[0])) for t in pg.get_texttrace() if t['font'] in fonts for c in t['chars']) > 2 * len(shown)  # (a page that draws much more than it shows, by clipping; elsewhere what it shows is not looked up, its text layer naming some letters' places loosely: 2024 Paper 1's "נוֹשְׁקֵי")
+    for sq, sp in enumerate(pg.get_texttrace()):
+        if sp['font'] not in fonts: continue
+        cands = [f for f in (face(doc, x) for x in fonts[sp['font']]) if f]
+        sz = sp['size']; chars = []; owed = []; seen = True  # (a point is shown with the letter drawn before it)
+        for u, g, org, bb in sp['chars']:
+            if clipped and not ISPT(chr(u)):
+                at = (round(org[0] * 2), round(org[1] * 2), u)
+                seen = at not in drew and any(abs(y - org[1]) <= 0.4 and (c == BASE(chr(u)) or u == 0xfffd) for x, y, c in shown[bisect.bisect_left(shown, (org[0] - 0.4,)):bisect.bisect_right(shown, (org[0] + 0.4, 1e9))])  # (and not one drawn again on the same spot, whose points would come twice)
+                drew.add(at)
+            if not seen: continue  # (a letter its page clips away is not shown: 2024 Paper 1's page 6 sets each glossary word by clipping the passage, drawn again many times; its points go with it, below)
+            u = chr(u)
+            if g < 0 and owed and u == owed[0]: owed.pop(0); continue  # (a ligature's own point, given with its letter)
+            owed = []
+            holds = lambda f: 0 <= g < len(f['order']) and ((f['tu'].get(g) or '').startswith(u) or f['tu'].get(g) == '\ufffd' if f['tu'] else f['cmap'].get(ord(u)) == f['order'][g])
+            f = next((f for f in cands if holds(f)), None)  # (the page's font of that name whose glyph g is this character)
+            if f is None:  # (else one whose glyph g is, by its outline, this character and its points)
+                f = next((f for f in cands if 0 <= g < len(f['order']) and (named(f, g) or '').startswith(u)), None)
+                if f is not None: u = named(f, g); owed = list(u[1:]); bd = ink(f, g); k = sz / f['upm']; chars.append({'c': u, 'bbox': bb, 'ink': (org[0] + bd[0] * k, org[0] + bd[2] * k) if bd else (bb[0], bb[2]), 'y': round(org[1], 1)}); continue
+            if f is None: f = next((f for f in cands if 0 <= g < len(f['order']) and f['tu'].get(g) != '\ufffd' and (ink(f, g) or not u.strip())), None)  # (else the character the page gives it, drawn by that glyph)
+            if f is None or (ink(f, g) is None and u.strip() and len(cands) < len(fonts[sp['font']])):  # (or by a font of that name not read here)
+                if u == '\ufffd': return None  # (an unknown glyph: never guessed; the text layer instead)
+                chars.append({'c': u, 'bbox': bb, 'ink': (org[0], org[0]) if ISPT(u) else (bb[0], bb[2]), 'y': round(org[1], 1)}); continue  # (a glyph of a font not read: its box, a point at its origin)
+            if len(f['tu'].get(g) or '') > 1 and f['tu'][g].startswith(u): owed = list(f['tu'][g][1:]); u = lig(f, g)  # (a ligature its ToUnicode names: its letter and the points it draws)
+            elif u == '\ufffd' or f['tu'].get(g) == '\ufffd':
+                u = named(f, g)
+                if u is None: return None  # (an unknown glyph: never guessed)
+            bd = ink(f, g); k = sz / f['upm']
+            if bd is None and u.strip(): continue  # (a glyph that draws nothing is no letter: 2024 Paper 1's empty "וּ" beside the one drawn)
+            lo, hi = (org[0] + bd[0] * k, org[0] + bd[2] * k) if bd else (bb[0], bb[2])
+            chars.append({'c': u, 'bbox': bb, 'ink': (lo, hi), 'y': round(org[1], 1)})
+        allc += [dict(c, size=sz, sq=sq) for c in chars]
+    kept = []
+    for c in allc:  # (a point drawn twice on one spot, over itself, is one point: 2024 Paper 1's glossary tsere)
+        mid = (c['ink'][0] + c['ink'][1]) / 2
+        if ISPT(c['c'][0]) and any(o['c'] == c['c'] and abs((o['ink'][0] + o['ink'][1]) / 2 - mid) < 0.1 * c['size'] and abs(o['y'] - c['y']) < 0.5 for o in kept): continue
+        kept.append(c)
+    allc = kept
+    bases = [c for c in allc if not ISPT(c['c'][0])]
+    allc = [c for c in allc if not ISPT(c['c'][0]) or any(b['bbox'][0] - 1 <= (c['ink'][0] + c['ink'][1]) / 2 <= b['bbox'][2] + 1 and abs(b['y'] - c['y']) <= 0.25 * c['size'] for b in bases)]  # (a point shown only on a letter shown)
+    out = []
+    while allc:  # (one span a baseline, whatever runs drew it: a point drawn in one run may sit on a letter of the next)
+        y = allc[0]['y']; tol = 0.25 * allc[0]['size']  # (a point may be set a little off its line's baseline: 2024 Paper 3's tipcha)
+        run = [c for c in allc if abs(c['y'] - y) < tol]; allc = [c for c in allc if abs(c['y'] - y) >= tol]
+        out.append({'bbox': (min(c['bbox'][0] for c in run), min(c['bbox'][1] for c in run), max(c['bbox'][2] for c in run), max(c['bbox'][3] for c in run)), 'size': max(c['size'] for c in run), 'chars': run, 'drawn': True})
+    return out
+def drawnText(sp):
+    """a span drawn in a Hebrew face: its letters right to left by where each is set, each point on the letter its ink stands over"""
+    cs = []
+    for c in sp['chars']:  # (a named glyph's letter and its points one cluster)
+        if len(c['c']) > 1 and not ISPT(c['c'][0]): cs.append(dict(c, c=c['c'][0], own=c['c'][1:]))
+        else:
+            for ch in c['c']: cs.append(dict(c, c=ch))
+    base = [c for c in cs if not ISPT(c['c'])]
+    lets = [b for b in base if HEB(b['c'])]
+    keep = list(base)  # (every drawn space a space)
+    keep.sort(key=lambda b: (-b['bbox'][2], -b['bbox'][0]))
+    on = {id(b): [{'c': m, 'ink': b['ink']} for m in b.get('own', '')] for b in keep}
+    for c in cs:
+        if not ISPT(c['c']) or not lets: continue
+        lo, hi = c['ink']; mid = (lo + hi) / 2
+        over = lambda l: min(hi, l['ink'][1]) - max(lo, l['ink'][0])
+        if c['c'] in '\u05b9\u05c2':  # (a holam or sin dot is set at its letter's upper left, over the next letter's edge: the letter whose left edge it is at)
+            l = min([l for l in lets if l['ink'][1] >= mid] or lets, key=lambda l: abs(mid - l['ink'][0]))
+        elif c['c'] == '\u05c1':  # (a shin dot at its letter's upper right)
+            l = min([l for l in lets if l['ink'][0] <= mid] or lets, key=lambda l: abs(mid - l['ink'][1]))
+        else:
+            l = max(lets, key=lambda l: (over(l), -abs(mid - (l['ink'][0] + l['ink'][1]) / 2)))  # (the letter its ink most overlaps; a vowel between two letters is settled below)
+        on[id(l)].append(c)
+    VOW = lambda m: '\u05b0' <= m['c'] <= '\u05bb' and m['c'] not in '\u05bd'  # (a vowel: sheva to qubuts)
+    for i, b in enumerate(keep):  # (a letter given two vowels, one of them at its edge beside a letter with none: that one the neighbour's, 2023 Paper 3 "יַחְדָּו")
+        vs = [m for m in on[id(b)] if VOW(m)]
+        if len(vs) < 2 or not HEB(b['c']): continue
+        for j in (i - 1, i + 1):
+            if 0 <= j < len(keep) and HEB(keep[j]['c']) and not any(VOW(m) for m in on[id(keep[j])]) and not ('\u05bc' in keep[j]['c'] or len(keep[j]['c']) > 1 and any('\u05b0' <= ch <= '\u05bb' for ch in keep[j]['c'][1:])):
+                edge = b['bbox'][2] if j < i else b['bbox'][0]
+                m = min(vs, key=lambda m: abs((m['ink'][0] + m['ink'][1]) / 2 - edge)); on[id(b)].remove(m); on[id(keep[j])].append(m); break
+    for i, b in enumerate(keep):  # (Jerusalem's hiriq, drawn under its final mem, on the lamed before it, one way for every booklet: "יְרוּשָׁלִַם", "יְרוּשָׁלִָם")
+        hq = [m for m in on[id(b)] if m['c'] == '\u05b4']
+        if b['c'] == '\u05dd' and hq and i and HEB(keep[i - 1]['c']): on[id(b)].remove(hq[0]); on[id(keep[i - 1])].append(hq[0])
+    out, prev = '', None
+    for b in keep:  # (a gap the page leaves undrawn between two glyphs a space, as the text layer gives it)
+        if prev is not None and prev['bbox'][0] - b['bbox'][2] > 0.2 * b.get('size', sp['size']) and b['c'].strip() and prev['c'].strip(): out += ' '
+        out += b['c'] + ''.join(dict.fromkeys(m['c'] for m in sorted(on[id(b)], key=lambda m: -(m['ink'][0] + m['ink'][1])))); prev = b  # (its points right to left, as read)
+    return out
+# (without fontTools: the text layer, its order mended where it is not the page's, and the faces' ligatures by their stored stand-ins)
+GLYPH0 = {'\u0101': '\u05dc\u05b9', '\u0100': '\u05da\u05b8', '\u00ff': '\u05da\u05b0', '\u00fe': '\u05d5\u05b9', '\u00e5': '\u05d5\u05bc', '\u016c': '\u05b1\u05bd'}
 # (the face's other ligatures, seen drawn: Ā final kaf with qamats, ÿ with sheva, þ vav with holam, å vav with dagesh, Ŭ a hataf segol; only in that face)
-def spanText(sp):
+def storedText(sp):
     GLYPH = GLYPH0 if 'Taamey' in sp.get('font', '') or sp.get('font', '').split('-')[0] == 'David' else {}
     cs = [c for c in sp['chars'] if c['c'] != '\ufffd']
     t = ''.join(c['c'] for c in cs)
@@ -87,8 +254,14 @@ def spanText(sp):
     t = ''.join(GLYPH.get(c, c) for c in t)
     return re.sub('([\u0591-\u05c7])\\1+', '\\1', t)
 
-for pg in pymupdf.open(sys.argv[1]):
+def spanText(sp):
+    return drawnText(sp) if sp.get('drawn') else storedText(sp)
+
+DOC = pymupdf.open(sys.argv[1])
+for pg in DOC:
     spans = [s for b in pg.get_text('rawdict')['blocks'] for l in b.get('lines', []) for s in l['spans'] if s['chars']]
+    hand = drawn(DOC, pg)  # (a Hebrew face's spans from its drawn glyphs, the text layer's own copies of them out)
+    if hand: spans = [s for s in spans if 'David' not in s.get('font', '')] + hand
     spans = [(s['bbox'], spanText(s), s['size']) for s in spans]
     spans = [s for s in spans if s[1].strip()]
     spans.sort(key=lambda s: (s[0][1] + s[0][3]) / 2)
