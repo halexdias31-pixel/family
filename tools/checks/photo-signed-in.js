@@ -26,7 +26,7 @@ function backend(read, plant) {
   const pay = { P1: { familyFor: 'P1', tutors: [{ title: 'Made-up', image: FILE(ID) }] }, G: { familyFor: '', tutors: [{ image: FILE(ID) }] } };
   const C = { PAYLOAD_TTL: 1, CORE_: { cacheChunk: 90000 }, S: v => (v == null ? '' : String(v)), jsonTry_: f => f(), Utilities: { base64Encode: () => 'AQ==' },
     doGet: e => ({ getContent: () => JSON.stringify(pay[e.parameter.person] || { error: 'no' }) }),
-    CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) },
+    CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) }, rowCache_: () => ({ get: () => null, put: () => {} }),
     DriveApp: { getFileById: id => { touched.push(id); return { getThumbnail: () => ({ getContentType: () => 'image/png', getBytes: () => [1] }) }; } } };
   vm.createContext(C); vm.runInContext(gs + '\nthis.postPhoto_ = postPhoto_;', C);
   const ok = C.postPhoto_({ personId: 'P1', token: 't', file: ID });
