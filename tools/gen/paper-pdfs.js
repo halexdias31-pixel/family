@@ -63,13 +63,13 @@ function fetchTo(url, file) {
 /* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
 function chainOf(country) {
-  const dir = path.join(ROOT, 'data/settings/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
+  const dir = path.join(ROOT, 'data/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
   /* and what an uploaded folder gave (tools/drive-papers.js drive.json, git-ignored): the same entries, read the same way */
   /* a paper's variants share its one scheme where the scheme names them (tools/lib/sources.js variantSchemes) */
   chain.papers = chain.papers.concat(require('../lib/sources.js').variantSchemes(chain.papers));
   /* (and every other country's papers, its own chain beside this one: tools/gen/ministry-chain.js) */
-  fs.readdirSync(path.join(ROOT, 'data/settings/curriculum')).filter(c => c !== country && fs.existsSync(path.join(ROOT, 'data/settings/curriculum', c, 'chain.json')))
-    .forEach(c => { chain.papers = chain.papers.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum', c, 'chain.json'), 'utf8')).papers || []); });
+  fs.readdirSync(path.join(ROOT, 'data/curriculum')).filter(c => c !== country && fs.existsSync(path.join(ROOT, 'data/curriculum', c, 'chain.json')))
+    .forEach(c => { chain.papers = chain.papers.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum', c, 'chain.json'), 'utf8')).papers || []); });
   const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
   found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push(Object.assign({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }, x.sheet ? { sheet: x.sheet } : {})); } });

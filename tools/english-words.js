@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @step fast — English Appendix 1 (the stored KS1–2 English programme of study) -> data/settings/english-words.json (the spelling lists, affixed words, contractions) and data/settings/qgen-english.json (one template per list, its words in it) */
 /* @family. — tools/english-words.js THE ENGLISH WORD LISTS, READ FROM THE GOVERNMENT'S OWN APPENDIX 1 (owner, 30 Nov: "words come from templates;
-   nothing is written by hand or by AI"). Input: the stored text of the KS1–2 English programme of study (data/settings/curriculum/uk/sources/
+   nothing is written by hand or by AI"). Input: the stored text of the KS1–2 English programme of study (data/curriculum/uk/sources/
    english-nc-ks12.tsv, tools/spec-read.js; Crown copyright, Open Government Licence v3.0), whose English Appendix 1: Spelling is a table per
    year — the statutory requirement (left column), its rules and its example words (right column) — and the two statutory word lists.
    Out: data/settings/english-words.json (GENERATED, never edit), the lists the English templates of data/settings/qgen.json draw from by index
@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 
-const SRC = 'data/settings/curriculum/uk/sources/english-nc-ks12.tsv';
+const SRC = 'data/curriculum/uk/sources/english-nc-ks12.tsv';
 const OUT = 'data/settings/english-words.json', QOUT = 'data/settings/qgen-english.json';
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 const apos = s => s.replace(/[’‘]/g, "'");
@@ -155,7 +155,7 @@ function novels() {
 }
 /* THE GLOSSARY'S UNDERLINED EXAMPLES (tools/english-underlines.py: the drawn underlines of the glossary PDF), as "terms|sentence|underlined":
    a term the glossary's own (lower case; "fronting, fronted" its forms), the sentence without a bracketed comment, the underlined words as printed */
-const UNDER = 'data/settings/curriculum/uk/sources/english-glossary-examples.tsv';
+const UNDER = 'data/curriculum/uk/sources/english-glossary-examples.tsv';
 function underlined() {
   const f = path.join(ROOT, UNDER); if (!fs.existsSync(f)) return [];
   const out = [];
@@ -189,7 +189,7 @@ function punctuation() {
   return { end, apo };
 }
 /* THE GCSE ASSESSMENT OBJECTIVES (the DfE GCSE English language subject content, its "Assessment objectives" page): { AO1: text, ... } */
-const AOSRC = 'data/settings/curriculum/uk/sources/english-gcse-language.tsv';
+const AOSRC = 'data/curriculum/uk/sources/english-gcse-language.tsv';
 function objectives() {
   const out = {}; let on = false, cur = null;
   fs.readFileSync(path.join(ROOT, AOSRC), 'utf8').split('\n').filter(Boolean).forEach(l => {
@@ -220,7 +220,7 @@ function sentences(text) {
 const bal = p => { let d = 0; for (const ch of p) { if (ch === '“') d++; else if (ch === '”' && --d < 0) return false; } return d === 0 && (p.match(/"/g) || []).length % 2 === 0; };
 /* a sentence that does not close a quotation it did not open (a passage starts at one) */
 const opensFirst = x => { const c = x.indexOf('”'), o = x.indexOf('“'); return c < 0 || (o >= 0 && o < c); };
-const LENGTHS = 'data/settings/curriculum/uk/sources/manifest.json'; /* its `extractLengths` */
+const LENGTHS = 'data/curriculum/uk/sources/manifest.json'; /* its `extractLengths` */
 /* a stage's number is the one its name gives (KS1…KS3); the stage named without one (GCSE) is the next after them, not a typed 1..4. because: world */
 const stageNums = names => { const num = s => +(/\d+/.exec(s) || [0])[0], top = Math.max(...names.map(num));
   return Object.fromEntries(names.map(s => [s, num(s) || top + 1])); };
@@ -301,7 +301,7 @@ function templates(o) {
 /* THE GLOSSARY (the KS3 document's "Glossary for the programmes of study for English", the same as the KS1–2 one): [{ terms, guidance }],
    a term the bold words of the left column (a term printed over two lines is one; "compound, compounding" is two forms), its guidance the
    middle column up to the next term. */
-const GLOSS = 'data/settings/curriculum/uk/sources/english-nc-ks3.tsv';
+const GLOSS = 'data/curriculum/uk/sources/english-nc-ks3.tsv';
 function glossary(text) {
   const R = text.split('\n').filter(Boolean).map(l => { const f = l.split('\t'); return { p: +f[0], top: +f[1], left: +f[2], size: +f[3], b: f[4] === '1', t: f.slice(5).join('\t') }; });
   let on = false, cur = null, lastTerm = null;

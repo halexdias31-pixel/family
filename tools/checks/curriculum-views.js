@@ -1,14 +1,14 @@
 /* @family. — tools/checks/curriculum-views.js EVERY COUNTRY VIEW POINTS AT REAL CONTENT (owner, 22 Dec: any country, any language; a country's
    curriculum is only a view). settings.json curriculumViews: each view's skills match its document's code pattern and count, once each, each
    with its statement; each view lists only skills it has, and every node it names is a node of that subject's tree
-   (data/settings/curriculum/<country>/<subject>.json). Planted: a view naming a node no tree has; a skill gone. because: should.true */
+   (data/curriculum/<country>/<subject>.json). Planted: a view naming a node no tree has; a skill gone. because: should.true */
 'use strict';
 function run(read, tracked, plant) {
   const S = JSON.parse(read('data/settings/settings.json')), V = ((S.curriculumViews || {}).value) || {}, out = [];
   if (plant && plant.p === 'node') { const k = Object.keys(V)[0], c = k && Object.keys(V[k].views)[0]; if (c) V[k].views[c] = ['dfe.ma.no-such-node']; }
   if (plant && plant.p === 'skill') { const k = Object.keys(V)[0]; if (k) V[k].skills = V[k].skills.slice(1); }
   if (!Object.keys(V).length) return ['no curriculum view'];
-  const nodes = {}; tracked.filter(f => /^data\/settings\/curriculum\/[^/]+\/[^/]+\.json$/.test(f)).forEach(f => { let T = null; try { T = JSON.parse(read(f)); } catch (e) { T = null; }
+  const nodes = {}; tracked.filter(f => /^data\/curriculum\/[^/]+\/[^/]+\.json$/.test(f)).forEach(f => { let T = null; try { T = JSON.parse(read(f)); } catch (e) { T = null; }
     const subject = f.split('/').pop().replace(/\.json$/, ''); if (T && Array.isArray(T.nodes)) T.nodes.forEach(n => { (nodes[subject] = nodes[subject] || new Set()).add(n.id); }); });
   Object.keys(V).forEach(k => { const v = V[k], subject = k.split('-').slice(1).join('-'), src = v.source || {}, re = new RegExp(src.pattern || '^$'), have = new Set();
     (v.skills || []).forEach(s => { if (!re.test(s.code)) out.push(k + ': ' + s.code + ' is not a code of its document'); if (have.has(s.code)) out.push(k + ': ' + s.code + ' twice'); have.add(s.code);

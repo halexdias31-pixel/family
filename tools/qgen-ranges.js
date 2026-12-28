@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @step — a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json */
 /* @family. — tools/qgen-ranges.js A GENERATOR'S NUMBERS FROM THE REAL PAPERS (owner, 30 Nov: "generator ranges stay the templates' own picks.
-   Derive them"). For each maths template, the topics it teaches (the curriculum tree's `templates`, data/settings/curriculum/<country>/maths.json)
+   Derive them"). For each maths template, the topics it teaches (the curriculum tree's `templates`, data/curriculum/<country>/maths.json)
    and the board questions tagged with those topics (data/questions.json `dfe`, words in data-private/questions.json). A slot that is a
    quantity in the template's words — "radius {r} cm", "{a}°" — is read in those questions in the same context (the same word before it
    and the same unit after it; units are the government documents' own, qgen-derived.json); with at least MIN such values, the slot's range is the papers' own: their least to their greatest
@@ -21,7 +21,7 @@ function run() {
   const priv = path.join(ROOT, 'data-private/questions.json');
   if (!fs.existsSync(priv)) { console.log('qgen-ranges: no data-private here; settings.json qgenRanges kept as it is'); return null; }
   const words = JSON.parse(fs.readFileSync(priv, 'utf8'));
-  const tree = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/uk/maths.json'), 'utf8'));
+  const tree = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum/uk/maths.json'), 'utf8'));
   const T = QS.read('table').templates;
   /* the topics each template teaches */
   const topics = {};
@@ -75,4 +75,4 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run };
-module.exports.io = { reads: ['data/settings/settings.json#qgen', 'data/settings/settings.json#qgenDerived', 'data/settings/curriculum/uk/maths.json', 'data/questions.json#papers', 'data-private/questions.json#papers'], writes: ['data/settings/settings.json#qgenRanges'] };
+module.exports.io = { reads: ['data/settings/settings.json#qgen', 'data/settings/settings.json#qgenDerived', 'data/curriculum/uk/maths.json', 'data/questions.json#papers', 'data-private/questions.json#papers'], writes: ['data/settings/settings.json#qgenRanges'] };

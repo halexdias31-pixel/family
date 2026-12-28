@@ -28,7 +28,7 @@ function unmapped() { return new Set(require('../subjects.js').build().unmapped)
 
 /* EVERY TEMPLATE A TREE BINDS, at a level it generates at, with whether Find holds a question from it. */
 function bound() {
-  const cdir = path.join(ROOT, 'data/settings/curriculum'), out = [];
+  const cdir = path.join(ROOT, 'data/curriculum'), out = [];
   fs.readdirSync(cdir).filter(c => fs.statSync(path.join(cdir, c)).isDirectory()).forEach(country =>
     fs.readdirSync(path.join(cdir, country)).filter(f => /\.json$/.test(f)).forEach(f => {
       const t = JSON.parse(fs.readFileSync(path.join(cdir, country, f), 'utf8'));

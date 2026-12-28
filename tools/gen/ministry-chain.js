@@ -8,7 +8,7 @@
    year as a heading before it (<!-- year: YYYY -->, so `series` can name it: a page that never prints its own year still gives it), and
    its files' addresses made downloads by `direct`. The first file of an id and role is the paper's (a maker listing several versions of one
    paper: the first).
-   Out: data/settings/curriculum/<country>/chain.json (public: names, codes and links only). tools/gen/paper-pdfs.js chainOf reads its papers
+   Out: data/curriculum/<country>/chain.json (public: names, codes and links only). tools/gen/paper-pdfs.js chainOf reads its papers
    beside England's. Usage: node tools/gen/regulator-chain.js brazil [--board=ID] (regulator-chain hands a ministry country here). */
 'use strict';
 const fs = require('fs'), path = require('path');

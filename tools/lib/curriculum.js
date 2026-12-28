@@ -1,5 +1,5 @@
 /* @family. — tools/lib/curriculum.js THE TOPIC TREES, ONE FILE A COUNTRY AND SUBJECT (owner, 24–25 Nov: "the library's single source of truth
-   is the government spec"; 25 Nov: adding a country is ONE data file). Every file found at data/settings/curriculum/<country>/<subject>.json is
+   is the government spec"; 25 Nov: adding a country is ONE data file). Every file found at data/curriculum/<country>/<subject>.json is
    read, none named here: the UK's are uk/maths.json (National Curriculum KS1–KS3 and GCSE subject content, 2013) and uk/science.json (KS1–KS3,
    GCSE combined and single science, 2015). Each holds its tree (`nodes`: id, plain name, parent, `src` lines in its `docs`, a sub-topic's
    `levels`), the maps a question is tagged by (`ideas`, `set`, `topic`, `spec`), and `templates` (node -> data/settings/qgen.json skill ids,
@@ -16,7 +16,7 @@ const { ROOT, S } = require('./gen.js');
 const SD = require('./site-data.js');
 const QI = require('./qideas.js');
 
-const DIR = 'data/settings/curriculum';
+const DIR = 'data/curriculum';
 /* A COUNTRY'S DOCUMENT HEADINGS (<country>/sources/manifest.json `headings`, 26 Nov): every section heading of each document its subject files cite, exact, as
    { <subject>: { <doc>: { cite, groups, skills } } } (tools/one-curriculum.js holds every `ref` to it). Not a subject file. */
 const HEADINGS = 'headings';

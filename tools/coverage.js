@@ -2,7 +2,7 @@
 /* @step fast — what a learner can practise (owner, 30 Nov): country → subject → level → spec topic, each cell by generator or questions -> docs/coverage.md; always reporting */
 /* @family. — tools/coverage.js WHAT A LEARNER CAN PRACTISE, ALWAYS REPORTING (owner, 30 Nov: "every topic reachable and every question
    practisable, all derived"). The grid is derived, never typed: country → subject → level → spec topic, from every tree the spec reader writes
-   (data/settings/curriculum/<country>/<subject>.json `nodes`, each leaf with its `levels`), and the school subjects the library teaches at
+   (data/curriculum/<country>/<subject>.json `nodes`, each leaf with its `levels`), and the school subjects the library teaches at
    KS1–KS4 (data/textbooks.json `keystage`) that have no tree yet. A cell is practisable by
      a generator  the tree's `templates` names a qgen skill for the leaf whose questions are in Find's pool (tools/lib/find-pool.js) (wired by tools/spec-tree.js from settings.json curriculumRules)
                   and the leaf's level is one the tree generates at (`gen.level`);
@@ -29,7 +29,7 @@ function run() {
     const d = require('./lib/patterns.js').DFE_JSON.exec(l); if (!d) return;
     d[1].split(/[\s,]+/).filter(Boolean).forEach(n => { per[n] = (per[n] || 0) + 1; });
   });
-  const cdir = path.join(ROOT, 'data/settings/curriculum'), rows = [], gaps = [];
+  const cdir = path.join(ROOT, 'data/curriculum'), rows = [], gaps = [];
   const countries = fs.readdirSync(cdir).filter(c => fs.statSync(path.join(cdir, c)).isDirectory()).sort();
   const treed = new Set();
   countries.forEach(country => fs.readdirSync(path.join(cdir, country)).filter(f => /\.json$/.test(f)).sort().forEach(f => {
@@ -76,4 +76,4 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/settings/curriculum/**', 'data/textbooks.json'], writes: ['docs/coverage.md'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/curriculum/**', 'data/textbooks.json'], writes: ['docs/coverage.md'] };

@@ -146,4 +146,4 @@ function run() {
 }
 main(module, run);
 module.exports = { run, build, withFacts, OUT };
-module.exports.io = { reads: ['data/chemistry/*.json', 'data/science/*.json', 'data/settings/settings.json#qgenDerived', 'data/settings/curriculum/*/sources/*.tsv'], writes: ['data/settings/settings.json#qgenFacts'] };
+module.exports.io = { reads: ['data/chemistry/*.json', 'data/science/*.json', 'data/settings/settings.json#qgenDerived', 'data/curriculum/*/sources/*.tsv'], writes: ['data/settings/settings.json#qgenFacts'] };

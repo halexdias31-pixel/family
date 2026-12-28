@@ -93,7 +93,7 @@ function faults(read, plant) {
   ['Counting', 'Adding', 'Subtracting', 'Multiplying', 'Dividing', 'Fractions', 'Order', 'The simplest form of fractions', 'Decimals', 'Adding decimals'].forEach(nm => { const n = W.nodes.find(y => y.name === nm); if (!n || !(W.templates[n.id] || []).length) out.push('phase 1 reaches no ' + nm + ' with questions'); });
   /* THE UK VIEW IS MATCHED, NEVER BORROWED: an idea's key stage is the earliest among the UK statements it is matched to (`views`: each
      binds a hand template the idea retires, or names every word of the idea's name); no match, no key stage */
-  const UK = JSON.parse(read('data/settings/curriculum/uk/maths.json')), ukNode = new Map(UK.nodes.map(n => [n.id, n])), ret = D.retired(S.qgen.value.templates, S);
+  const UK = JSON.parse(read('data/curriculum/uk/maths.json')), ukNode = new Map(UK.nodes.map(n => [n.id, n])), ret = D.retired(S.qgen.value.templates, S);
   const order = R('./curriculum.js').levelsList(UK);   /* the UK file's levels, earliest first */
   W.nodes.forEach(n => { if (plant === 'borrow' && n.id === W.nodes[0].id) { n.levels = ['KS1']; n.views = []; }
     const vs = (n.views || []).map(v => ukNode.get(v.replace(/^uk:/, ''))).filter(Boolean), want = D.ukStems(n.name);

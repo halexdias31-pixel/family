@@ -13,7 +13,7 @@ on:
   # ON CHANGE ONLY (CLAUDE.md: no scheduled jobs): each run stops at its budget, the next picks up from the cache.
   push:
     branches: [main]
-    paths: ['tools/gen/paper-pdfs.js', 'tools/sheet-figures.py', 'tools/pdf_redraw.py', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']
+    paths: ['tools/gen/paper-pdfs.js', 'tools/sheet-figures.py', 'tools/pdf_redraw.py', 'data/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
@@ -52,11 +52,11 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           id=$(gh api "repos/${{ github.repository }}/actions/workflows/board-crawl.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
-          [ -n "$id" ] && gh run download "$id" -n crawled -D data/settings/curriculum/england || echo "::notice::no board crawl yet"
+          [ -n "$id" ] && gh run download "$id" -n crawled -D data/curriculum/england || echo "::notice::no board crawl yet"
       - name: Each ministry country's papers, read from its exam makers' own listing pages (tools/gen/ministry-chain.js; never committed)
         run: |
           for c in $(node -e 'const C=require("./tools/lib/one-settings.js").values().examCountries.countries;console.log(Object.keys(C).filter(k=>C[k].shape==="ministry").join(" "))'); do
-            node tools/content.js gen 'data/settings/curriculum/*/chain.json' -- "$c" || echo "::warning::$c: its makers' pages could not be read"
+            node tools/content.js gen 'data/curriculum/*/chain.json' -- "$c" || echo "::warning::$c: its makers' pages could not be read"
           done
       - name: The cards minted before, from the Ledger (read as held)
         if: inputs.shape == ''

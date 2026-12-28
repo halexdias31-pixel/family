@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/spec-read.js THE SPEC READER (26 Nov, step 1 of "a country's spec document goes in, the tree comes out MECHANICALLY": no AI,
-   deterministic code). A source is a government document stored as its text (data/settings/curriculum/<country>/sources/<subject>-<doc>.tsv,
+   deterministic code). A source is a government document stored as its text (data/curriculum/<country>/sources/<subject>-<doc>.tsv,
    one row per run of type: page, top, left, size, bold, text — pdftohtml's own reading of the PDF, made by tools/gen.js from its card (shape pdf-text); the manifest there
    keeps each PDF's address, sha256 and date). A LAYOUT (sources/manifest.json `layouts`) is data, not code: which lines are headings at which depth (by
    size, bold, indent, words), where the content begins and ends, what opens and closes a run of statements, what a statement looks like
@@ -15,7 +15,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { ROOT, main } = require('./lib/gen.js');
 
-const DIR = 'data/settings/curriculum';
+const DIR = 'data/curriculum';
 const SRC = 'sources';
 
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
