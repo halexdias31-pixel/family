@@ -13,8 +13,12 @@ function merge(runs) {
 }
 module.exports = { merge };
 if (require.main === module) {
-  const [out, ...files] = process.argv.slice(2), S = JSON.parse(fs.readFileSync(out, 'utf8'));
-  const runs = files.map(f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }), t = merge(runs);
-  if (t) S.textured = t; else delete S.textured;
-  fs.writeFileSync(out, JSON.stringify(S)); console.log('lego-sure-merge: textured ' + (t ? JSON.stringify(t) : 'unset (never sure there)'));
+  /* node tools/lego-sure-merge.js --out <sure.json> --sheet <part>... --textured <run>...: the sheet's gates the strictest of its parts (set
+     ranges measured side by side), with the textured ones under `textured`. A sheet part missing or with a gate unset publishes nothing (exit 1). */
+  const A = process.argv.slice(2), list = k => { const i = A.indexOf(k); if (i < 0) return []; const o = []; for (let j = i + 1; j < A.length && !A[j].startsWith('--'); j++) o.push(A[j]); return o; };
+  const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }, sheet = list('--sheet').map(read), out = list('--out')[0];
+  const g = merge(sheet); if (!g || !out) { console.error('lego-sure-merge: a sheet part is missing or set no gate: nothing published'); process.exit(1); }
+  const S = Object.assign({}, sheet[0], g, { parts: sheet.length, sets: sheet.reduce((n, r) => n + (r.sets || 0), 0) }), t = merge(list('--textured').map(read));
+  delete S.surfaces; if (t) S.textured = t; else delete S.textured;
+  fs.writeFileSync(out, JSON.stringify(S)); console.log('lego-sure-merge: ' + JSON.stringify(S));
 }
