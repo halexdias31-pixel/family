@@ -27,7 +27,7 @@ function postPhoto_(body) {
   return jsonTry_(() => {
     const id = photoIdOf_(body.file) || (/^[\w-]{10,}$/.test(S(body.file)) ? S(body.file) : '');
     if (!id || !photoSeen_(body, id)) return { error: 'refused', why: 'not-allowed' };
-    const cache = CacheService.getScriptCache(), key = 'photo:' + id, kept = cache.get(key);
+    const cache = rowCache_(), key = 'photo:' + id, kept = cache.get(key);
     if (kept) return { success: true, src: kept };
     let blob = null; try { blob = DriveApp.getFileById(id).getThumbnail(); } catch (err) { blob = null; }
     if (!blob) return { error: 'refused', why: 'no-picture' };

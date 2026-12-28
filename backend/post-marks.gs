@@ -48,7 +48,7 @@ function marksEarlierOf_(e) {
 /* A GENERATED SET'S WORDS WITH THEIR KEYS (tools/gen-questions.js: data/gen/<set>.json, what a phone loads, and its keys, kept by the backend alone, gen-keys.gs), from the site, kept a while (CacheService; a set too big to keep is read again). {} where the site has none. */
 function marksGenSet_(pid, fresh) {
   const p = S(pid).replace(/[^A-Za-z0-9_.-]/g, ''); if (!p) return {};
-  const cache = CacheService.getScriptCache(), k = 'mg1:' + p;
+  const cache = rowCache_(), k = 'mg1:' + p;
   if (!fresh) try { const hit = cache.get(k); if (hit) return JSON.parse(hit); } catch (err) { /* read again */ }
   const read = f => fetchSiteThenRaw_(f, t => { const j = JSON.parse(t); return j && typeof j === 'object' ? j : null; }).got || {};
   const words = read('data/gen/' + p + '.json'), keys = genKeysOf_(p), out = {};

@@ -273,7 +273,7 @@ function libIndex_(def, sh, gen, cache, fresh, book) {
 /* `ids` ARE TYPED (`q:Q-1a`). Returns { tasks: {typed: content}, missing: [typed] } — missing is an id the tab has no row for. */
 function libContent_(ids, fresh) {
   const gen = libGen_();
-  const cache = CacheService.getScriptCache();
+  const cache = rowCache_();
   const tasks = {}, missing = [];
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
@@ -435,7 +435,7 @@ function libHotAdd_(cache, ids) {
 function libWarm_() {
   const P = scriptProps_(), last = Number(P.getProperty(LIB_WARM_AT)) || 0;
   if (Date.now() - last < LIB_WARM_S * 1000 || !libReady_()) return 'lib warm: not due';
-  const cache = CacheService.getScriptCache(), had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY];
+  const cache = rowCache_(), had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY];
   let hot = []; try { hot = had ? JSON.parse(had) : []; } catch (err) { hot = []; }
   for (let i = 0; i < hot.length; i += LIB_PER_CALL) libContent_(hot.slice(i, i + LIB_PER_CALL), true);
   if (hot.length) libCachePut_(cache, LIB_HOT_KEY, JSON.stringify(hot));

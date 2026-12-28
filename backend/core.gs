@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
@@ -753,6 +753,13 @@ let SCRIPT_CACHE_ = null;
 function payloadCache_() {
   try { return SCRIPT_CACHE_ || (SCRIPT_CACHE_ = CacheService.getScriptCache()); } catch (err) { return null; }
 }
+
+/* THE PER-ROW CACHE, APART (owner, 28 Dec: live, a returning sign-in's kept payload was gone 20 s after it was kept, and the asks and the videos
+   on every sign-in: the script cache evicts, and each question's pictures (fg:), library rows (lrow, the row texts), photos and mark keys,
+   thousands a sweep, ~100 KB each, filled it). Those go in the deploying account's own user cache (the web app and triggers all run as it),
+   so the payloads, the asks, the shared lists and the stamps in the script cache are never pushed out by them. tools/checks/row-cache.js. */
+let ROW_CACHE_ = null;
+function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = CacheService.getUserCache() || CacheService.getScriptCache()); } catch (err) { return CacheService.getScriptCache(); } }
 
 /** The whole body under `key`, or '' if any part of it is missing. */
 function cacheGet_(key) {
