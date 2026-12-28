@@ -11,4 +11,4 @@ function run(read, tracked, plant) {
   Object.keys(T.translations).forEach(l => ladders.slice(1).forEach(w => { if (typeof (T.derived[l] || {})[w.toLowerCase()] !== 'string') out.push('"' + w + '" has no ' + l + ' word in words.derived'); }));
   return out;
 }
-module.exports = { run, fail: 'a stored level is not in English, or has no word in a language', pass: 'every stored level is in English and said in every language', breaks: [{ what: 'a row stored in Portuguese', p: 'pt' }] };
+module.exports = { guards: 'rows', run, fail: 'a stored level is not in English, or has no word in a language', pass: 'every stored level is in English and said in every language', breaks: [{ what: 'a row stored in Portuguese', p: 'pt' }] };

@@ -28,7 +28,7 @@ function run(read, tracked, plant) {
   if (C.f('{century}', { century: '6th' }) !== '6th') out.push('the build no longer fills a single fact as written');
   return out;
 }
-module.exports = { run, fail: 'a fact with many values is one string, shown as one chip', pass: 'every fact with many values is a list at the source, each value its own tag',
+module.exports = { guards: 'rows', run, fail: 'a fact with many values is one string, shown as one chip', pass: 'every fact with many values is a list at the source, each value its own tag',
   breaks: [{ what: 'one icon\'s traditions joined into a string', p: 'joined' }, { what: 'the build\'s fill joining a list', p: 'fill' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('source-lists: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
