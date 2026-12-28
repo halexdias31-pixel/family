@@ -163,14 +163,14 @@ function figsMovePrep_(n) {
 }
 /* WHY A ROW'S DRAWING STAYED (28 Dec: the speed agent's suggestion; live, 14 rows said only "no picture could be kept"): the finder
    (FIGS_FIND_SVG_) saw a drawing the pattern (FIGS_SVG_RE) does not take whole, or the pattern took it and Drive did not keep its file.
-   figsNear_: the 80 characters from the first "<svg" the pattern leaves in the words. */
+   figsNear_: the characters around the first "<svg" the pattern leaves in the words. */
 function figsWhyNot_(json) {
   const took = []; String(json).replace(FIGS_SVG_RE, m => { if (m.length >= FIGS_.min) took.push(m); return m; });
   return took.length ? 'Drive did not keep ' + took.length + ' drawing file(s)' : 'the finder saw a drawing the pattern does not take';
 }
 function figsNear_(json) {
   const s = String(json).replace(FIGS_SVG_RE, m => (m.length >= FIGS_.min ? '' : m)), k = s.search(/<svg/i), at = k < 0 ? String(json).indexOf('<svg') : k;
-  return at < 0 ? '' : JSON.stringify((k < 0 ? String(json) : s).slice(at, at + 80));
+  return at < 0 ? '' : JSON.stringify((k < 0 ? String(json) : s).slice(Math.max(0, at - FIGS_.hashLen / 4), at + FIGS_.hashLen * 2));
 }
 /* where two texts first part, a few characters of each around it (said with a skip, so its cause can be read: svgout-skip-kept.js) */
 function figsWhere_(a, b) { let k = 0; while (k < a.length && a[k] === b[k]) k++; return k + ' of ' + a.length + '/' + b.length + ': ' + JSON.stringify(a.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)) + ' | ' + JSON.stringify(b.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)); }

@@ -435,8 +435,10 @@ function authNewSession_(t, r) {
     authSessionsDoomed_(props.getProperties(), Date.now(), Infinity).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   authWhoForget_();
-  withWriteLock_(() => props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: pidOf_(r), made: Date.now() })), { block: true, keepPayload: true }); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
+  /* (no write lock: one new key, never read and rewritten, so no two writers can lose each other's; a hold costs the sign-in five service
+     calls, tools/checks/signed-in-cost.js. The move of the old sessions holds the lock.) */
+  props.setProperty(authSessionKey_(token),
+    JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   authClearThrottle_(t, r);
   return token;
 }
