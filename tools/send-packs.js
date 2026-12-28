@@ -15,7 +15,10 @@ const fs = require('fs'), path = require('path');
 function groups(pack, sentRec) {
   const keys = Object.keys(sentRec).sort((a, b) => b.length - a.length);
   const kind = (pack.files || {}).questions ? 'questions' : 'inserts', rows = (pack.files || {})[kind] || [];
-  const of = r => keys.find(k => String(r.id) === k || String(r.id).indexOf(k) !== -1) || '';
+  /* (a paper's key is its id, P-AQA-7677-2206-1; its rows are Q-AQA-7677-2206-1-01 and D-P-AQA-7677-2206-1: matched without the P-, on a
+     whole id's edge, so P-X-1 never takes P-X-12's rows; a booklet's key is its own row's id) */
+  const own = (id, k) => { const b = k.replace(/^P-/, ''); return id === k || ['Q-', 'D-P-', 'D-'].some(p => id === p + b || id.startsWith(p + b + '-')); };
+  const of = r => keys.find(k => own(String(r.id), k)) || '';
   const by = new Map(); rows.forEach(r => { const k = of(r); (by.get(k) || by.set(k, []).get(k)).push(r); });
   return { kind, list: [...by].map(([k, rs]) => ({ key: k, rows: rs })) };
 }
