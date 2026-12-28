@@ -173,8 +173,8 @@ module.exports.breaks.push({ what: 'the shade lost in unpacking', rec2: Object.a
    its four corners (the check's scale, js/lego-check.js scaleOf); the same sheet run into a wall of its own colour is refused, not cut short */
 const _run13 = module.exports.run;
 module.exports.run = (text, tracked, plant) => { const bad = _run13(text, tracked, plant);
-  const R = require('../../js/lego-recog.js'), LC = require('../../js/lego-check.js'), K = R.K, keep = [K.edgeOutside, K.edgeStep];
-  if (plant && plant.edgeAny) K.edgeOutside = Infinity; if (plant && plant.edgeNone) K.edgeStep = 0;
+  const R = require('../../js/lego-recog.js'), LC = require('../../js/lego-check.js'), K = R.K, keep = [K.edgeOutside, K.edgeStep, K.edgeSides];
+  if (plant && plant.edgeAny) { K.edgeOutside = Infinity; K.edgeSides = 0; } if (plant && plant.edgeNone) K.edgeStep = 0;
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
     const pic = (wallX, wc) => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = x > wallX ? wc : [175, 150, 115]; if (inq(x, y)) c = [236, 236, 240];
@@ -182,7 +182,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run13(text, tracke
     const r = R.scaleFromSheetEdges(pic(840, [200, 197, 190]), R.RULERS.a4), long = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]);
     if (!r || !r.corners || q.some(p => Math.min(...r.corners.map(c => Math.hypot(c[0] - p[0], c[1] - p[1]))) > 0.02 * long)) bad.push('js/lego-recog.js scaleFromSheetEdges: a turned sheet beside a pale wall was not found by its four edges');
     if (R.scaleFromSheetEdges(pic(700, [236, 236, 240]), R.RULERS.a4)) bad.push('js/lego-recog.js scaleFromSheetEdges: a sheet run into a wall of its own colour was cut short and taken, not refused');
-  } catch (e) { bad.push('js/lego-recog.js scaleFromSheetEdges: ' + e.message); } finally { K.edgeOutside = keep[0]; K.edgeStep = keep[1]; }
+  } catch (e) { bad.push('js/lego-recog.js scaleFromSheetEdges: ' + e.message); } finally { K.edgeOutside = keep[0]; K.edgeStep = keep[1]; K.edgeSides = keep[2]; }
   return bad; };
 module.exports.breaks.push({ what: 'a sheet\'s edges taken whatever they leave out', edgeAny: true }, { what: 'the sheet in a box not found by its edges', edgeNone: true });
 /* AND THE SHEET'S EDGES ARE ASKED FIRST, AND THE BOX ONLY WHEN IT FILLS THE PHOTO (rendered sheet scenes, 28 Dec: the box and the plain sheet
@@ -284,3 +284,20 @@ module.exports.run = (text, tracked, plant) => { const bad = _run19(text, tracke
   } catch (e) { bad.push('the box finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
   return bad; };
 module.exports.breaks.push({ what: 'the loosest box gate kept', boxLoose: true }, { what: 'the measured box gate ignored', boxGateIgnored: true });
+
+/* AND EACH SIDE OF THE SHEET IS TRACED BY ITS PAPER EDGE (28 Dec: 150 rendered photos, quads laid across a pile passed the outside share and
+   gave scales 34% wrong): js/lego-recog.js scaleFromSheetEdges reports why.sides and refuses a quad whose least-traced side is under the gate. */
+const _run20 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run20(text, tracked, plant);
+  const R = require('../../js/lego-recog.js'), keep = R.K.edgeSides; if (plant && plant.sidesOff) R.K.edgeSides = 0;
+  try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) };
+    const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) img.data.set((inq(x, y) ? [236, 236, 240] : [175, 150, 115]).concat(255), (y * W + x) * 4);
+    const w1 = { gate: Infinity, sidesGate: 0 }; if (!R.scaleFromSheetEdges(img, R.RULERS.a4, w1) || !(w1.sides > R.K.edgeSides)) bad.push('js/lego-recog.js scaleFromSheetEdges: a plain sheet with all four sides showing was refused or its sides not traced (' + w1.sides + ')');
+    // the same sheet with a dark pile over most of its top side: that side is no longer traced, and the quad is refused
+    for (let x = 200; x < 760; x++) { const b = 240 + (Math.floor(x / 35) % 3) * 30; for (let y = 120; y < b; y++) img.data.set([30, 30, 35, 255], (y * W + x) * 4); } // a ragged pile: no straight edge of its own
+    const w2 = { gate: Infinity }; if (R.scaleFromSheetEdges(img, R.RULERS.a4, w2) && w2.sides < keep) bad.push('js/lego-recog.js scaleFromSheetEdges: a sheet with a side hidden under a pile was taken with that side untraced (' + w2.sides.toFixed(2) + ' of its length)');
+    if (!(w2.sides < keep)) bad.push('js/lego-recog.js scaleFromSheetEdges: the side hidden under a pile still reads as traced (' + w2.sides + '): the check has nothing to test');
+  } catch (e) { bad.push('the sheet sides: ' + e.message); } finally { R.K.edgeSides = keep; }
+  return bad; };
+module.exports.breaks.push({ what: 'the sheet sides not held to their gate', sidesOff: true });

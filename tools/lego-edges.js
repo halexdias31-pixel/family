@@ -13,10 +13,10 @@ const S = require('./lego-scene.js'), Rec = require('../js/lego-recog.js');
 const ctx = S.context(arg('--ldraw'), arg('--data', path.join(__dirname, '..', 'data', 'rebrickable'))), from = +arg('--from', 1), n = +arg('--n', S.P.photos), out = arg('--out');
 const kinds = [{}, { hard: true }, { hard: true, cross: true }], right = [], wrong = [], boxed = []; let refused = 0, shared = 0;
 for (let k = from; k < from + n; k++) for (const o of kinds) {
-  const sc = S.make(k, ctx, o), why = { gate: Infinity }, r = Rec.scaleFromSheetEdges(sc, Rec.RULERS.a4, why), t = sc.corners, long = Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]);
+  const sc = S.make(k, ctx, o), why = { gate: Infinity, sidesGate: 0 }, r = Rec.scaleFromSheetEdges(sc, Rec.RULERS.a4, why), t = sc.corners, long = Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]);
   const bw = { boxShare: 0 }; if (Rec.scaleFromBox(sc, Rec.RULERS.rub9, bw)) boxed.push(bw.share); // the share a box read on this sheet photo spans
   if (Rec.scaleFromBox(sc, Rec.RULERS.rub9)) shared++;
-  if (!r) { refused++; continue; }
+  if (!r || why.sides < Rec.K.edgeSides) { refused++; continue; } // (the sides held to their gate: the outside share is measured on what passes it)
   const e = Math.max(...t.map(p => Math.min(...r.corners.map(c => Math.hypot(c[0] - p[0], c[1] - p[1]))))) / long;
   (e <= Rec.K.edgeRight ? right : wrong).push(why.outside);
 }
