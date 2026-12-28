@@ -20,6 +20,8 @@ const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'e
   /* nothing kept in CacheService: the answers' whole tab read again by every sign-in (the cells limit's planted break) */
   wholeTab: 'cacheGet_ = () => null;',
   /* every person's payload kept under one key (A then B: B is sent A's) */
+  /* every person's asks (their Docket) kept under one key */
+  asksOneKey: 'const __ak = asksKey_; asksKey_ = () => __ak("");',
   oneKey: 'const __pk = payloadKey_; payloadKey_ = (p, v) => __pk(p, "");',
   whoAgain: 'authWhoForget_(); const __w = authWhoIs_; authWhoIs_ = function (t) { authWhoForget_(); return __w(t); };' };
 function measure(plant) {
@@ -52,6 +54,6 @@ module.exports = {
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' },
     /* 'stamp' retired 21 Dec: a sign-in writes no Ledger row now (its event row is queued, core.gs recordEvent_ `later`) */ { what: 'the token looked up again by every ask', p: 'whoAgain' },
-    { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }, { what: 'every payload kept under one key', p: 'oneKey' }],
+    { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }, { what: 'every payload kept under one key', p: 'oneKey' }, { what: 'every person\'s Docket kept under one key', p: 'asksOneKey' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
