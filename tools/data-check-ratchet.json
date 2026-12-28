@@ -1,1 +1,1 @@
-{ "_about": "THE DATA-CHECK RATCHET: the most rules in tools/checks/ tagged guards: rows (they only guard stored rows) (tools/data-check-audit.js; tools/checks/data-check-ratchet.js). Only ever lower it: make the schema refuse the row, then delete the check.", "max": 4 }
+{ "_about": "THE DATA-CHECK RATCHET: the most rules in tools/checks/ tagged guards: rows (they only guard stored rows) (tools/data-check-audit.js; tools/checks/data-check-ratchet.js). Only ever lower it: make the schema refuse the row, then delete the check.", "max": 3 }
