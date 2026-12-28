@@ -443,7 +443,11 @@ function mmlKids_(n, whole) {
   runs.forEach(r => {
     if (!Array.isArray(r)) return out.push(back(r));
     let a = 0, z = r.length; while (a < z && r[a].k === 'sp') a++; while (z > a && r[z - 1].k === 'sp') z--;
-    const lead = r.slice(0, a).map(t => t.v).join(''), tail = r.slice(z).map(t => t.v).join(''), body = r.slice(a, z);
+    let lead = r.slice(0, a).map(t => t.v).join(''), tail = r.slice(z).map(t => t.v).join(''), body = r.slice(a, z);
+    /* A LABEL BEFORE THE MATHS IS WORDS (live walk, 28 Dec: ENEM 2023 Q170's "(A) 6,7%" set as the maths "(𝐴) 6"): "(A)", "(ii)" opening a run is
+       put back as its words, and the rest of the run read alone */
+    if (body.length > 3 && body[0].k === 'open' && body[2].k === 'close' && MML_PART.test(body.slice(0, 3).map(x => x.v).join(''))) {
+      let b = 3; while (b < body.length && body[b].k === 'sp') b++; lead += body.slice(0, b).map(x => x.v).join(''); body = body.slice(b); }
     if (!body.some(x => MML_SHAPE.test(x.k) || (x.k === 'sl' && x.v === '\u2044'))) {
       const plain = body.map(said); if (plain.every(x => x != null)) return out.push(mmlEsc_(lead) + plain.join('') + mmlEsc_(tail));
     }
