@@ -836,11 +836,13 @@ const rtlOr = f => { const t = pdfText(f); return HEBREW.test(t) ? rtlText(f) ||
 /* A PAPER OR SCHEME HOLDING HEBREW, read by position with each Hebrew word whole (tools/rtl-text.py --layout; 28 Dec: 7677's questions read
    "( וַ יִּ וָּ ֵ֞תרline 2)"): its numbers and marks where pdftotext puts them; kept as <file>.lay.txt, the PDF fetched again when only text is
    kept; any other paper its pdfText. tools/rtl-booklet.js */
-const hebrewLaid = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.lay.txt'; if (!HEBREW.test(t)) return t;
+/* (each kept reading named by the reader's own version, so a change to tools/rtl-text.py reads every page again: 28 Dec, the booklets' split words) */
+const RTL_V = () => require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'))).digest('hex').slice(0, 8);
+const hebrewLaid = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.' + RTL_V() + '.lay.txt'; if (!HEBREW.test(t)) return t;
   if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   if (!fs.existsSync(f)) FETCH.to(url, f);
   const r = rtlText(f, true); if (!r) return t; const out = unrun(dotted(unbidi(r))); fs.writeFileSync(c, out); return out; };
-const rtlBooklet = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.rtl.txt'; if (!HEBREW.test(t)) return t;
+const rtlBooklet = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.' + RTL_V() + '.rtl.txt'; if (!HEBREW.test(t)) return t;
   if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   if (!fs.existsSync(f)) FETCH.to(url, f);
   const r = rtlText(f); if (r) fs.writeFileSync(c, r); return r || t; };

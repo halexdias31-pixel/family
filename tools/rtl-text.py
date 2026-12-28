@@ -10,7 +10,12 @@ each still as stored; so the reader's numbers and marks keep their places and ea
 read "( וַ יִּ וָּ ֵ֞תרline 2)")."""
 import re, sys, unicodedata, pymupdf
 HEB = lambda t: any(0x05D0 <= ord(c) <= 0x05EA or 0xFB1D <= ord(c) <= 0xFB4F for c in t)
-FORM = lambda t: unicodedata.normalize('NFC', ''.join(unicodedata.normalize('NFKC', c) if 0xFB1D <= ord(c) <= 0xFB4F else c for c in t))
+FORM0 = lambda t: unicodedata.normalize('NFC', ''.join(unicodedata.normalize('NFKC', c) if 0xFB1D <= ord(c) <= 0xFB4F else c for c in t))
+# (and within a word, no gap: a thin or hair space the setter put between a meteg's letters is no word's end; and a point standing before any letter,
+# a pashta set at a word's left edge, has no letter of its own and is dropped: 28 Dec, 7677 June 2023 booklet "וַֽ יְחַזְּ קֵֽנִי", lines opening "֙")
+NOGAP = re.compile('(?<=[\u0591-\u05ea])[\u2009\u200a\u200b\u202f](?=[\u0591-\u05ea])')
+LONE = re.compile('(?:(?<=^)|(?<=\\s))[\u0591-\u05c7]+(?=[\u05d0-\u05ea\ufb1d-\ufb4f])')
+FORM = lambda t: LONE.sub('', NOGAP.sub('', FORM0(t)))
 LAYOUT = '--layout' in sys.argv[2:]
 
 
