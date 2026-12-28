@@ -60,9 +60,16 @@ function door(p) {
   const row = (id, w) => JSON.parse($('const j = JSON.stringify(' + JSON.stringify(w) + '); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
   const tab = $('return LIB_FILES.questions.tab;');
   mk(tab, [require('../lib/made-up.js').SATS_HEAD, row('Q-X-1', { html: '<p>q</p>', answer: PAGE }), row('Q-X-2', { html: '<p>q</p>', answer: 'C' }), row('Q-X-3', { html: '<p>q</p>' })]);
+  /* THE HELD ROWS READ ONCE, A RUN OF NEIGHBOURS IN ONE CALL (push run 52205302923: two calls a row, 100-row packs 2-6 minutes): three held
+     rows side by side are read in one getRange (backend/library-machine.gs libMachineHeld_) */
+  { const sh = bk.tabs[tab], gr = sh.getRange; const W = +$('return 3 + LIB_PARTS;'); let calls = 0; sh.getRange = function () { if (arguments[3] === W) calls++; return gr.apply(this, arguments); }; /* (the rows' own reads: the id index reads its column apart) */
+    if (p === 'each') $('libMachineHeld_ = rows => { const W = libWhere_(LIB_FILES.questions, "", null, true), o = {}; rows.forEach(r => { const x = W.at[r.id]; if (x) o[r.id] = libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json; }); return o; };');
+    const h = $('return JSON.stringify(Object.keys(libMachineHeld_([{ id: "Q-X-1" }, { id: "Q-X-2" }, { id: "Q-X-3" }, { id: "Q-X-9" }])));'); sh.getRange = gr;
+    if (h !== JSON.stringify(['Q-X-1', 'Q-X-2', 'Q-X-3'])) out.push('the held rows a pack names are not read back (' + h + ')');
+    else if (calls > 1) out.push('three held rows side by side read in ' + calls + ' calls, not one (a call each: a 100-row pack took minutes)'); }
   if (p === 'door') $('libMachineDrops_ = rows => { rows.forEach(r => { if (r.answer === null) delete r.answer; }); return { kept: 0 }; };');
   const got = $('const rows = [{ id: "Q-X-1", html: "<p>q</p>", answer: null }, { id: "Q-X-2", html: "<p>q</p>", answer: null }, { id: "Q-X-3", html: "<p>q</p>", answer: null }];' +
-    ' const d = libMachineDrops_(rows); return JSON.stringify({ d: d, rows: rows });');
+    ' const d = libMachineDrops_(rows, libMachineHeld_(rows)); return JSON.stringify({ d: d, rows: rows });');
   let r; try { r = JSON.parse(got); } catch (e) { return ['the door stopped: ' + got]; }
   const by = id => r.rows.find(x => x.id === id);
   if (!('answer' in by('Q-X-1')) || by('Q-X-1').answer !== null) out.push('a held scheme page is kept when the read gave no sure key');
@@ -75,7 +82,7 @@ function door(p) {
 module.exports = { fail: 'an AQA 8525 key must be sure, and a scheme page held as a key dropped (backup first)',
   pass: 'AQA 8525: lozenge letters and one exact line are keys, nothing else; a held scheme page dropped, backup first, a firm key kept',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'any lozenge cell read as a letter', p: 'loz' }, { what: 'an 8525 note ignored', p: 'notes' }, { what: 'no null sent for a part read with no key', p: 'null' }, { what: 'the door keeping every held page', p: 'door' }] };
+  breaks: [{ what: 'any lozenge cell read as a letter', p: 'loz' }, { what: 'an 8525 note ignored', p: 'notes' }, { what: 'no null sent for a part read with no key', p: 'null' }, { what: 'the door keeping every held page', p: 'door' }, { what: 'each held row read with a call of its own', p: 'each' }] };
 if (require.main === module) { const fs = require('fs'), R = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(R, f), 'utf8');
   const f = faults(read); f.forEach(x => console.error('cs-keys: ' + x)); module.exports.breaks.forEach(b => { if (!faults(read, b.p).length) console.error('cs-keys: plant not caught: ' + b.what); });
   console.log('cs-keys: ' + (f.length ? 'FAIL' : 'ok')); process.exit(f.length ? 1 : 0); }

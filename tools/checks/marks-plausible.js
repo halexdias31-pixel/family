@@ -47,6 +47,6 @@ module.exports = { fail: 'an imported part may carry marks it swallowed from lat
     { what: 'mint not refusing', src: t => t.replace("if (got.some(g => g.swallowed)) return", "if (false) return") },
     { what: 'judge keeping a held 66', src: t => t.replace("fix.push([r.row_id, '']);", '') },
     { what: 'a failed backup writes all the same', door: t => t.replace('if (saved.error) return { error: saved.error };', '') },
-    { what: 'no backup before the write', door: t => t.replace('const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };', 'const saved = { kept: 0 };') },
+    { what: 'no backup before the write', door: t => t.replace('const saved = rows.length ? libMachineBackup_(rows, H) : { kept: 0 };', 'const saved = { kept: 0 };') },
     /* (21 Dec) the reader itself now takes a part set four to six spaces in (LABEL), so the layout rules and the reader must both go to lose it */
     { what: 'the layout rules and the set-in label dropped', sources: t => t.replace('"text": [\n     {\n      "say": "its handle', '"textOff": [\n     {\n      "say": "its handle'), src: t => t.replace('\\s{4,6}(?=\\d{1,2}\\s?\\(\\s?[a-h]\\)\\s)', 'NEVER') }] };

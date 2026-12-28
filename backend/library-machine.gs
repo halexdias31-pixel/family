@@ -34,7 +34,8 @@ function postLibImportMachine_(body) {
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
     /* NEVER A WORSE RE-READ (owner, 21 Dec): a row whose new words would be withheld (js/shared-lost.js lostTokens_: a placeholder, a lost glyph,
        flattened maths, several questions in one) where the held words are not keeps the held words; it is named in `kept`, never written */
-    const worse = libMachineWorse_(rows); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
+    const H = rows.length ? libMachineHeld_(rows) : {}; /* the held rows read once, for the three steps below */
+    const worse = libMachineWorse_(rows, H); if (worse.length) { const w = {}; worse.forEach(id => { w[id] = 1; }); for (let i = rows.length - 1; i >= 0; i--) if (w[String(rows[i].id)] && rows[i].card == null) rows.splice(i, 1); }
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped, kept: worse };
     /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
     /* NO BOOK PAST ITS SIZE (backend/book-room.gs): a pack is refused while a book it writes to is over storeLimits.bookBytes */
@@ -43,9 +44,9 @@ function postLibImportMachine_(body) {
     { const mine = {}; rows.forEach(r => { const k = qBookOf_(String(r.id)); mine[k === QB_().home ? 'Questions' : 'Questions ' + k] = 1; });
       Object.keys(books).forEach(k => { if (/^Questions\b/.test(k) && !mine[k]) delete books[k]; }); }
     const full = bookRoom_(books); if (full) return { error: full };
-    const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };
+    const saved = rows.length ? libMachineBackup_(rows, H) : { kept: 0 };
     if (saved.error) return { error: saved.error };
-    const dropped = rows.length ? libMachineDrops_(rows) : { kept: 0 };
+    const dropped = rows.length ? libMachineDrops_(rows, H) : { kept: 0 };
     if (dropped.error) return { error: dropped.error };
     const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
     /* the note kept short in the log. because: should.now (the log needs no more) */
@@ -58,10 +59,25 @@ function postLibImportMachine_(body) {
 }
 
 /* the ids of a pack's rows whose new words are withheld where the held words were not (the same tokens the deploy reads, `?cards=has`) */
-function libMachineWorse_(rows) {
-  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
-  return rows.filter(r => { const row = r && typeof r.html === 'string' && at[String(r.id)]; if (!row) return false;
-    let held = {}; try { held = JSON.parse(held_(row).json) || {}; } catch (err) { return false; }
+/* THE HELD ROWS A PACK NAMES, READ ONCE (push run 52205302923, 28 Dec: a pack of 70 rows all unchanged took 160 s, 100 rows up to 345 s:
+   the worse-words, dropped-answer and backup steps each indexed every Questions book afresh and read each held row with a call of its own,
+   three indexes and two calls a row): one index of the rows' own books (libWhere_ with their ids: their book and the home book), each run
+   of neighbouring rows read in one call; id -> its stored JSON. tools/checks/cs-keys.js */
+function libMachineHeld_(rows) {
+  const ids = rows.map(r => r && String(r.id)).filter(Boolean), out = {}; if (!ids.length) return out;
+  const W = libWhere_(LIB_FILES.questions, '', null, true, ids), by = {};
+  ids.forEach(id => { const x = W.at[id]; if (x) (by[x.key] = by[x.key] || []).push([id, x.row]); });
+  Object.keys(by).forEach(k => { const L = by[k].sort((a, b) => a[1] - b[1]);
+    for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1][1] - L[j][1] <= 1) j++;
+      const top = L[i][1], vals = W.sheets[k].getRange(top, 1, L[j][1] - top + 1, 3 + LIB_PARTS).getValues();
+      for (let t = i; t <= j; t++) out[L[t][0]] = libRowIn_(vals[L[t][1] - top]).json;
+      i = j + 1; } });
+  return out;
+}
+function libMachineWorse_(rows, H) {
+  const bad = w => lostIds_([{ row_id: 'w', paper_id: '', question: '' }], { w: lostTokens_(w).join(' ') }).length; /* the deploy's own withholding rule, on these words alone */
+  return rows.filter(r => { const j = r && typeof r.html === 'string' && H[String(r.id)]; if (j == null || j === false) return false;
+    let held = {}; try { held = JSON.parse(j) || {}; } catch (err) { return false; }
     return typeof held.html === 'string' && bad({ html: r.html }) > bad({ html: held.html }); }).map(r => String(r.id));
 }
 
@@ -71,11 +87,11 @@ function libMachineWorse_(rows) {
    Each answer dropped is kept whole in a backup file first (backend/book-room.gs) (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
 /* (The two backups' old tab names: kept only so the backup pruner, backend/setup.gs, leaves the tabs written before 23 Dec alone.) */
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = () => SHARED_SETTINGS.storeLimits.libCell; /* a cell's JSON cut, as the library's; read when written */
-function libMachineDrops_(rows) {
+function libMachineDrops_(rows, H) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
-  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), when = new Date().toISOString(), out = [];
-  clears.forEach(r => { const row = at[String(r.id)]; let held = {};
-    if (row) { try { held = JSON.parse(held_(row).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
+  const when = new Date().toISOString(), out = [];
+  clears.forEach(r => { const j = H[String(r.id)]; let held = {};
+    if (j != null) { try { held = JSON.parse(j) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
     const a = held.answer == null ? '' : String(held.answer);
     if (!a.trim() || markKeyFirm_(a, held.accept)) { delete r.answer; return; }
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE()) cells.push(a.slice(i, i + LIB_MACHINE_PIECE())); out.push({ r: r, cells: cells }); });
@@ -90,10 +106,10 @@ function libMachineDrops_(rows) {
    (23 Dec: kept as Ledger rows they grew the Ledger 40 MB in a day; backend/book-room.gs); a row the pack leaves as it was is not kept twice
    in a day's files only because its file expires with the rest; nothing held, nothing kept. */
 const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
-function libMachineBackup_(rows) {
-  const def = LIB_FILES.questions, W = libWhere_(def, '', null, true), at = W.at, held_ = x => libRowIn_(W.sheets[x.key].getRange(x.row, 1, 1, 3 + LIB_PARTS).getValues()[0]), when = new Date().toISOString(), out = [];
-  rows.forEach(r => { const row = r && at[String(r.id)]; if (!row) return;
-    out.push({ id: String(r.id), when: when, row: String(held_(row).json || '') }); });
+function libMachineBackup_(rows, H) {
+  const when = new Date().toISOString(), out = [];
+  rows.forEach(r => { const j = r && H[String(r.id)]; if (j == null) return;
+    out.push({ id: String(r.id), when: when, row: String(j || '') }); });
   if (!out.length) return { kept: 0 };
   try { backupFile_('machine-rows', out); } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
