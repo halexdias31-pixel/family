@@ -27,7 +27,7 @@ d.save(sys.argv[1])
 /* AND A QUESTION PAPER'S LINE (28 Dec: 7677's questions read "( וַ יִּ וָּ ֵ֞תרline 2)"): its number left, its Hebrew words set letter by letter
    right to left, its marks right; read by position (tools/rtl-text.py --layout, paper-pdfs hebrewLaid) the line keeps "0 1" and "[1 mark]" in
    place and the two words whole, in their order. Plant `runs`: a run of Hebrew words taken left to right. */
-const PAPER_PLANTS = { runs: ["(reversed(rs) if h else rs)", "rs"] };
+const PAPER_PLANTS = { runs: ["(reversed(rs) if h else rs)", "rs"], baseline: ["cy = s[3] if LAYOUT else", "cy = (s[0][1] + s[0][3]) / 2 if LAYOUT else"] };
 const MAKE_PAPER = `
 import sys, pymupdf
 d = pymupdf.open(); p = d.new_page(width=595, height=842)
@@ -38,7 +38,8 @@ def put(x, y, t, font=None, size=11):
     tw = pymupdf.TextWriter(p.rect); tw.append((x, y), t, font=font or f, fontsize=size); tw.write_text(p)
 for row in range(40):
     y = 60 + 18 * row
-    put(50, y, '0 1', L); put(90, y, 'Explain', L)
+    put(50, y, '0', L); put(58, y, '1', L, 30)  # (its number's last digit set taller, on the same baseline, as 2206 Paper 3's "0 1 . 3")
+    put(90, y, 'Explain', L)
     x = 300
     for i, w in enumerate(words):
         z = 11 + 0.5 * i  # (each word its own span, as the papers' are)
@@ -72,7 +73,7 @@ function paper(plant) {
 /* AND A SPAN AS THE TAAMEYDAVID FACE STORES IT (28 Dec: June 2022 Paper 3's divine name "א- ֱ֝ āה", June 2024 Paper 1's line 1 letters stored out of
    order with a dagesh twice): its letters by position, each point on its letter, the face's lamed-holam ligature (U+0101) its letter and
    point, a point once. Plants: the ligature unread; the store's order kept. */
-const SPAN_PLANTS = { glyph: ["GLYPH = GLYPH0 if", "GLYPH = {} if"], order: ["if any(b['bbox'][2] > a['bbox'][2] + 0.5", "if False and any(b['bbox'][2] > a['bbox'][2] + 0.5"] };
+const SPAN_PLANTS = { glyph: ["GLYPH = GLYPH0 if", "GLYPH = {} if"], order: ["and any(b['bbox'][2] > a['bbox'][2] + 0.5", "and False and any(b['bbox'][2] > a['bbox'][2] + 0.5"] };
 const SPAN = { font: 'TaameyDavidCLM-Medium', chars: '05d0:407:414.5 -:402.3:406.9 _:407:411.2 05b1:411.2:411.2 05d4:389.3:396.5 05b4:389.4:389.4 0101:396.5:402.4 05d9:385.8:389.4 05bc:385.8:385.8 05bc:385.8:385.8 fffd:385.8:385.8'.split(' ').map(w => w.split(':')).map(([c, a, b]) => ({ c: c === '_' ? ' ' : c === '-' ? '-' : String.fromCharCode(Number('0x' + c)), bbox: [+a, 0, +b, 1] })) }; /* (each character: its code, its left and right edge) */
 const SPAN_WANT = '\u05d0\u05b1-\u05dc\u05b9\u05d4\u05b4\u05d9\u05bc';
 function span(plant) {
@@ -85,14 +86,15 @@ function span(plant) {
   return [];
 }
 /* AND A LINE READ FROM THE GLYPHS DRAWN (28 Dec: each point placed by where its ink is set against each letter's box, not by the order the face stores it):
-   a letter given two vowels passing the one at its edge to a neighbour with none (2023 Paper 1's "לֹוֶה", 2023 Paper 3's "יַחְדָּו"), a holam at its letter's upper left (2024 Paper 1's "וַיֹּא"). Each glyph as the June booklets
+   a letter given two vowels passing the one at its edge to a neighbour with none (2023 Paper 1's "לֹוֶה", 2023 Paper 3's "יַחְדָּו"), a holam at its letter's upper left (2024 Paper 1's "וַיֹּא"); a space drawn over a letter's box no gap (2023 Paper 1's scheme, "וְכִ י"). Each glyph as the June booklets
    draw it: its code points, its box's left and right edge, its ink's. */
-const DRAWN_PLANTS = { holam: ["if c['c'] in '\\u05b9\\u05c2':", "if False:"], two: ["if len(vs) < 2 or not HEB(b['c']): continue", "continue"] };
+const DRAWN_PLANTS = { space: ["or not any(ov(b, l) > 0.5", "or True or not any(ov(b, l) > 0.5"], holam: ["if c['c'] in '\\u05b9\\u05c2':", "if False:"], two: ["if len(vs) < 2 or not HEB(b['c']): continue", "continue"] };
 const GLYPHED = ['17 05d4:0.0:10.1:0.9:9.1 05a3:10.6:10.6:9.4:11.8 05b6:14.7:14.7:12.8:16.5 05d5:10.1:15.0:10.6:14.0 05dc.05b9:15.0:23.3:13.6:22.4',
   '17 05d5:0.0:4.7:0.5:3.8 05b8:10.3:10.3:8.8:11.7 fb33:4.7:13.7:5.4:13.1 05b0:18.8:18.8:18.1:19.5 05d7:13.7:23.3:14.9:22.6 05b7:22.9:22.9:21.5:24.3 0596:26.0:26.0:25.2:26.7 05d9:23.3:28.1:24.0:27.4',
-  '17 05d0:3.6:14.2:4.5:13.8 05a7:16.9:16.9:15.8:17.9 05b9:14.5:14.5:12.0:13.5 05d9.05bc:14.2:19.9:15.0:19.1 05b7:23.0:23.0:21.5:24.5 05d5:19.9:24.8:20.4:23.8']
+  '17 05d0:3.6:14.2:4.5:13.8 05a7:16.9:16.9:15.8:17.9 05b9:14.5:14.5:12.0:13.5 05d9.05bc:14.2:19.9:15.0:19.1 05b7:23.0:23.0:21.5:24.5 05d5:19.9:24.8:20.4:23.8',
+  '17 05d9:0.0:5.3:0.5:4.8 0020:5.3:11.6:5.3:5.3 05b4:7.0:7.0:6.0:8.0 05db:5.3:14.3:5.8:13.8 05b0:16.5:16.5:15.8:17.2 05d5:14.3:19.4:14.8:18.9']
   .map(w => w.split(' ')).map(([size, ...gs]) => ({ font: 'TaameyDavidCLM-Medium', size: +size, drawn: true, chars: gs.map(g => g.split(':')).map(([c, a, b, i, j]) => ({ c: c.split('.').map(h => String.fromCharCode(Number('0x' + h))).join(''), bbox: [+a, 0, +b, 1], ink: [+i, +j], y: 0, size: +size })) })); /* (each word: its size, then its glyphs) */
-const DRAWN_WANT = ['\u05dc\u05b9\u05d5\u05b6\u05a3\u05d4', '\u05d9\u05b7\u0596\u05d7\u05b0\u05d3\u05b8\u05bc\u05d5', '\u05d5\u05b7\u05d9\u05b9\u05bc\u05a7\u05d0'].join(' ');
+const DRAWN_WANT = ['\u05dc\u05b9\u05d5\u05b6\u05a3\u05d4', '\u05d9\u05b7\u0596\u05d7\u05b0\u05d3\u05b8\u05bc\u05d5', '\u05d5\u05b7\u05d9\u05b9\u05bc\u05a7\u05d0', '\u05d5\u05b0\u05db\u05b4\u05d9'].join(' ');
 function drawnLine(plant) {
   const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = DRAWN_PLANTS[plant];
   if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
