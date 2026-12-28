@@ -195,6 +195,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
   if (plant && plant.oldOrder) { const f = path.join(__dirname, '..', '..', 'js', 'lego-check.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f));
     m._compile(fs.readFileSync(f, 'utf8').replace('return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9);', 'return Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4) || Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why);'), f); LC = m.exports; }
   if (plant && plant.anyPatch) K.boxShare = 0;
+  const keepRamp = K.bgRamp; K.bgRamp = Infinity; // the scene's light falls off so the plain sheet reads it wrong: left unleveled, so the order is what is tested
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], occ = [[300, 300, 360, 330], [500, 400, 600, 440], [650, 520, 700, 600], [250, 500, 330, 540]];
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
     const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = x > 840 ? [200, 197, 190] : [175, 150, 115]; if (inq(x, y)) c = [236, 236, 240];
@@ -202,7 +203,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run14(text, tracke
     const r = LC.scaleOf({ w: W, h: H, ch: 4, data: d }); if (!r || !r.edges) bad.push('js/lego-check.js scaleOf: a sheet beside a wall was scaled by the plain sheet, not by its four edges');
     const w2 = 400, h2 = 350, p = new Uint8ClampedArray(w2 * h2 * 4); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) p.set(((x > 100 && x < 150) || (y > 100 && y < 180) ? [240, 240, 235] : [120, 90, 60]).concat(255), (y * w2 + x) * 4);
     if (R.scaleFromBox({ w: w2, h: h2, ch: 4, data: p }, R.RULERS.rub9)) bad.push('js/lego-recog.js scaleFromBox: a small patch of full rows in the box\'s shape was taken for the box');
-  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; }
+  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.boxShare = keep; K.bgRamp = keepRamp; }
   return bad; };
 module.exports.breaks.push({ what: 'the plain sheet asked before the sheet\'s edges', oldOrder: true }, { what: 'any patch of full rows taken for the box', anyPatch: true });
 /* AND A PILE RIGHT ACROSS THE SHEET IS REFUSED OR SCALED RIGHT, never cut short (rendered scenes, 28 Dec: the plain sheet gave a wrong scale
@@ -210,6 +211,7 @@ module.exports.breaks.push({ what: 'the plain sheet asked before the sheet\'s ed
 const _run15 = module.exports.run;
 module.exports.run = (text, tracked, plant) => { const bad = _run15(text, tracked, plant);
   const R = require('../../js/lego-recog.js'), K = R.K, keep = K.edgeOutside; let LC = require('../../js/lego-check.js');
+  const keepRamp = K.bgRamp; K.bgRamp = Infinity; // unleveled, as in the scene above: the fallback is what is tested
   if (plant && plant.crossSheet) { const LC0 = LC; LC = Object.assign({}, LC0, { scaleOf: img => LC0.scaleOf(img) || R.scaleFromSheet(img, R.RULERS.a4) }); }
   try { const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]];
     const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
@@ -217,7 +219,7 @@ module.exports.run = (text, tracked, plant) => { const bad = _run15(text, tracke
       if (y > 420 && y < 510 && x > 100 && x < 920) c = Math.floor(x / 40) % 2 ? [30, 30, 35] : [200, 30, 20]; const k = 1 - 0.3 * x / W; d.set([c[0] * k, c[1] * k, c[2] * k, 255], (y * W + x) * 4); }
     const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), truth = (297 / ((L(q[0], q[1]) + L(q[2], q[3])) / 2) + 210 / ((L(q[1], q[2]) + L(q[3], q[0])) / 2)) / 2, r = LC.scaleOf({ w: W, h: H, ch: 4, data: d });
     if (r && Math.abs(r.mmPerPx / truth - 1) > 0.03) bad.push('js/lego-check.js scaleOf: a pile right across the sheet gave a wrong scale (' + r.mmPerPx.toFixed(3) + ' mm/px, the sheet ' + truth.toFixed(3) + ')');
-  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgeOutside = keep; }
+  } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgeOutside = keep; K.bgRamp = keepRamp; }
   return bad; };
 module.exports.breaks.push({ what: 'the plain sheet kept as a fallback', crossSheet: true });
 /* AND THE SHEET FINDER'S GATE COMES FROM THE DATA WORKFLOW (tools/lego-edges.js, merged by tools/lego-sure-merge.js --edges, the strictest
@@ -244,3 +246,16 @@ module.exports.run = (text, tracked, plant) => { const bad = _run17(text, tracke
   } catch (e) { bad.push('the sheet finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
   return bad; };
 module.exports.breaks.push({ what: 'the loosest edges gate kept, or a missing part published', edgesLoose: true }, { what: 'the measured edges gate ignored', gateIgnored: true });
+
+/* AND THE LIGHT IS READ FROM THE SHEET (28 Dec: a light falling off across the sheet read its dark side as one great piece): js/lego-recog.js
+   segment levels the sheet's lightness cell by cell (level). A sheet falling to 60% across with one red piece on it gives that one piece. */
+const _run18 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run18(text, tracked, plant);
+  const R = require('../../js/lego-recog.js'), keep = R.K.bgRamp; if (plant && plant.levelOff) R.K.bgRamp = 1e9;
+  try { const W = 400, H = 300, d = new Uint8Array(W * H * 3);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = 1 - 0.4 * x / W, i = (y * W + x) * 3, p = x > 180 && x < 220 && y > 130 && y < 170; d[i] = p ? 180 : 250 * k; d[i + 1] = p ? 30 : 250 * k; d[i + 2] = p ? 30 : 250 * k; }
+    const s = R.segment({ w: W, h: H, data: d, ch: 3 });
+    if (s.regions.length !== 1) bad.push('js/lego-recog.js segment: a sheet in uneven light (falling to 60% across) with one piece on it gives ' + s.regions.length + ' pieces, not 1: the light is not read from the sheet');
+  } catch (e) { bad.push('the light from the sheet: ' + e.message); } finally { R.K.bgRamp = keep; }
+  return bad; };
+module.exports.breaks.push({ what: 'the sheet light not leveled', levelOff: true });
