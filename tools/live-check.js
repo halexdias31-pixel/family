@@ -44,7 +44,7 @@ const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN 
    signed-in walk signs in by the item and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
 let SESSION = '';
 /* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within SIGNED_MAX_S. */
-const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 10; /* 10 Dec: 8.9 s live once every signed-in payload is built at deploy (backend core.gs warmSignedIn_); was 20 */
+const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 8; /* 28 Dec: 4.6-6.8 s over the last five deploys once the kept payload is keyed on the payload counter (core.gs payloadWrote_); was 10 */ /* 10 Dec: 8.9 s live once every signed-in payload is built at deploy (backend core.gs warmSignedIn_); was 20 */
 async function signIn(w) {
   /* PERSON › SIGN IN (owner, 9 Dec: no sign-in screen): Person (a person's value of the first split, owner 10 Dec) tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
      one pill and sent with Enter. */

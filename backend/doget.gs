@@ -44,9 +44,6 @@ function doGet(e) {
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
-    /* `?triggers=list`: each installed trigger's handler and kind, and how many (no ids; coordinator, 28 Dec: which jobs run on a clock). */
-    if (S(p.triggers) === 'list') { let t = []; try { t = ScriptApp.getProjectTriggers().map(x => S(x.getHandlerFunction()) + ' ' + S(x.getEventType())); } catch (e) { t = ['unreadable']; }
-      const n = {}; t.forEach(k => { n[k] = (n[k] || 0) + 1; }); return jsonRaw_(JSON.stringify(n)); }
     /* `?pay=gen`: the kept payloads' generation and Ledger stamp, and the code that last moved the generation (function names only). */
     if (S(p.pay) === 'gen') { let by = ''; try { by = scriptProps_().getProperty('PAYLOAD_GEN_BY') || ''; } catch (e) { by = ''; } return jsonRaw_(JSON.stringify({ gen: payloadGenRead_(), by: by, writes: ledgerBySeen_() })); }
     /* `?props=count`: how many Script Properties there are, the number alone (access-job-sessionsOut28Dec.gs). */
