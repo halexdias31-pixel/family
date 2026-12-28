@@ -467,8 +467,12 @@ const cellTable = (t, cells, pid) => !!cells && (/Extra information/.test(t) || 
    scheme text. tools/checks/ms-guidance-table.js */
 const MS_HEAD_WORDS = /^(?:qu(?:estion)?\.?|part|accept|marks?|notes?|total|marking|guidance|answers?|extra|information|ao\d?|spec\.?|ref\.?|level|descriptors?|indicative|content|requirement|additional|comments?|guidance|and|\/)$/i;
 const MS_RUNNING = /^\s*MARK SCHEME\s+[\u2013\u2014-]\s.*$/;
+const MS_BAND = /^(\s*Level\s+\d+\s*:.*?\S)([ \t]{3,})(\d{1,2}(?:\s?[\u2013\u2014-]\s?\d{1,2})?)[ \t]*$/;
 function schemeClean(t) {
   const L = String(t).split('\n').filter(l => !MS_RUNNING.test(l) && !(l.trim() && l.trim().split(/\s+/).every(w => MS_HEAD_WORDS.test(w)) && /\b(?:qu(?:estion)?|marks?|accept)\b/i.test(l)));
+  /* A LEVEL'S MARK BAND PRINTED BESIDE ITS HEADING'S FIRST LINE (owner, 29 Dec: AQA History 8145 read "based on 3–4 their content"): the
+     heading's wrapped words join it, the band after them. tools/checks/ms-guidance-table.js */
+  for (let i = 0; i < L.length - 1; i++) { const m = MS_BAND.exec(L[i]); if (m && /^\s*[a-z(]/.test(L[i + 1]) && !/\S[ \t]{3,}\S/.test(L[i + 1].trim())) { L[i] = m[1] + ' ' + L[i + 1].trim() + m[2] + m[3]; L.splice(i + 1, 1); i--; } }
   let e = L.length; while (e > 1 && (!L[e - 1].trim() || L[e - 1].trim().split(/\s+/).every(w => MS_HEAD_WORDS.test(w)) || /^\s*(?:Section [A-Z]\b.*|Topic [A-Z]?\d+\b.*|\d{1,3})\s*$/.test(L[e - 1]))) e--;
   return L.slice(0, e).join('\n');
 }
