@@ -138,18 +138,20 @@ def drawn(doc, pg):
         if 'David' in fx[3]: fonts.setdefault(fx[3].split('+')[-1], []).append(fx[0])
     if not fonts: return []
     allc = []; drew = set()
-    shown = sorted((c['origin'][0], c['origin'][1], c['c']) for b in pg.get_text('rawdict', flags=pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_CLIP)['blocks'] for l in b.get('lines', []) for t in l['spans'] for c in t['chars'] if not ISPT(c['c']))  # (the letters the page shows, where they are set, its clipping kept)
     BASE = lambda ch: unicodedata.normalize('NFD', ch)[:1]
-    shown = [(x, y, BASE(c)) for x, y, c in shown]
-    clipped = sum(not ISPT(chr(c[0])) for t in pg.get_texttrace() if t['font'] in fonts for c in t['chars']) > 2 * len(shown)  # (a page that draws much more than it shows, by clipping; elsewhere what it shows is not looked up, its text layer naming some letters' places loosely: 2024 Paper 1's "נוֹשְׁקֵי")
+    seenAt = lambda fl: sorted((c['origin'][0], c['origin'][1], BASE(c['c'])) for b in pg.get_text('rawdict', flags=fl)['blocks'] for l in b.get('lines', []) for t in l['spans'] for c in t['chars'] if not ISPT(c['c']))
+    shown = seenAt(pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_CLIP)  # (the letters the page shows, where it sets them, its clipping kept)
+    clipped = sum(not ISPT(chr(c[0])) for t in pg.get_texttrace() if t['font'] in fonts for c in t['chars']) > 2 * len(shown)  # (a page that draws much more than it shows, by clipping: 2024 Paper 1's glossary, each word cut from the passage drawn again)
+    near = lambda at, org, u, d=0.4: any(abs(y - org[1]) <= 0.4 and ((u is None and c in ' \ufffd') or u is not None and c == BASE(chr(u)) or u is not None and (u == 0xfffd or c == '\ufffd')) for x, y, c in at[bisect.bisect_left(at, (org[0] - d,)):bisect.bisect_right(at, (org[0] + d, float('inf')))])
+    other = [((bb[0] + bb[2]) / 2, o[1]) for t in pg.get_texttrace() if t['font'] not in fonts for u, g, o, bb in t['chars']]  # (where the page's other faces set their glyphs)
     for sq, sp in enumerate(pg.get_texttrace()):
         if sp['font'] not in fonts: continue
         cands = [f for f in (face(doc, x) for x in fonts[sp['font']]) if f]
         sz = sp['size']; chars = []; owed = []; seen = True  # (a point is shown with the letter drawn before it)
         for u, g, org, bb in sp['chars']:
-            if clipped and not ISPT(chr(u)):
+            if not ISPT(chr(u)):
                 at = (round(org[0] * 2), round(org[1] * 2), u)
-                seen = at not in drew and any(abs(y - org[1]) <= 0.4 and (c == BASE(chr(u)) or u == 0xfffd) for x, y, c in shown[bisect.bisect_left(shown, (org[0] - 0.4,)):bisect.bisect_right(shown, (org[0] + 0.4, 1e9))])  # (and not one drawn again on the same spot, whose points would come twice)
+                seen = at not in drew and (near(shown, org, u, 0.4 if clipped else 0.5 * sp['size']) or not clipped and near(shown, org, None))  # (a letter is read where the page shows it, or shows a space or an unknown character on its very spot (2024 Paper 1's "לּ" given as a space): on a clipped page exactly; elsewhere within half a letter, the text layer placing a few loosely, "נוֹשְׁקֵי", and leaving out the copies 2024 Paper 1's question paper draws unseen; nor one drawn again on the same spot, whose points would come twice)
                 drew.add(at)
             if not seen: continue  # (a letter its page clips away is not shown: 2024 Paper 1's page 6 sets each glossary word by clipping the passage, drawn again many times; its points go with it, below)
             u = chr(u)
@@ -172,7 +174,7 @@ def drawn(doc, pg):
             if bd is None and u.strip(): continue  # (a glyph that draws nothing is no letter: 2024 Paper 1's empty "וּ" beside the one drawn)
             lo, hi = (org[0] + bd[0] * k, org[0] + bd[2] * k) if bd else (bb[0], bb[2])
             chars.append({'c': u, 'bbox': bb, 'ink': (lo, hi), 'y': round(org[1], 1)})
-        allc += [dict(c, size=sz, sq=sq) for c in chars]
+        allc += [dict(c, size=sz, sq=sq, top=c['y'] - sp['ascender'] * sz, foot=c['y'] - sp['descender'] * sz) for c in chars]  # (its line's height as the text layer gives it, by the face's ascender and descender)
     kept = []
     for c in allc:  # (a point drawn twice on one spot, over itself, is one point: 2024 Paper 1's glossary tsere)
         mid = (c['ink'][0] + c['ink'][1]) / 2
@@ -185,7 +187,27 @@ def drawn(doc, pg):
     while allc:  # (one span a baseline, whatever runs drew it: a point drawn in one run may sit on a letter of the next)
         y = allc[0]['y']; tol = 0.25 * allc[0]['size']  # (a point may be set a little off its line's baseline: 2024 Paper 3's tipcha)
         run = [c for c in allc if abs(c['y'] - y) < tol]; allc = [c for c in allc if abs(c['y'] - y) >= tol]
-        out.append({'bbox': (min(c['bbox'][0] for c in run), min(c['bbox'][1] for c in run), max(c['bbox'][2] for c in run), max(c['bbox'][3] for c in run)), 'size': max(c['size'] for c in run), 'chars': run, 'drawn': True})
+        cuts = sorted(x for x, oy in other if abs(oy - y) < tol)  # (a glyph of another face between two Hebrew words parts them: a question paper's "from X (line 2) to: Y")
+        bs = sorted((c for c in run if not ISPT(c['c'][0])), key=lambda c: -c['bbox'][2]); segs = [[]]
+        for c in bs:
+            if segs[-1] and any(c['bbox'][2] - 0.5 <= x <= segs[-1][-1]['bbox'][0] + 0.5 for x in cuts): segs.append([])
+            segs[-1].append(c)
+        if cuts:  # (and a stop at a Hebrew word's edge, on a line of another face, is that line's: "to: וְלִשְׁתּוֹת")
+            for g in list(segs):
+                for e in (0, -1):
+                    edge = g[e]['bbox'][0] if e else g[e]['bbox'][2]  # (only with that face's glyph just beyond it)
+                    if len(g) > 1 and g[e]['c'] in ':;,.()' and any(HEB(c['c']) for c in g) and any(abs(x - edge) < g[e]['size'] for x in cuts):
+                        segs.insert(segs.index(g) + (e == -1), [g.pop(e)])
+        if len(segs) > 1:
+            span = [(min(c['bbox'][0] for c in g), max(c['bbox'][2] for c in g)) for g in segs]  # (each part's reach, its letters alone)
+            for c in run:
+                if ISPT(c['c'][0]):
+                    mid = (c['ink'][0] + c['ink'][1]) / 2
+                    segs[min(range(len(segs)), key=lambda i: 0 if span[i][0] - 1 <= mid <= span[i][1] + 1 else min(abs(mid - span[i][0]), abs(mid - span[i][1])))].append(c)
+            parts = segs
+        else: parts = [run]
+        for run in parts:  # (laid out, a line's height as its text layer's; read whole, as drawn)
+            out.append({'bbox': (min(c['bbox'][0] for c in run), min(c['top'] if LAYOUT else c['bbox'][1] for c in run), max(c['bbox'][2] for c in run), max(c['foot'] if LAYOUT else c['bbox'][3] for c in run)), 'size': max(c['size'] for c in run), 'chars': run, 'drawn': True})
     return out
 def drawnText(sp):
     """a span drawn in a Hebrew face: its letters right to left by where each is set, each point on the letter its ink stands over"""
