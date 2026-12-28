@@ -79,7 +79,7 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
     }
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
-  function scaleOf(img) { return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4) || Rr().scaleFromBox(img, Rr().RULERS.rub9); }
+  function scaleOf(img, why) { return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4, why) || Rr().scaleFromBox(img, Rr().RULERS.rub9); }
   // (the sheet by its edges first: it refuses what it cannot hold to its four sides, where the box and the plain sheet, rendered sheet scenes
   // 28 Dec, gave a wrong scale in 5 of 80 photos and the edges none; the plain sheet no longer at all: with a pile right across the sheet it
   // gave a wrong scale in 4 of 30 and was never the one right)
@@ -177,14 +177,14 @@ if (typeof document !== 'undefined') (function () {
   function work(f) { const st = stOf(f), set = ((f.querySelector('.lego-set') || {}).value || '').trim();
     return env().then(E => LC.evaluate(st.batches, E, { set, T: E.T })).then(res => { (res.leftPhotos || []).forEach(n => { if (!st.said.some(t => t.vars && t.vars.n === n)) st.said.push({ w: 'lego-no-box', vars: { n } }); }); show(f, res); return res; }); }
   window.legoPhoto_ = (f, file) => { const st = stOf(f), n = ++st.n;
-    return Promise.all([env(), pixels(file)]).then(([E, img0]) => { let img = img0; return Promise.resolve(LC.scaleOf(img)).then(r => {
+    return Promise.all([env(), pixels(file)]).then(([E, img0]) => { let img = img0; const why = {}; return Promise.resolve(LC.scaleOf(img, why)).then(r => {
       // THE SHEET PHOTOGRAPHED AT AN ANGLE, MADE FLAT FROM ITS FOUR CORNERS (owner, 27 Dec): the pieces then read at their true size anywhere on it
       const flat = r && r.corners ? LegoRecog.flatten(img, r) : null; if (flat) { img = flat.img; r = { mmPerPx: flat.mmPerPx }; }
       return r ? { sc: r } : piecesScale(E, img, f); }).then(got_ => {
       // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
       let u = LC.photoScale(st, got_, E.T);
       if (!u.sc && st.sheetLens && E.pal) { const g = got_.sc && got_.sc.mmPerPx || st.sheetMmPerPx, px = LC.measures(img, g).map(m => m.len / g), b = LC.scaleFromSheetPieces(st.sheetLens, px); if (b) u = { sc: b }; }
-      const sc = u.sc; if (sc && !sc.from) st.sheetMmPerPx = sc.mmPerPx; if (!sc || !E.pal) { st.said.push({ w: u.said || 'lego-no-box', vars: { n } }); return work(f); }
+      const sc = u.sc; if (sc && !sc.from) st.sheetMmPerPx = sc.mmPerPx; if (!sc || !E.pal) { st.said.push({ w: why.hidden ? 'lego-sheet-hidden' : u.said || 'lego-no-box', vars: { n } }); return work(f); }
       const ms = LC.measures(img, sc.mmPerPx, sc.rect, sc.within); if (!sc.from) st.sheetLens = ms.map(m => m.len); const bins = [...new Set(ms.flatMap(m => LegoRecog.binsNear(m)))].filter(b => !E.have.has(b) && (!E.there || E.there.has(b)));
       return Promise.all(bins.map(b => E.bin(b).then(L => { E.have.add(b); E.refs.push(...L); }))).then(() => {
         const found = LC.piecesOf(ms, E.refs, E.pal), cands = [...new Set(found.flatMap(g => g.parts.map(p => p[0])))], cols = {};
