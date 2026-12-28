@@ -6,7 +6,7 @@ const MIGRATIONS = [
     run: () => tpRun_() },
   /* THE OWNER'S DRIVE TIDIED (owner, 28 Dec): access-job-driveTidy28Dec.gs, from a private plan file in his Drive; move and rename only. */
   { id: 'drive-tidy-28dec', proof: () => proofDriveTidy_(), retry: true,
-    what: 'the owner\'s Drive tidied from his private plan file: folders made in My Drive, the listed items moved and renamed (never a kept or @family item), then the plan file trashed; counts only',
+    what: 'the owner\'s Drive tidied from his private plan file: folders made in My Drive, the listed items moved and renamed (never a kept or @family entry), then the plan file trashed; counts only',
     run: () => dtRun_() },
   /* A SCRIPT PROPERTY FROM A DRIVE FILE (owner, 27 Dec: more than 50 properties, the settings page read-only): access-job-driveProps27Dec.gs. */
   { id: 'drive-props-27dec', proof: () => proofDriveProps_(), retry: true,

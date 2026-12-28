@@ -9,7 +9,7 @@ function dtPlanFile_() {
   while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }
   return null;
 }
-function dtItem_(id) { try { return DriveApp.getFileById(id); } catch (e) { return DriveApp.getFolderById(id); } }
+function dtEntry_(id) { try { return DriveApp.getFileById(id); } catch (e) { return DriveApp.getFolderById(id); } }
 function dtFolder_(root, name, c) {
   const it = root.getFoldersByName(name);
   while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }
@@ -22,7 +22,7 @@ function dtRun_() {
   const plan = JSON.parse(S(file.getBlob().getDataAsString()));
   const keep = {}; (plan.keep || []).forEach(k => { keep[S(k && k.id)] = true; });
   const c = { folders: 0, moved: 0, inPlace: 0, renamed: 0, named: 0, refused: 0, failed: 0 };
-  const refuse = (id, item) => keep[id] || S(item.getName()).indexOf(DT_.site) === 0;
+  const refuse = (id, entry) => keep[id] || S(entry.getName()).indexOf(DT_.site) === 0;
   const root = DriveApp.getRootFolder();
   (plan.folders || []).forEach(g => {
     const name = S(g && g.name).trim();
@@ -31,22 +31,22 @@ function dtRun_() {
     (g.moves || []).forEach(m => {
       const id = S(m && m.id);
       try {
-        const item = dtItem_(id);
-        if (refuse(id, item)) { c.refused++; return; }
-        const ps = item.getParents(); let there = false;
+        const entry = dtEntry_(id);
+        if (refuse(id, entry)) { c.refused++; return; }
+        const ps = entry.getParents(); let there = false;
         while (ps.hasNext()) { if (ps.next().getId() === to.getId()) there = true; }
         if (there) { c.inPlace++; return; }
-        item.moveTo(to); c.moved++;
+        entry.moveTo(to); c.moved++;
       } catch (e) { c.failed++; }
     });
   });
   (plan.renames || []).forEach(r => {
     const id = S(r && r.id), title = S(r && r.newTitle).trim();
     try {
-      const item = dtItem_(id);
-      if (!title || refuse(id, item) || title.indexOf(DT_.site) === 0) { c.refused++; return; }
-      if (item.getName() === title) { c.named++; return; }
-      item.setName(title); c.renamed++;
+      const entry = dtEntry_(id);
+      if (!title || refuse(id, entry) || title.indexOf(DT_.site) === 0) { c.refused++; return; }
+      if (entry.getName() === title) { c.named++; return; }
+      entry.setName(title); c.renamed++;
     } catch (e) { c.failed++; }
   });
   file.setTrashed(true);
