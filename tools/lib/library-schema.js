@@ -330,6 +330,16 @@ function validate(row, file) {
     if (!ok.test(S(row.web_level))) bad('web-level', 'web_level', 'web_level ' + JSON.stringify(S(row.web_level)) + ' is not stored in English');
   }
 
+  /* A FINDER VALUE IS IN THE RECORDS' ENGLISH (was tools/checks/finder-values-english.js): web_level, level, subject, key_stage,
+     document_type, kind and band_value (their word part, a number aside) are never a word only another language says (settings.json
+     words.derived); the phone says each in its own words. */
+  if (file === 'questions') {
+    const D = require('./one-settings.js').values().words.derived || {}, en = new Set(), other = new Map();
+    Object.keys(D).forEach(l => Object.keys(D[l] || {}).forEach(k => { en.add(k.toLowerCase()); if (typeof D[l][k] === 'string') other.set(D[l][k].toLowerCase(), l); }));
+    ['web_level', 'level', 'subject', 'key_stage', 'document_type', 'kind', 'band_value'].forEach(c => { const v = S(row[c]), w = v.replace(/ \d+$/, '').toLowerCase();
+      if (v && other.has(w) && !en.has(w)) bad('english', c, c + ' ' + JSON.stringify(v) + ' is in ' + other.get(w) + ', not the records\' English'); });
+  }
+
   /* No lib_pending rule: the marker stays on once the words arrive (docs/library.md), so its presence says nothing. */
   return out;
 }
