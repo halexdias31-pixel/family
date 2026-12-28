@@ -6,6 +6,7 @@
 const os = require('os'), fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const GATE = 'tools/apps-script-gate.js', AS = '.github/workflows/apps-script.yml', PAGES = '.github/workflows/pages.yml';
 const ROOT = path.join(__dirname, '..', '..');
+const SKIPS = /steps\.same\.outputs\.skip != 'true'/; /* a step that skips when the gate says skip */
 
 /* the scenarios, each run in a child (gate() is async; the runner is sync) */
 const DRIVER = `
@@ -55,12 +56,12 @@ function run(text, tracked, plant) {
   if (gateAt < 0 || pushAt < 0 || gateAt > pushAt) bad.push(AS + ': the gate must run before clasp push');
   /* NOTHING LIVE IN THE HASH: the proven-jobs strip reads the live backend, so it runs after the gate and only when the gate goes ahead */
   const stripAt = at('run: node tools/jobs-proven.js'), stripIf = stripAt < 0 ? '' : y.slice(y.lastIndexOf('if:', stripAt), stripAt);
-  if (stripAt >= 0 && (stripAt < gateAt || stripAt > pushAt || !/steps\.same\.outputs\.skip != 'true'/.test(stripIf)))
+  if (stripAt >= 0 && (stripAt < gateAt || stripAt > pushAt || !SKIPS.test(stripIf)))
     bad.push(AS + ': the proven-jobs strip must run after the gate, before the push, and skip with it (a live answer must not change the hash)');
   if (!/id: same[\s\S]*apps-script-gate\.js >> "\$GITHUB_OUTPUT"/.test(y)) bad.push(AS + ': the gate step must be `id: same` and write $GITHUB_OUTPUT');
   [['- name: Push backend/', 'push'], ['- name: Update the Active deployment', 'deploy']].forEach(([n, w]) => {
     const i = at(n), step = i < 0 ? '' : y.slice(i, i + 400).split('\n').find(l => /^\s+if:/.test(l)) || '';
-    if (!/steps\.same\.outputs\.skip != 'true'/.test(step)) bad.push(AS + ': the ' + w + ' step must skip when the gate says skip');
+    if (!SKIPS.test(step)) bad.push(AS + ': the ' + w + ' step must skip when the gate says skip');
   });
   if (depAt < 0 || !/h:\$\{\{ steps\.same\.outputs\.hash \}\}/.test(y.slice(depAt, depAt + 300))) bad.push(AS + ': the deploy must write h:<hash> into its description');
   if (!/GEN_KEEP: '1'/.test(y)) bad.push(AS + ': the build must keep the committed term dates (GEN_KEEP)');
