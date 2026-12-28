@@ -66,6 +66,21 @@ function paper(plant) {
     return [];
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
+/* AND A LINE AS THE 7677 BOOKLETS STORE IT (28 Dec: "וַֽ יְחַזְּ קֵֽנִי", lines opening "֙"): a hair space inside a word where its
+   setter spaced a meteg, a pashta stored before the line's first letter: read with the word whole and no point before any letter. Plants:
+   the inner gap kept; the lone point kept. */
+const STORED_PLANTS = { nogap: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "LONE.sub('', FORM0(t))"], lone: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "NOGAP.sub('', FORM0(t))"] };
+const STORED = '\u0599\u05d5\u05b7\u05bd\u2009\u05d9\u05b0\u05d7\u05b7\u05d6\u200a\u05e7\u05b5\u05e0\u05b4\u05d9', STORED_WANT = '\u05d5\u05b7\u05bd\u05d9\u05b0\u05d7\u05b7\u05d6\u05e7\u05b5\u05e0\u05b4\u05d9';
+function stored(plant) {
+  /* the reader's own words step (FORM) on the line as the booklet stores it, run alone */
+  const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = STORED_PLANTS[plant];
+  if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
+  const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nLAYOUT =')[0].replace(/^#!.*\n/, '');
+  const r = spawnSync('python3', ['-c', head + '\nimport sys\nsys.stdout.write(FORM(sys.argv[1]))', STORED], { encoding: 'utf8' });
+  if (r.status) return ['tools/rtl-text.py words step failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
+  if (r.stdout !== STORED_WANT) return ['a stored line is not read with its word whole and no point before a letter: ' + JSON.stringify(r.stdout)];
+  return [];
+}
 const FONT = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'].find(f => fs.existsSync(f));
 function check(plant) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtlb-')), pdf = path.join(tmp, 'b.pdf');
@@ -88,9 +103,10 @@ function check(plant) {
     return [];
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-const bad = check(null).concat(paper(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
+const bad = check(null).concat(paper(null), stored(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
 let missed = 0;
 if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(PAPER_PLANTS)) { const g = paper(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
+if (process.argv.includes('--plants')) for (const p of Object.keys(STORED_PLANTS)) { const g = stored(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 console.log('rtl-booklet: ' + (bad.length || missed ? 'FAIL' : 'a Hebrew booklet read whole and pointed, in its own order'));
 process.exit(bad.length || missed ? 1 : 0);
