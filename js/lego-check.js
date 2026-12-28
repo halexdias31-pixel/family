@@ -79,9 +79,10 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
     }
   }
   // ONE PHOTO'S PIECES: scale from the box walls, else the sheet; a region touching the photo's edge is a wall or the table, never a piece
-  function scaleOf(img) { return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4) || Rr().scaleFromBox(img, Rr().RULERS.rub9) || Rr().scaleFromSheet(img, Rr().RULERS.a4); }
+  function scaleOf(img) { return Rr().scaleFromSheetEdges(img, Rr().RULERS.a4) || Rr().scaleFromBox(img, Rr().RULERS.rub9); }
   // (the sheet by its edges first: it refuses what it cannot hold to its four sides, where the box and the plain sheet, rendered sheet scenes
-  // 28 Dec, gave a wrong scale in 5 of 80 photos and the edges none)
+  // 28 Dec, gave a wrong scale in 5 of 80 photos and the edges none; the plain sheet no longer at all: with a pile right across the sheet it
+  // gave a wrong scale in 4 of 30 and was never the one right)
   // (with the box: only regions strictly inside its walls, so the walls themselves are never a piece)
   // (with the sheet: only inside it, against the sheet's own colour, so the table around it is never the background)
   function measures(img, mmPerPx, rect, within) {
