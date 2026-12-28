@@ -35,11 +35,17 @@ function faults(read, plant) {
   if ($("authWhoForget_(); const w = authWhoIs_('live'); return w && pidOf_(w);") !== 'P-B') out.push('a live session was not moved (its device would be signed out)');
   if (['AUTH_S_hgone', 'AUTH_S_hpast', 'AUTH_S_hbad'].some(k => k in UP.s)) out.push('a dead session was copied');
   if ($('return proofSessionsOut_();') !== '') out.push('the proof still finds a session in Script Properties');
+  /* the accounts' expiry: a deleted account's and a missing account's sessions go, a live one's stay */
+  UP.s.AUTH_S_hdel = JSON.stringify({ id: 'P-DEL', made: 1 }); UP.s.AUTH_S_hnone = JSON.stringify({ id: 'P-NONE', made: 1 });
+  $("const c = colName_('personId'), row = (id, d) => { const r = {}; r[c] = id; if (d) r[DELETED_F] = 'x'; return r; }; authSessionsPrune_([row('P-A'), row('P-B'), row('P-DEL', 1)]);");
+  if ('AUTH_S_hdel' in UP.s || 'AUTH_S_hnone' in UP.s) out.push('the expiry kept a session of an account gone');
+  if (!('AUTH_S_hlive' in UP.s)) out.push('the expiry dropped a live account\'s session');
   return out;
 }
 module.exports = { run: (read, tracked, plant) => faults(read, plant),
   fail: 'sign-in sessions fill Script Properties again, or their move signs someone out or keeps a dead one',
   pass: 'sessions live in their own store; the move kept every live one and dropped the dead',
-  breaks: [{ what: 'a session written to Script Properties again', code: "authSessions_ = () => PropertiesService.getScriptProperties();" },
+  breaks: [{ what: 'the expiry keeps sessions of accounts gone', code: 'authSessionsPrune_ = () => 0;' },
+    { what: 'a session written to Script Properties again', code: "authSessions_ = () => PropertiesService.getScriptProperties();" },
     { what: 'the move leaves a property behind', code: "const k = soKeep_; soKeep_ = function (now, moved, drop) { const o = k(now, moved, drop); const one = Object.keys(now).find(x => x.indexOf('AUTH_S_') === 0); if (one) o[one] = now[one]; return o; };" },
     { what: 'an expired session copied', code: "const p = soPlan_; soPlan_ = function (a, n, ids) { const o = p(a, n, ids); return { copy: o.copy.concat(o.drop), drop: [] }; };" }] };

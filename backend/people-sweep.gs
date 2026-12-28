@@ -16,5 +16,6 @@ function sweepAccountsNightly() { return nightlyJob_('sweep-accounts', () => {
   const t = readKind_('person'), today = tzNow_('yyyy-MM-dd'), gone = t.rows.filter(r => sweepGone_(r, today));
   gone.forEach(r => deletedMark_(t, r, new Date()));
   if (gone.length) clearCache();
-  return gone.length + ' made-up walk account(s) expired';
+  const sessions = authSessionsPrune_(readKind_('person').rows);
+  return gone.length + ' made-up walk account(s) expired, ' + sessions + ' session(s) of accounts gone dropped';
 }); }
