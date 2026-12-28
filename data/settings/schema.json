@@ -126,19 +126,22 @@
         "id": "super-mario-bros",
         "title": "Super Mario Bros.",
         "activity": "ownGame",
-        "ownFile": "smb.nes"
+        "ownFile": "smb.nes",
+        "madeBy": "$site"
        }, {
         "say": "NEW SUPER MARIO BROS. IS A GAME OF THE OWNER'S OWN (owner, 26 Dec): shared with no one; its `ownFile` is the owner's own Nintendo DS copy in the owner's Drive, fetched through backend/games-drive.gs for the owner's session alone and played on the device by EmulatorJS's DS core, its bottom screen touched (js/games.js ownGameBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "new-super-mario-bros",
         "title": "New Super Mario Bros.",
         "activity": "ownGame",
-        "ownFile": "New Super Mario Bros. (USA).nds"
+        "ownFile": "New Super Mario Bros. (USA).nds",
+        "madeBy": "$site"
        }, {
         "say": "HALO: COMBAT EVOLVED IS A GAME OF THE OWNER'S OWN (owner, 26 Dec): shared with no one; its `ownFile` is the owner's own Xbox disc image (XISO) in the owner's Drive, too big to send through the backend, so the card links the owner to that file and to `player`, the browser port that reads a disc image chosen on the device and keeps it there (js/games.js ownGameBoard_). Proven by tools/checks/game-tasks.js.",
         "id": "halo-ce",
         "title": "Halo Combat Evolved",
         "activity": "ownGame",
         "ownFile": "Halo - Combat Evolved (USA) (Rev 2).xiso.iso",
+        "madeBy": "$site",
         "link": "https://mitchellhynes.com/halo/halo.html"
        }, {
         "say": "CHESS FOR FOUR (owner, 13 Dec; built 25 Dec): four players round one device on the 14 × 14 board in chess.js's pieces, by the rules: legal moves, check, checkmate and stalemate put a side out, the last left wins (js/games.js chess4Board_). Proven by tools/checks/chess-four.js and game-tasks.js.",
