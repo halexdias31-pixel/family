@@ -157,6 +157,8 @@ function run(argv) {
     if (at >= 0) idx.texts[at] = t; else idx.texts.push(t);
     console.log('import-texts: ' + g.id + ': ' + t.works.length + ' works, ' + t.works.reduce((n, w) => n + w.parts.length, 0) + ' parts, ' + t.withheld.length + ' withheld');
   });
+  const chapters = f => { try { return (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')).chapters || []).length; } catch (e) { return null; } };
+  require('./lib/texts-schema.js').refuse(idx, JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), chapters, 'tools/import-texts.js');
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx) + '\n');
 }
 module.exports = { pgUrl, run, play, novel, poem, body, inCopyright, GUTENBERG };
