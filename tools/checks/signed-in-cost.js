@@ -19,6 +19,8 @@ const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'e
   /* the token looked up again by every ask */
   /* nothing kept in CacheService: the answers' whole tab read again by every sign-in (the cells limit's planted break) */
   wholeTab: 'cacheGet_ = () => null;',
+  /* every person's payload kept under one key (A then B: B is sent A's) */
+  oneKey: 'const __pk = payloadKey_; payloadKey_ = (p, v) => __pk(p, "");',
   whoAgain: 'authWhoForget_(); const __w = authWhoIs_; authWhoIs_ = function (t) { authWhoForget_(); return __w(t); };' };
 function measure(plant) {
   const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')].concat(plant ? ['--plant', PLANTS[plant]] : []), { encoding: 'utf8', timeout: 120000 });
@@ -40,6 +42,7 @@ function faults(plant) {
   if (m.cells > CELLS) out.push('sign-in read ' + m.cells + ' cells (at most ' + CELLS + ')');
   if (m.againCells > AGAIN_CELLS) out.push('signing in again read ' + m.againCells + ' cells (at most ' + AGAIN_CELLS + ')');
   if (m.kb > REPLY_KB) out.push('the sign-in reply is ' + m.kb + ' KB (at most ' + REPLY_KB + ')');
+  if (m.leak) out.push('A then B on warm caches: ' + m.leak);
   if (m.setupKb) out.push('the setup status rides on the payload again (' + m.setupKb + ' KB): no screen reads it');
   return out;
 }
@@ -49,6 +52,6 @@ module.exports = {
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' },
     /* 'stamp' retired 21 Dec: a sign-in writes no Ledger row now (its event row is queued, core.gs recordEvent_ `later`) */ { what: 'the token looked up again by every ask', p: 'whoAgain' },
-    { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }],
+    { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }, { what: 'every payload kept under one key', p: 'oneKey' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
