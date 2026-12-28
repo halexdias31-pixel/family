@@ -171,7 +171,7 @@ jobs:
         env:
           LIB_PRIVATE: absent
         run: |
-          BUILD_WAIT_FILE="$RUNNER_TEMP/words.done" node tools/build.js --fast
+          GEN_LIVE=1 BUILD_WAIT_FILE="$RUNNER_TEMP/words.done" node tools/build.js --fast
           echo "::group::The public words, fetched beside the build"; cat "$RUNNER_TEMP/words.log"; echo "::endgroup::"
           grep '^::warning::' "$RUNNER_TEMP/words.log" || true
           # WHICH COMMIT THIS IS, served beside stamp.txt (which stays the content hash phones compare): tools/live-check.js reads both.
