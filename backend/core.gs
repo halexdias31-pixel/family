@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
@@ -103,11 +103,27 @@ function tabPut_(sh, r, c, rows, text) {
   if (!rows.length) return;
   const g = sh.getRange(r, c, rows.length, rows[0].length);
   (text ? g.setNumberFormat('@') : g).setValues(rows);
+  payloadWrote_(sh);
+}
+/* THE PAYLOAD COUNTER IS BUMPED BY THE WRITE ITSELF (owner, 28 Dec: rebuild only for changes a payload reads; the Ledger file's time moved for
+   every events_log row and every library row, and every returning sign-in rebuilt): every write goes through tabPut_, tabAppend_ or tabCut_
+   (tools/checks/payload-writes.js holds it), and each one to a tab a payload reads marks the payload written. The tabs no payload reads (the
+   log, sent fresh; the library's) never do; a write made under keepPayload is the writer's word that no kept payload reads it. The counter
+   is bumped once the write lock is let go, or at once for a write outside it. The kept payload's key is that counter alone. */
+const PAYLOAD_FREE_TAB_ = n => n === TAB.events_log || /^lib_/.test(n);
+/* (PAYLOAD_DIRTY_ and PAYLOAD_KEEP_DEPTH_ live beside the lock that reads them, write-lock.gs) */
+function payloadWrote_(sh) {
+  let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; }
+  if (PAYLOAD_FREE_TAB_(n) || PAYLOAD_KEEP_DEPTH_ > 0) return;
+  POST_WROTE = true;
+  if (typeof WRITE_LOCK_DEPTH_ === 'number' && WRITE_LOCK_DEPTH_ > 0) { PAYLOAD_DIRTY_ = true; return; }
+  clearPayloadCache();
 }
 /* ROWS ADDED BELOW THE LAST: one at a time as Sheets appends them (each atomic), or as one block kept as text. */
 function tabAppend_(sh, rows, text) {
   if (text) { tabPut_(sh, sh.getLastRow() + 1, 1, rows, true); return; }
   rows.forEach(r => sh.appendRow(r));
+  payloadWrote_(sh);
 }
 /* ROWS DELETED BY NUMBER, in runs from the bottom so the numbers above stay true. Only rows of `sh`: a row number is that sheet's alone. */
 function tabCut_(sh, at) {
@@ -118,6 +134,7 @@ function tabCut_(sh, at) {
     sh.deleteRows(r[j], j - i + 1);
     i = j + 1;
   }
+  if (r.length) payloadWrote_(sh);
   return r.length;
 }
 
@@ -833,7 +850,7 @@ function clearPayloadCache() {
     /* WHO DROPPED EVERY KEPT PAYLOAD (28 Dec: live, every other returning sign-in rebuilt): the code's own function names, a few deep, for
        `?pay=gen`, in the same one write */
     props.setProperties({ PAYLOAD_GEN: String(n), PAYLOAD_GEN_BY: readBy_() });
-    delete _cache['~payGen'];
+    delete _cache['~payGen']; PAYLOAD_DIRTY_ = false;
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
@@ -848,10 +865,11 @@ function payloadGen_() {
 function payloadGenRead_() {
   let gen = '0';
   try { gen = scriptProps_().getProperty('PAYLOAD_GEN') || '0'; } catch (err) { gen = '0'; }
-  return gen + '|' + ledgerStamp_();
+  return gen;
 }
-/* ANY EDIT TO THE LEDGER, FROM ANYWHERE, IS A NEW COPY (owner, 17 Nov: unify): an edit by hand or by another tool never
-   runs `clearPayloadCache`, so the key also carries the Ledger file's last-changed time, looked up at most once a minute. */
+/* ANY EDIT TO THE LEDGER, FROM ANYWHERE, IS A NEW COPY (owner, 17 Nov: unify): by the site, through the write helpers (payloadWrote_); by
+   hand, through onSheetChange. The key carried the Ledger file's time too until 28 Dec, when that time moved for every log and library row
+   (no payload reads them) and every returning sign-in rebuilt; ledgerStamp_ below is now only `?pay=gen`'s account of the file's time. */
 function ledgerStamp_() {
   const c = payloadCache_();
   /* (the library generation read in the same call: the fresh half of every answer says it, library.gs libGen_) */
