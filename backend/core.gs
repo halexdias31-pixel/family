@@ -868,7 +868,7 @@ function ledgerStamp_() {
   let kept = null, owns = [];
   if (c) try { const g = c.getAll(['LEDGER_STAMP_KEPT', 'LEDGER_OWNS']); kept = g.LEDGER_STAMP_KEPT || null; owns = JSON.parse(g.LEDGER_OWNS || '[]'); } catch (err) { owns = []; }
   if (at && kept && owns.some(o => Number(at) >= o - LEDGER_OWN_MS && Number(at) <= o + LEDGER_OWN_MS)) at = kept;
-  if (c && at && kept && at !== kept) ledgerBySaid_('move', '');
+  if (c && at && kept && at !== kept) ledgerBySaid_('move', 'file ' + (Date.now() - Number(at)) + ' ms before; own writes ' + owns.map(o => Number(at) - o).join(' ')); /* (how far the file's time is from each own write: a window too narrow shows here) */
   if (c && at) { try { c.put('LEDGER_STAMP_KEPT', at, CORE_.cacheS); const two = {}; two.LEDGER_STAMP = at; two[LIB_GEN_KEPT_] = libGen_(); c.putAll(two, LIB_GEN_KEPT_S_); } catch (err) { /* the next ask looks again */ } }
   return at;
 }
