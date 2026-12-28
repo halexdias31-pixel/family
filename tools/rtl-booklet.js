@@ -69,7 +69,22 @@ function paper(plant) {
 /* AND A LINE AS THE 7677 BOOKLETS STORE IT (28 Dec: "וַֽ יְחַזְּ קֵֽנִי", lines opening "֙"): a hair space inside a word where its
    setter spaced a meteg, a pashta stored before the line's first letter: read with the word whole and no point before any letter. Plants:
    the inner gap kept; the lone point kept. */
-const STORED_PLANTS = { nogap: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "LONE.sub('', FORM0(t))"], lone: ["LONE.sub('', NOGAP.sub('', FORM0(t)))", "NOGAP.sub('', FORM0(t))"] };
+/* AND A SPAN AS THE TAAMEYDAVID FACE STORES IT (28 Dec: June 2022 Paper 3's divine name "א- ֱ֝ āה", June 2024 Paper 1's line 1 letters stored out of
+   order with a dagesh twice): its letters by position, each point on its letter, the face's lamed-holam ligature (U+0101) its letter and
+   point, a point once. Plants: the ligature unread; the store's order kept. */
+const SPAN_PLANTS = { glyph: ["GLYPH = GLYPH0 if", "GLYPH = {} if"], order: ["if any(b['bbox'][2] > a['bbox'][2] + 0.5", "if False and any(b['bbox'][2] > a['bbox'][2] + 0.5"] };
+const SPAN = { font: 'TaameyDavidCLM-Medium', chars: '05d0:407:414.5 -:402.3:406.9 _:407:411.2 05b1:411.2:411.2 05d4:389.3:396.5 05b4:389.4:389.4 0101:396.5:402.4 05d9:385.8:389.4 05bc:385.8:385.8 05bc:385.8:385.8 fffd:385.8:385.8'.split(' ').map(w => w.split(':')).map(([c, a, b]) => ({ c: c === '_' ? ' ' : c === '-' ? '-' : String.fromCharCode(Number('0x' + c)), bbox: [+a, 0, +b, 1] })) }; /* (each character: its code, its left and right edge) */
+const SPAN_WANT = '\u05d0\u05b1-\u05dc\u05b9\u05d4\u05b4\u05d9\u05bc';
+function span(plant) {
+  const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = SPAN_PLANTS[plant];
+  if (P0 && py.indexOf(P0[0]) === -1) return ['plant ' + plant + ' did not apply'];
+  const head = (P0 ? py.replace(P0[0], P0[1]) : py).split('\nfor pg in pymupdf.open').shift().replace(/^#!.*\n/, '').replace("LAYOUT = '--layout' in sys.argv[2:]", 'LAYOUT = False');
+  const r = spawnSync('python3', ['-c', head + '\nimport json\nsys.stdout.write(" ".join(FORM(spanText(json.loads(sys.argv[1]))).split()))', JSON.stringify(SPAN)], { encoding: 'utf8' });
+  if (r.status) return ['tools/rtl-text.py span step failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
+  if (r.stdout !== SPAN_WANT) return ['a span the face stores out of order, or with its ligature, is not read by position with its letters: ' + JSON.stringify(r.stdout)];
+  return [];
+}
+const STORED_PLANTS = { nogap: ["NOGAP.sub('', FORM0(t))", "FORM0(t)"], lone: ["LONE.sub('', HOP.sub(", "(lambda x: x)(HOP.sub("] };
 const STORED = '\u0599 \u0599\u05d5\u05b7\u05bd\u2009\u05d9\u05b0\u05d7\u05b7\u05d6\u200a\u05e7\u05b5\u05e0\u05b4\u05d9 \u0599', STORED_WANT = '\u05d5\u05b7\u05bd\u05d9\u05b0\u05d7\u05b7\u05d6\u05e7\u05b5\u05e0\u05b4\u05d9';
 function stored(plant) {
   /* the reader's own words step (FORM) on the line as the booklet stores it, run alone */
@@ -103,10 +118,11 @@ function check(plant) {
     return [];
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-const bad = check(null).concat(paper(null), stored(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
+const bad = check(null).concat(paper(null), stored(null), span(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
 let missed = 0;
 if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(PAPER_PLANTS)) { const g = paper(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
+if (process.argv.includes('--plants')) for (const p of Object.keys(SPAN_PLANTS)) { const g = span(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 if (process.argv.includes('--plants')) for (const p of Object.keys(STORED_PLANTS)) { const g = stored(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 console.log('rtl-booklet: ' + (bad.length || missed ? 'FAIL' : 'a Hebrew booklet read whole and pointed, in its own order'));
 process.exit(bad.length || missed ? 1 : 0);
