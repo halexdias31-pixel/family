@@ -5,7 +5,6 @@
    skills, each tag its code and its statement on a tap, and the UK's none. Planted: the views' countries left out; a skill said under any country; a country typed. because: should.true+persons */
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&_guest=1';
-const PAGE_MS = 120000;
 const PLANTS = { views: t => t.replace("cs = [...new Set(C.trees.concat(sk.map(s => s.split(' ')[0])))]", "cs = [...new Set(C.trees)]"),
   says: t => t.replace("/^says:/.test(on) ? ", 'false ? '), /* a tapped skill says nothing */
   within: t => t.replace('if (inOf && !inOf(v)) return;', ''), /* a skill said under any country */
@@ -25,6 +24,9 @@ async function page(plant) {
     STUFF.filters = STUFF.filters.concat([{ detail: 'country', value: br }]); DETAIL_PAINT_++;
     const kept = kept_(all), bad = kept.filter(x => !detailOwn_(S, x).some(v => /^EF\d{2}MA\d{2}$/.test(v))).length;
     return { offered, own, br: kept.length, bad }; });
+  /* A PLANT IN THE STEP ALONE ('views', 'typed': the Country step's own list) is caught above; its page skips the cards' walk, the clean page and
+     the cards' plants walk them (CI, 28 Dec: that walk is most of a page) */
+  if (STEP_ONLY.indexOf(plant) !== -1) { r.cards = null; SB.closeAll && SB.closeAll(); return r; }
   /* ON THE CARDS: a set some skill points at, drawn under each country: Brazil's cards say their skills, the UK's none (`within`) */
   const set = await pg.evaluate(() => { STUFF.filters = STUFF.base.slice(); const S = detailDef_('set'), K = detailDef_('skill'), n = {}; kept_(stuffTasksBuild_()).forEach(x => { const ks = detailOwn_(K, x); if (ks.length) detailOwn_(S, x).forEach(v => { (n[v] = n[v] || new Set()); ks.forEach(k => n[v].add(k)); }); }); return Object.keys(n).sort((a, b) => n[b].size - n[a].size)[0]; }); /* the set its skills differ most in: a skill every card of the set shares is no card's own tag */
   r.cards = {};
@@ -40,13 +42,16 @@ async function page(plant) {
       return o; }); }
   SB.closeAll && SB.closeAll(); return r;
 }
+/* ALL FIVE PAGES AT ONCE (CI, 28 Dec: one page after another, 174-300 s, ran shards out of their 6 minutes): the clean page and every planted
+   page are asked for together on the first call (SB.pages, side by side, each kept), so the run and its breaks share that one round. */
+const KINDS = ['', 'views', 'within', 'says', 'typed'], STEP_ONLY = ['views', 'typed'];
 function faults(plant) {
-  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: PAGE_MS });
-  if (r.error && r.error.code === 'ETIMEDOUT') return ['the page did not finish in ' + PAGE_MS / 1000 + ' s'];
-  let s; try { s = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const k = plant && plant.kind || '', all = require('../lib/site-browser.js').pages(__filename, KINDS.map(p => ({ plant: p })), 2), s = all[KINDS.indexOf(k)];
+  if (!s || s.error) return ['the page did not open: ' + String(s && s.error).slice(0, 300)];
   const out = [], w = want();
   [['the Country step offers', s.offered], ['the page reads the countries as', s.own]].forEach(([say, got]) => { if (JSON.stringify(got) !== JSON.stringify(w)) out.push(say + ' ' + JSON.stringify(got) + ', the views that exist give ' + JSON.stringify(w)); });
   if (!s.br) out.push('choosing Brazil keeps no card'); else if (s.bad) out.push(s.bad + ' card(s) kept under Brazil have no BNCC skill');
+  if (s.cards === null) return out; /* a step-only plant's page: its cards not walked, so nothing said of them (a no-op plant is not caught by them) */
   const C = s.cards || {}, br = C.BR || {}, uk = C.UK || {};
   if (!br.cards || !br.skill) out.push('Brazil\'s cards say no BNCC skill (' + JSON.stringify(br) + ')');
   if (br.skill && !/^EF\d{2}MA\d{2}$/.test(br.code || '')) out.push('a skill tag says ' + JSON.stringify(br.code) + ', not its code alone'); else if (br.skill && !br.said) out.push('a skill tag tapped does not say its statement');

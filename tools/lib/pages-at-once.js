@@ -20,9 +20,9 @@ if (require.main === module) {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => {
     const { file, list } = JSON.parse(s), out = {}; let next = 0;
     const one = () => { if (next >= list.length) return Promise.resolve(); const key = list[next++];
-      return new Promise(done => { const c = spawn(process.execPath, [file, '--page']); let o = '', e = '';
-        c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); c.on('close', () => { out[key] = { stdout: o, stderr: e }; done(); });
-        c.stdin.end(key); }).then(one); };
+      return require('./site-browser.js').takeSeat().then(free => new Promise(done => { const c = spawn(process.execPath, [file, '--page'], { env: Object.assign({}, process.env, { FAMILY_PAGE_SEAT: '1' }) }); let o = '', e = ''; /* seated first (site-browser.js takeSeat) */
+        c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); c.on('close', () => { free(); out[key] = { stdout: o, stderr: e }; done(); });
+        c.stdin.end(key); })).then(one); };
     Promise.all(Array.from({ length: Math.min(WIDE, list.length) }, one)).then(() => process.stdout.write(JSON.stringify(out), () => process.exit(0)));
   });
 }
