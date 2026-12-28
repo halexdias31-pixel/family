@@ -4,12 +4,12 @@
 // the share of the paper they leave outside noted with whether the corners were right (within K.edgeRight of the sheet's long side). The
 // gate is the largest share seen when right; every wrong one must lie above it, or nothing is written (exit 1) and nothing is published.
 // The box finder (scaleFromBox) must give no scale on these sheet photos, or nothing is written either.
-// Usage: node tools/lego-edges.js --ldraw <dir> [--data data/rebrickable] [--from 1] [--n 30] --out <file>
+// Usage: node tools/lego-edges.js --ldraw <dir> [--data data/rebrickable] [--from 1] [--n photos] --out <file>
 'use strict';
 const fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const S = require('./lego-scene.js'), Rec = require('../js/lego-recog.js');
-const ctx = S.context(arg('--ldraw'), arg('--data', path.join(__dirname, '..', 'data', 'rebrickable'))), from = +arg('--from', 1), n = +arg('--n', 30), out = arg('--out');
+const ctx = S.context(arg('--ldraw'), arg('--data', path.join(__dirname, '..', 'data', 'rebrickable'))), from = +arg('--from', 1), n = +arg('--n', S.P.photos), out = arg('--out');
 const kinds = [{}, { hard: true }, { hard: true, cross: true }], right = [], wrong = [], boxed = []; let refused = 0;
 for (let k = from; k < from + n; k++) for (const o of kinds) {
   const sc = S.make(k, ctx, o), why = { gate: Infinity }, r = Rec.scaleFromSheetEdges(sc, Rec.RULERS.a4, why), t = sc.corners, long = Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]);

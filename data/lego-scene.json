@@ -128,5 +128,40 @@
  "copies": 3,
  "copiesSrc": "up to this many of each piece drawn",
  "tries": 200,
- "triesSrc": "sets tried for one that LDraw can draw whole"
+ "triesSrc": "sets tried for one that LDraw can draw whole",
+ "overColours": [
+  [
+   20,
+   20,
+   22
+  ],
+  [
+   200,
+   30,
+   20
+  ],
+  [
+   240,
+   200,
+   20
+  ],
+  [
+   30,
+   80,
+   200
+  ],
+  [
+   40,
+   140,
+   60
+  ],
+  [
+   110,
+   110,
+   115
+  ]
+ ],
+ "overColoursSrc": "what lies over the edges: black, red, yellow, blue, green and grey bricks, as seen",
+ "photos": 30,
+ "photosSrc": "seeds a measuring run of tools/lego-edges.js takes by default (each drawn plain, hard and with a pile across)"
 }

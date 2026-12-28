@@ -11,7 +11,7 @@ const P = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'lego-sc
 const inv3 = h => { const [a, b, c, d, e, f, g, k, i] = h, A = e * i - f * k, B = f * g - d * i, C = d * k - e * g, det = a * A + b * B + c * C;
   return [A / det, (c * k - b * i) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, (c * d - a * f) / det, C / det, (b * g - a * k) / det, (a * e - b * d) / det]; };
 const span = (R, r) => r[0] + (r[1] - r[0]) * R();
-const PIECE = [[20, 20, 22], [200, 30, 20], [240, 200, 20], [30, 80, 200], [40, 140, 60], [110, 110, 115]]; // what lies over the edges: black, red, yellow, blue, green, grey bricks
+const PIECE = P.overColours;
 function scene(sheet, seed, opt) {
   const R = R_.rng(seed), [W, H] = P.photo, out = new Uint8ClampedArray(W * H * 3), hard = !!opt.hard;
   const long = W * span(R, P.sheetLong), short = long * SHEET[1] / SHEET[0], rot = (R() - 0.5) * 2 * P.turn + (R() < 0.5 ? Math.PI / 2 : 0), cx = W / 2 + (R() - 0.5) * W * P.tilt, cy = H / 2 + (R() - 0.5) * H * P.tilt;
@@ -50,4 +50,4 @@ function context(ldraw, data) {
   const lib = require('./lego-ldraw.js').library(ldraw), read = f => JSON.parse(fs.readFileSync(path.join(data, f))), shard = {}, tris = {};
   return { lib, colours: read('colors.json'), sets: read('sets.json').map(s => s[0]), inv: s => (shard[D.shardOf(s)] || (shard[D.shardOf(s)] = read('set/' + D.shardOf(s) + '.json')))[s], getTris: p => p in tris ? tris[p] : (tris[p] = lib.part(p)) };
 }
-module.exports = { scene, make, context };
+module.exports = { scene, make, context, P };
