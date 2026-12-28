@@ -67,3 +67,21 @@ module.exports.run = (text, tracked, plant) => { const bad = _run4(text, tracked
   } finally { K.squareEig = keep; }
   return bad; };
 module.exports.breaks.push({ what: 'a square measured on its moments', flatSquare: true });
+/* AND A LOOK-ALIKE OVER ITS COUNT IS READ AS THE ONE THE SET LACKS, never a part made up (js/lego-recog.js settle); a textured photo uses the
+   gates measured on textured surfaces (js/lego-check.js sure, tools/lego-sure-merge.js), and none measured there means never sure */
+const _run5 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run5(text, tracked, plant);
+  const R = plant && plant.settle ? Object.assign({}, require('../../js/lego-recog.js'), { settle: plant.settle }) : require('../../js/lego-recog.js');
+  const inv = { p: [['3023', 4, 2, 0], ['3069b', 4, 1, 0]] }, f = (part, alts) => ({ part, color: 4, alts });
+  const got = R.settle([f('3069b', [['3069b', 1], ['3023', 1.1]]), f('3069b', [['3069b', 1], ['3023', 1.4]]), f('3023', [['3023', 1]])], inv).map(x => x.part).sort().join();
+  if (got !== '3023,3023,3069b') bad.push('js/lego-recog.js settle: two tiles read where the set holds one tile and two plates were not read as the plate: ' + got);
+  const made = R.settle([f('3069b', [['3069b', 1], ['3023', 1.1]])], { p: [['3069b', 4, 1, 0], ['3023', 4, 1, 0]] }).map(x => x.part).join();
+  if (made !== '3069b') bad.push('js/lego-recog.js settle: a piece the set holds was moved to fill a missing one: ' + made);
+  const LC = require('../../js/lego-check.js'), M = plant && plant.merge ? plant.merge : require('../lego-sure-merge.js').merge;
+  const st = { textured: true, agree: [1], margin: 1, typed: true, weights: [] };
+  if (LC.sure(st, { agree: 0, margin: 0, tol: {} })) bad.push('js/lego-check.js sure: a textured photo was sure with no textured gates measured');
+  if (!LC.sure(st, { agree: 0, margin: 0, tol: {}, textured: { agree: 0.5, margin: 0, tol: {} } })) bad.push('js/lego-check.js sure: a textured photo above its measured textured gates was not sure');
+  const t = M([{ agree: 0.5, margin: 0.1, tol: { completeAt: 1, incompleteAbove: 3 } }, { agree: 0.7, margin: 0.05, tol: { completeAt: 0, incompleteAbove: 5 } }]);
+  if (!t || t.agree !== 0.7 || t.margin !== 0.1 || t.tol.completeAt !== 0 || t.tol.incompleteAbove !== 5 || M([{ agree: 0.5, margin: null, tol: {} }])) bad.push('tools/lego-sure-merge.js: the textured gates are not the strictest of every run, or a run with a gate unset still made them');
+  return bad; };
+module.exports.breaks.push({ what: 'look-alikes never settled', settle: l => l }, { what: 'textured gates the loosest', merge: r => r[0] && r[0].tol ? r[0] : null });
