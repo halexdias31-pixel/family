@@ -10,7 +10,7 @@ const PLANTS = {
   glued: t => t.replace('|(?<=\\.\\s{0,4}\\d{1,2})[a-h](?=\\s{2,})', ''),
   twodigit: t => t.replace("|[a-h]\\s{2,}|\\s*$|\\s{2,}(?:[a-h]\\)|[\\u2022\\u200e\\u200f\\u202a-\\u202e\\u0590-\\u05ff]))", ')'),
   below: t => t.replace("if (cur && loose && !above && /^\\s*\\d{0,2}\\s*$/.test(line.slice(m[0].length)))", 'if (false)'),
-  heading: t => t.replace('|section [a-z]|topic [a-z]\\d{1,2}\\b.*|choose one topic from this section\\b.*', ''),
+  heading: t => t.replace('|section [a-z]|section [a-z]\\s+[–—-]\\s+\\S.*|topic [a-z]\\d{1,2}\\b.*|choose one topic from this section\\b.*', ''),
 };
 const MS = ['01      The passage for translation.                     20', '', '02.1    A lion met him.                                  1', '', '02.4a   To answer a riddle.                              1', '02.4b   Within the seven days of the feast           2', '',
   '02.10   \u202b\u05d4\u202c Interrogative                                 1', '', '02.11', '        Piel, causative                          2', '', '02.12   a) kamatz, first person imperfect prefix,  1',

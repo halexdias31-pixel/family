@@ -294,7 +294,7 @@ const LABEL_LEADER = /^(?:\(?[ivx]{1,4}\)|\(?[a-h]\)|\d{1,2}\.?)?\s*(?:[A-Za-z£
    note where a copyright item was taken out. */
 /* (and a source booklet bound after the questions, its cover's line "Source Booklet", and the cover's lines above it back to the last sentence: 9BS0 June 2023 Paper 1's 2e held all of it) */
 const PAPER_END = /^(?:end of (?:question paper|questions|test|paper|examination)|copyright information|oxford cambridge and rsa)\b|^(?:source|resource) booklet$/i;
-const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|section [a-z]|topic [a-z]\d{1,2}\b.*|choose one topic from this section\b.*|answer all questions in this section\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
+const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)\b.*\bissue \d+\b.*|\[\s*turn over\s*\]|question \d{1,2}(?:\s*\([a-z]+\))? continued|(?:please )?turn over\b.*|nfer unique id:?\s*\S+|\d[A-Z]{1,2}\d{1,2}[a-z]?\s+[A-Z][\w ]{2,40}|[•·▪●○◦]|there are no questions printed on this page\.?|section [a-z]|section [a-z]\s+[–—-]\s+\S.*|topic [a-z]\d{1,2}\b.*|choose one topic from this section\b.*|answer all questions in this section\.?|(?!.*\bthird[- ]party\b)(?:.*©.*|.*\ball rights reserved\b.*|.*\bucles\b(?:\s+\d{4}).*|.*\bpearson education (?:ltd|limited)\b.*|.*\bits licensors\b.*|copyright\b.*))$/i;
 /* (26 Dec: ~1,464 papers hidden for a publisher's line read in mid-line, "Copyright © 2019 AQA and its licensors", "UCLES 2021 9709/12/M/J/21",
    "P12345A © 2020 Pearson Education Ltd."; every line holding one is furniture. A note that a figure was taken out for third-party copyright is
    NOT dropped: js/shared-lost.js LEARN_LOST_MARK_ reads it and withholds the question, which dropping it would show without its figure) */
@@ -484,7 +484,7 @@ async function read(chain, pid) {
   /* A PAPER SET IN COLUMNS (its source's read.layout "columns": OBMEP's): read by position, its key a letter a question (tools/lib/columns-paper.js) */
   if (readOf(pid).layout === 'columns') { const qpPdf = await fetchTo(qp.url, path.join(CACHE, pid + '.pdf')), msPdf = ms ? await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf')) : null;
     return require('../lib/columns-paper.js').read(qpPdf, msPdf, pid, readOf(pid)); }
-  const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
+  const qpText = sheetText(await hebrewLaid(qp.url, path.join(CACHE, pid + '.pdf')));
   let q = parts(qpText, pid);
   q = stopRead(qpText, pid, q);
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
@@ -828,10 +828,17 @@ function bookletText(raw) {
 /* A RIGHT-TO-LEFT BOOKLET READ IN LOGICAL ORDER (tools/rtl-text.py): a booklet whose text holds Hebrew is read by its spans, each point on its
    letter, never by position; any other by pdfText. tools/checks/rtl-heads.js */
 const HEBREW = /[\u05d0-\u05ea]/;
-const rtlText = f => { const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); if (r.status || r.error) { console.log('::warning::tools/rtl-text.py could not read ' + path.basename(f) + ': ' + String(r.error || r.stderr || '').trim().split('\n').pop()); return ''; } return r.stdout; }; /* (said, never quiet: papers run 28 Dec sent no booklet anew) */
+const rtlText = (f, layout) => { const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'rtl-text.py'), f].concat(layout ? ['--layout'] : []), { encoding: 'utf8', maxBuffer: Infinity }); if (r.status || r.error) { console.log('::warning::tools/rtl-text.py could not read ' + path.basename(f) + ': ' + String(r.error || r.stderr || '').trim().split('\n').pop()); return ''; } return r.stdout; }; /* (said, never quiet: papers run 28 Dec sent no booklet anew) */
 const rtlOr = f => { const t = pdfText(f); return HEBREW.test(t) ? rtlText(f) || t : t; };
 /* (its reading kept beside the paper's text, <file>.rtl.txt, as the text is: a later run keeps only text, the PDF gone, so the PDF is fetched
    again once to read it; the papers run of 28 Dec read the booklets' old text so, and sent none) */
+/* A PAPER OR SCHEME HOLDING HEBREW, read by position with each Hebrew word whole (tools/rtl-text.py --layout; 28 Dec: 7677's questions read
+   "( וַ יִּ וָּ ֵ֞תרline 2)"): its numbers and marks where pdftotext puts them; kept as <file>.lay.txt, the PDF fetched again when only text is
+   kept; any other paper its pdfText. tools/rtl-booklet.js */
+const hebrewLaid = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.lay.txt'; if (!HEBREW.test(t)) return t;
+  if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
+  if (!fs.existsSync(f)) FETCH.to(url, f);
+  const r = rtlText(f, true); if (!r) return t; const out = unrun(dotted(unbidi(r))); fs.writeFileSync(c, out); return out; };
 const rtlBooklet = async (url, f) => { const t = pdfText(await fetchTo(url, f)), c = f + '.rtl.txt'; if (!HEBREW.test(t)) return t;
   if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   if (!fs.existsSync(f)) FETCH.to(url, f);
@@ -1282,4 +1289,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
