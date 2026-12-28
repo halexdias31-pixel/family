@@ -256,9 +256,12 @@ function libGrow_(sh, n) { if (sh.getMaxRows() < n && typeof sh.insertRowsAfter 
 /* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
 const LIB_DRIVE_ = { rowsPerLock: 20, goneMin: 20, httpOk: 200, holdMs: 10000, holdAutoMs: 5000, holdByHandMs: 15000 };
 const LIB_ROWS_PER_LOCK = LIB_DRIVE_.rowsPerLock;
-function libRowsLocked_(fn) { return withWriteLock_(fn, { block: true, keepPayload: true, yield: true }); } /* a person's write goes first (write-lock.gs `yield`) */
-/* the tools' push, as before, marks the payload written */
-function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true, yield: true }); }
+/* NO PAYLOAD READS THE LIBRARY (owner, 28 Dec: live, the Ledger stamp moved every 3-4 minutes, each just after an import's rows, and every
+   returning sign-in rebuilt its payload): the payload's library fields are always empty (get-start.gs) and its one library fact, the
+   generation, is laid on fresh at every answer (doget.gs payloadWithFresh_). So an import's rows, by Drive or by the tools' push, keep the
+   kept payloads and are said as the backend's own write (core.gs ledgerOwnWrite_). tools/checks/lib-keeps-payload.js */
+function libRowsLocked_(fn) { return withWriteLock_(() => { const r = fn(); ledgerOwnWrite_(); return r; }, { block: true, keepPayload: true, yield: true }); } /* a person's write goes first (write-lock.gs `yield`) */
+function libRowsLockedPush_(fn) { return libRowsLocked_(fn); }
 
 /* ONE IMPORT AT A TIME, without holding the write lock: a script property with an end time, taken and dropped under the write lock.
    A run that dies leaves it to lapse (LIB_IMPORT_HOLD_MS, past Apps Script's six-minute limit). */

@@ -322,6 +322,7 @@ function payloadWithFresh_(body, fresh, cached) {
   return String(body).slice(0, -1)
     + ',"entries":' + JSON.stringify(entrysWire_(f.entries || { for: '', mine: {} }))
     + ',"favLinks":' + JSON.stringify(Array.isArray(f.favLinks) ? f.favLinks : [])
+    + ',"libGen":' + JSON.stringify((function () { try { return libGen_(); } catch (e) { return ''; } })()) /* fresh, after the kept one (the last key wins): an import keeps the payload */
     + (Array.isArray(f.personFacts) ? ',"personFacts":' + JSON.stringify(f.personFacts) : '')
     + (f.setup ? ',"setup":' + JSON.stringify(f.setup) : '')
     + (f.claudeNotes ? ',"claudeNotes":' + JSON.stringify(f.claudeNotes) : '')

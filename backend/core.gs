@@ -18,7 +18,7 @@ function clearCache() {
    top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
 function requestFresh_() {
   clearCache();
-  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
   DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
@@ -854,7 +854,8 @@ function payloadGenRead_() {
    runs `clearPayloadCache`, so the key also carries the Ledger file's last-changed time, looked up at most once a minute. */
 function ledgerStamp_() {
   const c = payloadCache_();
-  const had = c ? c.get('LEDGER_STAMP') : null;
+  /* (the library generation read in the same call: the fresh half of every answer says it, library.gs libGen_) */
+  let had = null; if (c) try { const g = c.getAll(['LEDGER_STAMP', LIB_GEN_KEPT_]) || {}; had = g.LEDGER_STAMP || null; if (g[LIB_GEN_KEPT_] && !LIB_GEN_NOW_) LIB_GEN_NOW_ = g[LIB_GEN_KEPT_]; } catch (err) { had = null; }
   if (had) return had;
   let at = '';
   try { at = String(DriveApp.getFileById(ledgerId_()).getLastUpdated().getTime()); } catch (err) { at = ''; }
@@ -868,7 +869,7 @@ function ledgerStamp_() {
   if (c) try { const g = c.getAll(['LEDGER_STAMP_KEPT', 'LEDGER_OWNS']); kept = g.LEDGER_STAMP_KEPT || null; owns = JSON.parse(g.LEDGER_OWNS || '[]'); } catch (err) { owns = []; }
   if (at && kept && owns.some(o => Number(at) >= o - LEDGER_OWN_MS && Number(at) <= o + LEDGER_OWN_MS)) at = kept;
   if (c && at && kept && at !== kept) ledgerBySaid_('move', '');
-  if (c && at) { try { c.put('LEDGER_STAMP', at, 60); c.put('LEDGER_STAMP_KEPT', at, CORE_.cacheS); } catch (err) { /* the next ask looks again */ } }
+  if (c && at) { try { c.put('LEDGER_STAMP_KEPT', at, CORE_.cacheS); const two = {}; two.LEDGER_STAMP = at; two[LIB_GEN_KEPT_] = libGen_(); c.putAll(two, LIB_GEN_KEPT_S_); } catch (err) { /* the next ask looks again */ } }
   return at;
 }
 const LEDGER_OWN_MS = CORE_.ownMs;
