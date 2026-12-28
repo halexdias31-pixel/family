@@ -161,6 +161,8 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           [ -f "$RUNNER_TEMP/more.txt" ] || exit 0
+          # (a run already waiting is kept: a new ask cancels it, and papers asked for by name were dropped twice, 28 Dec; what is left waits for the next run)
+          w=$(gh api "repos/${{ github.repository }}/actions/workflows/papers.yml/runs?status=pending" --jq '.total_count'); [ "$w" = 0 ] || { echo "a run is already waiting; it takes what is left"; exit 0; }
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/papers.yml/dispatches" -f ref=main && echo "the next run asked for ($(cat "$RUNNER_TEMP/more.txt"))"
       - name: Deploy, so the new papers' cards go live
         if: inputs.shape == ''
