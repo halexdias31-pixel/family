@@ -2,7 +2,7 @@
 /* @family. — tools/rtl-booklet.js A HEBREW BOOKLET READ AS IT IS WRITTEN (owner, 27 Dec: AQA 7677's booklets read by position as "ל־ה ִבּ ְק ֔ ָﬠה",
    every vowel and accent a word of its own). A made-up booklet drawn here with pymupdf as those booklets are set (each letter, then each point on
    it, placed by itself; a point no wider than nothing at its letter's edge), read through tools/gen/paper-pdfs.js (rtlOr, then bookletText):
-   each line comes whole and pointed, "וַתְּהִי עָלַי". `--plants`: the booklet read by position (pdfText), a presentation form kept. */
+   each line comes whole and pointed, "וַתְּהִי עָלַי"; and a question paper's line (below). `--plants`: the booklet read by position (pdfText), a presentation form kept, a run of Hebrew words taken left to right. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -24,6 +24,48 @@ for row in range(48):
         tw = pymupdf.TextWriter(p.rect); tw.append((x, y), ch, font=f, fontsize=14); tw.write_text(p)
 d.save(sys.argv[1])
 `;
+/* AND A QUESTION PAPER'S LINE (28 Dec: 7677's questions read "( וַ יִּ וָּ ֵ֞תרline 2)"): its number left, its Hebrew words set letter by letter
+   right to left, its marks right; read by position (tools/rtl-text.py --layout, paper-pdfs hebrewLaid) the line keeps "0 1" and "[1 mark]" in
+   place and the two words whole, in their order. Plant `runs`: a run of Hebrew words taken left to right. */
+const PAPER_PLANTS = { runs: ["(reversed(rs) if h else rs)", "rs"] };
+const MAKE_PAPER = `
+import sys, pymupdf
+d = pymupdf.open(); p = d.new_page(width=595, height=842)
+f = pymupdf.Font(fontfile=sys.argv[2])
+words = sys.argv[3].split(' ')
+L = pymupdf.Font('helv')  # (its English in a font of its own, as the papers set it, so each run is its own span)
+def put(x, y, t, font=None, size=11):
+    tw = pymupdf.TextWriter(p.rect); tw.append((x, y), t, font=font or f, fontsize=size); tw.write_text(p)
+for row in range(40):
+    y = 60 + 18 * row
+    put(50, y, '0 1', L); put(90, y, 'Explain', L)
+    x = 300
+    for i, w in enumerate(words):
+        z = 11 + 0.5 * i  # (each word its own span, as the papers' are)
+        for ch in w:
+            if not (0x0591 <= ord(ch) <= 0x05C7):
+                x -= f.text_length(ch, fontsize=z)
+            put(x, y, ch, size=z)
+        x -= f.text_length(' ', fontsize=11) * 1.2
+    put(306, y, '(line 2)', L); put(480, y, '[1 mark]', L)
+d.save(sys.argv[1])
+`;
+function paper(plant) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtlp-')), pdf = path.join(tmp, 'p.pdf');
+  try {
+    if (!FONT) return ['no font with Hebrew letters here (DejaVu Sans)'];
+    fs.writeFileSync(path.join(tmp, 'make.py'), MAKE_PAPER);
+    const m = spawnSync('python3', [path.join(tmp, 'make.py'), pdf, FONT, WORD], { encoding: 'utf8' });
+    if (m.status) return ['the made-up paper was not drawn: ' + m.stderr];
+    const py = fs.readFileSync(path.join(ROOT, 'tools/rtl-text.py'), 'utf8'), P0 = PAPER_PLANTS[plant];
+    fs.writeFileSync(path.join(tmp, 'rtl.py'), P0 ? py.replace(P0[0], P0[1]) : py);
+    const r = spawnSync('python3', [path.join(tmp, 'rtl.py'), pdf, '--layout'], { encoding: 'utf8' });
+    if (r.status) return ['tools/rtl-text.py --layout failed: ' + String(r.stderr).split('\n').filter(Boolean).pop()];
+    const lines = String(r.stdout).split('\n').filter(l => l.trim()), good = l => /^0 1\s+Explain\s/.test(l) && l.indexOf(WORD) !== -1 && /\(line 2\)\s+\[1 mark\]$/.test(l);
+    if (!lines.length || !lines.every(good)) return ['a paper\'s line is not read with its number, its Hebrew words whole and in order, and its marks: ' + JSON.stringify(lines[0])];
+    return [];
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
 const FONT = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'].find(f => fs.existsSync(f));
 function check(plant) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtlb-')), pdf = path.join(tmp, 'b.pdf');
@@ -46,8 +88,9 @@ function check(plant) {
     return [];
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-const bad = check(null); bad.forEach(b => console.log('rtl-booklet: ' + b));
+const bad = check(null).concat(paper(null)); bad.forEach(b => console.log('rtl-booklet: ' + b));
 let missed = 0;
 if (process.argv.includes('--plants')) for (const p of Object.keys(PLANTS)) { const g = check(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
+if (process.argv.includes('--plants')) for (const p of Object.keys(PAPER_PLANTS)) { const g = paper(p); if (!g.length) { missed++; console.log('rtl-booklet: planted break "' + p + '" was NOT caught'); } else console.log('rtl-booklet: planted "' + p + '" caught: ' + g[0]); }
 console.log('rtl-booklet: ' + (bad.length || missed ? 'FAIL' : 'a Hebrew booklet read whole and pointed, in its own order'));
 process.exit(bad.length || missed ? 1 : 0);
