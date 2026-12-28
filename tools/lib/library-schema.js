@@ -307,7 +307,7 @@ function validate(row, file) {
 
   /* NAMES AS THE SOURCE WROTE THEM (owner, 12 Dec: data refused if it doesn't fit; was tools/checks/library-clean.js): no HTML entity in a
      plain field; a document's or textbook's name holds no maker and is not glued to its parents' details; a live document is not named by a
-     curriculum statement (that is its objective); a question's topic is a topic, never a scrap or a sentence. The rules are tools/lib/clean.js's. */
+     curriculum statement (that is its objective); a question's topic, read from its cell as the build reads it (clean.js topicsCell: a list split at commas, a scrap cell its objective), is a topic, never a scrap or a sentence. The rules are tools/lib/clean.js's. */
   if (file === 'questions' || file === 'textbooks') {
     const C = require('./clean.js'), kind = S(row.kind);
     C.PLAIN.forEach(k => { if (typeof row[k] === 'string' && C.hasEntity(row[k])) bad('clean', k, k + ' ' + JSON.stringify(row[k].slice(0, 60)) + ' holds an HTML entity'); });
@@ -316,7 +316,7 @@ function validate(row, file) {
       if (C.stripMaker(row.name || '', row).maker) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' holds its maker');
       if (S(row.active) === 'True' && C.isStatement(row.name) && !row.objective) bad('clean', 'name', 'name ' + JSON.stringify(S(row.name)) + ' is a curriculum statement (its objective)');
     }
-    if (file === 'questions' && kind === 'question') [].concat(row.topics || []).forEach(t => { if (C.isBadTopic(t)) bad('clean', 'topics', 'topic ' + JSON.stringify(String(t).slice(0, 60)) + ' is a scrap or a sentence'); });
+    if (file === 'questions' && kind === 'question') [].concat(row.topics || []).flatMap(c => C.topicsCell(c).topics).forEach(t => { if (C.isBadTopic(t)) bad('clean', 'topics', 'topic ' + JSON.stringify(String(t).slice(0, 60)) + ' is a scrap or a sentence'); });
     if (file === 'textbooks') {
       if (C.stripMaker(row.title || '', row).maker) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' holds its maker');
       if (row.chapter && C.isGlued(row.title, row)) bad('clean', 'title', 'title ' + JSON.stringify(S(row.title)) + ' is glued to its parents');
