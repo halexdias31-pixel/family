@@ -14,7 +14,7 @@ function ownerNight_() {
 /* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in. because: site.holds */
 function localIso_() { return tzNow_('yyyy-MM-dd') + 'T' + tzNow_('HH:mm'); }
 function nightlyKeepBooked_() {
-  const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];
+  const night = ownerNight_(), props = scriptProps_(), out = [];
   const jobs = nightlyJobs_();
   jobs.forEach((fn, i) => {
     const hour = Math.floor(((night.end + Math.floor(i * night.len / jobs.length)) % DAY_MIN_) / 60);
@@ -79,7 +79,7 @@ function namesScan_() {
 function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
 /* because: owner (a copy of all it has of persons, made in each of his nights, which only the owner can see; the last copies, the number his fact safety.keepDays) */
 function ledgerBackup_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty('BACKUP_FOLDER_ID'))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder) { folder = DriveApp.createFolder('@family. Ledger backups'); props.setProperty('BACKUP_FOLDER_ID', folder.getId()); }
@@ -102,7 +102,7 @@ function ledgerBackup_() {
 /* THE LEDGER'S DATED COPIES, THE NEWEST safety.ledgerCopies KEPT (owner, 26 Dec: keep the newest 3, the rest to Drive's trash, never deleted for
    good): only files named exactly "Ledger yyyy-mm-dd" in the backups folder, never the live Ledger (its id), whatever its name. Returns the names. */
 function ledgerCopiesTrim_(folder) {
-  if (!folder) { const fid = S(PropertiesService.getScriptProperties().getProperty('BACKUP_FOLDER_ID')); if (!fid) return { kept: [], binned: [] }; folder = DriveApp.getFolderById(fid); }
+  if (!folder) { const fid = S(scriptProps_().getProperty('BACKUP_FOLDER_ID')); if (!fid) return { kept: [], binned: [] }; folder = DriveApp.getFolderById(fid); }
   const live = S(ledgerId_()), all = [], it = folder.getFiles();
   while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName()) && S(f.getId()) !== live && !f.isTrashed()) all.push(f); }
   all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
@@ -113,7 +113,7 @@ function ledgerCopiesTrim_(folder) {
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
 function nightlyJob_(id, fn) {
   requestFresh_();
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   const t0 = Date.now();
   try { const out = fn(); quotaUse_('runMs', Date.now() - t0); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
   catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; }
@@ -130,7 +130,7 @@ function fitProperty_(list) {
 }
 function alarm_(what) {
   try {
-    const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
+    const props = scriptProps_(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
     q.push(tzNow_('yyyy-MM-dd HH:mm') + '  ' + S(what));
     props.setProperty('ALARM_QUEUE', fitProperty_(q));
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
@@ -142,7 +142,7 @@ function alarmFlush() {
   /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
      backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.once */
   try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.once (a failed run says why by itself)
-  const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
+  const props = scriptProps_(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
   if (!alert_(null, 'owner', { to: to, name: null, email: () => ({ subject: text_(q.length === 1 ? 'mail-alarm-subject-one' : 'mail-alarm-subject-many', { brand: BRAND_NAME, n: q.length }), lines: emailLines_(text_('mail-alarm-body', { list: q.join('\n') })) }) }).email) return null; // the owner's alarm, its words as before. because: should.private
   props.deleteProperty('ALARM_QUEUE');
@@ -154,7 +154,7 @@ function alarmFlush() {
 function alarmFromCi_(p) {
   const run = S(p.run).replace(/\D/g, '');
   if (!run) return { ok: false };
-  const props = PropertiesService.getScriptProperties(), seen = JSON.parse(props.getProperty('ALARM_RUNS') || '[]');
+  const props = scriptProps_(), seen = JSON.parse(props.getProperty('ALARM_RUNS') || '[]');
   if (seen.indexOf(run) !== -1) return { ok: true, already: true };
   const get = path => JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/actions/runs/' + run + path,
     { headers: { Accept: 'application/vnd.github+json' }, muteHttpExceptions: true }).getContentText() || '{}');
@@ -176,7 +176,7 @@ function alarmFromCi_(p) {
 function quotaDay_(ago) { return tzNow_('yyyy-MM-dd', new Date(Date.now() - (ago || 0) * DAY_MS_)); }
 function quotaUse_(kind, n) {
   try {
-    const props = PropertiesService.getScriptProperties(), day = quotaDay_(), keep = [day, quotaDay_(1)];
+    const props = scriptProps_(), day = quotaDay_(), keep = [day, quotaDay_(1)];
     let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}'); } catch (err) { u = {}; }
     Object.keys(u).forEach(k => { if (keep.indexOf(k) === -1) delete u[k]; });
     u[day] = u[day] || {};
@@ -190,14 +190,14 @@ function quotaNightly() { return nightlyJob_('quota', quotaReport_); }
    whose projection is its whole use. Cells are no daily limit: the cap is passed or not. */
 function quotaShares_(day, gone) {
   const G = SHARED_SETTINGS.safety.google;
-  let u = {}; try { u = JSON.parse(PropertiesService.getScriptProperties().getProperty('QUOTA_USE') || '{}')[day] || {}; } catch (err) { u = {}; }
+  let u = {}; try { u = JSON.parse(scriptProps_().getProperty('QUOTA_USE') || '{}')[day] || {}; } catch (err) { u = {}; }
   const left = MailApp.getRemainingDailyQuota(), work = left > G.consumer.emails, lim = work ? G.workspace : G.consumer;
   const pace = used => used / Math.max(gone, Number.MIN_VALUE);
   return { day: day, workspace: work, emails: pace((lim.emails - left) / lim.emails), runtime: pace((u.runMs || 0) / 6e4 / lim.triggerMinutes),
     fetches: pace((u.fetches || 0) / lim.urlFetches) };
 }
 function quotaWarn_(out) {
-  const props = PropertiesService.getScriptProperties(), done = JSON.parse(props.getProperty('QUOTA_WARNED') || '[]');
+  const props = scriptProps_(), done = JSON.parse(props.getProperty('QUOTA_WARNED') || '[]');
   const high = Object.keys(out).filter(k => typeof out[k] === 'number' && out[k] > 1 && done.indexOf(out.day + k) === -1);
   if (!high.length) return;
   props.setProperty('QUOTA_WARNED', fitProperty_(done.concat(high.map(k => out.day + k))));
@@ -214,7 +214,7 @@ function quotaReport_() {
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
   out.cells = cells / SHARED_SETTINGS.safety.google.sheetCells;
-  PropertiesService.getScriptProperties().setProperty('QUOTA_REPORT', JSON.stringify(out));
+  scriptProps_().setProperty('QUOTA_REPORT', JSON.stringify(out));
   quotaWarn_(out);
   return out;
 }

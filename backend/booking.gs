@@ -322,7 +322,7 @@ function closeFinishedJobs() {
 /* ---------- THE SIMPLE VERSION: ONE `pin` CELL, AND NOTHING ELSE ON THE ROW § */
 /* THE NUMBERS ARE DATA: data/settings/settings.json `signIn`, as AUTH in constants.gs (loaded first). */
 
-function authProps_() { return PropertiesService.getScriptProperties(); }
+function authProps_() { return scriptProps_(); }
 
 function authDigest_(s) {
   return Utilities.base64Encode(

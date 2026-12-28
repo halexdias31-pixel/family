@@ -15,7 +15,7 @@ function dpWaiting_() {
 }
 /* ONE RUN: each waiting file set and trashed; a value of the wrong shape left alone and named (the name only). */
 function dpRun_() {
-  const P = PropertiesService.getScriptProperties(), set = [], bad = [];
+  const P = scriptProps_(), set = [], bad = [];
   dpWaiting_().forEach(w => {
     const v = S(w.file.getBlob().getDataAsString()).trim();
     if (!DP_.allow[w.name].test(v)) { bad.push(w.name); return; }

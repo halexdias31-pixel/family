@@ -484,7 +484,7 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
    in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
-    try { const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
       q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
@@ -500,7 +500,7 @@ function recordEvent_(who, kind, what, task, data, later) {
 function eventQueueFlush_() {
   /* THROUGH THE ONE WRITE LOCK (27 Dec: a lock taken here by hand was a holder no waiter could name; write-lock.gs notes every hold) */
   return withWriteLock_(() => { try {
-    const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
     if (!q.length) return 0;
     const sh = findSheet_(sheetFor_(TAB.events_log)), heads = sh ? tabHead_(sh) : [];
     if (heads.indexOf('data') < 0) return 0;
@@ -821,7 +821,7 @@ function clearPayloadCache() {
     /* NO WAY TO LIST KEYS, so the generation number is bumped instead and every old key becomes
        unreachable in one property write. Cheaper than remembering what was stored, and it cannot
        miss one. */
-    const props = PropertiesService.getScriptProperties();
+    const props = scriptProps_();
     const n = Number(props.getProperty('PAYLOAD_GEN') || '0') + 1;
     props.setProperty('PAYLOAD_GEN', String(n));
     delete _cache['~payGen'];
@@ -838,7 +838,7 @@ function payloadGen_() {
 }
 function payloadGenRead_() {
   let gen = '0';
-  try { gen = PropertiesService.getScriptProperties().getProperty('PAYLOAD_GEN') || '0'; } catch (err) { gen = '0'; }
+  try { gen = scriptProps_().getProperty('PAYLOAD_GEN') || '0'; } catch (err) { gen = '0'; }
   return gen + '|' + ledgerStamp_();
 }
 /* ANY EDIT TO THE LEDGER, FROM ANYWHERE, IS A NEW COPY (owner, 17 Nov: unify): an edit by hand or by another tool never
@@ -867,7 +867,7 @@ function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { c.put('LEDG
 /** The deployed address of this web app, for the warmer to call. */
 function webAppUrl_() {
   try {
-    const set = PropertiesService.getScriptProperties().getProperty('WEB_APP_URL');
+    const set = scriptProps_().getProperty('WEB_APP_URL');
     /* CHECKED, NOT TRUSTED. § */
     if (set && /^https:\/\//.test(set)) return set;
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
@@ -967,7 +967,7 @@ function onSheetChange(e) {
 
 /** Book one rebuild for a minute from now, unless one is already booked. See the note above. */
 function scheduleWarmAfterEdit_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   const now = Date.now();
   const booked = Number(props.getProperty('WARM_BOOKED_UNTIL') || '0');
   if (booked > now) return '';                    // one is already on its way
@@ -992,7 +992,7 @@ function warmAfterEdit() {
       if (t.getHandlerFunction() === 'warmAfterEdit') ScriptApp.deleteTrigger(t);
     });
   } catch (err) { /* a trigger left behind fires once more and does nothing */ }
-  try { PropertiesService.getScriptProperties().deleteProperty('WARM_BOOKED_UNTIL'); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  try { scriptProps_().deleteProperty('WARM_BOOKED_UNTIL'); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   try { return warmPayload(); } catch (err) { return 'warm failed: ' + String(err && err.message || err); }
 }
 
@@ -1007,7 +1007,7 @@ function installSheetWatch_() {
   } catch (err) { out.push('could not clear the old ones: ' + String(err && err.message || err)); }
 
   /* A booking left over from a trigger that has just been deleted would block the first rebuild. */
-  try { PropertiesService.getScriptProperties().deleteProperty('WARM_BOOKED_UNTIL'); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  try { scriptProps_().deleteProperty('WARM_BOOKED_UNTIL'); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 
   const seen = {};
   Object.keys(FILES).forEach(which => {
@@ -1038,7 +1038,7 @@ function sheetWatchStatus() {
   } catch (err) { return { error: String(err && err.message || err) }; }
 
   const booked = Number((function () {
-    try { return PropertiesService.getScriptProperties().getProperty('WARM_BOOKED_UNTIL') || '0'; }
+    try { return scriptProps_().getProperty('WARM_BOOKED_UNTIL') || '0'; }
     catch (err) { return '0'; }
   })());
 
@@ -1085,11 +1085,11 @@ const SETTINGS_TABS_ = CORE_.settingsTabs;
    of the settings (settingsTouched_) or clearCache forgets it. */
 function settingsGen_() {
   if (_cache['~gen'] != null) return _cache['~gen'];
-  try { return (_cache['~gen'] = PropertiesService.getScriptProperties().getProperty('SETTINGS_GEN') || '0'); } catch (err) { return String(Date.now()); }
+  try { return (_cache['~gen'] = scriptProps_().getProperty('SETTINGS_GEN') || '0'); } catch (err) { return String(Date.now()); }
 }
 function settingsTouched_() {
   SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; }); delete _cache['~gen'];
-  try { PropertiesService.getScriptProperties().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
+  try { scriptProps_().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
 }
 let SETTINGS_KEPT_ON_ = false;
 const SETTINGS_KEPT_TTL = CORE_.settingsS;
@@ -1492,7 +1492,7 @@ function sheetDate(v) {
    and read back; throws, so nothing is cut, when the backup does not read back. */
 function deletedBackup_(lines) {
   if (!lines.length) return;
-  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('LEDGER_ID'));
+  const ss = SpreadsheetApp.openById(scriptProps_().getProperty('LEDGER_ID'));
   const bk = ss.getSheetByName('backup_deleted') || ss.insertSheet('backup_deleted');
   if (!bk.getLastRow()) tabPut_(bk, 1, 1, [CORE_.deletedHeads], true);
   const from = bk.getLastRow() + 1;

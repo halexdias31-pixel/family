@@ -5,7 +5,7 @@
 const GEN_KEYS_ = { folderProp: 'GEN_KEYS_FOLDER_ID', folderName: '@family. Generated keys', hashProp: 'GEN_KEYS_H_', parts: 16, partsSrc: 'one part a hex digit: ~10 MB of keys in parts well under what one request carries' };
 function genKeysPart_(pid) { let n = 0; S(pid).split('').forEach(ch => { n += ch.charCodeAt(0); }); return n % GEN_KEYS_.parts; }
 function genKeysFolder_(make) {
-  const props = PropertiesService.getScriptProperties(); let folder = null;
+  const props = scriptProps_(); let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty(GEN_KEYS_.folderProp))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder && make) { folder = DriveApp.createFolder(GEN_KEYS_.folderName); props.setProperty(GEN_KEYS_.folderProp, folder.getId()); }
   return folder;
@@ -20,7 +20,7 @@ function genKeysOf_(pid) {
 /* THE DEPLOY'S PARTS (the CI key already checked): `genKeysHashes` answers each part's hash held, so an unchanged part is not sent;
    `genKeys` {part, hash, sets} replaces that part's file whole. */
 function genKeysDoor_(body) {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   if (body.genKeysHashes) return { success: true, hashes: Array.from({ length: GEN_KEYS_.parts }, (_, i) => S(props.getProperty(GEN_KEYS_.hashProp + i))) };
   const g = body.genKeys || {}, i = Number(g.part);
   if (!(i >= 0 && i < GEN_KEYS_.parts) || !g.sets || typeof g.sets !== 'object' || Object.keys(g.sets).some(p => genKeysPart_(p) !== i)) return { error: 'refused' };

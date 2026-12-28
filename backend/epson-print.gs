@@ -4,7 +4,7 @@
    card as drawn (`png`, base64) is sent through the one mail door (people.gs mailSend_) to the address held in the Script Property
    EPSON_PRINT_EMAIL. The address is never in the repository (tools/checks/epson-print.js). because: owner */
 const EPSON_PROP_ = 'EPSON_PRINT_EMAIL';
-const epsonAddress_ = () => { try { return S(PropertiesService.getScriptProperties().getProperty(EPSON_PROP_)).trim(); } catch (e) { return ''; } };
+const epsonAddress_ = () => { try { return S(scriptProps_().getProperty(EPSON_PROP_)).trim(); } catch (e) { return ''; } };
 /* WHAT IS PRINTED: the Drive file by its id, else the card's picture; null for neither. */
 function epsonBlobOf_(body) {
   const id = S(body.file).trim();

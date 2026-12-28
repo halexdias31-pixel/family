@@ -18,7 +18,7 @@ function dtFolder_(root, name, c) {
 }
 function dtRun_() {
   const file = dtPlanFile_();
-  if (!file) return PropertiesService.getScriptProperties().getProperty(DT_.mark) ? 'already done' : 'no plan file yet';
+  if (!file) return scriptProps_().getProperty(DT_.mark) ? 'already done' : 'no plan file yet';
   const plan = JSON.parse(S(file.getBlob().getDataAsString()));
   const keep = {}; (plan.keep || []).forEach(k => { keep[S(k && k.id)] = true; });
   const c = { folders: 0, moved: 0, inPlace: 0, renamed: 0, named: 0, refused: 0, failed: 0 };
@@ -50,10 +50,10 @@ function dtRun_() {
     } catch (e) { c.failed++; }
   });
   file.setTrashed(true);
-  PropertiesService.getScriptProperties().setProperty(DT_.mark, new Date().toISOString());
+  scriptProps_().setProperty(DT_.mark, new Date().toISOString());
   return Object.keys(c).map(k => k + ': ' + c[k]).join(', ');
 }
 function proofDriveTidy_() {
   if (dtPlanFile_()) return 'the plan file is still waiting';
-  return PropertiesService.getScriptProperties().getProperty(DT_.mark) ? '' : 'not run yet';
+  return scriptProps_().getProperty(DT_.mark) ? '' : 'not run yet';
 }

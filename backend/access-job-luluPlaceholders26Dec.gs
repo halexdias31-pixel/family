@@ -4,9 +4,9 @@
    has a value and never writes a real secret. Then the kept price (access-job-luluQuote26Dec.gs) is asked again if it had no price, so
    `?lulu=quote` says what to fill in. because: owner+should.safe */
 const LP_ = { fill: { LULU_CLIENT_KEY: 'PASTE_HERE', LULU_CLIENT_SECRET: 'PASTE_HERE', LULU_API: 'https://api.lulu.com' } };
-function lpMissing_() { const P = PropertiesService.getScriptProperties(); return Object.keys(LP_.fill).filter(k => !S(P.getProperty(k))); }
+function lpMissing_() { const P = scriptProps_(); return Object.keys(LP_.fill).filter(k => !S(P.getProperty(k))); }
 function lpMake_() {
-  const P = PropertiesService.getScriptProperties();
+  const P = scriptProps_();
   lpMissing_().forEach(k => { if (!S(P.getProperty(k))) P.setProperty(k, LP_.fill[k]); });
   let kept = {}; try { kept = JSON.parse(lqSaid_()); } catch (e) { kept = {}; }
   if (kept.accepted !== true) lqMake_();

@@ -473,7 +473,7 @@ function taskTidy_(raw) {
 /* The last part shares the file view-by-link and writes its id on the row; 4 MB is a multiple of Drive's 256 KB step. */
 function videoFolder_() { return propFolder_(VIDEO_FOLDER_PROP, VIDEO_FOLDER_NAME); }
 function propFolder_(prop, name) {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   const id = S(props.getProperty(prop));
   if (id) { try { const f = DriveApp.getFolderById(id); if (f && !(f.isTrashed && f.isTrashed())) return f; } catch (err) { /* made again below */ } }
   const f = DriveApp.createFolder(name);
@@ -729,7 +729,7 @@ const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 const docketTokenKey_ = pid => DOCKET_TOKEN_KEY + ':' + S(pid);
 /* THE PERSON A TOKEN OPENS: their row, or null. Every kept token is compared whole (docketSame_), so none is told apart by timing. */
 function docketTokenRow_(given) {
-  const all = PropertiesService.getScriptProperties().getProperties() || {};
+  const all = scriptProps_().getProperties() || {};
   let pid = '', legacy = false;
   Object.keys(all).forEach(k => { if (k.indexOf(DOCKET_TOKEN_KEY) !== 0 || !docketSame_(given, all[k])) return;
     if (k === DOCKET_TOKEN_KEY) legacy = true; else pid = k.slice(DOCKET_TOKEN_KEY.length + 1); });
@@ -740,7 +740,7 @@ function docketTokenRow_(given) {
 function postDocketAddressOf_(body) {
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
-  const P = PropertiesService.getScriptProperties(), k = docketTokenKey_(pidOf_(me));
+  const P = scriptProps_(), k = docketTokenKey_(pidOf_(me));
   let tok = TRUE_(body.renew) ? '' : S(P.getProperty(k));
   const first = key(pidOf_(siteHolderRow_() || {})) === key(pidOf_(me)); /* the first address made, the owner's (DOCKET_TOKEN) */
   if (!tok && !TRUE_(body.renew) && first) tok = S(P.getProperty(DOCKET_TOKEN_KEY));

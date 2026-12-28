@@ -148,7 +148,7 @@ function getPostFolder() {
   const fromUrl = (id.match(/folders\/([\w-]{10,})/) || [])[1];
   if (fromUrl) id = fromUrl;
 
-  if (!id) id = PropertiesService.getScriptProperties().getProperty('POSTS_FOLDER_ID') || '';
+  if (!id) id = scriptProps_().getProperty('POSTS_FOLDER_ID') || '';
   if (!id) return null;
 
   try {

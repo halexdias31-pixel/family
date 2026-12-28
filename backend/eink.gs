@@ -18,7 +18,7 @@ const EINK_PROP_ = 'EINK', EINK_KEY_PROP_ = 'EINK_KEY', EINK_HEAD_ = 'eink-list'
    The screen then reads `eink-pic`, `~ <minutes>`, `* <the panel's bits, base64>` (tools/eink/fit.h parsePic). */
 const EINK_PIC_MAX_ = () => Number(EINK_().picMax); /* characters of base64 the Shortcut may post (settings.json eink.picMax) */
 const einkPicText_ = (b64, set) => [EINK_PIC_HEAD_, '~ ' + Number((set || EINK_()).refreshMinutes), '* ' + b64].join('\n');
-const einkProps_ = () => PropertiesService.getScriptProperties();
+const einkProps_ = () => scriptProps_();
 const EINK_ = () => SHARED_SETTINGS.eink;
 /* ONE LINE ON THE SCREEN: its first line, spaces made one, cut to a line's length. */
 const einkLine_ = t => S(t).split('\n')[0].replace(/\s+/g, ' ').trim().slice(0, LINE_MAX);

@@ -406,7 +406,7 @@ function dpShares_(add) {
 }
 
 function dpJobs_(add, deep) {
-  const seen = PropertiesService.getScriptProperties().getProperties() || {};
+  const seen = scriptProps_().getProperties() || {};
   if (seen.SCHEMA_VERSION !== BACKEND_VERSION) {
     /* WHICH COLUMNS, by name. "The schema has not been brought up to date" is true and gives
        nobody anything to do; a list of the columns that are not there is the whole answer. */
@@ -706,7 +706,7 @@ function schemaGaps() {
 }
 
 function autoMigrate_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   const seen = props.getProperties() || {};
 
   const schemaStale = seen.SCHEMA_VERSION !== BACKEND_VERSION && (function () {
@@ -779,11 +779,11 @@ function autoMigrate_() {
 }
 const SETUP_JOBS_HELD = 'SETUP_JOBS_HELD', SETUP_JOBS_HOLD_MS = 7 * 60 * 1000; /* past Apps Script's six-minute limit, as LIB_IMPORT_HOLD_MS */
 function setupJobsClaim_() {
-  return withWriteLock_(() => { const p = PropertiesService.getScriptProperties();
+  return withWriteLock_(() => { const p = scriptProps_();
     if (Number(p.getProperty(SETUP_JOBS_HELD) || 0) > Date.now()) return false;
     p.setProperty(SETUP_JOBS_HELD, String(Date.now() + SETUP_JOBS_HOLD_MS)); return true; }, { busy: () => false });
 }
-function setupJobsLetGo_() { try { PropertiesService.getScriptProperties().deleteProperty(SETUP_JOBS_HELD); } catch (err) { /* it lapses on its own */ } }
+function setupJobsLetGo_() { try { scriptProps_().deleteProperty(SETUP_JOBS_HELD); } catch (err) { /* it lapses on its own */ } }
 
 /* ---------- ON AN ADMIN'S PAGE LOAD, WHAT USED TO BE RUN BY HAND (361) ----------
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
@@ -816,14 +816,14 @@ const SETUP_RUN_FN = 'setupRun';
 /* THE JOBS THAT ARE DONE (`?jobs=proven`, read by tools/jobs-proven.js at deploy, which strips them from MIGRATIONS): ran, its proof
    held (or it has none), and every backup tab it kept is gone. because: word:derive (least work: code does it, not a person) */
 function jobsProven_() {
-  const all = PropertiesService.getScriptProperties().getProperties(), ss = read(TAB.people).sheet.getParent();
+  const all = scriptProps_().getProperties(), ss = read(TAB.people).sheet.getParent();
   return { proven: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])
     && (m.backups || []).every(name => !tabFind_(ss, [name]))).map(m => m.id) };
 }
 /* THE JOBS THAT HAVE RUN AND HELD (`?jobs=done`): ids only, as the repository already names them; each migrated and, with a proof, proven,
    backups kept or not. So a later change that needs a job's work (owner-picks-7dec before `picks` goes) can be confirmed live. */
 function jobsDone_() {
-  const all = PropertiesService.getScriptProperties().getProperties();
+  const all = scriptProps_().getProperties();
   return { done: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])).map(m => m.id),
     failed: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => m.id),
     /* NOT RUN YET (neither migrated nor failed): what the deploy waits for before reading the cards (tools/jobs-wait.js). */
@@ -837,7 +837,7 @@ function backupSeenOld_(props, all, name) {
   return Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * DAY_MS_;
 }
 function backupsExpire_() {
-  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
+  const props = scriptProps_(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
     const again = withWriteLock_(() => m.run(), { busy: () => null });
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
@@ -869,7 +869,7 @@ function backupJobRanAt_() {
 }
 function setupOnAdminLoad_() {
   try {
-    const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
+    const props = scriptProps_(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
     if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: word:notice (a person can notice only so much at once)
     props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
@@ -889,7 +889,7 @@ function setupRun() {
 /* THE SHEET AGAINST THIS VERSION, off any request (it reads every tab's headers): stamped up to date when it has no gaps, else left behind
    and said so (setup.gs 'the sheet is behind the code'). */
 function schemaStamp_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = scriptProps_();
   if (props.getProperty('SCHEMA_VERSION') === BACKEND_VERSION) return 'up to date';
   if (Object.keys(schemaGaps()).length) return 'behind';
   props.setProperty('SCHEMA_VERSION', BACKEND_VERSION); return 'stamped';
@@ -898,7 +898,7 @@ function setupWork_() {
   try { autoMigrate_(); } catch (err) { Logger.log('setup: ' + err); }
   try { schemaStamp_(); } catch (err) { Logger.log('setup: schema ' + err); }
   try {
-    const props = PropertiesService.getScriptProperties();
+    const props = scriptProps_();
     const at = Number(props.getProperty('SETUP_CHECKED_AT') || 0), due = Date.now() - at >= SETUP_CHECK_MS;
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {

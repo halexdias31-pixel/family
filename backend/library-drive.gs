@@ -265,14 +265,14 @@ function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true, yield
 const LIB_IMPORT_HOLD = 'LIB_IMPORT_HELD', LIB_IMPORT_HOLD_MS = 7 * 60 * 1000;
 function libImportHold_(wait) {
   return withWriteLock_(() => {
-    const p = PropertiesService.getScriptProperties(), until = Number(p.getProperty(LIB_IMPORT_HOLD) || 0);
+    const p = scriptProps_(), until = Number(p.getProperty(LIB_IMPORT_HOLD) || 0);
     if (until > Date.now()) return false;
     p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS));
     return true;
   }, { wait: wait, keepPayload: true, busy: () => false });
 }
 function libImportLetGo_() {
-  try { PropertiesService.getScriptProperties().deleteProperty(LIB_IMPORT_HOLD); } catch (err) { /* it lapses on its own */ }
+  try { scriptProps_().deleteProperty(LIB_IMPORT_HOLD); } catch (err) { /* it lapses on its own */ }
 }
 
 /* THE TOOLS' DOOR (`libImport`, tools/content.js library push): the same pack a Drive file is, through the same validator and applier. */
@@ -339,8 +339,8 @@ function libImportDrive_(by, auto) {
   if (any) libRowsLocked_(() => libGenBump_());
   if (report.failed) report.success = report.imported > 0;
   if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');
-  try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-  if (auto) try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  try { scriptProps_().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  if (auto) try { scriptProps_().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   return report;
 }
 /* THE HOURLY TRIGGER'S HANDLER (443): no person, so the log's handle says `hourly`. Public — a trigger cannot call a name ending _. */

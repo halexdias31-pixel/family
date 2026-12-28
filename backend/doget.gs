@@ -50,7 +50,7 @@ function doGet(e) {
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
     /* `?lulu=quote`: the one Lulu price asked by lulu-quote-26dec (numbers only, no address). */
     if (S(p.lulu) === 'quote') return jsonRaw_(lqSaid_());
-    if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
+    if (p.quota != null) return jsonRaw_(scriptProps_().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
     let ASKED_BY = undefined;
@@ -206,7 +206,7 @@ function getCatchUp_(p, askedBy_) {
   /* ---------- THE SHEET CATCHES UP, BUT NEVER WHILE SOMEBODY IS WAITING § */
   const behind = (function () {
     try {
-      return PropertiesService.getScriptProperties()
+      return scriptProps_()
         .getProperty('SCHEMA_VERSION') !== BACKEND_VERSION;
     } catch (err) { return false; }
   })();
@@ -352,7 +352,7 @@ function entrysStamp_(who) {
   /* once a request, as payloadGen_ (core.gs); a press here drops it (entrysTouched_) */
   const memo = '~subs:' + S(who);
   if (_cache[memo] !== undefined) return _cache[memo];
-  try { return (_cache[memo] = PropertiesService.getScriptProperties().getProperty('SUBS_AT:' + S(who)) || '0'); }
+  try { return (_cache[memo] = scriptProps_().getProperty('SUBS_AT:' + S(who)) || '0'); }
   catch (err) { return '0'; }
 }
 function entrysCacheKey_(who) {
@@ -361,7 +361,7 @@ function entrysCacheKey_(who) {
 /* AFTER A PRESS IS ON THE SHEET: that person's copy is stale. */
 function entrysTouched_(pid) {
   try {
-    const props = PropertiesService.getScriptProperties();
+    const props = scriptProps_();
     const now = String(Date.now());
     props.setProperty('SUBS_AT:' + S(pid), now);
     _cache['~subs:' + S(pid)] = now;

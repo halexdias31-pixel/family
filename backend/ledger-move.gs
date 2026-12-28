@@ -12,8 +12,8 @@ const LM_ = { fn: 'ledgerMoveStep', rows: 200, libRows: 60, ms: 270000, afterMs:
    its own state, beside phase 1's */
 const LM_PHASE_ = { 1: { prop: 'LEDGER_MOVE', name: '@family. Ledger' }, 2: { prop: 'LEDGER_MOVE_2', get name() { return SHARED_SETTINGS.questionBooks.name; } } };
 const lmPhase_ = p => (S(p) === '2' ? 2 : 1);
-function lmState_(ph) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(LM_PHASE_[ph || 1].prop) || 'null'); } catch (err) { return null; } }
-function lmSave_(st) { PropertiesService.getScriptProperties().setProperty(LM_PHASE_[st.phase === 2 ? 2 : 1].prop, JSON.stringify(st)); }
+function lmState_(ph) { try { return JSON.parse(scriptProps_().getProperty(LM_PHASE_[ph || 1].prop) || 'null'); } catch (err) { return null; } }
+function lmSave_(st) { scriptProps_().setProperty(LM_PHASE_[st.phase === 2 ? 2 : 1].prop, JSON.stringify(st)); }
 function lmKeyOk_(key) {
   const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
   const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(key || ''), Utilities.Charset.UTF_8).map(b => ('0' + (b & PUSH_.byte).toString(TEXT_.hex)).slice(-2)).join('');
@@ -54,7 +54,7 @@ function ledgerMoveDoor_(p) {
     /* NO WRITE LEFT BEHIND (23 Dec: papers imported into the old book after the copy, and the switch left them there): a source written to since
        the copy began is refused; `move` then copies it again */
     if (lmSrcAt_(st.oldId) > Date.parse(st.at)) return { error: 'the old book changed after the copy began: run move again, then compare' };
-    const props = PropertiesService.getScriptProperties();
+    const props = scriptProps_();
     if (st.phase === 2) { props.setProperty('LIB_QUESTIONS_ID_OLD', st.oldId); props.setProperty('LIB_QUESTIONS_ID', st.newId); }
     else { props.setProperty('LEDGER_ID_OLD', st.oldId); if (st.phase === 1) props.setProperty('LIB_QUESTIONS_ID', st.oldId); props.setProperty('LEDGER_ID', st.newId); LEDGER_ID_CACHE_ = ''; }
     st.switched = new Date().toISOString(); lmSave_(st); return lmStatus_(st);
@@ -75,7 +75,7 @@ function ledgerMoveDoor_(p) {
      ids and sums of both books (LIB_QUESTIONS_ID_OLD, only read, and LIB_QUESTIONS_ID); an id the new book lacks is missing; an id whose sum
      differs has rows [from, from+n) of that list read whole from both and compared as the site serves them. Ids and counts, never words */
   if (what === 'byid') {
-    const props = PropertiesService.getScriptProperties(), oldId = props.getProperty('LIB_QUESTIONS_ID_OLD'), newId = props.getProperty('LIB_QUESTIONS_ID');
+    const props = scriptProps_(), oldId = props.getProperty('LIB_QUESTIONS_ID_OLD'), newId = props.getProperty('LIB_QUESTIONS_ID');
     if (!oldId || !newId || oldId === newId) return { error: 'no old questions book beside the new one' };
     const tab = LIB_FILES.questions.tab, sheetOf = id => SpreadsheetApp.openById(id).getSheets().find(sh => sh.getName() === tab);
     const sa = sheetOf(oldId), sb = sheetOf(newId), heads = sh => (sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues());

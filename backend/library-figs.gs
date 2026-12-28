@@ -36,7 +36,7 @@ function figsRefs_(json) { const out = []; String(json).replace(FIGS_REF_RE, (m,
 let FIGS_SHEET_ = null, FIGS_AT_ = null, FIGS_MEM_ = {}; /* (the book's tab, its index, and the figures this run wrote or read) */
 function figsSheet_(make) {
   if (FIGS_SHEET_) return FIGS_SHEET_;
-  const props = PropertiesService.getScriptProperties(); let ss = null;
+  const props = scriptProps_(); let ss = null;
   const id = props.getProperty(FIGS_.prop);
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
   if (!ss) { if (!make) return null; ss = SpreadsheetApp.create(FIGS_.name); props.setProperty(FIGS_.prop, ss.getId()); }
@@ -94,7 +94,7 @@ function figsInOnce_(json) {
 let FIGS_FOLDER_ = null;
 function figsFolder_(make) {
   if (FIGS_FOLDER_) return FIGS_FOLDER_;
-  const props = PropertiesService.getScriptProperties(); let folder = null;
+  const props = scriptProps_(); let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty(FIGS_.folderProp))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder) { if (!make) return null; folder = DriveApp.createFolder(FIGS_.folderName); props.setProperty(FIGS_.folderProp, folder.getId()); }
   return (FIGS_FOLDER_ = folder);

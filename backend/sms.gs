@@ -20,7 +20,7 @@ function smsMask_(n) { const s = String(n || ''); return s.length > 2 ? '…' + 
 
 function smsSend_(to, body) {
   if (SHARED_SETTINGS.textsOn !== true) return { ok: false, off: true }; /* settings.json textsOn (owner, 27 Dec: no texts for now) */
-  const P = PropertiesService.getScriptProperties();
+  const P = scriptProps_();
   const K = SHARED_SETTINGS.adapterKeys.text /* settings.json: SID, token, from */, sid = String(P.getProperty(K[0]) || ''), token = String(P.getProperty(K[1]) || ''), from = String(P.getProperty(K[2]) || '');
   if (!sid || !token || !from) return { ok: false, off: true };
   if (!/^AC[0-9a-fA-F]{32}$/.test(sid)) return { ok: false, error: 'TWILIO_SID is not an account SID' };
@@ -43,7 +43,7 @@ function smsSend_(to, body) {
 
 /* THE OWNER'S TEST, run by hand: Apps Script editor → choose smsTest → Run → View → Logs. One fixed text to TWILIO_TEST_TO. */
 function smsTest() {
-  const to = String(PropertiesService.getScriptProperties().getProperty('TWILIO_TEST_TO') || '');
+  const to = String(scriptProps_().getProperty('TWILIO_TEST_TO') || '');
   const r = smsSend_(to, '@family. test text: texting works.');
   Logger.log('smsTest to ' + smsMask_(to) + ': ' + (r.off ? 'off (a TWILIO_ property is missing)' : 'ok=' + r.ok + ' status=' + (r.status || 0) + (r.error ? ' ' + r.error : '')));
   return { ok: !!r.ok, off: !!r.off, status: r.status || 0 };

@@ -84,7 +84,7 @@ function docketDocSync_() {
     const plan = docketPlanOf_(true);
     if (!plan) return 'no owner';
     const lists = plan.got && Array.isArray(plan.got.lists) ? plan.got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.tasks) ? L.tasks : [])));
-    const props = PropertiesService.getScriptProperties(), t = docketDocText_(tasks, localIso_(), plan.tried);
+    const props = scriptProps_(), t = docketDocText_(tasks, localIso_(), plan.tried);
     if (docketDocNeed_(t, S(props.getProperty(DOCKET_DOC_.sumKey))) === 'skip') return 'unchanged';
     const put = id => docketDocFetch_(DOCKET_DOC_.up + '/' + id + '?uploadType=media', { method: 'patch', contentType: 'text/plain; charset=utf-8', payload: docketDocJoin_(t) });
     /* the stored Doc gone (deleted by hand): found again by title, else made, once */
