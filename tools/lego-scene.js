@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// THE SHEET IN A BOX, RENDERED (LEGO check, owner photo 28 Dec): a set's pieces drawn on the A4 sheet (tools/lego-render.js, cast shadows,
+// perspective), the sheet put into a larger photo by a random camera (turned, its corners moved: taken at an angle), on a cardboard floor with
+// a pale wall beside one or two of its sides, light falling off across the photo, noise; --hard: the wall nearly the paper's colour and
+// touching it, pieces over the sheet's edges; --cross: a pile right across the sheet. Ranges: data/lego-scene.json. Returns the true corners.
+// The sheet finders (js/lego-recog.js scaleFromSheetEdges, scaleFromBox) are measured on these by tools/lego-edges.js.
+'use strict';
+const fs = require('fs'), path = require('path');
+const R_ = require('./lego-render.js'), Rec = require('../js/lego-recog.js'), D = require('../js/lego-data.js');
+const P = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'lego-scene.json'), 'utf8')), SHEET = Rec.RULERS.a4, MM = R_.LDU_MM;
+const inv3 = h => { const [a, b, c, d, e, f, g, k, i] = h, A = e * i - f * k, B = f * g - d * i, C = d * k - e * g, det = a * A + b * B + c * C;
+  return [A / det, (c * k - b * i) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, (c * d - a * f) / det, C / det, (b * g - a * k) / det, (a * e - b * d) / det]; };
+const span = (R, r) => r[0] + (r[1] - r[0]) * R();
+const PIECE = [[20, 20, 22], [200, 30, 20], [240, 200, 20], [30, 80, 200], [40, 140, 60], [110, 110, 115]]; // what lies over the edges: black, red, yellow, blue, green, grey bricks
+function scene(sheet, seed, opt) {
+  const R = R_.rng(seed), [W, H] = P.photo, out = new Uint8ClampedArray(W * H * 3), hard = !!opt.hard;
+  const long = W * span(R, P.sheetLong), short = long * SHEET[1] / SHEET[0], rot = (R() - 0.5) * 2 * P.turn + (R() < 0.5 ? Math.PI / 2 : 0), cx = W / 2 + (R() - 0.5) * W * P.tilt, cy = H / 2 + (R() - 0.5) * H * P.tilt;
+  const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const x = u * long / 2, y = v * short / 2; return [cx + x * Math.cos(rot) - y * Math.sin(rot) + (R() - 0.5) * 2 * P.tilt * short, cy + x * Math.sin(rot) + y * Math.cos(rot) + (R() - 0.5) * 2 * P.tilt * short]; });
+  const Hi = inv3(Rec.homography([[0, 0], [sheet.w, 0], [sheet.w, sheet.h], [0, sheet.h]], q));
+  const f0 = span(R, P.floor), floor = [f0, f0 * span(R, P.floorG), f0 * span(R, P.floorB)];
+  const wl = hard ? Rec.K.byte * span(R, P.wallHard) : span(R, P.wall), wall = [wl, wl * span(R, P.wallG), wl * span(R, P.wallB)];
+  const ctr = [q.reduce((a, p) => a + p[0], 0) / 4, q.reduce((a, p) => a + p[1], 0) / 4], sides = [0, 1, 2, 3].sort(() => R() - 0.5).slice(0, R() < P.twoWalls ? 2 : 1);
+  const walls = sides.map(s => { const a = q[s], b = q[(s + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = (b[1] - a[1]) / L, ny = (a[0] - b[0]) / L;
+    if (nx * (ctr[0] - a[0]) + ny * (ctr[1] - a[1]) > 0) { nx = -nx; ny = -ny; } return { nx, ny, c: nx * a[0] + ny * a[1] + span(R, hard ? P.wallGapHard : P.wallGap) }; });
+  const occ = [], blk = (px, py, ux, uy, hl, hw) => occ.push({ px, py, c: ux, s: uy, hl, hw, col: PIECE[Math.floor(R() * PIECE.length)] });
+  if (hard) for (let k = 0, n = Math.round(span(R, P.over)); k < n; k++) { const e = Math.floor(R() * 4), t = R(), a = q[e], b = q[(e + 1) % 4], an = R() * Math.PI;
+    blk(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.cos(an), Math.sin(an), span(R, P.overLen), span(R, P.overWid)); }
+  if (opt.cross) { const e = Math.floor(R() * 2), t = span(R, P.crossAt), a1 = q[e], b1 = q[e + 1], a2 = q[(e + 3) % 4], b2 = q[(e + 2) % 4];
+    const p1 = [a1[0] + (b1[0] - a1[0]) * t, a1[1] + (b1[1] - a1[1]) * t], p2 = [a2[0] + (b2[0] - a2[0]) * t, a2[1] + (b2[1] - a2[1]) * t], L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), ux = (p2[0] - p1[0]) / L, uy = (p2[1] - p1[1]) / L, bw = span(R, P.band);
+    for (let s = -P.crossPast * L; s < (1 + P.crossPast) * L; s += bw * P.bandStep) blk(p1[0] + ux * s, p1[1] + uy * s, ux, uy, bw * P.bandHalf, bw * (1 + R())); }
+  const ga = R() * Math.PI * 2, g0 = span(R, hard ? P.lightHard : P.light), bx = R() * W, by = R() * H, br = span(R, P.blob), bd = P.blobDepth * R();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c; const o = (y * W + x) * 3, den = Hi[6] * x + Hi[7] * y + Hi[8], u = (Hi[0] * x + Hi[1] * y + Hi[2]) / den, v = (Hi[3] * x + Hi[4] * y + Hi[5]) / den;
+    if (u >= 0 && v >= 0 && u < sheet.w - 1 && v < sheet.h - 1) { const j = (Math.floor(v) * sheet.w + Math.floor(u)) * 3; c = [sheet.rgb[j], sheet.rgb[j + 1], sheet.rgb[j + 2]]; }
+    else if (walls.some(l => l.nx * x + l.ny * y > l.c)) c = wall.slice(); else { const t = (x * P.stripe[0] + y * P.stripe[1]) % 1 * P.noise; c = floor.map(k => k - P.noise / 2 + t); }
+    for (const b of occ) { const dx = x - b.px, dy = y - b.py; if (Math.abs(dx * b.c + dy * b.s) < b.hl && Math.abs(dy * b.c - dx * b.s) < b.hw) c = b.col; }
+    const k = Math.max(P.lightMin, Math.min(1, g0 + (1 - g0) * (0.5 + 0.5 * Math.cos(ga) * (x / W * 2 - 1) + 0.5 * Math.sin(ga) * (y / H * 2 - 1)))) * (1 - bd * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (br * br)));
+    for (let i = 0; i < 3; i++) out[o + i] = c[i] * k + (R() - 0.5) * P.noise; }
+  return { w: W, h: H, ch: 3, data: out, corners: q };
+}
+// one photo: a set (P.setKinds kinds of piece, all drawable) chosen by the seed, up to P.copies of each, drawn on the sheet and put in a box
+function make(seed, ctx, opt) {
+  const R = R_.rng(seed); let inv = null, set;
+  for (let k = 0; k < P.tries && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.setKinds[0] && i.p.length <= P.setKinds[1] && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
+  const pieces = []; inv.p.forEach(r => { for (let k = 0; k < Math.min(r[2], P.copies); k++) pieces.push({ part: r[0], color: r[1] }); });
+  const o = Object.assign({}, R_.DEFAULTS, { boxW: SHEET[0] / MM, boxH: SHEET[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH });
+  const r = R_.render(R_.layout(pieces, ctx.getTris, o, seed), ctx.colours, o, seed), sc = scene({ w: r.w, h: r.h, rgb: r.rgb }, 2 * seed + 1, opt || {});
+  return Object.assign(sc, { set, parts: [...new Set(inv.p.map(q => q[0]))] });
+}
+function context(ldraw, data) {
+  const lib = require('./lego-ldraw.js').library(ldraw), read = f => JSON.parse(fs.readFileSync(path.join(data, f))), shard = {}, tris = {};
+  return { lib, colours: read('colors.json'), sets: read('sets.json').map(s => s[0]), inv: s => (shard[D.shardOf(s)] || (shard[D.shardOf(s)] = read('set/' + D.shardOf(s) + '.json')))[s], getTris: p => p in tris ? tris[p] : (tris[p] = lib.part(p)) };
+}
+module.exports = { scene, make, context };

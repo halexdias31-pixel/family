@@ -234,3 +234,27 @@ module.exports.run = (text, tracked, plant) => { const bad = _run16(text, tracke
   } catch (e) { bad.push('js/lego-check.js scaleOf: ' + e.message); } finally { K.edgePaper = keep; }
   return bad; };
 module.exports.breaks.push({ what: 'hidden sheet edges never said', neverHidden: true });
+/* AND THE SHEET FINDER'S GATE COMES FROM THE DATA WORKFLOW (tools/lego-edges.js, merged by tools/lego-sure-merge.js --edges, the strictest
+   part; a part missing publishes nothing) and is the one used (js/lego-recog.js scaleFromSheetEdges why.gate, from sure.json's edges) */
+const _run17 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run17(text, tracked, plant);
+  const fs = require('fs'), os = require('os'), path = require('path'), Mod = require('module'), { spawnSync } = require('child_process'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'edges-'));
+  let R = require('../../js/lego-recog.js');
+  if (plant && plant.gateIgnored) { const f = path.join(__dirname, '..', '..', 'js', 'lego-recog.js'), m = new Mod(f); m.filename = f; m.paths = Mod._nodeModulePaths(path.dirname(f)); m._compile(fs.readFileSync(f, 'utf8').replace('why && why.gate != null ? why.gate : K.edgeOutside', 'K.edgeOutside'), f); R = m.exports; }
+  try { const g = { agree: 0, margin: 0.1, tol: { completeAt: 0, incompleteAbove: 2 }, sets: 1, batches: 1 }, e = o => Object.assign({ photos: 30, right: 20, wrong: 2, none: 8 }, o);
+    fs.writeFileSync(path.join(d, 's.json'), JSON.stringify(g)); fs.writeFileSync(path.join(d, 'a.json'), JSON.stringify(e({ outside: 0.02 }))); fs.writeFileSync(path.join(d, 'b.json'), JSON.stringify(e({ outside: 0.015 })));
+    const tool = plant && plant.edgesLoose ? path.join(d, 'm.js') : path.join(__dirname, '..', 'lego-sure-merge.js');
+    if (plant && plant.edgesLoose) fs.writeFileSync(tool, fs.readFileSync(path.join(__dirname, '..', 'lego-sure-merge.js'), 'utf8').replace('Math.min(...E.map(e => e.outside))', 'Math.max(...E.map(e => e.outside))').replace(/process\.exit\(1\); \}\n {4}S\.edges/, '}\n    S.edges'));
+    const run = (...f) => spawnSync(process.execPath, [tool, '--out', path.join(d, 'o.json'), '--sheet', path.join(d, 's.json'), '--edges', ...f.map(x => path.join(d, x))], { encoding: 'utf8' });
+    const ok = run('a.json', 'b.json'), o = ok.status === 0 ? JSON.parse(fs.readFileSync(path.join(d, 'o.json'), 'utf8')) : null;
+    if (!o || !o.edges || o.edges.outside !== 0.015) bad.push('tools/lego-sure-merge.js --edges: the sheet finder\'s gate is not the strictest of its parts (0.015): ' + JSON.stringify(o && o.edges));
+    fs.rmSync(path.join(d, 'o.json'), { force: true }); if (run('a.json', 'missing.json').status === 0) bad.push('tools/lego-sure-merge.js --edges: an edges part missing still published');
+    // the gate passed in is the one used: a right sheet with gate 0 (none of the paper may lie outside) and a tiny share outside is refused
+    const W = 1000, H = 900, q = [[180, 170], [860, 230], [820, 720], [150, 660]], img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) };
+    const inq = (x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (!s) s = Math.sign(c); else if (c && Math.sign(c) !== s) return false; } return true; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = inq(x, y) ? [236, 236, 240] : [175, 150, 115], k = 1 - 0.3 * x / W; img.data.set([c[0] * k, c[1] * k, c[2] * k, 255], (y * W + x) * 4); }
+    const w1 = {}; R.scaleFromSheetEdges(img, R.RULERS.a4, w1);
+    if (w1.outside > 0 && R.scaleFromSheetEdges(img, R.RULERS.a4, { gate: w1.outside / 2 })) bad.push('js/lego-recog.js scaleFromSheetEdges: the gate measured by the data workflow (why.gate) is not the one used');
+  } catch (e) { bad.push('the sheet finder\'s gate: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  return bad; };
+module.exports.breaks.push({ what: 'the loosest edges gate kept, or a missing part published', edgesLoose: true }, { what: 'the measured edges gate ignored', gateIgnored: true });

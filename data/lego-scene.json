@@ -1,0 +1,132 @@
+{
+ "_about": "tools/lego-scene.js: the ranges a rendered sheet-in-box photo is drawn from (owner photo, 28 Dec: the A4 sheet inside a cardboard box, a pale wall beside it, light falling off, pieces over its edges, taken at an angle)",
+ "photo": [
+  1600,
+  1400
+ ],
+ "photoSrc": "a phone photo shrunk to the check's working size (js/lego-check.js K.maxSide 2000 or less)",
+ "sheetLong": [
+  0.55,
+  0.75
+ ],
+ "sheetLongSrc": "the sheet's long side as a share of the photo's width, as people frame it",
+ "tilt": 0.12,
+ "tiltSrc": "each corner moved up to this share of the short side: the camera's angle (the owner's photo about a tenth)",
+ "turn": 0.3,
+ "turnSrc": "the sheet turned up to this many radians either way (or a quarter turn more)",
+ "floor": [
+  150,
+  200
+ ],
+ "floorSrc": "the cardboard floor's red channel; green and blue follow cardboard's ratios",
+ "wall": [
+  125,
+  185
+ ],
+ "wallSrc": "a pale wall's lightness; in hard scenes 0.72-0.92 of the paper's, nearly its colour",
+ "wallHard": [
+  0.72,
+  0.92
+ ],
+ "wallHardSrc": "as wallSrc (the owner photo: wall 148 against shaded paper about 146)",
+ "light": [
+  0.55,
+  0.75
+ ],
+ "lightSrc": "the darkest corner's light share (a ramp across the photo); hard scenes 0.45-0.6",
+ "lightHard": [
+  0.45,
+  0.6
+ ],
+ "lightHardSrc": "as lightSrc",
+ "noise": 8,
+ "noiseSrc": "pixel noise either way, as a phone photo",
+ "over": [
+  4,
+  9
+ ],
+ "overSrc": "pieces lying over the sheet's edges in hard scenes",
+ "band": [
+  20,
+  60
+ ],
+ "bandSrc": "a pile across the sheet: its blocks' width in pixels",
+ "camH": 1000,
+ "camHSrc": "the phone's height over the sheet in LDU (400 mm), as tools/lego-accuracy.js --camera 400",
+ "floorG": [
+  0.86,
+  0.92
+ ],
+ "floorGSrc": "cardboard's green as a share of its red",
+ "floorB": [
+  0.66,
+  0.76
+ ],
+ "floorBSrc": "cardboard's blue as a share of its red",
+ "wallG": [
+  0.96,
+  0.99
+ ],
+ "wallGSrc": "a pale wall's green as a share of its red (slightly warm)",
+ "wallB": [
+  0.9,
+  0.98
+ ],
+ "wallBSrc": "a pale wall's blue as a share of its red",
+ "wallGap": [
+  0,
+  25
+ ],
+ "wallGapSrc": "pixels between the sheet's edge and the wall",
+ "wallGapHard": [
+  0,
+  4
+ ],
+ "wallGapHardSrc": "as wallGapSrc, the wall touching the sheet in hard scenes",
+ "twoWalls": 0.6,
+ "twoWallsSrc": "the share of scenes with a wall beside two sides (a box corner) rather than one",
+ "overLen": [
+  30,
+  100
+ ],
+ "overLenSrc": "a piece over the edge: its half length in pixels",
+ "overWid": [
+  10,
+  35
+ ],
+ "overWidSrc": "a piece over the edge: its half width in pixels",
+ "crossAt": [
+  0.25,
+  0.75
+ ],
+ "crossAtSrc": "where along the sheet the pile crosses it",
+ "crossPast": 0.15,
+ "crossPastSrc": "how far past the sheet's edges the pile runs, as a share of its length",
+ "bandStep": 0.9,
+ "bandStepSrc": "the pile's blocks overlap a little",
+ "bandHalf": 0.6,
+ "bandHalfSrc": "a block's half length as a share of its width",
+ "stripe": [
+  0.013,
+  0.007
+ ],
+ "stripeSrc": "the cardboard's faint corrugation stripes, cycles a pixel across and down",
+ "lightMin": 0.35,
+ "lightMinSrc": "no part of the photo darker than this share of the light",
+ "blob": [
+  300,
+  700
+ ],
+ "blobSrc": "a soft shadow over part of the photo: its radius in pixels",
+ "blobDepth": 0.25,
+ "blobDepthSrc": "the soft shadow darkens by up to this share",
+ "setKinds": [
+  8,
+  60
+ ],
+ "setKindsSrc": "the sets drawn: this many kinds of piece (a pile like the owner's, small enough to render quickly)",
+ "copies": 3,
+ "copiesSrc": "up to this many of each piece drawn",
+ "tries": 200,
+ "triesSrc": "sets tried for one that LDraw can draw whole"
+}

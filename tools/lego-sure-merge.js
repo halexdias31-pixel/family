@@ -23,5 +23,8 @@ if (require.main === module) {
   /* --photo: the phone-photo parts (perspective, cast shadows). Measured, they are `photo`; measured but a gate unset, `photo` is null, and
      js/lego-check.js is then never sure (28 Dec: the sheet gates still publish, a phone photo is only ever stricter) */
   const ph = list('--photo'); if (ph.length) S.photo = merge(ph.map(read));
+  /* --edges: the sheet finder's gate (tools/lego-edges.js), the strictest (smallest) of its parts; a part missing or unset publishes nothing */
+  const ed = list('--edges'); if (ed.length) { const E = ed.map(read); if (E.some(e => !e || typeof e.outside !== 'number')) { console.error('lego-sure-merge: an edges part is missing or set no gate: nothing published'); process.exit(1); }
+    S.edges = { outside: Math.min(...E.map(e => e.outside)), photos: E.reduce((t, e) => t + e.photos, 0), right: E.reduce((t, e) => t + e.right, 0), wrong: E.reduce((t, e) => t + e.wrong, 0), none: E.reduce((t, e) => t + e.none, 0), parts: E.length }; }
   fs.writeFileSync(out, JSON.stringify(S)); console.log('lego-sure-merge: ' + JSON.stringify(S));
 }

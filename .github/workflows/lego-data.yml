@@ -122,8 +122,36 @@ jobs:
           name: gates-${{ matrix.part.name }}
           path: gates-${{ matrix.part.name }}.json
           retention-days: 2
+  edges:
+    # the sheet finder's gate on rendered sheet-in-box photos (tools/lego-edges.js), three seed ranges side by side
+    needs: join
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        from: [1, 51, 101]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: joined
+      - name: Measure the sheet finder
+        run: |
+          tar -xzf derived.tgz -C data
+          mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
+          node tools/lego-edges.js --ldraw ../ldraw/ldraw --from ${{ matrix.from }} --n 50 --out edges-${{ matrix.from }}.json
+          test -s edges-${{ matrix.from }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edges-${{ matrix.from }}
+          path: edges-${{ matrix.from }}.json
+          retention-days: 2
   publish:
-    needs: measure
+    needs: [measure, edges]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -139,7 +167,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tar -xzf art/joined/derived.tgz -C data
-          node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-[0-9]*/gates-*.json --photo art/gates-sheet-photo/gates-*.json --textured art/gates-tex-*/gates-*.json
+          node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-[0-9]*/gates-*.json --photo art/gates-sheet-photo/gates-*.json --textured art/gates-tex-*/gates-*.json --edges art/edges-*/edges-*.json
           tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
           gh release view rebrickable-data >/dev/null 2>&1 || gh release create rebrickable-data --title "Rebrickable data (derived, weekly)" --notes "Built by .github/workflows/lego-data.yml from cdn.rebrickable.com public downloads. Not source."
           gh release upload rebrickable-data rebrickable.tgz --clobber
