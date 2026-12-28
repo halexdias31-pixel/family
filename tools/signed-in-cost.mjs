@@ -36,8 +36,16 @@ B().$('(c => { docketWrite_(' + JSON.stringify(F.USERS.admin.personId) + ', JSON
 const post = o => { C.calls = 0; C.cells = 0; C.svc = 0; const t = Date.now(), out = B().doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); return { ms: Date.now() - t, calls: C.calls, cells: C.cells, svc: C.svc, kb: Math.round(out.length / 1024), d: JSON.parse(out) }; };
 const signIn = () => post({ action: 'verifyLogin', email: F.USERS.admin.handle, name: F.USERS.admin.handle, pin: F.PIN, payload: 1 });
 const r = signIn(); cache.delete('LEDGER_STAMP'); /* a minute later: the stamp is looked up again */ const again = signIn(); /* the first on a cold cache; again as a phone signs in a second time, the caches warm */
+/* A THEN B ON THE SAME WARM CACHES (coordinator, 28 Dec: a kept copy must never reach another person): a second person signs in right after */
+const signB = () => post({ action: 'verifyLogin', email: F.USERS.child.handle, name: F.USERS.child.handle, pin: F.PIN, payload: 1 });
+const b1 = signB(); signIn(); /* (B's first sign-in writes its own first rows: then A once more on those caches, and B again) */ const b = signB(), bp = b.d.payload || null;
+const b1p = b1.d.payload || {}, diff = Object.keys(b1p).filter(k => !['cached', 'migrated', 'asks', 'entries'].includes(k) && JSON.stringify(b1p[k]) !== JSON.stringify((bp || {})[k]));
+const aDock = JSON.stringify(((again.d.payload || {}).asks || {})['docket:fetch'] || ''), bText = JSON.stringify(bp || {});
+const sameKey = B().$('payloadKey_({}, ' + JSON.stringify(F.USERS.admin.personId) + ') === payloadKey_({}, ' + JSON.stringify(F.USERS.child.personId) + ')');
+const leak = sameKey ? 'two people keep their payloads under one key' : diff.length ? 'the second person was sent the first\'s ' + diff.join(', ') : !bp ? 'no payload for the second person' : bp.familyFor !== F.USERS.child.personId ? 'the second person was sent the payload of ' + (bp.familyFor === F.USERS.admin.personId ? 'the first' : 'nobody')
+  : aDock.length > 200 && bText.includes(aDock) ? "the first person's Docket rode on the second's payload" : '';
 const p = r.d.payload || null, part = k => (p && p[k] ? Math.round(JSON.stringify(p[k]).length / 1024) : 0);
 if (process.env.SIGNED_COST_DUMP) require("fs").writeFileSync(process.env.SIGNED_COST_DUMP, JSON.stringify(p));
 process.stdout.write(JSON.stringify({ signedIn: !!r.d.success, payload: !!p, asks: p ? Object.keys(p.asks || {}).filter(k => p.asks[k] && p.asks[k].success) : [],
   forMe: !!p && p.familyFor === F.USERS.admin.personId, thingsRows: bk.tabs.tasks.v.length, ms: r.ms, calls: r.calls, cells: r.cells, svc: r.svc, kb: r.kb,
-  answersKb: part("submissions"),  setupKb: part('setup'), againCalls: again.calls, againCells: again.cells, againSvc: again.svc, againMs: again.ms, againKept: !!(again.d.payload && again.d.payload.cached) }));
+  answersKb: part("submissions"),  setupKb: part('setup'), againCalls: again.calls, againCells: again.cells, againSvc: again.svc, againMs: again.ms, againKept: !!(again.d.payload && again.d.payload.cached), leak }));
