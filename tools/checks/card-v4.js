@@ -5,6 +5,7 @@
    (js/shell.js aidTags_); (5) no calculator button (kinds.json actions; the calculator is its own task under Task › Tool); (6) a tag is as
    big as what it holds: no tag made wide but a picture and the typeable notes (css/020-base.css). Planted: each undone. because: should.once+site.form */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 const PILL = (is, o) => '<' + is + (o && o.data && o.data.t ? ' t=' + o.data.t : '') + '>' + (o.html != null ? [].concat(o.html).filter(Boolean).join('') : o.text != null ? String(o.text) : '') + '</' + is + '>';
 function run(read, tracked, plant) {
@@ -14,7 +15,7 @@ function run(read, tracked, plant) {
   if (p === 'markone') sh = sh.replace("[c.got || (c.none ? '0' : ''), c.of].filter(Boolean)", "[[c.got || (c.none ? '0' : ''), c.of].filter(Boolean).join(' ')]");
   if (p === 'markfirst') sh = sh.replace("bare ? '' : doneTags_(x), ", '').replace("P.words.length || body.length ? pill_('reading'", "doneTags_(x), P.words.length || body.length ? pill_('reading'");
   if (p === 'aids') sh = sh.replace(' bare ? [] : aidTags_(x),', '');
-  if (p === 'calc') kinds = kinds.replace('"value": [{"word": "read-aloud"', '"value": [{"word": "calculator", "tap": "calc", "ask": true}, {"word": "read-aloud"');
+  if (p === 'calc') kinds = ST.edit(kinds, j => { if (j.actions.value[0].word === 'read-aloud') j.actions.value.unshift({ word: 'calculator', tap: 'calc', ask: true }); });
   if (p === 'wide') css = css.replace('{ flex: 0 1 auto; max-width: 100%;', '{ flex: 1 1 100%; max-width: 100%;');
   const out = [];
   /* (1) NO INVENTED INITIAL */

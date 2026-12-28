@@ -4,6 +4,7 @@
    (tools/fixtures/sees-matrix-backend.json "~task money") sends price and costs to the maker, the person shared with and the person named alike.
    Planted: the maker list back; a maker gate in sees_; the grid capturing a hidden price. because: owner */
 'use strict';
+const ST = require('../lib/schema-text.js');
 function run(read, tracked, plant) {
   const get = f => { const t = read(f); return plant && plant.file === f ? plant.edit(t) : t; }, out = [];
   const S = JSON.parse(get('data/settings/schema.json'));
@@ -18,7 +19,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a task\'s money is hidden from somebody on the task', pass: 'a task\'s money goes to everybody on it',
-  breaks: [{ what: 'maker list back', file: 'data/settings/schema.json', edit: t => t.replace('"sees": {', '"sees": {"maker": {"details": ["price"]}, ') },
+  breaks: [{ what: 'maker list back', file: 'data/settings/schema.json', edit: t => ST.edit(t, j => ST.first(j.sees, 'maker', { details: ['price'] })) },
     { what: 'maker gate in sees_', file: 'js/access.js', edit: t => t + '\nconst makerOnly_ = () => true;' },
     { what: 'party by id alone', file: 'js/access.js', edit: t => t.replace('ids = myIds_(u);', 'ids = [(u || {}).id];') },
     { what: 'site grid hides price from the tutor', file: 'tools/fixtures/sees-matrix.json', edit: t => t.replace(/("priced"[^\n]*"tutor":\[true,")/, '$1price') },

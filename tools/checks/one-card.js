@@ -5,6 +5,7 @@
    The Docket's task is drawn by it too (owner, 7 Dec: tickPills_ folded into card_); no item path is left outside it.
    tools/checks/body-content.js draws every kind held through card_. Planted: a tutor's card of its own back; a kind's `face` back. because: should.once */
 'use strict';
+const ST = require('../lib/schema-text.js');
 /* where taskCardOf_ may be called: the one card, then the cards that draw no item, each by the function or line it is in */
 const ALLOWED = [
   { file: 'js/shell.js', in: 'card_', why: 'the one card' },
@@ -14,7 +15,7 @@ const ALLOWED = [
   { file: 'js/view.js', has: "return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY TASK', "const tutorCard_ = x => taskCardOf_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY TASK"),
-  data: t => t.replace('\n  "person": {', '\n  "person": {\n   "card": {"face": {"photo": ["image"]}},') };
+  data: t => ST.edit(t, j => ST.first(j.kinds.person, 'card', { face: { photo: ['image'] } })) };
 function faults(read, plant) {
   const out = [], files = ['js/shell.js', 'js/view.js', 'js/learn.js', 'js/sign.js', 'js/store.js', 'js/access.js', 'js/core.js'];
   files.forEach(f => { let src; try { src = read(f); } catch (e) { return; } if (plant === 'face' && f === 'js/shell.js') src = PLANTS.face(src);

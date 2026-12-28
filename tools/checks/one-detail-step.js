@@ -3,6 +3,7 @@
    "Does not matter" is drawn once per detail (js/shell.js nextRows_), and Exam board reads the row's exam_board only, never its company
    (schema.json exam_board's part examBoard: boardOf_). Planted: the kinds' details all returned; a second Does not matter; the board read off the company. because: site.form */
 'use strict';
+const ST = require('../lib/schema-text.js');
 /* ONE DETAIL, RUN (15 Dec): on the guest's page (jsdom), six made-up tasks that two details (category, subject) both split; nextStepsNow_
    offers one group of one detail. Planted: every detail in view returned. */
 const PAGE_PLANTS = ['', 'one'];
@@ -21,7 +22,7 @@ const ONE = "return best ? [Object.assign([{ step: best[0], values: [...new Set(
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   const view = read('js/view.js').replace(p === 'boardco' ? "[].concat(x.exam_board == null ? [] : x.exam_board)" : '\0', "[].concat(x.exam_board || x.company || [])");
-  let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = kinds.replace('"from": "boardOf_"', '"from": "sourceOf_"');
+  let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = ST.edit(kinds, j => { j.kinds.task.details.exam_board.parts.examBoard.from = 'sourceOf_'; });
   { const g = got(p === 'one' ? 'one' : ''); if (!g || g.error) out.push('the page did not open or nextStepsNow_ threw: ' + ((g && g.error) || ''));
     else if (g.got.length !== 1 || g.got[0].length !== 1) out.push('a step offers more than one detail (js/view.js nextStepsNow_): ' + JSON.stringify(g.got)); }
   /* ONE DOES NOT MATTER PER DETAIL (15 Dec: nextRows_'s guard against a second was dead and went): a step is one detail (above), and no path's own
@@ -32,7 +33,7 @@ function run(read, tracked, plant) {
     if (!files.length) out.push('no path file built (data/q/path): run node tools/build.js --fast');
     const twice = files.filter(j => { const fs2 = (j.rows || []).map(r => r.f); return new Set(fs2).size !== fs2.length; }).length;
     if (twice) out.push(twice + ' path file(s) hold a detail twice, so a step would draw Does not matter twice (js/shell.js nextRows_)'); }
-  if (!/"examBoard": \{ "part": "say", "from": "boardOf_"/.test(kinds)) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
+  if (!(eb => eb && eb.part === 'say' && eb.from === 'boardOf_')(((((JSON.parse(kinds).kinds.task.details.exam_board || {}).parts) || {}).examBoard))) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
   { const fn = (/^function boardOf_\([^)]*\) \{[^\n]*/m.exec(view) || [''])[0], B = {};
     try { require('vm').runInNewContext(fn + '; this.r = [boardOf_({ exam_board: "AQA" }).say, boardOf_({ company: "Corbett Maths" }).say, [].concat(boardOf_({ exam_board: ["AQA", "Edexcel"] }).say).join("+")].join("|");', B); } catch (e) { B.r = 'throws ' + e.message; }
     if (B.r !== 'AQA||AQA+Edexcel') out.push('boardOf_ reads more than exam_board (a maker is no board): ' + B.r); }

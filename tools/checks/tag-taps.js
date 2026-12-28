@@ -3,6 +3,7 @@
    js/sign.js signCard_); on a made-up page a task's pill typed "done" and Enter marks it done; the Sign in card's pill takes Enter (js/sign.js).
    Planted: Enter not saving; Submit back. because: should.once+site.form */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });"),
   nowrite: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }"),
@@ -20,11 +21,11 @@ async function page(plant) {
 }
 const PAGE_PLANTS = ['', 'noenter', 'plaintap', 'nowrite', 'marktap', 'qnoattempt'];
 function faults(read, plant) {
-  const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "read-aloud"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "read-aloud"') : require('../lib/kinds-text.js').text(read);
+  const out = []; let kinds = require('../lib/kinds-text.js').text(read); if (plant === 'submitback') kinds = ST.edit(kinds, j => { if (j.actions.value[0].word === 'read-aloud') j.actions.value.unshift({ word: 'submit', tap: 'submit' }); });
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
-  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "send", "tap": "send"}', '{"word": "sendable", "tap": "send"}');
+  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = ST.edit(K2, j => { ST.tag(j, 'send').word = 'sendable'; });
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
   /* A PICTURE: full size */
   const pt = (/^const cardPicTag_ = [^\n]*/m.exec(sh) || [''])[0], P = { pill_: (is, o) => is + ' ' + JSON.stringify(o.attrs), sayRaw_: () => 'Full size' };

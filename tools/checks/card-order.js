@@ -4,6 +4,7 @@
    a card's pictures lead it (card_ `lead`, view.js taskCardOf_); a length's parts are one tag each, each number with its unit (js/learn.js);
    every tool an ordinary tag, Share last (kinds.json actions). Planted: each undone. because: should.once+site.form */
 'use strict';
+const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 /* THE ORDER AS THE SITE DRAWS IT (14 Dec: these were demands for lines of code by their text): the rich made-up cards (tools/fixtures/rich-cards.js)
    drawn by card_ in a page: their tags in the one order (cardRank_ never falls before the mark), a photo first, no how-soon tag. The planted
@@ -42,7 +43,7 @@ function run(read, tracked, plant) {
   if (p === 'soonfirst') sh = sh.replace(' + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000;', ';');
   if (p === 'noweekword') ln = ln.replace("x ? tickDayWord_(x, m, t0, d0) : ", '');
   if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*').replace('while (i < ts.length && gone(ts[i])) i++; return ts.slice(i).join', 'return ts.filter(t => !gone(t)).join') /* a said unit cut from anywhere */;
-  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "send", "tap": "send"}]', ']').replace('"value": [{"word": "read-aloud"', '"value": [{"word": "send", "tap": "send"}, {"word": "read-aloud"');
+  if (p === 'sharefirst') kinds = ST.edit(kinds, j => { const L = j.actions.value, i = L.findIndex(a => JSON.stringify(a) === '{"word":"send","tap":"send"}'); if (i === L.length - 1) { L.pop(); if (L[0] && L[0].word === 'read-aloud') L.unshift({ word: 'send', tap: 'send' }); } });
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
   const O = (K.details || {}).cardOrder || {};
   if (JSON.stringify(O.order) !== JSON.stringify(['picture', 'name', 'when', 'length', 'people', 'place', 'subject', 'link', 'words', 'done', 'notes', 'share'])) out.push('kinds.json details.cardOrder is not the one order');
