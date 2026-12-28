@@ -24,10 +24,11 @@ function picks(few, half, part) {
   const mid = Math.ceil(out.length / 2), these = half === 2 ? out.slice(mid) : out.slice(0, mid);
   return few ? these.slice(0, 3) : these.filter((t, i) => !part || i % 2 === part - 1);
 }
-async function page(plant, half, part) {
-  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant, half, part));
-  const ready = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 };
-  /* FIRST, EACH PICKED TEMPLATE'S FIRST QUESTION AND THE ADDRESS OF ITS SET (every slice in hand, once) */
+/* FIRST, ONCE FOR THE HALF, EACH PICKED TEMPLATE'S FIRST QUESTION AND THE ADDRESS OF ITS SET (28 Dec: every page found these afresh, each with
+   every slice in hand, ~2.8 GB a page, four at once on the runner; this page holds no plant, so its answer is the same for all): `--one`. */
+const READY = { as: 'student', ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 300 };
+async function ones(half) {
+  const SB = require('../lib/site-browser.js'), want = new Set(picks(false, half)), ready = READY;
   const pg = await SB.open(ready);
   const ONE = await pg.evaluate(async ([W, F]) => { learnLoad_(); while (!LEARN.index) await new Promise(r => setTimeout(r, 100));
     LEARN.use = null; const n = LEARN.index.slices.length; for (let i = 0; i < n; i += 8) await Promise.all([...Array(Math.min(8, n - i)).keys()].map(j => learnSlice_(i + j)));
@@ -36,8 +37,12 @@ async function page(plant, half, part) {
       F.forEach(f => { const d = detailDef_(f), w = d && detailOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
       q.push('paperSide=Question'); out[k] = { row_id: T.row_id, question: String(T.question), marks: Number(T.marks) || 1, at: q.join('&') }; });
     return out; }, [[...want], ADDR_FIELDS]);
-  await pg.close();
-  const faults = [...want].filter(k => !ONE[k]).map(k => k + ': no question of it in the library');
+  await pg.close(); SB.closeAll && SB.closeAll(); return ONE;
+}
+async function page(plant, half, part, one) {
+  const SB = require('../lib/site-browser.js'), want = new Set(picks(!!plant, half, part)), ready = READY, ONE = {};
+  Object.keys(one || {}).forEach(k => { if (want.has(k)) ONE[k] = one[k]; });
+  const faults = plant || part === 2 ? [] : picks(false, half).filter(k => !ONE[k] && !(one || {})[k]).map(k => k + ': no question of it in the library'); /* said once, by the clean walk's first page */
   /* THEN A FRESH PAGE, AS A STUDENT: each set's address, its question's number tapped, the card read, its key typed and Enter */
   const p2 = await SB.open(Object.assign({ js: PLANTS[plant] }, ready));
   await p2.evaluate(O => { window.__one = O; if (!window.CSS || !CSS.escape) window.CSS = Object.assign(window.CSS || {}, { escape: t => String(t).replace(/["\\\]\[]/g, '\\$&') }); /* jsdom has none; a browser has */ }, ONE);
@@ -78,9 +83,13 @@ async function page(plant, half, part) {
   await p2.close(); SB.closeAll && SB.closeAll();
   return { n: Object.keys(ONE).length, faults };
 }
+const ONES_ = {};
 function faults(plant, file, half) {
-  const h = half || 1, PO = require('../lib/pages-at-once.js'), all = [{ plant: '', half: h, part: 1 }, { plant: '', half: h, part: 2 }].concat(BREAKS.map(b => ({ plant: b.p, half: h })));
-  const ins = plant ? [{ plant: plant.p, half: h }] : all.slice(0, 2), os = []; /* every page at once */
+  const h = half || 1, PO = require('../lib/pages-at-once.js');
+  if (!ONES_[h]) { const r = require('child_process').spawnSync(process.execPath, [__filename, '--one'], { input: JSON.stringify({ half: h }), encoding: 'utf8', timeout: 170000, maxBuffer: 1 << 26 });
+    try { ONES_[h] = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; } }
+  const one = ONES_[h], all = [{ plant: '', half: h, part: 1, one }, { plant: '', half: h, part: 2, one }].concat(BREAKS.map(b => ({ plant: b.p, half: h, one })));
+  const ins = plant ? [{ plant: plant.p, half: h, one }] : all.slice(0, 2), os = []; /* every page at once */
   for (const x of ins) { const r = PO.page(file || __filename, x, all); try { os.push(JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; } }
   if (!plant) console.log('gen-render: ' + os.reduce((n, o) => n + o.n, 0) + ' generated templates opened on their cards (half ' + h + ')');
   return [].concat(...os.map(o => o.faults));
@@ -94,5 +103,7 @@ module.exports = { RAW,
   ADDR_FIELDS, page, faults,
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (j => page(j.plant, j.half, j.part))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (j => page(j.plant, j.half, j.part, j.one))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module && process.argv[2] === '--one') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => ones(JSON.parse(s).half).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('gen-render: ' + x)); process.exit(f.length ? 1 : 0); }

@@ -59,7 +59,7 @@ async function page(plant) {
 /* EVERY PAGE AT ONCE (CI, 28 Dec: one page after another ran shards out of their 6 minutes): the clean page and each planted one asked for
    together on the first call (SB.pages, side by side, each kept, each still time-boxed at PAGE_MS). */
 function faults(plant) {
-  const K = [''].concat(Object.keys(PLANTS)), s = require('../lib/site-browser.js').pages(__filename, K.map(p => ({ plant: p })), 3, PAGE_MS)[K.indexOf(plant && plant.kind || '')];
+  const K = [''].concat(Object.keys(PLANTS)), s = require('../lib/site-browser.js').pages(__filename, K.map(p => ({ plant: p })), 2, PAGE_MS)[K.indexOf(plant && plant.kind || '')];
   if (!s || s.error) return ['the page did not open or finish: ' + String(s && s.error).slice(0, 300)];
   if (s.none) return ['no question card was drawn'];
   const out = [], B = s.before, A = s.after, G = s.again;

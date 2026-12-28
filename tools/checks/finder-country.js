@@ -46,7 +46,7 @@ async function page(plant) {
    page are asked for together on the first call (SB.pages, side by side, each kept), so the run and its breaks share that one round. */
 const KINDS = ['', 'views', 'within', 'says', 'typed'], STEP_ONLY = ['views', 'typed'];
 function faults(plant) {
-  const k = plant && plant.kind || '', all = require('../lib/site-browser.js').pages(__filename, KINDS.map(p => ({ plant: p })), 3), s = all[KINDS.indexOf(k)];
+  const k = plant && plant.kind || '', all = require('../lib/site-browser.js').pages(__filename, KINDS.map(p => ({ plant: p })), 2), s = all[KINDS.indexOf(k)];
   if (!s || s.error) return ['the page did not open: ' + String(s && s.error).slice(0, 300)];
   const out = [], w = want();
   [['the Country step offers', s.offered], ['the page reads the countries as', s.own]].forEach(([say, got]) => { if (JSON.stringify(got) !== JSON.stringify(w)) out.push(say + ' ' + JSON.stringify(got) + ', the views that exist give ' + JSON.stringify(w)); });
