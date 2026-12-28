@@ -10,15 +10,20 @@ async function page(plant) {
   if (plant && files[0] && files[0].rows[0]) files[0].rows[0].v = files[0].rows[0].v.concat(['No such value at all']);
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnLoad_ === 'function' && !!document.querySelector('#s-stuff'), timeout: 90000 });
-  try { return await (await pg.evaluate(async files => { const wait = ms => new Promise(r => setTimeout(r, ms));
+  try { return await (await pg.evaluate(async ([files, plant]) => { const wait = ms => new Promise(r => setTimeout(r, ms));
     learnLoad_(); while (!LEARN.index) await wait(100); LEARN.use = null; const n = LEARN.index.slices.length;
     for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
     await learnLazyAsk_(Object.keys(LEARN.index.lazy || {})); /* and every group that comes when its step is chosen (js/learn.js learnLazyOn_) */
     const bad = []; let asked = 0;
-    for (const F of files) { const base = F.base.map(([detail, value]) => ({ detail, value }));
-      (F.rows || []).forEach(r => (r.v || []).forEach(v => { asked++; STUFF.filters = base.concat((F.pass || []).map(d => ({ detail: d, value: ANY_ }))).concat([{ detail: r.f, value: v }]); DETAIL_PAINT_++;
-        if (!kept_(screenAll_()).length) bad.push(F.base.map(c => c[1]).join(' › ') + ' › ' + r.f + '=' + v); })); }
-    return { files: files.length, asked, bad }; }, files)); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
+    /* A FILE'S RECORDS ONCE (CI, 28 Dec: each of ~210 choices filtered all ~60,000 records afresh, 0.3 s each, 100-220 s a page on the runner):
+       kept_ keeps a record by its own answers alone, so the records a file's base keeps are found once, and each choice is asked of them;
+       the same records are kept as if all were asked. */
+    /* the planted page asks only the file it planted in (its other files are the clean page's) */
+    for (const F of plant ? files.slice(0, 1) : files) { const base = F.base.map(([detail, value]) => ({ detail, value })).concat((F.pass || []).map(d => ({ detail: d, value: ANY_ })));
+      STUFF.filters = base; DETAIL_PAINT_++; const inBase = kept_(screenAll_());
+      (F.rows || []).forEach(r => (r.v || []).forEach(v => { asked++; STUFF.filters = base.concat([{ detail: r.f, value: v }]); DETAIL_PAINT_++;
+        if (!kept_(inBase).length) bad.push(F.base.map(c => c[1]).join(' › ') + ' › ' + r.f + '=' + v); })); }
+    return { files: files.length, asked, bad }; }, [files, !!plant])); } finally { await pg.close(); SB.closeAll && SB.closeAll(); }
 }
 function faults(plant) {
   const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!plant }), encoding: 'utf8', timeout: PAGE_MS });
