@@ -14,8 +14,8 @@ function scriptProps_() {
   if (PROPS_FACADE_) return PROPS_FACADE_;
   const S0 = PropertiesService.getScriptProperties(); let U0 = null;
   try { U0 = typeof PropertiesService.getUserProperties === 'function' ? PropertiesService.getUserProperties() : null; } catch (e) { U0 = null; }
-  if (!U0 || U0 === S0) return S0; /* (a test's made-up store with one side only, or one store for both) */
-  if (!propsMove_(S0, U0)) return S0; /* not moved yet (lock busy): this run reads and writes where everything still is */
+  if (!U0 || U0 === S0 || typeof S0.setProperties !== 'function' || typeof U0.getProperty !== 'function') return S0; /* (a test's made-up store with one side only, or one store for both) */
+  if (!propsMove_(S0, U0)) return (PROPS_FACADE_ = S0); /* not moved yet (lock busy): this run reads and writes where everything still is */
   const at = k => (propsReal_(k) ? S0 : U0);
   const merged = () => { const a = S0.getProperties(), b = U0.getProperties(), out = {};
     Object.keys(a).forEach(k => { out[k] = a[k]; }); Object.keys(b).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_) out[k] = b[k]; }); return out; };
@@ -39,10 +39,8 @@ function propsSplit_(all) { const keep = {}, move = {}; Object.keys(all || {}).f
 /* THE MOVE, once: copy, read back, then Script Properties written once with the real keys and anything not read back whole. */
 function propsMove_(S0, U0) {
   if (U0.getProperty(PROPS_MOVED_)) return true;
-  /* (the script lock itself, not withWriteLock_: that one's notes reach for properties, which would come back here) */
-  const lock = LockService.getScriptLock(); let held = false;
-  try { lock.waitLock(SHARED_SETTINGS.lockWait.block); held = true; } catch (e) { return false; /* not had: Script Properties still answer for this run; the next run moves */ }
-  try {
+  /* through the one write lock; its own notes use the script cache, never a property */
+  return !!withWriteLock_(() => {
     if (U0.getProperty(PROPS_MOVED_)) return true;
     const all = S0.getProperties(), sp = propsSplit_(all);
     if (Object.keys(sp.move).length) U0.setProperties(sp.move);
@@ -51,5 +49,5 @@ function propsMove_(S0, U0) {
     S0.setProperties(keep, true);
     U0.setProperty(PROPS_MOVED_, new Date().toISOString());
     return true;
-  } finally { if (held) lock.releaseLock(); }
+  }, { wait: SHARED_SETTINGS.lockWait.block, busy: () => false, keepPayload: true });
 }

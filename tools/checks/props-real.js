@@ -20,7 +20,7 @@ function faults(plant) {
   Object.assign(SP.s, { 'SUBS_AT:P-1': '1', GEN_KEYS_H_0: 'h', SEEN_backup_x: '2026-12-01', LEDGER_ID: 'made-up', STRIPE_KEY: 'PASTE_HERE', AUTH_PEPPER: 'made-up' });
   const done = JSON.parse($('PROPS_FACADE_ = null; return JSON.stringify(jobsDone_());'));
   if (!done || (done.pending || []).length) out.push('after the move jobsDone_ finds job(s) not done (they would run again): ' + ((done && done.pending) || []).slice(0, 3).join(', '));
-  const left = Object.keys(SP.s).filter(k => !/^(?:[A-Z0-9]+_)*(?:KEY|SECRET|TOKEN|SID|FROM|API|EMAIL|PEPPER|KID|ID)$/.test(k));
+  const real = new Set(JSON.parse($('return JSON.stringify(' + JSON.stringify(Object.keys(SP.s)) + '.filter(k => PROPS_REAL_RE.test(k)));'))), left = Object.keys(SP.s).filter(k => !real.has(k)); /* (the rule read from props.gs itself) */
   if (left.length) out.push('the move left ' + left.length + ' bookkeeping key(s) in Script Properties, e.g. ' + left[0]);
   if (SP.s.LEDGER_ID !== 'made-up' || SP.s.STRIPE_KEY !== 'PASTE_HERE') out.push('a real key left Script Properties');
   $("scriptProps_().setProperty('MIGRATED_new-job', 'x');");
