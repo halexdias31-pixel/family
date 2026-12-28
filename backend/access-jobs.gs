@@ -16,6 +16,10 @@ const MIGRATIONS = [
   { id: 'test-print-28dec', proof: () => proofTestPrint_(), retry: true,
     what: 'one one-page PDF, "@family test print", sent once to the owner\'s printer (the Script Property EPSON_PRINT_EMAIL); the address never said',
     run: () => tpRun_() },
+  /* THE OWNER'S DRIVE TIDIED AGAIN, INSIDE ITS FOLDERS (owner, 28 Dec: "organise ALLLLLL"): access-job-driveTidyTwo28Dec.gs, from a second private plan file; move and rename only. */
+  { id: 'drive-tidy-2-28dec', proof: () => proofDriveTidyTwo_(), retry: true,
+    what: 'the owner\'s Drive tidied inside its folders from his second private plan file: the listed entries renamed, then moved into their folder paths (made where missing; never a kept or @family entry), then the plan file trashed; counts only',
+    run: () => dt2Run_() },
   /* THE OWNER'S DRIVE TIDIED (owner, 28 Dec): access-job-driveTidy28Dec.gs, from a private plan file in his Drive; move and rename only. */
   { id: 'drive-tidy-28dec', proof: () => proofDriveTidy_(), retry: true,
     what: 'the owner\'s Drive tidied from his private plan file: folders made in My Drive, the listed files and folders moved and renamed (never a kept or @family entry), then the plan file trashed; counts only',
