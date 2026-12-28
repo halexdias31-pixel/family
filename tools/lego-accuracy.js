@@ -53,6 +53,8 @@ const KNOWN = new Map(), knownRefs = I => KNOWN.get(I) || (KNOWN.set(I, (() => {
 const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
 // --camera <mm>: the phone that high over the sheet, in perspective (tools/lego-render.js camH, in LDU); --shadow: the key light casts shadows
 const CAM = arg('--camera', null) ? +arg('--camera') / R_.LDU_MM : 0, SHADOW = process.argv.includes('--shadow');
+// --ramp <low>: the light falls off across each photo to this share at its darkest, in a random direction (tools/lego-render.js opt.ramp)
+const RAMP = arg('--ramp', null) == null ? null : +arg('--ramp');
 const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
 console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
@@ -83,7 +85,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
         for (let tr = 0; tr < 8; tr++) { seed = SEED * 7919 + test.indexOf(s) * 131 + b * 17 + k * 1000 + tr * 100003;
           pl = R_.layout(mine, getTris, opt, seed); if (pl.length === mine.length || k === 0) break; }
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
-        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom, camH: CAM, shadow: SHADOW, lightAz: SHADOW ? R_.rng(seed + 1)() * 2 * Math.PI : null }), seed);
+        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom, camH: CAM, shadow: SHADOW, ramp: RAMP == null ? null : { low: RAMP, az: R_.rng(seed + seed)() * 2 * Math.PI }, lightAz: SHADOW ? R_.rng(seed + 1)() * 2 * Math.PI : null }), seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
         // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;

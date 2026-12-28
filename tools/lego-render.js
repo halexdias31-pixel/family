@@ -114,7 +114,9 @@ function render(placed, colours, opt, seed) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
     let v = 0; for (let j = 0; j < SS; j++) for (let ii = 0; ii < SS; ii++) { const i = (y * SS + j) * W + x * SS + ii; v += col[i * 3 + k] * (1 - (id[i] < 0 ? 0.35 : 0.55) * ao[i]) * (1 - SHADOW * shadow[i]); }
     const noise = (R2() + R2() + R2() - 1.5) * NOISE;
-    out[(y * w + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(LIGHT * v / (SS * SS) + noise)));
+    // LIGHT FALLING OFF ACROSS THE PHOTO (opt.ramp {az, low}, 28 Dec: the owner's sheet darker at one end): the light from low to full along az
+    const rp = opt.ramp ? opt.ramp.low + (1 - opt.ramp.low) * (0.5 + 0.5 * (Math.cos(opt.ramp.az) * (2 * x / w - 1) + Math.sin(opt.ramp.az) * (2 * y / h - 1)) / Math.SQRT2) : 1;
+    out[(y * w + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(rp * LIGHT * v / (SS * SS) + noise)));
   }
   // TRUTH: each piece's pixels' centre in the output image.
   const truth = placed.map((pl, pi) => { let sx = 0, sy = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (id[y * W + x] === pi) { sx += x; sy += y; n++; }
