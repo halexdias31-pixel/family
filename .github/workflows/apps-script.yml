@@ -166,11 +166,6 @@ jobs:
           node -e 'const c=require("crypto"),k=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
             require("fs").writeFileSync("backend/ci-key.gs","/* GENERATED at deploy (apps-script.yml): never committed. */\nconst CI_KEY_HASH = \x27"+c.createHash("sha256").update(k).digest("hex")+"\x27;\n")'
 
-      # A ONE-OFF JOB EXPIRES BY ITSELF: the jobs the live backend reports done (`?jobs=proven`) are stripped from this copy, never committed.
-      - name: Strip the proven one-off jobs
-        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
-        run: node tools/jobs-proven.js
-
       - name: Copy the shared js/ files into backend/
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: |
@@ -194,6 +189,14 @@ jobs:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
         run: node tools/apps-script-gate.js >> "$GITHUB_OUTPUT"
+
+      # A ONE-OFF JOB EXPIRES BY ITSELF: the jobs the live backend reports done (`?jobs=proven`) are stripped from this copy, never committed.
+      # AFTER THE GATE, AND ONLY WHEN IT GOES AHEAD (28 Dec, 180 of 200): the strip depends on a live answer, so hashed before it a flaky or
+      # newly proven answer changed the hash with no change in the repo and minted a version. The `h:` hash is of the repo's backend; a
+      # proven job (a no-op once proven) leaves with the next real change.
+      - name: Strip the proven one-off jobs
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
+        run: node tools/jobs-proven.js
 
       - name: Push backend/ (and the shared js/ files) to Apps Script
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
