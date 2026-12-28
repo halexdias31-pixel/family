@@ -49,6 +49,8 @@ const REFS = arg('--refs', null), refs = [];
 if (REFS) fs.readdirSync(REFS).filter(f => f !== 'index.json').forEach(f => JSON.parse(fs.readFileSync(path.join(REFS, f))).forEach(r => refs.push(Rec.unpack(r))));
 else { const { refsOf } = require('./lego-refs.js'); libParts.forEach(p => refsOf(p, getTris, colours).forEach(m => refs.push(Rec.unpack(Rec.pack(p, m))))); }
 const mmPerPx = 0.4 / R_.DEFAULTS.scale, opt = R_.DEFAULTS;
+// --camera <mm>: the phone that high over the sheet, in perspective (tools/lego-render.js camH, in LDU); --shadow: the key light casts shadows
+const CAM = arg('--camera', null) ? +arg('--camera') / R_.LDU_MM : 0, SHADOW = process.argv.includes('--shadow');
 const libSize = REFS ? new Set(refs.map(r => r.part)).size : libParts.length;
 console.log(`references: ${refs.length}`);
 const pal = Rec.palette(colours);
@@ -79,7 +81,7 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
         for (let tr = 0; tr < 8; tr++) { seed = SEED * 7919 + test.indexOf(s) * 131 + b * 17 + k * 1000 + tr * 100003;
           pl = R_.layout(mine, getTris, opt, seed); if (pl.length === mine.length || k === 0) break; }
         if (k === 0 && pl.length < mine.length) { const inBox = new Set(pl.map(x => x.piece)); queue.unshift(...mine.filter(x => !inBox.has(x))); mine = mine.filter(x => inBox.has(x)); }
-        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom }), seed);
+        const zoom = NORULER ? ZOOM[0] * Math.pow(ZOOM[1] / ZOOM[0], R_.rng(seed)()) : 1, r = R_.render(pl, colours, Object.assign({}, opt, { surface: SURF.at, light: SURF.light, scale: opt.scale * zoom, camH: CAM, shadow: SHADOW }), seed);
         if (PNG) { fs.mkdirSync(PNG, { recursive: true }); fs.writeFileSync(path.join(PNG, `${s}-b${b + 1}-s${k + 1}.png`), R_.png(r.w, r.h, r.rgb)); }
         // --table: the sheet lies on a darker table (a border the square root of the photo's height wide, in LEGO's own Dark Tan), so the A4 mode is measured as a real photo has it
         let img = { w: r.w, h: r.h, data: r.rgb, ch: 3 }, sheet = null;
