@@ -34,7 +34,11 @@ function run(read, tracked, plant) {
   const was = new Map(src.map(r => [r.row_id, r.name]));
   built.forEach(r => { const w = was.get(r.row_id); if (typeof w === 'string' && w !== r.name && C.decode(w).toLowerCase() === String(r.name).toLowerCase()) add('a name recased from its source', r.row_id, w + ' -> ' + r.name); });
   icons.forEach(r => { if (!C.isCentury(r.century)) add('a century that is a year or a range', r.id, r.century); });
+  /* REFUSED AT IMPORT (tools/lib/library-schema.js validate, which tools/content.js import and library split call through refuse): each planted
+     unclean row is a fresh problem, so nothing is written. */
+  const SC = require('../lib/library-schema.js'), IMP = [PL[0], { row_id: 'D-PLANT-4', paper_id: 'PLANT-4', kind: 'document', name: 'Cell biology (AQA)', exam_board: 'AQA', active: 'True' }];
+  IMP.forEach(r => { const probs = plant && plant.p === 'accept' ? [] : SC.validate(r, 'questions').filter(x => x.rule === 'clean'); if (!probs.length) add('an unclean row not refused at import', r.row_id, r.name || r.topics); });
   return Object.keys(bad).map(k => k + ': ' + bad[k].length + ' (' + bad[k].slice(0, 3).join('; ') + ')');
 }
 module.exports = { guards: 'rows', run, fail: 'the built library holds broken names', pass: 'every built name is clean: no entity, scrap, glued parent, maker, statement name, recasing or bad century',
-  breaks: [{ what: 'the rows built without the rules', p: 'raw' }] };
+  breaks: [{ what: 'the rows built without the rules', p: 'raw' }, { what: 'the schema accepting an unclean row at import', p: 'accept' }] };
