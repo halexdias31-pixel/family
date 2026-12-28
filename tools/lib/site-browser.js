@@ -98,11 +98,11 @@ function fixtureAnswer(q, user) {
   return { success: true, todo: { v: 1, lists: [{ name: 'Docket', tasks: [{ title: 'Pack the kit bag' }, { title: 'Water the plants', when: d }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] }, shared: [ls] };
 }
 
-let shared = false, srv = null, base = '';
+let shared = false, srv = null, base = '', SERVING_ = null;
 
 /* THE STATIC SERVER, on a free port. */
 function serve() {
-  if (srv) return Promise.resolve(base);
+  if (srv) return SERVING_; /* the one listen, awaited by every page (pages now open a seat apart, not in one tick) */
   const lib = require('./lib-full.js');
   srv = http.createServer((q, s) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
@@ -118,7 +118,7 @@ function serve() {
      after an answer, and this server closed an idle one after Node's 5 s default; a request sent on it as it closed came back ECONNRESET, and
      the site said No connection. The server keeps an idle socket longer than any client does, so it never closes one under a request. */
   srv.keepAliveTimeout = 120000; srv.headersTimeout = 125000;
-  return new Promise(ok => srv.listen(0, '127.0.0.1', () => { base = 'http://localhost:' + srv.address().port; ok(base); }));
+  return (SERVING_ = new Promise(ok => srv.listen(0, '127.0.0.1', () => { base = 'http://localhost:' + srv.address().port; ok(base); })));
 }
 
 /* NO BROWSER (owner, 30 Nov: no browser checks): the page is jsdom, the code the phone runs, with the few things a finger and a keyboard do
@@ -186,17 +186,17 @@ async function open(opts) { const T0 = performance.now(); const pg = await open0
    process that holds it; a seat whose process is gone is free) before its first page, and leaves it on exit. A process waits at most
    SEAT_WAIT_ ms, then opens anyway: a parent holding a seat while its child waits can never stall the run. */
 const SEATS_ = require('./page-seats.json'), SLOTS_ = Math.max(SEATS_.least, Math.floor(require('os').totalmem() / SEATS_.bytes)), SEAT_WAIT_ = SEATS_.waitMs;
-let SEAT_ = null;
+let SEAT_ = null, SEATS_N_ = 0;
 /* one seat taken: answers its release (a no-op once the wait ran out) */
 async function takeSeat() {
   const os = require('os'), dir = path.join(os.tmpdir(), 'family-page-seats'), alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-  fs.mkdirSync(dir, { recursive: true }); const until = performance.now() + SEAT_WAIT_, me = process.pid + ':' + Math.random();
+  fs.mkdirSync(dir, { recursive: true }); const until = performance.now() + SEAT_WAIT_, me = process.pid + ':' + (++SEATS_N_);
   while (performance.now() < until) {
     for (let i = 0; i < SLOTS_; i++) { const f = path.join(dir, String(i));
       try { fs.writeFileSync(f, me, { flag: 'wx' }); let gone = false; const free = () => { if (gone) return; gone = true; try { if (fs.readFileSync(f, 'utf8') === me) fs.unlinkSync(f); } catch (e) {} };
         process.on('exit', free); return free; }
       catch (e) { let pid = 0; try { pid = parseInt(fs.readFileSync(f, 'utf8'), 10); } catch (x) {} if (pid && !alive(pid)) { try { fs.unlinkSync(f); } catch (x) {} } } }
-    await wait(SEATS_.pollMs * (1 + Math.random()));
+    await wait(SEATS_.pollMs * (1 + (process.pid % SLOTS_) / SLOTS_)); /* processes apart by their pid, not by luck */
   }
   return () => {};
 }
