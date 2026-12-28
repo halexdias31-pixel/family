@@ -4,11 +4,11 @@
    (the owner's values), or stays as named reference data; it never comes back. A rule of tools/ci.js. */
 'use strict';
 const R = require('../lib/ratchet.js');
-const ALLOW = 3;
-const count = files => files.filter(f => /^data\/settings\/.+\.json$/.test(f) && f !== require('../lib/words-file.js').WORDS /* the words' old path, now settings.json words */).length;
+const ALLOW = 2;
+const count = files => files.filter(f => /^data\/settings\/.+\.json$/.test(f) && f !== require('../lib/words-file.js').WORDS /* the words' old path, now settings.json words */ && f !== require('../lib/schema-text.js').PATH /* the schema's old path, now settings.json oneSchema */).length;
 function run(text, tracked, plant) {
   const files = (plant && plant.files) ? tracked.concat(plant.files) : tracked, n = count(files), out = [];
-  if (n > ALLOW) out.push(n + ' json files under data/settings, more than the ' + ALLOW + ' allowed: fold the new one into data/settings/schema.json or settings.json');
+  if (n > ALLOW) out.push(n + ' json files under data/settings, more than the ' + ALLOW + ' allowed: fold the new one into data/settings/settings.json (its oneSchema for shape)');
   if (!(plant && plant.files) && n < ALLOW) R.allow('tools/checks/settings-count.js', n);
   return out;
 }
