@@ -85,3 +85,17 @@ module.exports.run = (text, tracked, plant) => { const bad = _run5(text, tracked
   if (!t || t.agree !== 0.7 || t.margin !== 0.1 || t.tol.completeAt !== 0 || t.tol.incompleteAbove !== 5 || M([{ agree: 0.5, margin: null, tol: {} }])) bad.push('tools/lego-sure-merge.js: the textured gates are not the strictest of every run, or a run with a gate unset still made them');
   return bad; };
 module.exports.breaks.push({ what: 'look-alikes never settled', settle: l => l }, { what: 'textured gates the loosest', merge: r => r[0] && r[0].tol ? r[0] : null });
+/* AND A STRAY (nearest library part not the set's, every set part much farther) is left out of the set's count, never made one of its pieces
+   (js/lego-recog.js again, K.strayGap; measured with tools/lego-accuracy.js --strays) */
+const _run6 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run6(text, tracked, plant);
+  const R = require('../../js/lego-recog.js'), K = R.K, keep = K.strayGap; if (plant && plant.noStray) K.strayGap = 1e9;
+  try { const W = 120, H = 120, img = { w: W, h: H, ch: 4, data: new Uint8ClampedArray(W * H * 4) };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = x > 40 && x < 93 && y > 40 && y < 67 ? [200, 30, 20] : [240, 240, 235]; img.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4); }
+    const seg = R.segment(img, { mmPerPx: 0.3 }), m = R.measure(seg, seg.regions[0], 0.3), ref = (part, len, wid) => Object.assign({}, m, { part, len, wid });
+    const refs = [ref('3020', m.len, m.wid), ref('3001', 1.2 * m.len, 1.2 * m.wid)], f = { m, parts: R.partOf(m, refs, 5), part: '3020', color: 4 };
+    const got = R.again([f], refs, R.palette({ 4: ['Red', 'C91A09', 0] }), { p: [['3001', 4, 1, 0]], n: {} })[0];
+    if (got.part != null) bad.push('js/lego-recog.js again: a stray (nearest part not the set\'s) was counted as the set\'s ' + got.part);
+  } catch (e) { bad.push('js/lego-recog.js again: ' + e.message); } finally { K.strayGap = keep; }
+  return bad; };
+module.exports.breaks.push({ what: 'strays counted as the set\'s', noStray: true });
