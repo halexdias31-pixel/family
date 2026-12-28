@@ -16,7 +16,7 @@ const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
   /* WHAT THE SITE HOLDS IT AS IS DERIVED (owner, 14 Dec, One schema; settings.json holds: thing, record): a kind the Finder finds (its own
      `find`) is a thing; one it never offers is a record. Never typed per kind. */
   Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k]; if (K && !('is' in K)) j.kinds[k] = Object.assign({ is: K.find ? 'thing' : 'record' }, K); });
-  /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): data/settings/schema.json sees.audience, laid on as it is read. */
+  /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): settings.json oneSchema sees.audience, laid on as it is read. */
   { const S = root ? require('./schema-text.js').object(root) : undefined; /* WHERE A KIND'S ROWS ARE KEPT AND HOW ITS LIST IS LAID OUT ARE THE SCHEMA'S (One schema, 14 Dec): schema.json kinds.<k> `sheet` (its tab and
        owner columns), `list` (its own list's name, header row, save and most) and `order` (the details its items sort by), laid on first */
     layOn(j, S || require('./schema-text.js').object());
@@ -24,7 +24,7 @@ const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
   Object.keys(A).filter(a => a !== 'say' && A[a] && A[a].is && !(j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1)); });
   /* AN ACTIVITY OF A STORED KIND'S NAME (a booking, owner 10 Dec: its card and letter said on the activity) lays its own parts under the kind's. */
   Object.keys(A).filter(a => a !== 'say' && A[a] && !A[a].is && (j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.assign(Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1 && p !== 'shared')), j.kinds[a]); });
-  /* A DECLARED FIELD'S TYPE IS THE SCHEMA'S (docs/schema-plan.md step 3b): list.details entries take it from data/settings/schema.json. */
+  /* A DECLARED FIELD'S TYPE IS THE SCHEMA'S (docs/schema-plan.md step 3b): list.details entries take it from settings.json oneSchema. */
   require('./schema.js').formFields(j.kinds, require('./schema.js').load(root ? require('./schema-text.js').object(root) : undefined));
   return j; };
 module.exports = { KINDS, kindsJson, kindsRaw, PARTS, layOn };

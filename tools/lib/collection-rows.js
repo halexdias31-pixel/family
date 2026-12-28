@@ -1,6 +1,6 @@
 /* @family. — tools/lib/collection-rows.js RECORDED COLLECTIONS ARE LIBRARY KNOWLEDGE (owner, 26 Dec, owner.json "Taxonomy is knowledge too":
    the elements, substances, reactions, manuscripts, figures, the timeline, the car models and their parts, each reachable through the one Finder):
-   every library activity of data/settings/schema.json that has a `collection` gives one record per row of its `file` (the list `list` inside it,
+   every library activity of settings.json oneSchema that has a `collection` gives one record per row of its `file` (the list `list` inside it,
    else the file itself). Nothing about a collection is written here: its subject and its `genre` (which collection) are the activity's, its
    steps are the record's own details named by `as` (a task detail -> the row's field; a " | " list gives its first value), `century` read from a
    year field (`year`), and every other filled field of the row is a line of its notes, said by its field's name. A picture (`image`) is kept only

@@ -320,7 +320,7 @@ const MANAGER_FIELD = 'manager';
 
 /* ---------- THE AGES A TUTOR MAY SAY THEY TEACH, AS ONE LIST THE FORM AND THE RULE BOTH READ § */
 const AGE_FIELDS = PERSON_GROUPS.ages;
-const AGE_OPTIONS = SCHEMA_LISTS.age; /* data/settings/schema.json lists.age */
+const AGE_OPTIONS = SCHEMA_LISTS.age; /* settings.json oneSchema lists.age */
 
 /* ---------- HOW LONG A SESSION WITH THEM IS, SHORTEST TO LONGEST — WRITABLE SINCE docs/history/330 § */
 const LESSON_FIELDS = PERSON_GROUPS.session;

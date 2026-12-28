@@ -52,7 +52,7 @@ function kindParts() {
   Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; if (ME[k]) kinds[k].moneyEnd = ME[k]; });
   /* EACH KIND'S ONE THING SHAPE (tools/lib/thing.js): its words, goal, set and time, for items.gs to store a new row in it. because: site.holds */
   Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').itemOf(j.kinds[k], E.end[k], k); });
-  /* PRIVATE SYSTEM RECORDS (data/settings/schema.json sees.private): made_by alone sees a row (items.gs taskMaySee_). */
+  /* PRIVATE SYSTEM RECORDS (settings.json oneSchema sees.private): made_by alone sees a row (items.gs taskMaySee_). */
   (require('./lib/schema-text.js').object().sees.private || {}).stored.forEach(k => { if (!kinds[k]) throw new Error('schema.json sees.private names ' + k + ', no stored kind'); kinds[k].private = true; });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst TASK_STORE_KINDS = '
@@ -72,11 +72,11 @@ function kindParts() {
     + 'const LEDGER_EVENTS = ' + JSON.stringify(L.events || {}) + ';\n'
     /* THE STORE'S OWN TABS (schema.json `ledger.store`): the things tab's and the old items tab's columns. */
     + 'const LEDGER_STORE = ' + JSON.stringify((({ say, ...o }) => o)(L.store || {})) + ';\n'
-    /* THE LEDGER'S LIST DETAILS (data/settings/schema.json, tools/lib/schema.js listFields: a task's and a person's `list` fields): stored and sent as arrays. */
+    /* THE LEDGER'S LIST DETAILS (settings.json oneSchema, tools/lib/schema.js listFields: a task's and a person's `list` fields): stored and sent as arrays. */
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
-    /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
+    /* THE MASTER LISTS GIVEN AS VALUES (settings.json oneSchema `lists`: age, sessionHours…), for the backend to offer and check. */
     + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(require('./lib/derived-lists.js').lists(require('./lib/schema-text.js').object())).filter(([, v]) => Array.isArray(v)))) + ';\n'
-    /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.details `edit`: tutor, client, student, venue, admin), each audience's
+    /* WHO MAY EDIT A PERSON'S FIELD (settings.json oneSchema kinds.person.details `edit`: tutor, client, student, venue, admin), each audience's
        fields in the schema's order: the backend's PROFILE_EDITABLE, PROFILE_READONLY and venue fields (constants.gs), one rule, no page layout. */
     + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(require('./lib/schema-text.js').object().kinds.person.details)) + ';\n'
     /* THE BOXES ONE VALUE IS TYPED IN (schema.json field `parts`, a nested field's too: phone, date_of_birth, jobs, account.handle), by field name. */

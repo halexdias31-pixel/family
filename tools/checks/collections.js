@@ -1,5 +1,5 @@
 /* @family. — tools/checks/collections.js EVERY RECORDED COLLECTION IS REACHED BY THE ONE FINDER (owner, 26 Dec, owner.json "Taxonomy is knowledge
-   too"): each library activity naming a `collection` (data/settings/schema.json) is a set of records the Finder reaches by Subject › its genre,
+   too"): each library activity naming a `collection` (settings.json oneSchema) is a set of records the Finder reaches by Subject › its genre,
    so each must have its file, a subject the site lists (the register, data/settings/settings.json subjectsRegister) and a genre, and every row a
    name and its own id; and every text of data/texts/index.json is a library record (tools/lib/bible-rows.js, text-rows.js) under a listed subject.
    A picture is kept only with its licence and its Wikimedia Commons file page (none invented). One source of truth: no two activities read one

@@ -1,4 +1,4 @@
-/* @family. — tools/lib/extract.js THE ONE EXTRACTOR (owner, 6 Dec): every source's paper is read here, to data/settings/schema.json `extract`.
+/* @family. — tools/lib/extract.js THE ONE EXTRACTOR (owner, 6 Dec): every source's paper is read here, to settings.json oneSchema `extract`.
    paperFacts(text): the paper-level facts, once per paper. marking(answer): a mark scheme answer's method marks and notes (M1, A1, B1, oe, cao...).
    A source never reads a cover itself: it is a layout (an entry of data/settings/sources.json), and tools/checks/extract-schema.js holds it so. */
 'use strict';

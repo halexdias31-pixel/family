@@ -82,7 +82,7 @@ function row(r0) {
   if (PLAIN.some(k => typeof r[k] === 'string' && hasEntity(r[k]))) return { row: r0, held: 'an entity no rule decodes' };
   return { row: changed ? r : r0, held: '' };
 }
-/* REAL LISTS (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", one name cut at its commas): a detail data/settings/schema.json
+/* REAL LISTS (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", one name cut at its commas): a detail settings.json oneSchema
    declares a library list (tools/lib/schema.js listFields) leaves the build as an array. The committed library files write such a cell as
    comma-joined text, so this is the one place it is read as its parts (a topics cell by topicsCell's rule); every reader after the build
    takes the array as it is and never splits a value (tools/checks/real-lists.js), so "Animals, including humans" stays one value. */

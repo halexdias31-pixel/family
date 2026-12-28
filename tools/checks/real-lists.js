@@ -1,6 +1,6 @@
 /* @family. — tools/checks/real-lists.js ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 › Question offered the paper "KS1, Animals,
    including humans": the paper's name was cut at its commas, so every paper of that name answered one value "Animals", the KS1 ones too).
-   A detail that holds several values is an array end to end (data/settings/schema.json `list`, tools/lib/schema.js listFields: the library
+   A detail that holds several values is an array end to end (settings.json oneSchema `list`, tools/lib/schema.js listFields: the library
    build, tools/lib/clean.js lists; the Ledger, backend LIST_FIELDS and job lists-real-13dec), and nothing after splits a value at commas:
      (1) no reader in the site, the backend or the library build splits a detail at commas: a split on "," beside a list detail's name or in
          the facet readers (js/shell.js detailRead_, schoolWords_, the value counter); the one reader of the committed files' comma text is

@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   READERS.forEach(f => { if (!/require\([^)]*lib\/extract\.js['"]\)/.test(src(f))) bad.push(f + ' reads papers without the one extractor (tools/lib/extract.js)'); });
   /* a schema field's pattern written into a reader is a bypass */
   const schema = JSON.parse(src('data/settings/schema.json')).extract; /* schema.json `extract` (was extract.json) */
-  READERS.forEach(f => { if (/total mark for this paper|Total out of|Paper\\s\+\[Rr\]eference/i.test(src(f))) bad.push(f + ' holds its own cover pattern (it belongs in data/settings/schema.json extract)'); });
+  READERS.forEach(f => { if (/total mark for this paper|Total out of|Paper\\s\+\[Rr\]eference/i.test(src(f))) bad.push(f + ' holds its own cover pattern (it belongs in settings.json oneSchema extract)'); });
   /* the kept records: each holds every field its text has */
   const E = require(path.join(ROOT, 'tools/lib/extract.js'));
   const recs = plant && plant.records ? plant.records : (fs.existsSync(CACHE) ? fs.readdirSync(CACHE).filter(f => f.endsWith('.facts.json')).map(f => {

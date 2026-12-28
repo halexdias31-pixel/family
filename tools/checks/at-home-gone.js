@@ -1,6 +1,6 @@
 /* @family. — tools/checks/at-home-gone.js NO OLD "AT HOME" VENUE WORD (25 Dec): js/shared-terms.js spaceFor once read a saved "At home" answer as
    the venue row marked takes_all_seats. No stored value can hold it: a task's place is a card id or one of the schema's own words
-   (data/settings/schema.json place, ref with `also`), so the validator refuses the free word; and no code in js/ or backend/ types it again.
+   (settings.json oneSchema place, ref with `also`), so the validator refuses the free word; and no code in js/ or backend/ types it again.
    Planted: the schema taking free text for a place; the word typed back into the code. A rule of tools/ci.js. */
 'use strict';
 const V = require('../lib/schema.js'), WORD = ['At', 'home'].join(' ');

@@ -49,16 +49,16 @@ function run(read, tracked, plant) {
     if (plant && plant.p === 'library') rows.push({ kind: 'task', row: { id: 'x', title: 'x', plantedField: 1 } });
     /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (TASK_KINDS.schema), never a hand copy. */
     const want = JSON.stringify(require('../kinds.js').schemaOf_()), got = JSON.stringify(JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).schema || null);
-    if (want !== got) out.push('js/kinds.js TASK_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
+    if (want !== got) out.push('js/kinds.js TASK_KINDS.schema is not settings.json oneSchema as tools/kinds.js draws it (run node tools/build.js --fast)');
     /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.details entry naming a declared field says no type (it is
        derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.details names no money field. */
     const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), N = require('../lib/names.js');
     if (plant && plant.p === 'restate') KJ.kinds.task.list.details.find(d => d.f === 'title').type = 'text';
     let over = 0;
     Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).details || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;
-      const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.details ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
+      const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.details ' + d.f + ' restates its type (' + d.type + '): settings.json oneSchema says it'); else over++; }));
     if (over > OVERRIDES) out.push('kinds.json list.details overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
-    const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).details || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.details restates ' + f + ', a money field of data/settings/schema.json'); });
+    const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).details || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.details restates ' + f + ', a money field of settings.json oneSchema'); });
     /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), no exceptions (owner, 21 Dec), and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
     const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
     if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
@@ -78,13 +78,13 @@ function run(read, tracked, plant) {
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
-    [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: data/settings/schema.json sees.audience says it'); }));
-    [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.detail + ' says its audience: data/settings/schema.json sees.audience.details says it'); });
+    [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: settings.json oneSchema sees.audience says it'); }));
+    [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.detail + ' says its audience: settings.json oneSchema sees.audience.details says it'); });
     if (plant && plant.p === 'roles') KJ.posts.actions[0].roles = 'anyone';
-    (((KJ.posts || {}).actions) || []).forEach(a => { if (a && a.roles !== undefined) out.push('kinds.json posts action ' + a.name + ' says its roles: data/settings/schema.json can.posts says it'); });
-    Object.keys(((KJ.posts || {}).items) || {}).forEach(k => { if (KJ.posts.items[k].roles !== undefined) out.push('kinds.json posts item ' + k + ' says its roles: data/settings/schema.json can.posts says it'); });
-    [KJ.kinds, KJ.activities].forEach(o => Object.keys(o || {}).forEach(k => Object.keys(((o[k] || {}).verbs) || {}).forEach(v => { if (o[k].verbs[v].roles !== undefined) out.push('kinds.json ' + k + ' verb ' + v + ' says its roles: data/settings/schema.json can.posts says it'); })));
-    Object.keys(KJ.stored || {}).forEach(k => { if ((((KJ.stored[k] || {}).see) || {}).who !== undefined) out.push('kinds.json stored.' + k + ' says see.who: data/settings/schema.json sees.audience.stored says it'); });
+    (((KJ.posts || {}).actions) || []).forEach(a => { if (a && a.roles !== undefined) out.push('kinds.json posts action ' + a.name + ' says its roles: settings.json oneSchema can.posts says it'); });
+    Object.keys(((KJ.posts || {}).items) || {}).forEach(k => { if (KJ.posts.items[k].roles !== undefined) out.push('kinds.json posts item ' + k + ' says its roles: settings.json oneSchema can.posts says it'); });
+    [KJ.kinds, KJ.activities].forEach(o => Object.keys(o || {}).forEach(k => Object.keys(((o[k] || {}).verbs) || {}).forEach(v => { if (o[k].verbs[v].roles !== undefined) out.push('kinds.json ' + k + ' verb ' + v + ' says its roles: settings.json oneSchema can.posts says it'); })));
+    Object.keys(KJ.stored || {}).forEach(k => { if ((((KJ.stored[k] || {}).see) || {}).who !== undefined) out.push('kinds.json stored.' + k + ' says see.who: settings.json oneSchema sees.audience.stored says it'); });
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
     Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });
@@ -92,4 +92,4 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, breaks: [{ what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
-  fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
+  fail: 'bring the data no further from settings.json oneSchema', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
