@@ -1,5 +1,13 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE STRAYS OUT OF SCRIPT PROPERTIES (28 Dec: GEN_KEYS_H_*, QUOTA_USE written there during the move): props.gs propsStrays_. */
+  { id: 'props-strays-28dec', proof: () => proofPropsStrays_(), retry: true,
+    what: 'each bookkeeping key left in Script Properties moved to User Properties, so the settings page holds the real keys alone; counts only',
+    run: () => propsStrays_() },
+  /* THE SESSIONS OF ACCOUNTS GONE DROPPED ONCE NOW (owner, 28 Dec: sign-in slow); after this the walk accounts' nightly expiry does it. */
+  { id: 'sessions-prune-28dec', proof: () => proofSessionsPrune_(), retry: true,
+    what: 'every sign-in session of an account no longer live dropped (each live account keeps every device); counts only',
+    run: () => soPruneRun_() },
   /* THE SIGN-IN SESSIONS OUT OF SCRIPT PROPERTIES (owner, 28 Dec: more than 50, the settings page read-only): access-job-sessionsOut28Dec.gs. */
   { id: 'sessions-out-28dec', proof: () => proofSessionsOut_(), retry: true,
     what: 'every live sign-in session moved from Script Properties to the sessions\' own store (nobody signed out), dead ones dropped; counts only',

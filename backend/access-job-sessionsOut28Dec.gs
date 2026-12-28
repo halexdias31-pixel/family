@@ -48,3 +48,12 @@ function proofSessionsOut_() {
   const n = PropertiesService.getScriptProperties().getKeys().filter(k => k.indexOf(SO_.prefix) === 0).length;
   return n ? n + ' sessions still in Script Properties' : '';
 }
+/* THE FIRST PRUNE NOW (owner, 28 Dec: sign-in slow): the same prune the walk accounts' nightly expiry runs (booking.gs authSessionsPrune_),
+   once, so the sessions of accounts already gone go today. Counts only. */
+function soPruneRun_() { return authSessionsPrune_(readKind_('person').rows) + ' session(s) of accounts gone dropped'; }
+function proofSessionsPrune_() {
+  const live = {}; readKind_('person').rows.forEach(r => { if (!S(r[DELETED_F]) && pidOf_(r)) live[pidOf_(r)] = 1; });
+  const all = authSessions_().getProperties(); let n = 0;
+  Object.keys(all).forEach(k => { if (k.indexOf(SO_.prefix) !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (e) { v = null; } if (!v || !live[S(v.id)]) n++; });
+  return n ? n + ' session(s) of accounts gone still kept' : '';
+}

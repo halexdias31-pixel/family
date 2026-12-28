@@ -431,9 +431,8 @@ function authNewSession_(t, r) {
   /* EVERY DEVICE STAYS SIGNED IN (owner, 11 Dec: any number of devices at once, until Sign out; 13 Dec: his iPhone's home-screen app asked
      for the PIN on every open, because each sign-in elsewhere ended his oldest session under the 8 Dec cap of three). Only unreadable sessions
      go; no sign-in ends another device's. tools/checks/sessions-kept.js. */
-  timed_('sweep', () => { try {
-    authSessionsDoomed_(props.getProperties(), Date.now(), Infinity).forEach(k => props.deleteProperty(k));
-  } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
+  /* (no sweep here: 28 Dec, live, every sign-in read all ~2,000 sessions to find none to drop; the unreadable and those of accounts gone go
+     with the accounts' own expiry, authSessionsPrune_) */
   authWhoForget_();
   /* (no write lock: one new key, never read and rewritten, so no two writers can lose each other's; a hold costs the sign-in five service
      calls, tools/checks/signed-in-cost.js. The move of the old sessions holds the lock.) */
@@ -441,6 +440,25 @@ function authNewSession_(t, r) {
     JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   authClearThrottle_(t, r);
   return token;
+}
+
+/* THE SESSIONS PRUNED, AS PART OF THE ACCOUNTS' EXPIRY (owner, 28 Dec: sign-in slowed by ~2,000 sessions, most of them walk accounts
+   expired since): each session unreadable, or of an account not live on the people tab (deleted, or no row), dropped; the rest kept, every
+   device of a live account included (no cap, no age). One read and one write of the store, under the write lock. people-sweep.gs, nightly
+   with the walk accounts' expiry. Answers the number dropped. */
+function authSessionsPrune_(rows) {
+  const live = {}; (rows || []).forEach(r => { if (!S(r[DELETED_F]) && pidOf_(r)) live[pidOf_(r)] = 1; });
+  return withWriteLock_(() => {
+    const P = authSessions_(), all = P.getProperties(), gone = {};
+    authSessionsDoomed_(all, Date.now(), Infinity).forEach(k => { gone[k] = 1; });
+    Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (err) { v = null; } if (!v || !live[S(v.id)]) gone[k] = 1; });
+    const n = Object.keys(gone).length;
+    if (!n) return 0;
+    const keep = {}; Object.keys(all).forEach(k => { if (!gone[k]) keep[k] = all[k]; });
+    P.setProperties(keep, true);
+    authWhoForget_();
+    return n;
+  }, { block: true });
 }
 
 /* THE SESSIONS (AUTH_S_*) THAT GO, from all the script properties: unreadable ones, and each account's beyond its newest `keep` (newest by

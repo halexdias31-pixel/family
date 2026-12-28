@@ -19,17 +19,19 @@ function scriptProps_() {
   try { moved = propsMove_(S0, U0); } catch (e) { propsSaid_('threw: ' + String((e && e.message) || e)); }
   if (!moved) return (PROPS_FACADE_ = S0); /* not moved yet (lock busy): this run reads and writes where everything still is */
   const at = k => (propsReal_(k) ? S0 : U0);
-  const merged = () => { const a = S0.getProperties(), b = U0.getProperties(), out = {};
-    Object.keys(a).forEach(k => { out[k] = a[k]; }); Object.keys(b).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_) out[k] = b[k]; }); return out; };
+  /* (read once a request and kept until a write: 28 Dec, live, User Properties hold every session too, so each whole read was ~2,000 more) */
+  let memo = null;
+  const merged = () => { if (memo) return Object.assign({}, memo); const a = S0.getProperties(), b = U0.getProperties(), out = {};
+    Object.keys(a).forEach(k => { out[k] = a[k]; }); Object.keys(b).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_) out[k] = b[k]; }); memo = out; return Object.assign({}, out); };
   return (PROPS_FACADE_ = {
     /* (a bookkeeping key not in User Properties is looked for in Script Properties too: a run of the old version, in flight while the
        move ran, may have written one there after it; so no finished job's mark is ever missed) */
     getProperty: k => { const v = at(k).getProperty(k); return v == null && !propsReal_(k) ? S0.getProperty(k) : v; },
-    setProperty: (k, v) => { if (propsReal_(k)) return S0.setProperty(k, v); try { U0.setProperty(k, v); } catch (e) { S0.setProperty(k, v); } return PROPS_FACADE_; },
-    deleteProperty: k => { at(k).deleteProperty(k); if (!propsReal_(k)) { try { S0.deleteProperty(k); } catch (e) { /* only ever a fallback copy */ } } return PROPS_FACADE_; },
+    setProperty: (k, v) => { memo = null; if (propsReal_(k)) return S0.setProperty(k, v); try { U0.setProperty(k, v); } catch (e) { S0.setProperty(k, v); } return PROPS_FACADE_; },
+    deleteProperty: k => { memo = null; at(k).deleteProperty(k); if (!propsReal_(k)) { try { S0.deleteProperty(k); } catch (e) { /* only ever a fallback copy */ } } return PROPS_FACADE_; },
     getProperties: merged,
     getKeys: () => Object.keys(merged()),
-    setProperties: (o, only) => { const r = {}, u = {}; Object.keys(o || {}).forEach(k => { (propsReal_(k) ? r : u)[k] = o[k]; });
+    setProperties: (o, only) => { memo = null; const r = {}, u = {}; Object.keys(o || {}).forEach(k => { (propsReal_(k) ? r : u)[k] = o[k]; });
       if (only) { S0.setProperties(r, true); Object.keys(U0.getProperties()).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_ && !(k in u)) U0.deleteProperty(k); }); }
       else if (Object.keys(r).length) S0.setProperties(r);
       if (Object.keys(u).length) { try { U0.setProperties(u); } catch (e) { S0.setProperties(u); } } return PROPS_FACADE_; },
@@ -57,3 +59,18 @@ function propsMove_(S0, U0) {
 function propsSaid_(why) { try { CacheService.getScriptCache().put('props:why', String(why).replace(/\d+/g, 'n').slice(0, NOTE_MAX), FIGS_.cacheS); } catch (e) { /* no cache: nothing said */ } }
 function propsState_() { let why = ''; try { why = CacheService.getScriptCache().get('props:why') || ''; } catch (e) { why = ''; }
   let moved = false; try { moved = !!PropertiesService.getUserProperties().getProperty(PROPS_MOVED_); } catch (e) { moved = false; } return { moved, why }; }
+/* THE STRAYS (28 Dec: live, GEN_KEYS_H_* and QUOTA_USE written to Script Properties by runs in flight during the move): each bookkeeping
+   key still in Script Properties goes to User Properties (unless a newer copy is already there), then leaves. Job props-strays-28dec. */
+function propsStrays_() {
+  const S0 = PropertiesService.getScriptProperties(), U0 = PropertiesService.getUserProperties();
+  return withWriteLock_(() => {
+    const all = S0.getProperties(), sp = propsSplit_(all), have = U0.getProperties(), put = {};
+    Object.keys(sp.move).forEach(k => { if (have[k] == null) put[k] = sp.move[k]; });
+    if (Object.keys(put).length) U0.setProperties(put);
+    const back = U0.getProperties(), keep = Object.assign({}, sp.keep);
+    Object.keys(sp.move).forEach(k => { if (back[k] == null) keep[k] = sp.move[k]; });
+    S0.setProperties(keep, true); PROPS_FACADE_ = null;
+    return Object.keys(sp.move).length + ' stray(s) moved; script properties ' + Object.keys(keep).length;
+  }, { block: true });
+}
+function proofPropsStrays_() { const n = Object.keys(propsSplit_(PropertiesService.getScriptProperties().getProperties()).move).length; return n ? n + ' bookkeeping key(s) still in Script Properties' : ''; }
