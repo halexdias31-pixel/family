@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE SIGN-IN SESSIONS OUT OF SCRIPT PROPERTIES (owner, 28 Dec: more than 50, the settings page read-only): access-job-sessionsOut28Dec.gs. */
+  { id: 'sessions-out-28dec', proof: () => proofSessionsOut_(), retry: true,
+    what: 'every live sign-in session moved from Script Properties to the sessions\' own store (nobody signed out), dead ones dropped; counts only',
+    run: () => soRun_() },
   /* ONE TEST PRINT (owner, 28 Dec: printing only may email): access-job-testPrint28Dec.gs, to EPSON_PRINT_EMAIL alone, the address never said. */
   { id: 'test-print-28dec', proof: () => proofTestPrint_(), retry: true,
     what: 'one one-page PDF, "@family test print", sent once to the owner\'s printer (the Script Property EPSON_PRINT_EMAIL); the address never said',

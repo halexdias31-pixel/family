@@ -11,7 +11,7 @@
    batch. tools/checks/svgout-skip-kept.js. */
 /* (27 Dec, second: the 300 ids the old list held were kept with no reason; read under a new name, so each is tried once more and, if it
    fails again, kept with why. SVG_OUT_SKIP, the old list, is read by nothing now.) */
-const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS3_'; /* (third rename: rows holding already-moved pictures now compare served with served, library-figs.gs figsMovePrep_) */ /* (and again, with where each serve-back first parts kept beside its reason) */ /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
+const SVG_OUT_PER_ = 300, SVG_OUT_KEY_ = 'SVG_OUT_SKIPS4_'; /* (28 Dec, fourth: renamed once a trashed figure file no longer hid a good one, library-figs.gs figsFileIn_, so the 14 rows are tried again; the older lists are deleted, svgOutOldGone_) */ /* (third rename: rows holding already-moved pictures now compare served with served, library-figs.gs figsMovePrep_) */ /* (and again, with where each serve-back first parts kept beside its reason) */ /* (27 Dec, third: renamed again once a picture inside a drawing served back, library-figs.gs figsIn_, so the 67 rows skipped for it are tried again) */
 function svgOutSkip_() { const p = PropertiesService.getScriptProperties(); let out = [];
   for (let i = 0; ; i++) { let v = null; try { v = JSON.parse(p.getProperty(SVG_OUT_KEY_ + i) || 'null'); } catch (err) { v = null; } if (!v || !v.length) return out; out = out.concat(v); } }
 function svgOutWhy_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SVG_OUT_KEY_ + 'WHY') || '{}'); } catch (err) { return {}; } }
@@ -20,7 +20,10 @@ function svgOutSkipAdd_(id, why) { const p = PropertiesService.getScriptProperti
   const at = String(why).split(' @@')[1] || ''; why = String(why).split(' @@')[0];
   const kind = String(why).split(id).join('#').replace(/row \d+/g, 'row #').slice(0, 120), w = svgOutWhy_(), e = w[kind] || (w[kind] = { n: 0, ids: [] });
   e.n++; if (e.ids.length < 3) { e.ids.push(id); if (at) (e.at = e.at || []).push(at.slice(0, SVG_OUT_PER_)); } try { p.setProperty(SVG_OUT_KEY_ + 'WHY', JSON.stringify(w)); } catch (err) { /* reasons too many to keep: the ids are kept */ } }
-function svgOutRead_(n) { return { headers: ['id', 'row'], rows: figsFirst_(n || FIGS_JOB_BATCH, FIGS_FIND_SVG_, svgOutSkip_()).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
+/* THE OLDER SKIP LISTS GONE (28 Dec: Script Properties past 50 made the settings page read-only): read by nothing. */
+function svgOutOldGone_() { try { const p = PropertiesService.getScriptProperties();
+  p.getKeys().filter(k => k.indexOf('SVG_OUT_SKIP') === 0 && k.indexOf(SVG_OUT_KEY_) !== 0).forEach(k => p.deleteProperty(k)); } catch (err) { /* best-effort: the next run tries again */ } }
+function svgOutRead_(n) { svgOutOldGone_(); return { headers: ['id', 'row'], rows: figsFirst_(n || FIGS_JOB_BATCH, FIGS_FIND_SVG_, svgOutSkip_()).map(r => ({ _row: r.row, id: r.id, row: String(r.row) })) }; }
 function svgOutWrite_(r, set, t, prep) { const why = figsMoveCommit_(r._row, prep || figsMovePrep_(r._row)); if (!why || why.indexOf(FIGS_CHANGED_) !== -1) return ''; /* a row changed meanwhile is not skipped: the next run takes it */
   svgOutSkipAdd_(r.id, why); return ''; }
 /* THE DOOR'S ONE BATCH (`?ledger=svgout`, .github/workflows/ledger-move.yml): one run now, then what is left; the workflow asks again when it answers */

@@ -902,7 +902,7 @@ function warmPayload() {
    request memo), never stored: the kept copies are keyed by the person, never the token. because: should.now */
 const WARM_SIGNED_MS = CORE_.warmMs, WARM_SIGNED_MAX = CORE_.warmMax;
 function warmSignedIn_() {
-  const t0 = Date.now(), all = authProps_().getProperties(), at = {};
+  const t0 = Date.now(), all = authSessions_().getProperties(), at = {};
   Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (err) { v = null; }
     if (v && S(v.id)) at[S(v.id)] = Math.max(at[S(v.id)] || 0, Number(v.made) || 0); });
   const ids = Object.keys(at).sort((a, b) => at[b] - at[a]).slice(0, WARM_SIGNED_MAX);

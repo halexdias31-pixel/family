@@ -417,12 +417,17 @@ function authClearThrottle_(t, r) {
   try { authProps_().deleteProperty(authThrottleKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
-/* ---------- SESSIONS, KEPT OFF THE SHEET § */
+/* ---------- SESSIONS, KEPT OFF THE SHEET AND OFF THE SETTINGS PAGE § */
 function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
+/* THE SESSIONS' OWN STORE (owner, 28 Dec: more than 50 Script Properties, mostly AUTH_S_*, made Project Settings read-only): the deploying
+   account's User Properties. The web app and every trigger run as that account (appsscript.json executeAs USER_DEPLOYING), so it is one
+   store, as fast as Script Properties (one getProperty per look-up), the key the same hash of the token, and never shown on the settings
+   page. Script Properties hold no session (tools/checks/sessions-store.js; access-job-sessionsOut28Dec.gs moved the old ones). */
+function authSessions_() { return PropertiesService.getUserProperties(); }
 
 function authNewSession_(t, r) {
   const token = secretKey_();
-  const props = authProps_();
+  const props = authSessions_();
   /* EVERY DEVICE STAYS SIGNED IN (owner, 11 Dec: any number of devices at once, until Sign out; 13 Dec: his iPhone's home-screen app asked
      for the PIN on every open, because each sign-in elsewhere ended his oldest session under the 8 Dec cap of three). Only unreadable sessions
      go; no sign-in ends another device's. tools/checks/sessions-kept.js. */
@@ -430,8 +435,8 @@ function authNewSession_(t, r) {
     authSessionsDoomed_(props.getProperties(), Date.now(), Infinity).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   authWhoForget_();
-  props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
+  withWriteLock_(() => props.setProperty(authSessionKey_(token),
+    JSON.stringify({ id: pidOf_(r), made: Date.now() })), { block: true, keepPayload: true }); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   authClearThrottle_(t, r);
   return token;
 }
@@ -469,7 +474,7 @@ function authWhoIs_(token) {
     /* A READ THAT FAILED IS "COULDN'T CHECK", NEVER "NOBODY" (owner, 13 Dec: a Google blip answered as to a guest ended a good session):
        it throws, so the request answers an error the phone retries; only a stored value that is unreadable counts as absent. tools/checks/sessions-kept.js */
     let raw = null;
-    try { raw = authProps_().getProperty(authSessionKey_(given)); } catch (err) { throw new Error('session-unchecked: ' + err); }
+    try { raw = authSessions_().getProperty(authSessionKey_(given)); } catch (err) { throw new Error('session-unchecked: ' + err); }
     try { s = JSON.parse(raw || 'null'); } catch (err) { s = null; /* a malformed stored value counts as absent */ }
     _cache[memo] = s;
   }
@@ -486,7 +491,7 @@ function authEndSession_(t, r) {
   const id = pidOf_(r);
   if (!id) return;
   try {
-    const props = authProps_(), all = props.getProperties();
+    const props = authSessions_(), all = props.getProperties();
     Object.keys(all).forEach(k => {
       if (k.indexOf('AUTH_S_') !== 0) return;
       try { if (S(JSON.parse(all[k]).id) === id) props.deleteProperty(k); } catch (err) { /* a malformed stored value counts as absent */ }

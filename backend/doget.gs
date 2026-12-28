@@ -44,6 +44,8 @@ function doGet(e) {
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
+    /* `?props=count`: how many Script Properties there are, the number alone (access-job-sessionsOut28Dec.gs). */
+    if (S(p.props) === 'count') return jsonRaw_(JSON.stringify({ count: soCount_() }));
     /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (store-shapes.gs shapesOld_). */
     if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
     /* `?lulu=quote`: the one Lulu price asked by lulu-quote-26dec (numbers only, no address). */

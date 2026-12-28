@@ -18,11 +18,11 @@ function faults(plant) {
   let clock = 1e12;
   const me = { personId: 'P-T1' };
   const ctx = { _cache: {}, AUTH: {}, S: x => (x == null ? '' : String(x)), N: x => Number(x) || 0, Date: { now: () => (clock += 86400000) },
-    JSON, Object, Math, Infinity, authProps_: () => props, authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
+    JSON, Object, Math, Infinity, authProps_: () => props, authSessions_: () => props, withWriteLock_: f => f(), authDigest_: t => 'd' + t, authClearThrottle_: () => {}, timed_: (n, f) => f(),
     pidOf_: r => r.personId, relationsOf_: () => ({}), readKind_: () => ({ rows: [me] }), Utilities: { getUuid: () => 'u' + (++uid.n) } };
   vm.createContext(ctx);
   const key = (/^function secretKey_\(\)[^\n]*/m.exec(fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8')) || [''])[0]; /* the one secret maker (constants.gs) */
-  try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n'), ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
+  try { vm.runInContext(key + '\n' + parts.map(p => p[1]).join('\n') + '\nauthSessions_ = () => authProps_(); withWriteLock_ = f => f();', ctx); } catch (e) { return ['the session code does not run: ' + e.message]; }
   const tokens = [];
   for (let i = 0; i < 10; i++) { ctx._cache = {}; tokens.push(ctx.authNewSession_(null, me)); }
   /* and years of cold opens later, each device opens again with its stored token */
