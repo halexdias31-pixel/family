@@ -102,10 +102,17 @@ function figsFolder_(make) {
 /* a figure by its hash, from its file: { type, b64 } or null */
 function figsFileIn_(h) {
   const folder = figsFolder_(false); if (!folder) return null;
-  const it = folder.getFilesByName(h); if (!it.hasNext()) return null;
-  const v = it.next().getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) return null;
-  const f = { type: v.slice(0, k), b64: v.slice(k + 1) };
-  return figsHash_(f.b64) === h ? f : null;
+  /* EVERY FILE OF THAT NAME, THE TRASHED PASSED OVER (28 Dec: live, 14 rows skipped "no picture could be kept"): Drive's by-name search also
+     answers trashed files, and a figure whose first file had failed and been trashed read that one back first, every time, so each new file
+     was judged wrong and trashed too. The first file not trashed whose text is the figure is the one. tools/checks/figs-file-trashed.js */
+  const it = folder.getFilesByName(h);
+  while (it.hasNext()) {
+    const file = it.next(); if (file.isTrashed && file.isTrashed()) continue;
+    const v = file.getBlob().getDataAsString(), k = v.indexOf(':'); if (k < 1) continue;
+    const f = { type: v.slice(0, k), b64: v.slice(k + 1) };
+    if (figsHash_(f.b64) === h) return f;
+  }
+  return null;
 }
 /* a figure kept as its file (once: a file already held whole is kept), read back whole; true when it is held */
 function figsFileOut_(f) {
@@ -147,12 +154,23 @@ const FIGS_CHANGED_ = 'changed while its pictures were kept';
 function figsMovePrep_(n) {
   const sh = qHomeSheet_(), have = libRowIn_(sh.getRange(n, 1, 1, 3 + LIB_PARTS).getValues()[0]);
   if (!have.id) return { why: 'row ' + n + ' holds no id' };
-  const json = figsOut_(have.json); if (json === have.json) return { why: 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book' };
+  const json = figsOut_(have.json); if (json === have.json) return { why: 'row ' + n + ' (' + have.id + '): no picture could be kept in the Figures book (' + figsWhyNot_(have.json) + ')', at: figsNear_(have.json) };
   /* (27 Dec: live, 67 rows skipped here held pictures already moved to the Figures book by figs-out-22dec, "fig:jpeg:<hash>" in their words;
      the words served back put those pictures in too, so they are compared with what the row serves now, not with its stored text) */
   const served = figsIn_(have.json);
   if (figsIn_(json) !== served) return { why: have.id + ': its words would not serve back as they were - left as it was', at: figsWhere_(served, figsIn_(json)) };
   return { have: have, json: json, served: served };
+}
+/* WHY A ROW'S DRAWING STAYED (28 Dec: the speed agent's suggestion; live, 14 rows said only "no picture could be kept"): the finder
+   (FIGS_FIND_SVG_) saw a drawing the pattern (FIGS_SVG_RE) does not take whole, or the pattern took it and Drive did not keep its file.
+   figsNear_: the characters around the first "<svg" the pattern leaves in the words. */
+function figsWhyNot_(json) {
+  const took = []; String(json).replace(FIGS_SVG_RE, m => { if (m.length >= FIGS_.min) took.push(m); return m; });
+  return took.length ? 'Drive did not keep ' + took.length + ' drawing file(s)' : 'the finder saw a drawing the pattern does not take';
+}
+function figsNear_(json) {
+  const s = String(json).replace(FIGS_SVG_RE, m => (m.length >= FIGS_.min ? '' : m)), k = s.search(/<svg/i), at = k < 0 ? String(json).indexOf('<svg') : k;
+  return at < 0 ? '' : JSON.stringify((k < 0 ? String(json) : s).slice(Math.max(0, at - FIGS_.hashLen / 4), at + FIGS_.hashLen * 2));
 }
 /* where two texts first part, a few characters of each around it (said with a skip, so its cause can be read: svgout-skip-kept.js) */
 function figsWhere_(a, b) { let k = 0; while (k < a.length && a[k] === b[k]) k++; return k + ' of ' + a.length + '/' + b.length + ': ' + JSON.stringify(a.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)) + ' | ' + JSON.stringify(b.slice(Math.max(0, k - FIGS_.hashLen), k + FIGS_.hashLen)); }

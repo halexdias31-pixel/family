@@ -13,7 +13,7 @@ function run(read, tracked, plant) {
   if (!/action: 'signUp', firstName: who, pin, dob: nu\[3\]/.test(rd('js/sign.js'))) out.push('js/sign.js does not send new <name> <PIN> as signUp');
   const bk = V().book();
   const B = V().load({ at: Date.UTC(2026, 11, 12, 12, 0), src, google: { ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ setMimeType: () => ({ getContent: () => t }) }) }, SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss, flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, deleteProperty() {} }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, deleteProperty() {} }), getUserProperties: () => ({ getProperty: () => null, getProperties: () => ({}), setProperty() {}, deleteProperty() {} }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
   bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
