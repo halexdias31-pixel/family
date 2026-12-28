@@ -3,7 +3,8 @@
    173, 2023 144 and OBMEP came as a cut of the table's shaded column and loose rows "30 / 50 / 100"). A made-up paper in two columns, drawn
    here with pymupdf, read by tools/columns-paper.py: question 1's ruled table comes as its rows, cells three spaces apart (the site's own table
    form, tools/gen/paper-pdfs.js wordsHtml), with no picture of it and no loose number; question 2's table, its heading across two columns, is
-   not read sure and is cut whole as a picture (27 Dec: never its question withheld for it); question 3, a picture, stays a picture. `--plants`: each rule taken out of the reader is caught. */
+   not read sure and is cut whole as a picture (27 Dec: never its question withheld for it); question 3, a picture, stays a picture; question 4, a scheme drawn in strokes alone (walk, 28 Dec: ENEM 2023 Q159's arrows and dashed
+   depths, strokes with no area, dropped and its labels loose), is one figure. `--plants`: each rule taken out of the reader is caught. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'tools/columns-paper.py');
@@ -11,7 +12,8 @@ const PLANTS = {
   found: ["            tabs = tables_in(page, c['rect'], band)", '            tabs = []'],
   sure: ['out.append((b, lines if sure else None))', 'out.append((b, lines))'],
   picture: ["mb = [t for t, tl in tabs if not tl]", 'mb = []'],
-  loose: ["rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]", 'rows = rows']
+  loose: ["rows = [r for r in rows if not inT((r[2] + r[3]) / 2, (r[0] + r[1]) / 2)]", 'rows = rows'],
+  stroke: ["out.append(pymupdf.Rect(r.x0 - w, r.y0 - w, r.x1 + w, r.y1 + w) if r.width < 1 or r.height < 1 else pymupdf.Rect(r))", 'out.append(pymupdf.Rect(r))']
 };
 const MAKE = `
 import sys, pymupdf
@@ -34,6 +36,11 @@ t(40, 385, '(A) I'); t(40, 400, '(B) II')
 t(40, 440, '3. Veja a figura.')
 p.draw_circle((120, 500), 30, width=1); p.draw_line((90, 500), (150, 500), width=1)
 t(40, 560, '(A) 1'); t(40, 575, '(B) 2')
+t(40, 620, '4. O esquema mostra a luz.')
+for y, lab in ((650, '0 m'), (690, '1 m'), (730, '2 m')):
+    t(64, y + 3, lab); p.draw_line((82, y), (200, y), width=1, dashes='[4 2] 0' if y > 650 else None)
+    for x in (100, 140, 180): p.draw_line((x, y + 3), (x, y + 36), width=1)
+t(40, 790, '(A) 1'); t(40, 805, '(B) 2')
 t(310, 80, 'fim')
 doc.save(sys.argv[1])
 `;
@@ -55,6 +62,7 @@ function check(plant) {
   if (q1.withheld.length) out.push('question 1 withheld: ' + q1.withheld.join('; '));
   if (Q(2).figs !== 1 || Q(2).withheld.length || Q(2).lines.some(l => /Precos dos|^I$|3,00/.test(l))) out.push('question 2\'s table, its heading across two columns, not cut whole as a picture (never withheld, never loose words): ' + JSON.stringify(Q(2)));
   if (Q(3).figs !== 1 || Q(3).lines.some(l => /   /.test(l))) out.push('question 3\'s picture not kept a picture: ' + JSON.stringify(Q(3)));
+  if (Q(4).figs !== 1 || Q(4).lines.some(l => /^\d m$/.test(l))) out.push('question 4\'s scheme drawn in strokes (its arrows, its dashed depths) not cut as one figure with its labels: ' + JSON.stringify(Q(4)));
   return out;
 }
 const bad = check(null); bad.forEach(b => console.log('columns-table: ' + b));
