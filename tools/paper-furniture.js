@@ -8,12 +8,14 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'tools/gen/paper-pdfs.js');
 const KEEP = ['Evaluate the impact of Jewish feminism on Jewish society.', '3D shapes have faces.', 'Item C shows the firm\'s sales.',
   /* a figure taken out for copyright: its note stays, so js/shared-lost.js LEARN_LOST_MARK_ withholds the question (26 Dec) */ 'Item removed due to third party copyright restrictions'];
-const JUNK = ['[Turn over]', 'PLEASE TURN OVER FOR SECTION C', 'NFER Unique ID: OCT10                   ', '5N1 Hundred Counting', '5N5 Hot_cold', '•', '●',
+const JUNK = [/* a paper read by position letter-spaces its caps (walk, 28 Dec: AQA 7677 Q03, Q06; before the paper's end, which cuts what follows) */
+  '                          ANSWER  IN  THE  SPACES  PROVIDED', '            DO  NOT  WRITE  ON  THIS  PAGE', '[Turn over]', 'PLEASE TURN OVER FOR SECTION C', 'NFER Unique ID: OCT10                   ', '5N1 Hundred Counting', '5N5 Hot_cold', '•', '●',
   '*P66557A0524*                                Turn over', 'PLEASE DO NOT WRITE ON THIS PAGE', 'Do not write', '*03*',
   'END OF QUESTION PAPER', 'Oxford Cambridge and RSA', 'Copyright Information', 'OCR is committed to seeking permission to reproduce all third-party content.'];
 const PLANTS = {
   end: s => s.replace("end = all.findIndex(l => PAPER_END.test(l.trim()))", 'end = -1'),
-  more: s => s.replace('!FURNITURE_MORE.test(l) &&', ''),
+  more: s => s.replace("!FURNITURE_MORE.test(l.trim().replace(/\\s+/g, ' ')) &&", ''),
+  spaced: s => s.split(".trim().replace(/\\s+/g, ' '))").join(')'),
   alevel: s => s.replace('if (gce && a) stage.splice(0, stage.length, a);', ''),
   ft: s => s.replace("if (!out.includes(r)) out.push(r);", ''),
   ftlater: s => s.replace("refs.some(r => r >= mine)", 'false'),
