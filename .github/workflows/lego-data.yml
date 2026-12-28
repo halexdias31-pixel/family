@@ -1,6 +1,10 @@
 # REBRICKABLE'S PUBLIC DATA, (LEGO check, owner 25 Dec). Run by hand (no scheduled jobs), tools/lego-data.js derives the public downloads into
 # data/rebrickable/ (every set's pieces, part -> sets) and puts the result on the `rebrickable-data` release as one tarball. Pages unpacks it
 # on deploy, so the site serves it and git never holds it. Part weights are estimated from the LDraw library's models (no public source). Rebrickable is asked only when this is run, not on every deploy.
+# SIDE BY SIDE (28 Dec: one job of derive + 150 sets + three textured runs neared the 6-hour limit, and a job past it publishes nothing): derive
+# once; measure the sure gates in parallel jobs (the sheet in three set ranges, each textured surface on its own), each well under its limit;
+# publish only when every one finished (tools/lego-sure-merge.js keeps the strictest of each gate). Any job that fails or times out: nothing
+# is published and the release keeps its last whole data.
 name: LEGO data
 on:
   workflow_dispatch:
@@ -14,29 +18,73 @@ env:
 jobs:
   derive:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Derive
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
           node tools/lego-data.js --ldraw ../ldraw/ldraw && node tools/lego-refs.js --ldraw ../ldraw/ldraw
-          # the LEGO check's sure gates, measured on rendered sets against these very references (js/lego-check.js; none written = never sure)
-          # bounded: a run that stalls keeps the gates already published (an older release's sure.json), so the data is still published
-          ( gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" -O ../prev.tgz && tar -xzf ../prev.tgz -C .. rebrickable/sure.json ) || true
-          timeout 150m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 150 --split tune --shakes 3 --strays 5 --sure data/rebrickable/sure.json || { [ -f ../rebrickable/sure.json ] && cp ../rebrickable/sure.json data/rebrickable/sure.json; true; }
-          # THE TEXTURED GATES (28 Dec): the same measure on wood, carpet and a bedsheet, the strictest of each kept as sure.json's `textured`
-          for s in wood carpet bedsheet; do timeout 45m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 30 --split tune --shakes 3 --strays 5 --surface $s --sure ../tex-$s.json || true; done
-          node tools/lego-sure-merge.js data/rebrickable/sure.json ../tex-wood.json ../tex-carpet.json ../tex-bedsheet.json
-          tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
-      - name: Publish on the rebrickable-data release
+          tar -czf derived.tgz -C data rebrickable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: derived
+          path: derived.tgz
+          retention-days: 2
+  measure:
+    needs: derive
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        part:
+          - { name: sheet-1, surface: sheet, sets: 50, skip: 0 }
+          - { name: sheet-2, surface: sheet, sets: 50, skip: 50 }
+          - { name: sheet-3, surface: sheet, sets: 50, skip: 100 }
+          - { name: tex-wood, surface: wood, sets: 30, skip: 0 }
+          - { name: tex-carpet, surface: carpet, sets: 30, skip: 0 }
+          - { name: tex-bedsheet, surface: bedsheet, sets: 30, skip: 0 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: derived
+      - name: Measure (the sure gates on rendered sets, against these very references, with strays in the pile)
+        run: |
+          tar -xzf derived.tgz -C data
+          mkdir -p ../ldraw && curl -sSfL -o ../ldraw/complete.zip https://library.ldraw.org/library/updates/complete.zip && unzip -q ../ldraw/complete.zip -d ../ldraw
+          node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets ${{ matrix.part.sets }} --skip ${{ matrix.part.skip }} --split tune --shakes 3 --strays 5 --surface ${{ matrix.part.surface }} --sure gates-${{ matrix.part.name }}.json
+          test -s gates-${{ matrix.part.name }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gates-${{ matrix.part.name }}
+          path: gates-${{ matrix.part.name }}.json
+          retention-days: 2
+  publish:
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Merge the gates and publish on the rebrickable-data release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          tar -xzf art/derived/derived.tgz -C data
+          node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-*/gates-*.json --textured art/gates-tex-*/gates-*.json
+          tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
           gh release view rebrickable-data >/dev/null 2>&1 || gh release create rebrickable-data --title "Rebrickable data (derived, weekly)" --notes "Built by .github/workflows/lego-data.yml from cdn.rebrickable.com public downloads. Not source."
           gh release upload rebrickable-data rebrickable.tgz --clobber
