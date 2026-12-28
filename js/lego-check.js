@@ -59,8 +59,8 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
         out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
-        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, opt.T && opt.T.tol);
-        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); });
+        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); }), TT = rough && opt.T && typeof opt.T.textured === 'object' ? opt.T.textured : opt.T;
+        out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, TT && TT.tol);
         out.textured = rough; var free = used.some(function (b) { return b.photos.some(function (g) { return g.noRuler; }); }); out.noRuler = free;
         var scaleSure = used.every(function (b) { return b.photos.every(function (g) { return !g.noRuler || g.scaleSure; }); });
         out.sure = !out.left && out.progress.verdict != null && sure({ textured: rough, noRuler: free, scaleSure: scaleSure, agree: out.agree, margin: out.margin, typed: p.typed, weights: out.weights }, opt.T);
