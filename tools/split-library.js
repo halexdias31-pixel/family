@@ -159,6 +159,11 @@ function run() {
   /* THE BOOKLET CARDS DERIVED FROM THE CHAINS (tools/lib/insert-cards.js): the ids the reader sends a booklet under and the backend takes it
      by (backend/library-drive.gs libPublicIds_); not in the index, so no screen lists them */
   fs.writeFileSync(path.join(OUT, 'insert-cards.json'), JSON.stringify(require('./lib/insert-cards.js').derived(ROOT))); /* each detail list an array (tools/lib/clean.js lists) */
+  /* AND A PAPER'S WAY TO ITS BOOKLET (owner, 27 Dec: a derived booklet card reached from its paper's card): paper id -> its booklets' own
+     links, hand cards and derived alike, asked only once a paper's card is drawn (js/shell.js insertTags_). tools/checks/insert-links.js */
+  { const links = {}; require('./lib/insert-cards.js').all(ROOT).forEach(c => String(c.for_papers || '').split(',').map(x => x.trim()).filter(Boolean).forEach(pid => {
+      (Array.isArray(c.official) ? c.official : []).filter(o => o && /^https:\/\//.test(String(o.url || ''))).forEach(o => { (links[pid] = links[pid] || []).some(u => u === o.url) || links[pid].push(o.url); }); }));
+    fs.writeFileSync(path.join(OUT, 'insert-links.json'), JSON.stringify(links)); }
   /* THE RECORDED COLLECTIONS (owner, 26 Dec: taxonomy is knowledge too): each library activity naming a `collection` (schema.json), its rows as
      records under their subject and collection (tools/lib/collection-rows.js), read with the practicals. tools/checks/collections.js */
   const CR = require('./lib/collection-rows.js'), CR_GEN = {};
