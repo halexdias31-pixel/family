@@ -36,9 +36,17 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
     // SURE ONLY WHERE MEASURED: the gates are measured on a plain sheet; photos on a textured surface (wood, carpet, a pattern) are counted,
     // but sure only once gates measured on such surfaces say so (T.textured); a photo with no box or sheet, its scale worked out from the
     // pieces (js/lego-recog.js scaleFromPieces), only where its scale was as sharp as the gate measured right for its case (scaleUse)
+    // on a textured surface, the gates measured on textured surfaces (T.textured: {agree, margin, tol}); a phone photo's (T.photo) make any
+    // check stricter, and measured but unset (null) mean never sure
+    if (T && st.textured && T.textured && typeof T.textured === 'object') T = Object.assign({}, T.textured, { textured: true }, 'photo' in T ? { photo: T.photo } : {});
+    if (T && 'photo' in T) { var S2 = strictest(T, T.photo); if (!S2) return false; T = S2; }
     if (!T || T.agree == null || (!st.typed && T.margin == null) || !st.agree.length || (st.textured && !T.textured) || (st.noRuler && !st.scaleSure)) return false;
     return st.agree.every(function (a) { return a >= T.agree; }) && (st.typed || st.margin >= T.margin) && st.weights.every(function (w) { return !w || w.fits; });
   }
+  // THE STRICTER OF TWO GATE SETS (the sheet's and the phone photo's, sure.json `photo`): the higher agreement and margin, the narrower complete
+  // and wider incomplete tolerance; null when the photo's were measured but could not be set (then never sure)
+  function strictest(T, P) { if (!P || typeof P !== 'object' || P.agree == null || P.margin == null || !P.tol) return null; var a = T.tol || {}, b = P.tol;
+    return Object.assign({}, T, { photo: undefined, agree: Math.max(T.agree, P.agree), margin: Math.max(T.margin == null ? -Infinity : T.margin, P.margin), tol: { completeAt: Math.min(a.completeAt, b.completeAt), incompleteAbove: Math.max(a.incompleteAbove, b.incompleteAbove) } }); }
   // THE CHECK: batches [{photos: [pieces found...], weight: typed or null}]; D: readers (js/lego-data.js) with total(set), refs, pal; opt {set, T}
   function evaluate(batches, D, opt) {
     opt = opt || {};
@@ -59,7 +67,7 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
       return Promise.all(Object.keys(parts).map(function (q) { return Promise.resolve(D.weightOf(q)).then(function (w) { W[q] = w; }); })).then(function () {
         out.set = p.set; out.agree = again.filter(function (ph) { return ph.length; }).map(agreement);
         out.weights = used.map(function (b, i) { return b.weight != null ? Mm().weigh(Mm().count([again[i]]), b.weight, function (q) { return W[q]; }) : null; });
-        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); }), TT = rough && opt.T && typeof opt.T.textured === 'object' ? opt.T.textured : opt.T;
+        var rough = used.some(function (b) { return b.photos.some(function (g) { return g.textured; }); }), TT = rough && opt.T && typeof opt.T.textured === 'object' ? opt.T.textured : opt.T; if (opt.T && opt.T.photo) TT = strictest(TT, opt.T.photo) || TT;
         out.progress = Mm().progress(Mm().count(again), p.inv, p.inv.n, TT && TT.tol);
         out.textured = rough; var free = used.some(function (b) { return b.photos.some(function (g) { return g.noRuler; }); }); out.noRuler = free;
         var scaleSure = used.every(function (b) { return b.photos.every(function (g) { return !g.noRuler || g.scaleSure; }); });
@@ -130,7 +138,7 @@ const LEGO_CHECK_ = { borrowMin: 3, borrowMinSrc: 'three pieces at least, as a s
     var med = r[Math.floor(n / 2)], q1 = r[Math.floor(n / 4)], q3 = r[Math.floor(3 * n / 4)];
     return (q3 - q1) / med <= K.scaleRight ? { mmPerPx: med, from: 'sheet-pieces', sure: true } : null;
   }
-  var api = { K: K, scaleFromSheetPieces: scaleFromSheetPieces, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  var api = { strictest: strictest, K: K, scaleFromSheetPieces: scaleFromSheetPieces, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 

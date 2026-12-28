@@ -20,5 +20,8 @@ if (require.main === module) {
   const g = merge(sheet); if (!g || !out) { console.error('lego-sure-merge: a sheet part is missing or set no gate: nothing published'); process.exit(1); }
   const S = Object.assign({}, sheet[0], g, { parts: sheet.length, sets: sheet.reduce((n, r) => n + (r.sets || 0), 0), batches: sheet.reduce((n, r) => n + (r.batches || 0), 0) }), t = merge(list('--textured').map(read));
   delete S.surfaces; if (t) S.textured = t; else delete S.textured;
+  /* --photo: the phone-photo parts (perspective, cast shadows). Measured, they are `photo`; measured but a gate unset, `photo` is null, and
+     js/lego-check.js is then never sure (28 Dec: the sheet gates still publish, a phone photo is only ever stricter) */
+  const ph = list('--photo'); if (ph.length) S.photo = merge(ph.map(read));
   fs.writeFileSync(out, JSON.stringify(S)); console.log('lego-sure-merge: ' + JSON.stringify(S));
 }

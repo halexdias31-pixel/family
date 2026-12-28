@@ -109,3 +109,18 @@ module.exports.run = (text, tracked, plant) => { const bad = _run7(text, tracked
     const o = JSON.parse(fs.readFileSync(path.join(d, 'o.json'), 'utf8')); if (o.sets !== 100 || o.batches !== 170) bad.push('tools/lego-sure-merge.js: the merged sets/batches are ' + o.sets + '/' + o.batches + ', not every part\'s (100/170)');
   } catch (e) { bad.push('tools/lego-sure-merge.js: ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); }
   return bad; };
+/* AND A PHONE PHOTO'S GATES MEASURED BUT UNSET (sure.json `photo: null`) MEAN NEVER SURE; set, the stricter of the two (js/lego-check.js) */
+const _run8 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run8(text, tracked, plant);
+  const LC = plant && plant.lc3 ? plant.lc3 : require('../../js/lego-check.js'), st = { agree: [1], margin: 1, typed: true, weights: [] }, T = { agree: 0, margin: 0, tol: { completeAt: 0, incompleteAbove: 2 } };
+  if (LC.sure(st, Object.assign({}, T, { photo: null }))) bad.push('js/lego-check.js sure: sure though the phone-photo gates were measured and could not be set');
+  if (!LC.sure(st, T)) bad.push('js/lego-check.js sure: not sure with plain sheet gates passed');
+  if (LC.sure(Object.assign({}, st, { agree: [0.5] }), Object.assign({}, T, { photo: { agree: 0.9, margin: 0, tol: T.tol } }))) bad.push('js/lego-check.js sure: the phone-photo agreement gate (0.9) was not applied');
+  return bad; };
+module.exports.breaks.push({ what: 'unset photo gates ignored', lc3: Object.assign({}, require('../../js/lego-check.js'), { sure: (st, T) => require('../../js/lego-check.js').sure(st, Object.assign({}, T, { photo: undefined })) }) });
+/* AND A TEXTURED PHOTO IS HELD TO THE TEXTURED GATES THEMSELVES, not merely their presence (28 Dec: textured agreement 1 was not applied) */
+const _run9 = module.exports.run;
+module.exports.run = (text, tracked, plant) => { const bad = _run9(text, tracked, plant);
+  const LC = require('../../js/lego-check.js'), T = { agree: 0, margin: 0, tol: {}, textured: { agree: 1, margin: 0, tol: {} } };
+  if (LC.sure({ textured: true, agree: [0.5], margin: 1, typed: true, weights: [] }, T)) bad.push('js/lego-check.js sure: a textured photo below the textured agreement gate (1) was sure');
+  return bad; };
