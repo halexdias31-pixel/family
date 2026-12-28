@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process'), ROOT = path.join(__dirname, '..');
 const read = require('./lib/words-file.js').reader(f => fs.readFileSync(path.join(ROOT, f), 'utf8')), R = require('./lib/ratchet.js');
-const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))).concat(require('./lib/words-file.js').WORDS); /* as tools/ci.js */
+const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))).concat(require('./lib/words-file.js').WORDS, require('./lib/schema-text.js').PATH); /* as tools/ci.js */
 const checks = fs.readdirSync(path.join(__dirname, 'checks')).filter(f => /\.js$/.test(f) && /lib\/ratchet\.js/.test(read('tools/checks/' + f)));
 const lows = [];
 checks.forEach(f => { try { require('./checks/' + f).run(read, tracked, null); } catch (e) { console.error('ratchet-lower: ' + f + ' ' + e.message); } lows.push(...R.take()); });

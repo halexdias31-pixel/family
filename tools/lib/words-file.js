@@ -8,5 +8,5 @@ const fsRead = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const of = read => JSON.parse((read || fsRead)(SETTINGS)).words.value;
 const text = read => JSON.stringify(of(read), null, 1) + '\n';
 /* a reader that serves WORDS from settings.json and every other path as it is */
-const reader = read => f => (f === WORDS ? text(read) : read(f));
+const reader = read => require('./schema-text.js').reader(f => (f === WORDS ? text(read) : read(f))); /* and the schema's old path (tools/lib/schema-text.js) */
 module.exports = { WORDS, of, text, reader, fsRead };

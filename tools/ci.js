@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), read = require('./lib/words-file.js').reader(f => fs.readFileSync(path.join(ROOT, f), 'utf8')); /* the words' old path served from settings.json */
-const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))).concat(require('./lib/words-file.js').WORDS);
+const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))).concat(require('./lib/words-file.js').WORDS, require('./lib/schema-text.js').PATH);
 const DIR = path.join(__dirname, 'checks');
 const RULES_ALL = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
 /* THE CPU A PROCESS SPENT, ITS OWN AND ITS WAITED-FOR CHILDREN'S (the page processes a rule opens), in seconds, from Linux's /proc (utime,

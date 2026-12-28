@@ -23,7 +23,7 @@ function entries(t, from) {
 }
 const trimEnd = (t, i) => { while (/\s/.test(t[i - 1])) i--; return i; };
 const text = read => { if (read) { let p = null; try { p = read(PLANTED); } catch (e) { p = null; } if (typeof p === 'string' && p) return p; }
-  const t = read ? read(FILE) : require('./schema-text.js').text(), parts = [];
+  const t = require('./schema-text.js').text(read), parts = [];
   entries(t).filter(e => !OWN.has(e.key)).forEach(e => { if (e.key === 'model') entries(t, e.a).forEach(m => parts.push(m.lead + t.slice(m.ks, m.b)));
     else parts.push(e.lead + t.slice(e.ks, e.b)); });
   return '{' + parts.join(',') + '\n}\n'; };

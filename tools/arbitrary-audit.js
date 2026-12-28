@@ -61,7 +61,7 @@ function settingsNums(o, at, list) {
 }
 const toolNums = t => (blank(stripComments(t)).match(NUM) || []).filter(n => !PLAIN.has(n));
 function items(read, f, N) {
-  if (f === 'data/settings/settings.json') { const c = {}; CLASSES.forEach(k => { c[k] = []; }); c.settings = settingsNums(JSON.parse(read(f)), '', []); return c; }
+  if (f === 'data/settings/settings.json') { const c = {}; CLASSES.forEach(k => { c[k] = []; }); const S = JSON.parse(read(f)); delete S[require('./lib/schema-text.js').KEY]; /* the schema's numbers are its shape (column places, limits it declares), not the owner's values */ c.settings = settingsNums(S, '', []); return c; }
   if (TOOL(f)) { const c = {}; CLASSES.forEach(k => { c[k] = []; }); c.tools = toolNums(read(f)); return c; }
   return countFile(read(f), N);
 }
@@ -72,7 +72,7 @@ function audit(read, tracked) {
   return out;
 }
 const tracked = () => require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = require('./lib/schema-text.js').reader(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
 module.exports = { audit, countFile, named, CLASSES, SOURCE, tracked, read };
 if (require.main === module) { const a = audit(read, tracked()), i = process.argv.indexOf('--list');
   if (i > 0) { const k = process.argv[i + 1], N = named(read); tracked().filter(PICK).forEach(f => items(read, f, N)[k].forEach(x => console.log(f + ': ' + x))); }

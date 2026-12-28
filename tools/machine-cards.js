@@ -88,7 +88,7 @@ function prove() {
    it would write nothing new. Any input or output changed since (a Ledger file, the questions, a status, this code), and it runs whole. */
 const DERIVED = path.join(__dirname, '..', 'data', 'machine', 'derived.txt');
 const KEYED = ['data/machine/cards.json', 'data/machine/has.json', 'data/machine/sums.json', 'data/machine/papers-hidden.json', 'data/questions.json',
-  'data/question-status.json', 'data/settings/settings.json', 'data/settings/schema.json', 'tools/machine-cards.js', 'tools/lib/import.js',
+  'data/question-status.json', 'data/settings/settings.json', 'tools/machine-cards.js', 'tools/lib/import.js',
   'tools/lib/sources.js', 'tools/lib/paper-hidden.js', 'js/shared-lost.js'];
 function inputsKey(read) {
   const h = require('crypto').createHash('sha256');
