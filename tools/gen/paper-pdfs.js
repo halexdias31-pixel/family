@@ -825,7 +825,7 @@ function bookletText(raw) {
 /* A RIGHT-TO-LEFT BOOKLET READ IN LOGICAL ORDER (tools/rtl-text.py): a booklet whose text holds Hebrew is read by its spans, each point on its
    letter, never by position; any other by pdfText. tools/checks/rtl-heads.js */
 const HEBREW = /[\u05d0-\u05ea]/;
-const rtlText = f => { const r = require('child_process').spawnSync('python3', ['-I', path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); return r.status ? '' : r.stdout; };
+const rtlText = f => { const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'rtl-text.py'), f], { encoding: 'utf8', maxBuffer: Infinity }); return r.status ? '' : r.stdout; };
 const rtlOr = f => { const t = pdfText(f); return HEBREW.test(t) ? rtlText(f) || t : t; };
 let insertCards_ = null;
 const insertIdOf = pid => {
