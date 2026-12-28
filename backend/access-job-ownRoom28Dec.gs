@@ -1,9 +1,9 @@
 /* @family. — access-job-ownRoom28Dec.gs THE OWNER'S OWN ROOM IN THE ROOM ORGANISER (owner, 28 Dec: photos of his room sent, "the room
    organiser has to be able to see all this and then try to make the optimum layout"). No AI: nothing on the site reads photos, so his room was
    written down once from them by hand, as the organiser's own plain numbers (js/view.js roomParse_ lines, cm), and set here as his Docket
-   cell's `room`, the one place his room organiser card reads (roomOwn_): private to him like the rest of his Docket. Every thing is one of the
-   organiser's kinds (data/room.json shapes and kinds); ", now N" says where it stands now (the card draws Now, then the Suggested
-   arrangement, roomBest_); ", on N" is furniture that never moves (the mattress, the wardrobe). Only `room` is set; every task kept, through
+   cell's `room`, the one place his room organiser card reads (roomOwn_): private to him like the rest of his Docket. Every object is one of the
+   organiser's kinds (data/room.json shapes and kinds); ", now N" says where it stands now (the card draws it as it is, then the
+   suggested arrangement, roomBest_); ", on N" is furniture that never moves (the mattress, the wardrobe). Only `room` is set; every task kept, through
    the one Docket write. Done once: proven when his cell's room reads these lines. because: owner */
 const OWN_ROOM_ = [
   'shelves Left shelves by the window: 5 x 90 x 45, 180 tall, holds 70 kg',

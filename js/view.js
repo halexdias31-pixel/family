@@ -682,7 +682,7 @@ const ROOM_RULES_ = [
   { id: 'reach', f: ({ R, L }) => L.reduce((n, l) => n + l.objs.reduce((m, it) => { const y = l.top + it.h / 2, r = R.reach || {};
     return m + ((R.uses || {})[it.use] || 0) * Math.max(0, (r.low || 0) - y, y - (r.high || Infinity)) / 10; }, 0), 0) },
   { id: 'headroom', f: ({ R, L }) => L.reduce((n, l) => n + (l.objs.length && !l.p.adjustable ? Math.max(0, (R.headroom || 0) - (l.gap - l.tall)) : 0), 0) },
-  /* FEWEST THINGS LEFT OUT (owner, 25 Dec: the last principle): each thing not fixed there that stands on a surface (a desk, the floor) costs
+  /* FEWEST OBJECTS LEFT OUT (owner, 25 Dec: the last principle): each object not fixed there that stands on a surface (a desk, the floor) costs
      one, on a walkway (a floor patch to keep clear) R.walkway times as much */
   { id: 'clear', f: ({ R, L }) => L.reduce((n, l) => n + (l.p.fixedTop ? l.objs.filter(it => !it.on).length * (l.p.walkway ? (R.walkway || 1) : 1) : 0), 0) },
 ];
@@ -781,11 +781,11 @@ const roomOne_ = (R, t) => roomIso_({ room: { w: t.w, d: t.d, h: t.h }, places: 
   : [{ name: '', k: null, x: 0, z: t.at || 0, w: t.w, d: t.d, holds: t.name ? [Object.assign({ i: -1 }, t)] : [] }] }, R, true);
 const roomHtml_ = (R, bad) => { const said = t => pill_('row', { html: pill_('said', { attrs: { class: ['pill', 'room-say'] }, text: t }) });
   const P = roomPlaces_(R), its = R.objects || [], to = n => (n >= 1 && n <= P.length ? n - 1 : null);
-  /* WHERE THINGS ARE NOW, THEN THE BEST (owner, 28 Dec: his room as it is and a better arrangement): a room whose things say where they stand
-     now (", now N") is drawn as it is first, then as arranged; fixed things stay put in both */
-  const now = P.length && its.some(o => o.now) ? said({ w: 'room-now' }) + roomIso_(roomPlacement_(R, roomLay_(R, P, its.map(o => (to(o.on) != null ? to(o.on) : to(o.now))))), R) + said({ w: 'room-best' }) : '';
+  /* AS IT IS, THEN THE BEST (owner, 28 Dec: his room as it is and a better arrangement): a room whose objects say where they stand
+     now (", now N") is drawn as it is first, then as arranged; fixed objects stay put in both */
+  const now = P.length && its.some(o => o.now) ? roomIso_(roomPlacement_(R, roomLay_(R, P, its.map(o => (to(o.on) != null ? to(o.on) : to(o.now))))), R) + said('\u2193') : ''; /* an arrow, no words: as it is, then as it could be */
   return (bad.length ? said({ w: 'room-bad', vars: { n: bad.join(', ') } }) : '') + now + (P.length ? roomIso_(roomPlacement_(R, roomBest_(R).lay), R) : ''); };
-/* every kind one can add: the example's things, then the kinds kept only to be added (data/room.json `kinds`) */
+/* every kind one can add: the example's objects, then the kinds kept only to be added (data/room.json `kinds`) */
 const roomKinds_ = R => (R.objects || []).concat(R.kinds || []);
 let ROOM_ = null;
 const roomRoom_ = () => ROOM_ || (ROOM_ = get_('data/room.json').then(R => { if (!R) ROOM_ = null; return R; }));

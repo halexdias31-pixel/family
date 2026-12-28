@@ -71,7 +71,7 @@ const MIGRATIONS = [
     change: () => accountGoneJob_() },
   /* THE OWNER'S OWN ROOM (owner, 28 Dec: photos of his room; no AI, so written down once by hand): access-job-ownRoom28Dec.gs, his Docket's `room` (backup first). */
   { id: 'own-room-28dec', proof: () => proofOwnRoom_(), backups: ['backup_own_room_28dec'], retry: true,
-    what: "the owner's own room (shelves, surfaces and every thing in it, where each stands now) set as his room organiser's room; every task kept (his whole Docket in the backup first)",
+    what: "the owner's own room (shelves, surfaces and every object in it, where each stands now) set as his room organiser's room; every task kept (his whole Docket in the backup first)",
     change: () => ownRoomJob_() },
   /* SHAKE MEASURE (owner, 22 Dec): the shake task's notes set to 2 L milk and 180 g powder a day, split in three (backup first). */
   { id: 'shake-notes-22dec', proof: () => proofShakeNotes_(), backups: ['backup_shake_notes_22dec'], retry: true,
