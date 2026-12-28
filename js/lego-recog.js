@@ -346,7 +346,7 @@ const LEGO_RECOG_ = { boxShare: 0.5, boxShareSrc: 'the recommended box is photog
   // across it): grow the paper from its whitest even patch while neighbours differ only a little (K.edgeStep), take the grown region's outer
   // boundary (pieces on it are holes, not edges), fit straight lines to it, keep the four that make an A4 seen at an angle with the most of the
   // boundary on them, and refuse them when much of the paper falls outside (K.edgeOutside). Corners in the photo's pixels, for flatten.
-  function scaleFromSheetEdges(img, sheetMm) {
+  function scaleFromSheetEdges(img, sheetMm, why) {
     sheetMm = sheetMm || K.a4;
     var S = Math.max(1, Math.round(Math.max(img.w, img.h) / K.edgeSide)), w = Math.floor(img.w / S), h = Math.floor(img.h / S), ch = img.ch || 4, C = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)], x, y, i, k;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) for (var c = 0; c < 3; c++) { var t = 0; for (var dy = 0; dy < S; dy++) for (var dx = 0; dx < S; dx++) t += img.data[((y * S + dy) * img.w + x * S + dx) * ch + c]; C[c][y * w + x] = t / (S * S); }
