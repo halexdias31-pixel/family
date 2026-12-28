@@ -6,7 +6,7 @@
 'use strict';
 function faults(plant) {
   const out = [], cache = {}; let now = 1e12, mtime = 1e12 - 3600e3;
-  const c = { get: k => (k in cache ? cache[k] : null), getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } };
+  const c = { get: k => (k in cache ? cache[k] : null), getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), put: (k, v) => { cache[k] = String(v); }, putAll: o => { Object.keys(o).forEach(k => { cache[k] = String(o[k]); }); }, remove: k => { delete cache[k]; } };
   const google = { CacheService: { getScriptCache: () => c }, DriveApp: { getFileById: () => ({ getLastUpdated: () => new Date(mtime) }) } };
   /* (the clock moved by loading the backend again at each moment: one fixed clock a load; the cache is shared, as live) */
   const L = t => { const B = require('../lib/backend-vm.js').load({ at: t, google }), $ = x => { try { return B.$('(() => {' + x + '})()'); } catch (e) { return 'threw: ' + e.message; } };

@@ -230,8 +230,11 @@ function libCopy_(o) {
 
 /* ---------- SERVING: a task's private details, by id, from the cache or the tab ---------- */
 /* THE GENERATION: bumped when the copy finishes and on every import, so no cache outlives an edit. */
-function libGen_() { return S(scriptProps_().getProperty('LIB_GEN')) || '0'; }
-function libGenBump_() { scriptProps_().setProperty('LIB_GEN', String(Date.now())); }
+let LIB_GEN_NOW_ = null; /* read once a request (the payload's head and its fresh half both say it), put back by requestFresh_ and by a bump */
+const LIB_GEN_KEPT_ = 'LIB_GEN', LIB_GEN_KEPT_S_ = 60; /* also in the script cache a minute, put and read with the Ledger stamp (core.gs ledgerStamp_), and put at a bump */
+function libGenKeep_(v) { try { const c = payloadCache_(); if (c) c.put(LIB_GEN_KEPT_, v, LIB_GEN_KEPT_S_); } catch (err) { /* read from the property next time */ } return v; }
+function libGen_() { return LIB_GEN_NOW_ || (LIB_GEN_NOW_ = S(scriptProps_().getProperty('LIB_GEN')) || '0'); }
+function libGenBump_() { const v = String(Date.now()); scriptProps_().setProperty('LIB_GEN', v); LIB_GEN_NOW_ = libGenKeep_(v); }
 /* A VALUE IS 100KB AT MOST, so anything longer is cut — 30,000 characters is under it even at three bytes a character. */
 const LIB_CACHE_CHUNK = LIB_.cacheChunk;
 const LIB_CACHE_S = LIB_.cacheS;
