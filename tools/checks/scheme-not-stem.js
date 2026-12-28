@@ -22,10 +22,14 @@ function run(read, tracked, plant) {
   if (ms.some(s => !s)) return out.concat(['js/shared-mark-one.js: markSchemeWords_ not found']);
   const C = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ card: JSON.stringify({ lib_has: "html answer" }), html: "<p>Outline two characteristics of field experiments.</p>", answer: "<p>Outline two characteristics of field experiments.   4</p><p>Two marks for each.</p>" }, { side: ' + JSON.stringify(S) + ' });', C); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
   if (!C.o || /Outline two/.test(C.o.answer || '') || !/Two marks/.test(C.o.answer || '')) out.push('the mark scheme\'s words open with the question\'s own ("' + (C.o && C.o.answer) + '")');
+  /* (and words that carry no card: their question is their `html`, live 28 Dec: AQA 8145 June 2022 1A/A) */
+  if (plant && plant.p === 'nocard') ms[1] = ms[1].replace(" || 'html';", ';');
+  const N = {}; try { vm.runInNewContext(ms.join('\n') + '\nthis.o = markSchemeWords_({ html: "<p>How does Interpretation B differ from Interpretation A about Homesteading on the</p><p>Great Plains?</p>", answer: "<p>How does Interpretation B differ from Interpretation A about Homesteading on the</p><p>Great Plains?</p><p>Level 2: developed analysis.</p>" }, { side: ' + JSON.stringify(S) + ' });', N); } catch (e) { return out.concat(['markSchemeWords_ does not run: ' + e.message]); }
+  if (!N.o || /Homesteading/.test(N.o.answer || '') || !/Level 2/.test(N.o.answer || '')) out.push('a scheme whose words carry no card opens with the question\'s own ("' + (N.o && N.o.answer) + '")');
   return out;
 }
 module.exports = { run, fail: 'a mark scheme shows its question\'s words', pass: 'a mark scheme carries none of its question\'s words',
-  breaks: [{ what: 'every detail copied onto the scheme again', p: 'copy' }, { what: 'the question\'s words left at the head of its scheme', p: 'echo' }] };
+  breaks: [{ what: 'every detail copied onto the scheme again', p: 'copy' }, { what: 'the question\'s words left at the head of its scheme', p: 'echo' }, { what: 'words with no card read as asking nothing', p: 'nocard' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('scheme-not-stem: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('scheme-not-stem: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
