@@ -181,7 +181,29 @@ function page(dom, net) {
    answer    q => object|null: the backend's answer to one call, by its body (else the payload)
    show      the library switch flipped in every script;  js  every script as this check rewrites it */
 async function open(opts) { const T0 = performance.now(); const pg = await open0(opts); if (process.env.SB_TRACE) require('fs').appendFileSync(process.env.SB_TRACE, [require('path').basename(process.argv[1]), process.argv[2] || '', Math.round(performance.now() - T0), process.pid].join('\t') + '\n'); return pg; }
+/* A FEW PAGES ON THE MACHINE AT ONCE (CI, 28 Dec: a page is 1-3.5 GB; four rule workers, each opening pages side by side, ran a 16 GB runner
+   into swap and its shards past 6 minutes): a process takes one of SLOTS_ seats (a directory each, under the system's temp, named by the
+   process that holds it; a seat whose process is gone is free) before its first page, and leaves it on exit. A process waits at most
+   SEAT_WAIT_ ms, then opens anyway: a parent holding a seat while its child waits can never stall the run. */
+const SEATS_ = require('./page-seats.json'), SLOTS_ = Math.max(SEATS_.least, Math.floor(require('os').totalmem() / SEATS_.bytes)), SEAT_WAIT_ = SEATS_.waitMs;
+let SEAT_ = null;
+/* one seat taken: answers its release (a no-op once the wait ran out) */
+async function takeSeat() {
+  const os = require('os'), dir = path.join(os.tmpdir(), 'family-page-seats'), alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  fs.mkdirSync(dir, { recursive: true }); const until = performance.now() + SEAT_WAIT_, me = process.pid + ':' + Math.random();
+  while (performance.now() < until) {
+    for (let i = 0; i < SLOTS_; i++) { const f = path.join(dir, String(i));
+      try { fs.writeFileSync(f, me, { flag: 'wx' }); let gone = false; const free = () => { if (gone) return; gone = true; try { if (fs.readFileSync(f, 'utf8') === me) fs.unlinkSync(f); } catch (e) {} };
+        process.on('exit', free); return free; }
+      catch (e) { let pid = 0; try { pid = parseInt(fs.readFileSync(f, 'utf8'), 10); } catch (x) {} if (pid && !alive(pid)) { try { fs.unlinkSync(f); } catch (x) {} } } }
+    await wait(SEATS_.pollMs * (1 + Math.random()));
+  }
+  return () => {};
+}
+/* a page's own process takes one seat before its first page, unless the runner that started it took one for it (FAMILY_PAGE_SEAT) */
+const seat_ = () => SEAT_ || (SEAT_ = process.env.FAMILY_PAGE_SEAT ? Promise.resolve() : takeSeat());
 async function open0(opts) {
+  await seat_();
   const o = opts || {}, { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
   await serve();
   const body = o.payload || shaped(PAYLOAD(), o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']));
@@ -321,10 +343,10 @@ if (require.main === module && process.argv[2] === '--pages') {
   const { spawn } = require('child_process'), file = process.argv[3], wide = +process.argv[4] || 2, ms = +process.argv[5] || 200000; let s = '';
   process.stdin.on('data', c => { s += c; }).on('end', () => { const inputs = JSON.parse(s), out = new Array(inputs.length); let next = 0;
     const one = () => { if (next >= inputs.length) return Promise.resolve(); const i = next++;
-      return new Promise(res => { const c = spawn(process.execPath, [file, '--page']); let o = '', e = '';
+      return takeSeat().then(free => new Promise(res => { const c = spawn(process.execPath, [file, '--page'], { env: Object.assign({}, process.env, { FAMILY_PAGE_SEAT: '1' }) }); let o = '', e = '';
         c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); const kill = setTimeout(() => c.kill(), ms);
-        c.on('close', () => { clearTimeout(kill); try { out[i] = JSON.parse(o); } catch (x) { out[i] = { error: String(e || o).slice(0, 300) }; } res(); });
-        c.stdin.end(JSON.stringify(inputs[i])); }).then(one); };
+        c.on('close', () => { clearTimeout(kill); free(); try { out[i] = JSON.parse(o); } catch (x) { out[i] = { error: String(e || o).slice(0, 300) }; } res(); });
+        c.stdin.end(JSON.stringify(inputs[i])); })).then(one); };
     Promise.all(Array.from({ length: wide }, one)).then(() => process.stdout.write(JSON.stringify(out), () => process.exit(0))); }); /* exit once written: a pipe takes a large write in parts, and an exit at once cut it short */
 }
 /* SIGNING IN THROUGH THE PERSON › SIGN IN ITEM (owner, 9 Dec: no sign-in screen): a person's value of the first split (js/shell.js kindSay_) tapped (when the item is not in view), then
@@ -350,4 +372,4 @@ async function ownCard(pg) {
   for (let i = 0; i < STEPS; i++) { r = await pg.evaluate(OWN_STEP); if (r === 'there') return ''; if (!/^chose /.test(r)) return r; await settled(pg).catch(() => {}); }
   return 'not there after ' + STEPS + ' steps (' + r + ')';
 }
-module.exports = { serverMarks, server, serverJs, wordsFrom, NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */
+module.exports = { takeSeat, serverMarks, server, serverJs, wordsFrom, NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD, fixtureAnswer }; /* fixtureAnswer: the stand-in backend, for a real browser too (tools/sweep.js: a library record asks its words as live does) */

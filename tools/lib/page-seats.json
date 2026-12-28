@@ -1,0 +1,7 @@
+{
+ "_about": "HOW MANY jsdom PAGES THE MACHINE HOLDS AT ONCE (tools/lib/site-browser.js seat_): one seat for every `bytes` of the machine's memory (a page is 1-3.5 GB, measured 28 Dec), at least `least`; a process waits at most `waitMs` for a seat, trying again every `pollMs` to `pollMs` twice over, then opens anyway.",
+ "bytes": 3000000000,
+ "least": 2,
+ "waitMs": 60000,
+ "pollMs": 250
+}
