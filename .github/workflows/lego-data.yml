@@ -86,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tar -xzf art/derived/derived.tgz -C data
-          node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-*/gates-*.json --textured art/gates-tex-*/gates-*.json
+          node tools/lego-sure-merge.js --out data/rebrickable/sure.json --sheet art/gates-sheet-[0-9]*/gates-*.json --photo art/gates-sheet-photo/gates-*.json --textured art/gates-tex-*/gates-*.json
           tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
           gh release view rebrickable-data >/dev/null 2>&1 || gh release create rebrickable-data --title "Rebrickable data (derived, weekly)" --notes "Built by .github/workflows/lego-data.yml from cdn.rebrickable.com public downloads. Not source."
           gh release upload rebrickable-data rebrickable.tgz --clobber
