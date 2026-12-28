@@ -509,7 +509,7 @@ async function read(chain, pid) {
   const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.filter(x => /[A-Za-z]{2}/.test(x.text)).map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
-    const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
+    const msRaw = await hebrewLaid(ms.url, path.join(CACHE, pid + '.ms.pdf')) /* (a scheme holding Hebrew read by position too, its words whole: 28 Dec, 7677's "לְ קַ דֵּ ש") */, boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
     const lines = (boxedMs ? msRaw : quHeads(msRaw).replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')

@@ -49,7 +49,7 @@ def laid(ss):
             else:
                 words.append(t)
         text = ' '.join(words)
-        out.append((x0, text))
+        out.append((x0, max(r[0][2] for r in rs), text))
     return out
 
 
@@ -218,7 +218,8 @@ def drawnText(sp):
             for ch in c['c']: cs.append(dict(c, c=ch))
     base = [c for c in cs if not ISPT(c['c'])]
     lets = [b for b in base if HEB(b['c'])]
-    keep = list(base)  # (every drawn space a space)
+    ov = lambda a, b: min(a['bbox'][2], b['bbox'][2]) - max(a['bbox'][0], b['bbox'][0])
+    keep = [b for b in base if b['c'].strip() or not any(ov(b, l) > 0.5 * (b['bbox'][2] - b['bbox'][0]) for l in lets)]  # (every drawn space a space, but one drawn over a letter: 2023 Paper 1's scheme, "וְכִ י")
     keep.sort(key=lambda b: (-b['bbox'][2], -b['bbox'][0]))
     on = {id(b): [{'c': m, 'ink': b['ink']} for m in b.get('own', '')] for b in keep}
     for c in cs:
@@ -254,10 +255,11 @@ GLYPH0 = {'\u0101': '\u05dc\u05b9', '\u0100': '\u05da\u05b8', '\u00ff': '\u05da\
 def storedText(sp):
     GLYPH = GLYPH0 if 'Taamey' in sp.get('font', '') or sp.get('font', '').split('-')[0] == 'David' else {}
     cs = [c for c in sp['chars'] if c['c'] != '\ufffd']
+    if HEB(''.join(c['c'] for c in cs)): cs = [c for c in cs if c['c'] != ' ' or c['bbox'][2] - c['bbox'][0] > 0.3]  # (a space of no width inside a word is no gap: 2022 Paper 3's scheme, "לְב לְת ִּ֣י", "לְ קַ דֵּ ש")
     t = ''.join(c['c'] for c in cs)
     if HEB(t) or any(c['c'] in GLYPH for c in cs):
         base = [c for c in cs if not ISPT(c['c'])]
-        if any(b['bbox'][2] > a['bbox'][2] + 0.5 for a, b in zip(base, base[1:])):
+        if not re.search('[A-Za-z]', t) and any(b['bbox'][2] > a['bbox'][2] + 0.5 for a, b in zip(base, base[1:])):  # (a span holding English too is stored in reading order: 2024 Paper 3's scheme, "A fusion of מר וזח 'bitter and upset'")
             lets = [b for b in base if b['c'].strip()]
             keep = [b for b in base if b['c'].strip() or not any(l['bbox'][0] - 0.3 <= b['bbox'][0] and b['bbox'][2] <= l['bbox'][2] + 0.3 for l in lets)]
             keep.sort(key=lambda b: (-b['bbox'][2], -b['bbox'][0]))
@@ -284,16 +286,27 @@ for pg in DOC:
     spans = [s for b in pg.get_text('rawdict')['blocks'] for l in b.get('lines', []) for s in l['spans'] if s['chars']]
     hand = drawn(DOC, pg)  # (a Hebrew face's spans from its drawn glyphs, the text layer's own copies of them out)
     if hand: spans = [s for s in spans if 'David' not in s.get('font', '')] + hand
-    spans = [(s['bbox'], spanText(s), s['size']) for s in spans]
+    if LAYOUT:  # (a span of English holding a gap wider than a letter and a half is two spans, at their columns: 2025 Paper 3's scheme, "02.2   a profession" stored as one span)
+        cut = []
+        for sp in spans:
+            cs = sp['chars']; w = sorted(c['bbox'][2] - c['bbox'][0] for c in cs if c['c'].strip())
+            at = [i for i, c in enumerate(cs) if 0 < i < len(cs) - 1 and not c['c'].strip() and w and cs[i + 1]['bbox'][0] - cs[i - 1]['bbox'][2] > 1.5 * w[len(w) // 2]] if not sp.get('drawn') and not HEB(''.join(c['c'] for c in cs)) else []
+            for a, b in zip([0] + [i + 1 for i in at], at + [len(cs)]):
+                part = cs[a:b]
+                if part: cut.append(dict(sp, chars=part, bbox=(part[0]['bbox'][0], sp['bbox'][1], part[-1]['bbox'][2], sp['bbox'][3])))
+        spans = cut
+    base = lambda s: s['origin'][1] if 'origin' in s else max(c['y'] for c in s['chars']) if s.get('drawn') else (s['bbox'][1] + s['bbox'][3]) / 2
+    spans = [(s['bbox'], spanText(s), s['size'], base(s)) for s in spans]  # (laid out, a span's line is its baseline: 2206 Paper 3's "0 1 . 3", its "3" set taller, read a line below)
     spans = [s for s in spans if s[1].strip()]
     spans.sort(key=lambda s: (s[0][1] + s[0][3]) / 2)
     ws = sorted((s[0][2] - s[0][0]) / len(s[1]) for s in spans if len(s[1]) > 2 and not HEB(s[1]))
     CW = [ws[len(ws) // 2] if ws else 5.0]  # (a column: the page's median Latin character's width)
     X0 = min((s[0][0] for s in spans), default=0)  # (the page's leftmost text its first column, as pdftotext sets it)
     lines = []
+    if LAYOUT: spans = sorted((s for s in spans if s[1].strip() != '_'), key=lambda s: s[3])  # (a lone underscore, an answer line's stub, is no text: 2024 Paper 1's "0 2 . 1 _ 0" on one baseline)
     for s in spans:
-        cy = (s[0][1] + s[0][3]) / 2
-        if lines and abs(lines[-1][0] - cy) <= (max(1.5, s[2] * 0.2) if LAYOUT else max(3, s[2] * 0.45)):  # (by position, a line is one baseline: a margin's word beside it is its own)
+        cy = s[3] if LAYOUT else (s[0][1] + s[0][3]) / 2
+        if lines and abs(lines[-1][0] - cy) <= (max(1.5, s[2] * 0.4) if LAYOUT else max(3, s[2] * 0.45)):  # (by position, a line is one baseline: a margin's word beside it is its own)
             lines[-1][1].append(s)
         else:
             lines.append([cy, [s]])
@@ -305,11 +318,11 @@ for pg in DOC:
         if LAYOUT:
             cw = CW[0]
             line = ''
-            for x0, t in laid(ss):
+            for x0, x1, t in laid(ss):
                 col = int(round((x0 - X0) / cw))
                 pad = col - len(line)
                 tight = line and pad <= 2 and (t[:1] in '.,;:?!)]' or line[-1:] in '([') and pad < 1.5  # (a stop or bracket against its word)
-                line += ('' if tight else ' ' * (pad if not line or pad > 2 else 1)) + t  # (a word's own gap one space, as the text has it; a column's gap kept)
+                line += ('' if tight else ' ' * (pad if not line or pad >= 2 else 1)) + t  # (a word's own gap one space, as the text has it; a column's gap kept, two columns or more: a scheme's "02.4a   To answer")
             print(FORM(line).rstrip())
             continue
         rtl = HEB(''.join(s[1] for s in ss))
