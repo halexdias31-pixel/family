@@ -1,7 +1,7 @@
 /* @family. — tools/lib/texts-schema.js THE SET TEXTS' SCHEMA (owner, 6 Dec; One schema, 12 Dec: the schema refuses bad data at import, so no
    check guards it after; was tools/checks/set-texts.js). For each text of data/texts/index.json that tools/import-texts.js wrote (it names a
    `subject`): the text and every book carry a source URL, the licence "Public domain" and `pd: true` (a poem cluster: each poem's source);
-   a book's file holds as many chapters as its parts; a withheld entry is a title, an author and a reason that starts "withheld:", and nothing
+   the text's `writing` holds no maker's name; a book's file holds as many chapters as its parts; a withheld entry is a title, an author and a reason that starts "withheld:", and nothing
    else, and no withheld title is a book or a part. validate(idx, chapters) -> ['problem', …] (chapters(file) -> its chapter count, or null
    for a file that is not there); refuse(idx, before, chapters, who) throws on a problem `before` did not have, so nothing is written. */
 'use strict';
@@ -9,8 +9,9 @@ const OK = new Set(['title', 'author', 'reason', 'cluster']);
 const credited = s => s && /^https:\/\//.test(s.url || '') && s.licence === 'Public domain' && s.pd === true;
 function validate(idx, chapters) {
   const bad = [];
-  ((idx && idx.texts) || []).filter(t => t.subject).forEach(t => {
+  ((idx && idx.texts) || []).forEach(t => { if (!t.subject) { if (require('./clean.js').stripMaker(t.writing || '', t).maker) bad.push(t.id + ': its writing ' + JSON.stringify(t.writing) + ' holds its maker'); return; }
     if (!credited(t)) bad.push(t.id + ': the text has no source URL or public-domain flag');
+    if (require('./clean.js').stripMaker(t.writing || '', t).maker) bad.push(t.id + ': its writing ' + JSON.stringify(t.writing) + ' holds its maker');
     const parts = new Set();
     (t.works || []).forEach(b => {
       const src = b.sources || [b];

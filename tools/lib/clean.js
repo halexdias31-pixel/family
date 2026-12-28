@@ -1,6 +1,6 @@
 /* @family. — tools/lib/clean.js THE LIBRARY'S NAMES, CLEAN AT THE SOURCE (owner, 12 Dec: data refused at import if it doesn't fit; names as the
    source wrote them). One rule each, applied where the library is written (tools/lib/import.js writeCards) and built (tools/split-library.js,
-   tools/lib/text-rows.js, tools/lib/qgen.js), so rebuilt data is clean and the Ledger is never touched. tools/checks/library-clean.js rebuilds
+   tools/lib/text-rows.js, tools/lib/qgen.js), so rebuilt data is clean and the Ledger is never touched. tools/checks/clean-build.js rebuilds
    and fails on each bad pattern. A row no rule can make valid is held back (reported), never shown half-broken.
      entities   an HTML entity in a plain field is its character ("&rsquo;" -> "’"), also when its "&" was already said "and " ("and rsquo;")
      case       a name keeps the case its source wrote (no rule here recases; the check fails on a recased paper word)

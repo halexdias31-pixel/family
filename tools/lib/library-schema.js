@@ -305,7 +305,7 @@ function validate(row, file) {
     }
   }
 
-  /* NAMES AS THE SOURCE WROTE THEM (owner, 12 Dec: data refused if it doesn't fit; was tools/checks/library-clean.js): no HTML entity in a
+  /* NAMES AS THE SOURCE WROTE THEM (owner, 12 Dec: data refused if it doesn't fit; was tools/checks/library-clean.js; tested in tools/checks/schema-refuses.js): no HTML entity in a
      plain field; a document's or textbook's name holds no maker and is not glued to its parents' details; a live document is not named by a
      curriculum statement (that is its objective); a question's topic, read from its cell as the build reads it (clean.js topicsCell: a list split at commas, a scrap cell its objective), is a topic, never a scrap or a sentence. The rules are tools/lib/clean.js's. */
   if (file === 'questions' || file === 'textbooks') {
