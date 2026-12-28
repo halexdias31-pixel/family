@@ -867,10 +867,17 @@ function ledgerStamp_() {
   let kept = null, owns = [];
   if (c) try { const g = c.getAll(['LEDGER_STAMP_KEPT', 'LEDGER_OWNS']); kept = g.LEDGER_STAMP_KEPT || null; owns = JSON.parse(g.LEDGER_OWNS || '[]'); } catch (err) { owns = []; }
   if (at && kept && owns.some(o => Number(at) >= o - LEDGER_OWN_MS && Number(at) <= o + LEDGER_OWN_MS)) at = kept;
+  if (c && at && kept && at !== kept) ledgerBySaid_('move', '');
   if (c && at) { try { c.put('LEDGER_STAMP', at, 60); c.put('LEDGER_STAMP_KEPT', at, CORE_.cacheS); } catch (err) { /* the next ask looks again */ } }
   return at;
 }
 const LEDGER_OWN_MS = CORE_.ownMs;
+/* WHAT MOVES THE STAMP (owner, 28 Dec: a genuine rebuild every few minutes): every write lock's caller (function names only) and every stamp
+   move, the last few, with their times; `?pay=gen` says them, so a move is matched to its writer. Never fails a request. */
+const LEDGER_BY_KEY_ = 'LEDGER_BY';
+function ledgerBySaid_(what, by) { const c = payloadCache_(); if (c) try { let l = []; try { l = JSON.parse(c.get(LEDGER_BY_KEY_) || '[]'); } catch (e) { l = []; }
+  c.put(LEDGER_BY_KEY_, JSON.stringify(l.concat([[Date.now(), what, S(by).slice(0, NOTE_MAX)]]).slice(-CORE_.warmMax)), CORE_.cacheS); } catch (err) { /* said next time */ } }
+function ledgerBySeen_() { const c = payloadCache_(); try { return JSON.parse((c && c.get(LEDGER_BY_KEY_)) || '[]'); } catch (e) { return []; } }
 /* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (entrysTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
 function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { let l = []; try { l = JSON.parse(c.get('LEDGER_OWNS') || '[]'); } catch (e) { l = []; }
   const now = Date.now(); l = l.filter(t => now - t < CORE_.ownS * 1000).concat(now).slice(-CORE_.ownS * 1000 / CORE_.ownMs); /* (as many as fit the window, one per window apart) */ c.put('LEDGER_OWNS', JSON.stringify(l), CORE_.ownS); } catch (err) { /* then it counts as a change, as before */ } }
