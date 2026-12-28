@@ -15,7 +15,9 @@ function scriptProps_() {
   const S0 = PropertiesService.getScriptProperties(); let U0 = null;
   try { U0 = typeof PropertiesService.getUserProperties === 'function' ? PropertiesService.getUserProperties() : null; } catch (e) { U0 = null; }
   if (!U0 || U0 === S0 || typeof S0.setProperties !== 'function' || typeof U0.getProperty !== 'function') return S0; /* (a test's made-up store with one side only, or one store for both) */
-  if (!propsMove_(S0, U0)) return (PROPS_FACADE_ = S0); /* not moved yet (lock busy): this run reads and writes where everything still is */
+  let moved = false;
+  try { moved = propsMove_(S0, U0); } catch (e) { propsSaid_('threw: ' + String((e && e.message) || e)); }
+  if (!moved) return (PROPS_FACADE_ = S0); /* not moved yet (lock busy): this run reads and writes where everything still is */
   const at = k => (propsReal_(k) ? S0 : U0);
   const merged = () => { const a = S0.getProperties(), b = U0.getProperties(), out = {};
     Object.keys(a).forEach(k => { out[k] = a[k]; }); Object.keys(b).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_) out[k] = b[k]; }); return out; };
@@ -49,5 +51,9 @@ function propsMove_(S0, U0) {
     S0.setProperties(keep, true);
     U0.setProperty(PROPS_MOVED_, new Date().toISOString());
     return true;
-  }, { wait: SHARED_SETTINGS.lockWait.block, busy: () => false, keepPayload: true });
+  }, { wait: SHARED_SETTINGS.lockWait.block, busy: () => { propsSaid_('the write lock was busy'); return false; }, keepPayload: true });
 }
+/* WHY THE MOVE HAS NOT HAPPENED, for `?props=count` (words of the code only, never a key's value), in the script cache. */
+function propsSaid_(why) { try { CacheService.getScriptCache().put('props:why', String(why).replace(/\d+/g, 'n').slice(0, NOTE_MAX), FIGS_.cacheS); } catch (e) { /* no cache: nothing said */ } }
+function propsState_() { let why = ''; try { why = CacheService.getScriptCache().get('props:why') || ''; } catch (e) { why = ''; }
+  let moved = false; try { moved = !!PropertiesService.getUserProperties().getProperty(PROPS_MOVED_); } catch (e) { moved = false; } return { moved, why }; }
