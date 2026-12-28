@@ -29,9 +29,9 @@ jobs:
           # the LEGO check's sure gates, measured on rendered sets against these very references (js/lego-check.js; none written = never sure)
           # bounded: a run that stalls keeps the gates already published (an older release's sure.json), so the data is still published
           ( gh release download rebrickable-data -p rebrickable.tgz -R "${{ github.repository }}" -O ../prev.tgz && tar -xzf ../prev.tgz -C .. rebrickable/sure.json ) || true
-          timeout 150m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 150 --split tune --shakes 3 --sure data/rebrickable/sure.json || { [ -f ../rebrickable/sure.json ] && cp ../rebrickable/sure.json data/rebrickable/sure.json; true; }
+          timeout 150m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 150 --split tune --shakes 3 --strays 5 --sure data/rebrickable/sure.json || { [ -f ../rebrickable/sure.json ] && cp ../rebrickable/sure.json data/rebrickable/sure.json; true; }
           # THE TEXTURED GATES (28 Dec): the same measure on wood, carpet and a bedsheet, the strictest of each kept as sure.json's `textured`
-          for s in wood carpet bedsheet; do timeout 45m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 30 --split tune --shakes 3 --surface $s --sure ../tex-$s.json || true; done
+          for s in wood carpet bedsheet; do timeout 45m node tools/lego-accuracy.js --ldraw ../ldraw/ldraw --refs data/rebrickable/ref --distract 0 --sets 30 --split tune --shakes 3 --strays 5 --surface $s --sure ../tex-$s.json || true; done
           node tools/lego-sure-merge.js data/rebrickable/sure.json ../tex-wood.json ../tex-carpet.json ../tex-bedsheet.json
           tar -czf rebrickable.tgz -C data rebrickable && ls -la rebrickable.tgz
       - name: Publish on the rebrickable-data release

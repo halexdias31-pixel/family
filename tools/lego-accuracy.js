@@ -17,7 +17,7 @@ const R_ = require('./lego-render.js'), lib = require('./lego-ldraw.js').library
 const Rec = require('../js/lego-recog.js'), Mat = require('../js/lego-match.js'), LC = require('../js/lego-check.js');
 const DATA = arg('--data', path.join(__dirname, '..', 'data', 'rebrickable')), SEED = +arg('--seed', 1), SHAKES = +arg('--shakes', 3), BATCH = +arg('--batch', 100);
 const VERBOSE = process.argv.includes('-v'), WSET = arg('--weight', null), // --weight name=value: one of the recogniser's weights, for tuning on the tune half
-  GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3), SURF = require('./lego-surfaces.js').SURFACES[arg('--surface', 'sheet')];
+  GATES = arg('--gates', null) ? JSON.parse(fs.readFileSync(arg('--gates'))) : null, DUMP = arg('--dump', null), DUMPED = [], TABLE = process.argv.includes('--table'), PNG = arg('--png', null), REMOVE = +arg('--remove', 3), STRAYS = +arg('--strays', 0), SURF = require('./lego-surfaces.js').SURFACES[arg('--surface', 'sheet')];
 if (!['ruler', 'pieces', 'library'].includes(arg('--scale', 'ruler'))) throw new Error('--scale: ruler, pieces or library');
 if (!SURF) throw new Error('--surface: one of ' + Object.keys(require('./lego-surfaces.js').SURFACES).join(' '));
 const SCALE = arg('--scale', 'ruler'), NORULER = SCALE !== 'ruler', ZOOM = require('./lego-surfaces.json').zoom, scaleErr = [], scaleS = []; let scaleUsed = 0, scaleUsedRight = 0, scaleRefused = 0;
@@ -64,10 +64,14 @@ if (WSET && Rec.K) { const [k, v] = WSET.split('='); Rec.K.weights[k] = +v; cons
     const pieces = []; inv(s).p.forEach(([part, color, q, sp]) => { if (!sp) for (let k = 0; k < q; k++) pieces.push({ part, color }); });
     // every other test set has nothing missing, so the "complete" verdict is itself tested
     const whole = test.indexOf(s) % 2 === 1; shuffle(pieces); const kept = pieces.slice(whole ? 0 : REMOVE);
-    const truthCounts = {}; kept.forEach(p => { const k = Mat.key(p.part, p.color); truthCounts[k] = (truthCounts[k] || 0) + 1; });
+    // --strays N: N pieces that are not the set's (parts of other library sets, in the set's own colours) lie in the pile too, as a mixed pile
+    // has them; they are never in the truth, so a check that counts one as a missing piece of the set is measured wrong (settle's risk)
+    const truthCounts = {}, mineParts = new Set(inv(s).p.map(r => r[0])), others = libParts.filter(q => !mineParts.has(q)), setCols = [...new Set(inv(s).p.map(r => r[1]))];
+    const strays = []; for (let k = 0; k < STRAYS && others.length; k++) { const g = R_.rng(SEED * 31 + test.indexOf(s) * 977 + k)(); strays.push({ part: others[Math.floor(g * others.length)], color: setCols[Math.floor((g * 7919) % 1 * setCols.length)] }); }
+    kept.forEach(p => { const k = Mat.key(p.part, p.color); truthCounts[k] = (truthCounts[k] || 0) + 1; });
     // BATCHES as the owner makes them: up to BATCH pieces; what does not fit the box in the first photo goes to the next batch, and every
     // shake of a batch holds the same pieces (another seed is tried if a shake cannot fit them all).
-    const batches = [], queue = kept.slice(), conf = {}, mineP = new Set(inv(s).p.map(r => r[0])), setRefs = refs.filter(r => mineP.has(r.part));
+    const batches = [], queue = kept.concat(strays), conf = {}, mineP = new Set(inv(s).p.map(r => r[0])), setRefs = refs.filter(r => mineP.has(r.part));
     for (let b = 0; queue.length; b++) {
       let mine = queue.splice(0, BATCH); const photos = [];
       for (let k = 0; k < SHAKES; k++) {
