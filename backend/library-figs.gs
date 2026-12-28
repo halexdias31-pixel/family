@@ -79,7 +79,7 @@ function figsOutMany_(list) {
 function figsIn_(json) { let s = String(json); for (let i = 0; i < 4; i++) { const n = figsInOnce_(s); if (n === s) return s; s = n; } return s; }
 function figsInOnce_(json) {
   const s = String(json), hs = figsRefs_(s); if (!hs.length) return s;
-  const have = {}, cache = CacheService.getScriptCache(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
+  const have = {}, cache = rowCache_(), hit = cache.getAll(hs.map(h => 'fg:' + h)) || {};
   hs.forEach(h => { if (FIGS_MEM_[h]) { have[h] = FIGS_MEM_[h]; return; } const v = hit['fg:' + h]; if (v) { const k = v.indexOf(':'); have[h] = { type: v.slice(0, k), b64: v.slice(k + 1) }; } });
   const need = hs.filter(h => !have[h]);
   if (need.length) { const sh = figsSheet_(false); if (sh) { const at = figsIndex_(sh);

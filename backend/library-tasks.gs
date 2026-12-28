@@ -40,7 +40,7 @@ function libTasks_(def, only) {
 function libTasksSome_(def, ids) {
   const sh = (storeTasks_([]) || {}).sheet; if (!sh) return null; /* the store's own tasks sheet (core.gs storeImg_), no tab named here */
   const lr = sh.getLastRow(), lc = sh.getLastColumn(), H = tabHead_(sh), ic = H.indexOf('id'); if (lr < 2 || ic < 0) return null;
-  const cache = CacheService.getScriptCache(), gk = id => 'lrow' + libGen_() + ':' + def.prefix + ':' + id, out = {}, rowOf = {};
+  const cache = rowCache_(), gk = id => 'lrow' + libGen_() + ':' + def.prefix + ':' + id, out = {}, rowOf = {};
   let hit = {}; try { hit = cache.getAll(ids.map(gk)) || {}; } catch (err) { hit = {}; }
   const read = n => { const v = tabRows_(sh, n, 1, lc, 1)[0] || [], r = { _row: n }; H.forEach((h, i) => { r[h] = v[i]; }); return r; };
   let col = null; const scan = () => col || (col = tabRows_(sh, 2, lr - 1, 1, ic + 1).map(r => S(r[0])));
