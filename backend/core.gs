@@ -166,7 +166,7 @@ function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].shee
    six hours, its ceiling) and largest piece (`cacheChunk`, under its 100 KB), how long one's own Ledger write counts as known (`ownMs`, its
    mark kept `ownS`), a signed-in warm-up's span and most (`warmMs`, `warmMax`), the settings kept (`settingsS`), and the year a blank date
    of birth was once written as (`blankDobYear`). */
-const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, ownKeep: 20, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'], deletedHeads: ['at', 'kind', 'id', 'item'] };
+const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'], deletedHeads: ['at', 'kind', 'id', 'item'] };
 const STORE_GAP_ = CORE_.storeGap;
 /* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
    part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
@@ -866,7 +866,7 @@ function ledgerStamp_() {
 const LEDGER_OWN_MS = CORE_.ownMs;
 /* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (entrysTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
 function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { let l = []; try { l = JSON.parse(c.get('LEDGER_OWNS') || '[]'); } catch (e) { l = []; }
-  const now = Date.now(); l = l.filter(t => now - t < CORE_.ownS * 1000).concat(now).slice(-CORE_.ownKeep); c.put('LEDGER_OWNS', JSON.stringify(l), CORE_.ownS); } catch (err) { /* then it counts as a change, as before */ } }
+  const now = Date.now(); l = l.filter(t => now - t < CORE_.ownS * 1000).concat(now).slice(-CORE_.ownS * 1000 / CORE_.ownMs); /* (as many as fit the window, one per window apart) */ c.put('LEDGER_OWNS', JSON.stringify(l), CORE_.ownS); } catch (err) { /* then it counts as a change, as before */ } }
 
 /* THE CACHE IS FILLED BEFORE ANYBODY ASKS, NOT BY THE FIRST PERSON TO ASK. § */
 
