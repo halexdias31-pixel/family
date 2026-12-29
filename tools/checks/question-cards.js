@@ -13,7 +13,7 @@ const PLANTS = {
   twice: ['js/shell.js', t => t.replace('if (numF.length) sp.pills =', 'if (false) sp.pills =')],
   order: ['js/shell.js', t => t.replace('(src(a) - src(b)) || byQn(a, b) ||', '(src(a) - src(b)) ||')],
   choices: ['js/shell.js', t => t.replace("const opts = learnAsk_(x) && typeof x.choices === 'string'", "const opts = false && typeof x.choices === 'string'")],
-  list: ['js/learn.js', t => t.replace('const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));', 'const learnHtml_ = h => safeHtml_(h);')],
+  list: ['js/learn.js', t => t.replace('const learnHtml_ = h => safeHtml_(numRun_(numList_(learnLines_(h))));', 'const learnHtml_ = h => safeHtml_(learnLines_(h));')],
 };
 async function page(o) {
   const SB = require('../lib/site-browser.js'), P = PLANTS[o.plant];

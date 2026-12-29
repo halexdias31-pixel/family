@@ -488,7 +488,11 @@ const numList_ = h => String(h == null ? '' : h).replace(/<table\b[^>]*>\s*(?:<t
 const NUM_RUN_ = /<p>((?:\s|&nbsp;)*-?\d(?:[\d.,]*\d)?(?:(?:\s|&nbsp;)+-?\d(?:[\d.,]*\d)?){2,}(?:\s|&nbsp;)*)<\/p>/g;
 const numRun_ = h => h.replace(NUM_RUN_, (all, run) => { const ns = run.replace(/&nbsp;/g, ' ').trim().split(/\s+/);
   return ns.slice(1).every(n => /^\d{3}$/.test(n)) ? all : '<p>' + ns.join(', ') + '</p>'; });
-const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));
+/* AN ANSWER LINE READ AS UNKNOWN CHARACTERS IS NO WORDS (audit walk, 29 Dec: ~0.1% of question words, AQA 8465 June 2025 1F 045 among them,
+   showed a run of "\uFFFD" where the paper prints its dotted answer line): a run of three or more replacement characters is dropped; one alone,
+   standing for a letter, stays to be seen. tools/checks/answer-lines.js */
+const learnLines_ = h => (typeof h === 'string' ? h.replace(/\uFFFD{3,}/g, '') : h);
+const learnHtml_ = h => safeHtml_(numRun_(numList_(learnLines_(h))));
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
    is an attempt row keyed by its task and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
    only the person's own (the payload's `entries.mine`): one person's done is no one else's, on a shared task too. Each is a score out
