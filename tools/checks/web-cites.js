@@ -7,6 +7,7 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, steps = WC.load(read, tracked), cited = steps.filter(s => s.cites && s.cites.length);
   if (p === 'unknown') cited[0].cites = cited[0].cites.concat('dfe.ma.no.such.node');
   if (p === 'twice') cited[1].cites = cited[1].cites.concat(cited[0].cites[0]);
+  if (p === 'uncited') { const m = steps.find(s => s.rule === 'a measure'); if (m) m.cites = []; }
   const I = CI.index(read, steps), out = I.faults.slice();
   /* the rule itself: a child of a cited heading reaches that heading's step */
   const head = [...I.by.keys()].find(c => [...I.node.values()].some(n => n.parent === c && !I.by.has(n.id)));
@@ -18,4 +19,4 @@ function run(read, tracked, plant) {
 }
 module.exports = { fail: 'a web step cites no real statement, a statement has two steps, or questions are not linked by the rule',
   pass: 'every web step cite is a real DfE statement, each statement has one step, and questions reach steps by rule',
-  run, breaks: [{ what: 'a cite naming no statement', p: 'unknown' }, { what: 'a statement cited by two steps', p: 'twice' }, { what: 'the linking rule broken', p: 'rule' }] };
+  run, breaks: [{ what: 'a cite naming no statement', p: 'unknown' }, { what: 'a statement cited by two steps', p: 'twice' }, { what: 'a measure with no cite', p: 'uncited' }, { what: 'the linking rule broken', p: 'rule' }] };

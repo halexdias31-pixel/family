@@ -12505,6 +12505,1102 @@
      "ref": "Space physics"
     }
    ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1",
+   "name": "Appendix 1",
+   "parent": "",
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Appendix 1"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics",
+   "name": "Equations in physics",
+   "parent": "dfe.sc.x.appendix-1",
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s1",
+   "name": "Equations required for higher tier only are underlined",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s2",
+   "name": "(a) In solving quantitative problems, students should be able correctly to recall, and apply",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s3",
+   "name": "the following relationships, using standard S.I.Units:",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s4",
+   "name": "force = mass x acceleration",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s5",
+   "name": "kinetic energy = 0.5 x mass x (speed)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s6",
+   "name": "momentum = mass x velocity",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s7",
+   "name": "work done = force x distance (along the line of action of the force)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s8",
+   "name": "power = work done ÷time",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s9",
+   "name": "efficiency = output energy transfer ÷input energy transfer",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s10",
+   "name": "gravity force = mass x gravity constant (g)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s11",
+   "name": "in a gravity field: potential energy = mass x height x gravity constant (g)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s12",
+   "name": "force exerted by a spring = extension x spring constant",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s13",
+   "name": "moment of a force = force x distance (normal to direction of the force)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s14",
+   "name": "distance travelled = speed xtime",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s15",
+   "name": "acceleration = change in velocity ÷ time",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s16",
+   "name": "wave speed = frequency x wavelength",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s17",
+   "name": "charge flow = current x time",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s18",
+   "name": "potential difference = current x resistance",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s19",
+   "name": "power = potential difference x current = (current) x resistance",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s20",
+   "name": "energy transferred = power x time = charge flow x potential difference",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s21",
+   "name": "density = mass ÷volume",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s22",
+   "name": "pressure = force normal to a surface ÷ area of that surface",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s23",
+   "name": "(b) In addition, students should be able correctly to select from a list and apply the",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s24",
+   "name": "following relationships:",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s25",
+   "name": "(final velocity) - (initial velocity) = 2 x acceleration x distance",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s26",
+   "name": "change in thermal energy = m x specific heat capacity x change in temperature",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s27",
+   "name": "thermal energy for a change of state = m x specific latent heat",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s28",
+   "name": "energy transferred in stretching = 0.5 x spring constant x (extension)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s29",
+   "name": "force on a conductor (at right angles to a magnetic field) carrying a current: = magnetic",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s30",
+   "name": "flux density x current x length",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s31",
+   "name": "potential difference across primary coil x current in primary coil = potential difference",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s32",
+   "name": "across secondary coil x current in secondary coil",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s33",
+   "name": "potential difference across primary coil ÷potential difference across secondary coil =",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s34",
+   "name": "number of turns in primary coil ÷number of turns in secondary coil",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s35",
+   "name": "for gases: pressure x volume = constant (for a given mass of gas and at a constant",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s36",
+   "name": "temperature)",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-1.equations-in-physics.s37",
+   "name": "pressure due to a column of liquid = height of column x density of liquid x g",
+   "parent": "dfe.sc.x.appendix-1.equations-in-physics",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix",
+     "ref": "Equations in physics"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3",
+   "name": "Appendix 3",
+   "parent": "",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "Appendix 3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.s1",
+   "name": "Mathematical skills required for biology (B), chemistry (C), physics (P) and combined",
+   "parent": "dfe.sc.x.appendix-3",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "Appendix 3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.s2",
+   "name": "science (CS)",
+   "parent": "dfe.sc.x.appendix-3",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "Appendix 3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.s3",
+   "name": "Mathematical skills Subject",
+   "parent": "dfe.sc.x.appendix-3",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "Appendix 3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu",
+   "name": "1 Arithmetic and numerical computation",
+   "parent": "dfe.sc.x.appendix-3",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "1 Arithmetic and numerical computation"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s1",
+   "name": "a Recognise and use expressions in decimal form B C P CS",
+   "parent": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "1 Arithmetic and numerical computation"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s2",
+   "name": "b Recognise and use expressions in standard form B C P CS",
+   "parent": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "1 Arithmetic and numerical computation"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s3",
+   "name": "c Use ratios, fractions and percentages B C P CS",
+   "parent": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "1 Arithmetic and numerical computation"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s4",
+   "name": "d Make estimates of the results of simple calculations B C P CS",
+   "parent": "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "1 Arithmetic and numerical computation"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data",
+   "name": "2 Handling data",
+   "parent": "dfe.sc.x.appendix-3",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s1",
+   "name": "a Use an appropriate number of significant figures B C P CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s2",
+   "name": "b Find arithmetic means B C P CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s3",
+   "name": "c Construct and interpret frequency tables and diagrams, bar charts",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s4",
+   "name": "and histograms",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s5",
+   "name": "d Understand the principles of sampling as applied to scientific data B CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s6",
+   "name": "e Understand simple probability B CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s7",
+   "name": "f Understand the terms mean, mode and median B P CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s8",
+   "name": "g Use a scatter diagram to identify a correlation between two",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s9",
+   "name": "variables",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.2-handling-data.s10",
+   "name": "h aMake order of magnitude calculations B C P CS",
+   "parent": "dfe.sc.x.appendix-3.2-handling-data",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "2 Handling data"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra",
+   "name": "3 Algebra",
+   "parent": "dfe.sc.x.appendix-3",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra.s1",
+   "name": "a Understand and use the symbols: =, <, <<, >>, >, ∝, ~ B C P CS",
+   "parent": "dfe.sc.x.appendix-3.3-algebra",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra.s2",
+   "name": "b Change the subject of an equation C P CS",
+   "parent": "dfe.sc.x.appendix-3.3-algebra",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra.s3",
+   "name": "c Substitute numerical values into algebraic equations using",
+   "parent": "dfe.sc.x.appendix-3.3-algebra",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra.s4",
+   "name": "appropriate units for physical quantities",
+   "parent": "dfe.sc.x.appendix-3.3-algebra",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.3-algebra.s5",
+   "name": "d Solve simple algebraic equations B P CS",
+   "parent": "dfe.sc.x.appendix-3.3-algebra",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "3 Algebra"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs",
+   "name": "4 Graphs",
+   "parent": "dfe.sc.x.appendix-3",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s1",
+   "name": "a Translate information between graphical and numeric form B C P CS",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s2",
+   "name": "b Understand that y=mx+c represents a linear relationship B C P CS",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s3",
+   "name": "c Plot two variables from experimental or other data B C P CS",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s4",
+   "name": "d Determine the slope and intercept of a linear graph B C P CS",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s5",
+   "name": "e Draw and use the slope of a tangent to a curve as a measure of rate",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s6",
+   "name": "of change",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s7",
+   "name": "f Understand the physical significance of area between a curve and",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.4-graphs.s8",
+   "name": "the x-axis and measure it by counting squares as appropriate",
+   "parent": "dfe.sc.x.appendix-3.4-graphs",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "4 Graphs"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "name": "5 Geometry and trigonometry",
+   "parent": "dfe.sc.x.appendix-3",
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s1",
+   "name": "a Use angular measures in degrees P CS",
+   "parent": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s2",
+   "name": "b Visualise and represent 2D and 3D forms including two dimensional",
+   "parent": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s3",
+   "name": "representations of 3D objects",
+   "parent": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s4",
+   "name": "c Calculate areas of triangles and rectangles, surface areas and",
+   "parent": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s5",
+   "name": "volumes of cubes.",
+   "parent": "dfe.sc.x.appendix-3.5-geometry-and-trigonometry",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-3",
+     "ref": "5 Geometry and trigonometry"
+    }
+   ]
   }
  ],
  "ideas": {
@@ -15373,6 +16469,286 @@
   ],
   "dfe.sc.x.animals-including-humans.s9": [
    "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s10": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s11": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s12": [
+   "sc-hooke-force",
+   "sc-spring-constant",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s13": [
+   "eq-moment-force-distance--moment-of-a-force",
+   "eq-moment-force-distance--force",
+   "eq-moment-force-distance--distance",
+   "sc-moment-balance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s14": [
+   "eq-distance-travelled-speed-time--distance-travelled",
+   "eq-distance-travelled-speed-time--speed",
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s15": [
+   "sc-accel",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s16": [
+   "sc-wave-speed",
+   "sc-wavelength",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s17": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s18": [
+   "eq-potential-difference-current-resistance--potential-difference",
+   "eq-potential-difference-current-resistance--current",
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s19": [
+   "eq-energy-transferred-power-time--energy-transferred",
+   "eq-energy-transferred-power-time--power",
+   "eq-energy-transferred-power-time--time",
+   "eq-potential-difference-current-resistance--potential-difference",
+   "eq-potential-difference-current-resistance--current",
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s20": [
+   "eq-energy-transferred-power-time--energy-transferred",
+   "eq-energy-transferred-power-time--power",
+   "eq-energy-transferred-power-time--time",
+   "eq-potential-difference-current-resistance--potential-difference",
+   "eq-potential-difference-current-resistance--current",
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s21": [
+   "eq-density-mass-volume--density",
+   "eq-density-mass-volume--mass",
+   "eq-density-mass-volume--volume",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s22": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s23": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s24": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s25": [
+   "sc-accel",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s26": [
+   "sc-shc-energy",
+   "sc-shc-c",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s27": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s28": [
+   "sc-hooke-force",
+   "sc-spring-constant",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s29": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s30": [
+   "eq-density-mass-volume--density",
+   "eq-density-mass-volume--mass",
+   "eq-density-mass-volume--volume",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s31": [
+   "eq-potential-difference-current-resistance--potential-difference",
+   "eq-potential-difference-current-resistance--current",
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s32": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s33": [
+   "eq-potential-difference-current-resistance--potential-difference",
+   "eq-potential-difference-current-resistance--current",
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s34": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s35": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s36": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s37": [
+   "eq-density-mass-volume--density",
+   "eq-density-mass-volume--mass",
+   "eq-density-mass-volume--volume",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s4": [
+   "sc-accel",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s5": [
+   "eq-distance-travelled-speed-time--distance-travelled",
+   "eq-distance-travelled-speed-time--speed",
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s6": [
+   "eq-momentum-mass-velocity--momentum",
+   "eq-momentum-mass-velocity--mass",
+   "eq-momentum-mass-velocity--velocity",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s7": [
+   "eq-work-done-force-distance--work-done",
+   "eq-work-done-force-distance--force",
+   "eq-work-done-force-distance--distance",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s8": [
+   "eq-work-done-force-distance--work-done",
+   "eq-work-done-force-distance--force",
+   "eq-work-done-force-distance--distance",
+   "eq-energy-transferred-power-time--energy-transferred",
+   "eq-energy-transferred-power-time--power",
+   "eq-energy-transferred-power-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-1.equations-in-physics.s9": [
+   "sc-efficiency",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s10": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.2-handling-data.s9": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.3-algebra.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.3-algebra.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.3-algebra.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.3-algebra.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.3-algebra.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.4-graphs.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-3.s3": [
    "sc-task"
   ],
   "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s1": [
