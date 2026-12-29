@@ -496,7 +496,15 @@ function markCheck_(x, given, A) { /* the question's words: is a letter on a num
   if (markEntriesSame_(x, g, A) || markInRange_(x, g, A)) return true; /* ticks, pairs, labels, sequences and cells, as the owner's typed forms */
   const said = g.replace(MARK_SAID_, ''); if (said !== g && said.trim() && is(said.trim())) return true; /* "the answer is -5" */
   const h = markReasonHead_(g); if (h && is(h)) return true;
+  if (markChainLast_(g, is)) return true; /* "24/36 = 2/3": working, then the answer */
   const kept = g.replace(MARK_DENY_, '').trim(); return kept !== g.trim() && !!kept && is(kept); } /* "12, not 15": what is left once the denied is gone 
+/* WORKING WRITTEN AS ONE LINE OF EQUAL SIDES (audit, 29 Dec: 5-a-day "24/36 = 2/3", 9MA0 "73/365 = 0.2", "7 × 36 = 252" all scored wrong
+   against their own keys): the last side is the answer when it is right and every side before it is plain arithmetic of the same value; a
+   side with a letter (n = 4n − 3) or of another value (5 = 2/3) is not working, and the line is marked as typed. tools/checks/key-self.js */
+const markArith_ = t => { const r = /\d/.test(t) ? markExprRead_(t) : null; if (!r || r.vars.length) return null; const v = r.f({}); return isFinite(v) ? v : null; }; /* a side of numbers alone, its value */
+const markChainLast_ = (g, is) => { const S = String(g).replace(/<[^>]*>/g, ' ').split('='); if (S.length < 2 || /[,;\n]/.test(g)) return false;
+  const last = S[S.length - 1].trim(), v = markArith_(last); if (!last || v === null || !is(last)) return false;
+  return S.slice(0, -1).every(t => { const u = markArith_(t.trim()); return u !== null && Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(v)); }); };
 /* EXTRA WORDS AND TWO ANSWERS (owner.json "Questions, answers and marking": words around an answer cost nothing unless they contradict it;
    two answers where one is asked score nothing for that mark; equal values always count). tools/checks/mark-steps.js. because: owner */
 /* A KEY DENIED: "not", "isn't", "never" or ≠ just before what would be right on its own */
