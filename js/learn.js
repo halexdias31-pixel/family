@@ -341,7 +341,7 @@ function learnSlicesAt_() {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want };
+  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want, probe };
 }
 /* OVER THE LIMIT WITH NOTHING TO DRAW, THE SLICES COME ANYWAY (sweep seed 140541: English › Any key stage › Level 5, or its Does not matter,
    drew nothing, so the empty door stepped back and the path was lost): where an address would fetch more than one slice's bytes and its
@@ -352,7 +352,15 @@ const learnForce_ = () => { const k = JSON.stringify(STUFF.filters); if (LEARN_F
 /* WHAT THE ROWS HOLD IS WHAT THE ADDRESS ADMITS, NOT WHAT IS IN HAND (path-walk seed 202981: English Literature chosen then taken off drew a
    board step from its slices still in hand, where a fresh load at the same address, over the limit, drew none): a slice's questions are rows
    only while the address alone would fetch it (learnAdmit_), so the screen is a function of the address. because: site.form */
-const learnAdmit_ = () => { if (LEARN.use !== null) LEARN.use = learnSlicesAt_().use; }; /* null: every slice in hand (a build, tools/learn-paths.js) */ /* once a paint, at its address (js/shell.js paintPath_), never per hypothetical choice */
+const learnAdmit_ = () => { if (LEARN.use !== null) { const r = learnSlicesAt_(); LEARN.use = r.use; learnEarly_(r); } };
+/* THE ADDRESS'S OWN FILES ASKED BEFORE THE PAINT'S BUILD (audit walk, 29 Dec: a fresh AQA Law 7162 June 2022 Paper 3A Q1 link built every
+   record, ~4 s on a phone, before asking its slice, then its words index, then its words): what learnAdmit_ has just worked out for the
+   address (no detail asked again: tools/checks/learn-tap.js counts) is asked at once through the one loader, the slices and, for an address
+   down to a few papers, their public words files; nothing is put in hand, so learnWant_ and the words ask find them come. tools/checks/early-files.js */
+const learnEarly_ = r => { const ix = LEARN.index; if (!r || r.over || !ix || !ix.slices) return;
+  (r.want || []).forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
+  const pids = [...new Set((r.probe || []).map(c => c.paper_id).filter(Boolean))], pre = libOf_('question').prefix;
+  if (pre && pids.length && pids.length <= SHARED_SETTINGS.storeLimits.libPerCall) learnPublic_().then(w => pids.forEach(p => { const g = w && w[pre + '|' + p]; if (g) learnGet_(g); })); }; /* null: every slice in hand (a build, tools/learn-paths.js) */ /* once a paint, at its address (js/shell.js paintPath_), never per hypothetical choice */
 const learnSlicesNeed_ = () => learnSlicesAt_().want;
 /* THE NEXT TAP'S FILES ASKED WHILE THE PERSON READS (owner, 13 Dec: slowness; live, each narrowing tap then waited 0.4-0.8 s on the network):
    while a next path is worked out ahead (shell.js nextWarmSteps_), the slices its address would fetch, and, once it is down to a few cards,
@@ -422,13 +430,13 @@ function learnWords_(shown) {
      from the backend; a card the file does not hold (it answers or marks, or the deploy could not fetch it) is asked of the backend as before. */
   if (!ask.length) return;
   const byT = new Map(need.map(x => [learnWire_(x), x]));
-  learnGet_(LEARN_PUBLIC_).then(ix => { const files = {}, rest = [];
+  learnPublic_().then(ix => { const files = {}, rest = [];
     ask.forEach(t => { const f = ix && ix[learnPublicGroup_(byT.get(t))]; if (f) (files[f] = files[f] || []).push(t); else rest.push(t); });
     askApi(rest);
     Object.keys(files).forEach(f => learnGet_(f).then(w => { const ids = files[f], have = ids.filter(t => w && w[t]);
       if (have.length) got(have, Object.fromEntries(have.map(t => [t, w[t]]))); askApi(ids.filter(t => !(w && w[t]))); })); });
 }
-const LEARN_PUBLIC_ = 'data/q/w/index.json';
+const LEARN_PUBLIC_ = 'data/q/w/index.json', learnPublic_ = () => learnGet_(LEARN_PUBLIC_); /* the one read of the public words' index */
 /* WORDS NEVER HEARD ARE ASKED AGAIN, NEVER GIVEN UP (live, 24 Dec: every question path stuck dimmed, no card ever came, once two asks went unanswered):
    a question waits for its words (learnShort_), so a card whose fetch failed is forgotten after a pause and asked again by the next paint. */
 const learnHearAgain_ = t => setTimeout(() => { if (!LEARN.unheard.has(t)) return; LEARN.unheard.delete(t); LEARN.again.delete(t); delete LEARN.words[t]; if (typeof paint === 'function') paint(); }, STORE_.retryMs);
