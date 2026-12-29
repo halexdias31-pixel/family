@@ -222,11 +222,17 @@ def main(pdf, booklet=False):
     for pn, page in enumerate(doc):
         scan = ocr_words(page) if booklet else []
         txt = page.get_text() or ' '.join(w[4] for w in scan)
+        # THE PAPER'S END ON A QUESTION'S PAGE (29 Dec: OCR J567 2015's Q21 shares its page with "END OF QUESTION PAPER" and the board's
+        # copyright notes, so the whole page was skipped as the back page and Q21's triangle lost): only what stands above the end is read
+        end = [w[1] for w in words_of(page) if re.fullmatch(r'(?i)end(?: of (?:question paper|questions|paper))?', w[4]) and re.search(r'(?i)end of (?:question paper|questions|paper)', ' '.join(o[4] for o in words_of(page) if abs(o[1] - w[1]) < 3))]
+        end_y = min(end) if end else None
+        if end_y is not None: txt = page.get_text(clip=fitz.Rect(0, 0, page.rect.width, end_y))
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
         if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
         W, H = page.rect.width, page.rect.height; words = words_of(page) or scan; nums = numbers(page, W, last)
         pend = []
         for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
+            if end_y is not None and y0 >= end_y - 2: continue  # (below the paper's end: its copyright notes, its logo)
             if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
             over0 = [w[4] for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
             if x0 > 0.9 * W and all(re.fullmatch(r'_*|\d{1,3}', t) for t in over0): continue  # (a section's marks box in the right margin, "____ / 50": walk, 28 Dec, AQA 7677 Q3, Q5, Q6)
@@ -305,7 +311,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 9, 'figs': figs}))
+    print(json.dumps({'v': 10, 'figs': figs}))
 
 
 if __name__ == '__main__':
