@@ -1,0 +1,75 @@
+{
+ "about": "THE SCIENCE MEASURES (29 Dec): one step for each quantity the derived science web (tools/lib/science-derive.js) works out that no step of data/web/science.json says; each claim starts with the quantity's name, so a question made from that quantity links to it by rule (tools/lib/web-cites.js), and rests on the one step it follows from. No DfE statement names these (they are in the board specifications' required-practical and maths-skills lists), so they cite none. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "Magnification is the image size divided by the real size: how many times bigger a microscope shows a cell.",
+   "on": "Cells are the basic unit of living things, seen and recorded through a microscope; cells form tissues, tissues organs, organs systems.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Body mass index is mass divided by height squared, a guide to whether a body's mass is healthy for its height.",
+   "on": "Exercise, diet, alcohol and smoking change the risk of non-communicable disease.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Cardiac output is stroke volume times heart rate: the volume of blood the heart pumps in a minute.",
+   "on": "The heart has four chambers and valves, pumping blood to the lungs for oxygen and then round the body: a double circulation.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Percentage change in a measurement is the change divided by the starting value, times 100.",
+   "on": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "The mean of repeated measurements is their total shared by how many were made, more trustworthy than any one of them.",
+   "on": "The mean of some numbers is their total shared by how many there are.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Estimating a number from samples: count it in random samples of known area, then scale up by the whole area over the area sampled.",
+   "on": "The distribution and abundance of organisms are measured in the field with quadrats and transects.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Distance from an echo is half the speed of sound times the time the echo takes to come back.",
+   "on": "Sound is made by vibrations and needs a medium, travelling faster in solids than air; its frequency is in hertz, it echoes, and each animal hears a range; ultrasound carries energy for cleaning and therapy.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Volume from number of moles is the number of moles times 24 dm³, for a gas at room temperature and pressure.",
+   "on": "One mole of any gas takes up 24 dm³ at room temperature and pressure.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Volume from area is the area of the base times the height.",
+   "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Count rate after halving: the count rate halves once in every half-life.",
+   "on": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Reacting masses are worked out from the balanced equation's mole ratio and the relative formula masses.",
+   "on": "A balanced equation gives the ratio of moles reacting, so masses of reactants and products can be worked out.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Mass of the products equals the mass of the reactants, because mass is conserved.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Number of moles from mass is the mass divided by the relative formula mass.",
+   "on": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "rule": "a measure"
+  },
+  {
+   "claim": "Number of moles from concentration is the concentration times the volume of solution.",
+   "on": "A solution's concentration links the volume that reacts to the moles in it, found by titration; mass of solute = concentration × volume.",
+   "rule": "a measure"
+  }
+ ]
+}
