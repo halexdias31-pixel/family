@@ -923,6 +923,14 @@
    "name": "Practicals and projects",
    "say": "Derived, never hand-picked (owner, 22 Dec). A practical exists because a derived topic records an observation: it is the way to see that observation yourself, and its method follows from what it measures. A project is a build that applies topics the web has derived (a circuit, a motor, a gear train, a program); bigger projects are compositions of smaller ones (a 3D printer = frame + motors + electronics + firmware; a handheld console = a computer board + a program + a printed case, which needs the printer project; a PC; a bike; a car), so projects form a web of what each needs, and the big builds emerge as the largest compositions the web can fully explain. There is no separate category of the owner's own projects: his real builds (his PC, the Prusa printer, a DT GCSE project with a student, science experiments with a past student) are simply instances of derived projects and practicals that people did.",
    "where": ""
+  },
+  {
+   "id": "tax-know-how",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Paying your own taxes",
+   "say": "Something to think about later (owner, 29 Dec): teach people how to pay their own taxes (registering, keeping income and costs, filing a return, setting money aside), the way he did his own 2025/26 return. Like everything else it must come from the learning web, not be hand-picked.",
+   "where": ""
   }
  ],
  "rejected": [
