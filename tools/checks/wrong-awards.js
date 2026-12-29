@@ -14,6 +14,9 @@ const PLANTS = {
   sign: [0, s => s.replace("(g.match(/-/g) || []).length === (n[0] < 0 ? 1 : 0)", 'true')],
   range: [0, s => s.replace('const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); }', 'return markNums_(g).some(n => (!lo || n >= +lo[1]) && (!hi || n <= +hi[1])); }')],
   algebra: [1, s => s.replace('if (Q && Q.marks === 0) return false;', '')],
+  bracket: [1, s => s.replace('markOpen_(l.slice(0, i)) > 0 ? null : ', '')],
+  deny: [1, s => s.replace(/\n  \|\| \[\.\.\.String\(g\)\.matchAll\(MARK_DENY_ALL_\)\][^\n]*;/, ';')],
+  head: [1, s => s.replace(' && markOpen_(m[1]) <= 0', '')],
   form: [0, s => s.replace(" && !/[\\d+×÷*\\/^√π()=-]/.test(g.split(p).join(' '))", '')],
 };
 function load(read, plant) {
@@ -34,9 +37,17 @@ const MADE = [
   { html: '<p>Write down a whole number between 60 and 70.</p>', answer: 'Any whole number from 61 to 69', accept: '65 | rule: count 1, each over 60 under 70 mult 1' },
   { html: '<p>Factorise 6<i>x</i> + 3</p>', answer: '3(2x + 1)', accept: 'rule: simplest factorise 6x + 3' },
   { html: '<p>Find the highest common factor (HCF) of 12 and 20</p>', answer: null },
+  /* the held classes, made up (29 Dec: 438 held wrong awards): an equation key wrapped, 2(x = 9); a denial of a key's words, not red giant; a point moved; a bracket cut at "using" */
+  { html: '<p>Solve &nbsp; <i>x</i> &minus; 3 = 6</p>', answer: '<b><i>x</i> = 9</b> &mdash; Add 3 to both sides.', accept: '9 | x=9 | x = 9' },
+  { html: '<p>Which stage comes after the main sequence for this star?</p>', answer: '<b>Red giant</b>', accept: 'Red giant | giant' },
+  { html: '<p>Reflect the triangle in the line <i>y</i> = 3. Write down the corners of the image.</p>', answer: 'corners at (1, 2), (1, 5) and (3, 5)' },
+  { html: '<p>Work out the illuminance.</p>', answer: 'A valid attempt using R = 2840 Ω &mdash; log 2840 = 3.45 (1); E = 132 lx (2).' },
 ];
 const KIND = h => (/^-?[\d.,]+$/.test(h) ? 'number' : /^-?[\d.,]+\s*[a-z%°£]{1,4}\d?$/.test(h) ? 'unit' : /^[a-z]$/.test(h) || /^[a-z][a-z' -]*$/.test(h) ? 'words' : 'maths');
-function wrongs(h) { return KIND(h) === 'words' ? ['not ' + h, h + ' or something else'] : ['(' + h + ') + 1', '2(' + h + ')', '(' + h + ')^2', '-(' + h + ')', h + ' or 7.123']; }
+/* a key naming points, (1, 2) and (3, 5), is marked by its points: wrapping it, 2(…), keeps every point and is no surely wrong answer; one point moved is */
+const PAIR = /\(\s*([-−]?\d+(?:\.\d+)?)\s*,\s*([-−]?\d+(?:\.\d+)?)\s*\)/;
+function wrongs(h) { const P = PAIR.exec(h); if (P) return [h.replace(PAIR, '(' + (+P[1].replace('−', '-') + 1) + ', ' + P[2] + ')'), h.replace(PAIR, '(' + P[1] + ', ' + (+P[2].replace('−', '-') + 7) + ')')];
+  return KIND(h) === 'words' ? ['not ' + h, h + ' or something else'] : ['(' + h + ') + 1', '2(' + h + ')', '(' + h + ')^2', '-(' + h + ')', h + ' or 7.123']; }
 function count(L, rows, own) {
   let n = 0; const ex = [];
   rows.forEach(([id, x]) => { const k = x.answer == null ? '4' : L.P(String(x.answer).split(/&mdash;|—/)[0]); if (!k || k.length > 40) return;
@@ -58,4 +69,6 @@ const held = read => { try { return JSON.parse(read('data-private/questions.json
 module.exports = { fail: 'a surely wrong answer is marked right', pass: 'no surely wrong answer is marked right, for any key type',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the key\'s number among others marked right', p: 'among' }, { what: 'a sign the number lost', p: 'sign' }, { what: 'a range taking any number in it', p: 'range' },
-    { what: 'algebra\'s key words over its value', p: 'algebra' }, { what: 'a form held inside a longer answer', p: 'form' }] };
+    { what: 'algebra\'s key words over its value', p: 'algebra' }, { what: 'a form held inside a longer answer', p: 'form' },
+    { what: 'an equation wrapped, 2(x = 9), marked by its = 9', p: 'bracket' }, { what: 'a denial of the key\'s words, not red giant, marked by giant', p: 'deny' },
+    { what: 'an answer cut inside an open bracket at its reason', p: 'head' }] };

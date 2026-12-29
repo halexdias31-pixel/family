@@ -525,15 +525,19 @@ const markInRange_ = (x, g, A) => { const r = MARK_RANGE_.exec(markStepText_(Str
   const k = markLineNums_(markStepText_(markKeyHead_(x[A.key]))), lo = r && Math.min(+r[1], +r[2]), hi = r && Math.max(+r[1], +r[2]);
   if (!r || k.length !== 1 || k[0] < lo || k[0] > hi) return false; /* the range is the key's own tolerance only where it holds the key's one number */
   const n = markOneNum_(markBare_(g)); return n != null && n >= Math.min(+r[1], +r[2]) - 1e-9 && n <= Math.max(+r[1], +r[2]) + 1e-9; };
+/* A BRACKET LEFT OPEN: "2(x = 9)" cut at its = or its "because" leaves "2(x", no answer of its own */
+const markOpen_ = t => (String(t).match(/\(/g) || []).length - (String(t).match(/\)/g) || []).length;
 /* WORDS THAT ONLY INTRODUCE AN ANSWER */
 const MARK_SAID_ = /^\s*(?:(?:so|therefore)\s+)?(?:(?:the|my)\s+)?(?:final\s+)?(?:answer|result|value)\s*(?:is|=|:)\s*|^\s*(?:it|that)(?:'s|\s+is)\s+/i;
 const MARK_DENY_ = /,?\s*(?:\bnot\b|\bisn'?t\b|\bnever\b|≠)\s*(?:equal(?:s)?(?:\s+to)?\s*|=\s*)?([^\s,;]+)/gi;
-const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(m[1].replace(/[.!?]+$/, '')));
+const MARK_DENY_ALL_ = /(?:\bnot\b|\bisn'?t\b|\bnever\b|≠)\s*(?:equal(?:s)?(?:\s+to)?\s*|=\s*)?([^,;]+)/gi; /* all it denies, to the clause's end: "not miss henderson" denies Henderson too */
+const markDenies_ = (g, is) => [...String(g).matchAll(MARK_DENY_)].some(m => is(m[1].replace(/[.!?]+$/, '')))
+  || [...String(g).matchAll(MARK_DENY_ALL_)].some(m => { const w = m[1].trim().replace(/[.!?]+$/, '').split(/\s+/); return w.some((_, i) => i && is(w.slice(i).join(' '))) || is(w.join(' ')); });
 /* THE ANSWER BEFORE ITS REASON: "12 because 3 × 4 = 12", "12, since …": the words before the reason, where the reason does not offer another */
-const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|as shown by|from|using|by)\b(.*)$/i.exec(String(g)); return m && !/\bor\b/i.test(m[2]) ? m[1].replace(/^(?:the answer is|answer\s*[:=]?|it is|it's)\s*/i, '') : null; };
+const markReasonHead_ = g => { const m = /^\s*(.+?)\s*,?\s+(?:because|since|as|as shown by|from|using|by)\b(.*)$/i.exec(String(g)); return m && !/\bor\b/i.test(m[2]) && markOpen_(m[1]) <= 0 ? m[1].replace(/^(?:the answer is|answer\s*[:=]?|it is|it's)\s*/i, '') : null; };
 /* THE FINAL ANSWER OF A WORKING: its last line's value after its last "=" (a single line too, "80 − 12 = 68, 68 − 5 = 63"), null for one plain line */
 const markFinal_ = t => { const L = String(t == null ? '' : t).split('\n').map(l => l.trim()).filter(Boolean); if (!L.length) return null; const l = L[L.length - 1], i = l.lastIndexOf('=');
-  return i >= 0 ? l.slice(i + 1).replace(/^[\s,]+|[\s.]+$/g, '') || null : L.length > 1 ? l : null; };
+  return i >= 0 ? (markOpen_(l.slice(0, i)) > 0 ? null : l.slice(i + 1).replace(/^[\s,]+|[\s.]+$/g, '') || null) : L.length > 1 ? l : null; };
 /* RIGHT AS WRITTEN: its first line, or its working's final answer */
 const markCheckAny_ = (x, t, A) => markCheck_(x, String(t == null ? '' : t).split('\n')[0], A) || (f => !!f && markCheck_(x, f, A))(markFinal_(t));
 /* THE NUMBERS A LINE SAYS (a thousands comma, a decimal point; − as minus) */
