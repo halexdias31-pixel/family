@@ -20,7 +20,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | maths questions tagged | 22603 of 25313 | 22603 of 25313 |
-| distinct nodes tagged | 2560 | 2560 |
+| distinct nodes tagged | 2640 | 2640 |
 | generated questions | 3254 | 3254 |
 
 ### split (340)
@@ -696,24 +696,24 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Count |
 |---|---|
-| Hand-built nodes | 835 |
-| Generated nodes | 835 (ids kept from the hand tree: 835) |
-| identical | 41 |
+| Hand-built nodes | 932 |
+| Generated nodes | 932 (ids kept from the hand tree: 932) |
+| identical | 43 |
 | renamed | 0 |
 | merged | 0 |
-| split | 794 |
+| split | 889 |
 | missing | 0 |
-| headings no hand node cites | 642 |
+| headings no hand node cites | 722 |
 
 Question tagging and generated questions (tools/lib/curriculum.js assign and tools/lib/qgen.js emit on the live files, then with this subject's nodes replaced by the generated ones and every map kept where its node keeps its id):
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| science questions tagged | 32020 of 41441 | 32020 of 41441 |
-| distinct nodes tagged | 2560 | 2560 |
-| generated questions | 6662 | 6662 |
+| science questions tagged | 32627 of 42048 | 32627 of 42048 |
+| distinct nodes tagged | 2640 | 2640 |
+| generated questions | 7238 | 7238 |
 
-### split (794)
+### split (889)
 
 - `dfe.sc.b.cell.cells` Prokaryotic and eukaryotic cells → "Prokaryotic and eukaryotic cells"
 - `dfe.sc.b.cell.cells.s1` explain how the main sub-cellular structures of eukaryotic cells (plants and animals) and prokaryotic cells are related to their functions, including the nucleus/genetic material, plasmids, mitochondria, chloroplasts and cell membranes → "Prokaryotic and eukaryotic cells"
@@ -1509,8 +1509,103 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.x.subject-content-physics.space-physics.s2` our Sun as a star, other stars in our galaxy, other galaxies → "Space physics"
 - `dfe.sc.x.subject-content-physics.space-physics.s3` the seasons and the Earth’s tilt, day length at different times of year, in different hemispheres → "Space physics"
 - `dfe.sc.x.subject-content-physics.space-physics.s4` the light year as a unit of astronomical distance. → "Space physics"
+- `dfe.sc.x.appendix-1.equations-in-physics` Equations in physics → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s1` Equations required for higher tier only are underlined → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s2` (a) In solving quantitative problems, students should be able correctly to recall, and apply → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s3` the following relationships, using standard S.I.Units: → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s4` force = mass x acceleration → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s5` kinetic energy = 0.5 x mass x (speed) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s6` momentum = mass x velocity → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s7` work done = force x distance (along the line of action of the force) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s8` power = work done ÷time → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s9` efficiency = output energy transfer ÷input energy transfer → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s10` gravity force = mass x gravity constant (g) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s11` in a gravity field: potential energy = mass x height x gravity constant (g) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s12` force exerted by a spring = extension x spring constant → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s13` moment of a force = force x distance (normal to direction of the force) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s14` distance travelled = speed xtime → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s15` acceleration = change in velocity ÷ time → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s16` wave speed = frequency x wavelength → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s17` charge flow = current x time → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s18` potential difference = current x resistance → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s19` power = potential difference x current = (current) x resistance → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s20` energy transferred = power x time = charge flow x potential difference → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s21` density = mass ÷volume → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s22` pressure = force normal to a surface ÷ area of that surface → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s23` (b) In addition, students should be able correctly to select from a list and apply the → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s24` following relationships: → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s25` (final velocity) - (initial velocity) = 2 x acceleration x distance → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s26` change in thermal energy = m x specific heat capacity x change in temperature → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s27` thermal energy for a change of state = m x specific latent heat → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s28` energy transferred in stretching = 0.5 x spring constant x (extension) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s29` force on a conductor (at right angles to a magnetic field) carrying a current: = magnetic → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s30` flux density x current x length → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s31` potential difference across primary coil x current in primary coil = potential difference → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s32` across secondary coil x current in secondary coil → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s33` potential difference across primary coil ÷potential difference across secondary coil = → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s34` number of turns in primary coil ÷number of turns in secondary coil → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s35` for gases: pressure x volume = constant (for a given mass of gas and at a constant → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s36` temperature) → "Equations in physics"
+- `dfe.sc.x.appendix-1.equations-in-physics.s37` pressure due to a column of liquid = height of column x density of liquid x g → "Equations in physics"
+- `dfe.sc.x.appendix-3` Appendix 3 → "Appendix 3"
+- `dfe.sc.x.appendix-3.s1` Mathematical skills required for biology (B), chemistry (C), physics (P) and combined → "Appendix 3"
+- `dfe.sc.x.appendix-3.s2` science (CS) → "Appendix 3"
+- `dfe.sc.x.appendix-3.s3` Mathematical skills Subject → "Appendix 3"
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu` 1 Arithmetic and numerical computation → "1 Arithmetic and numerical computation"
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s1` a Recognise and use expressions in decimal form B C P CS → "1 Arithmetic and numerical computation"
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s2` b Recognise and use expressions in standard form B C P CS → "1 Arithmetic and numerical computation"
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s3` c Use ratios, fractions and percentages B C P CS → "1 Arithmetic and numerical computation"
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s4` d Make estimates of the results of simple calculations B C P CS → "1 Arithmetic and numerical computation"
+- `dfe.sc.x.appendix-3.2-handling-data` 2 Handling data → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s1` a Use an appropriate number of significant figures B C P CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s2` b Find arithmetic means B C P CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s3` c Construct and interpret frequency tables and diagrams, bar charts → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s4` and histograms → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s5` d Understand the principles of sampling as applied to scientific data B CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s6` e Understand simple probability B CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s7` f Understand the terms mean, mode and median B P CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s8` g Use a scatter diagram to identify a correlation between two → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s9` variables → "2 Handling data"
+- `dfe.sc.x.appendix-3.2-handling-data.s10` h aMake order of magnitude calculations B C P CS → "2 Handling data"
+- `dfe.sc.x.appendix-3.3-algebra` 3 Algebra → "3 Algebra"
+- `dfe.sc.x.appendix-3.3-algebra.s1` a Understand and use the symbols: =, <, <<, >>, >, ∝, ~ B C P CS → "3 Algebra"
+- `dfe.sc.x.appendix-3.3-algebra.s2` b Change the subject of an equation C P CS → "3 Algebra"
+- `dfe.sc.x.appendix-3.3-algebra.s3` c Substitute numerical values into algebraic equations using → "3 Algebra"
+- `dfe.sc.x.appendix-3.3-algebra.s4` appropriate units for physical quantities → "3 Algebra"
+- `dfe.sc.x.appendix-3.3-algebra.s5` d Solve simple algebraic equations B P CS → "3 Algebra"
+- `dfe.sc.x.appendix-3.4-graphs` 4 Graphs → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s1` a Translate information between graphical and numeric form B C P CS → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s2` b Understand that y=mx+c represents a linear relationship B C P CS → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s3` c Plot two variables from experimental or other data B C P CS → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s4` d Determine the slope and intercept of a linear graph B C P CS → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s5` e Draw and use the slope of a tangent to a curve as a measure of rate → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s6` of change → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s7` f Understand the physical significance of area between a curve and → "4 Graphs"
+- `dfe.sc.x.appendix-3.4-graphs.s8` the x-axis and measure it by counting squares as appropriate → "4 Graphs"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry` 5 Geometry and trigonometry → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s1` a Use angular measures in degrees P CS → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s2` b Visualise and represent 2D and 3D forms including two dimensional → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s3` representations of 3D objects → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s4` c Calculate areas of triangles and rectangles, surface areas and → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s5` volumes of cubes. → "5 Geometry and trigonometry"
+- `dfe.sc.x.appendix-4.1` 1 → "1"
+- `dfe.sc.x.appendix-4.1.s1` Use of appropriate apparatus to make and record a range of measurements accurately, including length, area, mass, time, temperature, volume of liquids and gases, and pH → "1"
+- `dfe.sc.x.appendix-4.2` 2 → "2"
+- `dfe.sc.x.appendix-4.2.s1` Safe use of appropriate heating devices and techniques including use of a Bunsen burner and a water bath or electric heater → "2"
+- `dfe.sc.x.appendix-4.3` 3 → "3"
+- `dfe.sc.x.appendix-4.3.s1` Use of appropriate apparatus and techniques for the observation and measurement of biological changes and/or processes → "3"
+- `dfe.sc.x.appendix-4.4` 4 → "4"
+- `dfe.sc.x.appendix-4.4.s1` Safe and ethical use of living organisms (plants or animals) to measure physiological functions and responses to the environment → "4"
+- `dfe.sc.x.appendix-4.5` 5 → "5"
+- `dfe.sc.x.appendix-4.5.s1` Measurement of rates of reaction by a variety of methods including production of gas, uptake of water and colour change of indicator → "5"
+- `dfe.sc.x.appendix-4.6` 6 → "6"
+- `dfe.sc.x.appendix-4.6.s1` Application of appropriate sampling techniques to investigate the distribution and abundance of organisms in an ecosystem via direct use in the field → "6"
+- `dfe.sc.x.appendix-4.7` 7 → "7"
+- `dfe.sc.x.appendix-4.7.s1` Use of appropriate apparatus, techniques and magnification, including microscopes, to make observations of biological specimens and produce labelled scientific drawings → "7"
+- `dfe.sc.x.appendix-4.8` 8 → "8"
+- `dfe.sc.x.appendix-4.8.s1` Use of appropriate techniques and qualitative reagents to identify biological molecules and processes in more complex and problem-solving contexts including continuous sampling in an investigation. → "8"
 
-### headings no hand node cites (642)
+### headings no hand node cites (722)
 
 - `dfe.sc.b.cell.cells.s1` explain how the main sub-cellular structures of eukaryotic cells (plants and animals) and prokaryotic cells are related to their functions, including the nucleus/genetic material, plasmids, mitochondria, chloroplasts and cell membranes (gcse-single: Cell biology – Prokaryotic and eukaryotic cells; gcse-combined: Cell biology – Prokaryotic and eukaryotic cells)
 - `dfe.sc.b.cell.cells.s2` explain how electron microscopy has increased our understanding of sub-cellular structures (gcse-single: Cell biology – Prokaryotic and eukaryotic cells)
@@ -2154,6 +2249,86 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.sc.x.subject-content-physics.space-physics.s2` our Sun as a star, other stars in our galaxy, other galaxies (nc-ks3: Space physics)
 - `dfe.sc.x.subject-content-physics.space-physics.s3` the seasons and the Earth’s tilt, day length at different times of year, in different hemispheres (nc-ks3: Space physics)
 - `dfe.sc.x.subject-content-physics.space-physics.s4` the light year as a unit of astronomical distance. (nc-ks3: Space physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s1` Equations required for higher tier only are underlined (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s2` (a) In solving quantitative problems, students should be able correctly to recall, and apply (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s3` the following relationships, using standard S.I.Units: (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s4` force = mass x acceleration (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s5` kinetic energy = 0.5 x mass x (speed) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s6` momentum = mass x velocity (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s7` work done = force x distance (along the line of action of the force) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s8` power = work done ÷time (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s9` efficiency = output energy transfer ÷input energy transfer (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s10` gravity force = mass x gravity constant (g) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s11` in a gravity field: potential energy = mass x height x gravity constant (g) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s12` force exerted by a spring = extension x spring constant (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s13` moment of a force = force x distance (normal to direction of the force) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s14` distance travelled = speed xtime (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s15` acceleration = change in velocity ÷ time (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s16` wave speed = frequency x wavelength (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s17` charge flow = current x time (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s18` potential difference = current x resistance (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s19` power = potential difference x current = (current) x resistance (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s20` energy transferred = power x time = charge flow x potential difference (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s21` density = mass ÷volume (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s22` pressure = force normal to a surface ÷ area of that surface (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s23` (b) In addition, students should be able correctly to select from a list and apply the (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s24` following relationships: (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s25` (final velocity) - (initial velocity) = 2 x acceleration x distance (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s26` change in thermal energy = m x specific heat capacity x change in temperature (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s27` thermal energy for a change of state = m x specific latent heat (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s28` energy transferred in stretching = 0.5 x spring constant x (extension) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s29` force on a conductor (at right angles to a magnetic field) carrying a current: = magnetic (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s30` flux density x current x length (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s31` potential difference across primary coil x current in primary coil = potential difference (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s32` across secondary coil x current in secondary coil (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s33` potential difference across primary coil ÷potential difference across secondary coil = (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s34` number of turns in primary coil ÷number of turns in secondary coil (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s35` for gases: pressure x volume = constant (for a given mass of gas and at a constant (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s36` temperature) (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-1.equations-in-physics.s37` pressure due to a column of liquid = height of column x density of liquid x g (gcse-appendix: Equations in physics)
+- `dfe.sc.x.appendix-3.s1` Mathematical skills required for biology (B), chemistry (C), physics (P) and combined (gcse-appendix-3: Appendix 3)
+- `dfe.sc.x.appendix-3.s2` science (CS) (gcse-appendix-3: Appendix 3)
+- `dfe.sc.x.appendix-3.s3` Mathematical skills Subject (gcse-appendix-3: Appendix 3)
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s1` a Recognise and use expressions in decimal form B C P CS (gcse-appendix-3: 1 Arithmetic and numerical computation)
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s2` b Recognise and use expressions in standard form B C P CS (gcse-appendix-3: 1 Arithmetic and numerical computation)
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s3` c Use ratios, fractions and percentages B C P CS (gcse-appendix-3: 1 Arithmetic and numerical computation)
+- `dfe.sc.x.appendix-3.1-arithmetic-and-numerical-compu.s4` d Make estimates of the results of simple calculations B C P CS (gcse-appendix-3: 1 Arithmetic and numerical computation)
+- `dfe.sc.x.appendix-3.2-handling-data.s1` a Use an appropriate number of significant figures B C P CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s2` b Find arithmetic means B C P CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s3` c Construct and interpret frequency tables and diagrams, bar charts (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s4` and histograms (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s5` d Understand the principles of sampling as applied to scientific data B CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s6` e Understand simple probability B CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s7` f Understand the terms mean, mode and median B P CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s8` g Use a scatter diagram to identify a correlation between two (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s9` variables (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.2-handling-data.s10` h aMake order of magnitude calculations B C P CS (gcse-appendix-3: 2 Handling data)
+- `dfe.sc.x.appendix-3.3-algebra.s1` a Understand and use the symbols: =, <, <<, >>, >, ∝, ~ B C P CS (gcse-appendix-3: 3 Algebra)
+- `dfe.sc.x.appendix-3.3-algebra.s2` b Change the subject of an equation C P CS (gcse-appendix-3: 3 Algebra)
+- `dfe.sc.x.appendix-3.3-algebra.s3` c Substitute numerical values into algebraic equations using (gcse-appendix-3: 3 Algebra)
+- `dfe.sc.x.appendix-3.3-algebra.s4` appropriate units for physical quantities (gcse-appendix-3: 3 Algebra)
+- `dfe.sc.x.appendix-3.3-algebra.s5` d Solve simple algebraic equations B P CS (gcse-appendix-3: 3 Algebra)
+- `dfe.sc.x.appendix-3.4-graphs.s1` a Translate information between graphical and numeric form B C P CS (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s2` b Understand that y=mx+c represents a linear relationship B C P CS (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s3` c Plot two variables from experimental or other data B C P CS (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s4` d Determine the slope and intercept of a linear graph B C P CS (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s5` e Draw and use the slope of a tangent to a curve as a measure of rate (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s6` of change (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s7` f Understand the physical significance of area between a curve and (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.4-graphs.s8` the x-axis and measure it by counting squares as appropriate (gcse-appendix-3: 4 Graphs)
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s1` a Use angular measures in degrees P CS (gcse-appendix-3: 5 Geometry and trigonometry)
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s2` b Visualise and represent 2D and 3D forms including two dimensional (gcse-appendix-3: 5 Geometry and trigonometry)
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s3` representations of 3D objects (gcse-appendix-3: 5 Geometry and trigonometry)
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s4` c Calculate areas of triangles and rectangles, surface areas and (gcse-appendix-3: 5 Geometry and trigonometry)
+- `dfe.sc.x.appendix-3.5-geometry-and-trigonometry.s5` volumes of cubes. (gcse-appendix-3: 5 Geometry and trigonometry)
+- `dfe.sc.x.appendix-4.1.s1` Use of appropriate apparatus to make and record a range of measurements accurately, including length, area, mass, time, temperature, volume of liquids and gases, and pH (gcse-appendix-4: 1)
+- `dfe.sc.x.appendix-4.2.s1` Safe use of appropriate heating devices and techniques including use of a Bunsen burner and a water bath or electric heater (gcse-appendix-4: 2)
+- `dfe.sc.x.appendix-4.3.s1` Use of appropriate apparatus and techniques for the observation and measurement of biological changes and/or processes (gcse-appendix-4: 3)
+- `dfe.sc.x.appendix-4.4.s1` Safe and ethical use of living organisms (plants or animals) to measure physiological functions and responses to the environment (gcse-appendix-4: 4)
+- `dfe.sc.x.appendix-4.5.s1` Measurement of rates of reaction by a variety of methods including production of gas, uptake of water and colour change of indicator (gcse-appendix-4: 5)
+- `dfe.sc.x.appendix-4.6.s1` Application of appropriate sampling techniques to investigate the distribution and abundance of organisms in an ecosystem via direct use in the field (gcse-appendix-4: 6)
+- `dfe.sc.x.appendix-4.7.s1` Use of appropriate apparatus, techniques and magnification, including microscopes, to make observations of biological specimens and produce labelled scientific drawings (gcse-appendix-4: 7)
+- `dfe.sc.x.appendix-4.8.s1` Use of appropriate techniques and qualitative reagents to identify biological molecules and processes in more complex and problem-solving contexts including continuous sampling in an investigation. (gcse-appendix-4: 8)
 
 ## english
 
@@ -2173,7 +2348,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | english questions tagged | 21128 of 22080 | 21128 of 22080 |
-| distinct nodes tagged | 2560 | 2560 |
+| distinct nodes tagged | 2640 | 2640 |
 | generated questions | 6256 | 6256 |
 
 ### split (342)
@@ -2871,7 +3046,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | history questions tagged | 260 of 260 | 260 of 260 |
-| distinct nodes tagged | 2560 | 2560 |
+| distinct nodes tagged | 2640 | 2640 |
 | generated questions | 0 | 0 |
 
 ### split (40)
@@ -2973,7 +3148,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | geography questions tagged | 230 of 230 | 230 of 230 |
-| distinct nodes tagged | 2560 | 2560 |
+| distinct nodes tagged | 2640 | 2640 |
 | generated questions | 0 | 0 |
 
 ### split (68)
@@ -3113,7 +3288,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | religious-studies questions tagged | 420 of 420 | 420 of 420 |
-| distinct nodes tagged | 2560 | 2560 |
+| distinct nodes tagged | 2640 | 2640 |
 | generated questions | 0 | 0 |
 
 ### split (31)
