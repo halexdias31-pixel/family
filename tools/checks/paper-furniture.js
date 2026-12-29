@@ -75,8 +75,11 @@ function faults(plant) {
   { const lost = plant === 'copy' ? /\bcannot be reproduced\b[^.<]{0,40}\bcopyright\b/i : L.LEARN_LOST_MARK_;
     ['This figure cannot be reproduced due to third-party copyright restrictions.', 'Figure 2 has been removed due to third party copyright restrictions.', 'The image has been omitted for third-party copyright reasons.'].forEach(n => {
       if (words(n) !== n || !lost.test(n)) out.push('a figure taken out for copyright is not withheld (its note dropped, or not read): ' + JSON.stringify(n)); }); }
+  /* the note broken across two lines (OCR J352/11 June 2022, 29 Dec): read as one, so the question is withheld */
+  { const w = (plant === 'split' ? t => t : words)('Hurley, pp 4 -5. Item removed due to third\nparty copyright restrictions.\nPenguin Books Ltd. Item removed\ndue to third party copyright restrictions.');
+    if (w.split('\n').some(l => !L.LEARN_LOST_MARK_.test(l))) out.push('a copyright removal note broken across lines is not read as one (the question shown without its extract)'); }
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }, { what: 'a removal note broken across lines left broken', p: 'split' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
