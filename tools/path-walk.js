@@ -51,7 +51,8 @@ const FIXED = { 'seed 791915: Ideas a facet skipped': 'guest,choose=Task,choose=
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_); the maker is chosen first, as the subject is said by it (owner, 25 Dec) */
   'seed 202981: slices in hand, not the address': 'at=type=Task&category=Answer,choose=AQA,choose=Psychology,off=Psychology',
   /* SEED 313289 (CI, 14 Dec): Set texts › writing "Does not matter" asked no book, so every chapter of every work was drawn and the page never settled (js/view.js underOpen_) */ 'seed 313289: any work, then its book': 'guest,at=type=Task&category=Read&subject=English&country=United+Kingdom&keyStage=%E2%88%97&exam=%E2%88%97,choose=__any,choose=GCSE English Literature',
-  /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task' };
+  /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task',
+  /* SEED 665498 (CI, 29 Dec): signed out, Place taken off, then Any › Use drew a canvas jsdom cannot paint, read as a page error (tools/lib/site-browser.js: no 2-D canvas, getContext null) */ 'seed 665498: a canvas under Use': 'guest,choose=Place,off=Place,choose=Any,choose=Use' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
