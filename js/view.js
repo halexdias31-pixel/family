@@ -129,6 +129,21 @@ function svgOwn_(svg) {
     if ((a.name === 'href' || a.name === 'xlink:href') && /^#/.test(a.value) && own.has(a.value.slice(1))) n.setAttribute(a.name, a.value + sfx);
     else if (/url\(/.test(a.value)) n.setAttribute(a.name, a.value.replace(re, (m, q, id) => (own.has(id) ? 'url(#' + id + sfx + ')' : m))); }));
 }
+/* A FIGURE'S WORDS STAY INSIDE IT (audit walk, 29 Dec: Read › Biology › Bioenergetics, the photosynthesis practical's "bubbles coun" and
+   "he lamp; the beaker of water keeps the he", 13 Read leaves in all): a label set in the site's one font runs wider than its figure's author
+   measured, past the viewBox, and was cut. Once drawn, a figure whose words reach past its box is given a box that holds them (the figure a
+   little smaller, every word whole). A card with a drawing pad open is left as it is: its strokes are in the figure's own box. Words under a
+   transform are not measured. tools/checks/svg-fit.js */
+function svgFit_(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('svg[viewBox]').forEach(s => { const card = s.closest('article') || s.parentElement; if (s.closest('.ans-pad') || (card && card.querySelector('.ans-pad'))) return;
+    const v = String(s.getAttribute('viewBox')).trim().split(/[\s,]+/).map(Number); if (v.length !== 4 || v.some(n => !isFinite(n)) || v[2] <= 0 || v[3] <= 0) return;
+    const x0 = v[0], y0 = v[1], x1 = v[0] + v[2], y1 = v[1] + v[3]; let a = x0, b = y0, c = x1, d = y1;
+    s.querySelectorAll('text').forEach(t => { if (t.closest('[transform]') && s.contains(t.closest('[transform]'))) return; let r = null; try { r = t.getBBox(); } catch (e) { return; }
+      if (!r || !(r.width > 0)) return; a = Math.min(a, r.x); b = Math.min(b, r.y); c = Math.max(c, r.x + r.width); d = Math.max(d, r.y + r.height); });
+    if (a < x0 - 0.5 || b < y0 - 0.5 || c > x1 + 0.5 || d > y1 + 0.5) s.setAttribute('viewBox', [a - 2, b, c - a + 4, d - b].map(n => +n.toFixed(1)).join(' ')); });
+  if (!svgFit_.font && typeof document === 'object' && document.fonts && document.fonts.status !== 'loaded') { svgFit_.font = true; document.fonts.ready.then(() => svgFit_(root)); } /* once its font is in, measured again */
+}
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler) and its maths set as MathML, to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');

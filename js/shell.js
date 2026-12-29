@@ -1048,6 +1048,7 @@ function paintPath_() {
   /* EVERY SCREEN IS A MORPH, a new address too (owner, 23 Dec: no fade, nothing re-laid but what changed). */
   if (keepOld) { const t = document.createElement(s.tagName); t.innerHTML = html; if (t.firstElementChild && s.firstElementChild) screenMorphKids_(s.firstElementChild, t.firstElementChild); }
   else { s.removeAttribute('data-waiting'); if (s.innerHTML !== html) screenMorph_(s, html); } /* only when the screen differs. (pills) because: site.form */
+  if (typeof svgFit_ === 'function') svgFit_(s); /* a figure's words inside it (view.js) */
   if (busy) s.setAttribute('aria-busy', 'true'); else s.removeAttribute('aria-busy'); /* the path alone, its body on its way. because: persons */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
