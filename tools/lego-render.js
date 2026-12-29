@@ -46,7 +46,9 @@ function layout(pieces, getTris, opt, seed) {
       if (fw + 2 * g > W || fd + 2 * g > H) continue;
       const x = g - b.mn[0] + R() * (W - fw - 2 * g), z = g - b.mn[2] + R() * (H - fd - 2 * g);
       const box = [x + b.mn[0] - g, z + b.mn[2] - g, x + b.mx[0] + g, z + b.mx[2] + g];
-      if (placed.some(q => box[0] < q.box[2] && box[2] > q.box[0] && box[1] < q.box[3] && box[3] > q.box[1])) continue;
+      // (opt.pile: a pile, pieces touching and overlapping: only their middles, opt.pile of each box's size, are kept apart)
+      const k = opt.pile || 0, sh = (q, f) => [q[0] + (q[2] - q[0]) * f / 2, q[1] + (q[3] - q[1]) * f / 2, q[2] - (q[2] - q[0]) * f / 2, q[3] - (q[3] - q[1]) * f / 2], a = sh(box, k);
+      if (placed.some(q => { const c = sh(q.box, k); return a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1]; })) continue;
       ok = { piece: p, tris: t0, dx: x, dy: -b.mx[1], dz: z, box };
     }
     if (ok) placed.push(ok);

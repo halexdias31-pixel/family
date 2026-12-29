@@ -165,5 +165,43 @@
  "photos": 30,
  "photosSrc": "seeds a measuring run of tools/lego-edges.js takes by default (each drawn plain, hard and with a pile across)",
  "boxShareTop": 0.9,
- "boxShareTopSrc": "the box's walls fill the photo when it is held over the box as asked: a gate this high would refuse the box itself, so a sheet photo fooling the box finder this wide publishes nothing"
+ "boxShareTopSrc": "the box's walls fill the photo when it is held over the box as asked: a gate this high would refuse the box itself, so a sheet photo fooling the box finder this wide publishes nothing",
+ "pileBox": [
+  300,
+  220
+ ],
+ "pileBoxSrc": "the box floor in mm: a parcel box like the owner's (29 Dec), about 30 x 22 cm",
+ "pileOverlap": [
+  0.2,
+  0.5
+ ],
+ "pileOverlapSrc": "how much of each piece's box may overlap its neighbours': from touching to a heap",
+ "pileWall": 0.08,
+ "pileWallSrc": "the box walls seen from above, a band this share of the floor's width",
+ "pileBlanket": 0.15,
+ "pileBlanketSrc": "the blanket round the box, this share of the floor's width each side",
+ "pileWallColour": [
+  196,
+  160,
+  118
+ ],
+ "pileWallColourSrc": "lit cardboard, lighter than the floor",
+ "pileBlanketA": [
+  70,
+  72,
+  78
+ ],
+ "pileBlanketB": [
+  215,
+  200,
+  195
+ ],
+ "pileBlanketASrc": "a dark grey wool and a pale pink fleece, as the owner's blanket",
+ "pileKinds": [
+  25,
+  80
+ ],
+ "pileKindsSrc": "a small Technic set like the owner's: 25 to 80 kinds of piece, every copy drawn (about 110-130 pieces in the owner's)",
+ "pileArea": 0.75,
+ "pileAreaSrc": "the pieces heaped in the middle three quarters of the floor each way, floor showing round them as in the owner photos"
 }
