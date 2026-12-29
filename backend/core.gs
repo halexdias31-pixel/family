@@ -21,7 +21,7 @@ function requestFresh_() {
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
-  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; DATA = {};
+  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; STORE_WROTE_ = false; STORE_HOLD_WROTE_ = false; STORE_IMG_SEEN_ = null; STORE_IMG_KEPT_ = false; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
@@ -126,8 +126,35 @@ function payloadWrote_(sh) {
    overwrite the other's rows, and a kept copy of the tab can only be trusted if its writers take turns): a write found outside a hold takes
    one, blocking, for itself; a hold that could not be had goes ahead as the lock's `block` always has, and says so (STORE_UNLOCKED_), so
    nothing kept is trusted from that request. tools/checks/store-locked.js */
-var STORE_UNLOCKED_ = false;
-function storeUnlocked_(sh) { if (typeof WRITE_LOCK_DEPTH_ !== 'number' || WRITE_LOCK_DEPTH_ > 0) return false; let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } return n === TAB.tasks; }
+var STORE_UNLOCKED_ = false, STORE_WROTE_ = false, STORE_HOLD_WROTE_ = false, STORE_IMG_SEEN_ = null, STORE_IMG_KEPT_ = false;
+/* THE STORE'S IMAGE KEPT BETWEEN REQUESTS, UNDER A STAMP (instant feel, 29 Dec: live, every sign-in read the whole tasks tab, 1.0-1.8 s): every
+   store write is under the lock (above), and each hold that wrote the store puts a new stamp as it is let go (write-lock.gs), as does an edit by
+   hand (onSheetChange). A request reads the stamp in the same call as the kept image, before any sheet read; the image is used only while its
+   stamp is still the stamp. A request that read the whole tab from the sheet, wrote none of it, and never went ahead unlocked keeps it, tagged
+   with the stamp it saw before reading. A writer's stamp lands after its rows, so an image read mid-write carries an older stamp and is
+   never used. No stamp yet: one is put before the sheet is read. tools/checks/store-image-kept.js */
+const STORE_IMG_KEY_ = () => 'img|' + TAB.tasks + '|' + BACKEND_VERSION, STORE_STAMP_ = 'img|stamp';
+function storeStampNew_() { const c = payloadCache_(); if (!c) return null; const v = Utilities.getUuid(); try { c.put(STORE_STAMP_, v, CORE_.cacheS); } catch (err) { return null; } return v; }
+function storeImgFromKept_() {
+  const also = {}; also[STORE_STAMP_] = null;
+  const body = cacheGet_(STORE_IMG_KEY_(), also), now = also[STORE_STAMP_];
+  if (body) { let k = null; try { k = JSON.parse(body); } catch (err) { k = null; }
+    if (k && now && k.s === now && Array.isArray(k.h) && Array.isArray(k.v)) return k; }
+  STORE_IMG_SEEN_ = now || storeStampNew_(); /* the stamp before the sheet is read: what a kept copy of this read is tagged with */
+  return null;
+}
+function storeImgKeep_() {
+  const img = _cache['~img:' + TAB.tasks];
+  if (!img || STORE_IMG_KEPT_ || !STORE_IMG_SEEN_ || STORE_WROTE_ || STORE_UNLOCKED_ || !img.kindOf.length) return;
+  if (Object.keys(img.loaded).length !== img.kindOf.length) return; /* only a whole image */
+  const v = []; for (let r = 2; r < img.kindOf.length + 2; r++) { const o = img.loaded[r]; if (!o) return; v.push(img.headers.map(h => (h ? (o[h] instanceof Date ? { d: o[h].getTime() } : o[h]) : ''))); }
+  const body = JSON.stringify({ s: STORE_IMG_SEEN_, h: img.headers, v });
+  if (body.length > CORE_.cacheChunk * CORE_.cacheFirstParts) return; /* only what one call reads back (the parts asked with the head) */
+  cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true;
+}
+function storeUnlocked_(sh) { let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } if (n !== TAB.tasks) return false;
+  STORE_WROTE_ = true; STORE_HOLD_WROTE_ = true; /* (the store written: a new stamp once the hold is let go, and this request keeps no image) */
+  return !(typeof WRITE_LOCK_DEPTH_ !== 'number' || WRITE_LOCK_DEPTH_ > 0); }
 function storeLocked_(fn) { return withWriteLock_(fn, { block: true, brief: true }); }
 /* ROWS ADDED BELOW THE LAST: one at a time as Sheets appends them (each atomic), or as one block kept as text. */
 function tabAppend_(sh, rows, text) {
@@ -218,9 +245,20 @@ function tabKindsRaw_(tab) { const sh = findSheet_(sheetFor_(tab)); if (!sh || s
   return tabRows_(sh, 2, sh.getLastRow() - 1, 1, kc + 1).map((r, i) => ({ row: i + 2, kind: S(r[0]) })); }
 /* ONE KIND CELL WRITTEN IN PLACE, under the write lock. */
 function tabKindSet_(tab, row, kind) { withWriteLock_(() => { const sh = findSheet_(sheetFor_(tab)), kc = tabHead_(sh).indexOf('kind'); if (kc >= 0) tabPut_(sh, row, kc + 1, [[kind]]); }, { block: true }); }
+/* THE IMAGE FROM ITS KEPT COPY: the rows, their kinds and keys as a sheet read gives them; the sheet itself found only when a write asks for it. */
+function storeImgOf_(k) {
+  let sh; const img = { headers: k.h.slice(), rows: [], kindOf: [], loaded: {} };
+  Object.defineProperty(img, 'sheet', { enumerable: true, get: () => (sh === undefined ? (sh = findSheet_(sheetFor_(TAB.tasks))) : sh), set: v => { sh = v; } });
+  const kc = img.headers.indexOf('kind'), ic = img.headers.indexOf('id'), parts = storeParts_();
+  k.v.forEach((v, i) => { const o = { _row: i + 2 }; img.headers.forEach((h, c) => { if (h) o[h] = v[c] && typeof v[c] === 'object' && 'd' in v[c] ? new Date(v[c].d) : v[c]; });
+    img.kindOf.push(kindNow_(S(kc >= 0 ? v[kc] : ''))); img.loaded[o._row] = o; img.rows.push(o); });
+  img.keyOf = Object.keys(parts).length && ic >= 0 ? img.kindOf.map((x, i) => storeKeyPure_(parts, x, S(k.v[i][ic]))) : img.kindOf.slice();
+  return img;
+}
 function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   let img = _cache[ck];
+  if (!img && tab === TAB.tasks && STORE_WHOLE_) { const k = storeImgFromKept_(); if (k) img = storeImgOf_(k); if (img) { _cache[ck] = img; STORE_IMG_KEPT_ = true; } }
   if (!img) {
     const f0 = Date.now(), sheet = findSheet_(sheetFor_(tab));
     if (READ_LOG_) READ_LOG_.push(['(find ' + tab + ')', Date.now() - f0]);
@@ -794,14 +832,15 @@ function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = CacheService.get
 
 const CACHE_FIRST_PARTS_ = CORE_.cacheFirstParts; /* parts asked with the head: a payload is one (63 KB live), the store's image a few */
 /** The whole body under `key`, or '' if any part of it is missing. */
-function cacheGet_(key) {
+function cacheGet_(key, also) {
   const c = payloadCache_();
   if (!c) return '';
   try {
     /* THE HEAD AND ITS FIRST PARTS IN ONE CALL (instant feel, 29 Dec: every kept value was two trips, its count, then its parts; a payload is
        one part): the rest asked for only when there are more. tools/checks/cache-one-call.js */
     const first = []; for (let i = 0; i < CACHE_FIRST_PARTS_; i++) first.push(CACHE_TAG + key + ':' + i);
-    const got = c.getAll([CACHE_TAG + key].concat(first)) || {}, head = got[CACHE_TAG + key];
+    const got = c.getAll([CACHE_TAG + key].concat(first, Object.keys(also || {}))) || {}, head = got[CACHE_TAG + key];
+    Object.keys(also || {}).forEach(k => { also[k] = got[k] == null ? null : got[k]; }); /* (other keys asked in the same call: the store image's stamp) */
     if (!head) { if (READ_LOG_) READ_LOG_.push(['(kept miss: no head ' + String(key).split('|').slice(0, 2).join('|') + ')', 0]); return ''; }
     const n = Number(head);
     if (!(n >= 1)) return ''; /* any count the write made: CacheService sets no count, only each value's size. because: word:derive (least work: a copy is work that helps nobody) */
@@ -1017,6 +1056,7 @@ function onSheetChange(e) {
   /* A TRIGGER IS ITS OWN REQUEST: a warm instance may have answered someone just before (tools/checks/trigger-fresh.js). */
   requestFresh_();
   try { clearPayloadCache(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
+  try { storeStampNew_(); } catch (err) { /* the kept store image ends with its TTL */ }
   try { settingsTouched_(); } catch (err) { /* the kept settings end with their TTL */ }
   /* AN EDIT BY HAND TO A LIBRARY TAB (397): the cached tasks are forgotten, so the next card opened is the edit. */
   try { if (e && e.source && /^lib_/.test(e.source.getActiveSheet().getName())) libGenBump_(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
