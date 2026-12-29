@@ -7,7 +7,8 @@
    "rule": "one more, once for each thing",
    "cites": [
     "dfe.ma.n.place.count",
-    "dfe.ma.n"
+    "dfe.ma.n",
+    "dfe.ma.x.number-number-and-place-value.s4"
    ]
   },
   {
@@ -20,13 +21,18 @@
    "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
    "rule": "counting: what comes later has had more one-mores",
    "cites": [
-    "dfe.ma.x.number-number-and-place-value.s9"
+    "dfe.ma.x.number-number-and-place-value.s9",
+    "dfe.ma.x.number-number-and-place-value.s26",
+    "dfe.ma.x.number-number-and-place-value.s32"
    ]
   },
   {
    "claim": "Two amounts are equal when neither is greater: counting reaches them at the same time.",
    "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
-   "rule": "order, when neither is later"
+   "rule": "order, when neither is later",
+   "cites": [
+    "dfe.ma.n.calc.bonds"
+   ]
   },
   {
    "claim": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
@@ -38,20 +44,31 @@
    "on": "Counted things can be grouped in tens, and tens in tens of tens (hundreds), so a large amount is counted by its groups.",
    "rule": "grouping in tens, each group written in its own place",
    "cites": [
-    "dfe.ma.x.number-number-and-place-value"
+    "dfe.ma.x.number-number-and-place-value",
+    "dfe.ma.x.number-number-and-place-value.s13",
+    "dfe.ma.x.number-number-and-place-value.s21",
+    "dfe.ma.x.number-number-and-place-value.s7",
+    "dfe.ma.x.number-number-and-place-value.s11"
    ]
   },
   {
    "claim": "Numbers are named by their places: 352 is three hundred and fifty-two.",
    "on": "A numeral writes how many of each group there are, the largest group on the left: in 352 there are 3 hundreds, 5 tens and 2 ones (place value).",
-   "rule": "place value, each place read aloud"
+   "rule": "place value, each place read aloud",
+   "cites": [
+    "dfe.ma.x.number-number-and-place-value.s10"
+   ]
   },
   {
    "claim": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
    "rule": "counting on: one more, b times",
    "cites": [
-    "dfe.ma.n.calc.addsub"
+    "dfe.ma.n.calc.addsub",
+    "dfe.ma.x.number-addition-subtraction-mult",
+    "dfe.ma.n.calc.addsub.s3",
+    "dfe.ma.n.calc.addsub.s8",
+    "dfe.ma.n.calc.addsub.s10"
    ]
   },
   {
@@ -80,7 +97,11 @@
    "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
    "rule": "subtracting more than there is",
    "cites": [
-    "dfe.ma.n.place.order"
+    "dfe.ma.n.place.order",
+    "dfe.ma.n.s2",
+    "dfe.ma.x.number-number-and-place-value.s20",
+    "dfe.ma.x.number-number-and-place-value.s28",
+    "dfe.ma.x.number-number-and-place-value.s34"
    ]
   },
   {
@@ -89,7 +110,10 @@
    "rule": "adding, repeated",
    "cites": [
     "dfe.ma.x.number-multiplication-and-divisi",
-    "dfe.ma.n.prop.counting"
+    "dfe.ma.n.prop.counting",
+    "dfe.ma.n.calc.tables",
+    "dfe.ma.x.number-multiplication-and-divisi.s10",
+    "dfe.ma.x.number-multiplication-and-divisi.s5"
    ]
   },
   {
@@ -97,13 +121,17 @@
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
    "rule": "multiplying, the groups laid out in rows and columns",
    "cites": [
-    "dfe.ma.x.number-multiplication-and-divisi.s4"
+    "dfe.ma.x.number-multiplication-and-divisi.s4",
+    "dfe.ma.x.number-multiplication-and-divisi.s11"
    ]
   },
   {
    "claim": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, undone"
+   "rule": "multiplying, undone",
+   "cites": [
+    "dfe.ma.x.number-addition-subtraction-mult.s2"
+   ]
   },
   {
    "claim": "When a cannot be shared equally into b parts, what is left over is the remainder.",
@@ -115,7 +143,10 @@
    "on": "When a cannot be shared equally into b parts, what is left over is the remainder.",
    "rule": "dividing, with the remainder shared too",
    "cites": [
-    "dfe.ma.n.frac.parts"
+    "dfe.ma.n.frac.parts",
+    "dfe.ma.n.frac",
+    "dfe.ma.n.calc.decimals.s3",
+    "dfe.ma.n.frac.parts.s10"
    ]
   },
   {
@@ -123,7 +154,8 @@
    "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
    "rule": "fractions: each part cut into equal smaller parts",
    "cites": [
-    "dfe.ma.n.frac.parts.s4"
+    "dfe.ma.n.frac.parts.s4",
+    "dfe.ma.n.calc.decimals.s13"
    ]
   },
   {
@@ -134,12 +166,19 @@
   {
    "claim": "Fractions are added when their parts are the same size: change them to a common bottom, then add the tops.",
    "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "rule": "equal fractions, made to share one bottom"
+   "rule": "equal fractions, made to share one bottom",
+   "cites": [
+    "dfe.ma.n.calc.decimals.s15",
+    "dfe.ma.n.frac.parts.s9"
+   ]
   },
   {
    "claim": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
    "on": "A fraction keeps its size when its top and bottom are multiplied by the same number: 1/2 = 2/4 = 3/6.",
-   "rule": "equal fractions with a bottom of ten, a hundred, a thousand"
+   "rule": "equal fractions with a bottom of ten, a hundred, a thousand",
+   "cites": [
+    "dfe.ma.x.number-fractions-including-decim"
+   ]
   },
   {
    "claim": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
@@ -147,7 +186,10 @@
    "rule": "tenths written in place value, past the ones",
    "cites": [
     "dfe.ma.n.frac.recurring",
-    "dfe.ma.n.calc.decimals"
+    "dfe.ma.n.calc.decimals",
+    "dfe.ma.n.calc.decimals.s18",
+    "dfe.ma.n.s9",
+    "dfe.ma.x.number-fractions-including-decim.s6"
    ]
   },
   {
@@ -156,7 +198,16 @@
    "rule": "decimals: the nearer of the two neighbours in the place asked",
    "cites": [
     "dfe.ma.n.acc.bounds",
-    "dfe.ma.n.acc.estimate"
+    "dfe.ma.n.acc.estimate",
+    "dfe.ma.n.s14",
+    "dfe.ma.n.s13",
+    "dfe.ma.x.number-addition-subtraction-mult.s9",
+    "dfe.ma.n.calc.decimals.s8",
+    "dfe.ma.x.number-fractions-including-decim.s8",
+    "dfe.ma.x.number-number-and-place-value.s23",
+    "dfe.ma.x.number-number-and-place-value.s29",
+    "dfe.ma.x.number-number-and-place-value.s33",
+    "dfe.ma.n.calc.addsub.s28"
    ]
   },
   {
@@ -164,7 +215,8 @@
    "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
    "rule": "hundredths, named per hundred",
    "cites": [
-    "dfe.ma.n.frac.pctchange"
+    "dfe.ma.n.frac.pctchange",
+    "dfe.ma.n.calc.decimals.s12"
    ]
   },
   {
@@ -184,7 +236,8 @@
    "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
    "rule": "a ratio kept the same as the amounts grow",
    "cites": [
-    "dfe.ma.r.prop.direct"
+    "dfe.ma.r.prop.direct",
+    "dfe.ma.r"
    ]
   },
   {
@@ -208,7 +261,9 @@
    "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
    "rule": "dividing, where nothing is left over",
    "cites": [
-    "dfe.ma.n.prop.factors"
+    "dfe.ma.n.prop.factors",
+    "dfe.ma.n.s3",
+    "dfe.ma.x.number-addition-subtraction-mult.s5"
    ]
   },
   {
@@ -222,7 +277,8 @@
    "rule": "adding, repeated from a start",
    "cites": [
     "dfe.ma.a.seq.gen",
-    "dfe.ma.a.seq.types"
+    "dfe.ma.a.seq.types",
+    "dfe.ma.a.s29"
    ]
   },
   {
@@ -238,7 +294,9 @@
    "on": "a groups of b hold as many as b groups of a: a × b = b × a (an array read both ways).",
    "rule": "the laws of multiplying, said once for every number",
    "cites": [
-    "dfe.ma.a.expr.notation"
+    "dfe.ma.a.expr.notation",
+    "dfe.ma.a",
+    "dfe.ma.a.s10"
    ]
   },
   {
@@ -246,7 +304,8 @@
    "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
    "rule": "letters, with each step undone",
    "cites": [
-    "dfe.ma.a.solve.linear"
+    "dfe.ma.a.solve.linear",
+    "dfe.ma.a.s22"
    ]
   },
   {
@@ -260,7 +319,10 @@
   {
    "claim": "Factorising writes a sum as a product: expanding undone.",
    "on": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
-   "rule": "expanding, undone"
+   "rule": "expanding, undone",
+   "cites": [
+    "dfe.ma.a.s18"
+   ]
   },
   {
    "claim": "Two equations in two letters are solved together by making one letter go, then solving for the other.",
@@ -291,13 +353,17 @@
    "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
    "rule": "dividing a total",
    "cites": [
-    "dfe.ma.s.data.charts.s5"
+    "dfe.ma.s.data.charts.s5",
+    "dfe.ma.s.data.charts.s17"
    ]
   },
   {
    "claim": "The median is the middle number once the numbers are put in order.",
    "on": "Of two amounts, the one counted later is greater; the one counted first is less.",
-   "rule": "order, the middle one taken"
+   "rule": "order, the middle one taken",
+   "cites": [
+    "dfe.ma.s.analyse"
+   ]
   },
   {
    "claim": "The range is the largest number less the smallest.",
@@ -320,7 +386,10 @@
   {
    "claim": "The area of a rectangle is how many unit squares cover it: its length times its width.",
    "on": "Multiplying a by b is adding b, a times: a equal groups of b.",
-   "rule": "multiplying, rows of squares"
+   "rule": "multiplying, rows of squares",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s39"
+   ]
   },
   {
    "claim": "The perimeter of a shape is the length all the way round: its sides added.",
@@ -332,7 +401,9 @@
    "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
    "rule": "area, a rectangle cut along its diagonal",
    "cites": [
-    "dfe.ma.g.mens.volume"
+    "dfe.ma.g.mens.volume",
+    "dfe.ma.g.s1",
+    "dfe.ma.g.mens.perimarea.s48"
    ]
   },
   {
@@ -351,7 +422,10 @@
   {
    "claim": "Counting in steps of 2, 3 or 5 says every second, third or fifth number: 2, 4, 6 …; 3, 6, 9 …; 5, 10, 15 ….",
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one"
+   "rule": "adding the same number again and again; it is where multiplying (equal groups) comes from, but rests on adding since the steps are added one by one",
+   "cites": [
+    "dfe.ma.x.number-number-and-place-value.s12"
+   ]
   },
   {
    "claim": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
@@ -359,7 +433,9 @@
    "rule": "counting, with a unit of the quantity as the thing counted",
    "cites": [
     "dfe.ma.g.mens.perimarea",
-    "dfe.ma.g.mens.measure"
+    "dfe.ma.g.mens.measure",
+    "dfe.ma.g.mens.perimarea.s6",
+    "dfe.ma.g.mens.perimarea.s7"
    ]
   },
   {
@@ -367,7 +443,8 @@
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
    "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures",
    "cites": [
-    "dfe.ma.r.units.convert"
+    "dfe.ma.r.units.convert",
+    "dfe.ma.g.mens.perimarea.s37"
    ]
   },
   {
@@ -381,12 +458,22 @@
   {
    "claim": "Money counts pence and pounds: 100p = £1, and £3.45 is 3 pounds and 45 pence.",
    "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
-   "rule": "a unit relation like the others (100 to 1); its decimal writing follows the same way"
+   "rule": "a unit relation like the others (100 to 1); its decimal writing follows the same way",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s11",
+    "dfe.ma.g.mens.perimarea.s17",
+    "dfe.ma.g.mens.perimarea.s19"
+   ]
   },
   {
    "claim": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "measuring with units whose groups are 60, 24 and 7 instead of 10; converting is multiplying or dividing by those, brought in by the grouping"
+   "rule": "measuring with units whose groups are 60, 24 and 7 instead of 10; converting is multiplying or dividing by those, brought in by the grouping",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s10",
+    "dfe.ma.g.mens.perimarea.s22",
+    "dfe.ma.g.mens.perimarea.s5"
+   ]
   },
   {
    "claim": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
@@ -396,12 +483,19 @@
   {
    "claim": "A length of time is found by counting on from the start time to the end time, through the next hour.",
    "on": "Clock time names the hours and minutes since midnight or midday: 3:45 pm is 45 minutes after 3 hours past midday; the 24-hour clock counts on past 12, so it is 15:45.",
-   "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group"
+   "rule": "counting on (adding) across clock times; the hour boundary is the 60-minute group",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s20"
+   ]
   },
   {
    "claim": "Dates count days in months and months in years: 12 months in a year, 28 to 31 days in a month, 365 days in a year (366 in a leap year).",
    "on": "Time is measured in units not grouped by ten: 60 seconds in a minute, 60 minutes in an hour, 24 hours in a day, 7 days in a week.",
-   "rule": "larger time units, counted as groups of days"
+   "rule": "larger time units, counted as groups of days",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s12",
+    "dfe.ma.g.mens.perimarea.s13"
+   ]
   },
   {
    "claim": "Days between two dates are found by counting on from one date to the other, month by month.",
@@ -420,25 +514,40 @@
   {
    "claim": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "measuring a turn as a quantity, its unit the degree (a whole turn counted as 360)"
+   "rule": "measuring a turn as a quantity, its unit the degree (a whole turn counted as 360)",
+   "cites": [
+    "dfe.ma.g.angle",
+    "dfe.ma.g.shape.2d.s18",
+    "dfe.ma.g.shape.2d.s10"
+   ]
   },
   {
    "claim": "An angle less than 90° is acute, between 90° and 180° obtuse, more than 180° reflex.",
    "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
-   "rule": "comparing an angle with a right and a half turn"
+   "rule": "comparing an angle with a right and a half turn",
+   "cites": [
+    "dfe.ma.g.shape.2d.s19"
+   ]
   },
   {
    "claim": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
    "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
    "rule": "a half or whole turn split into parts; the parts added make the turn",
    "cites": [
-    "dfe.ma.g.angle.polygon"
+    "dfe.ma.g.angle.polygon",
+    "dfe.ma.g.s10",
+    "dfe.ma.g.shape.2d.s21",
+    "dfe.ma.g.shape.2d.s20",
+    "dfe.ma.g.shape.2d.s29"
    ]
   },
   {
    "claim": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
    "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
-   "rule": "from angles on a straight line; the triangle is brought in as the path whose turns are measured, so it needs no second parent"
+   "rule": "from angles on a straight line; the triangle is brought in as the path whose turns are measured, so it needs no second parent",
+   "cites": [
+    "dfe.ma.g.s12"
+   ]
   },
   {
    "claim": "The angles of a polygon with n sides add to (n − 2) × 180°: it splits into n − 2 triangles.",
@@ -448,14 +557,19 @@
   {
    "claim": "Parallel lines cut by a straight line make equal alternate angles and equal corresponding angles.",
    "on": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
-   "rule": "a turn made the same way at two lines that never meet"
+   "rule": "a turn made the same way at two lines that never meet",
+   "cites": [
+    "dfe.ma.g.shape.2d.s11"
+   ]
   },
   {
    "claim": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
    "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
    "rule": "lines joined end to end, counted",
    "cites": [
-    "dfe.ma.g.shape.2d"
+    "dfe.ma.g.shape.2d",
+    "dfe.ma.g.shape.2d.s25",
+    "dfe.ma.g.shape.2d.s27"
    ]
   },
   {
@@ -506,7 +620,12 @@
   {
    "claim": "The volume of a cuboid is how many unit cubes fill it: length times width times height; a prism is its cross-section area times its length.",
    "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "layers of the rectangle area stacked to a height; the solid is brought in as the layers"
+   "rule": "layers of the rectangle area stacked to a height; the solid is brought in as the layers",
+   "cites": [
+    "dfe.ma.g.mens.perimarea.s40",
+    "dfe.ma.g.mens.perimarea.s49",
+    "dfe.ma.g.mens.perimarea.s47"
+   ]
   },
   {
    "claim": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
@@ -519,7 +638,10 @@
   {
    "claim": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route"
+   "rule": "two lengths measured from one start, along then up; the second is the same measure turned, so it is one route",
+   "cites": [
+    "dfe.ma.x.geometry-position-and-direction"
+   ]
   },
   {
    "claim": "Coordinates go negative to the left of and below the origin, so a grid has four quadrants.",
@@ -532,7 +654,10 @@
   {
    "claim": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "a position reached by a turn; angles enter as how far to turn"
+   "rule": "a position reached by a turn; angles enter as how far to turn",
+   "cites": [
+    "dfe.ma.g.trans.position"
+   ]
   },
   {
    "claim": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
@@ -555,7 +680,8 @@
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x",
    "cites": [
-    "dfe.ma.a.graph.line"
+    "dfe.ma.a.graph.line",
+    "dfe.ma.a.s26"
    ]
   },
   {
@@ -613,7 +739,10 @@
    "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
    "rule": "a fraction of each of the parts",
    "cites": [
-    "dfe.ma.n.frac.mixed"
+    "dfe.ma.n.frac.mixed",
+    "dfe.ma.n.calc.decimals.s16",
+    "dfe.ma.n.calc.decimals.s17",
+    "dfe.ma.n.calc.decimals.s5"
    ]
   },
   {
@@ -621,7 +750,8 @@
    "on": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
    "rule": "hundredths, taken of an amount",
    "cites": [
-    "dfe.ma.n.frac.n12"
+    "dfe.ma.n.frac.n12",
+    "dfe.ma.n.s11"
    ]
   },
   {
@@ -629,7 +759,9 @@
    "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
    "rule": "each operation repeats the one below it, so the higher is done first",
    "cites": [
-    "dfe.ma.n.calc.order"
+    "dfe.ma.n.calc.order",
+    "dfe.ma.n.s5",
+    "dfe.ma.x.number-addition-subtraction-mult.s6"
    ]
   },
   {
@@ -645,7 +777,8 @@
    "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
    "rule": "a power of ten, place value moved n places",
    "cites": [
-    "dfe.ma.n.prop.stdform"
+    "dfe.ma.n.prop.stdform",
+    "dfe.ma.n.s8"
    ]
   },
   {
@@ -662,7 +795,8 @@
    "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
    "rule": "solving, with letters left in the answer",
    "cites": [
-    "dfe.ma.a.expr.formulae"
+    "dfe.ma.a.expr.formulae",
+    "dfe.ma.a.s20"
    ]
   },
   {
@@ -670,7 +804,8 @@
    "on": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
    "rule": "all the ways, counted",
    "cites": [
-    "dfe.ma.p.prob.outcomes"
+    "dfe.ma.p.prob.outcomes",
+    "dfe.ma.p.s13"
    ]
   },
   {
@@ -712,7 +847,9 @@
    "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
    "rule": "ratio, the parts counted",
    "cites": [
-    "dfe.ma.r.ratio.share"
+    "dfe.ma.r.ratio.share",
+    "dfe.ma.r.ratio.s4",
+    "dfe.ma.r.s21"
    ]
   },
   {
@@ -721,7 +858,8 @@
    "rule": "proportion, one times the other fixed",
    "cites": [
     "dfe.ma.r.prop.inverse",
-    "dfe.ma.r.r13"
+    "dfe.ma.r.r13",
+    "dfe.ma.r.s25"
    ]
   },
   {
@@ -729,7 +867,8 @@
    "on": "Amounts are in proportion when one is always the same number of times the other.",
    "rule": "proportion between two measures",
    "cites": [
-    "dfe.ma.r.r11"
+    "dfe.ma.r.r11",
+    "dfe.ma.r.s26"
    ]
   },
   {
@@ -772,7 +911,8 @@
    "cites": [
     "dfe.ma.r.ratio.scale",
     "dfe.ma.r.ratio.compare",
-    "dfe.ma.g.mens.simareavol"
+    "dfe.ma.g.mens.simareavol",
+    "dfe.ma.r.ratio.s3"
    ]
   },
   {
@@ -782,6 +922,138 @@
    "cites": [
     "dfe.ma.g.s14",
     "dfe.ma.g.mens.exact"
+   ]
+  },
+  {
+   "claim": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
+   "on": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
+   "rule": "plotting the points of a rule that is not a straight line",
+   "cites": [
+    "dfe.ma.a.graph.shapes",
+    "dfe.ma.a.graph.real"
+   ]
+  },
+  {
+   "claim": "A quadratic's graph crosses the x-axis at its roots and turns at its turning point, halfway between them.",
+   "on": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
+   "rule": "the curve where y is zero, and where it turns",
+   "cites": [
+    "dfe.ma.a.graph.quad"
+   ]
+  },
+  {
+   "claim": "y = f(x) + a moves a graph up by a, y = f(x + a) moves it left by a, and y = −f(x) reflects it in the x-axis.",
+   "on": "The graph of y = x² is a U-shaped curve, of y = x³ an S-shaped one, and of y = 1/x two curves that never meet the axes; real measures plotted against each other make such graphs too.",
+   "rule": "each point moved by the same rule",
+   "cites": [
+    "dfe.ma.a.graph.transform"
+   ]
+  },
+  {
+   "claim": "The circle of radius r with its centre at the origin is every point with x² + y² = r².",
+   "on": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
+   "rule": "Pythagoras, for each point at distance r",
+   "cites": [
+    "dfe.ma.a.graph.circle"
+   ]
+  },
+  {
+   "claim": "The gradient at a point on a curve is the gradient of its tangent there (the instantaneous rate of change); the area under a graph is estimated by strips.",
+   "on": "The gradient of a straight line is how far it goes up for each one along: its rate of change.",
+   "rule": "gradient, of the line that touches the curve",
+   "cites": [
+    "dfe.ma.r.prop.instant",
+    "dfe.ma.a.graph.gradarea"
+   ]
+  },
+  {
+   "claim": "An equation can be solved approximately by iteration: a rule x → g(x) applied again and again until the answers stop changing.",
+   "on": "An equation is solved by undoing each step done to the letter, on both sides, so both stay equal.",
+   "rule": "solving, one guess at a time",
+   "cites": [
+    "dfe.ma.a.solve.iter"
+   ]
+  },
+  {
+   "claim": "An identity is true for every value of its letters (≡); an equation only for some.",
+   "on": "a(b + c) = ab + ac: multiplying a sum multiplies each part.",
+   "rule": "expanding, which holds for every number",
+   "cites": [
+    "dfe.ma.a.expr.proof"
+   ]
+  },
+  {
+   "claim": "A situation is written as an expression or equation by giving the unknown a letter.",
+   "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
+   "rule": "a letter for what is not yet known",
+   "cites": [
+    "dfe.ma.a.solve.form"
+   ]
+  },
+  {
+   "claim": "Ruler and compasses construct a perpendicular bisector and an angle bisector; a locus is every point that keeps a rule.",
+   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "rule": "a circle's points, the same distance from a centre",
+   "cites": [
+    "dfe.ma.g.shape.construct",
+    "dfe.ma.g.s4"
+   ]
+  },
+  {
+   "claim": "Angles in a circle obey its theorems: the angle at the centre is twice the angle at the circumference, the angle in a semicircle is 90°.",
+   "on": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
+   "rule": "triangles made by radii, their angles adding to 180°",
+   "cites": [
+    "dfe.ma.g.shape.circlethm"
+   ]
+  },
+  {
+   "claim": "Two triangles are congruent when three sides (SSS), two sides and the angle between (SAS), two angles and a side (ASA), or a right angle, hypotenuse and side (RHS) match.",
+   "on": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
+   "rule": "congruence, from what fixes a triangle",
+   "cites": [
+    "dfe.ma.g.s9",
+    "dfe.ma.g.s13"
+   ]
+  },
+  {
+   "claim": "In any triangle the sine rule a/sin A = b/sin B and the cosine rule a² = b² + c² − 2bc cos A link its sides and angles.",
+   "on": "In right-angled triangles with the same angle the ratios of the sides are the same: sine, cosine and tangent of the angle.",
+   "rule": "any triangle, split into right-angled ones",
+   "cites": [
+    "dfe.ma.g.mens.sinecos"
+   ]
+  },
+  {
+   "claim": "Vectors are added end to end and multiplied by a number to scale them.",
+   "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
+   "rule": "translations, one after another",
+   "cites": [
+    "dfe.ma.g.vec.g25"
+   ]
+  },
+  {
+   "claim": "A measure rounded to a unit lies within half that unit either side: its lower and upper bounds.",
+   "on": "Rounding gives the nearest number with fewer places: 3.46 to one place is 3.5.",
+   "rule": "rounding, undone as far as it can be",
+   "cites": [
+    "dfe.ma.n.acc.n16"
+   ]
+  },
+  {
+   "claim": "One quantity as a fraction of another is the first over the second.",
+   "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
+   "rule": "a fraction, of one amount by another",
+   "cites": [
+    "dfe.ma.r.ratio.fraction"
+   ]
+  },
+  {
+   "claim": "A percentage change is the change over the original amount, as a percentage.",
+   "on": "A percentage of an amount is that many hundredths of it: 25% of 80 is 25/100 × 80 = 20.",
+   "rule": "the change, as hundredths of the original",
+   "cites": [
+    "dfe.ma.r.s24"
    ]
   }
  ]
