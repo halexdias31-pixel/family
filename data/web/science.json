@@ -2480,6 +2480,309 @@
    "cites": [
     "dfe.sc.b.photo.photo.s1"
    ]
+  },
+  {
+   "claim": "A flowering plant has roots, a stem, leaves and flowers, each with a job; it grows from a seed or bulb and needs water, light, air, nutrients and warmth.",
+   "on": "Plants make their own food from light, water and carbon dioxide (photosynthesis).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s1",
+    "dfe.sc.b.photo.plants.s2",
+    "dfe.sc.b.photo.plants.s3",
+    "dfe.sc.b.photo.plants.s4",
+    "dfe.sc.b.photo.plants.s5",
+    "dfe.sc.b.photo.plants.s6"
+   ]
+  },
+  {
+   "claim": "Water is carried up a plant from its roots to its leaves.",
+   "on": "Plants carry water up the xylem by transpiration and sugars in the phloem.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s7"
+   ]
+  },
+  {
+   "claim": "Flowers make seeds through pollination, seed formation and seed dispersal.",
+   "on": "A flower's pollen, carried by wind or insects, fertilises its ovules, which grow into seeds inside a fruit.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.plants.s8"
+   ]
+  },
+  {
+   "claim": "A chemist's pure substance is one element or compound; useful formulations are designed mixtures; chromatography separates by a mobile and stationary phase (Rf = spot distance ÷ solvent distance), and melting points tell pure from impure.",
+   "on": "A pure substance melts and boils at fixed temperatures; mixtures are separated by filtration, crystallisation, distillation and chromatography.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.purity.s1",
+    "dfe.sc.c.analysis.purity.s2",
+    "dfe.sc.c.analysis.purity.s3",
+    "dfe.sc.c.analysis.purity.s4",
+    "dfe.sc.c.analysis.purity.s5",
+    "dfe.sc.c.analysis.purity.s6",
+    "dfe.sc.c.analysis.purity.s7",
+    "dfe.sc.c.analysis.purity.s8",
+    "dfe.sc.c.analysis.purity.s9"
+   ]
+  },
+  {
+   "claim": "Bonds are electrostatic forces from transferred or shared electrons, shown by dot and cross diagrams with their limits; the bonding sets a substance's melting point, conductivity and strength.",
+   "on": "Ionic bonds join oppositely charged ions, covalent bonds share pairs of electrons, and metallic bonds share a sea of electrons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.types.s1",
+    "dfe.sc.c.bond.types.s2",
+    "dfe.sc.c.bond.types.s3",
+    "dfe.sc.c.bond.types.s4",
+    "dfe.sc.c.bond.types.s5",
+    "dfe.sc.c.bond.types.s6"
+   ]
+  },
+  {
+   "claim": "A simple circuit has a cell, wires, a switch and a lamp or buzzer; it works only when complete, metals conduct, and more cells make a lamp brighter; circuits are drawn with symbols.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.elec.circuits.s1",
+    "dfe.sc.p.elec.circuits.s2",
+    "dfe.sc.p.elec.circuits.s3",
+    "dfe.sc.p.elec.circuits.s4",
+    "dfe.sc.p.elec.circuits.s5",
+    "dfe.sc.p.elec.circuits.s6",
+    "dfe.sc.p.elec.circuits.s7",
+    "dfe.sc.p.elec.circuits.s8"
+   ]
+  },
+  {
+   "claim": "Energy is never lost but is dissipated, stored less usefully; insulation and lubrication reduce wasted transfers.",
+   "on": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.efficiency.s1",
+    "dfe.sc.p.energy.efficiency.s2",
+    "dfe.sc.p.energy.efficiency.s3"
+   ]
+  },
+  {
+   "claim": "Energy resources are fossil fuels, nuclear fuel, biofuel, wind, hydro, tides, waves, geothermal and sunlight, their use shifting towards renewables.",
+   "on": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.efficiency.s5",
+    "dfe.sc.p.energy.efficiency.s6",
+    "dfe.sc.p.energy.efficiency.s7",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s5"
+   ]
+  },
+  {
+   "claim": "We see because light travels in straight lines from a source, or reflects off objects, into our eyes; dark is no light; a blocked light makes a shadow of the object's shape; sunlight can harm the eyes.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.light.s1",
+    "dfe.sc.p.waves.light.s2",
+    "dfe.sc.p.waves.light.s3",
+    "dfe.sc.p.waves.light.s4",
+    "dfe.sc.p.waves.light.s5",
+    "dfe.sc.p.waves.light.s6",
+    "dfe.sc.p.waves.light.s7",
+    "dfe.sc.p.waves.light.s8",
+    "dfe.sc.p.waves.light.s9"
+   ]
+  },
+  {
+   "claim": "The Haber process makes ammonia for fertilisers; industry makes them by several linked processes, unlike a laboratory synthesis.",
+   "on": "Fertilisers supply nitrogen, phosphorus and potassium, made industrially (the Haber process).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s2",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s3",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s4"
+   ]
+  },
+  {
+   "claim": "Crude oil is separated by fractional distillation, and cracking turns long alkanes into shorter alkanes and alkenes.",
+   "on": "Crude oil is a mixture of hydrocarbons separated by fractional distillation; cracking breaks long ones into useful shorter ones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s3",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s4"
+   ]
+  },
+  {
+   "claim": "Industrial conditions trade the rate of production against the equilibrium yield, shown on graphs of conditions against rate.",
+   "on": "A reversible reaction in a closed system reaches dynamic equilibrium, whose position shifts to oppose a change (Le Chatelier).",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s2",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s3"
+   ]
+  },
+  {
+   "claim": "Aerobic respiration: glucose + oxygen → carbon dioxide + water; anaerobic respiration makes lactic acid in muscles and ethanol and carbon dioxide in yeast (fermentation).",
+   "on": "Respiration is exothermic and never stops; aerobic respiration uses oxygen and releases more energy, anaerobic makes lactic acid or ethanol.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s1",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s2",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s3",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s4"
+   ]
+  },
+  {
+   "claim": "Photosynthesis: carbon dioxide + water → glucose + oxygen; nearly all life depends on it, and leaves are adapted for it.",
+   "on": "Photosynthesis is endothermic: light energy is taken in to make glucose.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s1",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s2",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s3"
+   ]
+  },
+  {
+   "claim": "Plant and animal cells share a membrane, cytoplasm, nucleus and mitochondria; plants add a wall, a vacuole and chloroplasts; diffusion moves materials between cells; single-celled organisms are adapted to live alone.",
+   "on": "Each part of a cell has a job: the nucleus controls, mitochondria respire, ribosomes make proteins, chloroplasts photosynthesise; microbes are cultured aseptically.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s2",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s3",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s4",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s5"
+   ]
+  },
+  {
+   "claim": "Exercise, asthma and smoking change the lungs; plants exchange gases through their stomata.",
+   "on": "The lungs exchange gases across thin, moist, many-folded alveoli; breathing changes the chest's volume and so its pressure.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s3",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s4",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.health.s1"
+   ]
+  },
+  {
+   "claim": "A healthy diet has carbohydrates, fats, proteins, vitamins, minerals, fibre and water, in amounts set by daily energy needs.",
+   "on": "Digestion breaks food into small molecules with enzymes, absorbed in the small intestine.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s1",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s2"
+   ]
+  },
+  {
+   "claim": "Human reproduction: the reproductive systems, the menstrual cycle, fertilisation and growth of the foetus.",
+   "on": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction.s1"
+   ]
+  },
+  {
+   "claim": "Energy is compared in joules, kilojoules and kilowatt-hours: food labels, fuel bills and costs.",
+   "on": "Power is the rate of energy transfer (P = E/t, in watts); an appliance's power rating says how fast it changes stored energy.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s1",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s3",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s4"
+   ]
+  },
+  {
+   "claim": "Energy is a quantity that is conserved; a system's start and end are compared; heating flows from hotter to colder until they are the same temperature.",
+   "on": "When a system changes, the energy lost from one store equals the energy gained by others: heating changes thermal energy by mcΔθ.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s1",
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s2",
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s3",
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s2",
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s3"
+   ]
+  },
+  {
+   "claim": "Heating makes particles move faster and spread; this is the internal energy of a material; atoms and molecules are its particles.",
+   "on": "Particles in a solid are close and fixed, in a liquid close and moving, in a gas far apart and fast, which explains changes of state, shape and density.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s1",
+    "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s2",
+    "dfe.sc.x.subject-content-physics.matter.particle-model.s2"
+   ]
+  },
+  {
+   "claim": "Melting, freezing, evaporating and condensing conserve mass and can be reversed, unlike chemical changes; Brownian motion and diffusion show particles moving.",
+   "on": "Particles in a solid are close and fixed, in a liquid close and moving, in a gas far apart and fast, which explains changes of state, shape and density.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s1",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s3",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s4",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes.s5"
+   ]
+  },
+  {
+   "claim": "Forces arise between two objects, drawn as arrows and added along a line to balanced or unbalanced; non-contact forces are gravity, magnetism and static; a moment turns.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s1",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s2",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s3",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s8"
+   ]
+  },
+  {
+   "claim": "A force changes motion according to its size and direction; motion is relative, as when trains pass.",
+   "on": "A force is needed to start or stop an object or change its speed or direction; inertial mass measures how hard that is.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s2",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s3"
+   ]
+  },
+  {
+   "claim": "Pressure rises with depth in a liquid; upthrust decides whether an object floats or sinks.",
+   "on": "Pressure in a liquid rises with depth and density (p = hρg), pushing up on a submerged object as upthrust.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s2"
+   ]
+  },
+  {
+   "claim": "Sound is made by vibrations and needs a medium, travelling faster in solids than air; its frequency is in hertz, it echoes, and each animal hears a range; ultrasound carries energy for cleaning and therapy.",
+   "on": "Sound waves are longitudinal vibrations; ultrasound and seismic waves reveal hidden structures.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s1",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s2",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s3",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves.s4",
+    "dfe.sc.x.subject-content-physics.waves.energy-and-waves.s1"
+   ]
+  },
+  {
+   "claim": "Light is absorbed, scattered or reflected; mirrors, pinhole cameras and lenses form images by rays; white light splits into colours of different frequency; light carries energy to change things.",
+   "on": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s1",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s3",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s4",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s5",
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s6"
+   ]
+  },
+  {
+   "claim": "Water waves are transverse undulations that reflect and add together.",
+   "on": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.observed-waves.s1"
+   ]
   }
  ]
 }
