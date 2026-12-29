@@ -522,6 +522,10 @@ const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 const learnDrawKey_ = x => !!(x && x.asks && x.asks.pad);
 /* THE ANSWER IS DRAWN (kinds.json question answer.form.pad): its figure the drawing space. There the Draw tool's pad, a copy of the figure, is
    a drawing space too, sent and marked as the figure's is (owner, 26 Dec, owner.json "Drawing answers"); on any other card it is scratch. */
+/* DRAW ONLY WHERE THERE IS SOMETHING TO DRAW ON (owner, Questions 8 and Diagrams 3; audit walk W5, 29 Dec: a DVSA multiple choice and plain
+   algebra offered Draw): a question answered by drawing, or one with a figure, grid or graph of its own, its stem's or one its key makes. The
+   card's Draw tag asks this (settings.json oneSchema actions `when`). tools/checks/draw-where.js */
+const learnDrawable_ = x => !!(x && (learnPadIs_(x) || learnFigOf_(x) || /<svg|<img/i.test(String(x.html || '')) || LEARN_STEM_FIG_.has(x.row_id)));
 const learnPadIs_ = x => { const P = learnForm_(x).pad || {}; return !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; };
 const LEARN_SCRATCH_ = 'scratch:';
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
