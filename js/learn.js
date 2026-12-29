@@ -371,11 +371,10 @@ const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
 /* ONE PAINT WHEN THE LAST WORDS ARE IN (audit walk, 29 Dec: Read › Religious Studies › Aquinas, Summa Theologiae I part 1, a book of
    hundreds of word files, painted once a file, 94 paints of up to a second each in 6 s, and the phone's page froze and crashed): what follows
    the chips waits for every word on screen anyway (learnComing_), so words coming in paint once none is still asked; a straggler never holds
-   the screen longer than learnWordsPaint_.wait after the last came. tools/checks/words-paint.js */
+   the screen longer than STORE_.waitMs after the last came. tools/checks/words-paint.js */
 function learnWordsPaint_() { clearTimeout(learnWordsPaint_.t);
-  if ([...ASKS_.on].some(k => String(k).indexOf('words:') === 0)) { learnWordsPaint_.t = setTimeout(paint, learnWordsPaint_.wait); return; }
+  if ([...ASKS_.on].some(k => String(k).indexOf('words:') === 0)) { learnWordsPaint_.t = setTimeout(paint, STORE_.waitMs); return; }
   paint(); }
-learnWordsPaint_.wait = 1500;
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */

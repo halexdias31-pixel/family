@@ -17,10 +17,10 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let L = read('js/learn.js');
   if (p !== 'stuck') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'each' }])[p === 'each' ? 1 : 0];
     if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || '')); else if (!g.n) out.push('words coming in on a question\'s page never go through learnWordsPaint_ (a paint once a file)'); }
-  if (p === 'stuck') L = L.replace('learnWordsPaint_.t = setTimeout(paint, learnWordsPaint_.wait); return;', 'return;');
-  const i = L.indexOf('function learnWordsPaint_('), j = L.indexOf('learnWordsPaint_.wait = ', i); if (i < 0 || j < 0) return out.concat('js/learn.js: learnWordsPaint_ not found');
-  const box = { n: 0, timers: [], ASKS_: { on: new Set() } };
-  vm.runInNewContext('var paint = () => { n++; }; var setTimeout = (f, ms) => { timers.push(f); return timers.length; }; var clearTimeout = k => { if (k) timers[k - 1] = null; };\n' + L.slice(i, L.indexOf('\n', j) + 1) + 'this.f = learnWordsPaint_;', box);
+  if (p === 'stuck') L = L.replace('learnWordsPaint_.t = setTimeout(paint, STORE_.waitMs); return;', 'return;');
+  const i = L.indexOf('function learnWordsPaint_('), j = L.indexOf('\n  paint(); }', i); if (i < 0 || j < 0) return out.concat('js/learn.js: learnWordsPaint_ not found');
+  const box = { n: 0, timers: [], ASKS_: { on: new Set() }, STORE_: { waitMs: 1 } };
+  vm.runInNewContext('var paint = () => { n++; }; var setTimeout = (f, ms) => { timers.push(f); return timers.length; }; var clearTimeout = k => { if (k) timers[k - 1] = null; };\n' + L.slice(i, L.indexOf('\n', j + 1) + 1) + 'this.f = learnWordsPaint_;', box);
   box.ASKS_.on.add('words:a'); box.ASKS_.on.add('words:b'); box.ASKS_.on.add('slice:3');
   for (let k = 0; k < 50; k++) box.f();
   if (box.n) out.push('words still being asked painted the screen ' + box.n + ' times');
