@@ -317,6 +317,13 @@ const learnShown_ = x => { const A = (defOf_(x) || {}).answer, keys = A && !mark
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; if (!d && typeof offlineNow_ === 'function' && offlineNow_()) { delete LEARN.slices[i]; return null; } /* no signal: not an empty slice, asked again once back (store.js backOnline_) */ LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 const LEARN_QONLY_ = new WeakMap(); /* per index: the details its paper cards never carry the source of */
+/* THE NARROWEST CHOICE ASKED FIRST (audit walk, 29 Dec: a deep link's first paint asked each of 13,149 paper cards every choice in path order,
+   ~42,000 first answers, Task and Answer first, which every card keeps): the choices are tried on an even sample of the cards (as many as
+   one call asks, storeLimits.libPerCall) and then asked of every card fewest-kept first, so a card is let go by the choice that lets most go.
+   The same cards kept, whatever the order. tools/checks/fit-order.js */
+const learnFitOrder_ = (tests, cards) => { const n = SHARED_SETTINGS.storeLimits.libPerCall, step = Math.max(1, Math.ceil(cards.length / n)), sample = cards.filter((c, i) => i % step === 0);
+  const kept = tests.map(t => sample.filter(t).length), order = tests.map((t, i) => i).sort((a, b) => kept[a] - kept[b] || a - b).map(i => tests[i]);
+  return c => order.every(t => t(c)); };
 function learnSlicesAt_() {
   const ix = LEARN.index;
   if (!ix || !ix.at) return { use: [], want: [] };
@@ -333,8 +340,8 @@ function learnSlicesAt_() {
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.detail] != null ? S[f.detail] : (S[f.detail] = cards.some(c => detailOwn_(f, c).length)));
   const Q = LEARN_QONLY_.get(ix) || LEARN_QONLY_.set(ix, {}).get(ix), qOnly = F => (Q[F.detail] != null ? Q[F.detail] : (Q[F.detail] = !!F.of && F.of !== F.detail && !cards.some(c => c[F.of] != null)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.detail), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web || qOnly(F); }); /* A DETAIL READ FROM WHAT ONLY QUESTIONS HOLD (its `of`, a question's nodes: country from `dfe`; finder-country, 26 Dec: with AQA's papers carded the UK, an @family paper holding no country put Brazil's slices out) is asked of the questions, as a topic is */ /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
-  const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
+  const fit1 = f => { const F = detailDef_(f.detail); return c => { const vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F) || !!F.web || qOnly(F); }; }; const fit = () => learnFitOrder_(STUFF.filters.filter(f => f.value !== ANY_).map(fit1), cards); /* only when the path is not yet worked out */ /* A DETAIL READ FROM WHAT ONLY QUESTIONS HOLD (its `of`, a question's nodes: country from `dfe`; finder-country, 26 Dec: with AQA's papers carded the UK, an @family paper holding no country put Brazil's slices out) is asked of the questions, as a topic is */ /* a topic of the web is its questions' (owner, 22 Dec: topics are steps): a paper's card that holds none is asked its questions */
+  const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit())).get(pk)) : [];
   if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
      A-Level, since with AQA's in hand what was left fitted, so Mark scheme | Question showed where a fresh load shows the boards): what is
