@@ -303,8 +303,12 @@ const FURNITURE_MORE = /^(?:.*\b(?:sample assessment materials|specimen papers?)
 /* (26 Dec: ~1,464 papers hidden for a publisher's line read in mid-line, "Copyright © 2019 AQA and its licensors", "UCLES 2021 9709/12/M/J/21",
    "P12345A © 2020 Pearson Education Ltd."; every line holding one is furniture. A note that a figure was taken out for third-party copyright is
    NOT dropped: js/shared-lost.js LEARN_LOST_MARK_ reads it and withholds the question, which dropping it would show without its figure) */
+/* A COPYRIGHT REMOVAL NOTE BROKEN ACROSS LINES (live, 29 Dec: OCR J352/11 June 2022 "… pp 4 -5. Item removed due to third" / "party copyright
+   restrictions."): one line, so LEARN_LOST_MARK_ (which reads within one paragraph) withholds the question, whose extract was taken out. Every board. */
+const REMOVED_OPEN = /\b(?:removed|omitted|reproduced)\b(?:(?!copyright)[^.])*$/i, REMOVED_REST = /^[^.]{0,60}\bcopyright\b/i;
+const joinRemoved = L => L.reduce((o, l) => { const k = o.length - 1; if (k >= 0 && REMOVED_OPEN.test(o[k]) && REMOVED_REST.test(l.trim())) o[k] = o[k].replace(/\s+$/, '') + ' ' + l.trim(); else o.push(l); return o; }, []);
 function words(text) {
-  const all = text.split('\n'); let end = all.findIndex(l => PAPER_END.test(l.trim()));
+  const all = joinRemoved(text.split('\n')); let end = all.findIndex(l => PAPER_END.test(l.trim()));
   if (end > 0 && /booklet$/i.test(all[end].trim())) while (end > 0 && !/[.?!)]\s*$/.test(all[end - 1]) ) end--;
   return (end >= 0 ? all.slice(0, end) : all).map(l => l.replace(EDGE_RUN, ' ').replace(LEADER, '…')).filter(l => !EDGE_ONLY.test(l)).map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     /* (a line letter-spaced in caps, "ANSWER  IN  THE  SPACES" as a paper read by position sets it, is the same furniture: walk, 28 Dec, AQA 7677 Q03, Q06) */
