@@ -2,6 +2,15 @@
  "about": "GEOGRAPHY, FROM PLACE ON THE EARTH (owner, 26 Dec: one root, one route, the fewest premises). A place is a position (the maths web's coordinates); the Earth's natural processes come from the science web and ecosystems from biology; each step rests on exactly one earlier claim (`on`, word for word). `cites` names the DfE geography programme-of-study or GCSE subject-content statements (data/curriculum/uk/geography.json) a step answers to: a public source, never part of what the step says. Format: tools/checks/web-core.js.",
  "steps": [
   {
+   "claim": "Geography is the study of places on the Earth: what is where, and why it is there.",
+   "on": "Something is somewhere: in a place, here or far from here, above, below or near something else.",
+   "rule": "somewhere, on the Earth",
+   "cites": [
+    "dfe.ge.x.scope-of-study",
+    "dfe.ge.x.scope-of-study.s1"
+   ]
+  },
+  {
    "claim": "A place is a position on the Earth's surface, given on the globe by two coordinates, latitude and longitude, with the Equator, hemispheres and continents, oceans and countries named on it.",
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
    "rule": "coordinates, on the Earth's surface",
@@ -118,8 +127,6 @@
     "dfe.ge.x.key-stage-1.geographical-skills-and-fieldwor.s4",
     "dfe.ge.x.key-stage-2.geographical-skills-and-fieldwor.s3",
     "dfe.ge.x.key-stage-3.geographical-skills-and-fieldwor.s4",
-    "dfe.ge.x.scope-of-study",
-    "dfe.ge.x.scope-of-study.s1",
     "dfe.ge.x.2-maps-fieldwork-and-geographica.fieldwork",
     "dfe.ge.x.2-maps-fieldwork-and-geographica.fieldwork.s1",
     "dfe.ge.x.2-maps-fieldwork-and-geographica.use-of-data",

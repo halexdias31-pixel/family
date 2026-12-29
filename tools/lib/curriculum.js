@@ -179,7 +179,11 @@ function pointNode(ref, T, lv, X, subject) {
   /* a word that only names the subject itself ("Geographical applications": geography) says no part of it, so it never counts */
   const sub = twords(title).filter(w => !twords(subject).some(x => twMatch(w, x))).join(' ');
   const sc = heads.map(n => [shared(sub, n.name), n.id]), top = Math.max(0, ...sc.map(x => x[0]));
-  return top ? sc.filter(x => x[0] === top).map(x => x[1]) : [];
+  if (top) return sc.filter(x => x[0] === top).map(x => x[1]);
+  /* no heading shares a word: the level's opening heading, the document's own statement of the whole subject (GCSE geography's "Scope of
+     study"; AQA 8035/3 "Geographical applications") */
+  const open = T.nodes.find(n => !n.parent && (X.kids[n.id] || []).some(c => (X.by[c].levels || []).includes(lv)));
+  return open ? [open.id] : [];
 }
 /* ONE QUESTION'S NODES IN ONE COUNTRY'S TREE (ids), most specific kept: a node whose descendant is also listed goes. */
 function nodesOf(r, e, X, D, QT, others) {
