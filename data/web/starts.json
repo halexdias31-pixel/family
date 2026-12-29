@@ -1,7 +1,20 @@
 {
-  "about": "THE SUBJECTS' FIRST STEPS (owner, 26 Dec: fewest premises for now; maths from one more, English from its sounds). Each is given for now (English on the claim that spoken language is made of sounds, data/web/meanings.json, since 26 Dec: languages rest on one meaning layer); deepening one later only adds steps beneath it (its `on` changes, nothing above it does). A subject's own steps go in its own file and rest on these claims.",
-  "steps": [
-    { "claim": "After any amount there is one more.", "on": "God, the Logos, is the source from which all knowledge flows.", "rule": "given" },
-    { "claim": "Spoken English is made of its sounds.", "on": "Spoken language is made of sounds.", "rule": "given" }
-  ]
+ "about": "THE SUBJECTS' FIRST STEPS (owner, 26 Dec: fewest premises for now; maths from one more, English from its sounds; science from matter and its changes). Each is given for now (English on the claim that spoken language is made of sounds, data/web/meanings.json, since 26 Dec: languages rest on one meaning layer); deepening one later only adds steps beneath it (its `on` changes, nothing above it does). A subject's own steps go in its own file and rest on these claims.",
+ "steps": [
+  {
+   "claim": "After any amount there is one more.",
+   "on": "God, the Logos, is the source from which all knowledge flows.",
+   "rule": "given"
+  },
+  {
+   "claim": "Spoken English is made of its sounds.",
+   "on": "Spoken language is made of sounds.",
+   "rule": "given"
+  },
+  {
+   "claim": "There is matter, and it changes.",
+   "on": "God, the Logos, is the source from which all knowledge flows.",
+   "rule": "given"
+  }
+ ]
 }

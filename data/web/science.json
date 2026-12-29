@@ -1,0 +1,1043 @@
+{
+ "about": "SCIENCE, FROM MATTER AND ITS CHANGES (owner, 26 Dec: one root, one route per step, the fewest premises). Each step rests on one earlier claim (`on`, word for word); quantities rest on the maths steps they are made of (speed and density are compound units), never a second root. `cites` names the DfE programme-of-study or GCSE subject-content statements (data/curriculum/uk/science.json) a step answers to. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "Living things are matter that feeds, grows, moves, senses and reproduces.",
+   "on": "There is matter, and it changes.",
+   "rule": "matter that changes itself",
+   "cites": [
+    "dfe.sc.b",
+    "dfe.sc.x.subject-content-biology"
+   ]
+  },
+  {
+   "claim": "Every living thing is made of cells, the smallest living units.",
+   "on": "Living things are matter that feeds, grows, moves, senses and reproduces.",
+   "rule": "living matter, looked at closely",
+   "cites": [
+    "dfe.sc.b.cell",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living"
+   ]
+  },
+  {
+   "claim": "Plants make their own food from light, water and carbon dioxide (photosynthesis).",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "cells that feed on light",
+   "cites": [
+    "dfe.sc.b.photo",
+    "dfe.sc.b.photo.plants"
+   ]
+  },
+  {
+   "claim": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "cells grouped into organs",
+   "cites": [
+    "dfe.sc.x.animals-including-humans",
+    "dfe.sc.x.animals-including-humans-2"
+   ]
+  },
+  {
+   "claim": "Substances are carried round a body by its transport systems: heart, blood and vessels in animals, xylem and phloem in plants.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "organs that move what cells need",
+   "cites": [
+    "dfe.sc.b.trans"
+   ]
+  },
+  {
+   "claim": "Nerves and hormones coordinate a body and keep its conditions steady.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "organs that send signals",
+   "cites": [
+    "dfe.sc.b.coord"
+   ]
+  },
+  {
+   "claim": "Disease is caused by pathogens or by faults in the body; the body's defences and medicines fight it.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "organs that fail or are attacked",
+   "cites": [
+    "dfe.sc.b.health"
+   ]
+  },
+  {
+   "claim": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "on": "Living things are matter that feeds, grows, moves, senses and reproduces.",
+   "rule": "living things together",
+   "cites": [
+    "dfe.sc.b.eco",
+    "dfe.sc.b.eco.habitats",
+    "dfe.sc.x.subject-content-biology.interactions-and-interdependenci",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy"
+   ]
+  },
+  {
+   "claim": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "cells copying themselves",
+   "cites": [
+    "dfe.sc.b.inherit",
+    "dfe.sc.x.evolution-and-inheritance",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution"
+   ]
+  },
+  {
+   "claim": "Matter is made of particles too small to see; how they are arranged and move makes a solid, a liquid or a gas, and heating or cooling changes which.",
+   "on": "There is matter, and it changes.",
+   "rule": "matter, divided",
+   "cites": [
+    "dfe.sc.c",
+    "dfe.sc.x.subject-content-chemistry",
+    "dfe.sc.c.materials.states",
+    "dfe.sc.x.subject-content-chemistry.the-particulate-nature-of-matter"
+   ]
+  },
+  {
+   "claim": "A material is the matter an object is made of; materials differ in properties such as hardness, transparency and whether they dissolve or conduct.",
+   "on": "Matter is made of particles too small to see; how they are arranged and move makes a solid, a liquid or a gas, and heating or cooling changes which.",
+   "rule": "particles, held in different ways",
+   "cites": [
+    "dfe.sc.c.materials.everyday",
+    "dfe.sc.x.uses-of-everyday-materials",
+    "dfe.sc.c.materials.changes",
+    "dfe.sc.x.subject-content-chemistry.materials"
+   ]
+  },
+  {
+   "claim": "A mixture can be separated by filtering, evaporating or chromatography; a pure substance is one kind of matter, and analysis tells which.",
+   "on": "A material is the matter an object is made of; materials differ in properties such as hardness, transparency and whether they dissolve or conduct.",
+   "rule": "materials, mixed and unmixed",
+   "cites": [
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances",
+    "dfe.sc.c.analysis"
+   ]
+  },
+  {
+   "claim": "Every particle of matter is built of atoms: a nucleus of protons and neutrons, with electrons around it.",
+   "on": "Matter is made of particles too small to see; how they are arranged and move makes a solid, a liquid or a gas, and heating or cooling changes which.",
+   "rule": "particles, divided again",
+   "cites": [
+    "dfe.sc.c.atom"
+   ]
+  },
+  {
+   "claim": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
+   "on": "Every particle of matter is built of atoms: a nucleus of protons and neutrons, with electrons around it.",
+   "rule": "atoms, sorted by their protons",
+   "cites": [
+    "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table"
+   ]
+  },
+  {
+   "claim": "Atoms bond by sharing or transferring electrons, and the bonding gives a substance its properties.",
+   "on": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
+   "rule": "atoms, held together by their electrons",
+   "cites": [
+    "dfe.sc.c.bond"
+   ]
+  },
+  {
+   "claim": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
+   "rule": "atoms, rearranged",
+   "cites": [
+    "dfe.sc.c.change",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions"
+   ]
+  },
+  {
+   "claim": "Chemical changes take in or give out energy.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "bonds broken and made",
+   "cites": [
+    "dfe.sc.c.energy",
+    "dfe.sc.x.subject-content-chemistry.energetics"
+   ]
+  },
+  {
+   "claim": "Reactions go faster with a higher temperature, concentration or surface area, or a catalyst; some go both ways and reach equilibrium.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "chemical change, timed",
+   "cites": [
+    "dfe.sc.c.rate"
+   ]
+  },
+  {
+   "claim": "Compounds of carbon (hydrocarbons from crude oil, polymers, alcohols) make up organic chemistry.",
+   "on": "Atoms bond by sharing or transferring electrons, and the bonding gives a substance its properties.",
+   "rule": "carbon, bonding four ways",
+   "cites": [
+    "dfe.sc.c.organic"
+   ]
+  },
+  {
+   "claim": "Industries make useful substances from raw materials by chemical changes.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "chemical change, on a large scale",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries"
+   ]
+  },
+  {
+   "claim": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "chemical change, in the Earth",
+   "cites": [
+    "dfe.sc.c.earth",
+    "dfe.sc.c.earth.rocks",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere"
+   ]
+  },
+  {
+   "claim": "Unstable nuclei decay, giving out radiation.",
+   "on": "Every particle of matter is built of atoms: a nucleus of protons and neutrons, with electrons around it.",
+   "rule": "a nucleus, changing",
+   "cites": [
+    "dfe.sc.p.atomic"
+   ]
+  },
+  {
+   "claim": "Energy is what is transferred when matter changes; it is never made or destroyed, only stored and moved.",
+   "on": "There is matter, and it changes.",
+   "rule": "change, counted",
+   "cites": [
+    "dfe.sc.p",
+    "dfe.sc.x.subject-content-physics",
+    "dfe.sc.p.energy",
+    "dfe.sc.x.subject-content-physics.energy"
+   ]
+  },
+  {
+   "claim": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "on": "There is matter, and it changes.",
+   "rule": "what makes matter move or change shape",
+   "cites": [
+    "dfe.sc.x.forces-and-magnets",
+    "dfe.sc.x.forces",
+    "dfe.sc.p.forces"
+   ]
+  },
+  {
+   "claim": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
+   "on": "A compound unit divides one measure by another: speed is distance over time, density mass over volume.",
+   "rule": "a compound unit, of distance and time",
+   "cites": [
+    "dfe.sc.x.physics.forces-and-motion",
+    "dfe.sc.x.subject-content-physics.motion-and-forces"
+   ]
+  },
+  {
+   "claim": "Density is mass per unit volume; the particle model explains it, and changes of state and pressure.",
+   "on": "A compound unit divides one measure by another: speed is distance over time, density mass over volume.",
+   "rule": "a compound unit, of mass and volume",
+   "cites": [
+    "dfe.sc.p.matter",
+    "dfe.sc.x.subject-content-physics.matter"
+   ]
+  },
+  {
+   "claim": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "on": "Energy is what is transferred when matter changes; it is never made or destroyed, only stored and moved.",
+   "rule": "energy, passed on",
+   "cites": [
+    "dfe.sc.p.waves",
+    "dfe.sc.p.waves.light",
+    "dfe.sc.p.waves.sound",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves",
+    "dfe.sc.x.subject-content-physics.waves"
+   ]
+  },
+  {
+   "claim": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "on": "Energy is what is transferred when matter changes; it is never made or destroyed, only stored and moved.",
+   "rule": "energy, carried by charge",
+   "cites": [
+    "dfe.sc.p.elec",
+    "dfe.sc.p.elec.circuits",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism"
+   ]
+  },
+  {
+   "claim": "A magnet has two poles, like poles repel and unlike attract, and an electric current makes a magnetic field.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "a force at a distance",
+   "cites": [
+    "dfe.sc.p.magnet"
+   ]
+  },
+  {
+   "claim": "Gravity holds the planets round the Sun and the Moon round the Earth; the Earth's spin makes day and night, and its tilt the seasons.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "a force at a distance, on a large scale",
+   "cites": [
+    "dfe.sc.p.space",
+    "dfe.sc.p.space.earth",
+    "dfe.sc.x.earth-and-space",
+    "dfe.sc.x.subject-content-physics.space-physics"
+   ]
+  },
+  {
+   "claim": "Current I = charge flow per second; potential difference V = I × R; resistance can change with temperature or light.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.elec.current",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity"
+   ]
+  },
+  {
+   "claim": "In a series circuit the current is the same everywhere and the potential differences add; in parallel the potential difference is the same across each branch and the currents add.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.elec.series"
+   ]
+  },
+  {
+   "claim": "The power of a device is the energy it transfers per second: P = IV = I²R; the national grid transfers power at high voltage to waste less.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.physics.electricity.energy-transfers",
+    "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos"
+   ]
+  },
+  {
+   "claim": "Mains electricity is alternating current at 230 V; live, neutral and earth wires and fuses keep it safe.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.elec.mains"
+   ]
+  },
+  {
+   "claim": "Rubbing insulators transfers electrons, leaving charges that attract or repel through an electric field.",
+   "on": "An electric current is a flow of charge round a closed circuit; voltage pushes it and resistance opposes it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.elec.static",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.static-electricity"
+   ]
+  },
+  {
+   "claim": "Energy is stored as kinetic, gravitational, elastic, thermal, chemical or nuclear energy, and the change in a store can be calculated (½mv², mgh, ½ke²).",
+   "on": "Energy is what is transferred when matter changes; it is never made or destroyed, only stored and moved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.energy.stores",
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers",
+    "dfe.sc.x.subject-content-physics.energy.changes-in-systems"
+   ]
+  },
+  {
+   "claim": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "on": "Energy is what is transferred when matter changes; it is never made or destroyed, only stored and moved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.energy.efficiency"
+   ]
+  },
+  {
+   "claim": "Distance-time and velocity-time graphs show motion: the gradient of one is speed, of the other acceleration, and the area under a velocity-time graph is distance.",
+   "on": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.motion",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion"
+   ]
+  },
+  {
+   "claim": "Newton's laws: an object stays at rest or moves steadily unless a resultant force acts; F = ma; every force has an equal and opposite partner; momentum p = mv is conserved.",
+   "on": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.momentum",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion"
+   ]
+  },
+  {
+   "claim": "Stopping distance is thinking distance plus braking distance, both longer at higher speed.",
+   "on": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport"
+   ]
+  },
+  {
+   "claim": "Forces combine into one resultant; weight is mass times gravitational field strength; a force can stretch, squash or bend an object (Hooke's law, F = ke).",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.interact",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.balanced-forces",
+    "dfe.sc.x.subject-content-physics.space-physics.s1"
+   ]
+  },
+  {
+   "claim": "Work done is force times distance moved in its direction: the energy transferred.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.work"
+   ]
+  },
+  {
+   "claim": "A moment is force times its distance from a pivot; levers and gears use moments to multiply forces.",
+   "on": "A force is a push or a pull of one thing on another; some act by contact, some at a distance.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.moments"
+   ]
+  },
+  {
+   "claim": "Pressure is force per unit area; in a fluid it rises with depth and pushes up as upthrust.",
+   "on": "Density is mass per unit volume; the particle model explains it, and changes of state and pressure.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.forces.pressure",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids"
+   ]
+  },
+  {
+   "claim": "Heating raises a substance's internal energy: its temperature (specific heat capacity) or its state (specific latent heat).",
+   "on": "Density is mass per unit volume; the particle model explains it, and changes of state and pressure.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.matter.states",
+    "dfe.sc.p.matter.internal",
+    "dfe.sc.x.subject-content-physics.matter.physical-changes",
+    "dfe.sc.x.subject-content-physics.matter.particle-model",
+    "dfe.sc.x.subject-content-physics.matter.energy-in-matter"
+   ]
+  },
+  {
+   "claim": "The particles of a gas hit the walls of their container, making its pressure; heating or squeezing a gas raises it.",
+   "on": "Density is mass per unit volume; the particle model explains it, and changes of state and pressure.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.matter.pressure"
+   ]
+  },
+  {
+   "claim": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.waves.properties",
+    "dfe.sc.x.subject-content-physics.waves.observed-waves",
+    "dfe.sc.x.subject-content-physics.waves.energy-and-waves"
+   ]
+  },
+  {
+   "claim": "Sound waves are longitudinal vibrations; ultrasound and seismic waves reveal hidden structures.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.waves.interfaces",
+    "dfe.sc.x.subject-content-physics.waves.sound-waves"
+   ]
+  },
+  {
+   "claim": "Electromagnetic waves form a spectrum from radio waves to gamma rays, all travelling at the speed of light, each with its uses and dangers.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.waves.em",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative",
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.colour-and-frequency-differentia"
+   ]
+  },
+  {
+   "claim": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "on": "Waves transfer energy without transferring matter: sound is vibrations through a medium, and light travels in straight lines.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.waves.lenses",
+    "dfe.sc.x.subject-content-physics.waves.light-waves"
+   ]
+  },
+  {
+   "claim": "A current in a wire in a magnetic field feels a force (the motor effect, F = BIl).",
+   "on": "A magnet has two poles, like poles repel and unlike attract, and an electric current makes a magnetic field.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.magnet.motor",
+    "dfe.sc.x.physics.magnetism-and-electromagnetism.microphones-and-speakers-oscilla"
+   ]
+  },
+  {
+   "claim": "Moving a wire through a magnetic field induces a potential difference; generators and transformers use it.",
+   "on": "A magnet has two poles, like poles repel and unlike attract, and an electric current makes a magnetic field.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.magnet.induction"
+   ]
+  },
+  {
+   "claim": "Permanent magnets have fields of their own; a magnetic material becomes an induced magnet in a field.",
+   "on": "A magnet has two poles, like poles repel and unlike attract, and an electric current makes a magnetic field.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.magnet.details",
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism"
+   ]
+  },
+  {
+   "claim": "An atom has a tiny nucleus; isotopes of an element have different numbers of neutrons.",
+   "on": "Unstable nuclei decay, giving out radiation.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.atomic.isotopes"
+   ]
+  },
+  {
+   "claim": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "on": "Unstable nuclei decay, giving out radiation.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.atomic.radiation"
+   ]
+  },
+  {
+   "claim": "Radiation can harm living cells, so exposure is limited, yet it is used in medicine and industry; background radiation is everywhere.",
+   "on": "Unstable nuclei decay, giving out radiation.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.atomic.hazards"
+   ]
+  },
+  {
+   "claim": "Large nuclei split (fission) and small ones join (fusion), releasing energy.",
+   "on": "Unstable nuclei decay, giving out radiation.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.atomic.fission"
+   ]
+  },
+  {
+   "claim": "Planets, moons and satellites orbit because gravity pulls them; stars form, live and die in a life cycle.",
+   "on": "Gravity holds the planets round the Sun and the Moon round the Earth; the Earth's spin makes day and night, and its tilt the seasons.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.space.solar",
+    "dfe.sc.x.subject-content-physics.space-physics.s2",
+    "dfe.sc.x.subject-content-physics.space-physics.s3",
+    "dfe.sc.x.subject-content-physics.space-physics.s4"
+   ]
+  },
+  {
+   "claim": "Light from distant galaxies is red-shifted, so the universe is expanding, as the Big Bang explains.",
+   "on": "Gravity holds the planets round the Sun and the Moon round the Earth; the Earth's spin makes day and night, and its tilt the seasons.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.p.space.redshift"
+   ]
+  },
+  {
+   "claim": "The atom is modelled as a nucleus of protons and neutrons with electrons in shells; relative atomic mass averages its isotopes.",
+   "on": "Every particle of matter is built of atoms: a nucleus of protons and neutrons, with electrons around it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.atom.model",
+    "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s1",
+    "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s2"
+   ]
+  },
+  {
+   "claim": "Elements in the same group of the Periodic Table have the same number of outer electrons and react alike: metals on the left, non-metals on the right.",
+   "on": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.atom.table",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s1",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s2",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s3",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s4",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s5",
+    "dfe.sc.x.subject-content-chemistry.the-periodic-table.s6"
+   ]
+  },
+  {
+   "claim": "Transition metals have high melting points, form coloured compounds and act as catalysts.",
+   "on": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.atom.transition"
+   ]
+  },
+  {
+   "claim": "Ionic bonds join oppositely charged ions, covalent bonds share pairs of electrons, and metallic bonds share a sea of electrons.",
+   "on": "Atoms bond by sharing or transferring electrons, and the bonding gives a substance its properties.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.bond.types"
+   ]
+  },
+  {
+   "claim": "Carbon forms giant covalent structures (diamond, graphite, graphene) and molecules (fullerenes).",
+   "on": "Atoms bond by sharing or transferring electrons, and the bonding gives a substance its properties.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.bond.carbon"
+   ]
+  },
+  {
+   "claim": "Nanoparticles have a large surface area for their volume, giving them new properties.",
+   "on": "Atoms bond by sharing or transferring electrons, and the bonding gives a substance its properties.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.bond.nano"
+   ]
+  },
+  {
+   "claim": "A substance changes state at its melting and boiling points as its particles gain or lose energy.",
+   "on": "Matter is made of particles too small to see; how they are arranged and move makes a solid, a liquid or a gas, and heating or cooling changes which.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.bond.states",
+    "dfe.sc.x.subject-content-chemistry.the-particulate-nature-of-matter.s1",
+    "dfe.sc.x.subject-content-chemistry.the-particulate-nature-of-matter.s2"
+   ]
+  },
+  {
+   "claim": "Chemical symbols, formulae and balanced equations show which atoms rearrange in a reaction.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.change.equations",
+    "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s3",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s1",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s2"
+   ]
+  },
+  {
+   "claim": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.analysis.mass",
+    "dfe.sc.c.analysis.moles",
+    "dfe.sc.c.analysis.yield",
+    "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s4",
+    "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c"
+   ]
+  },
+  {
+   "claim": "Acids react with metals, bases and carbonates to make salts; pH measures acidity, and neutralisation makes water.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.change.acids",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s4",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s5",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s6",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s7"
+   ]
+  },
+  {
+   "claim": "Electrolysis splits an ionic compound, molten or dissolved, by passing a current through it.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.change.electrolysis"
+   ]
+  },
+  {
+   "claim": "Oxidation is gaining oxygen or losing electrons, reduction the reverse; a reactivity series orders metals by how readily they react.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.change.redox",
+    "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s3",
+    "dfe.sc.x.subject-content-chemistry.materials.s1"
+   ]
+  },
+  {
+   "claim": "Common gases are identified by tests: hydrogen pops, oxygen relights a glowing splint, carbon dioxide turns limewater milky, chlorine bleaches litmus.",
+   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.analysis.gases"
+   ]
+  },
+  {
+   "claim": "A pure substance melts and boils at fixed temperatures; mixtures are separated by filtration, crystallisation, distillation and chromatography.",
+   "on": "A mixture can be separated by filtering, evaporating or chromatography; a pure substance is one kind of matter, and analysis tells which.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.analysis.purity",
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s1",
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s2",
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s3",
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s4",
+    "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s5"
+   ]
+  },
+  {
+   "claim": "Ions are identified by flame tests, precipitates and instrumental methods.",
+   "on": "A mixture can be separated by filtering, evaporating or chromatography; a pure substance is one kind of matter, and analysis tells which.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.analysis.ions"
+   ]
+  },
+  {
+   "claim": "Exothermic reactions give out energy and endothermic ones take it in; a reaction profile shows the activation energy.",
+   "on": "Chemical changes take in or give out energy.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.energy.exo",
+    "dfe.sc.x.subject-content-chemistry.energetics.s1",
+    "dfe.sc.x.subject-content-chemistry.energetics.s2"
+   ]
+  },
+  {
+   "claim": "Chemical cells and fuel cells turn the energy of a reaction into electricity.",
+   "on": "Chemical changes take in or give out energy.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.energy.cells"
+   ]
+  },
+  {
+   "claim": "The rate of reaction rises with temperature, concentration, pressure and surface area, and with a catalyst, because particles collide more often or with more energy.",
+   "on": "Reactions go faster with a higher temperature, concentration or surface area, or a catalyst; some go both ways and reach equilibrium.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.rate.rate",
+    "dfe.sc.x.subject-content-chemistry.chemical-reactions.s8"
+   ]
+  },
+  {
+   "claim": "A reversible reaction in a closed system reaches dynamic equilibrium, whose position shifts to oppose a change (Le Chatelier).",
+   "on": "Reactions go faster with a higher temperature, concentration or surface area, or a catalyst; some go both ways and reach equilibrium.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.rate.equilibrium",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium"
+   ]
+  },
+  {
+   "claim": "Crude oil is a mixture of hydrocarbons separated by fractional distillation; cracking breaks long ones into useful shorter ones.",
+   "on": "Compounds of carbon (hydrocarbons from crude oil, polymers, alcohols) make up organic chemistry.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.organic.crude",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude"
+   ]
+  },
+  {
+   "claim": "Alkanes, alkenes, alcohols and carboxylic acids are homologous series, each with its own reactions.",
+   "on": "Compounds of carbon (hydrocarbons from crude oil, polymers, alcohols) make up organic chemistry.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.organic.series",
+    "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke"
+   ]
+  },
+  {
+   "claim": "Polymers are long chains of repeating units, made by addition or condensation; DNA and proteins are natural polymers.",
+   "on": "Compounds of carbon (hydrocarbons from crude oil, polymers, alcohols) make up organic chemistry.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.organic.polymers"
+   ]
+  },
+  {
+   "claim": "Useful materials (alloys, ceramics, polymers, composites) are chosen by their properties, and metals extracted by reduction or electrolysis.",
+   "on": "Industries make useful substances from raw materials by chemical changes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.earth.materials",
+    "dfe.sc.c.change.extraction",
+    "dfe.sc.x.subject-content-chemistry.materials.s2",
+    "dfe.sc.x.subject-content-chemistry.materials.s3"
+   ]
+  },
+  {
+   "claim": "Life cycle assessment counts a product's impact from raw materials to disposal; recycling saves resources.",
+   "on": "Industries make useful substances from raw materials by chemical changes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.earth.lca"
+   ]
+  },
+  {
+   "claim": "Percentage yield and atom economy measure how much useful product a reaction makes.",
+   "on": "Industries make useful substances from raw materials by chemical changes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom"
+   ]
+  },
+  {
+   "claim": "Fertilisers supply nitrogen, phosphorus and potassium, made industrially (the Haber process).",
+   "on": "Industries make useful substances from raw materials by chemical changes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th"
+   ]
+  },
+  {
+   "claim": "The Earth's atmosphere formed from volcanoes and changed as plants made oxygen; it is now about four-fifths nitrogen and one-fifth oxygen.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.earth.atmosphere",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s1",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s2",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s3",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s5",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s6"
+   ]
+  },
+  {
+   "claim": "Carbon dioxide and methane are greenhouse gases; burning fuels adds them and warms the climate.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s7"
+   ]
+  },
+  {
+   "claim": "Burning fuels releases pollutants: carbon monoxide, soot, sulfur dioxide and oxides of nitrogen.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.earth.pollution"
+   ]
+  },
+  {
+   "claim": "Potable water is made safe to drink by filtering and sterilising, or by desalination.",
+   "on": "The Earth's rocks, atmosphere and water change by natural and human processes.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.c.earth.water",
+    "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s4"
+   ]
+  },
+  {
+   "claim": "Cells are prokaryotic (no nucleus) or eukaryotic; animal and plant cells have a nucleus, cytoplasm, membrane and mitochondria, plants also a wall and chloroplasts.",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.cell.cells",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation"
+   ]
+  },
+  {
+   "claim": "Cells divide by mitosis to grow and repair; stem cells can become any kind of cell.",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.cell.division"
+   ]
+  },
+  {
+   "claim": "Enzymes speed up the reactions of a cell; respiration releases energy from glucose, with or without oxygen.",
+   "on": "Every living thing is made of cells, the smallest living units.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.cell.enzymes",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration"
+   ]
+  },
+  {
+   "claim": "Substances move into and out of cells by diffusion, osmosis and active transport.",
+   "on": "Substances are carried round a body by its transport systems: heart, blood and vessels in animals, xylem and phloem in plants.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.trans.cells"
+   ]
+  },
+  {
+   "claim": "The heart pumps blood through arteries, capillaries and veins; blood carries oxygen in red cells.",
+   "on": "Substances are carried round a body by its transport systems: heart, blood and vessels in animals, xylem and phloem in plants.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.trans.heart"
+   ]
+  },
+  {
+   "claim": "Large organisms need exchange surfaces and transport systems: the lungs, the gut and the blood.",
+   "on": "Substances are carried round a body by its transport systems: heart, blood and vessels in animals, xylem and phloem in plants.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.trans.organs",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems"
+   ]
+  },
+  {
+   "claim": "Plants carry water up the xylem by transpiration and sugars in the phloem.",
+   "on": "Substances are carried round a body by its transport systems: heart, blood and vessels in animals, xylem and phloem in plants.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.trans.plants"
+   ]
+  },
+  {
+   "claim": "Digestion breaks food into small molecules with enzymes, absorbed in the small intestine.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion"
+   ]
+  },
+  {
+   "claim": "The skeleton supports and protects the body, and muscles pull on bones in antagonistic pairs to move it.",
+   "on": "Animals, including humans, feed by eating, and their bodies have organs that each do a job.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.body"
+   ]
+  },
+  {
+   "claim": "The nervous system carries electrical impulses from receptors to effectors; a reflex is fast and automatic.",
+   "on": "Nerves and hormones coordinate a body and keep its conditions steady.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.coord.nerves"
+   ]
+  },
+  {
+   "claim": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "on": "Nerves and hormones coordinate a body and keep its conditions steady.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.coord.hormones"
+   ]
+  },
+  {
+   "claim": "Homeostasis keeps the body's temperature, water and glucose steady by negative feedback.",
+   "on": "Nerves and hormones coordinate a body and keep its conditions steady.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis"
+   ]
+  },
+  {
+   "claim": "Plant hormones such as auxin make shoots grow towards light and roots towards gravity.",
+   "on": "Nerves and hormones coordinate a body and keep its conditions steady.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.coord.planthormones"
+   ]
+  },
+  {
+   "claim": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "on": "Disease is caused by pathogens or by faults in the body; the body's defences and medicines fight it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.health.communicable",
+    "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease"
+   ]
+  },
+  {
+   "claim": "Non-communicable diseases such as heart disease and cancer are linked to lifestyle and genes.",
+   "on": "Disease is caused by pathogens or by faults in the body; the body's defences and medicines fight it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.health.noncommunicable",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.health"
+   ]
+  },
+  {
+   "claim": "Medicines are discovered and tested in trials; antibiotics kill bacteria but not viruses.",
+   "on": "Disease is caused by pathogens or by faults in the body; the body's defences and medicines fight it.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.health.medicines"
+   ]
+  },
+  {
+   "claim": "Photosynthesis makes glucose and oxygen from carbon dioxide and water using light; its rate is limited by light, carbon dioxide and temperature.",
+   "on": "Plants make their own food from light, water and carbon dioxide (photosynthesis).",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.photo.photo",
+    "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis"
+   ]
+  },
+  {
+   "claim": "An ecosystem is organised in levels: individuals, populations, communities; organisms compete and depend on each other.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.eco.levels",
+    "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem"
+   ]
+  },
+  {
+   "claim": "Pyramids of biomass show that only part of the biomass at each trophic level passes to the next.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.eco.biomass"
+   ]
+  },
+  {
+   "claim": "Carbon and water are cycled between living things and their surroundings; decay returns matter to the soil.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.eco.cycles"
+   ]
+  },
+  {
+   "claim": "Biodiversity is the variety of life in an area; human activity threatens it and conservation protects it.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.eco.biodiversity"
+   ]
+  },
+  {
+   "claim": "Growing more food with fewer resources raises challenges of farming, fishing and food security.",
+   "on": "Living things depend on each other and on their habitat: food chains pass energy from plants to animals, and matter cycles.",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.eco.food"
+   ]
+  },
+  {
+   "claim": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "on": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.inherit.genome",
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and"
+   ]
+  },
+  {
+   "claim": "Variation comes from genes and the environment; natural selection of the better adapted causes evolution.",
+   "on": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.inherit.evolution"
+   ]
+  },
+  {
+   "claim": "Selective breeding and genetic engineering change organisms on purpose.",
+   "on": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.inherit.breeding"
+   ]
+  },
+  {
+   "claim": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "on": "Living things pass characteristics to their offspring through genes; variation and natural selection change species over time (evolution).",
+   "rule": "the topic, in detail",
+   "cites": [
+    "dfe.sc.b.inherit.repro",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction"
+   ]
+  }
+ ]
+}
