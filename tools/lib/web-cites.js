@@ -8,7 +8,7 @@ const WC = require('./web-core.js');
 const TREE = 'data/curriculum/uk/maths.json';
 function index(read, steps) {
   const T = JSON.parse(read(TREE)), node = new Map((T.nodes || []).map(n => [n.id, n])), by = new Map(), faults = [];
-  steps.forEach(s => (s.cites || []).forEach(c => { const at = (s.file || '') + ': ' + JSON.stringify(WC.norm(s.claim).slice(0, 50));
+  steps.forEach(s => (s.cites || []).forEach(c => { const at = (s.file || '') + ': ' + JSON.stringify(WC.norm(s.claim));
     if (!node.has(c)) return faults.push(at + ' cites ' + c + ', which no node of ' + TREE + ' is');
     if (by.has(c)) return faults.push(c + ' is cited by two steps; one statement, one step');
     by.set(c, WC.key(s.claim)); }));
