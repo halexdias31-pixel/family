@@ -2,6 +2,7 @@
    on made-up pages (tools/lib/site-browser.js, jsdom), three things a person meets:
    1. a guest's return visit is drawn from the kept payload (familyGuest) with the backend not answering at all: cached before network;
    2. a tick sent with no signal is kept in the outbox (familyOutbox), and the next open sends it, then empties it: it survives a reload;
+   2b. two kept saves are sent in order, the second only once the first has answered;
    3. a save that never gets through, after its retries, is taken back and said: "Offline · retrying" (the tag tapped retries now).
    Planted: no guest copy kept; the outbox not written; a save that never gives up (never said). because: should.now */
 'use strict';
@@ -11,6 +12,7 @@ const PLANTS = {
   undo: t => t.replace('.catch(e => { const said = e && e.said; if (o.undo) o.undo(said);', '.catch(e => { const said = e && e.said;'),
   guest: t => t.replace("const k = USER ? DATA_KEEP_ : GUEST_KEEP_;", "const k = USER ? DATA_KEEP_ : GUEST_KEEP_; if (!USER) return;"),
   outbox: t => t.replace('outboxWrite_(outboxRead_().concat(e));', ''),
+  order: t => t.replace('return before.then(() => outboxSend_(Object.assign({}, x, { n: 0 })))', 'return (outboxSend_(Object.assign({}, x, { n: 0 })), before).then(() => {})'),
   said: t => t.replace('if (n >= OUTBOX_TRIES) { delete OUTBOX.live[e.id];', 'if (n >= 1e9) { delete OUTBOX.live[e.id];'),
 };
 async function page(plant) {
@@ -42,6 +44,17 @@ async function page(plant) {
     const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
     if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
     if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));
+    /* 2b. two kept saves go out in the order they were made: the second only once the first has answered (29 Dec) */
+    const two = JSON.parse(box), e2 = JSON.parse(JSON.stringify(two[0]).split('t:instant').join('t:second')); e2.id = two[0].id + 'b'; two.push(e2);
+    const order = []; let free = null; const first = new Promise(r => { free = r; });
+    const o2 = await SB.open({ as: 'child', js, seed: { familyOutbox: JSON.stringify(two) }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
+      answer: q => { const t = JSON.stringify(q); if (q.action === 'task' && q.what + ':' + q.door === 'attempt:save') { order.push(t.indexOf('t:second') !== -1 ? 'second' : 'first'); return { success: true, saved: 1 }; } return null; },
+      hold: q => (q.action === 'task' && q.what + ':' + q.door === 'attempt:save' && JSON.stringify(q).indexOf('t:instant') !== -1 ? first : null) });
+    await o2.waitForFunction(() => true, null, { timeout: 1000 }).catch(() => {}); await new Promise(r => setTimeout(r, 400));
+    const early = order.slice(); free();
+    await o2.waitForFunction(() => !localStorage.getItem('familyOutbox'), null, { timeout: 20000 }).catch(() => {}); await o2.close();
+    if (early.indexOf('second') !== -1) out.push('outbox: the second kept save was sent before the first had answered (' + early.join(', ') + ')');
+    if (order.join() !== 'first,second') out.push('outbox: two kept saves were sent as ' + JSON.stringify(order) + ', not first then second');
   }
   /* 3. a save that never gets through */
   const c = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
@@ -62,7 +75,7 @@ function faults(plant) {
 module.exports = {
   fail: 'the site waits on the backend', pass: 'a kept payload drawn before the network; the outbox survives a reload; a failed save is undone and said',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }, { what: 'a failed save left on screen', p: 'undo' }],
+  breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }, { what: 'a failed save left on screen', p: 'undo' }, { what: 'kept saves sent all at once', p: 'order' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

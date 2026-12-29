@@ -137,9 +137,10 @@ const outboxReload_ = () => { clearTimeout(OUTBOX.timer); OUTBOX.timer = setTime
 /* WHAT A PAST VISIT LEFT (or a tap on retry): this person's own entries sent again, oldest first; another person's are never sent. */
 function outboxFlush_(failedOnly) {
   const me = USER ? USER.personId || '' : '';
-  outboxRead_().filter(x => x.p === me && !(x.id in OUTBOX.live) && (!failedOnly || x.failed)).forEach(x => {
+  /* IN ORDER (instant feel, 29 Dec): each sent only once the one before it has answered (or given up), so two saves of one thing land as made */
+  outboxRead_().filter(x => x.p === me && !(x.id in OUTBOX.live) && (!failedOnly || x.failed)).reduce((before, x) => {
     OUTBOX.live[x.id] = null; outboxSet_(x.id, y => Object.assign(y, { n: 0, failed: false }));
-    outboxSend_(Object.assign({}, x, { n: 0 })).then(() => { if (OUTBOX.live[x.id] === null) delete OUTBOX.live[x.id]; }); });
+    return before.then(() => outboxSend_(Object.assign({}, x, { n: 0 }))).then(() => { if (OUTBOX.live[x.id] === null) delete OUTBOX.live[x.id]; }, () => {}); }, Promise.resolve());
 }
 const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
 function api(body) {
