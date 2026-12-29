@@ -9,6 +9,9 @@ const UK = 'data/curriculum/uk/', TREES = require('fs').readdirSync(require('pat
 function index(read, steps, webs) {
   const node = new Map(), by = new Map(), faults = [];
   TREES.forEach(f => (JSON.parse(read(f)).nodes || []).forEach(n => node.set(n.id, n)));
+  /* A MEASURE IS CITED (29 Dec, owner: nothing arbitrary): a step whose rule is "a measure" (data/web/science-measures.json) says a public
+     statement's quantity, so one with no cite is a fault */
+  steps.forEach(s => { if (s.rule === 'a measure' && !(s.cites || []).length) faults.push((s.file || '') + ': ' + JSON.stringify(WC.norm(s.claim)) + ' is a measure with no cite'); });
   steps.forEach(s => (s.cites || []).forEach(c => { const at = (s.file || '') + ': ' + JSON.stringify(WC.norm(s.claim));
     if (!node.has(c)) return faults.push(at + ' cites ' + c + ', which no node of ' + TREE + ' is');
     if (by.has(c)) return faults.push(c + ' is cited by two steps; one statement, one step');
@@ -30,13 +33,17 @@ function index(read, steps, webs) {
   const stems = x => (String(x).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5));
   const names = (k, want) => { const have = new Set(stems((claimOf.get(k) || {}).claim)); return want.length > 0 && want.every(w => have.has(w)); };
   const mode = vs => { const m = {}; vs.forEach(x => { m[x] = (m[x] || 0) + 1; }); return vs.find(x => m[x] === Math.max(...Object.values(m))); };
-  const FILE = { ma: 'maths', sc: 'science' }, ofFile = (s, f) => new RegExp('/' + f + '(-[a-z]+)?\\.json$').test(String(s.file || ''));
+  const cited = s => (s.cites || []).length > 0, FILE = { ma: 'maths', sc: 'science' }, ofFile = (s, f) => new RegExp('/' + f + '(-[a-z]+)?\\.json$').test(String(s.file || ''));
   const webStep = id => { const seen = new Set(); while (id && wn.has(id) && !seen.has(id)) { seen.add(id); const n = wn.get(id);
     const k = [n.def, n.name].filter(Boolean).map(WC.key).find(x => claims.has(x)); if (k) return k;
     const nm = String(n.name || '').split(/ from /)[0], want = stems(nm), vs = (n.views || []).map(x => dfeStep(String(x).replace(/^[a-z]+:/, ''))).filter(Boolean);
     const f = FILE[String(id).split('.')[1]], bare = x => String(x).toLowerCase().replace(/^(the|a|an) /, ''), says = (s, w) => { const c = bare(s.claim); return c.startsWith(w) && !/[a-z0-9]/.test(c.charAt(w.length)) && !c.slice(w.length).startsWith(' from '); };
     const lead = f && nm && (steps.find(s => ofFile(s, f) && says(s, bare(n.name))) || steps.find(s => ofFile(s, f) && says(s, bare(nm))));
     if (lead) return WC.key(lead.claim);
+    const s4 = x => [...new Set((String(x).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5)))], nw = s4(n.name), dw = s4(n.def);
+    const holds = f && nw.length ? steps.filter(s => ofFile(s, f) && cited(s) && nw.every(w => s4(s.claim).includes(w))) : [];
+    const best = holds.map(s => [dw.filter(w => s4(s.claim).includes(w)).length, s]).reduce((a, b) => (b[0] > a[0] ? b : a), [-1, null])[1];
+    if (best) return WC.key(best.claim);
     const said = mode(vs.filter(x => names(x, want))); if (said) return said;
     const v = mode(vs); if (v) return v;
     if (!n.parent && f) { const first = steps.find(s => ofFile(s, f)); if (first && claims.has(WC.key(first.on))) return WC.key(first.on); }
