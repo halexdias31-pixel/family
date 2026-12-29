@@ -146,7 +146,9 @@ const LEGO_CHECK_ = { edgeLight: 140, edgeLightSrc: 'the paper’s median bright
   }
   // the box's scale borne out by the pieces' (both {mmPerPx}): within K.boxAgree (log); no pieces' scale bears out nothing
   function boxAgrees(box, pieces) { return !!(box && pieces && pieces.mmPerPx && Math.abs(Math.log(box.mmPerPx / pieces.mmPerPx)) <= K.boxAgree); }
-  var api = { boxAgrees: boxAgrees, strictest: strictest, K: K, scaleFromSheetPieces: scaleFromSheetPieces, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
+  // a sheet by its edges too dim to vouch for itself (paper under K.edgeLight): the pieces must bear it out, as a box's scale
+  function dimSheet(r) { return !!(r && r.edges && !(r.light >= K.edgeLight)); }
+  var api = { dimSheet: dimSheet, boxAgrees: boxAgrees, strictest: strictest, K: K, scaleFromSheetPieces: scaleFromSheetPieces, scaleUse: scaleUse, photoScale: photoScale, lumps: lumps, figsIn: figsIn, agreement: agreement, margin: margin, threshold: threshold, sure: sure, evaluate: evaluate, scaleOf: scaleOf, measures: measures, piecesOf: piecesOf };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LegoCheck = api;
 })(this);
 
@@ -183,7 +185,7 @@ if (typeof document !== 'undefined') (function () {
       // THE SHEET PHOTOGRAPHED AT AN ANGLE, MADE FLAT FROM ITS FOUR CORNERS (owner, 27 Dec): the pieces then read at their true size anywhere on it
       // A DIM "SHEET" THE PIECES BEAR OUT (29 Dec, tools/lego-pile.js --kind clear: a grey table floor inside the clear box's walls was taken
       // for the sheet, 24% out): paper under K.edgeLight is used only when the pieces' own scale (on the photo as taken) agrees, as a box's is
-      const dim = r && r.edges && r.light < LC.K.edgeLight ? piecesScale(E, img, f) : null;
+      const dim = LC.dimSheet(r) ? piecesScale(E, img, f) : null;
       return Promise.resolve(dim).then(p => { if (dim && !LC.boxAgrees(r, p.sc)) return p;
       const flat = r && r.corners ? LegoRecog.flatten(img, r) : null; if (flat) { img = flat.img; r = { mmPerPx: flat.mmPerPx }; }
       // A BOX SCALE THE PIECES BEAR OUT (29 Dec, tools/lego-pile.js: a cardboard box was read as the clear box, 39% out): the box's scale is
