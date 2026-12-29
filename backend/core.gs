@@ -195,7 +195,7 @@ function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].shee
    six hours, its ceiling) and largest piece (`cacheChunk`, under its 100 KB), how long one's own Ledger write counts as known (`ownMs`, its
    mark kept `ownS`), a signed-in warm-up's span and most (`warmMs`, `warmMax`), the settings kept (`settingsS`), and the year a blank date
    of birth was once written as (`blankDobYear`). */
-const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'], deletedHeads: ['at', 'kind', 'id', 'item'] };
+const CORE_ = { cacheFirstParts: 2, sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'], deletedHeads: ['at', 'kind', 'id', 'item'] };
 const STORE_GAP_ = CORE_.storeGap;
 /* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
    part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
@@ -792,18 +792,22 @@ function payloadCache_() {
 let ROW_CACHE_ = null;
 function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = CacheService.getUserCache() || CacheService.getScriptCache()); } catch (err) { return CacheService.getScriptCache(); } }
 
+const CACHE_FIRST_PARTS_ = CORE_.cacheFirstParts; /* parts asked with the head: a payload is one (63 KB live), the store's image a few */
 /** The whole body under `key`, or '' if any part of it is missing. */
 function cacheGet_(key) {
   const c = payloadCache_();
   if (!c) return '';
   try {
-    const head = c.get(CACHE_TAG + key);
+    /* THE HEAD AND ITS FIRST PARTS IN ONE CALL (instant feel, 29 Dec: every kept value was two trips, its count, then its parts; a payload is
+       one part): the rest asked for only when there are more. tools/checks/cache-one-call.js */
+    const first = []; for (let i = 0; i < CACHE_FIRST_PARTS_; i++) first.push(CACHE_TAG + key + ':' + i);
+    const got = c.getAll([CACHE_TAG + key].concat(first)) || {}, head = got[CACHE_TAG + key];
     if (!head) { if (READ_LOG_) READ_LOG_.push(['(kept miss: no head ' + String(key).split('|').slice(0, 2).join('|') + ')', 0]); return ''; }
     const n = Number(head);
     if (!(n >= 1)) return ''; /* any count the write made: CacheService sets no count, only each value's size. because: word:derive (least work: a copy is work that helps nobody) */
-    const names = [];
-    for (let i = 0; i < n; i++) names.push(CACHE_TAG + key + ':' + i);
-    const got = c.getAll(names);
+    const more = [];
+    for (let i = CACHE_FIRST_PARTS_; i < n; i++) more.push(CACHE_TAG + key + ':' + i);
+    if (more.length) Object.assign(got, c.getAll(more) || {});
     let out = '';
     for (let i = 0; i < n; i++) {
       const part = got[CACHE_TAG + key + ':' + i];
