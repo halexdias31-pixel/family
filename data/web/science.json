@@ -2167,6 +2167,319 @@
    "cites": [
     "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s2"
    ]
+  },
+  {
+   "claim": "Current is measured in amperes with an ammeter in series; it splits between the branches of a parallel circuit.",
+   "on": "Potential difference is measured in volts and resistance in ohms, the potential difference divided by the current.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s1"
+   ]
+  },
+  {
+   "claim": "Light travels through a vacuum at 300 000 km/s, the fastest anything moves.",
+   "on": "Lenses refract light to form images: a convex lens brings rays to a focus, a concave lens spreads them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.waves.light-waves.s2"
+   ]
+  },
+  {
+   "claim": "The smaller a particle, the bigger its surface area for its volume: a tenfold smaller cube has ten times the ratio.",
+   "on": "Nanoparticles have a large surface area for their volume, giving them new properties.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.bond.nano.s2"
+   ]
+  },
+  {
+   "claim": "Muscles work in antagonistic pairs, one contracting as the other relaxes; the body changes as it ages.",
+   "on": "Muscles pull on bones across joints, acting as levers; skeletons and muscles support, protect and move.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.body.s3",
+    "dfe.sc.b.body.ageing"
+   ]
+  },
+  {
+   "claim": "Each part of a cell has a job: the nucleus controls, mitochondria respire, ribosomes make proteins, chloroplasts photosynthesise; microbes are cultured aseptically.",
+   "on": "Cells are prokaryotic (no nucleus) or eukaryotic; animal and plant cells have a nucleus, cytoplasm, membrane and mitochondria, plants also a wall and chloroplasts.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.cells.s1",
+    "dfe.sc.b.cell.cells.s3"
+   ]
+  },
+  {
+   "claim": "In the cell cycle a cell copies its DNA and divides by mitosis; cells differentiate to do jobs, and uncontrolled division is cancer.",
+   "on": "Cells divide by mitosis to grow and repair; stem cells can become any kind of cell.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s1",
+    "dfe.sc.b.cell.division.s2",
+    "dfe.sc.b.cell.division.s3"
+   ]
+  },
+  {
+   "claim": "Stem cells in embryos, adults and plant meristems can become other cells, offering treatments with risks.",
+   "on": "Cells divide by mitosis to grow and repair; stem cells can become any kind of cell.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s4",
+    "dfe.sc.b.cell.division.s5"
+   ]
+  },
+  {
+   "claim": "Meiosis halves the chromosome number to make gametes; sexual reproduction gives variety, asexual is fast.",
+   "on": "Sexual reproduction joins gametes made by meiosis, giving variety; asexual reproduction makes clones.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.division.s6",
+    "dfe.sc.b.cell.division.s7",
+    "dfe.sc.b.inherit.repro.s1",
+    "dfe.sc.b.eco.habitats.s9"
+   ]
+  },
+  {
+   "claim": "Respiration is exothermic and never stops; aerobic respiration uses oxygen and releases more energy, anaerobic makes lactic acid or ethanol.",
+   "on": "Enzymes speed up the reactions of a cell; respiration releases energy from glucose, with or without oxygen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.enzymes.s2",
+    "dfe.sc.b.cell.enzymes.s3"
+   ]
+  },
+  {
+   "claim": "Insulin lowers blood glucose and glucagon raises it; type 1 diabetes is treated with insulin, type 2 with diet and exercise.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis.s2",
+    "dfe.sc.b.coord.homeostasis.s3",
+    "dfe.sc.b.coord.homeostasis.s4"
+   ]
+  },
+  {
+   "claim": "The skin controls body temperature by sweating and changing blood flow; the kidneys, under ADH, control the body's water, protecting cells from osmotic change.",
+   "on": "Homeostasis keeps the body's temperature, water and glucose steady by negative feedback.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.homeostasis.s5",
+    "dfe.sc.b.coord.homeostasis.s6",
+    "dfe.sc.b.coord.homeostasis.s7",
+    "dfe.sc.b.coord.homeostasis.s8",
+    "dfe.sc.b.coord.homeostasis.s9"
+   ]
+  },
+  {
+   "claim": "Endocrine glands release hormones into the blood: thyroxine controls metabolism by negative feedback, adrenaline prepares for action.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.hormones.s1",
+    "dfe.sc.b.coord.hormones.s2"
+   ]
+  },
+  {
+   "claim": "FSH, LH, oestrogen and progesterone control the menstrual cycle; hormones are used in contraception and to treat infertility.",
+   "on": "Hormones are chemical messengers in the blood: insulin controls blood glucose, and others the menstrual cycle.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.hormones.s3",
+    "dfe.sc.b.coord.hormones.s4",
+    "dfe.sc.b.coord.hormones.s5",
+    "dfe.sc.b.coord.hormones.s6",
+    "dfe.sc.b.coord.hormones.s7"
+   ]
+  },
+  {
+   "claim": "A reflex arc passes from receptor to sensory, relay and motor neurones without thinking; the eye focuses light on the retina, and lenses correct its defects.",
+   "on": "The nervous system carries electrical impulses from receptors to effectors; a reflex is fast and automatic.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.nerves.s2",
+    "dfe.sc.b.coord.nerves.s3",
+    "dfe.sc.b.coord.nerves.s4"
+   ]
+  },
+  {
+   "claim": "The brain's cerebrum, cerebellum and medulla control thought, balance and automatic actions, though how it works is hard to study.",
+   "on": "The nervous system carries electrical impulses from receptors to effectors; a reflex is fast and automatic.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.nerves.s5",
+    "dfe.sc.b.coord.nerves.s6"
+   ]
+  },
+  {
+   "claim": "Auxins, gibberellins and ethene control plant growth, and people use them as weedkillers, rooting powders and to ripen fruit.",
+   "on": "Plant hormones such as auxin make shoots grow towards light and roots towards gravity.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.planthormones.s1",
+    "dfe.sc.b.coord.planthormones.s2",
+    "dfe.sc.b.coord.planthormones.s3"
+   ]
+  },
+  {
+   "claim": "People harm ecosystems by pollution and deforestation and help them by conservation and breeding programmes; keeping biodiversity has benefits and costs.",
+   "on": "Biodiversity is the variety of life in an area; human activity threatens it and conservation protects it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.biodiversity.s2",
+    "dfe.sc.b.eco.biodiversity.s3",
+    "dfe.sc.b.eco.biodiversity.s4"
+   ]
+  },
+  {
+   "claim": "Materials cycle between living and non-living parts of an ecosystem; microorganisms decay dead matter, returning carbon and nutrients.",
+   "on": "Carbon and water are cycled between living things and their surroundings; decay returns matter to the soil.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.cycles.s1",
+    "dfe.sc.b.eco.cycles.s2",
+    "dfe.sc.b.eco.cycles.s3"
+   ]
+  },
+  {
+   "claim": "Biotechnology and farming methods such as genetically modified crops and fish farms can raise food yields.",
+   "on": "Growing more food with fewer resources raises challenges of farming, fishing and food security.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.food.s2"
+   ]
+  },
+  {
+   "claim": "Things are living, dead or never alive, and living things can be grouped in many ways.",
+   "on": "Living things are matter that feeds, grows, moves, senses and reproduces.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s1",
+    "dfe.sc.b.eco.habitats.s5"
+   ]
+  },
+  {
+   "claim": "Abiotic factors (light, water, temperature) and biotic factors (food, predators, disease) shape communities, whose members compete and depend on each other.",
+   "on": "An ecosystem is organised in levels: individuals, populations, communities; organisms compete and depend on each other.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.levels.s1",
+    "dfe.sc.b.eco.levels.s2",
+    "dfe.sc.b.eco.levels.s3",
+    "dfe.sc.b.eco.levels.s4"
+   ]
+  },
+  {
+   "claim": "Pathogens spread by air, water and contact; the skin, mucus and stomach acid stop them, and white blood cells make antibodies against them.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s1",
+    "dfe.sc.b.health.communicable.s3",
+    "dfe.sc.b.health.communicable.s4",
+    "dfe.sc.b.health.communicable.s10"
+   ]
+  },
+  {
+   "claim": "Monoclonal antibodies, made from one clone of cells, find one target and are used in tests and treatments.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s5",
+    "dfe.sc.b.health.communicable.s6"
+   ]
+  },
+  {
+   "claim": "Plants defend themselves with cuticles, cell walls and antimicrobial chemicals, and their diseases are found by symptoms and lab tests.",
+   "on": "Communicable diseases are spread by pathogens (bacteria, viruses, fungi, protists); vaccines and hygiene stop them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.communicable.s7",
+    "dfe.sc.b.health.communicable.s8",
+    "dfe.sc.b.health.communicable.s9"
+   ]
+  },
+  {
+   "claim": "Vaccines prevent disease and medicines treat it; new medicines are tested for safety and effect in trials; hygiene and isolation stop disease spreading.",
+   "on": "Medicines are discovered and tested in trials; antibiotics kill bacteria but not viruses.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.medicines.s1",
+    "dfe.sc.b.health.medicines.s2",
+    "dfe.sc.b.health.medicines.s3",
+    "dfe.sc.b.health.medicines.s4"
+   ]
+  },
+  {
+   "claim": "Many non-communicable diseases come from several risk factors together; cardiovascular disease is treated with stents, statins and transplants.",
+   "on": "Non-communicable diseases such as heart disease and cancer are linked to lifestyle and genes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.noncommunicable.s1",
+    "dfe.sc.b.health.noncommunicable.s3",
+    "dfe.sc.b.health.noncommunicable.s4"
+   ]
+  },
+  {
+   "claim": "Selective breeding chooses parents with wanted characteristics; genetic engineering moves a gene into another organism's genome, with benefits and risks.",
+   "on": "Selective breeding and genetic engineering change organisms on purpose.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.breeding.s1",
+    "dfe.sc.b.inherit.breeding.s2",
+    "dfe.sc.b.inherit.breeding.s3",
+    "dfe.sc.b.inherit.breeding.s4",
+    "dfe.sc.b.inherit.breeding.s5"
+   ]
+  },
+  {
+   "claim": "A population varies widely; evolution is the change of its inherited characteristics over time by natural selection, as Darwin and Wallace proposed.",
+   "on": "Variants arise from mutations; most have no effect, a few help or harm, and natural selection keeps those that help.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.evolution.s1",
+    "dfe.sc.b.inherit.evolution.s3",
+    "dfe.sc.b.inherit.evolution.s7"
+   ]
+  },
+  {
+   "claim": "DNA is a double helix of nucleotides (a sugar, a phosphate and one of four bases); its base sequence codes the proteins made at ribosomes.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s1",
+    "dfe.sc.b.inherit.genome.s2",
+    "dfe.sc.b.inherit.genome.s6",
+    "dfe.sc.b.inherit.genome.s7",
+    "dfe.sc.b.inherit.genome.s8"
+   ]
+  },
+  {
+   "claim": "Gametes carry chromosomes holding genes; an allele is dominant or recessive, and an organism is homozygous or heterozygous, giving its genotype and phenotype.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s3",
+    "dfe.sc.b.inherit.genome.s11"
+   ]
+  },
+  {
+   "claim": "Variants in coding DNA change a protein, in non-coding DNA whether a gene is used; knowing the human genome helps medicine.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s5",
+    "dfe.sc.b.inherit.genome.s9",
+    "dfe.sc.b.inherit.genome.s10"
+   ]
+  },
+  {
+   "claim": "Photosynthesis is endothermic: light energy is taken in to make glucose.",
+   "on": "Photosynthesis makes glucose and oxygen from carbon dioxide and water using light; its rate is limited by light, carbon dioxide and temperature.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.photo.s1"
+   ]
   }
  ]
 }
