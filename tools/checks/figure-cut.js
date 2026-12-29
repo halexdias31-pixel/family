@@ -30,13 +30,15 @@ const RULES = [
   ['a scan\'s footer no publisher\'s box', /if not scan and any\(re\.search/],
   ['numbers read by line (AQA\'s raised point, "0 1 . 1", 29 Dec)', /ws = in_lines\(words_of\(page\)\)/],
   ['a boxed digit joined to one digit only (Edexcel\'s "20" beside a "2", 29 Dec)', /re\.fullmatch\(r'\\d', w\[4\]\) and re\.fullmatch\(r'\\d', j\[-1\]\[4\]\)/],
-  ['a scanned page kept as its picture, never traced', /svg = None if scan else/]];
+  ['a scanned page kept as its picture, never traced', /svg = None if scan else/],
+  ['a question above the paper\'s end on its last page read (OCR J567 Q21, 29 Dec)', /if end_y is not None: txt = page\.get_text\(clip=/],
+  ['nothing below the paper\'s end cut', /if end_y is not None and y0 >= end_y - 2: continue/]];
 function faults(plant) {
   let py = fs.readFileSync(path.join(__dirname, '..', 'sheet-figures.py'), 'utf8'); const js = fs.readFileSync(path.join(__dirname, '..', 'gen', 'paper-pdfs.js'), 'utf8');
   if (plant) py = py.replace(RULES[+plant][1], 'gone');
   const out = RULES.filter(r => !r[1].test(py)).map(r => 'tools/sheet-figures.py lost its rule: ' + r[0]);
   if ((py.match(/get_text\('words'\)/g) || []).length > 1) out.push('tools/sheet-figures.py reads a page\'s words other than through words_of (a number set with an en space is lost)');
-  if (!/k\.v >= 9 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length\)/.test(js)) out.push('a paper whose figures were cut before v9 and found none is never cut again');
+  if (!/k\.v >= 10 \|\| \(k\.v >= 7 && \(k\.figs \|\| \[\]\)\.length\)/.test(js)) out.push('a paper whose figures were cut before v10 and found none is never cut again');
   if (!/sheetFigs\(pid, \/\^W-\/\.test\(pid\) \? sheet : \{ url: qpUrl\.get\(pid\) \}\)/.test(js)) out.push('a past paper no longer gets its figures cut (tools/gen/paper-pdfs.js keyer)');
   if (!/used \+ (?:f\.png\.length|figLen\(f\)) <= room/.test(js)) out.push('a question\'s figures are not kept within what one Ledger item holds (a whole pack refused)');
   if (!/inPic\(t(?:, \[?\w+\]?)?\)/.test(js)) out.push('a figure\'s label lines are shown twice (as words and in the picture)');
