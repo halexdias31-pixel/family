@@ -22,9 +22,10 @@ for (let seed = s0; seed <= s1; seed++) {
   const bw = {}, tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, bw) }; line.push('box walls clear ' + (bw.clear == null ? '-' : bw.clear.toFixed(1)));
   [['library', refsAll, false], ['set', setRefs, true]].forEach(([n, refs, typed]) => { const seen = {}; const sc = refs.length ? Rec.scaleFromPieces(img, refs, { seen }) : null; tries[n] = sc; tries[n + 'Used'] = LC.scaleUse(sc, seen, null, T, typed).sc; });
   // the box as the page uses it: only where the pieces' own scale bears it out (js/lego-check.js boxAgrees; the set's when typed, here the library's)
+  tries.edgesUsed = tries.edges && (tries.edges.light >= LC.K.edgeLight || LC.boxAgrees(tries.edges, tries.library)) ? tries.edges : null; // (a dim sheet only where the pieces bear it out)
   tries.boxUsed = tries.box && LC.boxAgrees(tries.box, tries.library) ? tries.box : null;
   Object.keys(tries).forEach(k => { const sc = tries[k], e = err(sc && sc.mmPerPx), used = !k.endsWith('Used') || !!sc;
-    add(k, { found: !!sc, e, wrong: !!sc && e > LC.K.scaleRight && (k === 'edges' || k.endsWith('Used')) });
+    add(k, { found: !!sc, e, wrong: !!sc && e > LC.K.scaleRight && k.endsWith('Used') });
     line.push(k + ' ' + (sc ? sc.mmPerPx.toFixed(3) + ' (' + (100 * e).toFixed(0) + '% out' + (sc.sharp ? ', sharp ' + sc.sharp.toFixed(2) : '') + ')' : '-')); });
   console.log('pile ' + seed + ' (' + p.set + ', true ' + truth.toFixed(3) + ' mm/px): ' + line.join('; '));
 }

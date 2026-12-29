@@ -228,8 +228,6 @@
  "clearTableSrc": "a table's red channel, dark wood to pale beech (the green and blue as floorG and floorB)",
  "clearSheet": 245,
  "clearSheetSrc": "white paper in room light",
- "clearWall": 0.07,
- "clearWallSrc": "the clear walls seen from above, a band this share of the floor's width (the 9 L box's walls slope out)",
  "clearRound": 0.06,
  "clearRoundSrc": "the table showing round the box, this share of the floor's width each side",
  "clearLine": 2,
