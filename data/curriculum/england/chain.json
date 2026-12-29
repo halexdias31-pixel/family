@@ -44362,7 +44362,7 @@
   {
    "paper_id": "P-OCR-H014-2406-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/735375-question-paper-geology-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/726962-question-paper-geology.pdf"
   },
   {
    "paper_id": "P-OCR-H014-2506-01",
@@ -47212,7 +47212,7 @@
   {
    "paper_id": "P-OCR-H157-2406-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/735382-question-paper-foundations-of-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/727089-question-paper-foundations-of-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H157-2406-02",
@@ -47222,7 +47222,7 @@
   {
    "paper_id": "P-OCR-H157-2406-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/735383-question-paper-physics-in-depth-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/727090-question-paper-physics-in-depth.pdf"
   },
   {
    "paper_id": "P-OCR-H157-2506-01",
@@ -47232,7 +47232,7 @@
   {
    "paper_id": "P-OCR-H157-2506-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752834-question-paper-foundations-of-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752776-question-paper-foundations-of-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H157-2506-02",
@@ -47242,7 +47242,7 @@
   {
    "paper_id": "P-OCR-H157-2506-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752835-question-paper-physics-in-depth-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752777-question-paper-physics-in-depth.pdf"
   },
   {
    "paper_id": "P-OCR-H167-2206-01",
@@ -51276,6 +51276,11 @@
   },
   {
    "paper_id": "P-OCR-H422-2406-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/726696-question-paper-scientific-literacy-in-biology-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H422-2406-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/726821-mark-scheme-scientific-literacy-in-biology.pdf"
   },
@@ -51326,13 +51331,18 @@
   },
   {
    "paper_id": "P-OCR-H422-2506-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/752370-question-paper-scientific-literacy-in-biology-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H422-2506-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/752495-mark-scheme-scientific-literacy-in-biology.pdf"
   },
   {
    "paper_id": "P-OCR-H422-2506-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752370-question-paper-scientific-literacy-in-biology-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/752369-question-paper-scientific-literacy-in-biology.pdf"
   },
   {
    "paper_id": "P-OCR-H422-2506-02",
@@ -52296,6 +52306,11 @@
   },
   {
    "paper_id": "P-OCR-H433-2206-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/683502-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H433-2206-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/677040-mark-scheme-scientific-literacy-in-chemistry.pdf"
   },
@@ -52346,13 +52361,18 @@
   },
   {
    "paper_id": "P-OCR-H433-2306-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/703915-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H433-2306-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/704040-mark-scheme-scientific-literacy-in-chemistry.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2306-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/703915-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/711930-question-paper-scientific-literacy-in-chemistry.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2306-02",
@@ -52392,12 +52412,17 @@
   {
    "paper_id": "P-OCR-H433-2406-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/726702-question-paper-fundamentals-of-chemistry-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/726868-question-paper-fundamentals-of-chemistry.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2406-01",
    "role": "report",
    "url": "https://www.ocr.org.uk/Images/726407-examiners-report-fundamentals-of-chemistry.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H433-2406-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/726703-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2406-02",
@@ -52442,12 +52467,17 @@
   {
    "paper_id": "P-OCR-H433-2506-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752376-question-paper-fundamentals-of-chemistry-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752536-question-paper-fundamentals-of-chemistry.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2506-01",
    "role": "report",
    "url": "https://www.ocr.org.uk/Images/752086-examiners-report-fundamentals-of-chemistry.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H433-2506-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/752377-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2506-02",
@@ -52457,7 +52487,7 @@
   {
    "paper_id": "P-OCR-H433-2506-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752377-question-paper-scientific-literacy-in-chemistry-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/752537-question-paper-scientific-literacy-in-chemistry.pdf"
   },
   {
    "paper_id": "P-OCR-H433-2506-02",
@@ -55252,7 +55282,7 @@
   {
    "paper_id": "P-OCR-H556-2406-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/736057-question-paper-modelling-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/726707-question-paper-modelling-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H556-2406-01",
@@ -55297,7 +55327,7 @@
   {
    "paper_id": "P-OCR-H556-2506-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752552-question-paper-modelling-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752381-question-paper-modelling-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H556-2506-01",
@@ -55312,7 +55342,7 @@
   {
    "paper_id": "P-OCR-H556-2506-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/760916-question-paper-exploring-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752382-question-paper-exploring-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H556-2506-02",
@@ -55481,6 +55511,11 @@
   },
   {
    "paper_id": "P-OCR-H557-2011-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/643608-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-2011-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/643612-mark-scheme-scientific-literacy-in-physics.pdf"
   },
@@ -55561,6 +55596,11 @@
   },
   {
    "paper_id": "P-OCR-H557-2206-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/676913-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-2206-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/677047-mark-scheme-scientific-literacy-in-physics.pdf"
   },
@@ -55606,13 +55646,18 @@
   },
   {
    "paper_id": "P-OCR-H557-2306-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/703925-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-2306-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/704046-mark-scheme-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2306-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/703925-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/703924-question-paper-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2306-02",
@@ -55651,13 +55696,18 @@
   },
   {
    "paper_id": "P-OCR-H557-2406-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/726713-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-2406-02",
    "role": "ms",
    "url": "https://www.ocr.org.uk/Images/726833-mark-scheme-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2406-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/726713-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/726712-question-paper-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2406-02",
@@ -55672,7 +55722,7 @@
   {
    "paper_id": "P-OCR-H557-2406-03",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/734737-question-paper-practical-skills-in-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/726714-question-paper-practical-skills-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2406-03",
@@ -55687,12 +55737,17 @@
   {
    "paper_id": "P-OCR-H557-2506-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752543-question-paper-fundamentals-of-physics-erratum-.pdf"
+   "url": "https://www.ocr.org.uk/Images/752385-question-paper-fundamentals-of-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2506-01",
    "role": "report",
    "url": "https://www.ocr.org.uk/Images/751958-examiners-report-fundamentals-of-physics.pdf"
+  },
+  {
+   "paper_id": "P-OCR-H557-2506-02",
+   "role": "insert",
+   "url": "https://www.ocr.org.uk/Images/752387-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2506-02",
@@ -55702,7 +55757,7 @@
   {
    "paper_id": "P-OCR-H557-2506-02",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752387-question-paper-scientific-literacy-in-physics-advance-notice-article.pdf"
+   "url": "https://www.ocr.org.uk/Images/752386-question-paper-scientific-literacy-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2506-02",
@@ -55717,7 +55772,7 @@
   {
    "paper_id": "P-OCR-H557-2506-03",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752545-question-paper-practical-skills-in-physics-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752388-question-paper-practical-skills-in-physics.pdf"
   },
   {
    "paper_id": "P-OCR-H557-2506-03",
@@ -74171,7 +74226,7 @@
   {
    "paper_id": "P-OCR-Y414-2406-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/734963-question-paper-numerical-methods-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/726987-question-paper-numerical-methods.pdf"
   },
   {
    "paper_id": "P-OCR-Y414-2506-01",
@@ -74181,7 +74236,7 @@
   {
    "paper_id": "P-OCR-Y414-2506-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/752828-question-paper-numerical-methods-erratum.pdf"
+   "url": "https://www.ocr.org.uk/Images/752674-question-paper-numerical-methods.pdf"
   },
   {
    "paper_id": "P-OCR-Y414-2506-01",
@@ -74271,7 +74326,7 @@
   {
    "paper_id": "P-OCR-Y420-1906-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/621177-question-paper-core-pure-pab.pdf"
+   "url": "https://www.ocr.org.uk/Images/621178-question-paper-core-pure.pdf"
   },
   {
    "paper_id": "P-OCR-Y420-1906-01",
@@ -74521,7 +74576,7 @@
   {
    "paper_id": "P-OCR-Y432-1906-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/621185-question-paper-statistics-minor-pab.pdf"
+   "url": "https://www.ocr.org.uk/Images/621186-question-paper-statistics-minor.pdf"
   },
   {
    "paper_id": "P-OCR-Y432-1906-01",
@@ -74596,7 +74651,7 @@
   {
    "paper_id": "P-OCR-Y433-1906-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/621187-question-paper-modelling-with-algorithms-pab.pdf"
+   "url": "https://www.ocr.org.uk/Images/621188-question-paper-modelling-with-algorithms.pdf"
   },
   {
    "paper_id": "P-OCR-Y433-1906-01",
@@ -74666,7 +74721,7 @@
   {
    "paper_id": "P-OCR-Y434-1906-01",
    "role": "qp",
-   "url": "https://www.ocr.org.uk/Images/621189-question-paper-numerical-methods-pab.pdf"
+   "url": "https://www.ocr.org.uk/Images/621190-question-paper-numerical-methods.pdf"
   },
   {
    "paper_id": "P-OCR-Y434-1906-01",

@@ -20049,7 +20049,7 @@
     "resources": "/assessment/",
     "series": "<span>(?<yyyy>\\d{4}) - (?<month>[A-Za-z]+) series</span>",
     "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>[Qq]uestion [Pp]aper|[Mm]ark [Ss]cheme|[Ii]nsert|[Ee]xaminers' [Rr]eport) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
-    "skip": "printed[\\s_-]answer[\\s_-]booklet",
+    "skip": "answer[\\s_-]book(?:let)?\\b|\\bPAB\\b|\\berratum\\b|advance[\\s_-]notice",
     "roles": {
      "QUESTION PAPER": "qp",
      "MARK SCHEME": "ms",
