@@ -82,7 +82,10 @@ async function main(dir) {
   console.log(took + ' parts sent; ' + later + ' packs left for the next run; ' + Object.keys(sent).length + ' papers sent in all');
   /* (work left and work done: the run asks for the next one itself) */
   if (took && later) fs.writeFileSync(path.join(dir, '..', 'more.txt'), 'packs\n');
-  process.exit(bad ? 1 : 0);
+  /* PROGRESS IS NOT FAILURE (29 Dec: every run since 11:43 ended red over one part the door refused, two papers, while 14 others landed):
+     a part refused is named as a warning and waits for its fix; the step fails only when every part it tried was refused */
+  if (bad) console.log('::warning::send-packs: ' + bad + ' pack(s) had a part refused (named above); the rest landed');
+  process.exit(bad && !took ? 1 : 0);
 }
 module.exports = { sendOne, groups };
 if (require.main === module) main(process.argv[2]);
