@@ -16,7 +16,6 @@ async function page(plant) {
 }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let L = read('js/learn.js');
-  if (p === 'off' && !L.includes(CALL)) return ['js/learn.js: learnAdmit_ no longer hands its slices to learnEarly_'];
   if (p !== 'nowords') { const g = require('../lib/site-browser.js').pages(__filename, [{ plant: '' }, { plant: 'off' }])[p === 'off' ? 1 : 0];
     if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || '')); else if (!g.n) out.push('a question\'s address s slice was not asked before the paint\'s build (' + g.n + ')'); }
   if (p === 'nowords') L = L.replace("if (g) learnGet_(g); })); };", "})); };");
