@@ -210,7 +210,7 @@ function learnRowsNow_(use) {
      to answer. tools/checks/withheld-never-offered.js */
   const bare_ = x => collection_(x) && (ix.at || {})[x[J.by]] == null && !(ix.gen || {})[x[J.by]];
   out.forEach(x => { const id = x[J.by]; if (bare_(x)) LEARN_BARE_.add(x); if (id != null && ((held.has(id) && !live.has(id)) || bare_(x))) LEARN_HELD_.add(x); else LEARN_HELD_.delete(x); }); /* counted still (counts.json counts every card), never kept (shell.js kept_) */
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble') { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).filter(r => !gone(i, r)).forEach(r => { if (on(r) && r.kind === 'preamble' && learnStemOf_(r, LEARN.slices[i].rows, x => !gone(i, x))) { const st = LEARN_PRE_.get(r) || LEARN_PRE_.set(r, learnJoin_(Object.assign({}, r, { kind: 'question', _stem: true }, learnStemOf_(r, LEARN.slices[i].rows, x => !gone(i, x))), cards.get(r[J.by]))).get(r); /* joined to its paper's card as its parts are */ pre.push(st); SLICE_ROW_.set(st, +i); out.push(st); } if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (something false shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -262,6 +262,17 @@ function learnStems_(rows, stems, wordsOf, F) {
    options that are not there (no choices, list, picture or table), wait unseen, as a lost figure does. because: word:shows */
 const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !LEARN_STEM_FIG_.has(x.row_id) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
+/* A SHARED START WITH NONE OF ITS PARTS IS NO CARD (audit walk, 29 Dec: OCR H481 June 2023 Paper 1 Q1 and Edexcel 1PG0 Nov 2020 1H Q9b, every
+   part withheld, their "Study Table 1" and "The promotional video continues" each a card alone with nothing to answer; Access Tuition Plant
+   Diseases Q1 under Infection & Response, a topic none of its parts is under): a start is offered only while a part of it is (the same paper,
+   number and the part letters it heads), and under no topic. Returns null (no card) or what the start's card changes. Pure, for tools/checks/stem-alone.js */
+const LEARN_BYQ_ = new WeakMap(); /* a slice's rows -> paper|question -> its non-stem rows, made once */
+function learnStemOf_(s, rows, live) {
+  let m = LEARN_BYQ_.get(rows); if (!m) { m = new Map(); rows.forEach(r => { if (r.kind === 'preamble') return; const k = r.paper_id + '|' + r.question; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); LEARN_BYQ_.set(rows, m); }
+  const pl = x => String((x && x.part) || '').replace(/[()\s]/g, '').toLowerCase(), p = pl(s);
+  const ps = (m.get(s.paper_id + '|' + s.question) || []).filter(r => pl(r).indexOf(p) === 0 && live(r));
+  return ps.length ? { topics: undefined } : null; /* never a topic of its own: under a topic its parts show without it (a topic of theirs given it would make the topic step whole where it was not, and move the Finder's order) */
+}
 const LEARN_PRE_ = new WeakMap(); /* a preamble row -> its own card's row, made once */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
@@ -368,6 +379,13 @@ function learnWant_(tasks) {
 const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
   return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
     || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0; };
+/* ONE PAINT WHEN THE LAST WORDS ARE IN (audit walk, 29 Dec: Read › Religious Studies › Aquinas, Summa Theologiae I part 1, a book of
+   hundreds of word files, painted once a file, 94 paints of up to a second each in 6 s, and the phone's page froze and crashed): what follows
+   the chips waits for every word on screen anyway (learnComing_), so words coming in paint once none is still asked; a straggler never holds
+   the screen longer than STORE_.waitMs after the last came. tools/checks/words-paint.js */
+function learnWordsPaint_() { clearTimeout(learnWordsPaint_.t);
+  if ([...ASKS_.on].some(k => String(k).indexOf('words:') === 0)) { learnWordsPaint_.t = setTimeout(paint, STORE_.waitMs); return; }
+  paint(); }
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */
@@ -387,7 +405,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); learnWordsPaint_(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
   const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */

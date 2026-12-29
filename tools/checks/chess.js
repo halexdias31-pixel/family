@@ -5,7 +5,7 @@
    check test skipped (so Qxf7 is no mate). because: persons+should.once */
 'use strict';
 const PLANTS = {
-  noboard: t => t.replace("drawn = draw && typeof globalThis[draw]", "drawn = false && typeof globalThis[draw]"),
+  noboard: t => t.replace("formDraw_(act.form, x) : draw && typeof globalThis[draw]", "formDraw_(act.form, x) : false && typeof globalThis[draw]"),
   loose: t => t.replace("if (!m) return false; CHESS.pos = chPlay_(CHESS.pos, m);", "if (!m) { CHESS.pos = chPlay_(CHESS.pos, { from, to }); return true; } CHESS.pos = chPlay_(CHESS.pos, m);")
     .replace("else if (CHESS.pick >= 0 && chLegalMoves_(p).some(m => m.from === CHESS.pick && m.to === i)) {", "else if (CHESS.pick >= 0) {"),
   nocheck: t => t.replace('if (!chInCheck_(chPlay_(pos, m), side)) out.push(m);', 'out.push(m);'),
