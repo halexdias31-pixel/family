@@ -34,6 +34,7 @@ function withWriteLock_(fn, opts) {
   /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it; a write that went ahead
      WITHOUT the lock says nothing (live, 27 Dec: such writes overwrote, then dropped, the real holder's note) */
   if (held) lockNow_(true, W);
+  if (typeof propsFresh_ === 'function') propsFresh_(); /* under the lock every property read is the store's own (props.gs) */
   let out;
   const dirtyBefore = PAYLOAD_DIRTY_;
   WRITE_LOCK_DEPTH_++; if (o.keepPayload === true) PAYLOAD_KEEP_DEPTH_++;

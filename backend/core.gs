@@ -504,7 +504,7 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
    in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
-    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE', true) || '[]');
       q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
@@ -520,7 +520,7 @@ function recordEvent_(who, kind, what, task, data, later) {
 function eventQueueFlush_() {
   /* THROUGH THE ONE WRITE LOCK (27 Dec: a lock taken here by hand was a holder no waiter could name; write-lock.gs notes every hold) */
   return withWriteLock_(() => { try {
-    const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
+    const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE', true) || '[]');
     if (!q.length) return 0;
     const sh = findSheet_(sheetFor_(TAB.events_log)), heads = sh ? tabHead_(sh) : [];
     if (heads.indexOf('data') < 0) return 0;
@@ -1131,7 +1131,7 @@ function settingsGen_() {
   try { return (_cache['~gen'] = scriptProps_().getProperty('SETTINGS_GEN') || '0'); } catch (err) { return String(Date.now()); }
 }
 function settingsTouched_() {
-  SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; }); delete _cache['~gen'];
+  SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; delete _cache['~keptNo:' + n]; }); delete _cache['~gen'];
   try { scriptProps_().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
 }
 let SETTINGS_KEPT_ON_ = false;
@@ -1145,10 +1145,13 @@ function settingsKept_(name, build, onlyKept) {
   if (!SETTINGS_KEPT_ON_) return onlyKept ? undefined : build();
   let c = null, k = '';
   try { c = payloadCache_(); k = 'kept|' + name + '|' + BACKEND_VERSION + '|' + settingsGen_(); } catch (err) { c = null; }
-  if (c) { try { const had = c.get(k); if (had) { _cache[memo] = had; return JSON.parse(had); } } catch (err) { /* read the sheet */ } }
+  /* A MISS IS ASKED ONCE A REQUEST, AND WHAT WAS BUILT IS THE REQUEST'S COPY (instant feel, 29 Dec: a cold sign-in asked the cache for config
+     three times, options and pricing twice each, every one a trip). settingsTouched_ forgets both. tools/checks/settings-kept-once.js */
+  const no = '~keptNo:' + name;
+  if (c && !_cache[no]) { try { const had = c.get(k); if (had) { _cache[memo] = had; return JSON.parse(had); } } catch (err) { /* read the sheet */ } _cache[no] = true; }
   if (onlyKept) return undefined;
   const v = build();
-  if (c && plainOnly_(v)) { try { c.put(k, JSON.stringify(v), SETTINGS_KEPT_TTL); } catch (err) { /* too big or busy: read next time */ } }
+  if (c && plainOnly_(v)) { const j = JSON.stringify(v); try { c.put(k, j, SETTINGS_KEPT_TTL); } catch (err) { /* too big or busy: read next time */ } _cache[memo] = j; }
   return v;
 }
 function config() { return settingsKept_('config', configRead_); }
