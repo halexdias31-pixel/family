@@ -171,6 +171,8 @@ function pointNode(ref, T, lv, X) {
   const i = ref.indexOf(':'), P = specFile(ref.slice(0, i)), k = ref.slice(i + 1), pt = P && ((P.points || []).find(x => x.id === k) || (P.sections || []).find(x => x.id === k));
   if (!pt) return [];
   const title = S(pt.text || pt.title).replace(/^(Section|Theme|Component) [A-Z0-9]+:\s*/, ''), say = title.toLowerCase().replace(/ies\b/g, 'y').replace(/([^s])s\b/g, '$1');
+  const same = T.nodes.filter(n => n.name.toLowerCase() === title.toLowerCase()).map(n => n.id);
+  if (same.length === 1) return same; // the tree's node of that very name (AQA RS 2B "Textual studies": the DfE heading "Textual studies")
   const at = T.nodes.filter(n => (n.levels || []).includes(lv) && n.name.toLowerCase().includes(say)).map(n => [n.name.toLowerCase().indexOf(say), n.id]).sort((a, b) => a[0] - b[0]);
   if (at.length) return at[1] && at[1][0] === at[0][0] ? [] : [at[0][1]];
   const heads = T.nodes.filter(n => (X.kids[n.id] || []).some(c => (X.by[c].levels || []).includes(lv)));
