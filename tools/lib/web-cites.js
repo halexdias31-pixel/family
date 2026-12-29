@@ -14,15 +14,30 @@ function index(read, steps, webs) {
     if (by.has(c)) return faults.push(c + ' is cited by two steps; one statement, one step');
     by.set(c, WC.key(s.claim)); }));
   const dfeStep = id => { const seen = new Set(); while (id && !seen.has(id)) { if (by.has(id)) return by.get(id); seen.add(id); id = (node.get(id) || {}).parent; } return null; };
-  /* A DERIVED WEB'S NODE (29 Dec: the @family maths, science and English webs of curriculum.js entries, country `web`; the questions made
-     from them carry their ids, not a DfE code): the step whose claim is the node's own def (or name); else the step most of its DfE views
-     have (a tie: the earliest view's); else its parent's, up the derived web. */
-  const claims = new Set(steps.map(s => WC.key(s.claim))), wn = new Map();
+  /* A DERIVED WEB'S NODE (29 Dec: the @family maths, science, English and Portuguese webs of curriculum.js entries, country `web`; the
+     questions made from them carry their ids, not a DfE code), first match wins:
+     1. the step whose claim is the node's own def (or name);
+     2. the first step of its own subject's web (web.ma: maths.json, web.sc: science.json) whose claim starts with what the node is (its
+        name before " from ");
+     3. of the steps its DfE `views` reach, those whose claim names it (every word of that name, four letters or more, by its first five
+        letters): the one most views reach (a tie: the earliest view's);
+     4. the step most of its views reach (a tie: the earliest view's);
+     5. its parent's, up the derived web; at its root, the start its subject's web rests on (the first step's `on`: the maths web's premise
+        "There is a first number…" on "After any amount there is one more."). */
+  const claims = new Set(steps.map(s => WC.key(s.claim))), wn = new Map(), claimOf = new Map(steps.map(s => [WC.key(s.claim), s]));
   (webs || []).forEach(ns => (ns || []).forEach(n => wn.set(n.id, n)));
+  const stems = x => (String(x).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5));
+  const names = (k, want) => { const have = new Set(stems((claimOf.get(k) || {}).claim)); return want.length > 0 && want.every(w => have.has(w)); };
+  const mode = vs => { const m = {}; vs.forEach(x => { m[x] = (m[x] || 0) + 1; }); return vs.find(x => m[x] === Math.max(...Object.values(m))); };
+  const FILE = { ma: 'maths.json', sc: 'science.json' };
   const webStep = id => { const seen = new Set(); while (id && wn.has(id) && !seen.has(id)) { seen.add(id); const n = wn.get(id);
     const k = [n.def, n.name].filter(Boolean).map(WC.key).find(x => claims.has(x)); if (k) return k;
-    const vs = (n.views || []).map(x => dfeStep(String(x).replace(/^[a-z]+:/, ''))).filter(Boolean), m = {}; vs.forEach(x => { m[x] = (m[x] || 0) + 1; });
-    const v = vs.find(x => m[x] === Math.max(...Object.values(m))); if (v) return v;
+    const nm = String(n.name || '').split(/ from /)[0], want = stems(nm), vs = (n.views || []).map(x => dfeStep(String(x).replace(/^[a-z]+:/, ''))).filter(Boolean);
+    const f = FILE[String(id).split('.')[1]], lead = f && nm && steps.find(s => String(s.file || '').endsWith(f) && String(s.claim).toLowerCase().startsWith(nm.toLowerCase() + ' '));
+    if (lead) return WC.key(lead.claim);
+    const said = mode(vs.filter(x => names(x, want))); if (said) return said;
+    const v = mode(vs); if (v) return v;
+    if (!n.parent && f) { const first = steps.find(s => String(s.file || '').endsWith(f)); if (first && claims.has(WC.key(first.on))) return WC.key(first.on); }
     id = n.parent; } return null; };
   const stepOf = id => dfeStep(id) || webStep(id);
   return { faults, stepOf, by, node };

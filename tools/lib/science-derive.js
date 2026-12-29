@@ -273,6 +273,11 @@ function web(S) {
   S = S || settings();
   const V = (S.scienceWeb || {}).value || {}, P = S.webDefinitions.value.subjects.science.premise, all = ideas(S), R = ranges(S);
   const nodes = [], templates = {}, questions = [];
+  /* THE UK STATEMENTS A NODE IS SEEN IN (`views`, 29 Dec, as the maths web's: curricula are views mapped on afterwards): the science
+     tree's taught statements whose words hold every word of the quantity the node works out (four letters or more, by the maths web's stems) */
+  const MS = require('./maths-derive.js'), UT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum/uk/science.json'), 'utf8'));
+  const UKS = (UT.nodes || []).filter(n => (n.levels || []).length).map(n => ({ id: n.id, st: new Set(MS.ukStems(n.name)) }));
+  const viewsOf = q => { const want = MS.ukStems(q); return want.length ? UKS.filter(u => want.every(w => u.st.has(w))).map(u => 'uk:' + u.id).sort() : []; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const nameOf = x => x.name || (x.rule === 'rest' ? cap(x.q) + ' from rest' : cap(x.q) + (all.filter(y => y.q === x.q).length > 1 ? ' from ' + (x.rule === 'composed' ? Object.keys(x.p).filter(n => n !== x.q).join(' and ') : x.a) : ''));
   const formula = x => { const w = x.q, rest = Object.keys(x.p).filter(n => n !== w), kk = x.k[1] !== 1 ? x.k[0] + '/' + x.k[1] + ' × ' : x.k[0] !== 1 ? x.k[0] + ' × ' : '';
@@ -293,7 +298,7 @@ function web(S) {
       : x.rule === 'composed' ? cap(x.q) + ' is the ' + x.is + ' worked out by putting ' + x.parts.map(id => nameOf(all.find(y => y.id === id)).toLowerCase()).join(', ') + ' together: ' + formula(x) + '.'
       : nameOf(x) + ' is ' + x.a + ' ' + (x.op === 'per' ? 'divided by' : 'times') + ' ' + [].concat(x.b).join(' times ') + (x.rule === 'observation' ? ': a law found by measuring.' : ': its definition.');
     const practical = x.rule === 'observation' ? practicalOf(x, all, V) : null;
-    nodes.push({ id: STEM + x.id, name: nameOf(x), parent: x.from ? STEM + x.from : '', rule: x.rule, from: x.rule === 'composed' ? x.parts.map(id => STEM + id) : x.from ? [STEM + x.from] : [], def, steps: x.steps, levels: ['Level ' + x.steps], practical });
+    nodes.push({ id: STEM + x.id, name: nameOf(x), parent: x.from ? STEM + x.from : '', rule: x.rule, from: x.rule === 'composed' ? x.parts.map(id => STEM + id) : x.from ? [STEM + x.from] : [], def, steps: x.steps, levels: ['Level ' + x.steps], practical, views: viewsOf(x.q) });
     if (x.rule === 'premise') return;
     const ids = [], kinds = x.rule === 'repeats' || x.rule === 'formula' ? [0] : x.vars ? x.vars.concat([x.q]).map((n, i) => i) : Object.keys(x.p).map((n, i) => i).filter(i => !((V.constants || {})[Object.keys(x.p)[i]] != null));
     kinds.forEach(k => { const q = questionOf(x, k, V, R); if (!q) return;
