@@ -9,7 +9,15 @@
   {
    "claim": "The letters that spell the sounds are kept in one order, the alphabet; a, e, i, o and u spell the vowel sounds and are vowels, the rest are consonants. Words are put in order by their first letters.",
    "on": "The letter “e” stands for the sound /EH/.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-transcription.s5",
+    "dfe.en.x.writing-transcription.s6",
+    "dfe.en.x.writing-transcription.s7",
+    "dfe.en.x.writing-transcription.s37",
+    "dfe.en.x.writing-transcription.s46",
+    "dfe.en.x.writing-transcription.s47"
+   ]
   },
   {
    "claim": "The letter “s” stands for the sound /S/.",
@@ -24,17 +32,43 @@
   {
    "claim": "To read a word, say the sound of each letter or letter group in turn and run the sounds together: the word is the sounds blended.",
    "on": "The letter “t” stands for the sound /T/. New words to read: set, sets.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-word-reading",
+    "dfe.en.x.reading-word-reading.s1",
+    "dfe.en.x.reading-word-reading.s2",
+    "dfe.en.x.reading-word-reading.s3",
+    "dfe.en.x.reading-word-reading.s6",
+    "dfe.en.x.reading-word-reading.s8",
+    "dfe.en.x.reading-word-reading.s9",
+    "dfe.en.x.reading-word-reading.s10",
+    "dfe.en.x.reading-word-reading.s11",
+    "dfe.en.x.reading-word-reading.s12",
+    "dfe.en.x.reading-word-reading.s15",
+    "dfe.en.x.reading-word-reading.s16"
+   ]
   },
   {
    "claim": "A word heard can be pulled apart into its sounds, first to last (the opposite of blending); writing each sound's letters in turn spells the word.",
    "on": "To read a word, say the sound of each letter or letter group in turn and run the sounds together: the word is the sounds blended.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-transcription",
+    "dfe.en.x.writing-transcription.s1",
+    "dfe.en.x.writing-transcription.s2",
+    "dfe.en.x.writing-transcription.s12",
+    "dfe.en.x.writing-transcription.s19",
+    "dfe.en.x.writing-transcription.s20",
+    "dfe.en.x.writing-transcription.s27"
+   ]
   },
   {
    "claim": "Words rhyme when their sounds are the same from the last vowel sound to the end; each vowel sound is one beat (syllable).",
    "on": "A word heard can be pulled apart into its sounds, first to last (the opposite of blending); writing each sound's letters in turn spells the word.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s6"
+   ]
   },
   {
    "claim": "The letter “i” stands for the sound /IH/. New words to read: is, it, its. Tricky words: i.",
@@ -69,7 +103,27 @@
   {
    "claim": "Words said in a usual order make a sentence; it starts with a capital letter, a name has one too, and it ends with a full stop, or a question mark when it asks.",
    "on": "The letter “n” stands for the sound /N/. New words to read: in, an, went, sent, ten, win.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s1",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s2",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s6",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s7",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s9",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s10",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s14",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s16",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s22",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s23",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s27",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s34",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s41",
+    "dfe.en.x.grammar-and-vocabulary.s1",
+    "dfe.en.x.grammar-and-vocabulary.s2",
+    "dfe.en.x.grammar-and-vocabulary.s7",
+    "dfe.en.x.grammar-and-vocabulary.s10"
+   ]
   },
   {
    "claim": "The letter “o” stands for the sound /AA/. New words to read: on, not, now, own, town, lot, lots, low. Tricky words: to, no, into, so, one, also, two.",
@@ -79,7 +133,12 @@
   {
    "claim": "Adding an ending changes a word but keeps its meaning: s or es makes more than one, ing says it is happening.",
    "on": "The letter “o” stands for the sound /AA/. New words to read: on, not, now, own, town, lot, lots, low. Tricky words: to, no, into, so, one, also, two.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-word-reading.s5",
+    "dfe.en.x.writing-transcription.s9",
+    "dfe.en.x.writing-transcription.s11"
+   ]
   },
   {
    "claim": "The letter “d” stands for the sound /D/. New words to read: and, land, did, island, old, islands, down, oldest. Tricky words: said, do, does, died, inside.",
@@ -119,7 +178,25 @@
   {
    "claim": "The dictionary records how words' meanings meet: some mean the same, some the opposite, some name kinds of one wider word, some share a root, and some sound alike but are spelled apart.",
    "on": "Some words mean the same as other words, and some mean the opposite.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.spoken-language.s3",
+    "dfe.en.x.reading-comprehension.s1",
+    "dfe.en.x.reading-comprehension.s7",
+    "dfe.en.x.reading-comprehension.s9",
+    "dfe.en.x.reading-comprehension.s21",
+    "dfe.en.x.writing-transcription.s21",
+    "dfe.en.x.writing-transcription.s25",
+    "dfe.en.x.reading-comprehension.s31",
+    "dfe.en.x.reading-comprehension.s38",
+    "dfe.en.x.writing-transcription.s34",
+    "dfe.en.x.reading-comprehension.s55",
+    "dfe.en.x.writing-transcription.s43",
+    "dfe.en.x.writing-transcription.s45",
+    "dfe.en.x.writing-composition.s38",
+    "dfe.en.x.reading.s9",
+    "dfe.en.x.reading-comprehension-and-readin.s1"
+   ]
   },
   {
    "claim": "The letter “m” stands for the sound /M/. New words to read: from, most, common, man, mass, men, matter, mild. Tricky words: me, some, come, made, media, more, time, sometimes, small, name, animals, named, same, modern, means, form, metal, climate, came, comes, similar, almost, element, metals, smaller, mammals, animal, atoms.",
@@ -139,7 +216,18 @@
   {
    "claim": "A few common words are not spelled the way the code says their sounds; they are learned whole.",
    "on": "The letter “p” stands for the sound /P/. New words to read: plants, types, person, copper, play, plant, stop, plays. Tricky words: people, capital, part, president, species, place, parts, places, special, political, power.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-word-reading.s4",
+    "dfe.en.x.writing-transcription.s3",
+    "dfe.en.x.writing-transcription.s13",
+    "dfe.en.x.reading-word-reading.s14",
+    "dfe.en.x.writing-transcription.s22",
+    "dfe.en.x.writing-transcription.s28",
+    "dfe.en.x.reading-word-reading.s18",
+    "dfe.en.x.writing-transcription.s35",
+    "dfe.en.x.writing-transcription.s42"
+   ]
   },
   {
    "claim": "The letter “b” stands for the sound /B/. New words to read: been, between, big, body, symbol, better, web, problems. Tricky words: be, by, became, football, before, biology, born, become, biggest, being, began, based.",
@@ -149,7 +237,11 @@
   {
    "claim": "A noun names a person, a place or an object; with the words about them, nouns make noun phrases (the big dog).",
    "on": "Some words name someone or something: naming words.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s11",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s31"
+   ]
   },
   {
    "claim": "An adjective tells more about a noun (a big dog): the dictionary records it as an adjective.",
@@ -159,7 +251,12 @@
   {
    "claim": "A suffix is letters put after a word to make another word (play and er: player; music and al: musical).",
    "on": "An adjective tells more about a noun (a big dog): the dictionary records it as an adjective.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-word-reading.s13",
+    "dfe.en.x.writing-transcription.s26",
+    "dfe.en.x.writing-transcription.s44"
+   ]
   },
   {
    "claim": "The letter “u” stands for the sound /AH/. New words to read: but, up, number, industry, under, study, must, summer. Tricky words: you, out, put, pull, full, used, about, country, usually, use, language, countries, found, popular, because, group, famous, music, around, population, include, would, languages, natural, county, could, groups, built, culture, includes, compounds, four, using, religious, mountains.",
@@ -169,7 +266,10 @@
   {
    "claim": "The seven days come in one order, Monday to Sunday, then again.",
    "on": "The letter “u” stands for the sound /AH/. New words to read: but, up, number, industry, under, study, must, summer. Tricky words: you, out, put, pull, full, used, about, country, usually, use, language, countries, found, popular, because, group, famous, music, around, population, include, would, languages, natural, county, could, groups, built, culture, includes, compounds, four, using, religious, mountains.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-transcription.s4"
+   ]
   },
   {
    "claim": "The letter “h” stands for the sound /HH/. New words to read: has, help, his, had, him, how, held, hot. Tricky words: the, he, she, they, her, there, what, when, push, these, their, short, which, each, who, through, another, humans, human, where, philosophy, chemical, light, chemistry, change, thought, white, high, technology, together, northern, home, southern, those.",
@@ -179,32 +279,63 @@
   {
    "claim": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
    "on": "Some words say what someone does or what happens: doing words.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s32"
+   ]
   },
   {
    "claim": "An adverb tells how, when or where a verb is done (she ran quickly); a phrase doing the same job is an adverbial.",
    "on": "In a sentence, one word says what is done or what happens: the dictionary records it as a verb.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s21"
+   ]
   },
   {
    "claim": "A pronoun stands in for a noun, so the noun need not be said again (she, they, this).",
    "on": "An adverb tells how, when or where a verb is done (she ran quickly); a phrase doing the same job is an adverbial.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s19"
+   ]
   },
   {
    "claim": "A verb's tense says when it happens: the simple past (walked), the present (walks), progressive forms (is walking) and perfect forms (has walked); a modal verb (can, must) says how sure.",
    "on": "What happened before now is the past; what happens now is the present.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-composition.s19",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s12",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s18",
+    "dfe.en.x.writing-composition.s45",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s30"
+   ]
   },
   {
    "claim": "In the active voice the subject of a sentence does the verb to its object; in the passive voice the subject has it done to it, by someone (it was built by them).",
    "on": "A verb's tense says when it happens: the simple past (walked), the present (walks), progressive forms (is walking) and perfect forms (has walked); a modal verb (can, must) says how sure.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s29"
+   ]
   },
   {
    "claim": "Standard English is the formal form of the language: its verb goes with its pronoun (they were, she was); informal language may not.",
    "on": "In the active voice the subject of a sentence does the verb to its object; in the passive voice the subject has it done to it, by someone (it was built by them).",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.spoken-language.s8",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s15",
+    "dfe.en.x.writing-composition.s46",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s28",
+    "dfe.en.x.grammar-and-vocabulary.s5",
+    "dfe.en.x.grammar-and-vocabulary.s6",
+    "dfe.en.x.spoken-english.s2",
+    "dfe.en.x.grammar-and-vocabulary.s9",
+    "dfe.en.x.spoken-english.s7",
+    "dfe.en.x.spoken-language.s15"
+   ]
   },
   {
    "claim": "The letters “th” stand for the sound /TH/. New words to read: this, with, that, other, them, than, then, both.",
@@ -219,17 +350,55 @@
   {
    "claim": "A prefix is letters put before a word to make another word, often its opposite (un and known: unknown).",
    "on": "The letter “k” stands for the sound /K/. New words to read: known, black, back, kind, kinds, skin, think, rock. Tricky words: like, make, makes, work, speak.",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-transcription.s8",
+    "dfe.en.x.writing-transcription.s10",
+    "dfe.en.x.reading-word-reading.s17",
+    "dfe.en.x.writing-transcription.s33",
+    "dfe.en.x.reading-word-reading.s19",
+    "dfe.en.x.writing-transcription.s41"
+   ]
   },
   {
    "claim": "A clause is a group of words with its own verb: main clauses can stand alone as sentences; subordinate clauses and relative clauses lean on them, joined by a conjunction (when, because, who).",
    "on": "A prefix is letters put before a word to make another word, often its opposite (un and known: unknown).",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s3",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s13",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s17",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s20",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s33",
+    "dfe.en.x.grammar-and-vocabulary"
+   ]
   },
   {
    "claim": "Punctuation marks a sentence's parts: a comma parts its clauses; the other marks are the exclamation mark, the apostrophe, inverted commas, brackets, dashes, hyphens, colons and semi-colons.",
    "on": "A clause is a group of words with its own verb: main clauses can stand alone as sentences; subordinate clauses and relative clauses lean on them, joined by a conjunction (when, because, who).",
-   "rule": "concept"
+   "rule": "concept",
+   "cites": [
+    "dfe.en.x.reading-word-reading.s7",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s4",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s5",
+    "dfe.en.x.writing-transcription.s23",
+    "dfe.en.x.writing-transcription.s24",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s8",
+    "dfe.en.x.writing-transcription.s36",
+    "dfe.en.x.writing-transcription.s38",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s24",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s25",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s26",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s35",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s36",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s37",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s38",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s39",
+    "dfe.en.x.writing-vocabulary-grammar-and-p.s40",
+    "dfe.en.x.writing.s13",
+    "dfe.en.x.writing.s21",
+    "dfe.en.x.writing.s25"
+   ]
   },
   {
    "claim": "The letters “or” stand for the sound /AO R/. New words to read: important, history, historic, transport, according, forest, forests, emperor.",
@@ -354,7 +523,15 @@
   {
    "claim": "Reading short passages",
    "on": "Words said in a usual order make a sentence; it starts with a capital letter, a name has one too, and it ends with a full stop, or a question mark when it asks.",
-   "rule": "heading"
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.reading-comprehension",
+    "dfe.en.x.reading-comprehension.s3",
+    "dfe.en.x.reading-comprehension.s15",
+    "dfe.en.x.reading-comprehension.s28",
+    "dfe.en.x.reading-comprehension.s46",
+    "dfe.en.x.reading-comprehension.s54"
+   ]
   },
   {
    "claim": "Reading: words in context",
@@ -364,27 +541,287 @@
   {
    "claim": "Reading: inference",
    "on": "Reading short passages",
-   "rule": "topic"
+   "rule": "topic",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s5",
+    "dfe.en.x.reading-comprehension.s10",
+    "dfe.en.x.reading-comprehension.s11",
+    "dfe.en.x.reading-comprehension.s12",
+    "dfe.en.x.reading-comprehension.s13",
+    "dfe.en.x.reading-comprehension.s25",
+    "dfe.en.x.reading-comprehension.s39",
+    "dfe.en.x.reading-comprehension.s40",
+    "dfe.en.x.reading-comprehension.s41",
+    "dfe.en.x.reading-comprehension.s56",
+    "dfe.en.x.reading-comprehension.s64",
+    "dfe.en.x.reading.s10",
+    "dfe.en.x.reading.s12",
+    "dfe.en.x.reading.s29",
+    "dfe.en.x.reading.s31",
+    "dfe.en.x.reading.s35",
+    "dfe.en.x.critical-reading-and-comprehensi.s1",
+    "dfe.en.x.reading-comprehension-and-readin.s2"
+   ]
   },
   {
    "claim": "Texts and their purpose",
    "on": "Reading short passages",
-   "rule": "heading"
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.reading",
+    "dfe.en.x.reading.s1",
+    "dfe.en.x.reading.s8",
+    "dfe.en.x.reading.s13",
+    "dfe.en.x.reading.s26"
+   ]
   },
   {
    "claim": "Fact or opinion",
    "on": "Texts and their purpose",
-   "rule": "topic"
+   "rule": "topic",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s60",
+    "dfe.en.x.reading.s32"
+   ]
   },
   {
    "claim": "Why a text was written",
    "on": "Texts and their purpose",
-   "rule": "topic"
+   "rule": "topic",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s19",
+    "dfe.en.x.reading-comprehension.s29",
+    "dfe.en.x.reading-comprehension.s30",
+    "dfe.en.x.reading-comprehension.s47",
+    "dfe.en.x.reading.s11",
+    "dfe.en.x.reading.s27",
+    "dfe.en.x.reading.s28"
+   ]
   },
   {
    "claim": "Reading longer texts",
    "on": "Texts and their purpose",
-   "rule": "topic"
+   "rule": "topic",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s2",
+    "dfe.en.x.reading-comprehension.s16",
+    "dfe.en.x.reading-comprehension.s42",
+    "dfe.en.x.reading-comprehension.s44",
+    "dfe.en.x.reading-comprehension.s57",
+    "dfe.en.x.reading-comprehension.s61",
+    "dfe.en.x.reading.s2",
+    "dfe.en.x.critical-reading-and-comprehensi.s2"
+   ]
+  },
+  {
+   "claim": "Speaking and listening: saying what is meant so that others hear it, and hearing what they mean.",
+   "on": "Someone can say something to someone with words, and someone can hear it.",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.spoken-language-years-1-to-6",
+    "dfe.en.x.spoken-language",
+    "dfe.en.x.spoken-language.s1",
+    "dfe.en.x.spoken-language.s2",
+    "dfe.en.x.spoken-language.s4",
+    "dfe.en.x.spoken-language.s6",
+    "dfe.en.x.spoken-language.s7",
+    "dfe.en.x.spoken-language.s9",
+    "dfe.en.x.spoken-language.s10",
+    "dfe.en.x.spoken-language.s11",
+    "dfe.en.x.spoken-language.s12",
+    "dfe.en.x.reading-comprehension.s14",
+    "dfe.en.x.reading-comprehension.s23",
+    "dfe.en.x.reading-comprehension.s26",
+    "dfe.en.x.reading-comprehension.s34",
+    "dfe.en.x.reading-comprehension.s45",
+    "dfe.en.x.reading-comprehension.s52",
+    "dfe.en.x.reading-comprehension.s53",
+    "dfe.en.x.reading-comprehension.s62",
+    "dfe.en.x.reading-comprehension.s63",
+    "dfe.en.x.writing.s5",
+    "dfe.en.x.spoken-english",
+    "dfe.en.x.spoken-english.s1",
+    "dfe.en.x.spoken-english.s3",
+    "dfe.en.x.spoken-english.s4",
+    "dfe.en.x.spoken-english.s5",
+    "dfe.en.x.spoken-english.s6",
+    "dfe.en.x.spoken-english.s8",
+    "dfe.en.x.spoken-english.s9",
+    "dfe.en.x.spoken-english.s11",
+    "dfe.en.x.spoken-language.s14"
+   ]
+  },
+  {
+   "claim": "Handwriting: each letter, capital and digit formed by hand, the right size and joined.",
+   "on": "The letters that spell the sounds are kept in one order, the alphabet; a, e, i, o and u spell the vowel sounds and are vowels, the rest are consonants. Words are put in order by their first letters.",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.writing-transcription.s14",
+    "dfe.en.x.writing-transcription.s15",
+    "dfe.en.x.writing-transcription.s16",
+    "dfe.en.x.writing-transcription.s17",
+    "dfe.en.x.writing-transcription.s18",
+    "dfe.en.x.writing-transcription.s29",
+    "dfe.en.x.writing-transcription.s30",
+    "dfe.en.x.writing-transcription.s31",
+    "dfe.en.x.writing-transcription.s32",
+    "dfe.en.x.writing-transcription.s39",
+    "dfe.en.x.writing-transcription.s40",
+    "dfe.en.x.writing-transcription.s48",
+    "dfe.en.x.writing-transcription.s49",
+    "dfe.en.x.writing-transcription.s50"
+   ]
+  },
+  {
+   "claim": "Writing a text: choosing, ordering and checking sentences for a reader and a purpose.",
+   "on": "Texts and their purpose",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.spoken-language.s5",
+    "dfe.en.x.writing-composition",
+    "dfe.en.x.writing-composition.s1",
+    "dfe.en.x.writing-composition.s2",
+    "dfe.en.x.writing-composition.s3",
+    "dfe.en.x.writing-composition.s4",
+    "dfe.en.x.writing-composition.s5",
+    "dfe.en.x.writing-composition.s6",
+    "dfe.en.x.writing-composition.s7",
+    "dfe.en.x.writing-composition.s8",
+    "dfe.en.x.writing-composition.s9",
+    "dfe.en.x.writing-composition.s10",
+    "dfe.en.x.writing-composition.s11",
+    "dfe.en.x.writing-composition.s12",
+    "dfe.en.x.writing-composition.s13",
+    "dfe.en.x.writing-composition.s14",
+    "dfe.en.x.writing-composition.s15",
+    "dfe.en.x.writing-composition.s16",
+    "dfe.en.x.writing-composition.s17",
+    "dfe.en.x.writing-composition.s18",
+    "dfe.en.x.writing-composition.s20",
+    "dfe.en.x.writing-composition.s21",
+    "dfe.en.x.writing-composition.s22",
+    "dfe.en.x.writing-composition.s23",
+    "dfe.en.x.writing-composition.s24",
+    "dfe.en.x.writing-composition.s25",
+    "dfe.en.x.writing-composition.s26",
+    "dfe.en.x.writing-composition.s27",
+    "dfe.en.x.writing-composition.s28",
+    "dfe.en.x.writing-composition.s29",
+    "dfe.en.x.writing-composition.s30",
+    "dfe.en.x.writing-composition.s31",
+    "dfe.en.x.writing-composition.s32",
+    "dfe.en.x.writing-composition.s33",
+    "dfe.en.x.writing-composition.s34",
+    "dfe.en.x.writing-composition.s35",
+    "dfe.en.x.writing-composition.s36",
+    "dfe.en.x.writing-composition.s37",
+    "dfe.en.x.writing-composition.s39",
+    "dfe.en.x.writing-composition.s40",
+    "dfe.en.x.writing-composition.s41",
+    "dfe.en.x.writing-composition.s42",
+    "dfe.en.x.writing-composition.s43",
+    "dfe.en.x.writing-composition.s44",
+    "dfe.en.x.writing-composition.s47",
+    "dfe.en.x.writing",
+    "dfe.en.x.writing.s1",
+    "dfe.en.x.writing.s2",
+    "dfe.en.x.writing.s3",
+    "dfe.en.x.writing.s4",
+    "dfe.en.x.writing.s6",
+    "dfe.en.x.writing.s7",
+    "dfe.en.x.writing.s8",
+    "dfe.en.x.writing.s10",
+    "dfe.en.x.writing.s11",
+    "dfe.en.x.writing.s12",
+    "dfe.en.x.grammar-and-vocabulary.s4",
+    "dfe.en.x.writing.s14",
+    "dfe.en.x.writing.s15",
+    "dfe.en.x.writing.s16",
+    "dfe.en.x.writing.s17",
+    "dfe.en.x.writing.s18",
+    "dfe.en.x.writing.s19",
+    "dfe.en.x.writing.s20",
+    "dfe.en.x.spoken-english.s10",
+    "dfe.en.x.writing.s22",
+    "dfe.en.x.writing.s23",
+    "dfe.en.x.spoken-language.s13",
+    "dfe.en.x.writing.s24"
+   ]
+  },
+  {
+   "claim": "A writer's choices of words, grammar and structure make a text's meaning and its effect on the reader.",
+   "on": "Texts and their purpose",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s20",
+    "dfe.en.x.reading-comprehension.s22",
+    "dfe.en.x.reading-comprehension.s35",
+    "dfe.en.x.reading-comprehension.s43",
+    "dfe.en.x.reading-comprehension.s58",
+    "dfe.en.x.reading-comprehension.s59",
+    "dfe.en.x.reading.s14",
+    "dfe.en.x.reading.s17",
+    "dfe.en.x.writing.s9",
+    "dfe.en.x.grammar-and-vocabulary.s3",
+    "dfe.en.x.reading.s33",
+    "dfe.en.x.grammar-and-vocabulary.s8",
+    "dfe.en.x.critical-reading-and-comprehensi",
+    "dfe.en.x.critical-reading-and-comprehensi.s3",
+    "dfe.en.x.reading-comprehension-and-readin",
+    "dfe.en.x.reading-comprehension-and-readin.s3"
+   ]
+  },
+  {
+   "claim": "Literature: stories, poems and plays, read whole and closely, with their themes, characters and settings.",
+   "on": "Reading longer texts",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s4",
+    "dfe.en.x.reading-comprehension.s8",
+    "dfe.en.x.reading-comprehension.s17",
+    "dfe.en.x.reading-comprehension.s18",
+    "dfe.en.x.reading-comprehension.s24",
+    "dfe.en.x.reading-comprehension.s27",
+    "dfe.en.x.reading-comprehension.s32",
+    "dfe.en.x.reading-comprehension.s33",
+    "dfe.en.x.reading-comprehension.s36",
+    "dfe.en.x.reading-comprehension.s37",
+    "dfe.en.x.reading-comprehension.s48",
+    "dfe.en.x.reading-comprehension.s49",
+    "dfe.en.x.reading-comprehension.s50",
+    "dfe.en.x.reading.s3",
+    "dfe.en.x.reading.s4",
+    "dfe.en.x.reading.s5",
+    "dfe.en.x.reading.s6",
+    "dfe.en.x.reading.s15",
+    "dfe.en.x.reading.s16",
+    "dfe.en.x.reading.s19",
+    "dfe.en.x.reading.s20",
+    "dfe.en.x.reading.s21",
+    "dfe.en.x.reading.s22",
+    "dfe.en.x.reading.s23",
+    "dfe.en.x.reading.s24",
+    "dfe.en.x.reading.s30",
+    "dfe.en.x.detailed-study",
+    "dfe.en.x.detailed-study.s1",
+    "dfe.en.x.detailed-study.s2",
+    "dfe.en.x.detailed-study.s3",
+    "dfe.en.x.detailed-study.s4"
+   ]
+  },
+  {
+   "claim": "Comparing texts: what two or more texts share and how they differ.",
+   "on": "A writer's choices of words, grammar and structure make a text's meaning and its effect on the reader.",
+   "rule": "heading",
+   "cites": [
+    "dfe.en.x.reading-comprehension.s51",
+    "dfe.en.x.reading.s7",
+    "dfe.en.x.reading.s18",
+    "dfe.en.x.reading.s25",
+    "dfe.en.x.reading.s34",
+    "dfe.en.x.critical-reading-and-comprehensi.s4",
+    "dfe.en.x.reading-comprehension-and-readin.s4"
+   ]
   }
  ]
 }
