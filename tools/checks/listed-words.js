@@ -7,7 +7,8 @@
    listed row is held as {} or a generated row's file lacks it. Run again by pages.yml on the real files before they are served. because: should.true */
 'use strict';
 const fs = require('fs'), path = require('path'), P = require('../lib/public-words.js');
-const ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), J = f => JSON.parse(R(f));
+const ROOT = path.join(__dirname, '..', '..'), R = require('../lib/schema-text.js').reader(f => fs.readFileSync(path.join(ROOT, f), 'utf8')), J = f => JSON.parse(R(f));
+/* (R serves the schema's old path, data/settings/schema.json, from settings.json: no such file is built, and pages.yml runs this check by itself) */
 function faults(plant) {
   const out = [], w = plant && plant.what, SL = require('../split-library.js');
   const unlisted = w === 'the build lists an unheld row' ? rows => rows : w === 'a generated row is left out' ? (rows, none, a) => SL.unlisted(rows, none, a).filter(r => !P.ownFile(r)) : SL.unlisted;
@@ -31,6 +32,11 @@ function faults(plant) {
   const iw = pages.indexOf('tools/public-words.js --fetch'), ib = pages.search(/^\s+(BUILD_WAIT_FILE=\S+ )?node tools\/build\.js --fast/m);
   if (iw < 0 || ib < 0 || iw > ib || !/^\s+BUILD_WAIT_FILE=\S+ node tools\/build\.js --fast/m.test(pages)) out.push('pages.yml fetches the public words after the build, so the build cannot leave out rows with no words');
   if (!/node tools\/checks\/listed-words\.js/.test(pages)) out.push('pages.yml no longer checks the listed rows before serving them');
+  /* THE DEPLOY'S OWN CHECKS, run by node outside ci (which serves the schema's old path): none reads a file no build makes (29 Dec: ENOENT on
+     data/settings/schema.json stopped the deploy); they read it through tools/lib/schema-text.js reader */
+  [...new Set((pages.match(/node tools\/checks\/[\w-]+\.js/g) || []).map(x => x.slice(5)))].forEach(f => { let src = fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '';
+    if (w === 'a deploy check reads the schema file' && f === 'tools/checks/listed-words.js') src = src.split('.reader(').join('(');
+    if (/settings\/schema\.json/.test(src) && !/schema-text\.js'\)\.reader\(/.test(src)) out.push(f + ' (run by pages.yml) reads data/settings/schema.json, which no build makes, not through tools/lib/schema-text.js reader'); });
   /* THE BUILT FILES, where words were fetched: no listed row held as {}, every generated row in its own file */
   let held = {}; try { held = J(P.DIR + '/index.json'); } catch (e) { held = {}; }
   if (Object.keys(held).length && fs.existsSync(path.join(ROOT, 'data/q/index.json'))) {
@@ -45,5 +51,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a listed row may have words from no source', pass: 'every listed row has words, held or in its own file',
-  run: (t, tr, p) => faults(p), breaks: ['the build lists an unheld row', 'a generated row is left out', 'public words asked for a generated row', 'the deploy fetches the words after the build'].map(what => ({ what })) };
+  run: (t, tr, p) => faults(p), breaks: ['the build lists an unheld row', 'a generated row is left out', 'public words asked for a generated row', 'the deploy fetches the words after the build', 'a deploy check reads the schema file'].map(what => ({ what })) };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('listed-words: ' + x)); console.log('listed-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
