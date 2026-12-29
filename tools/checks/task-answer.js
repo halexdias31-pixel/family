@@ -1,6 +1,6 @@
 /* @family. — tools/checks/task-answer.js ONE WAY TO COMPLETE ANYTHING (owner.json: every task is answered). On a made-up child's page at
-   Chess (a task that was once never done): its card has the one answer pill; "nope" and Submit is a message kept under it (owner, 9 Dec: the one pill), not done and not tried;
-   "Done" and Submit makes it done, its card still drawn and its box saying done; clearing it takes it back. Planted: chess's answer pill
+   the first task to do at Task › Use (chess until 29 Dec, when a game stopped being marked): its card has the one answer pill; "nope" and Submit is a message kept under it (owner, 9 Dec: the one pill), not done and not tried;
+   "Done" and Submit makes it done, its card still drawn and its box saying done; clearing it takes it back. Planted: the task's answer pill
    dropped, "done" not accepted, a wrong attempt counted as done. because: should.once */
 'use strict';
 const PLANTS = {
@@ -13,7 +13,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: '#type=Task&category=Use', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof learnSubmit_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const x = stuffTasksBuild_().find(r => r.activity === 'chess'), t = x && learnKeyOf_(x);
+    const x = stuffTasksBuild_().find(r => typeof taskOf_ === 'function' && taskOf_(r)), t = x && learnKeyOf_(x); /* the first task to do (a game or a tool is never marked: owner, 29 Dec) */
     const html = x ? card_(x, null, false, [x], [x]) : '';
     const send = v => { const b = document.createElement('input'); b.dataset.task = '1'; b.dataset.k = t; b.value = v; learnSubmit_(b); return learnDone_(x, t); };
     const wrong = send('nope'), tried = !LEARN.tried[t] && entriesOf_(x).some(e => e.words === 'nope'), right = send('Done'), shown = /data-f="got"[^>]*>1</.test(card_(x, null, false, [x], [x])) /* done is the mark "1 · of 1" (owner, 13 Dec: the tag is empty) */, back = send('');
@@ -26,7 +26,7 @@ function faults(read, plant) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
-  if (!g.pill) out.push('chess has no answer pill');
+  if (!g.pill) out.push('the first task to do has no answer pill');
   if (g.wrong !== 0 || !g.tried) out.push('a message (not "done") is not kept under the task, or it counts as tried or done (' + g.wrong + ', ' + g.tried + ')');
   if (g.right !== 1 || !g.shown) out.push('"Done" and Submit does not make the task done and show it (' + g.right + ', ' + g.shown + ')');
   if (g.back !== 0) out.push('clearing the answer does not take it back');
@@ -34,9 +34,9 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'a task is not completed by answering done in its one pill',
-  pass: 'chess, like every task, is done by typing done and Submit; anything else typed is a message kept under it, not done',
+  pass: 'every task to do is done by typing done and Submit; anything else typed is a message kept under it, not done',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'chess\'s answer pill dropped', p: 'nopill' }, { what: '"done" not accepted', p: 'nodone' }, { what: 'a message counted as done', p: 'wrongok' }],
+  breaks: [{ what: 'the task\'s answer pill dropped', p: 'nopill' }, { what: '"done" not accepted', p: 'nodone' }, { what: 'a message counted as done', p: 'wrongok' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

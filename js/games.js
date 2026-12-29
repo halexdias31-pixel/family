@@ -42,25 +42,38 @@ let EMU_ = null;
    reaches a byte. The list of the owner's files comes once from the backend; a file small enough is fetched with a tap into memory and
    played here; one too big (a disc image) is linked in the owner's Drive, beside the card's `link`, the browser port that reads it on the device. */
 let EMU_OWN_ = null;
+/* THE LIST'S OWN STATE (owner, 29 Dec: the card showed nothing at all): asking (`asking`), or what went wrong (`said`), so the card always says
+   where it is: the pending outline while asked, one failure tag (store.js failTag_) that retries by itself and on a tap, never a blank. */
+const EMU_ASK_ = { asking: false, said: '', at: 0, why: {} };
 const emuOwn_ = () => { if (!may_('site')) return [];
-  if (!EMU_OWN_) { EMU_OWN_ = []; api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_OWN_ = (d && d.success && d.games) || []; paint(); }).catch(() => {}); }
-  return EMU_OWN_; };
+  if (!EMU_OWN_ && !EMU_ASK_.asking) { EMU_ASK_.asking = true; EMU_ASK_.said = '';
+    api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '' }).then(d => { EMU_ASK_.asking = false;
+      if (d && d.success && Array.isArray(d.games)) EMU_OWN_ = d.games; else { EMU_ASK_.said = String((d && (d.why || d.error)) || 'no answer'); emuAgain_(); } paint(); })
+      .catch(e => { EMU_ASK_.asking = false; EMU_ASK_.said = String((e && e.message) || e || 'no connection'); emuAgain_(); paint(); }); }
+  return EMU_OWN_ || []; };
+const emuAgain_ = () => { clearTimeout(EMU_ASK_.at); EMU_ASK_.at = setTimeout(() => { if (!EMU_OWN_ && EMU_ASK_.said) { EMU_ASK_.said = ''; paint(); } }, STORE_.retryMs); };
 /* THE NES'S OWN BUTTONS ON THE GLASS (a phone has no keys): each pressed and let go as its key would be (EMU_KEYS_'s codes). */
 const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };
 function ownGameBoard_(x) {
   if (!x || !may_('site')) return '';
-  const g = emuOwn_().filter(f => String(f.name) === String(x.ownFile || ''))[0], title = String(x.title || '');
-  if (!g) return '';
+  const file = String(x.ownFile || ''), g = emuOwn_().filter(f => String(f.name) === file)[0], title = String(x.title || '');
+  if (!g) { if (EMU_ASK_.said) return failTag_('own-games-again', say_({ w: 'load-failed', vars: { why: EMU_ASK_.said } }));
+    if (!EMU_OWN_) return pending_(2);
+    return failTag_('own-games-again', file + ' · ' + say_({ w: 'err-not-found' })); } /* the list came, without this file: its name is said, to fix in Drive */
   if (g.big) return pill_('row', { html: pill_('go', { attrs: { href: driveOpen_(g.id), target: '_blank', rel: 'noopener' }, text: String(g.name) }) }); /* the player is the card's own `link` */
-  return pill_('row', { html: pill_('choice', { attrs: { class: 'emu-own' }, data: { id: g.id }, text: title }) })
+  const why = EMU_ASK_.why[g.id];
+  return (why ? failTag_('own-games-again', say_({ w: 'load-failed', vars: { why } })) : '')
+    + pill_('row', { html: pill_('choice', { attrs: { class: 'emu-own' }, data: { id: g.id }, text: title }) })
     + '<canvas class="emu" style="touch-action:none;max-height:none" width="256" height="240" role="img" aria-label="' + esc(title) + '"></canvas><div class="emu-host"></div>'
     + (emuSys_(g.name) !== 'nes' ? '' : pill_('row', { html: Object.keys(EMU_PAD_).map(k => pill_('choice', { attrs: { class: 'emu-pad' }, data: { key: k }, text: EMU_PAD_[k] })).join('') }));
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.emu-own'), g = el && (EMU_OWN_ || []).filter(f => f.id === el.dataset.id)[0]; if (!g || !may_('site')) return;
-  api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) return;
+  delete EMU_ASK_.why[g.id];
+  api({ action: 'task', what: 'game', door: 'fetch', personId: USER.personId || '', file: g.id }).then(d => { if (!d || !d.success || !d.bytes) { EMU_ASK_.why[g.id] = String((d && (d.why || d.error)) || 'no answer'); paint(); return; }
     const raw = atob(d.bytes), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
-    emuPlay_(el, new File([u8], String(d.name || g.name))); }).catch(() => {}); });
+    emuPlay_(el, new File([u8], String(d.name || g.name))); }).catch(e => { EMU_ASK_.why[g.id] = String((e && e.message) || e || 'no connection'); paint(); }); });
+Object.assign(DO_, { 'own-games-again': () => { clearTimeout(EMU_ASK_.at); EMU_ASK_.why = {}; EMU_ASK_.said = ''; EMU_OWN_ = null; paint(); } });
 /* ONE FILE PLAYED, whether chosen on this device or the owner's own: an .nes file by jsnes, any other by EmulatorJS. */
 function emuPlay_(b, file) {
   if (emuSys_(file.name) !== 'nes') { emuOther_(b, file); return; }
@@ -163,10 +176,23 @@ Object.assign(DO_, { 'chess4-sq': el => { C4_ = c4Tap_(C4_ = C4_ || c4New_(), Nu
    one number is the metres driven on the road this round; nothing is kept. */
 const RACE_ = { w: 320, h: 320, scale: 1.5, accel: 0.12, drag: 0.98, grass: 0.9, turn: 0.05, top: 6, carW: 6, carH: 3 };
 let RACE_RUN_ = null, RACE_LIST_ = null;
+const RACE3D_ = { src: 'games/racer3d.js', at: '' }; /* the 3D engine's file, and whether it is asked, in or failed */
 function racerBoard_(x) {
   const places = RACE_LIST_ || [];
   if (!RACE_LIST_) { RACE_LIST_ = []; get_('data/race-maps/index.json').then(L => { RACE_LIST_ = Array.isArray(L) ? L : []; paint(); }); }
-  return pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') })
+  const pick = pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') });
+  /* IN 3D WHERE THE BROWSER CAN (owner, 29 Dec: "we already had one before"): the older site's WebGL racer (games/racer3d.js, fetched only
+     when this card is drawn): the street seen from behind the car, its buildings, a lap of gates; pedals for a phone, arrows and WASD for keys.
+     Drawn here as markup, so a repaint keeps the canvas it draws on. Until it is in, the pending outline; it failing, or no WebGL, the top-down racer. */
+  if (typeof R3D_ !== 'object' && RACE3D_.at === '') { RACE3D_.at = 'asking'; const s = document.createElement('script'); s.src = RACE3D_.src;
+    s.onload = () => { RACE3D_.at = typeof R3D_ === 'object' ? 'in' : 'failed'; paint(); }; s.onerror = () => { RACE3D_.at = 'failed'; paint(); }; document.head.appendChild(s); }
+  if (RACE3D_.at === 'asking') return pick + pending_(2);
+  if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_ && RACE_RUN_.gl) R3D_.still();
+    const pad = (k, t) => '<button type="button" class="race-pad" data-pad="' + k + '">' + t + '</button>'; /* the pedals are their arrows: left, right, brake, go */
+    return pick + '<div class="race-box"><canvas class="race-gl" style="touch-action:none;max-height:none" width="640" height="480" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>'
+      + '<p class="race-hud"><b data-hud="mph"></b> <span data-hud="road"></span> <span data-hud="gate"></span> <span data-hud="time"></span></p>'
+      + pill_('row', { html: pad('left', '\u25c0') + pad('right', '\u25b6') + pad('brake', '\u25bc') + pad('go', '\u25b2') }) + '</div>'; }
+  return pick
     + '<canvas class="race" style="touch-action:none;max-height:none" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
 }
 /* A MAP'S ROADS, pure: the file's points (decimetres east, north) joined by each road's indices, in metres. */
@@ -198,7 +224,9 @@ const raceTouch_ = e => { const c = e.target && e.target.closest && e.target.clo
 document.addEventListener('pointerdown', raceTouch_, { passive: false }); document.addEventListener('pointermove', raceTouch_, { passive: false });
 document.addEventListener('pointerup', raceTouch_); document.addEventListener('pointercancel', raceTouch_);
 /* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
-document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'), gl = el.closest('.card') && el.closest('.card').querySelector('canvas.race-gl');
+  if (p && gl && typeof R3D_ === 'object') { get_(String(p.file)).then(map => { if (!map || !Array.isArray(map.pts)) return; RACE_RUN_ = { i, gl: true }; R3D_.adopt(map); paint(); }); return; }
+  if (!p || !c) return;
   get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: raceStart_(roads) };
     const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); });
 
