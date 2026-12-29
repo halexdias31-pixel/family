@@ -23092,6 +23092,7 @@
   "site": false,
   "_about": "STATEMENT -> GENERATOR RULES (26 Nov; read by tools/spec-tree.js, the same for every country). Each rule: the `subject` its statements are in, `any` patterns (JavaScript regular expressions, matched case-blind against a statement's text as the reader gives it, tools/spec-read.js) and optional `none` patterns that veto it; a statement any rule matches is taught by that rule's `skills` (ids of data/settings/qgen.json templates). Applied mechanically: no statement is matched by hand. A statement no rule matches is listed in docs/curriculum-gaps.md as having no generator yet, per country, subject and level. Every skill named must be a template (the build fails otherwise). `budget`: the number of hand patterns (any + none); tools/spec-tree.js fails if they exceed it and asks for it to be lowered when they fall, so the hand rules only shrink. A pattern that changes no statement binding is removed (13 Dec: 611 -> 489 patterns, every binding the same). (Was settings.json curriculumRules.)",
   "value": {
+   "fellOnce": { "science": { "n": 30, "why": "V=IR questions made on antibiotic resistance, air resistance and resistance to motion (dfe.sc.b.inherit.evolution.s5, dfe.sc.x.forces.s2, dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4): wrong since the rule's plain resistance matched them (audit walk, 29 Dec)" } },
    "budget": 489,
    "rules": [
     {
