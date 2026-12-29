@@ -627,7 +627,11 @@ function learnAnswerPart_(x) {
   if (learnShown_(x).some(f => x[f] == null || x[f] === '')) return ''; /* what marks it stays on the server (owner, 24 Dec) */
   const tr = LEARN.tried[t];
   const pad = learnPadIs_(x); /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
-  if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
+  /* A ROW WITH CHOICES IS ANSWERED BY THEM (owner audit, 29 Dec: every DVSA question showed its options as one comma-joined line over a typing
+     box): whatever its answer type says, a row holding `choices` offers each as a tag to tap (DO_.pick), beside the one box; never per source.
+     tools/checks/choices-first.js */
+  const picks = !pad && typeof x.choices === 'string' && x.choices.trim() ? pill_('row', { html: [...new Set(x.choices.split(/\s*\|\s*/).filter(Boolean))].map(c => pill_('choice', { do: 'pick', data: { k: t, v: c }, html: learnHtml_(c) })) }) : '';
+  if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', picks, box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const S = learnScore_(x, tr);
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
   return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(S.wait || (typeof cardScore_ === 'function' && cardScore_(x).got) ? [] /* WHILE THE SERVER MARKS IT NO WORDS (owner, 25 Dec: nothing else appears when marked but the marks tag changing; the card waits dimmed, shell.js cardScore_ `wait`) */ /* ONE MARK A CARD (owner, 20 Dec: "0 of 2" said twice): the score its top row says (shell.js cardScore_) is not said again here; only what no number says (can not be marked yet) */ : pill_('row', { data: { toggles: true }, html: [taskPill_(x, t, { on: S.full, text: S.say })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
