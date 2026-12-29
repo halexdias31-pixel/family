@@ -13,6 +13,9 @@ const PLANTS = {
   nopad: t => t.replace("const EMU_PAD_ = { ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', ArrowRight: '→', KeyZ: 'B', KeyX: 'A', ShiftLeft: '◦', Enter: '▸' };", 'const EMU_PAD_ = {};'),
   heading: t => t.replace('a: Math.atan2(b[1] - a[1], b[0] - a[0]),', 'a: 0,'),
   nofetch: t => t.replace('emuPlay_(el, new File(', 'void (el, new File('),
+  blankown: t => t.replace("if (!g) { if (EMU_ASK_.said)", "if (!g) { return ''; if (EMU_ASK_.said)"),
+  gamemark: t => t.replace('[].concat(no).indexOf(((TASK_KINDS.activity || {})[x.activity] || {}).group) !== -1', '((TASK_KINDS.activity || {})[x.activity] || {}).group === [].concat(no)[0]'),
+  no3d: t => t.replace("if (typeof R3D_ === 'object' && R3D_.can()) {", 'if (false) {'),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
 async function page(plant) {
@@ -29,7 +32,19 @@ async function page(plant) {
     EMU_OWN_ = names; const guestOwn = own.map(x => ownGameBoard_(x)).join('');
     const was = USER; USER = Object.assign({}, USER || {}, { site: true }); EMU_OWN_ = names;
     const ownerOwn = own.map(x => ({ id: x.id, html: ownGameBoard_(x) })); USER = { personId: 'made-up-member', handle: 'made-up' };
-    const memberOwn = stuffTasksBuild_().filter(x => x.activity === 'ownGame').map(x => x.id); USER = was;
+    const memberOwn = stuffTasksBuild_().filter(x => x.activity === 'ownGame').map(x => x.id);
+    /* THE OWNER'S CARD IS NEVER BLANK (owner's phone, 29 Dec: only 0 · of 1 and a Write box): while the list is asked, the pending outline; the
+       list failed, one failure tag saying why; the list came without the file, the file's name said */
+    USER = Object.assign({}, was || {}, { site: true }); const wasApi = api, x0 = own[0];
+    api = () => new Promise(() => {}); EMU_OWN_ = null; EMU_ASK_.asking = false; EMU_ASK_.said = ''; const asking = ownGameBoard_(x0);
+    EMU_ASK_.asking = true; EMU_ASK_.said = 'made-up failure'; const failed = ownGameBoard_(x0);
+    EMU_ASK_.asking = false; EMU_ASK_.said = ''; EMU_OWN_ = []; const missing = ownGameBoard_(x0); api = wasApi; EMU_OWN_ = names; USER = was;
+    const ownStates = { asking, failed, missing, file: x0.ownFile };
+    /* NO GAME IS MARKED (owner, 29 Dec): no game card has a marks pill or an answer box */
+    const marked = games.filter(x => (typeof taskOf_ === 'function' && taskOf_(x)) || Object.keys(cardScore_(x) || {}).length || cardDoable_(x)).map(x => x.id)
+      .concat(own.filter(x => cardDoable_(Object.assign({ kind: 'task' }, x))).map(x => x.id));
+    /* THE RACER IN 3D where the browser can (js/racer3d.js): its stage drawn as the card's markup */
+    const r3 = typeof R3D_ === 'object' && R3D_, wasCan = r3 && r3.can; if (r3) r3.can = () => true; const race3 = by('racer') ? racerBoard_(by('racer')) : ''; if (r3) r3.can = wasCan;
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }
     const G = c4New_(), pieces = G.b.filter(Boolean).length, sides = [0, 1, 2, 3].map(s => G.b.filter(c => c && c.s === s).length);
@@ -37,7 +52,7 @@ async function page(plant) {
     const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
     const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
     const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
-    return { memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
+    return { ownStates, marked, race3: { engine: !!r3, gl: /canvas class="race-gl"/.test(race3), pads: (race3.match(/data-pad=/g) || []).length }, memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
   }, ownTasks);
   /* THE OWNER'S SIGN-IN PLAYS THE FILE (stand-ins: the backend's answer, jsnes and EmulatorJS): a tap on the card's own game fetches that file and starts its emulator */
   r.ownPlay = await pg.evaluate(async own => { const seen = { asked: [], rom: 0, frames: 0, ejs: null }, was = USER, wasApi = api;
@@ -51,7 +66,7 @@ async function page(plant) {
     USER = was; api = wasApi; return out; }, ownTasks);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate', 'nopad', 'nofetch'];
+const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys', 'owngate', 'nopad', 'nofetch', 'blankown', 'no3d'];
 /* THE OWNER'S GAMES ARE REFUSED BY THE BACKEND to anyone else (backend/games-drive.gs postGames_ run on stand-ins): a tutor's request and a
    guest's are refused before Drive is touched; the owner's lists. And no game file is ever in the repository (so never on the Pages site). */
 function ownBackend_(read, plant) {
@@ -85,8 +100,13 @@ function faults(read, plant, tracked) {
   if (!games.some(x => x.activity === 'ownGame')) out0.push('no game of the owner\'s own is its own card');
   games.filter(x => x.activity === 'ownGame').forEach(x => { const sw = plant === 'shared' ? ['$guest'] : [].concat(x.sharedWith || []); if (sw.length) out0.push('the owner\'s own game ' + x.id + ' is shared with ' + sw.join()); if (!x.ownFile) out0.push('the owner\'s own game ' + x.id + ' names no file');
     if ((plant === 'unmade' ? '' : x.madeBy) !== '$site') out0.push('the owner\'s own game ' + x.id + ' is not made by the site\'s account, so every signed-in account is drawn its empty card (live walk, 28 Dec)'); });
+  /* NO GAME IS DONE OR MARKED, pure (js/shell.js cardDoable_ on settings.json can.no_mark): every game activity's task is not doable */
+  { const vm = require('vm'), sh = (PLANTS[plant] || (t => t))(read('js/shell.js')), line = sh.split('\n').find(l => l.indexOf('const cardDoable_ = ') === 0) || '';
+    const C = { TASK_KINDS: { schema: { can: { noMark: [].concat(schema.can.no_mark.when) }, kinds: { task: {} } }, activity: acts } };
+    vm.createContext(C); try { vm.runInContext(line.replace('const cardDoable_', 'this.cardDoable_'), C); } catch (e) { C.cardDoable_ = null; }
+    const done = games.filter(x => !C.cardDoable_ || C.cardDoable_(Object.assign({ kind: 'task' }, x))).map(x => x.id); if (done.length) out0.push('a game is a task to do and mark: ' + done.join()); }
   if (!(raceUp_(read, plant) > 50)) out0.push('the racer\'s car does not start facing along its road, so a held finger drives it off');
-  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade', 'heading'].indexOf(plant) !== -1) return out0;
+  if (out0.length || ['noowner', 'romfile', 'typedlist', 'shared', 'unmade', 'heading', 'gamemark'].indexOf(plant) !== -1) return out0;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
@@ -97,6 +117,12 @@ function faults(read, plant, tracked) {
   if (g.guestOwn) out.push('a guest is drawn the owner\'s own game: ' + g.guestOwn.slice(0, 120));
   (g.ownerOwn || []).forEach(o => { if (!/emu-own|href=/.test(o.html)) out.push('the owner\'s card ' + o.id + ' offers no way to play the game'); });
   const smb = (g.ownerOwn || []).find(o => /emu-own/.test(o.html)); if (!smb || !/emu-pad/.test(smb.html)) out.push('the owner\'s console game has no buttons to press on a phone');
+  { const o = g.ownStates || {}; if (!/pending/.test(o.asking || '')) out.push('the owner\'s game card is blank while its Drive list is asked: ' + String(o.asking).slice(0, 80));
+    if (!/made-up failure/.test(o.failed || '')) out.push('the owner\'s game card does not say why its Drive list failed: ' + String(o.failed).slice(0, 80));
+    if (String(o.missing || '').indexOf(o.file) === -1) out.push('the owner\'s game card does not name the file missing from the Drive: ' + String(o.missing).slice(0, 80)); }
+  if ((g.marked || []).length) out.push('a game card is marked (a marks pill or an answer box): ' + g.marked.join());
+  { const big = (g.ownerOwn || []).find(o => /href=/.test(o.html)); if (big && !/disc image/.test(big.html)) out.push('the owner\'s disc-image game does not say plainly it cannot play in the browser'); }
+  if (!g.race3 || !g.race3.engine || !g.race3.gl || g.race3.pads !== 4) out.push('the racer is not the 3D racer (js/racer3d.js) with its pedals where the browser can draw it: ' + JSON.stringify(g.race3));
   if (g.race.len !== 1000) out.push('the racer does not read a map\'s roads in metres: ' + JSON.stringify(g.race));
   if (!(g.race.onM > 50) || !(g.race.offX < g.race.onX - 10) || g.race.offM) out.push('the racer\'s car does not drive on the road and slow off it: ' + JSON.stringify(g.race));
   Object.keys(g.ownPlay || {}).forEach(id => { const o = g.ownPlay[id]; if (!/^made-up-/.test(o.asked || '') || !(o.frames || /^\w+:true$/.test(o.ejs || ''))) out.push('a tap on the owner\'s ' + id + ' does not fetch its file and start the emulator: ' + JSON.stringify(o)); });
@@ -114,7 +140,7 @@ module.exports = {
   fail: 'a game is not its own task under Task › Game',
   pass: 'Flappy Bird, chess for four and the owner\'s own games (each its own card, shared with no one, no list typed) are tasks under Task › Game drawn by card_; the bird falls and flaps; four armies, the turn passes',
   run: (read, tracked, plant) => faults(read, plant && plant.p, tracked),
-  breaks: [{ what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'the car never slows off the road', p: 'grass' }, { what: 'Game Boy Advance files not known', p: 'nosys' }, { what: 'the backend gives the owner\'s games to anyone', p: 'noowner' }, { what: 'a guest\'s card lists the owner\'s games', p: 'owngate' }, { what: 'a game file in the repository', p: 'romfile' }, { what: 'a games list typed in the code', p: 'typedlist' }, { what: 'the owner\'s own game shared with guests', p: 'shared' }, { what: 'the owner\'s own game not the site\'s own', p: 'unmade' }, { what: 'no phone buttons for a console game', p: 'nopad' }, { what: 'the car starts facing east, off its road', p: 'heading' }, { what: 'the owner\'s tap fetches but never plays', p: 'nofetch' }],
+  breaks: [{ what: 'the owner\'s game card blank when its file is not in hand', p: 'blankown' }, { what: 'a game card marked like a question', p: 'gamemark' }, { what: 'the racer back to top-down only', p: 'no3d' }, { what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'the car never slows off the road', p: 'grass' }, { what: 'Game Boy Advance files not known', p: 'nosys' }, { what: 'the backend gives the owner\'s games to anyone', p: 'noowner' }, { what: 'a guest\'s card lists the owner\'s games', p: 'owngate' }, { what: 'a game file in the repository', p: 'romfile' }, { what: 'a games list typed in the code', p: 'typedlist' }, { what: 'the owner\'s own game shared with guests', p: 'shared' }, { what: 'the owner\'s own game not the site\'s own', p: 'unmade' }, { what: 'no phone buttons for a console game', p: 'nopad' }, { what: 'the car starts facing east, off its road', p: 'heading' }, { what: 'the owner\'s tap fetches but never plays', p: 'nofetch' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
