@@ -26,4 +26,34 @@ const CONCEPTS = {
 };
 /* ONE LANGUAGE'S READER (the import to come): for a language, which source gives which part */
 const reader = lang => ({ lang, words: ['nsm', 'omw', 'wikidata'], grammar: ['ud'], sounds: ['phoible', 'ipa'] });
-module.exports = { SOURCES, CONCEPTS, reader, DIR: 'data/meanings/' };
+/* THE LAYER AT IMPORT (owner, 12 Dec "One schema": the build refuses bad rows, so no check guards them). `faults(read, tracked)` lists every row of
+   data/web/*.json and data/meanings/*.json that breaks the one meaning layer: not the 65 primes, a prime with no source the record lists; a rule
+   "from the primes ..." naming a non-prime; a meaning step that is not language-free or rests on a language; a language-free step under a
+   language ("Spoken <language> is made of its sounds.") that belongs on the layer; a word naming no prime or concept, or from no listed source;
+   a concept, or a meaning the English steps rest on, that no step says. `importLayer` refuses (throws) on any; tools/meaning-layer.js runs it
+   in every build, and tools/checks/meanings.js plants breaks to see it refuse. */
+const LAYER = 'data/web/meanings.json', LANG = /^Spoken (\S+) is made of its sounds\.$/;
+const SPEC = /\b(English|Portuguese|dictionary|letters?|spell\w*|alphabet|endings?|s|es|ing|ed|punctuation|comma|apostrophe|capital)\b|[“”"‘’\/()]/i;
+const specific = c => SPEC.test(c) || /[^.:;!?]\s+[A-Z][a-z]/.test(c.replace(/^\s*\S+/, ''));
+function faults(read, tracked) {
+  const WC = require('./web-core.js'), out = [], L = JSON.parse(read(LAYER)), steps = WC.load(read, tracked);
+  const primes = L.primes || [], names = new Set(primes.map(x => x.prime));
+  if (primes.length !== 65) out.push(LAYER + ': ' + primes.length + ' primes, not the 65 of the table');
+  primes.forEach(x => { if (!x.source || !(L.sources || {})[x.source]) out.push(LAYER + ': the prime ' + x.prime + ' has no source the record lists'); });
+  const B = WC.build(steps), by = new Map(steps.map(s => [WC.key(s.claim), s]));
+  const lang = k => { while (k) { const m = WC.norm(by.get(k).claim).match(LANG); if (m) return m[1]; k = B.parentOf.get(k); } return null; };
+  steps.forEach(s => { const k = WC.key(s.claim), on = lang(B.parentOf.get(k)), at = s.file + ': ' + JSON.stringify(WC.norm(s.claim).slice(0, 60));
+    const m = /^from the primes (.+)$/.exec(s.rule || ''); if (m) m[1].split(/, | and /).forEach(n => { if (!names.has(n)) out.push(at + ': its rule names ' + n + ', which is no prime'); });
+    if (s.file === LAYER) { if (specific(s.claim)) out.push(at + ': a meaning step that is not language-free'); if (on) out.push(at + ': a meaning step resting on ' + on); return; }
+    if (on && !/heading|topic/.test(s.rule) && !specific(s.claim)) out.push(at + ': language-free, yet rests on ' + on + ' (it belongs on the meaning layer)'); });
+  const claims = new Set(steps.map(s => WC.key(s.claim)));
+  Object.entries(CONCEPTS).forEach(([id, c]) => { if (!claims.has(WC.key(c.claim))) out.push('lang-sources: the concept ' + id + ' is no step'); });
+  Object.entries(require('../english-web-steps.js').MEANING).forEach(([id, c]) => { if (!claims.has(WC.key(c))) out.push('english-web-steps: ' + id + ' rests on a meaning no step says'); });
+  tracked.filter(f => f.startsWith('data/meanings/') && f.endsWith('.json')).forEach(f => (JSON.parse(read(f)).words || []).forEach(w => { const at = f + ': ' + JSON.stringify(w.word);
+    if (!(w.prime ? names.has(w.prime) : CONCEPTS[w.concept])) out.push(at + ': names no prime or concept of the layer');
+    if (!SOURCES[w.source] || !w.ref) out.push(at + ': no source row in tools/lib/lang-sources.js'); }));
+  faults.count = { primes: primes.length, layer: steps.filter(s => s.file === LAYER).length };
+  return out;
+}
+function importLayer(read, tracked) { const o = faults(read, tracked); if (o.length) throw new Error('the meaning layer refuses ' + o.length + ' row(s): ' + o.join('; ')); return faults.count; }
+module.exports = { SOURCES, CONCEPTS, reader, DIR: 'data/meanings/', LAYER, faults, importLayer };
