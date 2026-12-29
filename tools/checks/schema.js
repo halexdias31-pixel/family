@@ -10,9 +10,8 @@ const R = require('../lib/ratchet.js');
 const V = require('../lib/schema.js');
 const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience became shared_with the guest, its key went after chess-key-13dec (2 -> 0) */
 };
-/* kinds.json list.details entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
-   `deleted` (text; the schema: a datetime). */
-const OVERRIDES = 2;
+/* kinds.json list.details entries whose form type differs from the schema's (step 3b): none since 29 Dec (task `list` and `deleted` once did). */
+const OVERRIDES = 0; /* 2 -> 0 (29 Dec: task `list` and `deleted` no longer differ from the schema; the count was stale, so an override could come back unseen). Lowered on main when it drops. */
 /* step 4 (labels, 13 Dec): words.json 537 -> 532 keys (people, repeat, notes, deleted, title-2 said the field's label); one left, answer-place
    ("Answer", the answer box's word, aliased by act-answer and your-answer). Lower these when a count drops. */
 /* ONE WORDS TOTAL (owner, 14 Dec): words.json keys plus the sentences still typed in code (tools/arbitrary-audit.js `words`), so moving a
@@ -54,9 +53,11 @@ function run(read, tracked, plant) {
        derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.details names no money field. */
     const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), N = require('../lib/names.js');
     if (plant && plant.p === 'restate') KJ.kinds.task.list.details.find(d => d.f === 'title').type = 'text';
+    if (plant && plant.p === 'override') KJ.kinds.task.list.details.find(d => d.f === 'title').type = 'number';
     let over = 0;
     Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).details || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;
       const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.details ' + d.f + ' restates its type (' + d.type + '): settings.json oneSchema says it'); else over++; }));
+    if (!plant && over < OVERRIDES) R.js('tools/checks/schema.js', /const OVERRIDES = (\d+)/, over);
     if (over > OVERRIDES) out.push('kinds.json list.details overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
     const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).details || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.details restates ' + f + ', a money field of settings.json oneSchema'); });
     /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), no exceptions (owner, 21 Dec), and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
@@ -103,5 +104,5 @@ function run(read, tracked, plant) {
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a words value that is CSS', p: 'css-word' }, { what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a schema field with an English label of its own', p: 'hand-label' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
+module.exports = { run, breaks: [{ what: 'a words value that is CSS', p: 'css-word' }, { what: 'label_ reading a hand-written label', p: 'labels' }, { what: 'a schema field with an English label of its own', p: 'hand-label' }, { what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a list field overriding its schema type', p: 'override' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a hand-written schema label', p: 'restated' }],
   fail: 'bring the data no further from settings.json oneSchema', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
