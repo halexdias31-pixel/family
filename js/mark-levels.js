@@ -341,8 +341,8 @@ const markPairText_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').r
 const MARK_PAIR = /\(\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*,\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*\)/g;
 const markPairNum_ = t => { const m = /^(-?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(t.replace(/\s+/g, '')); return m && (m[3] == null || +m[3]) ? (m[1] ? -1 : 1) * m[2] / (m[3] == null ? 1 : +m[3]) : null; };
 const markPairsOf_ = s => [...markPairText_(s).matchAll(MARK_PAIR)].map(m => [markPairNum_(m[1]), markPairNum_(m[2])]);
-function markCornersKey_(x) {
-  if (!x || x.answer == null || x.draw_answer) return null; const h = markPairText_(markKeyHead_(x.answer));
+function markCornersKey_(x, drawn) { /* drawn: a drawn-key question's typed corners are read too (markOne_), else the drawing marker decides */
+  if (!x || x.answer == null || (x.draw_answer && !drawn)) return null; const h = markPairText_(markKeyHead_(x.answer));
   if (!/\b(?:vertices|corners|triangle|quadrilateral|square|rectangle|trapezium|kite|parallelogram|shape|region)\b/i.test(h) || /\b(?:plot\w*|curve|through|joine?d?|joining|lines?|points?|arrow|graph)\b/i.test(h)) return null;
   const P = markPairsOf_(h); if (P.length < 3 || (h.match(/\(/g) || []).length !== P.length || P.some(p => p[0] == null || p[1] == null)) return null;
   const k = P.map(p => p.join(',')); return new Set(k).size === k.length ? 'rule: corners ' + k.join('/') : null;

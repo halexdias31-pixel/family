@@ -78,6 +78,10 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
     else if (!d.sound) ok = null;
     else if (verdict === 'wrong' && !g.trim()) ok = false;
     else ok = C ? C.marks * 2 >= C.of : null;
+    /* TYPED CORNERS OF A DRAWN SHAPE (29 Dec): the corners rule marks a typed list of the key's corners, any order; right on either path */
+    const typed = givenInks_(g).typed, ck = ok !== true && typed.trim() && typeof markCornersKey_ === 'function' ? markCornersKey_(x, true) : null;
+    const cr = ck ? markCorners_(ck.replace(/^rule: corners /, ''), typed, of || 1) : null;
+    if (cr) { if (cr.marks > 0) { ok = true; C = cr; } else if (ok == null) { ok = false; C = cr; } }
   } else {
     ok = markAnswer_(x, g, verdict, A, D);
     C = g ? markCriteria_(x, g, A, D) : undefined;
