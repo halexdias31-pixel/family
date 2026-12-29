@@ -14,11 +14,22 @@ const DATA = arg('--data'), ctx = S.context(arg('--ldraw'), DATA), [s0, s1] = ar
 if (!['pile', 'clear', 'clear-sheet'].includes(KIND)) throw new Error('--kind: pile, clear or clear-sheet');
 const T = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'sure.json'))); } catch (e) { return null; } })();
 const refsAll = (() => { const d = path.join(DATA, 'ref'); try { return [].concat(...JSON.parse(fs.readFileSync(path.join(d, 'index.json'))).map(b => JSON.parse(fs.readFileSync(path.join(d, b + '.json'))).map(Rec.unpack))); } catch (e) { return []; } })();
-const tally = {}, add = (k, v) => { (tally[k] = tally[k] || []).push(v); };
+const seps = [], SEGHOLD = S.P.segHold, tally = {}, add = (k, v) => { (tally[k] = tally[k] || []).push(v); };
 for (let seed = s0; seed <= s1; seed++) {
   const p = KIND === 'pile' ? S.pile(seed, ctx) : S.clearBox(seed, ctx, { sheet: KIND === 'clear-sheet' }), img = { w: p.w, h: p.h, data: p.data, ch: 3 }, truth = p.mmPerPx, err = s => s ? Math.abs(Math.log(s / truth)) : null;
   if (PNG) fs.writeFileSync(path.join(PNG, KIND + seed + '.png'), R_.png(p.w, p.h, p.data));
-  const setRefs = refsAll.filter(r => p.parts.includes(r.part)), line = [];
+  const line = [];
+  // THE SEGMENTER AGAINST THE TRUTH (piles: the render's piece under each pixel): a piece is SEPARATE when one region holds most of it
+  // (K.segHold) and most of that region is it; MERGED when its region is mostly other pieces or shared; SPLIT when no region holds most of it
+  if (p.ids) { const seg = Rec.segment(img, { mmPerPx: Rec.K.mmPerPx }), n = {}, cross = {}, rn = {};
+    for (let i = 0; i < p.w * p.h; i++) { const t = p.ids[i], l = seg.label[i]; if (t < 0) continue; n[t] = (n[t] || 0) + 1; if (l >= 0) { const k = t + ',' + l; cross[k] = (cross[k] || 0) + 1; } }
+    for (let i = 0; i < p.w * p.h; i++) { const l = seg.label[i]; if (l >= 0) rn[l] = (rn[l] || 0) + 1; }
+    const best = {}; Object.keys(cross).forEach(k => { const [t, l] = k.split(',').map(Number); if (!best[t] || cross[k] > best[t].c) best[t] = { l, c: cross[k] }; });
+    const pieces = Object.keys(n).filter(t => n[t] >= Rec.K.minPx); let sep = 0, mer = 0, spl = 0;
+    pieces.forEach(t => { const b = best[t]; if (!b || b.c < SEGHOLD * n[t]) spl++; else if (b.c >= SEGHOLD * rn[b.l]) sep++; else mer++; });
+    line.push('segment: ' + pieces.length + ' pieces, separate ' + sep + ', merged ' + mer + ', split ' + spl + ' (' + seg.regions.length + ' regions)');
+    seps.push([sep, mer, spl, pieces.length]); }
+  const setRefs = refsAll.filter(r => p.parts.includes(r.part));
   const bw = {}, tries = { edges: Rec.scaleFromSheetEdges(img, Rec.RULERS.a4, {}), box: Rec.scaleFromBox(img, Rec.RULERS.rub9, bw) }; line.push('box walls clear ' + (bw.clear == null ? '-' : bw.clear.toFixed(1)));
   [['library', refsAll, false], ['set', setRefs, true]].forEach(([n, refs, typed]) => { const seen = {}; const sc = refs.length ? Rec.scaleFromPieces(img, refs, { seen }) : null; tries[n] = sc; tries[n + 'Used'] = LC.scaleUse(sc, seen, null, T, typed).sc; });
   // the box as the page uses it: only where the pieces' own scale bears it out (js/lego-check.js boxAgrees; the set's when typed, here the library's)
@@ -30,5 +41,6 @@ for (let seed = s0; seed <= s1; seed++) {
   console.log('pile ' + seed + ' (' + p.set + ', true ' + truth.toFixed(3) + ' mm/px): ' + line.join('; '));
 }
 console.log('\nMEASURED (' + (s1 - s0 + 1) + ' piles)');
+if (seps.length) { const t = seps.reduce((a, q) => a.map((v, i) => v + q[i]), [0, 0, 0, 0]); console.log('segment: ' + t[3] + ' pieces, separate ' + (100 * t[0] / t[3]).toFixed(1) + '%, merged ' + (100 * t[1] / t[3]).toFixed(1) + '%, split ' + (100 * t[2] / t[3]).toFixed(1) + '%'); }
 Object.keys(tally).forEach(k => { const t = tally[k], f = t.filter(x => x.found), es = f.map(x => x.e).sort((a, b) => a - b);
   console.log(k + ': found ' + f.length + '/' + t.length + (es.length ? ', error median ' + (100 * es[es.length >> 1]).toFixed(1) + '%, within 5% ' + es.filter(e => e <= LC.K.scaleRight).length : '') + ', sure-wrong ' + t.filter(x => x.wrong).length); });

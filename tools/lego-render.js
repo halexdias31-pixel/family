@@ -123,7 +123,9 @@ function render(placed, colours, opt, seed) {
   // TRUTH: each piece's pixels' centre in the output image.
   const truth = placed.map((pl, pi) => { let sx = 0, sy = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (id[y * W + x] === pi) { sx += x; sy += y; n++; }
     return { part: pl.piece.part, color: pl.piece.color, x: n ? sx / n / SS : -1, y: n ? sy / n / SS : -1, px: n / (SS * SS) }; });
-  return { w, h, rgb: out, truth, mmPerPx: LDU_MM / opt.scale };
+  // (which piece each photo pixel shows, -1 for the surface: the top-left subsample of each 2x2, for measuring the segmenter against)
+  const ids = new Int32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ids[y * w + x] = id[y * SS * W + x * SS];
+  return { w, h, rgb: out, truth, ids, mmPerPx: LDU_MM / opt.scale };
 }
 
 function png(w, h, rgb) {

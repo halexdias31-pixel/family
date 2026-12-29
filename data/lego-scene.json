@@ -235,5 +235,7 @@
  "clearEdge": 0.7,
  "clearEdgeSrc": "the plastic's edges darken the table to 0.7",
  "clearThrough": 0.93,
- "clearThroughSrc": "through the clear wall the table is a little darker"
+ "clearThroughSrc": "through the clear wall the table is a little darker",
+ "segHold": 0.7,
+ "segHoldSrc": "tools/lego-pile.js: a piece is separate when one region holds 70% of it and 70% of that region is it"
 }
