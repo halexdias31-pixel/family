@@ -4,7 +4,7 @@
    tools/ratchet-lower.js lowers it on main. An activity says one of the two, never both. Planted: a new hand-drawn activity; both said. A rule of tools/ci.js. */
 'use strict';
 const R = require('../lib/ratchet.js');
-const ALLOW = 10; /* 29 Dec: 12 -> 10 (calculator and speed reader drawn from their schema `form`) */
+const ALLOW = 9; /* 29 Dec: 10 -> 9 (the LEGO check). 12 -> 10 (calculator and speed reader drawn from their schema `form`) */
 function run(read, tracked, plant) {
   const out = [], KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), A = Object.assign({}, KJ.activities || {});
   if (plant && plant.p === 'draw') A.planted = { draw: 'plantedPad_' };
