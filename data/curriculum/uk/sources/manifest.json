@@ -209,6 +209,58 @@
       "bytes": 161910,
       "text_sha256": "6942c3259dcfb0346478572a8f58c44150db84b3471a34e3c9a44443bb812933",
       "fetched": "2026-12-29"
+    },
+    "geography-nc-ks1": {
+      "subject": "geography",
+      "doc": "nc-ks1",
+      "title": "National curriculum in England: geography programmes of study, key stages 1 and 2 (DfE, 2013), key stage 1",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7c1ecae5274a1f5cc75e97/PRIMARY_national_curriculum_-_Geography.pdf",
+      "file": "geography-nc-ks12.tsv",
+      "layout": "nc-ks1-geography",
+      "sha256": "3c16a763feb80a0d53544bfdddd4c94945fcf7a1eedce79172cd4f8aaa6dc51e",
+      "bytes": 126516,
+      "text_sha256": "a0f61ab33353a5128b154107c2bf5bc86bcb6fd7cfc831c87f67eefd05d10e77",
+      "fetched": "2026-12-29"
+    },
+    "geography-nc-ks2": {
+      "subject": "geography",
+      "doc": "nc-ks2",
+      "title": "National curriculum in England: geography programmes of study, key stages 1 and 2 (DfE, 2013), key stage 2",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7c1ecae5274a1f5cc75e97/PRIMARY_national_curriculum_-_Geography.pdf",
+      "file": "geography-nc-ks12.tsv",
+      "layout": "nc-ks2-geography",
+      "sha256": "3c16a763feb80a0d53544bfdddd4c94945fcf7a1eedce79172cd4f8aaa6dc51e",
+      "bytes": 126516,
+      "text_sha256": "a0f61ab33353a5128b154107c2bf5bc86bcb6fd7cfc831c87f67eefd05d10e77",
+      "fetched": "2026-12-29"
+    },
+    "geography-nc-ks3": {
+      "subject": "geography",
+      "doc": "nc-ks3",
+      "title": "National curriculum in England: geography programme of study, key stage 3 (DfE, 2013)",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7b8699ed915d131105fd16/SECONDARY_national_curriculum_-_Geography.pdf",
+      "file": "geography-nc-ks3.tsv",
+      "layout": "nc-ks3-geography",
+      "sha256": "74bdc613703777bf57683666ebf1e37871a516bf16537ea12e70160b1dd6029d",
+      "bytes": 118440,
+      "text_sha256": "6adcd413d62aa3fe7ea7d3d45524df6fc4a6ba331cea6ef26973c0f2d7c3e3a3",
+      "fetched": "2026-12-29"
+    },
+    "geography-gcse": {
+      "subject": "geography",
+      "doc": "gcse",
+      "title": "Geography GCSE subject content (DfE, 2014)",
+      "url": "https://www.gov.uk/government/publications/gcse-geography",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7d5754e5274a33be64898e/GCSE_geography.pdf",
+      "file": "geography-gcse.tsv",
+      "layout": "gcse-geography",
+      "sha256": "d1a03fc3ff0027f34bc623927ac67206500bbfc0c5c28eef853488fa60359ccc",
+      "bytes": 231670,
+      "text_sha256": "60ca898bc1d70eeb6f5535ec486b10003d430e3aa8202f22403170daa377329b",
+      "fetched": "2026-12-29"
     }
   },
   "layouts": {
@@ -237,6 +289,12 @@
         "GCSE Literature"
       ],
       "history": [
+        "KS1",
+        "KS2",
+        "KS3",
+        "GCSE"
+      ],
+      "geography": [
         "KS1",
         "KS2",
         "KS3",
@@ -1234,6 +1292,180 @@
             "GCSE"
           ]
         }
+      },
+      "nc-ks1-geography": {
+        "begin": "^Key stage 1$",
+        "beginBold": true,
+        "end": "^Key stage 2$",
+        "endBold": true,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                17,
+                19
+              ],
+              "left": [
+                80,
+                95
+              ]
+            },
+            "role": "heading",
+            "depth": 1
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\uf0b7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS1"
+          ]
+        }
+      },
+      "nc-ks2-geography": {
+        "begin": "^Key stage 2$",
+        "beginBold": true,
+        "end": "^© Crown copyright",
+        "endBold": false,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                17,
+                19
+              ],
+              "left": [
+                80,
+                95
+              ]
+            },
+            "role": "heading",
+            "depth": 1
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\uf0b7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS2"
+          ]
+        }
+      },
+      "nc-ks3-geography": {
+        "begin": "^Key stage 3$",
+        "beginBold": true,
+        "end": "^© Crown copyright",
+        "endBold": false,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                17,
+                19
+              ],
+              "left": [
+                80,
+                95
+              ]
+            },
+            "role": "heading",
+            "depth": 1
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\uf0b7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS3"
+          ]
+        }
+      },
+      "gcse-geography": {
+        "begin": "^Scope of study$",
+        "beginBold": true,
+        "end": "^Assessment of fieldwork",
+        "endBold": true,
+        "minSize": 16,
+        "lineTol": 6,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ],
+              "text": "^\\d+\\. "
+            },
+            "role": "heading",
+            "depth": 0
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                17,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 1
+          }
+        ],
+        "statement": {
+          "start": "^(\\d+)\\.\\s+",
+          "flush": true
+        },
+        "levels": {
+          "all": [
+            "GCSE"
+          ]
+        }
       }
     }
   },
@@ -2138,6 +2370,61 @@
         "cite": [
           "Scope of study",
           "Historical knowledge, understanding and method"
+        ],
+        "groups": [],
+        "skills": []
+      }
+    },
+    "geography": {
+      "nc-ks1": {
+        "cite": [
+          "Locational knowledge",
+          "Place knowledge",
+          "Human and physical geography",
+          "Geographical skills and fieldwork"
+        ],
+        "groups": [
+          "Key stage 1"
+        ],
+        "skills": []
+      },
+      "nc-ks2": {
+        "cite": [
+          "Locational knowledge",
+          "Place knowledge",
+          "Human and physical geography",
+          "Geographical skills and fieldwork"
+        ],
+        "groups": [
+          "Key stage 2"
+        ],
+        "skills": []
+      },
+      "nc-ks3": {
+        "cite": [
+          "Locational knowledge",
+          "Place Knowledge",
+          "Human and physical geography",
+          "Geographical skills and fieldwork"
+        ],
+        "groups": [
+          "Key stage 3"
+        ],
+        "skills": []
+      },
+      "gcse": {
+        "cite": [
+          "Scope of study",
+          "1. Locational knowledge",
+          "2. Maps, fieldwork and geographical skills",
+          "Maps",
+          "Fieldwork",
+          "Use of data",
+          "Formulating enquiry and argument",
+          "3. Place: processes and relationships",
+          "4. Physical geography: processes and change",
+          "5. People and environment: processes and interactions",
+          "6. Human geography: processes and change"
         ],
         "groups": [],
         "skills": []
