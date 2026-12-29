@@ -1,0 +1,108 @@
+{
+ "about": "HISTORY, FROM THE PAST AS RECORDED (owner, 22 and 25 Dec: texts and events are observations; the web derives from them). One root, one route per step: the past (the meaning layer's step, data/web/meanings.json) is known only from what it left; each step rests on exactly one earlier claim (`on`, word for word). `cites` names the DfE history programme-of-study or GCSE subject-content statements (data/curriculum/uk/history.json) a step answers to: a public source, never part of what the step says. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "The past is known only from what it left: what was said, written or made at the time, its sources, each placed by when it happened.",
+   "on": "What happened before now is the past; what happens now is the present.",
+   "rule": "the past, known through its records",
+   "cites": [
+    "dfe.hi.x.historical-knowledge-understandi.s6"
+   ]
+  },
+  {
+   "claim": "Events put in order by when they happened make a chronology; a span of it with its own features is a period, and a longer span an era.",
+   "on": "The past is known only from what it left: what was said, written or made at the time, its sources, each placed by when it happened.",
+   "rule": "before and after, over many events",
+   "cites": [
+    "dfe.hi.x.key-stage-1",
+    "dfe.hi.x.scope-of-study",
+    "dfe.hi.x.scope-of-study.s1",
+    "dfe.hi.x.historical-knowledge-understandi.s1",
+    "dfe.hi.x.historical-knowledge-understandi.s2"
+   ]
+  },
+  {
+   "claim": "Between one period and another some things change and some stay the same: change and continuity.",
+   "on": "Events put in order by when they happened make a chronology; a span of it with its own features is a period, and a longer span an era.",
+   "rule": "the same and other, across periods",
+   "cites": [
+    "dfe.hi.x.key-stage-1.s1",
+    "dfe.hi.x.key-stage-2.s6",
+    "dfe.hi.x.key-stage-3.s6",
+    "dfe.hi.x.scope-of-study.s2"
+   ]
+  },
+  {
+   "claim": "A thematic study follows one aspect of life (health, power, people moving) through change and continuity over a long sweep of the past.",
+   "on": "Between one period and another some things change and some stay the same: change and continuity.",
+   "rule": "change and continuity, over many periods",
+   "cites": [
+    "dfe.hi.x.scope-of-study.s8"
+   ]
+  },
+  {
+   "claim": "One event can make another happen: cause and consequence; an event or a person that changed much is significant.",
+   "on": "Between one period and another some things change and some stay the same: change and continuity.",
+   "rule": "because, between events",
+   "cites": [
+    "dfe.hi.x.key-stage-1.s2",
+    "dfe.hi.x.key-stage-1.s3",
+    "dfe.hi.x.historical-knowledge-understandi.s4",
+    "dfe.hi.x.historical-knowledge-understandi.s5"
+   ]
+  },
+  {
+   "claim": "An account of the past is a claim made from evidence; accounts built differently from the evidence are interpretations.",
+   "on": "The past is known only from what it left: what was said, written or made at the time, its sources, each placed by when it happened.",
+   "rule": "a claim, from its sources",
+   "cites": [
+    "dfe.hi.x.historical-knowledge-understandi",
+    "dfe.hi.x.historical-knowledge-understandi.s3",
+    "dfe.hi.x.historical-knowledge-understandi.s7"
+   ]
+  },
+  {
+   "claim": "A place has its own past: local history, and a site studied in its historical context (the historic environment).",
+   "on": "Events put in order by when they happened make a chronology; a span of it with its own features is a period, and a longer span an era.",
+   "rule": "the chronology of one place",
+   "cites": [
+    "dfe.hi.x.key-stage-1.s4",
+    "dfe.hi.x.key-stage-2.s5",
+    "dfe.hi.x.key-stage-3.s5",
+    "dfe.hi.x.scope-of-study.s3",
+    "dfe.hi.x.scope-of-study.s7"
+   ]
+  },
+  {
+   "claim": "A period study tells the unfolding story of one span of fifty years or more: its people, events and developments in order.",
+   "on": "Events put in order by when they happened make a chronology; a span of it with its own features is a period, and a longer span an era.",
+   "rule": "the chronology of one period",
+   "cites": [
+    "dfe.hi.x.key-stage-2",
+    "dfe.hi.x.key-stage-2.s1",
+    "dfe.hi.x.key-stage-2.s2",
+    "dfe.hi.x.key-stage-2.s3",
+    "dfe.hi.x.key-stage-2.s4",
+    "dfe.hi.x.key-stage-2.s8",
+    "dfe.hi.x.key-stage-3",
+    "dfe.hi.x.key-stage-3.s1",
+    "dfe.hi.x.key-stage-3.s2",
+    "dfe.hi.x.key-stage-3.s3",
+    "dfe.hi.x.key-stage-3.s4",
+    "dfe.hi.x.scope-of-study.s6"
+   ]
+  },
+  {
+   "claim": "A depth study looks closely at one society over a short span: how its social, economic, political, religious and military sides worked together.",
+   "on": "A period study tells the unfolding story of one span of fifty years or more: its people, events and developments in order.",
+   "rule": "one period, closer",
+   "cites": [
+    "dfe.hi.x.key-stage-2.s7",
+    "dfe.hi.x.key-stage-2.s9",
+    "dfe.hi.x.key-stage-3.s7",
+    "dfe.hi.x.scope-of-study.s4",
+    "dfe.hi.x.scope-of-study.s5"
+   ]
+  }
+ ]
+}
