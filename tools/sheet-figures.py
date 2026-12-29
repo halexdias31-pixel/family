@@ -18,6 +18,17 @@ from pdf_redraw import redraw, trace, struct_lines
 SCALE = 2.0  # (the PNG at twice the page's size: sharp on a phone)
 JOIN = 14  # (parts nearer than this, in points, are one figure)
 LABEL = 22  # (a short word this near a figure is its label)
+
+
+def words_of(page):
+    """the page's words, a word's own spacing read as spacing (29 Dec: OCR's 2015 papers set an en space after each question's number, "2\u2002",
+    so no number was read, no figure was given a question, and every figure of the paper was dropped): a word's ends trimmed of any Unicode
+    space, and a space inside it ("Turn\u2002over") a plain one"""
+    out = []
+    for w in page.get_text('words'):
+        t = re.sub(r'\s+', ' ', w[4]).strip()
+        if t: out.append(tuple(w[:4]) + (t,) + tuple(w[5:]))
+    return out
 GAP = 40  # (drawings of one question this near are one figure: a flow chart's boxes and arrows)
 
 
@@ -36,7 +47,7 @@ def boxy(d):
 
 
 def parts(page, booklet=False):
-    wide = []; thin = []; vert = []; level = []; words = page.get_text('words'); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
+    wide = []; thin = []; vert = []; level = []; words = words_of(page); W, H = page.rect.width, page.rect.height; top, foot = 0.06 * H, 0.9 * H; out = []
     for d in page.get_drawings():
         r = d['rect']
         if r.height < 1.5 and r.width > 0.12 * W and r.width < 0.5 * W and top <= r.y0 <= foot: thin.append(r)
@@ -104,7 +115,7 @@ def numbers(page, W, last=None):
     and a figure's "2 required" were read as questions): only the current number or one just after it, never one in the page's foot, as the
     importer reads them (tools/gen/paper-pdfs.js parts)"""
     out = []; H = page.rect.height
-    ws = sorted(page.get_text('words'), key=lambda w: (round(w[1]), w[0]))
+    ws = sorted(words_of(page), key=lambda w: (round(w[1]), w[0]))
     # (AQA boxes each digit of its number apart, "0 6 . 2": the digits at the margin, side by side on one line, are one number)
     j = []
     for w in ws:
@@ -145,7 +156,7 @@ def caption(words, clip, whole=None):
 def part_of(page, W, y, q):
     """the part a region belongs to: the last part label at the margin above it ("17 (b)"), '' for the question's own words"""
     got = ''
-    for w in sorted(page.get_text('words'), key=lambda w: w[1]):
+    for w in sorted(words_of(page), key=lambda w: w[1]):
         if w[1] > y + 4: break
         if re.fullmatch(r'\([a-z]\)', w[4]) and w[0] < 0.2 * W: got = w[4][1]
         elif re.fullmatch(r'0?\d{1,2}', w[4]) and w[0] < 0.1 * W and int(w[4]) != q: got = ''
@@ -187,7 +198,7 @@ def main(pdf, booklet=False):
         txt = page.get_text()
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
         if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
-        W, H = page.rect.width, page.rect.height; words = page.get_text('words'); nums = numbers(page, W, last)
+        W, H = page.rect.width, page.rect.height; words = words_of(page); nums = numbers(page, W, last)
         pend = []
         for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
             if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
@@ -268,7 +279,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 7, 'figs': figs}))
+    print(json.dumps({'v': 8, 'figs': figs}))
 
 
 if __name__ == '__main__':
