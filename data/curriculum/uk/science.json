@@ -13601,6 +13601,217 @@
      "ref": "5 Geometry and trigonometry"
     }
    ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4",
+   "name": "Appendix 4",
+   "parent": "",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "Appendix 4"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.1",
+   "name": "1",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "1"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.1.s1",
+   "name": "Use of appropriate apparatus to make and record a range of measurements accurately, including length, area, mass, time, temperature, volume of liquids and gases, and pH",
+   "parent": "dfe.sc.x.appendix-4.1",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "1"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.2",
+   "name": "2",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "2"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.2.s1",
+   "name": "Safe use of appropriate heating devices and techniques including use of a Bunsen burner and a water bath or electric heater",
+   "parent": "dfe.sc.x.appendix-4.2",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "2"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.3",
+   "name": "3",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.3.s1",
+   "name": "Use of appropriate apparatus and techniques for the observation and measurement of biological changes and/or processes",
+   "parent": "dfe.sc.x.appendix-4.3",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "3"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.4",
+   "name": "4",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "4"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.4.s1",
+   "name": "Safe and ethical use of living organisms (plants or animals) to measure physiological functions and responses to the environment",
+   "parent": "dfe.sc.x.appendix-4.4",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "4"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.5",
+   "name": "5",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "5"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.5.s1",
+   "name": "Measurement of rates of reaction by a variety of methods including production of gas, uptake of water and colour change of indicator",
+   "parent": "dfe.sc.x.appendix-4.5",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "5"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.6",
+   "name": "6",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "6"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.6.s1",
+   "name": "Application of appropriate sampling techniques to investigate the distribution and abundance of organisms in an ecosystem via direct use in the field",
+   "parent": "dfe.sc.x.appendix-4.6",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "6"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.7",
+   "name": "7",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "7"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.7.s1",
+   "name": "Use of appropriate apparatus, techniques and magnification, including microscopes, to make observations of biological specimens and produce labelled scientific drawings",
+   "parent": "dfe.sc.x.appendix-4.7",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "7"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.8",
+   "name": "8",
+   "parent": "dfe.sc.x.appendix-4",
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "8"
+    }
+   ]
+  },
+  {
+   "id": "dfe.sc.x.appendix-4.8.s1",
+   "name": "Use of appropriate techniques and qualitative reagents to identify biological molecules and processes in more complex and problem-solving contexts including continuous sampling in an investigation.",
+   "parent": "dfe.sc.x.appendix-4.8",
+   "levels": [
+    "GCSE Separate"
+   ],
+   "src": [
+    {
+     "doc": "gcse-appendix-4",
+     "ref": "8"
+    }
+   ]
   }
  ],
  "ideas": {
@@ -16749,6 +16960,40 @@
    "sc-task"
   ],
   "dfe.sc.x.appendix-3.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.1.s1": [
+   "fx-sub-acid",
+   "fx-unit-kilogram",
+   "fx-unit-metre",
+   "fx-unit-m-3",
+   "fx-unit-second",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.2.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.3.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.4.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.5.s1": [
+   "sc-rate-mass",
+   "sc-rate-gas",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.6.s1": [
+   "sc-quadrat",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.7.s1": [
+   "sc-magnification",
+   "sc-actual-size",
+   "sc-task"
+  ],
+  "dfe.sc.x.appendix-4.8.s1": [
    "sc-task"
   ],
   "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s1": [
