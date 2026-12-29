@@ -89,11 +89,10 @@ function learnPathAsk_(base) {
 }
 const LEARN_SHELF_ = new WeakMap(); /* a book's row -> the file of index.slim it came in (tools/learn-paths.js counts.json shelves) */
 const learnShelfAdd_ = (n, rows) => { const k = libKindNamed_(n); if (!k || !Array.isArray(rows)) return;
-  const add = rows.map(r => { const x = Object.assign({}, r, learnKindOf_(k)); LEARN_SHELF_.set(x, n); return x; }); LEARN.books = LEARN.books.concat(add); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); learnOwnWords_(add); };
+  const add = rows.map(r => { const x = Object.assign({}, r, learnKindOf_(k)); LEARN_SHELF_.set(x, n); return x; }); LEARN.books = LEARN.books.concat(add); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); };
 /* A BOOK THAT CAME WITH ITS OWN WORDS IS NEVER ASKED FOR THEM (audit walk, 29 Dec: Read › Science › Level 4, 672 web topic cards whose words
-   are in textbooks.json, each tap waited 3.5 s on the backend for them): a row holding every detail its lib_has names has its words in hand. tools/checks/own-words.js */
-const learnOwnWords_ = rows => rows.forEach(x => { const h = String(x.lib_has || '').split(/\s+/).filter(Boolean), t = h.length && h.every(f => x[f] != null && x[f] !== '') && learnWire_(x);
-  if (t && !LEARN.words[t]) LEARN.words[t] = Object.fromEntries(h.map(f => [f, x[f]])); });
+   are in textbooks.json, each tap waited 3.5 s on the backend for them): a row holding every detail its lib_has names is never asked for them (learnWords_). tools/checks/own-words.js */
+const learnHolds_ = x => { const h = String((x && x.lib_has) || '').split(/\s+/).filter(Boolean); return h.length > 0 && h.every(f => x[f] != null && x[f] !== ''); };
 /* a shelf the address rules out: a choice of a detail every one of its records answers, holding none of their values */
 const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelves || {})[n]; return !!S && (STUFF.filters || []).some(c => c.value !== ANY_ && Array.isArray(S[c.detail]) && !S[c.detail].some(v => spellKey_(v) === spellKey_(c.value))); };
 const learnShelfWant_ = () => Object.keys(LEARN.shelvesLeft || {}).filter(n => !learnShelfOut_(n));
@@ -427,7 +426,7 @@ function learnWords_(shown) {
   /* A QUESTION'S MARK SCHEME ASKED WITH ITS WORDS (live sweep, 27 Dec: Biblical Hebrew 7677 June 2023 Paper 2 Q1's Mark scheme taps waited
      7-20 s on the backend each and never settled): a card on screen asks its scheme's words in the same call, so the tag opens at once. */
   { const ids = new Set(shown.map(learnWire_)); shown.forEach(x => { const m = learnSchemeOf_(x); if (m && !ids.has(learnWire_(m))) { ids.add(learnWire_(m)); shown = shown.concat([m]); } }); }
-  const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !asking_('words:' + learnWire_(x)));
+  const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && !learnHolds_(x) && learnWire_(x) && !LEARN.words[learnWire_(x)] && !asking_('words:' + learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
   /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then

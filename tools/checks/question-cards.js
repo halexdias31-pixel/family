@@ -19,6 +19,8 @@ async function page(o) {
   const SB = require('../lib/site-browser.js'), P = PLANTS[o.plant];
   const pg = await SB.open({ as: 'none', at: '#' + AT, js: P && P[0] === 'js/shell.js' ? P[1] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 120000 });
   await SB.settled(pg).catch(() => {});
+  /* the book files left out come after the first screen (js/learn.js learnShelfAsk_) and build the records afresh: in before they are changed */
+  for (let i = 0; i < 100 && await pg.evaluate(() => Object.keys(LEARN.shelvesLeft || {}).length > 0); i++) await new Promise(r => setTimeout(r, 100));
   /* words that sort before question 1 by themselves (9(a): "A…"), and question 7's own choices, as the held words have them */
   await pg.evaluate(() => { stuffTasksBuild_().forEach(x => { if (/STA-KS2-2025-P3-9a$/.test(x.row_id || '')) x.html = '<p>A square number</p>';
     if (/STA-KS2-2025-P3-7$/.test(x.row_id || '')) x.choices = '36 | 52 | 100'; }); TRIED_V_++; paint(); });
