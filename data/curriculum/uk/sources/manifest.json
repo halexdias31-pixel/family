@@ -261,6 +261,19 @@
       "bytes": 231670,
       "text_sha256": "60ca898bc1d70eeb6f5535ec486b10003d430e3aa8202f22403170daa377329b",
       "fetched": "2026-12-29"
+    },
+    "religious-studies-gcse": {
+      "subject": "religious-studies",
+      "doc": "gcse",
+      "title": "Religious studies GCSE subject content (DfE, February 2015)",
+      "url": "https://www.gov.uk/government/publications/gcse-religious-studies",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a80f307e5274a2e87dbcba1/GCSE_RS_final_120215.pdf",
+      "file": "religious-studies-gcse.tsv",
+      "layout": "gcse-religious-studies",
+      "sha256": "52de847c123e37866c690d90934da49f48aff87956614e32569e8d4db630874b",
+      "bytes": 381159,
+      "text_sha256": "6de20381fb848751396409f41c309649247a2776fcf7fc746356cd4da6e6781f",
+      "fetched": "2026-12-29"
     }
   },
   "layouts": {
@@ -298,6 +311,9 @@
         "KS1",
         "KS2",
         "KS3",
+        "GCSE"
+      ],
+      "religious-studies": [
         "GCSE"
       ]
     },
@@ -1466,6 +1482,47 @@
             "GCSE"
           ]
         }
+      },
+      "gcse-religious-studies": {
+        "begin": "^Subject content$",
+        "beginBold": true,
+        "end": "^Religious studies short course$",
+        "endBold": true,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                17,
+                19
+              ]
+            },
+            "role": "heading",
+            "depth": 1
+          }
+        ],
+        "statement": {
+          "start": "^(?:\\d+\\.|[a-j]\\.|[•\\uf0a7\\uf0b7])\\s*",
+          "flush": true
+        },
+        "levels": {
+          "all": [
+            "GCSE"
+          ]
+        }
       }
     }
   },
@@ -2425,6 +2482,19 @@
           "4. Physical geography: processes and change",
           "5. People and environment: processes and interactions",
           "6. Human geography: processes and change"
+        ],
+        "groups": [],
+        "skills": []
+      }
+    },
+    "religious-studies": {
+      "gcse": {
+        "cite": [
+          "Part One: Study of religions",
+          "Part Two: Textual studies and religious, philosophical and ethical studies in the modern world",
+          "Textual studies",
+          "Religious, philosophical and ethical studies in the modern world",
+          "Themes"
         ],
         "groups": [],
         "skills": []
