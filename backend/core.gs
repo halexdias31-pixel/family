@@ -21,7 +21,7 @@ function requestFresh_() {
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
-  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
+  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
@@ -314,7 +314,7 @@ function storeRead_(name, kinds) {
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
 /* change a different detail of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
-  if (typeof WRITE_LOCK_DEPTH_ === 'number' && !WRITE_LOCK_DEPTH_) return storeLocked_(() => storeSave_(t, row, fields)); /* one hold for the row's cells, read fresh and written */
+  if (typeof WRITE_LOCK_DEPTH_ === 'number' && !WRITE_LOCK_DEPTH_) return storeLocked_(() => storeSave_.apply(null, arguments)); /* one hold for the row's cells, read fresh and written */
   if (row && (S(row.task_id) === SITE_TASK || S(row.id) === SITE_TASK) && typeof siteHoldersDrop_ === 'function') siteHoldersDrop_(); /* the one store write: who holds the site asked afresh */
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
