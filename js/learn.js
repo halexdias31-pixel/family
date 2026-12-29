@@ -87,11 +87,22 @@ function learnPathAsk_(base) {
   const b = learnPathSaid_(base); LEARN.paths[f] = 'coming';
   learnGet_(f).then(d => { LEARN.paths[f] = d && JSON.stringify(d.base) === b ? d : null; if (learnPathSaid_(STUFF.base) === b) paint(); });
 }
+/* THE ADDRESS'S OWN FILES ASKED AS SOON AS THE INDEX IS IN (audit walk, 29 Dec: a fresh AQA Law 7162 June 2022 Paper 3A Q1 link waited for the
+   library's books, then a whole paint of every record, before asking its slice, then its words, one after another): what the address alone
+   needs (learnSlicesAt_, a function of the index and the address) and, for a few papers, their public words files, are asked through the one
+   loader at once, beside the books; nothing is put in hand or drawn, so the paints that follow find them come. tools/checks/early-files.js */
+function learnEarly_(ix) {
+  const was = LEARN.index; let r = null; LEARN.index = ix; try { r = learnSlicesAt_(); } catch (e) { r = null; } finally { LEARN.index = was; }
+  if (!r || r.over) return;
+  (r.want || []).forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
+  const pids = [...new Set((r.probe || []).map(c => c.paper_id).filter(Boolean))], pre = libOf_('question').prefix;
+  if (pids.length && pids.length <= SHARED_SETTINGS.storeLimits.libPerCall && pre) learnGet_(LEARN_PUBLIC_).then(w => pids.forEach(p => { const g = w && w[pre + '|' + p]; if (g) learnGet_(g); }));
+}
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (asking_('index') || !f) return;
   askOnce_('index');
-  learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
+  learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => { if (ix) learnEarly_(ix);
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, LEARN_.missMs); return; }
     const slim = (ix && ix.slim) || {};
@@ -341,7 +352,7 @@ function learnSlicesAt_() {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want };
+  return sum > big && !LEARN_FORCED_.has(JSON.stringify(STUFF.filters)) ? { use: [], want: [], over: true } : { use: need, want, probe };
 }
 /* OVER THE LIMIT WITH NOTHING TO DRAW, THE SLICES COME ANYWAY (sweep seed 140541: English › Any key stage › Level 5, or its Does not matter,
    drew nothing, so the empty door stepped back and the path was lost): where an address would fetch more than one slice's bytes and its
