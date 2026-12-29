@@ -811,7 +811,7 @@ function mintFrom(all, chain, school) {
     const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: entry && entry.name ? entry.name : 'Paper ' + m[5] + ' — ' + (month ? MONTH[month - 1] + ' ' : '') + year };
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
-    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(partsTotal(got)) });
+    Object.assign(doc, { year, month: month ? String(month) : '', series: seriesOf([entry && entry.name, coverText], year, month), paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(partsTotal(got)) });
     const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
@@ -819,6 +819,16 @@ function mintFrom(all, chain, school) {
   return { papers, mint, cover, sixth };
 }
 
+/* THE PAPER'S EXAM SERIES (owner, 29 Dec: "month stays; add the season so papers group by it"; 197 papers sat in May belong to the June
+   series, AQA 8462 June 2024 1H): read from what the paper and its listing print, never typed per paper: a month and year the title names
+   ("Paper 1 — June 2024"), not a sitting date ("Thursday 16 May 2024"); else AQA's series code in its footer ("IB/M/Jun24/8300/1H"); else
+   the sitting month and year. `month` stays the sitting month. tools/checks/paper-series.js */
+function seriesOf(texts, year, month) {
+  const t = (texts || []).filter(Boolean).map(String);
+  for (const s of t) { const m = new RegExp('(?<!\\d\\s{0,3})\\b(' + MONTH.join('|') + ')\\s+(\\d{4})\\b').exec(s.slice(0, 6000)); if (m) return m[1] + ' ' + m[2]; }
+  for (const s of t) { const m = /\/M\/([A-Z][a-z]{2})(\d{2})\//.exec(s); const i = m ? MONTH.findIndex(n => n.slice(0, 3) === m[1]) : -1; if (i >= 0) return MONTH[i] + ' 20' + m[2]; }
+  return month ? MONTH[month - 1] + ' ' + year : String(year || '');
+}
 /* A READING BOOKLET AS AN INSERT'S TEXT (docs/library.md: paragraphs, a blank line between): its pages less the cover and contents (a
    page of few words), the page numbers, and the publisher's notes (copyright, acknowledgements, product codes); each paragraph one line. */
 function bookletText(raw) {
@@ -1352,4 +1362,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { seriesOf, codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
