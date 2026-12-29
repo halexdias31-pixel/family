@@ -56,12 +56,14 @@ function files(layout, html, base) {
   }
   function files_one(g, role) {
     /* `skip`, if given: a file this board lists beside its paper that is none of its roles (29 Dec: OCR's "Question Paper - Statistics printed
-       answer booklet", once read as "Question paper" only, took the question paper's place when the role was read in any case) */
-    if (layout.skip && new RegExp(layout.skip, 'i').test(String(g.name || '') + ' ' + String(g.url || ''))) return;
+       answer booklet", once read as "Question paper" only, took the question paper's place when the role was read in any case): it gives way
+       to a file of the same paper and role, and stands where it is the only one (Y421 lists only its answer booklet, the questions in it) */
+    const weak = !!(layout.skip && new RegExp(layout.skip, 'i').test(String(g.name || '') + ' ' + String(g.url || '')));
     /* A BOOKLET LISTED AS A QUESTION PAPER (22 Dec: OCR lists "Question paper - Geographical exploration resource booklet" beside the paper
        itself, so it was taken for a second question paper and dropped, and ~2,000 questions naming its figures were withheld): a file whose
-       name or address says resource booklet, source booklet or insert is the paper's insert */
-    if (role === 'qp' && /resource[\s_-]?booklet|source[\s_-]?booklet|\binsert\b/i.test(String(g.name || '') + ' ' + String(g.url || ''))) role = 'insert';
+       name or address says resource booklet, source booklet or insert is the paper's insert; and OCR's "advance notice article", the
+       article a scientific literacy paper's questions are on (29 Dec: H433, H557) */
+    if (role === 'qp' && /resource[\s_-]?booklet|source[\s_-]?booklet|\binsert\b|advance[\s_-]notice/i.test(String(g.name || '') + ' ' + String(g.url || ''))) role = 'insert';
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
     const url = (base ? new URL(g.url, base).href : g.url).replace(/&amp;/g, '&'), title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
     /* (`title`, if given: the file's name as a template of its groups; a table's entry is named by its place, not for people) */
@@ -78,7 +80,7 @@ function files(layout, html, base) {
       return;
     }
     if (!mm || !yy || !role || !g.code || !g.paper) return;
-    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url, name: title });
+    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url, name: title, weak });
   }
   /* the whole test's file goes to each of its papers on the page (and stays its own where the test is one paper) */
   const whole = out.filter(f => f.whole);
@@ -86,6 +88,9 @@ function files(layout, html, base) {
     mine.forEach(pid => { if (!out.some(o => o.paper_id === pid && o.role === f.role)) out.push({ paper_id: pid, role: f.role, url: f.url, name: f.name }); }); });
   /* `only`, if given: the paper ids this layout may give (a second source of one board's tests takes only the years and papers the first lacks) */
   const only = layout.only ? new RegExp(layout.only) : null;
+  /* (a weak file gives way to another of its paper and role) */
+  const strong = new Set(out.filter(f => !f.weak).map(f => f.paper_id + ' ' + f.role));
+  out.splice(0, out.length, ...out.filter(f => !f.weak || !strong.has(f.paper_id + ' ' + f.role)).map(({ weak, ...f }) => f));
   return out.filter(f => !f.whole || !out.some(o => o !== f && o.paper_id !== f.paper_id && o.paper_id.startsWith(f.whole))).map(({ whole, ...f }) => f)
     .filter(f => !only || only.test(f.paper_id));
 }
