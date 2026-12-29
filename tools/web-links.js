@@ -7,7 +7,7 @@ const WC = require('./lib/web-core.js'), CI = require('./lib/web-cites.js');
 function run() {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const files = fs.readdirSync(path.join(ROOT, WC.DIR)).filter(f => f.endsWith('.json')).map(f => WC.DIR + f);
-  const steps = WC.load(read, files), I = CI.index(read, steps);
+  const steps = WC.load(read, files), I = CI.index(read, steps, require('./lib/curriculum.js').entries().filter(e => e.country === 'web').map(e => e.T.nodes));
   if (I.faults.length) throw new Error('web-links: ' + I.faults.join('; '));
   const Q = JSON.parse(read('data/questions.json')), qs = (Array.isArray(Q) ? Q : (Q.questions || Object.values(Q))).filter(q => q.dfe);
   const L = CI.link(I, qs), B = WC.build(steps);
