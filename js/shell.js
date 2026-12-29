@@ -953,7 +953,7 @@ const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   if (L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
 /* A GUEST'S RECORDS FROM THE BACKEND ARE ON THEIR WAY (audit walk, 29 Dec: atfamily.co.uk/#type=Place opened on the first step, the address
-   dropped, because the places come in the backend's reply and the first paint had none): no step leaves the address before that reply, or its
+   dropped, because the places come in the backend's answer and the first paint had none): no step leaves the address before that answer, or its
    failure, is in. tools/checks/guest-door.js */
 const guestIn_ = () => !!(USER || window.PAYLOAD_IN || window.PAYLOAD_KEPT || (typeof STORE === 'object' && STORE && STORE.said));
 function paintPath_() {
