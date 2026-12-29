@@ -1166,6 +1166,10 @@ async function words_main(argv) {
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => a !== '--revive' && (at < 0 || (i !== at && i !== at + 1)));
   let minted = 0; const paperOf = new Map(), sheetRules = [0, 0];
   const made_rows = [];
+  /* (a card the machine sends again keeps its paper, and the door takes a card only on a P-/W- paper: a row minted on a hand-made
+     paper (RS…, 29 Dec: P-1MA1-1906-1F 17i, P-1MA1-2211-3H, P-AQA-7408-2011-3BD refused every run, the pack with it) has its marks set by
+     --revive as a row of data/questions.json, never by its card) */
+  const doorCard = c => /^[PW]-/.test(String(c.paper_id || ''));
   const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
   const held = new Map();
@@ -1257,7 +1261,7 @@ async function words_main(argv) {
       [...machineCard.values()].filter(c => c.paper_id === pid && c.kind === 'preamble' && c.active !== 'False' && !sent.has(c.row_id)).forEach(c => {
         paperOf.set(c.row_id, pid); made_rows.push(Object.assign({ id: c.row_id }, /^Q-/.test(c.row_id) ? { html: '<p>Retired.</p>' } : {}, { card: JSON.stringify(Object.assign({}, c, { active: 'False' })) })); }); /* (a document's card rides alone, no words: the door's rule) */ }
     map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = key(row(id, g), g);
-      if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
+      if (fixed.has(id) && c && doorCard(c)) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
       made_rows.push(r); });
     /* A HELD WORKSHEET READ WHOLE AGAIN (owner, 13 Dec: the AQA sheets whose part swallowed the rest): each question it prints that no row
@@ -1281,7 +1285,7 @@ async function words_main(argv) {
         return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
           { kind: 'question', marks: g.marks ? String(g.marks) : '', active: 'True', lib_has: g.answer ? 'html answer' : 'html' }, first.worksheet ? { worksheet: first.worksheet, topics: first.topics || first.worksheet } : {}); });
       if (cards.length) newRows(pid, got, cards, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
-      const gone = retire.filter(id => machineCard.get(id));
+      const gone = retire.filter(id => machineCard.get(id) && doorCard(machineCard.get(id)));
       gone.forEach(id => { const r = held.get(pid).find(x => x.row_id === id), up = got.find(g => id.startsWith(g.id) && g.id !== id);
         if (!up) return; const w = row(id, up); w.card = JSON.stringify(Object.assign({}, machineCard.get(id), { active: 'False', marks: '' })); paperOf.set(id, pid); made_rows.push(w); });
       /* A HELD SET'S GRADE FROM ITS PUBLISHER'S OWN LABEL (owner, 22 Dec: 1st Class Maths labels each sheet by grade): a held set's card that
