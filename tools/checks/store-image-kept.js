@@ -15,7 +15,8 @@ function faults(plant) {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, setProperties() {}, deleteProperty() {} }) } } });
   const $ = c => B.$('(() => {' + c + '})()');
   const tasks = $('return TAB.tasks;'); let gets = 0;
-  const s = bk.sheet(tasks, [['id', 'kind', 'extras'], ['a', 'note', '{"v":"1"}'], ['b', 'note', '{"v":"2"}']]); s.getName = () => tasks; bk.tabs[tasks] = s;
+  const EX = V.HEAD.tasks.indexOf('extras') + 1, row = (id, ex) => V.HEAD.tasks.map(h => (h === 'id' ? id : h === 'kind' ? 'note' : h === 'extras' ? ex : ''));
+  const s = bk.sheet(tasks, [V.HEAD.tasks, row('a', '{"v":"1"}'), row('b', '{"v":"2"}')]); s.getName = () => tasks; bk.tabs[tasks] = s;
   const gr = s.getRange.bind(s); s.getRange = (...a) => { const g = gr(...a), gv = g.getValues; g.getValues = () => { gets++; return gv(); }; return g; };
   bk.ss.getSheets = () => Object.values(bk.tabs);
   if (plant && plant.code) $(plant.code);
@@ -27,19 +28,19 @@ function faults(plant) {
   const second = req(rows);
   if (gets) out.push('with the image kept, the next request still read the sheet (' + gets + ' calls)');
   if (second !== first) out.push('the kept image answered other rows: ' + second + ' (sheet: ' + first + ')');
-  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, 3, [[\'{"v":"9"}\']]), { block: true }); return "";');
+  req('withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"9"}\']]), { block: true }); return "";');
   const after = req(rows);
   if (!after.includes('a{"v":"9"}')) out.push('after a store write the next request was answered from the old image: ' + after);
   req(rows); req(rows); if (gets) out.push('the image was not kept again after the write (' + gets + ' sheet calls)');
   /* a read before another request's write, kept after it */
   gets = 0; $('requestFresh_(); STORE_WHOLE_ = true; storeImg_(TAB.tasks, ["note"]);');
   B.$('(() => { const keep = { img: _cache["~img:" + TAB.tasks], seen: STORE_IMG_SEEN_ }; globalThis.__Y = keep; })()');
-  $('requestFresh_(); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, 3, [[\'{"v":"7"}\']]), { block: true });');
+  $('requestFresh_(); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"7"}\']]), { block: true });');
   $('const y = globalThis.__Y; requestFresh_(); STORE_WHOLE_ = true; _cache["~img:" + TAB.tasks] = y.img; STORE_IMG_SEEN_ = y.seen; storeImgKeep_();');
   const late = req(rows);
   if (!late.includes('b{"v":"7"}')) out.push('an image read before another request\'s write and kept after it was used: ' + late);
   /* a writing request keeps nothing; an unlocked run keeps nothing */
-  m.clear(); req('storeImg_(TAB.tasks, ["note"]); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, 3, [[\'{"v":"8"}\']]), { block: true }); return "";');
+  m.clear(); req('storeImg_(TAB.tasks, ["note"]); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"8"}\']]), { block: true }); return "";');
   if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a request that wrote the store kept its image');
   m.clear(); req('storeImg_(TAB.tasks, ["note"]); STORE_UNLOCKED_ = true; return "";');
   if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a run that went ahead unlocked kept its image');

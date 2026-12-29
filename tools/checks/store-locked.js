@@ -15,13 +15,13 @@ function faults(plant) {
   const mk = (n, rows) => { const s = bk.sheet(n, rows); s.getName = () => n; bk.tabs[n] = s;
     const gr = s.getRange.bind(s); s.getRange = (...a) => { const g = gr(...a); ['setValues', 'setValue'].forEach(f => { const w = g[f]; g[f] = (...x) => { seen.push([n, $('return WRITE_LOCK_DEPTH_;')]); return w(...x); }; }); return g; };
     ['appendRow', 'deleteRows'].forEach(f => { const w = s[f]; s[f] = (...x) => { seen.push([n, $('return WRITE_LOCK_DEPTH_;')]); return w(...x); }; }); return s; };
-  mk(tasks, [['id', 'kind', 'extras'], ['a', 'note', '{}'], ['b', 'note', '{}']]); mk('other_tab', [['x'], ['1']]);
+  const EX = V.HEAD.tasks.indexOf('extras') + 1, row = (id, ex) => V.HEAD.tasks.map(h => (h === 'id' ? id : h === 'kind' ? 'note' : h === 'extras' ? ex : '')); mk(tasks, [V.HEAD.tasks, row('a', '{}'), row('b', '{}')]); mk('other_tab', [['x'], ['1']]);
   bk.ss.getSheets = () => Object.values(bk.tabs);
   const sh = n => '(SpreadsheetApp.openById("BOOK").getSheetByName(' + JSON.stringify(n) + '))';
-  const tries = { 'a cell put': 'tabPut_(' + sh(tasks) + ', 2, 3, [["{}"]]);', 'a row appended': 'tabAppend_(' + sh(tasks) + ', [["c", "note", "{}"]]);', 'rows cut': 'tabCut_(' + sh(tasks) + ', [3]);' };
+  const tries = { 'a cell put': 'tabPut_(' + sh(tasks) + ', 2, ' + EX + ', [["{}"]]);', 'a row appended': 'tabAppend_(' + sh(tasks) + ', [' + JSON.stringify(row('c', '{}')) + ']);', 'rows cut': 'tabCut_(' + sh(tasks) + ', [3]);' };
   Object.keys(tries).forEach(w => { seen.length = 0; $('clearCache(); ' + tries[w]);
     const bad = seen.filter(x => x[0] === tasks && !(x[1] > 0)); if (!seen.length) out.push(w + ': nothing was written'); else if (bad.length) out.push(w + ' to the store was made outside the write lock'); });
-  seen.length = 0; locks = 0; $('clearCache(); withWriteLock_(() => { tabPut_(' + sh(tasks) + ', 2, 3, [["{}"]]); }, { block: true });');
+  seen.length = 0; locks = 0; $('clearCache(); withWriteLock_(() => { tabPut_(' + sh(tasks) + ', 2, ' + EX + ', [["{}"]]); }, { block: true });');
   if (locks !== 1) out.push('a store write inside a hold took ' + (locks - 1) + ' more hold(s) (none)');
   seen.length = 0; $('clearCache(); tabPut_(' + sh('other_tab') + ', 2, 1, [["2"]]);');
   if (seen.some(x => x[0] === 'other_tab' && x[1] > 0)) out.push('a write to another tab took the lock (only the store\'s do)');
