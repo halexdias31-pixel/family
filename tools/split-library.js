@@ -50,7 +50,7 @@ function split(rows, status, tax) {
     const key = [f.subject, f.level, f.source].map(slug).join('/');
     const s = slices[key] || (slices[key] = Object.assign({ file: REL + key + '.json', rows: [], status: {} }, f));
     s.rows.push(c.tier && r.tier && r.tier !== c.tier && tierOf(c) === c.tier ? Object.assign({}, r, { tier: c.tier }) : r); /* its paper's tier, from the paper's code */
-    if (status[r.row_id]) s.status[r.row_id] = status[r.row_id];
+    if (status[r.row_id] === 'broken') s.status[r.row_id] = 'broken'; /* the one word the site reads (tools/checks/status-words.js) */
     if (String(r.active) === 'True' && r.kind === 'question') held.add(r.paper_id);
     /* A PAPER IS ABOUT ITS QUESTIONS' TOPICS (owner, 3 Dec: topic before paper): each card lists, as places in index.topics, the topic each
        of its questions is written for (its first), so Find can ask the topic before any slice is fetched. because: persons (a person notices only a few things at once) */

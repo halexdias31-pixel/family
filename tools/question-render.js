@@ -242,7 +242,7 @@ async function run(opts) {
   /* WITHHELD AT ONCE where validate-questions cannot run (the nightly runner): each id found wrong set broken in data/question-status.json */
   if (opts.status && !opts.dry) {
     const sf = path.join(ROOT, 'data/question-status.json'), st = JSON.parse(fs.readFileSync(sf, 'utf8'));
-    let n = 0; Object.keys(problems).forEach(id => { if (st.status[id] && st.status[id] !== 'broken') { st.status[id] = 'broken'; n++; } });
+    let n = 0; Object.keys(problems).forEach(id => { if (st.status[id] !== 'broken') { st.status[id] = 'broken'; n++; } });
     fs.writeFileSync(sf, JSON.stringify(st)); console.log('question-render: ' + n + ' more question(s) withheld in data/question-status.json');
   }
   if (!opts.dry) fs.writeFileSync(OUT, JSON.stringify(file, null, 0) + '\n');
