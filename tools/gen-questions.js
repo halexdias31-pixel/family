@@ -16,16 +16,20 @@ const QG = require('./lib/qgen.js');
 const mine = r => String(r.paper_id || '').startsWith(QG.SET_PREFIX);
 
 /* THE FILE'S ROWS WITH THE GENERATED ONES PUT AFRESH: the rest untouched and in place, then the sets, then any old question kept inactive. */
-/* A KEPT QUESTION'S NODES ARE LIVE (29 Dec): a node id that left its tree is an alias of the node now holding its sources (tools/spec-tree.js),
-   so a question kept inactive names the live node, never the old id. tools/checks/dfe-live.js */
+/* EVERY QUESTION'S NODES ARE LIVE (29 Dec): a node id that left its tree is an alias of the node now holding its sources (tools/spec-tree.js);
+   an id that left with no alias is read as its idea's node (the tree's `ideas`, the tagger's own map, tools/lib/curriculum.js nodesOf), else as the nearest node above it, so no
+   question, kept or not, names an id no tree holds. tools/checks/dfe-live.js */
 function live(E) {
-  const al = {}; (E || require('./lib/curriculum.js').entries()).forEach(e => Object.assign(al, (e.T && e.T.alias) || {}));
-  return d => String(d || '').split(/\s+/).filter(Boolean).map(x => al[x] || x).filter((x, i, a) => a.indexOf(x) === i).join(' ');
+  const al = {}, ideas = {}, on = new Set();
+  (E || require('./lib/curriculum.js').entries()).forEach(e => { const T = e.T || {}; Object.assign(al, T.alias || {}); Object.assign(ideas, T.ideas || {}); (T.nodes || []).forEach(n => on.add(n.id)); });
+  /* else the nearest node its id names above it (dfe.sc.p.magnet.fields: dfe.sc.p.magnet), else as it is */
+  const up = x => { for (let y = x.replace(/\.[^.]*$/, ''); y.includes('.'); y = y.replace(/\.[^.]*$/, '')) if (on.has(y)) return y; return x; };
+  return (d, r) => String(d || '').split(/\s+/).filter(Boolean).map(x => on.has(x) ? x : al[x] || (on.has(ideas[(r || {}).idea_id]) ? ideas[r.idea_id] : up(x))).filter((x, i, a) => a.indexOf(x) === i).join(' ');
 }
 function merged(rows, made, E) {
-  const now = new Set(made.map(r => r.row_id)), to = live(E);
-  const old = rows.filter(r => mine(r) && !now.has(r.row_id)).map(r => Object.assign({}, r, { active: 'False' }, r.dfe ? { dfe: to(r.dfe) } : {}));
-  return rows.filter(r => !mine(r)).concat(made, old);
+  const now = new Set(made.map(r => r.row_id)), to = live(E), fix = r => (r.dfe && to(r.dfe, r) !== r.dfe ? Object.assign({}, r, { dfe: to(r.dfe, r) }) : r);
+  const old = rows.filter(r => mine(r) && !now.has(r.row_id)).map(r => fix(Object.assign({}, r, { active: 'False' })));
+  return rows.filter(r => !mine(r)).map(fix).concat(made, old);
 }
 
 /* THE WORDS OF EACH ACTIVE SET (owner 30 Nov, S2): computed from the templates, one public file a set, data/gen/<set>.json; never stored in the

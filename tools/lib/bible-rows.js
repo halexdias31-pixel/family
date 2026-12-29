@@ -24,7 +24,7 @@ const rows = () => { const S = ACT().writings, two = twice();
     two[b.t.writing] > 1 ? { translationOrEdition: b.t.text } : {})))); };
 /* a book's words: each chapter's verses, a line each, its number first; [supplied] words as plain words. because: persons (a person reads best in their own language) */
 const words = b => { const num = T.numbered(b); return Object.fromEntries(T.chapters(b).map((vs, i) => [String((b.parts[i] || [])[1] || i + 1),
-  { text: vs.map((v, j) => (num ? '' : (j + 1) + ' ') + String(v).replace(/^#\s*/, '').replace(/\[([^\]]*)\]/g, '$1')).join('\n') + (b.t && b.t.id !== 'bible' ? '\nSource: ' + (b.source || b.t.source) + ((b.url || b.t.url) ? ', ' + (b.url || b.t.url) : '') + ' (' + (b.licence || b.t.licence) + ')' : '') }])); }; /* attribution on every page read but the Bible's own, as text-rows does; a book's own source and licence where it names them */
+  { text: vs.map((v, j) => (num ? '' : (j + 1) + ' ') + String(v).replace(/^#\s*/, '').replace(/\[([^\]]*)\]/g, '$1')).join('\n') + (b.t && b.t.id !== 'bible' ? '\nSource: ' + (b.source || b.t.source) + ((b.url || b.t.url) ? ', ' + require('./shown-url.js')(b.url || b.t.url) : '') + ' (' + (b.licence || b.t.licence) + ')' : '') }])); }; /* attribution on every page read but the Bible's own, as text-rows does; a book's own source and licence where it names them */
 /* each words file of a book: its key (index.gen) and its words; a split text's one a chapter (inOf). */
 const files = b => { const w = words(b); if (!(b.t && b.t.split)) return [[paperOf(b), w]];
   return b.parts.map(([, id], i) => { const k = String(id || i + 1); return [inOf(b, k), { [k]: w[k] }]; }); };
