@@ -121,6 +121,8 @@ const LEGO_CHECK_ = { edgeLight: 140, edgeLightSrc: 'the paper’s median bright
   function scaleUse(sc, seen, prev, T, typed) {
     seen = seen || {};
     if (sc && !sc.from) return { sc: sc };
+    // (a row of holes or studs: measured, used; never sure on its own, as any scale not from a ruler)
+    if (sc && sc.from === 'holes') return { sc: sc };
     if (sc) { var P = T && T.pieces && typeof T.pieces === 'object' ? T.pieces : { set: K.piecesSet, library: K.piecesLibrary }, g = P[typed ? 'set' : 'library'];
       if (g != null && sc.sharp >= g) return { sc: Object.assign({ sure: true }, sc) }; }
     // the pieces' own scale not sharp enough (or none): the batch's last scale, on the same terms as a leftover photo (owner, 27 Dec: a photo
@@ -191,6 +193,9 @@ if (typeof document !== 'undefined') (function () {
       // A BOX SCALE THE PIECES BEAR OUT (29 Dec, tools/lego-pile.js: a cardboard box was read as the clear box, 39% out): the box's scale is
       // used only when the pieces' own best scale (js/lego-recog.js scaleFromPieces, however sharp) is within K.boxAgree of it; else no ruler
       if (r && r.rect && !r.corners) return piecesScale(E, img, f).then(p => LC.boxAgrees(r, p.sc) ? { sc: r } : p);
+      // NO RULER: A BEAM'S HOLES OR A BRICK'S STUDS IN A ROW (owner, 29 Dec: the scale from the pieces themselves; js/lego-recog.js scaleFromHoles,
+      // tools/lego-pile.js --kind technic), before the pieces' sizes against the library
+      if (!r) { const hz = LegoRecog.scaleFromHoles(img); if (hz) return { sc: hz }; }
       return r ? { sc: r } : piecesScale(E, img, f); }); }).then(got_ => {
       // the scale this photo may use (LC.scaleUse): the ruler's; the pieces' only as sharp as measured right; a leftover photo's from the batch's last
       let u = LC.photoScale(st, got_, E.T);

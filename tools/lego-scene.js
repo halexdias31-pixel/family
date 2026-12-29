@@ -53,13 +53,19 @@ function context(ldraw, data) {
 // A PILE IN A CARDBOARD BOX ON A BLANKET (owner photos, 29 Dec): a set's pieces drawn touching and overlapping (tools/lego-render.js
 // opt.pile) on the cardboard floor (tools/lego-surfaces.js cardboard), the box's walls a band round it, then a blanket of two colours of
 // woolly noise round the box. The scale is the render's (mmPerPx), unchanged: every scale finder is measured against it.
-function pile(seed, ctx) {
-  const R = R_.rng(seed); let inv = null, set;
-  for (let k = 0; k < P.tries && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.pileKinds[0] && i.p.length <= P.pileKinds[1] && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
+function pile(seed, ctx, opt) {
+  opt = opt || {}; const R = R_.rng(seed); let inv = null, set;
+  // (opt.technic: a Technic set, beams, axles and pins among its parts (P.pileTechnic), like the owner's)
+  const tech = i => !opt.technic || i.p.filter(r => P.pileTechnic.includes(r[0])).length >= P.pileTechnicMin;
+  for (let k = 0; k < P.tries * (opt.technic ? P.tries : 1) && !inv; k++) { set = ctx.sets[Math.floor(R() * ctx.sets.length)]; const i = ctx.inv(set); if (i && i.p.length >= P.pileKinds[0] && i.p.length <= P.pileKinds[1] && tech(i) && i.p.every(r => ctx.lib.find(r[0] + '.dat'))) inv = i; }
   const pieces = []; inv.p.forEach(r => { for (let k = 0; k < r[2]; k++) pieces.push({ part: r[0], color: r[1] }); });
   const B = P.pileBox, S = require('./lego-surfaces.js').SURFACES.cardboard;
   const o = Object.assign({}, R_.DEFAULTS, { boxW: B[0] / MM, boxH: B[1] / MM, shadow: true, lightAz: R() * Math.PI * 2, camH: P.camH, surface: S.at, light: S.light, pile: span(R, P.pileOverlap) });
   // (laid out in the middle P.pileArea of the floor, so they heap there as in a box tipped out, then moved to the floor's middle)
+  // (a straight beam's holes: one stud apart along its length from end to end, through the axis P.pileBeams gives)
+  const holes = part => { const ax = P.pileBeams[part], t = ax && ctx.getTris(part); if (!t) return null; const b = R_.bounds(t), n = Math.round((b.mx[2] - b.mn[2]) / R_.STUD);
+    return Array.from({ length: n }, (_, k) => [[(b.mn[0] + b.mx[0]) / 2, (b.mn[1] + b.mx[1]) / 2, b.mn[2] + R_.STUD * (k + 0.5)], ax === 'x' ? [1, 0, 0] : [0, 1, 0]]); };
+  o.holes = holes; o.holeUp = P.pileHoleUp;
   const A = P.pileArea, lay = R_.layout(pieces, ctx.getTris, Object.assign({}, o, { boxW: o.boxW * A, boxH: o.boxH * A }), seed);
   lay.forEach(q => { q.dx += o.boxW * (1 - A) / 2; q.dz += o.boxH * (1 - A) / 2; });
   const r = R_.render(lay, ctx.colours, o, seed), wall = Math.round(r.w * P.pileWall), blank = Math.round(r.w * P.pileBlanket), m = wall + blank;
@@ -69,7 +75,7 @@ function pile(seed, ctx) {
     else if (u >= -wall && v >= -wall && u < r.w + wall && v < r.h + wall) { const sh = P.pileWallShade; c = wc.map(k => k * (1 - sh[0] + sh[0] * Math.sin(x * sh[1] + y * sh[2]))); }
     else { const v = P.pileWeave, g = Math.sin(x * v[0] + 2 * Math.sin(y * v[1])) * Math.sin(y * v[2]), t = Rn(), wo = P.pileWool; c = (g > 0 ? b1 : b2).map(k => k * (wo[0] + (wo[1] - wo[0]) * t)); }
     for (let i = 0; i < 3; i++) out[o3 + i] = c[i]; }
-  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids };
+  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids, truth: r.truth, holes: r.holes.map(q => ({ piece: q.piece, x: q.x + m, y: q.y + m })) };
 }
 // THE CLEAR BOX, RENDERED (the recommended Really Useful Box 9 L, js/lego-recog.js K.rub9): a set's pieces spread on its floor, through which
 // the table shows, the box's clear walls a faint band round them out to its rim (js/lego-recog.js K.rub9Out) (the table a little darker through the plastic, its edges a line), the

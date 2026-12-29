@@ -41,7 +41,7 @@ function layout(pieces, getTris, opt, seed) {
     const rs = rests(base);
     let ok = null;
     for (let tries = 0; tries < 400 && !ok; tries++) {
-      const t0 = turnY(apply(base, rs[Math.floor(R() * rs.length)]), R() * Math.PI * 2), b = bounds(t0);
+      const rm = rs[Math.floor(R() * rs.length)], ang = R() * Math.PI * 2, t0 = turnY(apply(base, rm), ang), b = bounds(t0);
       const fw = b.mx[0] - b.mn[0], fd = b.mx[2] - b.mn[2], g = 4;
       if (fw + 2 * g > W || fd + 2 * g > H) continue;
       const x = g - b.mn[0] + R() * (W - fw - 2 * g), z = g - b.mn[2] + R() * (H - fd - 2 * g);
@@ -50,6 +50,9 @@ function layout(pieces, getTris, opt, seed) {
       const k = opt.pile || 0, sh = (q, f) => [q[0] + (q[2] - q[0]) * f / 2, q[1] + (q[3] - q[1]) * f / 2, q[2] - (q[2] - q[0]) * f / 2, q[3] - (q[3] - q[1]) * f / 2], a = sh(box, k);
       if (placed.some(q => { const c = sh(q.box, k); return a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1]; })) continue;
       ok = { piece: p, tris: t0, dx: x, dy: -b.mx[1], dz: z, box };
+      // (opt.holes: the part's holes, [centre, axis] in its own frame, as they lie: for measuring a hole finder against)
+      const hs = opt.holes && opt.holes(p.part); if (hs) ok.holes = hs.map(hq => { const t = turnY(apply([[...hq[0], ...hq[0].map((v, k) => v + hq[1][k]), ...hq[0], 0]], rm), ang)[0];
+        return { c: [t[0], t[1], t[2]], up: Math.abs(t[4] - t[1]) }; });
     }
     if (ok) placed.push(ok);
   }
@@ -124,8 +127,11 @@ function render(placed, colours, opt, seed) {
   const truth = placed.map((pl, pi) => { let sx = 0, sy = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (id[y * W + x] === pi) { sx += x; sy += y; n++; }
     return { part: pl.piece.part, color: pl.piece.color, x: n ? sx / n / SS : -1, y: n ? sy / n / SS : -1, px: n / (SS * SS) }; });
   // (which piece each photo pixel shows, -1 for the surface: the top-left subsample of each 2x2, for measuring the segmenter against)
+  // (each hole seen from above, its axis near upright (opt.holeUp, the least cosine), where it is drawn: its centre, at the piece's middle height)
+  const holes = []; placed.forEach((pl, pi) => (pl.holes || []).forEach(hq => { if (hq.up < opt.holeUp) return; const hh = -(hq.c[1] + pl.dy), f = opt.camH ? opt.camH / (opt.camH - hh) : 1;
+    holes.push({ piece: pi, x: (W / 2 + ((hq.c[0] + pl.dx) * s - W / 2) * f) / SS, y: (H / 2 + ((hq.c[2] + pl.dz) * s - H / 2) * f) / SS }); }));
   const ids = new Int32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ids[y * w + x] = id[y * SS * W + x * SS];
-  return { w, h, rgb: out, truth, ids, mmPerPx: LDU_MM / opt.scale };
+  return { w, h, rgb: out, truth, ids, holes, mmPerPx: LDU_MM / opt.scale };
 }
 
 function png(w, h, rgb) {
@@ -137,7 +143,8 @@ function png(w, h, rgb) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 const DEFAULTS = { boxW: 750, boxH: 550, scale: 1.25 }; // a 300 x 220 mm box; 1 LDU = 0.4 mm, so 0.32 mm a pixel
-module.exports = { LDU_MM, layout, render, png, rests, apply, bounds, turnY, rng, DEFAULTS };
+const STUD = 8 / LDU_MM; // (LDU: one stud, 8 mm)
+module.exports = { STUD, LDU_MM, layout, render, png, rests, apply, bounds, turnY, rng, DEFAULTS };
 
 if (require.main === module) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
