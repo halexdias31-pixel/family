@@ -445,6 +445,9 @@ const pdfTextOf = (file, src) => {
 };
 
 /* THE MARKS A SCHEME STATES FOR A PART: "1m" in its marks column (the STA's), or the most an "Award 2 marks" / "Up to 3 marks" gives; 0 where it says none */
+/* a scheme cell's mark codes and their furniture (M1 A1 B1ft dM1 E1*, AO refs 1.1b 2.2a, "(11 marks)", Total, oe/cao): a text of nothing else is no answer */
+const MARK_CODE = /^(?:d?[MABEP]\d+(?:ft|\*)?|[MABEP]0|\d\.\d[a-z]?|total|oe|cao|awrt|isw)$/i;
+const codesOnly = t => { const w = String(t || '').replace(/[([]\s*\d+\s*marks?\s*[)\]]/gi, ' ').replace(/[()[\]]/g, ' ').split(/\s+/).filter(Boolean); return w.length > 0 && w.every(x => MARK_CODE.test(x)) && /^d?[MABEP]\d/i.test(w[0]); }; /* (its first a mark code: "1.5  B1" is an answer, 1.5, and its mark) */
 const schemeMarks = t => { const m = MARKS_SHORT_RE.exec(t), aw = [...String(t).matchAll(/\b(?:award|up to)\s+([1-9])\s+marks?\b/gi)].map(k => +k[1]);
   return m ? +m[1] : aw.length ? Math.max(...aw) : 0; };
 /* THE QUESTIONS A KS1 MATHS SCHEME SETS UNDER "Aural questions" (read aloud; their pages pictures), in its reasoning paper's part, before "Written questions" */
@@ -579,7 +582,10 @@ async function read(chain, pid) {
     cellRead.add(p); if (K && shape) csKey.set(p, K.answer); if (K) { answers.set(p, K.answer); if (K.accept) accepts.set(p, K.accept); } else answers.delete(p); });
   /* A PART THAT HOLDS A LATER QUESTION (owner, 13 Dec: never a wrong score): its marks are unknown, never the sum of what it swallowed; the
      paper is not made, and a held row of it has its marks emptied (judge) */
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: [accepts.get(placeOf(x.q, x.part)) || ''].concat(ftRules(schemeText.get(placeOf(x.q, x.part)) || '', x.part)).filter(Boolean).join(' | '), read: cellRead.has(placeOf(x.q, x.part)) }));
+  /* AN ANSWER THAT IS ONLY THE SCHEME'S MARK CODES ("B1  1.1b\n( 11 marks)": Pearson 9MA0 June 2024 Paper 31 6f, its answer's words lost to the
+     read): no key, so "can not be marked yet", never the codes taken for the answer. tools/checks/ms-codes-only.js */
+  const keyOrNone = t => codesOnly(t) ? '' : t;
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: keyOrNone(answers.get(placeOf(x.q, x.part)) || ''), accept: [accepts.get(placeOf(x.q, x.part)) || ''].concat(ftRules(schemeText.get(placeOf(x.q, x.part)) || '', x.part)).filter(Boolean).join(' | '), read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
@@ -1060,7 +1066,10 @@ function withBookFigs(w, g, own, book, done) {
 }
 /* a held paper's printed questions no id holds, as new cards (main: A HELD PAPER'S PRINTED QUESTIONS NO ROW HOLDS): the numbers after the last
    held one, none skipped, each a whole question or part with words; none when the run breaks. Pure. */
-function newPrinted(pid, heldRows, got, ids) {
+/* (and A PART PRINTED WHOLE WHERE ITS HELD ROWS WERE A HAND SPLIT, `retired` (judge: "10a" and "10b" held where STA KS2 2024 Paper 3 prints 10
+   whole; 29 Dec, 10a held keyless for ever): its read row is made, worth what the paper prints, and the split rows retired beside it, so the
+   printed part carries the scheme's key. tools/checks/split-whole.js) */
+function newPrinted(pid, heldRows, got, ids, retired) {
   const have = new Set(heldRows.map(r => r.row_id));
   const cards = got.filter(g => !have.has(g.id) && !ids.has(g.id) && g.words && !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place))).map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, ''];
     return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: g.marks ? String(g.marks) : '', active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); });
@@ -1069,7 +1078,9 @@ function newPrinted(pid, heldRows, got, ids) {
      known, never got a row because only numbers after the last held one were added) */
   const heldQ = new Set(heldRows.map(r => String(+r.question || ''))), part = cards.filter(c => heldQ.has(String(+c.question)) && c.part && +c.marks > 0), rest = cards.filter(c => !heldQ.has(String(+c.question)));
   const qn = [...new Set(rest.map(c => +c.question))].sort((x, y) => x - y), top = Math.max(0, ...heldRows.map(r => +r.question || 0));
-  return part.concat(qn.some((n, i) => n !== top + 1 + i) ? [] : rest);
+  const gone = new Set(retired || []), whole = cards.filter(c => !c.part && +c.marks > 0 && heldQ.has(String(+c.question))
+    && heldRows.filter(r => String(+r.question) === String(+c.question)).every(r => gone.has(r.row_id)));
+  return part.concat(whole, qn.some((n, i) => n !== top + 1 + i) ? [] : rest);
 }
 /* A PAPER'S SHARED STARTS AS PREAMBLE ROWS (read: got.stems), each before the parts it stands over so its figures are its own: no marks, no
    answer; its id the stem's, or with STEM_OWN where its question is a single part of that id */
@@ -1239,7 +1250,10 @@ async function words_main(argv) {
        Ledger holding 2 cards of 12): once every held row is matched and no part ran on, each printed question no id holds gets its own new
        card by the one id scheme, worth the mark it prints (blank where none); nothing held is changed but by its own id's words */
     if (/^P-/.test(pid) && !miss.length && !got.some(g => g.swallowed)) {
-      const cards = newPrinted(pid, held.get(pid), got, new Set(all.map(r => r.row_id)));
+      const cards = newPrinted(pid, held.get(pid), got, new Set(all.map(r => r.row_id)), retire);
+      /* (a hand split retired under a part now made whole goes inactive with it: its saved answers stay attached) */
+      const wholeQ = new Set(cards.filter(c => !c.part).map(c => String(+c.question)));
+      retireRows(held.get(pid).filter(r => retire.includes(r.row_id) && wholeQ.has(String(+r.question))).map(r => machineCard.get(r.row_id) || r)).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
       if (cards.length) { newRows(pid, got, cards, null).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); }); console.log('paper-parse --words: ' + pid + ': ' + cards.length + ' printed questions no row held made new cards'); }
     }
     if (/^W-/.test(pid) && !got.some(g => g.swallowed)) {
@@ -1332,4 +1346,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
+module.exports = Object.assign(shape_, { codesOnly, TEXT_RULES, keptFresh, shrinkPic, withFigs, hebrewLaid, rtlBooklet, mintFrom, madeParts, rtlText, rtlOr, partShort, remintable, retireRows, unwrap, unbidi, schemeClean, unrun, newPrinted, withBookFigs, MATHS_PRINT, picturedPages, misprints, quHeads, QU_HEAD, swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, ftRules, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, wordsHtml, mathsPapers, MATHS_SUBJECTS });
