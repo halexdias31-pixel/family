@@ -8,6 +8,8 @@
    (nothing re-runs). A write that User Properties refuses (its quota) falls back to Script Properties, never lost.
    tools/checks/props-real.js. because: owner+should.once */
 const PROPS_REAL_RE = /^(?:[A-Z0-9]+_)*(?:KEY|SECRET|TOKEN|SID|FROM|API|EMAIL|PEPPER|KID|ID)$/, PROPS_MOVED_ = 'PROPS_MOVED_28DEC', PROPS_SESSION_ = 'AUTH_S_';
+/* THE MEMO DROPPED (the write lock taken: every read under it is the store's own). */
+function propsFresh_() { if (PROPS_FACADE_ && typeof PROPS_FACADE_.fresh === 'function') PROPS_FACADE_.fresh(); }
 function propsReal_(k) { return PROPS_REAL_RE.test(String(k)); }
 let PROPS_FACADE_ = null;
 function scriptProps_() {
@@ -26,16 +28,22 @@ function scriptProps_() {
   return (PROPS_FACADE_ = {
     /* (a bookkeeping key not in User Properties is looked for in Script Properties too: a run of the old version, in flight while the
        move ran, may have written one there after it; so no finished job's mark is ever missed) */
-    getProperty: k => { const v = at(k).getProperty(k); return v == null && !propsReal_(k) ? S0.getProperty(k) : v; },
-    setProperty: (k, v) => { memo = null; if (propsReal_(k)) return S0.setProperty(k, v); try { U0.setProperty(k, v); } catch (e) { S0.setProperty(k, v); } return PROPS_FACADE_; },
-    deleteProperty: k => { memo = null; at(k).deleteProperty(k); if (!propsReal_(k)) { try { S0.deleteProperty(k); } catch (e) { /* only ever a fallback copy */ } } return PROPS_FACADE_; },
+    /* ONCE THE WHOLE IS READ THIS REQUEST, A KEY IS ANSWERED FROM IT (instant feel, 29 Dec: a bookkeeping key read where it is not yet took two
+       trips, User then Script Properties, and a sign-in read four such twice): the memo is kept true by this request's own writes, and dropped
+       when the write lock is taken (propsFresh_), so a check made under the lock reads the store itself. `fresh` asks the store (a queue read
+       then rewritten outside the lock). Sessions are never in the memo. tools/checks/props-memo.js */
+    getProperty: (k, fresh) => { if (memo && !fresh && k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_) return k in memo ? memo[k] : null;
+      const v = at(k).getProperty(k); return v == null && !propsReal_(k) ? S0.getProperty(k) : v; },
+    setProperty: (k, v) => { if (memo) memo[k] = String(v); if (propsReal_(k)) return S0.setProperty(k, v); try { U0.setProperty(k, v); } catch (e) { S0.setProperty(k, v); } return PROPS_FACADE_; },
+    deleteProperty: k => { if (memo) delete memo[k]; at(k).deleteProperty(k); if (!propsReal_(k)) { try { S0.deleteProperty(k); } catch (e) { /* only ever a fallback copy */ } } return PROPS_FACADE_; },
     getProperties: merged,
     getKeys: () => Object.keys(merged()),
-    setProperties: (o, only) => { memo = null; const r = {}, u = {}; Object.keys(o || {}).forEach(k => { (propsReal_(k) ? r : u)[k] = o[k]; });
+    setProperties: (o, only) => { if (memo && !only) Object.keys(o || {}).forEach(k => { memo[k] = String(o[k]); }); else memo = null; const r = {}, u = {}; Object.keys(o || {}).forEach(k => { (propsReal_(k) ? r : u)[k] = o[k]; });
       if (only) { S0.setProperties(r, true); Object.keys(U0.getProperties()).forEach(k => { if (k.indexOf(PROPS_SESSION_) !== 0 && k !== PROPS_MOVED_ && !(k in u)) U0.deleteProperty(k); }); }
       else if (Object.keys(r).length) S0.setProperties(r);
       if (Object.keys(u).length) { try { U0.setProperties(u); } catch (e) { S0.setProperties(u); } } return PROPS_FACADE_; },
-    deleteAllProperties: () => { throw new Error('deleteAllProperties is never used'); }
+    deleteAllProperties: () => { throw new Error('deleteAllProperties is never used'); },
+    fresh: () => { memo = null; }
   });
 }
 /* PURE: Script Properties split into the real keys kept and the bookkeeping moved. */
