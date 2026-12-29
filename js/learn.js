@@ -89,12 +89,16 @@ function learnPathAsk_(base) {
 }
 const LEARN_SHELF_ = new WeakMap(); /* a book's row -> the file of index.slim it came in (tools/learn-paths.js counts.json shelves) */
 const learnShelfAdd_ = (n, rows) => { const k = libKindNamed_(n); if (!k || !Array.isArray(rows)) return;
-  const add = rows.map(r => { const x = Object.assign({}, r, learnKindOf_(k)); LEARN_SHELF_.set(x, n); return x; }); LEARN.books = LEARN.books.concat(add); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); };
+  const add = rows.map(r => { const x = Object.assign({}, r, learnKindOf_(k)); LEARN_SHELF_.set(x, n); return x; }); LEARN.books = LEARN.books.concat(add); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); learnOwnWords_(add); };
+/* A BOOK THAT CAME WITH ITS OWN WORDS IS NEVER ASKED FOR THEM (audit walk, 29 Dec: Read › Science › Level 4, 672 web topic cards whose words
+   are in textbooks.json, each tap waited 3.5 s on the backend for them): a row holding every detail its lib_has names has its words in hand. tools/checks/own-words.js */
+const learnOwnWords_ = rows => rows.forEach(x => { const h = String(x.lib_has || '').split(/\s+/).filter(Boolean), t = h.length && h.every(f => x[f] != null && x[f] !== '') && learnWire_(x);
+  if (t && !LEARN.words[t]) LEARN.words[t] = Object.fromEntries(h.map(f => [f, x[f]])); });
 /* a shelf the address rules out: a choice of a detail every one of its records answers, holding none of their values */
 const learnShelfOut_ = n => { const S = ((LEARN.counts || {}).shelves || {})[n]; return !!S && (STUFF.filters || []).some(c => c.value !== ANY_ && Array.isArray(S[c.detail]) && !S[c.detail].some(v => spellKey_(v) === spellKey_(c.value))); };
 const learnShelfWant_ = () => Object.keys(LEARN.shelvesLeft || {}).filter(n => !learnShelfOut_(n));
-const learnShelfAsk_ = () => learnShelfWant_().forEach(n => { if (asking_('shelf:' + n)) return; askOnce_('shelf:' + n);
-  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); paint(); }); });
+const learnShelfAsk_ = all => (all ? Object.keys(LEARN.shelvesLeft || {}) : learnShelfWant_()).forEach(n => { if (asking_('shelf:' + n)) return; askOnce_('shelf:' + n);
+  learnGet_(LEARN.shelvesLeft[n]).then(rows => { if (!Array.isArray(rows)) { setTimeout(() => { askDone_('shelf:' + n); paint(); }, LEARN_.missMs); return; } if (!LEARN.shelvesLeft[n]) return; delete LEARN.shelvesLeft[n]; learnShelfAdd_(n, rows); if (!learnShelfOut_(n)) paint(); }); }); /* `all`: the rest too, once the first screen is drawn (a shelf the address rules out changes nothing on it, so draws nothing) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (asking_('index') || !f) return;
@@ -110,7 +114,7 @@ function learnLoad_() {
     return learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null;
       const need = Object.keys(slim).filter(n => !learnShelfOut_(n)); Object.keys(slim).filter(n => need.indexOf(n) === -1).forEach(n => { LEARN.shelvesLeft[n] = slim[n]; });
       return Promise.all(need.map(n => learnGet_(slim[n]).then(rows => learnShelfAdd_(n, rows)))); })
-      .then(() => { LEARN.index = ix; });
+      .then(() => { LEARN.index = ix; setTimeout(() => learnShelfAsk_(true), STORE_.waitMs); /* the shelves left out come after the first screen, so a later address rarely waits for one */ });
   }).then(() => paint());
 }
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
@@ -405,7 +409,7 @@ function learnWant_(tasks) {
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
 const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
   return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
-    || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0 || learnShelfWant_().length > 0; };
+    || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0 || learnShelfWant_().some(n => asking_('shelf:' + n)); }; /* a shelf only once asked: an address its path's file draws (learnPathView_) waits for none */
 /* ONE PAINT WHEN THE LAST WORDS ARE IN (audit walk, 29 Dec: Read › Religious Studies › Aquinas, Summa Theologiae I part 1, a book of
    hundreds of word files, painted once a file, 94 paints of up to a second each in 6 s, and the phone's page froze and crashed): what follows
    the chips waits for every word on screen anyway (learnComing_), so words coming in paint once none is still asked; a straggler never holds
