@@ -7,7 +7,7 @@ const ST = require('../lib/schema-text.js');
 const vm = require('vm');
 const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });"),
   nowrite: t => t.replace("data: { k: t }, label: { w: 'write' }, hint: { w: 'write' }", "data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'type-done' }"),
-  marktap: t => t.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))"),
+  marktap: t => t.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf', marked: i === 0 && t !== c.of && c.marked ? '1' : null }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))"),
   qnoattempt: t => t.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');"),
   plaintap: t => t.replace(": pill_('said', { data: { f: a.f }, html: esc(a.say) })))", ": pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) })))") };
 async function page(plant) {
