@@ -504,7 +504,7 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
    in one append, each row with the time it happened. Nothing on a sign-in reads its own row. because: should.now */
 function recordEvent_(who, kind, what, task, data, later) {
   if (later) {
-    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE', true) || '[]');
+    try { const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
       q.push({ at: new Date().toISOString(), who: S(who) || 'site', kind: kind, what: what, target_task: S(task), data: JSON.stringify(data || {}) });
       props.setProperty('EVENT_QUEUE', fitProperty_(q)); return; } catch (err) { /* the queue failed: written now, as before */ }
   }
@@ -520,7 +520,7 @@ function recordEvent_(who, kind, what, task, data, later) {
 function eventQueueFlush_() {
   /* THROUGH THE ONE WRITE LOCK (27 Dec: a lock taken here by hand was a holder no waiter could name; write-lock.gs notes every hold) */
   return withWriteLock_(() => { try {
-    const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE', true) || '[]');
+    const props = scriptProps_(), q = JSON.parse(props.getProperty('EVENT_QUEUE') || '[]');
     if (!q.length) return 0;
     const sh = findSheet_(sheetFor_(TAB.events_log)), heads = sh ? tabHead_(sh) : [];
     if (heads.indexOf('data') < 0) return 0;
