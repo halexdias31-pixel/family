@@ -82,6 +82,7 @@ function doPost(e) {
     /* WITH `payload: 1` THE WHOLE SIGN-IN (owner, 10 Dec: 15 s live): the payload and its asks timed too, and how big the entry was. */
     if (body.debugTiming) { READ_LOG_ = []; const out = timed_('action', () => postRun_(body, action, began)); /* (the whole action, any action: 28 Dec, read live as session work, which a call with no token never does, booking.gs authWhoIs_) */
       const all = S(body.payload) === '1' ? timed_('payload', () => signInWithPayload_(body, action, out)) : out;
+      try { storeImgKeep_(); } catch (err) { /* said below as not kept */ } /* (kept here, not after, so this answer says whether it was: core.gs) */
       const c = all && all.getContent ? S(all.getContent()) : '';
       return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c), bytes: c.length, cached: /"cached":true/.test(c) }); }
     /* IN THE ASKER'S LANGUAGE (js/store.js apiSend_ sends the phone's): every word the answer says (text_) is in it. tools/checks/backend-lang.js */

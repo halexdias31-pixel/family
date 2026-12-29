@@ -139,18 +139,19 @@ function storeImgFromKept_() {
   const also = {}; also[STORE_STAMP_] = null;
   const body = cacheGet_(STORE_IMG_KEY_(), also), now = also[STORE_STAMP_];
   if (body) { let k = null; try { k = JSON.parse(body); } catch (err) { k = null; }
-    if (k && now && k.s === now && Array.isArray(k.h) && Array.isArray(k.v)) return k; }
+    if (k && now && k.s === now && Array.isArray(k.h) && Array.isArray(k.v)) { if (READ_LOG_) READ_LOG_.push(['(img kept: used)', 0]); return k; } }
+  if (READ_LOG_) READ_LOG_.push(['(img ' + (!body ? 'none kept' : !now ? 'no stamp' : 'stamp moved') + ')', 0]);
   STORE_IMG_SEEN_ = now || storeStampNew_(); /* the stamp before the sheet is read: what a kept copy of this read is tagged with */
   return null;
 }
 function storeImgKeep_() {
   const img = _cache['~img:' + TAB.tasks];
-  if (!img || STORE_IMG_KEPT_ || !STORE_IMG_SEEN_ || STORE_WROTE_ || STORE_UNLOCKED_ || !img.kindOf.length) return;
-  if (Object.keys(img.loaded).length !== img.kindOf.length) return; /* only a whole image */
+  if (!img || STORE_IMG_KEPT_ || !STORE_IMG_SEEN_ || STORE_WROTE_ || STORE_UNLOCKED_ || !img.kindOf.length) { if (READ_LOG_ && img && !STORE_IMG_KEPT_) READ_LOG_.push(['(img not kept: ' + (STORE_WROTE_ ? 'the store was written' : STORE_UNLOCKED_ ? 'unlocked' : 'no stamp seen') + ')', 0]); return; }
+  if (Object.keys(img.loaded).length !== img.kindOf.length) { if (READ_LOG_) READ_LOG_.push(['(img not kept: not whole)', 0]); return; } /* only a whole image */
   const v = []; for (let r = 2; r < img.kindOf.length + 2; r++) { const o = img.loaded[r]; if (!o) return; v.push(img.headers.map(h => (h ? (o[h] instanceof Date ? { d: o[h].getTime() } : o[h]) : ''))); }
   const body = JSON.stringify({ s: STORE_IMG_SEEN_, h: img.headers, v });
-  if (body.length > CORE_.cacheChunk * CORE_.cacheFirstParts) return; /* only what one call reads back (the parts asked with the head) */
-  cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true;
+  if (body.length > CORE_.cacheChunk * CORE_.cacheFirstParts) { if (READ_LOG_) READ_LOG_.push(['(img too big to keep: ' + body.length + ' bytes)', 0]); return; } /* only what one call reads back (the parts asked with the head) */
+  const err = cachePut_(STORE_IMG_KEY_(), body, CORE_.cacheS); STORE_IMG_KEPT_ = true; if (READ_LOG_) READ_LOG_.push(['(img ' + (err ? 'not kept: ' + err : 'kept: ' + body.length + ' bytes') + ')', 0]);
 }
 function storeUnlocked_(sh) { let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } if (n !== TAB.tasks) return false;
   STORE_WROTE_ = true; STORE_HOLD_WROTE_ = true; /* (the store written: a new stamp once the hold is let go, and this request keeps no image) */
