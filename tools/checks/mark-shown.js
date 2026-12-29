@@ -1,6 +1,6 @@
 /* @family. — tools/checks/mark-shown.js A MARKED TRY IS SEEN, A WRONG ONE TOO (audit walk, 29 Dec: a wrong answer left "0 of 2" exactly as it
    was before any try, so answering seemed to do nothing). js/shell.js cardScore_ says `marked` once code has marked a try, and doneTags_ fills
-   the got tag (css: [data-f="got"][data-marked], the chosen-tag look). On the guest's page: the got tag is plain before a try, filled after a
+   the got tag (css/020-base.css: [data-f="got"][data-marked] beside [aria-pressed="true"], the chosen-tag look). On the guest's page: the got tag is plain before a try, filled after a
    wrong one. Planted: the fill never set. because: word:shows */
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1';

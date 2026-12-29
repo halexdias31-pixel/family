@@ -75,4 +75,3 @@ form.calc > .calc-box, form.calc > .calc-out { text-align: end; justify-content:
 #s-stuff article.card:has(a.play[data-tall]) { min-height: calc(100svh - var(--safe-top)); scroll-snap-align: start; }
 #s-stuff a.play[data-tall] img { width: 100%; max-height: calc(100svh - var(--safe-top)); object-fit: cover; }
 html:has(#s-stuff a.play[data-tall]):not(:has(#s-stuff article.card:not(:has(a.play[data-tall])))) { scroll-snap-type: y mandatory; }
-[data-f="got"][data-marked] { background: var(--act); color: var(--bg); border-color: var(--act); } /* a marked try, a wrong one too, its got tag filled as a chosen tag (js/shell.js doneTags_; tools/checks/mark-shown.js) */
