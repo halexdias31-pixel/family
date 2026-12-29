@@ -13965,9 +13965,6 @@
    "sc-task"
   ],
   "dfe.sc.b.inherit.evolution.s5": [
-   "eq-potential-difference-current-resistance--potential-difference",
-   "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance",
    "sc-task"
   ],
   "dfe.sc.b.inherit.evolution.s6": [
@@ -15541,9 +15538,6 @@
    "sc-task"
   ],
   "dfe.sc.x.forces.s2": [
-   "eq-potential-difference-current-resistance--potential-difference",
-   "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance",
    "sc-task"
   ],
   "dfe.sc.x.forces.s3": [
@@ -16055,9 +16049,6 @@
    "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4": [
-   "eq-potential-difference-current-resistance--potential-difference",
-   "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance",
    "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s5": [
