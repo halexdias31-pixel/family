@@ -10,14 +10,15 @@ const B = f => fs.readFileSync(path.join(__dirname, '..', '..', 'backend', f), '
 function pure(src) { return new Function('svgGridded_', 'CORE_', src + '\nreturn { figsSplit_, figsJoin_, figsRefs_, FIGS_ };')(require('../../js/shared-lost.js').svgGridded_, { cacheS: 21600 }); }
 function faults(plant) {
   const out = []; let figs = B('library-figs.gs'), drive = B('library-drive.gs'), lib = B('library.gs');
-  if (plant === 'store') drive = drive.replace('const json = figsOut_(JSON.stringify(next));', 'const json = JSON.stringify(next);');
+  if (plant === 'store') drive = drive.replace('const jsons = figsOutMany_(parsed.plan[key].map(', 'const jsons = (l => l.map(String))(parsed.plan[key].map(');
   if (plant === 'ref') figs = figs.replace('if (back && back.b64 === f.b64) return true;', 'return true;');
   if (plant === 'serve') lib = lib.replace('JSON.parse(figsIn_(have.json)) : null', 'JSON.parse(have.json) : null');
   if (plant === 'svg') figs = figs.replace("\n    .replace(FIGS_SVG_RE, m => { if (m.length < FIGS_.min) return m; const h = hashOf(m);", "\n    .replace(/$^/, m => { const h = hashOf(m);");
   if (plant === 'stub') figs = figs.replace("'<svg data-fig' + (typeof svgGridded_ === 'function' && svgGridded_(m) ? ' grid' : '') + '>fig:'", "'fig:'");
   if (plant === 'join') figs = figs.replace("'data:image/' + have[h].type + ';base64,' + have[h].b64", "'data:image/' + have[h].type + ',' + have[h].b64");
   /* (1) */
-  if (!/const json = figsOut_\(JSON\.stringify\(next\)\);\s*\n\s*try \{ libCells_\(json\); \}/.test(drive)) out.push('the import stores a row\'s words with their pictures in lib_questions (backend/library-drive.gs: figsOut_ before libCells_)');
+  /* (every row's words through figsOutMany_ at once, 29 Dec, tools/checks/import-cost.js; each row's json from it, before its cells are cut) */
+  if (!/const jsons = figsOutMany_\(parsed\.plan\[key\]\.map\(/.test(drive) || !/const json = jsons\[i\];\s*\n\s*try \{ libCells_\(json\); \}/.test(drive)) out.push('the import stores a row\'s words with their pictures in lib_questions (backend/library-drive.gs: figsOut_ before libCells_)');
   /* (2) */
   /* (each new figure a Drive file of its own since 23 Dec, the book having refused writes at 95 MB: figsFileOut_) */
   if (!/if \(back && back\.b64 === f\.b64\) return true;\s*\n\s*file\.setTrashed\(true\); return false;/.test(figs) || !/if \(figsFileOut_\(all\[h\]\)\) \{ at\[h\] = true;/.test(figs)) out.push('a reference may be written for a figure whose file did not read back whole (figsFileOut_)');

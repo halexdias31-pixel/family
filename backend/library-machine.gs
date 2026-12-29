@@ -27,7 +27,7 @@ function postLibImportMachine_(body) {
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
     const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r));
-    /* (the first row it does not take named, with its fields, so the reader's fault is found from the run's log: never its words) */
+    /* (the first row it does not take named, with its details, so the reader's fault is found from the run's log: never its words) */
     if (!only) { const odd = rows.find(r => !(r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card' || k === 'draw_answer' || k === 'diagram') && libMachineRowOk_(r)));
       return { error: text_('msg-this-door-takes-question-words-id') + (odd ? ' (' + S(odd && odd.id).slice(0, NOTE_MAX) + ': ' + Object.keys(odd || {}).map(k => k + (odd[k] === null ? '=null' : ':' + typeof odd[k])).join(' ') + ')' : '') }; }
     /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
