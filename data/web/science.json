@@ -1827,6 +1827,346 @@
    "cites": [
     "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s3"
    ]
+  },
+  {
+   "claim": "When the environment changes, the less well adapted die out and whole species can become extinct.",
+   "on": "Variation comes from genes and the environment; natural selection of the better adapted causes evolution.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s6"
+   ]
+  },
+  {
+   "claim": "Variants arise from mutations; most have no effect, a few help or harm, and natural selection keeps those that help.",
+   "on": "Variation comes from genes and the environment; natural selection of the better adapted causes evolution.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.evolution.s2",
+    "dfe.sc.b.inherit.evolution.s4"
+   ]
+  },
+  {
+   "claim": "Cells are the basic unit of living things, seen and recorded through a microscope; cells form tissues, tissues organs, organs systems.",
+   "on": "Cells are prokaryotic (no nucleus) or eukaryotic; animal and plant cells have a nucleus, cytoplasm, membrane and mitochondria, plants also a wall and chloroplasts.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s1",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s6"
+   ]
+  },
+  {
+   "claim": "The lungs exchange gases across thin, moist, many-folded alveoli; breathing changes the chest's volume and so its pressure.",
+   "on": "Large organisms need exchange surfaces and transport systems: the lungs, the gut and the blood.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s1",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s2"
+   ]
+  },
+  {
+   "claim": "A simple machine gives a bigger force over a smaller movement: force × distance is the same either side.",
+   "on": "Levers and gears pass on a turning effect, trading a small force over a long distance for a large one over a short distance.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s1"
+   ]
+  },
+  {
+   "claim": "Extension is proportional to force for a spring (Hooke's law), measured in newtons against stretch.",
+   "on": "A spring stretched within its limit of proportionality extends in proportion to the force (F = ke) and springs back (elastic); the work done stretching it is ½ke².",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s6",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s5"
+   ]
+  },
+  {
+   "claim": "Atmospheric pressure falls with height, as less air is above; pressure is force over area, normal to a surface.",
+   "on": "Pressure in a fluid pushes at right angles to every surface; pressure = force ÷ area.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s1",
+    "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s3"
+   ]
+  },
+  {
+   "claim": "Metals more reactive than carbon are extracted by electrolysis of their molten ores, which costs much energy.",
+   "on": "Useful materials (alloys, ceramics, polymers, composites) are chosen by their properties, and metals extracted by reduction or electrolysis.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.extraction.s2"
+   ]
+  },
+  {
+   "claim": "Reduction is losing oxygen or gaining electrons, oxidation gaining oxygen or losing them (OIL RIG), and the species changed are named.",
+   "on": "Oxidation is gaining oxygen or losing electrons, reduction the reverse; a reactivity series orders metals by how readily they react.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.redox.s1",
+    "dfe.sc.c.change.redox.s2",
+    "dfe.sc.c.change.redox.s3"
+   ]
+  },
+  {
+   "claim": "Muscles pull on bones across joints, acting as levers; skeletons and muscles support, protect and move.",
+   "on": "The skeleton supports and protects the body, and muscles pull on bones in antagonistic pairs to move it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.body.s2",
+    "dfe.sc.x.animals-including-humans.s9"
+   ]
+  },
+  {
+   "claim": "Plants and animals are named in their habitats and micro-habitats, and changing environments can endanger them.",
+   "on": "Living things live in habitats that suit them and are adapted to them; habitats provide what they need.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.habitats.s3",
+    "dfe.sc.b.eco.habitats.s7"
+   ]
+  },
+  {
+   "claim": "The effects of more greenhouse gas are hard to predict exactly, and can be reduced by using less fuel and capturing carbon.",
+   "on": "More greenhouse gas warms the climate, raising sea levels and changing weather; cutting emissions limits it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s4"
+   ]
+  },
+  {
+   "claim": "Water uptake rises with light, temperature and air flow and falls with humidity, measured with a potometer.",
+   "on": "Xylem is hollow dead tubes for water, phloem living cells carrying sugars both ways.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.plants.s4",
+    "dfe.sc.b.trans.plants.s5"
+   ]
+  },
+  {
+   "claim": "Red blood cells carry oxygen, white cells fight pathogens, platelets clot and plasma carries the rest.",
+   "on": "The heart has four chambers and valves, pumping blood to the lungs for oxygen and then round the body: a double circulation.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.heart.s2",
+    "dfe.sc.b.trans.heart.s3"
+   ]
+  },
+  {
+   "claim": "Acids give hydrogen ions in water and alkalis hydroxide ions; pH measures acidity, falling by one each time hydrogen ion concentration rises tenfold; neutral is 7.",
+   "on": "Neutralisation is hydrogen ions reacting with hydroxide ions to make water; a strong acid ionises fully, a weak one partly, and concentration is how much acid is in a volume.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.acids.s2",
+    "dfe.sc.c.change.acids.s3",
+    "dfe.sc.c.change.acids.s7",
+    "dfe.sc.c.change.acids.s8",
+    "dfe.sc.c.change.acids.s9"
+   ]
+  },
+  {
+   "claim": "Molten binary compounds give the metal at the cathode and the non-metal at the anode; in solution water's hydrogen and hydroxide ions compete.",
+   "on": "In electrolysis positive ions move to the cathode and gain electrons, negative ions to the anode and lose them.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.change.electrolysis.s3",
+    "dfe.sc.c.change.electrolysis.s4",
+    "dfe.sc.c.change.electrolysis.s5"
+   ]
+  },
+  {
+   "claim": "An isotope is written with its mass number above and atomic number below its symbol.",
+   "on": "A nucleus holds protons and neutrons; every nucleus of an element has the same number of protons, its isotopes different numbers of neutrons.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.isotopes.s5",
+    "dfe.sc.p.atomic.isotopes.s6"
+   ]
+  },
+  {
+   "claim": "Food's large molecules are broken down by enzymes and rebuilt in the body.",
+   "on": "Carbohydrates are built from sugars, proteins from amino acids, and lipids from fatty acids and glycerol.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.enzymes.s5"
+   ]
+  },
+  {
+   "claim": "An enzyme's active site fits only its substrate; heat and wrong pH change its shape and stop it (it is denatured).",
+   "on": "Enzymes speed up the reactions of a cell; respiration releases energy from glucose, with or without oxygen.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.cell.enzymes.s1"
+   ]
+  },
+  {
+   "claim": "Ripples on water are transverse waves and sound in air longitudinal; the wave moves on, not the water or air.",
+   "on": "Waves are transverse or longitudinal, with amplitude, wavelength and frequency; wave speed = frequency × wavelength.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.waves.properties.s3",
+    "dfe.sc.p.waves.properties.s4"
+   ]
+  },
+  {
+   "claim": "Damage to the brain and nerves is hard to treat because they are complex, delicate and hard to reach.",
+   "on": "Receptors detect a stimulus, sensory neurones carry the impulse to the central nervous system, and motor neurones carry it to the effectors.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.coord.nerves.s7"
+   ]
+  },
+  {
+   "claim": "Bacteria in the gut help digestion; an unbalanced diet causes obesity, starvation or deficiency diseases.",
+   "on": "The mouth, oesophagus, stomach and intestines each do a part of digestion.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s5",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s3"
+   ]
+  },
+  {
+   "claim": "A solution's concentration links the volume that reacts to the moles in it, found by titration; mass of solute = concentration × volume.",
+   "on": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s2",
+    "dfe.sc.c.analysis.moles.s5",
+    "dfe.sc.c.analysis.moles.s6"
+   ]
+  },
+  {
+   "claim": "A balanced equation gives the ratio of moles reacting, so masses of reactants and products can be worked out.",
+   "on": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.moles.s3",
+    "dfe.sc.c.analysis.moles.s4"
+   ]
+  },
+  {
+   "claim": "Relative formula mass is the sum of the relative atomic masses in a formula.",
+   "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.analysis.mass.s1",
+    "dfe.sc.c.analysis.mass.s3",
+    "dfe.sc.c.analysis.mass.s4"
+   ]
+  },
+  {
+   "claim": "The distribution and abundance of organisms are measured in the field with quadrats and transects.",
+   "on": "Biodiversity is the variety of life in an area; human activity threatens it and conservation protects it.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.eco.biodiversity.s1"
+   ]
+  },
+  {
+   "claim": "Exercise, diet, alcohol and smoking change the risk of non-communicable disease.",
+   "on": "Non-communicable diseases such as heart disease and cancer are linked to lifestyle and genes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.health.noncommunicable.s2"
+   ]
+  },
+  {
+   "claim": "An organism's genome and its environment together decide how it develops.",
+   "on": "The genome is all of an organism's DNA; genes code for proteins, and alleles are dominant or recessive.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.inherit.genome.s4"
+   ]
+  },
+  {
+   "claim": "The rate of photosynthesis is limited by whichever of light, carbon dioxide or temperature is in shortest supply; photosynthesis makes the food and biomass for nearly all life.",
+   "on": "Photosynthesis makes glucose and oxygen from carbon dioxide and water using light; its rate is limited by light, carbon dioxide and temperature.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.photo.photo.s3",
+    "dfe.sc.b.photo.photo.s4",
+    "dfe.sc.b.photo.photo.s5",
+    "dfe.sc.b.photo.photo.s2",
+    "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s6"
+   ]
+  },
+  {
+   "claim": "Diffusion moves substances down a concentration gradient, osmosis moves water across a membrane, active transport moves against a gradient using energy.",
+   "on": "Substances move into and out of cells by diffusion, osmosis and active transport.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.b.trans.cells.s1"
+   ]
+  },
+  {
+   "claim": "Enzymes are the catalysts of living things.",
+   "on": "A rate of reaction graph is steepest at the start; more particles, faster particles or more surface mean more successful collisions; a catalyst lowers the activation energy and is not used up.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.c.rate.rate.s9",
+    "dfe.sc.c.rate.rate.s10"
+   ]
+  },
+  {
+   "claim": "Unstable nuclei emit alpha, beta, gamma or neutrons; half-life is the time for half to decay, and its length decides how long a source is hazardous.",
+   "on": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.atomic.radiation.s2",
+    "dfe.sc.p.atomic.radiation.s4",
+    "dfe.sc.p.atomic.hazards.s1"
+   ]
+  },
+  {
+   "claim": "Efficiency = useful energy out ÷ total energy in, raised by insulating and lubricating.",
+   "on": "Energy is conserved but some is dissipated as waste; efficiency is useful output over total input; energy resources are renewable or not.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.energy.efficiency.s4"
+   ]
+  },
+  {
+   "claim": "Typical speeds: sound in air 330 m/s, wind about 5–20 m/s, running 3 m/s.",
+   "on": "Speeds are found by measuring distance and time, and typical speeds are about 1.5 m/s walking, 3 m/s cycling and 20 m/s by car.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.p.forces.motion.s2"
+   ]
+  },
+  {
+   "claim": "Percentage yield = actual ÷ theoretical yield × 100; atom economy = mass of the wanted product ÷ total mass of products × 100, and a route is chosen for yield, economy, rate and cost.",
+   "on": "Percentage yield and atom economy measure how much useful product a reaction makes.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s1",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s2",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s3",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s4",
+    "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s5"
+   ]
+  },
+  {
+   "claim": "Speed, tiredness, drink, worn brakes and wet roads lengthen stopping distance.",
+   "on": "Stopping distance is thinking distance plus braking distance, both longer at higher speed.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s2"
+   ]
+  },
+  {
+   "claim": "Organisms change and are changed by their environment; toxic materials build up along food chains.",
+   "on": "An ecosystem is organised in levels: individuals, populations, communities; organisms compete and depend on each other.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s3"
+   ]
+  },
+  {
+   "claim": "A body stays at constant temperature when it absorbs and emits radiation at the same rate.",
+   "on": "In order of frequency the spectrum runs radio, microwave, infrared, visible, ultraviolet, X-rays, gamma rays; substances absorb, transmit, refract or reflect each differently; all bodies emit radiation that depends on their temperature.",
+   "rule": "the topic's statement, said",
+   "cites": [
+    "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s2"
+   ]
   }
  ]
 }
