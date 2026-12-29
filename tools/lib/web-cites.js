@@ -5,9 +5,10 @@
    two steps (two routes for one statement). `cites` is never in a step's record, so a source never moves a step. */
 'use strict';
 const WC = require('./web-core.js');
-const TREE = 'data/curriculum/uk/maths.json';
+const UK = 'data/curriculum/uk/', TREES = require('fs').readdirSync(require('path').join(__dirname, '..', '..', UK)).filter(f => f.endsWith('.json')).sort().map(f => UK + f), TREE = TREES.join(', '); /* every subject tree a step may cite */
 function index(read, steps) {
-  const T = JSON.parse(read(TREE)), node = new Map((T.nodes || []).map(n => [n.id, n])), by = new Map(), faults = [];
+  const node = new Map(), by = new Map(), faults = [];
+  TREES.forEach(f => (JSON.parse(read(f)).nodes || []).forEach(n => node.set(n.id, n)));
   steps.forEach(s => (s.cites || []).forEach(c => { const at = (s.file || '') + ': ' + JSON.stringify(WC.norm(s.claim));
     if (!node.has(c)) return faults.push(at + ' cites ' + c + ', which no node of ' + TREE + ' is');
     if (by.has(c)) return faults.push(c + ' is cited by two steps; one statement, one step');
@@ -22,4 +23,4 @@ function link(I, questions) {
     if (!ks.length) return none++; ks.forEach(k => (out[k] = out[k] || []).push(q.row_id)); });
   return { steps: out, none };
 }
-module.exports = { TREE, index, link };
+module.exports = { TREE, TREES, index, link };
