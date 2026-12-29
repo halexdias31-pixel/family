@@ -313,13 +313,14 @@ function markRule_(rule, given, x, or, D, source) {
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
   if (type === 'sum') return /\bfrom\b/i.test(body) ? markSumFrom_(body, given, of) : markNumbers_('sum ' + body, given, x, of);
   if (type === 'equiv' || type === 'simplest') return markAlgebra_(type, body, given, of); /* js/shared-marking.js: exact normal form and values both, else null */
+  if (type === 'corners') return markCorners_(body, given, of);
   if (type === 'set' || type === 'ordered') { const r = markTasks_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in markRows whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
-const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D) || markExprKey_(x, D); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D) || markExprKey_(x, D) || markCornersKey_(x); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
 /* AN EXPRESSION KEY IN ANY EQUAL, SIMPLIFIED FORM (markRows `compute` rows of op expression: "find an expression for", "the nth term"):
    the scheme's key, where it is algebra in the question's own letters and simplified itself, gives `rule: simplest tidy K`: an equal answer
@@ -331,6 +332,27 @@ function markExprKey_(x, D) {
   const k = markAlgText_(String(x.answer).split(/&mdash;|—/)[0]); if (!k || /[a-z]{2}/i.test(k.replace(/\s+/g, ''))) return null;
   const e = algParse_(k); if (!e) return null; const vs = [...algVars_(e)]; if (!vs.length || vs.some(v => /[gmslphij]/.test(v) && !new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(t))) return null;
   const R = markAlgebra_('simplest', 'tidy ' + k, k, 1); return R && R.marks === 1 ? 'rule: simplest tidy ' + k : null;
+}
+/* A SHAPE GIVEN BY ITS CORNERS (owner.json "Marking coverage": a rotated, enlarged, reflected or translated shape, a region, keyed by its
+   vertices): the key's own words before its explanation name a shape and three or more corners (x, y), every bracket in them a pair read
+   exactly (whole, decimal or a/b numbers), no plotted points, curve or joined line (their order or path matters). It gives `rule: corners`:
+   a typed answer naming the same corners, in any order, is full; any other set of pairs is 0; no pair typed can not be marked yet. because: owner */
+const markPairText_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&minus;|[\u2212\u2013]/g, '-').replace(MARK_SLASH, '/');
+const MARK_PAIR = /\(\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*,\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*\)/g;
+const markPairNum_ = t => { const m = /^(-?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(t.replace(/\s+/g, '')); return m && (m[3] == null || +m[3]) ? (m[1] ? -1 : 1) * m[2] / (m[3] == null ? 1 : +m[3]) : null; };
+const markPairsOf_ = s => [...markPairText_(s).matchAll(MARK_PAIR)].map(m => [markPairNum_(m[1]), markPairNum_(m[2])]);
+function markCornersKey_(x) {
+  if (!x || x.answer == null || x.draw_answer) return null; const h = markPairText_(markKeyHead_(x.answer));
+  if (!/\b(?:vertices|corners|triangle|quadrilateral|square|rectangle|trapezium|kite|parallelogram|shape|region)\b/i.test(h) || /\b(?:plot\w*|curve|through|joine?d?|joining|lines?|points?|arrow|graph)\b/i.test(h)) return null;
+  const P = markPairsOf_(h); if (P.length < 3 || (h.match(/\(/g) || []).length !== P.length || P.some(p => p[0] == null || p[1] == null)) return null;
+  const k = P.map(p => p.join(',')); return new Set(k).size === k.length ? 'rule: corners ' + k.join('/') : null;
+}
+function markCorners_(body, given, of) {
+  const K = String(body).trim().split('/').map(p => p.split(',').map(Number)); if (K.length < 3 || K.some(p => p.length !== 2 || p.some(isNaN))) return null;
+  const G = markPairsOf_(given); if (!G.length) return null; if (G.some(p => p[0] == null || p[1] == null)) return null; /* a pair not read exactly: not sure */
+  const left = K.slice(), same = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const ok = G.length === K.length && G.every(g => { const i = left.findIndex(k => same(k, g)); if (i < 0) return false; left.splice(i, 1); return true; });
+  return { marks: ok ? of : 0, of, met: ok ? ['the corners ' + K.map(p => '(' + p.join(', ') + ')').join(', ')] : [], missed: ok ? [] : ['the corners ' + K.map(p => '(' + p.join(', ') + ')').join(', ')] };
 }
 /* AN EQUAL ANSWER TO AN ALGEBRA KEY GETS THE MARK (owner, 14 Dec: 2(x + 1) for 2x + 2; no AI; never a wrong score): where a question has a
    plain key in algebra and no rule, each letter of the key a variable the question writes in italics (<i>x</i>: never a unit, J or m) and the
@@ -691,7 +713,7 @@ function markAnswerAs_(x, given, verdict, A, D) {
   if (markKeyFirm_(x[A.key], x[A.accept], A.or)) return false;
   const W = markWordsOr_(x, A, g, D); return W ? W.marks * 2 >= W.of : null; /* a written scheme, not a firm key: marked by its words (js/mark-words.js) */
 }
-if (typeof module !== 'undefined') module.exports = { markChoice_, markChoices_, markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markChoice_, markCornersKey_, markCorners_, markChoices_, markReadings_, markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* A CALCULATION SHOWN in typed working: its numbers and operation (either order where the operation allows), or its result written as `= r`. */
 function markShows_(typed) {
   const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(MARK_TIMES_X_, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
