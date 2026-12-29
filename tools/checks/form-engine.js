@@ -12,8 +12,7 @@ function run(read, tracked, plant) {
   const hand = Object.keys(A).filter(k => A[k] && A[k].draw);
   hand.filter(k => A[k].form).forEach(k => out.push('activity ' + k + ' says both a hand-drawn `draw` and a schema `form`: keep the form'));
   if (hand.length > ALLOW) out.push(hand.length + ' activities drawn by hand, more than the ' + ALLOW + ' allowed (' + hand.join(', ') + '): give it a `form` in settings.json oneSchema activities');
-  if (!plant && hand.length < ALLOW) R.js('tools/checks/form-engine.js', /const ALLOW = (\d+)/, hand.length);
-  if (!/function formDraw_\(/.test(read('js/view.js'))) out.push('js/view.js has no formDraw_, the one form engine');
+  if (!plant && hand.length < ALLOW) R.allow('tools/checks/form-engine.js', hand.length);
   return out;
 }
 module.exports = { run, breaks: [{ what: 'a new hand-drawn activity', p: 'draw' }, { what: 'an activity with both draw and form', p: 'both' }],

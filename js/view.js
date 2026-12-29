@@ -52,19 +52,6 @@ const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden'
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
    row of their own, until the real values come; the one placeholder for any value of any kind. tools/checks/pending-one.js. because: should.now */
 const pending_ = (n = 8) => pill_('row', { html: Array.from({ length: Math.max(1, n) }, (_, i) => pill_('pending', { text: '\u00a0'.repeat(6 + (i * 7) % 9) /* a tag's own line and a plausible width, each its own */ })) });
-/* THE ONE FORM ENGINE (owner, One schema: "one engine draws every Finder step, card and form from the schema"): an activity's `form` in the
-   schema is a tree of pills ({ pill, attrs, html, text, data, on, join }), drawn by the one pill; a value { from: f } is the task's own detail f.
-   No activity draws its form by hand where this can (tools/checks/form-engine.js, a ratchet). because: should.once */
-function formDraw_(s, x) {
-  if (Array.isArray(s)) return s.map(p => formDraw_(p, x)).join('');
-  if (!s || typeof s !== 'object') return String(s == null ? '' : s);
-  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
-  Object.keys(s).forEach(k => { if (k !== 'pill') o[k] = s[k]; });
-  if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
-  if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
-  if (s.text !== undefined) o.text = v(s.text);
-  return pill_(s.pill, o);
-}
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
@@ -86,6 +73,19 @@ function pill_(is, o) {
      organiser): an input of type file is a tag saying its own label, the input inside it, hidden (a tap on a label opens its input). tools/checks/file-tag.js */
   if (d[0] === 'input' && a.type === 'file') return '<label class="pill file-pick">' + esc(String(a['aria-label'] || sayRaw_({ w: 'upload' }))) + '<input' + at + ' hidden></label>';
   return '<' + d[0] + at + (bar !== inner ? ' aria-label="' + inner + '"' : '') + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + bar + '</' + d[0] + '>');
+}
+/* THE ONE FORM ENGINE (owner, One schema: "one engine draws every Finder step, card and form from the schema"): an activity's `form` in the
+   schema is a tree of pills ({ pill, attrs, html, text, data, on, join }), drawn by the one pill; a value { from: f } is the task's own detail f.
+   No activity draws its form by hand where this can (tools/checks/form-engine.js, a ratchet). because: should.once */
+function formDraw_(s, x) {
+  if (Array.isArray(s)) return s.map(p => formDraw_(p, x)).join('');
+  if (!s || typeof s !== 'object') return String(s == null ? '' : s);
+  const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
+  Object.keys(s).forEach(k => { if (k !== 'pill') o[k] = s[k]; });
+  if (s.attrs) o.attrs = Object.fromEntries(Object.entries(s.attrs).map(([k, t]) => [k, v(t)]));
+  if (s.html !== undefined) o.html = Array.isArray(s.html) ? s.html.map(p => formDraw_(p, x)) : formDraw_(s.html, x);
+  if (s.text !== undefined) o.text = v(s.text);
+  return pill_(s.pill, o);
 }
 /* THE ONE CARD (owner, point 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
