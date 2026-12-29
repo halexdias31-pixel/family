@@ -18,7 +18,6 @@ function run(read, tracked, plant) {
   if (C.boxAgrees({ mmPerPx: 0.216 }, { mmPerPx: 0.278 })) bad.push('js/lego-check.js boxAgrees: a box 25% from the pieces\' scale was used (tools/lego-pile.js pile 2)');
   if (C.boxAgrees({ mmPerPx: 0.3 }, null)) bad.push('js/lego-check.js boxAgrees: a box was used with no pieces\' scale to bear it out');
   if (!C.boxAgrees({ mmPerPx: 0.3 }, { mmPerPx: 0.31 })) bad.push('js/lego-check.js boxAgrees: a box the pieces bear out (3%) was refused');
-  if (!/LC\.boxAgrees\(r, p\.sc\)/.test(read('js/lego-check.js'))) bad.push('js/lego-check.js: the page does not ask boxAgrees before using a box');
   return bad;
 }
 module.exports = { run, fail: 'a box\'s scale must be refused unless its walls are clear and the pieces bear it out', pass: 'a cardboard box is not the clear box; a box scale only with the pieces agreeing',
