@@ -20,7 +20,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | maths questions tagged | 22601 of 25313 | 22601 of 25313 |
-| distinct nodes tagged | 2552 | 2552 |
+| distinct nodes tagged | 2555 | 2555 |
 | generated questions | 3254 | 3254 |
 
 ### split (340)
@@ -710,7 +710,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 32018 of 41439 | 32018 of 41439 |
-| distinct nodes tagged | 2552 | 2552 |
+| distinct nodes tagged | 2555 | 2555 |
 | generated questions | 6692 | 6692 |
 
 ### split (794)
@@ -2173,7 +2173,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | english questions tagged | 21128 of 22080 | 21128 of 22080 |
-| distinct nodes tagged | 2552 | 2552 |
+| distinct nodes tagged | 2555 | 2555 |
 | generated questions | 6256 | 6256 |
 
 ### split (342)
@@ -2852,6 +2852,108 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.reading-comprehension-and-readin.s4` comparing texts: comparing and contrasting texts studied, referring where relevant to theme, characterisation, context (where known), style and literary quality; comparing two texts critically with respect to the above. (gcse-literature: Reading comprehension and reading critically)
 - `dfe.en.x.writing.s24` producing clear and coherent text: writing effectively about literature for a range of purposes such as: to describe, explain, summarise, argue, analyse and evaluate; discussing and maintaining a point of view; selecting and emphasising key points; using relevant quotation and using detailed textual references (gcse-literature: Writing)
 - `dfe.en.x.writing.s25` accurate Standard English: accurate spelling, punctuation and grammar. (gcse-literature: Writing)
+
+## history
+
+| | Count |
+|---|---|
+| Hand-built nodes | 40 |
+| Generated nodes | 40 (ids kept from the hand tree: 40) |
+| identical | 0 |
+| renamed | 0 |
+| merged | 0 |
+| split | 40 |
+| missing | 0 |
+| headings no hand node cites | 35 |
+
+Question tagging and generated questions (tools/lib/curriculum.js assign and tools/lib/qgen.js emit on the live files, then with this subject's nodes replaced by the generated ones and every map kept where its node keeps its id):
+
+| | Before (hand) | After (generated) |
+|---|---|---|
+| history questions tagged | 260 of 260 | 260 of 260 |
+| distinct nodes tagged | 2555 | 2555 |
+| generated questions | 0 | 0 |
+
+### split (40)
+
+- `dfe.hi.x.key-stage-1` Key stage 1 → "Key stage 1"
+- `dfe.hi.x.key-stage-1.s1` changes within living memory. Where appropriate, these should be used to reveal aspects of change in national life → "Key stage 1"
+- `dfe.hi.x.key-stage-1.s2` events beyond living memory that are significant nationally or globally [for example, the Great Fire of London, the first aeroplane flight or events commemorated through festivals or anniversaries] → "Key stage 1"
+- `dfe.hi.x.key-stage-1.s3` the lives of significant individuals in the past who have contributed to national and international achievements. Some should be used to compare aspects of life in different periods [for example, Elizabeth I and Queen Victoria, Christopher Columbus and Neil Armstrong, William Caxton and Tim Berners-Lee, Pieter Bruegel the Elder and LS Lowry, Rosa Parks and Emily Davison, Mary Seacole and/or Florence Nightingale and Edith Cavell] → "Key stage 1"
+- `dfe.hi.x.key-stage-1.s4` significant historical events, people and places in their own locality. → "Key stage 1"
+- `dfe.hi.x.key-stage-2` Key stage 2 → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s1` changes in Britain from the Stone Age to the Iron Age → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s2` the Roman Empire and its impact on Britain → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s3` Britain’s settlement by Anglo-Saxons and Scots → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s4` the Viking and Anglo-Saxon struggle for the Kingdom of England to the time of Edward the Confessor → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s5` a local history study → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s6` a study of an aspect or theme in British history that extends pupils’ chronological knowledge beyond 1066 → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s7` the achievements of the earliest civilizations – an overview of where and when the first civilizations appeared and a depth study of one of the following: Ancient Sumer; The Indus Valley; Ancient Egypt; The Shang Dynasty of Ancient China → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s8` Ancient Greece – a study of Greek life and achievements and their influence on the western world → "Key stage 2"
+- `dfe.hi.x.key-stage-2.s9` a non-European society that provides contrasts with British history – one study chosen from: early Islamic civilization, including a study of Baghdad c. AD 900; Mayan civilization c. AD 900; Benin (West Africa) c. AD 900-1300. → "Key stage 2"
+- `dfe.hi.x.key-stage-3` Key stage 3 → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s1` the development of Church, state and society in Medieval Britain 1066-1509 → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s2` the development of Church, state and society in Britain 1509-1745 → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s3` ideas, political power, industry and empire: Britain, 1745-1901 → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s4` challenges for Britain, Europe and the wider world 1901 to the present day → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s5` a local history study → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s6` the study of an aspect or theme in British history that consolidates and extends pupils’ chronological knowledge from before 1066 → "Key stage 3"
+- `dfe.hi.x.key-stage-3.s7` at least one study of a significant society or issue in world history and its interconnections with other world developments [for example, Mughal India 1526-1857; China’s Qing dynasty 1644-1911; Changing Russian empires c.1800-1989; USA in the 20 Century]. → "Key stage 3"
+- `dfe.hi.x.scope-of-study` Scope of study → "Scope of study"
+- `dfe.hi.x.scope-of-study.s1` from three eras: Medieval (500-1500), Early Modern (1450-1750) and Modern (1700-present day) → "Scope of study"
+- `dfe.hi.x.scope-of-study.s2` on three time scales: short (depth study), medium (period study) and long (thematic study) → "Scope of study"
+- `dfe.hi.x.scope-of-study.s3` on three geographical contexts: a locality (the historic environment); British; and European and / or wider world settings → "Scope of study"
+- `dfe.hi.x.scope-of-study.s4` at least one British depth study chosen from the historical eras defined above → "Scope of study"
+- `dfe.hi.x.scope-of-study.s5` at least one European or wider world depth study chosen from the historical eras defined above. This should focus on the history of a nation or group of peoples or on international relations between several nations. It must not merely study British overseas involvements → "Scope of study"
+- `dfe.hi.x.scope-of-study.s6` a period study into British, European or wider world history from any one of the historical eras defined above. One depth study may be from the same era as the period study → "Scope of study"
+- `dfe.hi.x.scope-of-study.s7` the historic environment through the study of a particular site in its historical context → "Scope of study"
+- `dfe.hi.x.scope-of-study.s8` one thematic study involving the study of people, events and developments drawn from all three eras defined above. Where appropriate, it may also draw on earlier times → "Scope of study"
+- `dfe.hi.x.historical-knowledge-understandi` Historical knowledge, understanding and method → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s1` knowledge and understanding of the key features and characteristics of the periods studied: the chronology, individuals, events, developments and issues in the specified content → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s2` understanding and appropriate use in context of historical terms including first order historical concepts such as ‘constitution’, ‘nation’, ‘revolution’, ‘society’ → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s3` the ability to create their own structured accounts, selecting organising and communicating their knowledge and understanding in written narratives, descriptions and analyses, reaching substantiated conclusions when appropriate → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s4` understanding of the key features and characteristics of the periods studied in relation to second order historical concepts of continuity, change, cause, consequence, significance and similarity and difference within situations → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s5` understanding of the relationships between different aspects within the periods studied, making connections, drawing contrasts and analysing trends. Examples of the related aspects include all or some of the following examples: between local, regional, national and international history; between cultural, economic, social, political, religious and military history; and between short and long term timescales → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s6` the ability to understand and use critically and constructively a range of contemporary source material appropriate to the period (including written historical sources whose precise provenance is given) to frame their own valid historical questions and make their own valid historical claims → "Historical knowledge, understanding and method"
+- `dfe.hi.x.historical-knowledge-understandi.s7` understanding of how evidence is used rigorously to make historical claims, discerning how and why different interpretations of the past have been constructed → "Historical knowledge, understanding and method"
+
+### headings no hand node cites (35)
+
+- `dfe.hi.x.key-stage-1.s1` changes within living memory. Where appropriate, these should be used to reveal aspects of change in national life (nc-ks1: Key stage 1)
+- `dfe.hi.x.key-stage-1.s2` events beyond living memory that are significant nationally or globally [for example, the Great Fire of London, the first aeroplane flight or events commemorated through festivals or anniversaries] (nc-ks1: Key stage 1)
+- `dfe.hi.x.key-stage-1.s3` the lives of significant individuals in the past who have contributed to national and international achievements. Some should be used to compare aspects of life in different periods [for example, Elizabeth I and Queen Victoria, Christopher Columbus and Neil Armstrong, William Caxton and Tim Berners-Lee, Pieter Bruegel the Elder and LS Lowry, Rosa Parks and Emily Davison, Mary Seacole and/or Florence Nightingale and Edith Cavell] (nc-ks1: Key stage 1)
+- `dfe.hi.x.key-stage-1.s4` significant historical events, people and places in their own locality. (nc-ks1: Key stage 1)
+- `dfe.hi.x.key-stage-2.s1` changes in Britain from the Stone Age to the Iron Age (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s2` the Roman Empire and its impact on Britain (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s3` Britain’s settlement by Anglo-Saxons and Scots (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s4` the Viking and Anglo-Saxon struggle for the Kingdom of England to the time of Edward the Confessor (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s5` a local history study (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s6` a study of an aspect or theme in British history that extends pupils’ chronological knowledge beyond 1066 (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s7` the achievements of the earliest civilizations – an overview of where and when the first civilizations appeared and a depth study of one of the following: Ancient Sumer; The Indus Valley; Ancient Egypt; The Shang Dynasty of Ancient China (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s8` Ancient Greece – a study of Greek life and achievements and their influence on the western world (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-2.s9` a non-European society that provides contrasts with British history – one study chosen from: early Islamic civilization, including a study of Baghdad c. AD 900; Mayan civilization c. AD 900; Benin (West Africa) c. AD 900-1300. (nc-ks2: Key stage 2)
+- `dfe.hi.x.key-stage-3.s1` the development of Church, state and society in Medieval Britain 1066-1509 (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s2` the development of Church, state and society in Britain 1509-1745 (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s3` ideas, political power, industry and empire: Britain, 1745-1901 (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s4` challenges for Britain, Europe and the wider world 1901 to the present day (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s5` a local history study (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s6` the study of an aspect or theme in British history that consolidates and extends pupils’ chronological knowledge from before 1066 (nc-ks3: Key stage 3)
+- `dfe.hi.x.key-stage-3.s7` at least one study of a significant society or issue in world history and its interconnections with other world developments [for example, Mughal India 1526-1857; China’s Qing dynasty 1644-1911; Changing Russian empires c.1800-1989; USA in the 20 Century]. (nc-ks3: Key stage 3)
+- `dfe.hi.x.scope-of-study.s1` from three eras: Medieval (500-1500), Early Modern (1450-1750) and Modern (1700-present day) (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s2` on three time scales: short (depth study), medium (period study) and long (thematic study) (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s3` on three geographical contexts: a locality (the historic environment); British; and European and / or wider world settings (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s4` at least one British depth study chosen from the historical eras defined above (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s5` at least one European or wider world depth study chosen from the historical eras defined above. This should focus on the history of a nation or group of peoples or on international relations between several nations. It must not merely study British overseas involvements (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s6` a period study into British, European or wider world history from any one of the historical eras defined above. One depth study may be from the same era as the period study (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s7` the historic environment through the study of a particular site in its historical context (gcse: Scope of study)
+- `dfe.hi.x.scope-of-study.s8` one thematic study involving the study of people, events and developments drawn from all three eras defined above. Where appropriate, it may also draw on earlier times (gcse: Scope of study)
+- `dfe.hi.x.historical-knowledge-understandi.s1` knowledge and understanding of the key features and characteristics of the periods studied: the chronology, individuals, events, developments and issues in the specified content (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s2` understanding and appropriate use in context of historical terms including first order historical concepts such as ‘constitution’, ‘nation’, ‘revolution’, ‘society’ (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s3` the ability to create their own structured accounts, selecting organising and communicating their knowledge and understanding in written narratives, descriptions and analyses, reaching substantiated conclusions when appropriate (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s4` understanding of the key features and characteristics of the periods studied in relation to second order historical concepts of continuity, change, cause, consequence, significance and similarity and difference within situations (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s5` understanding of the relationships between different aspects within the periods studied, making connections, drawing contrasts and analysing trends. Examples of the related aspects include all or some of the following examples: between local, regional, national and international history; between cultural, economic, social, political, religious and military history; and between short and long term timescales (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s6` the ability to understand and use critically and constructively a range of contemporary source material appropriate to the period (including written historical sources whose precise provenance is given) to frame their own valid historical questions and make their own valid historical claims (gcse: Historical knowledge, understanding and method)
+- `dfe.hi.x.historical-knowledge-understandi.s7` understanding of how evidence is used rigorously to make historical claims, discerning how and why different interpretations of the past have been constructed (gcse: Historical knowledge, understanding and method)
 
 ## The switch
 

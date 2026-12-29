@@ -157,6 +157,58 @@
       "bytes": 102507,
       "text_sha256": "d6d9b8d36e72755a82c20997c6659deb094af0980dd53cab8d68c45ae3debd29",
       "fetched": "2026-11-30"
+    },
+    "history-nc-ks1": {
+      "subject": "history",
+      "doc": "nc-ks1",
+      "title": "National curriculum in England: history programmes of study, key stages 1 and 2 (DfE, 2013), key stage 1",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7c2917e5274a1f5cc762cf/PRIMARY_national_curriculum_-_History.pdf",
+      "file": "history-nc-ks12.tsv",
+      "layout": "nc-ks1-history",
+      "sha256": "a59a07351d86daea49341aa97396ea18540b7a110b934fef5e7bc610a29185c2",
+      "bytes": 135965,
+      "text_sha256": "8c930cdf5c1c5c4b923e48891a5792236b436fc2305ad013dba34137f0d0ce5f",
+      "fetched": "2026-12-29"
+    },
+    "history-nc-ks2": {
+      "subject": "history",
+      "doc": "nc-ks2",
+      "title": "National curriculum in England: history programmes of study, key stages 1 and 2 (DfE, 2013), key stage 2",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7c2917e5274a1f5cc762cf/PRIMARY_national_curriculum_-_History.pdf",
+      "file": "history-nc-ks12.tsv",
+      "layout": "nc-ks2-history",
+      "sha256": "a59a07351d86daea49341aa97396ea18540b7a110b934fef5e7bc610a29185c2",
+      "bytes": 135965,
+      "text_sha256": "8c930cdf5c1c5c4b923e48891a5792236b436fc2305ad013dba34137f0d0ce5f",
+      "fetched": "2026-12-29"
+    },
+    "history-nc-ks3": {
+      "subject": "history",
+      "doc": "nc-ks3",
+      "title": "National curriculum in England: history programme of study, key stage 3 (DfE, 2013)",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-history-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7c66d740f0b626628abcdd/SECONDARY_national_curriculum_-_History.pdf",
+      "file": "history-nc-ks3.tsv",
+      "layout": "nc-ks3-history",
+      "sha256": "9048c2a7f86bac58b5794bd9f570d3507e02b076f00275846eeae6f091d04c3a",
+      "bytes": 136432,
+      "text_sha256": "fe44e326f761a8972ec21ec347df5ebe7231c4a776fa9e88bc61a4c4cd1f2e73",
+      "fetched": "2026-12-29"
+    },
+    "history-gcse": {
+      "subject": "history",
+      "doc": "gcse",
+      "title": "History GCSE subject content (DfE, April 2014, DFE-00346-2014)",
+      "url": "https://www.gov.uk/government/publications/gcse-history",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7ef7ad40f0b6230268ca9a/history_GCSE_formatted.pdf",
+      "file": "history-gcse.tsv",
+      "layout": "gcse-history",
+      "sha256": "5876104c5aea578b7d2f431e59412db23870aa2d8749a88123531722356f4100",
+      "bytes": 161910,
+      "text_sha256": "6942c3259dcfb0346478572a8f58c44150db84b3471a34e3c9a44443bb812933",
+      "fetched": "2026-12-29"
     }
   },
   "layouts": {
@@ -183,6 +235,12 @@
         "KS4",
         "GCSE Language",
         "GCSE Literature"
+      ],
+      "history": [
+        "KS1",
+        "KS2",
+        "KS3",
+        "GCSE"
       ]
     },
     "layouts": {
@@ -1031,6 +1089,149 @@
         "levels": {
           "all": [
             "GCSE Literature"
+          ]
+        }
+      },
+      "nc-ks1-history": {
+        "begin": "^Key stage 1$",
+        "beginBold": true,
+        "end": "^Key stage 2$",
+        "endBold": true,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "left": [
+                115,
+                160
+              ]
+            },
+            "role": "skip"
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS1"
+          ]
+        }
+      },
+      "nc-ks2-history": {
+        "begin": "^Key stage 2$",
+        "beginBold": true,
+        "end": "^© Crown copyright",
+        "endBold": false,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "left": [
+                115,
+                160
+              ]
+            },
+            "role": "skip"
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS2"
+          ]
+        }
+      },
+      "nc-ks3-history": {
+        "begin": "^Key stage 3$",
+        "beginBold": true,
+        "end": "^© Crown copyright",
+        "endBold": false,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "left": [
+                115,
+                160
+              ]
+            },
+            "role": "skip"
+          },
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "KS3"
+          ]
+        }
+      },
+      "gcse-history": {
+        "begin": "^Subject content$",
+        "beginBold": true,
+        "end": "^© Crown copyright",
+        "endBold": false,
+        "minSize": 16,
+        "lineTol": 4,
+        "lines": [
+          {
+            "if": {
+              "bold": true,
+              "size": [
+                20,
+                22
+              ]
+            },
+            "role": "heading",
+            "depth": 0
+          }
+        ],
+        "statement": {
+          "start": "^[\\uf0a7\\u2022]\\s*"
+        },
+        "levels": {
+          "all": [
+            "GCSE"
           ]
         }
       }
@@ -1906,6 +2107,37 @@
           "Detailed study",
           "Reading comprehension and reading critically",
           "Writing"
+        ],
+        "groups": [],
+        "skills": []
+      }
+    },
+    "history": {
+      "nc-ks1": {
+        "cite": [
+          "Key stage 1"
+        ],
+        "groups": [],
+        "skills": []
+      },
+      "nc-ks2": {
+        "cite": [
+          "Key stage 2"
+        ],
+        "groups": [],
+        "skills": []
+      },
+      "nc-ks3": {
+        "cite": [
+          "Key stage 3"
+        ],
+        "groups": [],
+        "skills": []
+      },
+      "gcse": {
+        "cite": [
+          "Scope of study",
+          "Historical knowledge, understanding and method"
         ],
         "groups": [],
         "skills": []
