@@ -18,5 +18,5 @@ const rows = () => [].concat(...books().map((b, n) => b.parts.map(([say, id], i)
 /* a book's words: each chapter's lines, its source and licence last (attribution on every page read). */
 const words = b => { const L = T.chapters(b), src = (b.sources || [b]);
   return Object.fromEntries(b.parts.map(([say, id], i) => { const s = src.find(x => !x.poem || say.indexOf(x.poem + ',') === 0) || src[0];
-    return [String(id), { text: (L[i] || []).join('\n') + '\nSource: ' + s.url + ' (' + s.licence + ')' }]; })); };
+    return [String(id), { text: (L[i] || []).join('\n') + '\nSource: ' + require('./shown-url.js')(s.url) + ' (' + s.licence + ')' }]; })); };
 module.exports = { texts, books, rows, words };

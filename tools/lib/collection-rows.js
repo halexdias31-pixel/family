@@ -37,7 +37,7 @@ function rows(c) { const C = c.collection, key = 'row_id', used = new Set([key, 
     const notes = Object.keys(r).filter(f => !used.has(f) && !SKIP.has(f) && f !== (C.idFrom || key)).map(f => line(f, r[f])).filter(Boolean);
     /* A RECORD WITH A PICTURE WEARS IT (schema.json details.card `photo`: the one card's picture rule, js/shell.js cardPhoto_), its task detail `image`
        as Commons' own 330 px thumbnail (a size Commons lists: w.wiki/GHai) of the same file, and only with its licence and file page, which stay a line of its words */
-    if (C.image && r[C.image.url] && r[C.image.licence] && r[C.image.page]) { o.image = thumbOf(r[C.image.url]); notes.push('Picture: ' + r[C.image.url] + ' (' + r[C.image.licence] + '; ' + r[C.image.page] + ')'); }
+    if (C.image && r[C.image.url] && r[C.image.licence] && r[C.image.page]) { o.image = thumbOf(r[C.image.url]); notes.push('Picture: ' + require('./shown-url.js')(r[C.image.url]) + ' (' + r[C.image.licence] + '; ' + r[C.image.page] + ')'); }
     o._text = notes.join('\n'); /* its words, sent in its collection's words file (words), as a text's chapter is */
     return o; }); }
 /* a collection's words file key (index.gen), and its words: each record's notes by its id, as tools/lib/bible-rows.js gives a book's chapters;
