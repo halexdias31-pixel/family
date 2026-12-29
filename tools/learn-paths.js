@@ -73,7 +73,15 @@ async function walk() {
     Object.keys(c.f).forEach(k => { if (moves.indexOf(k) !== -1) return; const a = c.f[k]; cols[k] = [[...a.at.keys()].map(j => JSON.parse(j)), Array.from({ length: c.ids.size }, (_, p) => a.v[p] || 0)]; });
     return { file: s.file, sets: { sets: o, ids: [...c.ids.keys()], cols, moves } }; });
   LEARN.slices = {}; LEARN.sliceCounts = {}; DETAIL_PAINT_++;
-  const counts = { sets, live, sliceLive, moves, tried, lang, langTried };
+  /* EACH SHELF'S OWN VALUES (counts.json `shelves`, js/learn.js learnShelfOut_): for each book file of index.slim, each facet that does not move and
+     that every one of its records answers, the values they hold; an address choosing a value none holds never waits for that file. */
+  /* only a shelf read by the Finder alone: none whose rows the page reads beside it (a formula sheet, js/cheatsheet.js csSheets_; a work's title, js/view.js WORK_TITLES_) */
+  const beside = new Set(LEARN.books.filter(b => (typeof csSheets_ === 'function' && csSheets_().indexOf(b) !== -1) || b.writing).map(b => LEARN_SHELF_.get(b)));
+  const shelves = {}; { const by = {}; learnRows_().forEach(r => { const n = LEARN_SHELF_.get(r); if (n && !beside.has(n)) (by[n] = by[n] || []).push(recOf_(r, r.kind)); });
+    Object.keys(by).forEach(n => { const o = {}; facets.filter(f => sets[f.detail] && moves.indexOf(f.detail) === -1).forEach(f => { const v = new Set(); let all = true;
+      by[n].forEach(x => { const l = f.kinds && f.kinds.indexOf(detailKind_(x)) === -1 ? [] : detailOwn_(f, x); if (!l.length) all = false; l.forEach(t => v.add(t)); });
+      if (all) o[f.detail] = [...v].sort(); }); shelves[n] = o; }); }
+  const counts = { sets, live, sliceLive, moves, tried, lang, langTried, shelves };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */
   const shelf = kindSay_({ kind: 'task', activity: 'question' }), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)
