@@ -2,7 +2,7 @@
    storeImgKeep_, write-lock.gs): on a book() with a script cache, a request that read the whole tasks tab and wrote none of it keeps the image;
    the next reads it with no sheet call and the same rows; a store write (under its hold) puts a new stamp, so the next request reads the sheet and
    sees the write; a request that wrote the store keeps nothing; an image read before another request's write, kept after it, is never used; a
-   run that went ahead unlocked keeps nothing. Planted: no stamp on a hold's release; the tag taken at keep time; a writer keeping. because: should.safe */
+   run that went ahead unlocked keeps nothing. Only the kinds the request asked are kept; another kind is read from the sheet by its rows. Planted: no stamp on a hold's release; the tag taken at keep time; a writer keeping; every kind kept. because: should.safe */
 'use strict';
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book(), m = new Map(), out = [];
@@ -34,11 +34,18 @@ function faults(plant) {
   req(rows); req(rows); if (gets) out.push('the image was not kept again after the write (' + gets + ' sheet calls)');
   /* a read before another request's write, kept after it */
   gets = 0; $('requestFresh_(); STORE_WHOLE_ = true; storeImg_(TAB.tasks, ["note"]);');
-  B.$('(() => { const keep = { img: _cache["~img:" + TAB.tasks], seen: STORE_IMG_SEEN_ }; globalThis.__Y = keep; })()');
+  B.$('(() => { const keep = { img: _cache["~img:" + TAB.tasks], seen: STORE_IMG_SEEN_, asked: STORE_IMG_ASKED_ }; globalThis.__Y = keep; })()');
   $('requestFresh_(); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 3, ' + EX + ', [[\'{"v":"7"}\']]), { block: true });');
-  $('const y = globalThis.__Y; requestFresh_(); STORE_WHOLE_ = true; _cache["~img:" + TAB.tasks] = y.img; STORE_IMG_SEEN_ = y.seen; storeImgKeep_();');
+  $('const y = globalThis.__Y; requestFresh_(); STORE_WHOLE_ = true; _cache["~img:" + TAB.tasks] = y.img; STORE_IMG_SEEN_ = y.seen; STORE_IMG_ASKED_ = y.asked; storeImgKeep_();');
   const late = req(rows);
   if (!late.includes('b{"v":"7"}')) out.push('an image read before another request\'s write and kept after it was used: ' + late);
+  /* only the kinds asked are kept; another kind, asked after a kept hit, is read from the sheet, its own rows */
+  m.clear(); s.appendRow(row('c', '{"v":"3"}').map((x, i) => (V.HEAD.tasks[i] === 'kind' ? 'other' : x)));
+  req(rows); const kept = [...m.entries()].filter(([k]) => /^pay:img\|/.test(k)).map(([, v]) => v).join('');
+  if (kept.includes('{\\"v\\":\\"3\\"}') || kept.includes('"v\\":\\"3')) out.push('a kind no one asked for was kept in the image');
+  const other = req('storeImg_(TAB.tasks, ["note"]); return storeImg_(TAB.tasks, ["other"]).rows.filter(r => r.kind === "other").map(r => r.id + r.extras).join(" ");');
+  if (other !== 'c{"v":"3"}') out.push('a kind not in the kept image, asked after a hit, answered ' + JSON.stringify(other) + ' (its row from the sheet)');
+  if (!gets) out.push('a kind not in the kept image was not read from the sheet');
   /* a writing request keeps nothing; an unlocked run keeps nothing */
   m.clear(); req('storeImg_(TAB.tasks, ["note"]); withWriteLock_(() => tabPut_(SpreadsheetApp.openById("BOOK").getSheetByName(TAB.tasks), 2, ' + EX + ', [[\'{"v":"8"}\']]), { block: true }); return "";');
   if ([...m.keys()].some(k => /^pay:img\|/.test(k))) out.push('a request that wrote the store kept its image');
@@ -50,7 +57,8 @@ module.exports = { fail: 'the store\'s kept image can answer what the sheet no l
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'no stamp on a hold\'s release', code: 'storeStampNew_ = () => null;' },
     { what: 'the tag taken at keep time', code: 'const k0 = storeImgKeep_; storeImgKeep_ = () => { const c = payloadCache_(); STORE_IMG_SEEN_ = c.get(STORE_STAMP_) || STORE_IMG_SEEN_; return k0(); };' },
-    { what: 'a writer keeping', code: 'const k1 = storeImgKeep_; storeImgKeep_ = () => { STORE_WROTE_ = false; return k1(); };' }] };
+    { what: 'a writer keeping', code: 'const k1 = storeImgKeep_; storeImgKeep_ = () => { STORE_WROTE_ = false; return k1(); };' },
+    { what: 'every kind kept', code: 'const k2 = storeImgKeep_; storeImgKeep_ = () => { STORE_IMG_ASKED_ = new Proxy({}, { get: () => true }); return k2(); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('store-image-kept: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('store-image-kept: a planted break was not caught: ' + b.what));
   console.log('store-image-kept: ' + (f.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(f.length || miss.length ? 1 : 0); }
