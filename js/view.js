@@ -130,7 +130,7 @@ function svgOwn_(svg) {
     else if (/url\(/.test(a.value)) n.setAttribute(a.name, a.value.replace(re, (m, q, id) => (own.has(id) ? 'url(#' + id + sfx + ')' : m))); }));
 }
 /* A FIGURE'S WORDS STAY INSIDE IT (audit walk, 29 Dec: Read › Biology › Bioenergetics, the photosynthesis practical's "bubbles coun" and
-   "he lamp; the beaker of water keeps the he", 13 Read leaves in all): a label set in the site's one font runs wider than its figure's author
+   "he lamp; the beaker of water keeps the he", 13 Read leaves in all): a label set in the site's one font runs wider than its figure's maker
    measured, past the viewBox, and was cut. Once drawn, a figure whose words reach past its box is given a box that holds them (the figure a
    little smaller, every word whole). A card with a drawing pad open is left as it is: its strokes are in the figure's own box. Words under a
    transform are not measured. tools/checks/svg-fit.js */
