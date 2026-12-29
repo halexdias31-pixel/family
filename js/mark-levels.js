@@ -366,6 +366,11 @@ function markCorners_(body, given, of) {
 const markOwnWords_ = (x, given, A) => { const t = markAlgSpelt_(String(given).split('\n')[0]); return [markKeyHead_(x[A ? A.key : 'answer'])].concat(String(x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|')).some(f => markAlgSpelt_(markPlain_(f)) === t); };
 const MARK_FORM_ASK = /factori[sz]|expand|complet\w* the square|\bform\b|single fraction|\bsurds?\b|\bind(?:ex|ices)\b|\bpowers?\b|\bexact\b/i;
 const markAlgSpelt_ = s => String(s).replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, '').replace(/\^\((-?\d+)\)/g, '^$1').replace(/[−–]/g, '-').toLowerCase();
+/* THE ONE FORM A QUESTION ASKS, where it is factorise or expand alone (no "in the form", surds, indices, completing the square): else null */
+const markFormAsked_ = w => { if (/complet\w* the square|\bform\b|single fraction|\bsurds?\b|\bind(?:ex|ices)\b|\bpowers?\b|\bexact\b/i.test(w)) return null;
+  const fa = /factori[sz]/i.test(w), ex = /expand|multiply out/i.test(w); return fa && !ex ? 'factorise' : ex && !fa ? 'expand' : null; };
+/* the answer wholly in the other form: no bracket at all under factorise; a bracket times something under expand */
+const markFormOpposite_ = (f, g) => f === 'factorise' ? !/[()]/.test(g) && !/^\s*-?[\d.]*\s*[a-z]+(\^\d+)?\s*$/i.test(g) : /\)\s*[(a-z\d]|[a-z\d]\s*\(/i.test(g);
 function markEquivKey_(x, given) {
   if (!x || x.answer == null || !String(given || '').trim() || markRulesOf_(x).length) return undefined;
   const h = String(x.html || ''), w = markPlain_(h), k = markAlgText_(markKeyHead_(x.answer)); if (!k || /=|[a-z]{2}/i.test(k.replace(/\s+/g, ''))) return undefined;
@@ -373,7 +378,10 @@ function markEquivKey_(x, given) {
   const g = markAlgText_(String(given).split('\n')[0]); if (!g || !algParse_(g)) return undefined; /* not algebra: the plain key decides */
   if (markOwnWords_(x, given)) return true; /* the key's or an accept's own words, spelt another way (x ^2 for x^2, spaces): right */
   const Q = markAlgebra_('equiv', k, g, 1); if (Q && Q.marks === 0) return false; /* not equal: wrong whatever the words around it (3(2x − 5) + 1 holds the key's words, not its value) */
-  if (MARK_FORM_ASK.test(w)) return markAlgSpelt_(g) === markAlgSpelt_(k) ? true : undefined;
+  if (MARK_FORM_ASK.test(w)) { if (markAlgSpelt_(g) === markAlgSpelt_(k)) return true; const f = markFormAsked_(w); if (!f) return undefined;
+    const K = markAlgebra_('simplest', f + ' ' + k, k, 1); if (!K || K.marks !== 1) return undefined; /* the key itself in the form asked, or the plain key decides */
+    const R = markAlgebra_('simplest', f + ' ' + k, g, 1); if (R && R.marks === 1) return true; /* equal and in the form asked: (x + 3)(x − 3) for (x − 3)(x + 3) */
+    return R && R.marks === 0 && markFormOpposite_(f, g) ? false : undefined; } /* the opposite form (expanded under factorise, bracketed under expand) is a sure 0; part-way is left to the scheme */
   if (/simplif/.test(w)) { const K = markAlgebra_('simplest', 'tidy ' + k, k, 1); if (!K || K.marks !== 1) return undefined; const R = markAlgebra_('simplest', 'tidy ' + k, g, 1); return R && R.marks === 1 ? true : undefined; }
   return Q === null ? null : true;
 }
