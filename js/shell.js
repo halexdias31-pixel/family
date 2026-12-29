@@ -248,7 +248,8 @@ const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDE
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
 /* (each school detail read from its column as the row spells it, detailCol_: a card's `key_stage` is its keyStage; read by the detail's own name only, STA's KS2 English papers stated no stage and took both of SATs', KS1 too, live 26 Dec) */
-const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.steps || []).filter(f => f.school).map(f => { const c = detailCol_(f, x); return [].concat(c == null ? [] : x[c]).map(t => String(t).trim()); })).filter(Boolean))];
+let SCHOOL_AT_ = null, SCHOOL_STEPS_ = []; const schoolSteps_ = () => { const F = TASK_KINDS.steps || []; if (SCHOOL_AT_ !== F) { SCHOOL_AT_ = F; SCHOOL_STEPS_ = F.filter(f => f.school); } return SCHOOL_STEPS_; }; /* the school steps once a list of steps, not once a record */
+const schoolWords_ = x => [...new Set([].concat(...schoolSteps_().map(f => { const c = detailCol_(f, x); return [].concat(c == null ? [] : x[c]).map(t => String(t).trim()); })).filter(Boolean))];
 /* A STAGE IS ITS OWN COUNTRY'S WORD (owner, 26 Dec: key stage is a UK term, never above or under Brazil): with a country other than the UK
    chosen, a record's school words are that country's own (settings.json iscedLevels school.<country>): its stage from the years its skills
    name (a BNCC code EFnn is the nn-th ano, EM the Ensino Médio), a level only one of that country's (levels `country`); no UK stage, exam or
@@ -451,7 +452,9 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.de
    parent) is a choice in the row, plain, as every Finder choice is; only a task with nothing under it is a card. tools/checks/body-content.js and one-card.js. because: site.form */
 /* A COLLECTION, BY THE DATA (owner, 7 Dec: a worksheet drawn as a card): a record of a kind some library joins onto its children (kinds.json
    `library` `joined.kind`: a paper onto its questions, by paper_id) holds other tasks. It shapes the Finder's choices; it is never a card. */
-const PARENT_KINDS_ = () => new Set(Object.keys(LIBS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
+/* ONE SET A LIBRARY (audit walk, 29 Dec: a new Set built for each of ~17,000 records a paint, learn.js learnRowsNow_ bare_): kept while LIBS_() is the same object. tools/checks/parent-kinds-once.js */
+let PARENT_KINDS_AT_ = null, PARENT_KINDS_SET_ = null;
+const PARENT_KINDS_ = () => { const L = LIBS_(); if (PARENT_KINDS_AT_ !== L) { PARENT_KINDS_AT_ = L; PARENT_KINDS_SET_ = new Set(Object.keys(L).map(k => (libOf_(k).joined || {}).kind).filter(Boolean)); } return PARENT_KINDS_SET_; };
 const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));
 const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.detail, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
