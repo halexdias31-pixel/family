@@ -952,6 +952,10 @@ const doorTaken_ = tasks => { const L = STUFF.filters[STUFF.filters.length - 1];
   const wait_ = L && ((TASK_KINDS.steps || []).find(f => f.detail === L.detail) || {}).after; /* a step that waits for another (paperSide after its set) is kept till that one comes */
   if (L && STUFF.filters.length === STUFF.base.length && !(wait_ && !STUFF.filters.some(c => c.detail === wait_)) && !(typeof learnPathView_ === 'function' && learnPathView_() === 'coming')) STUFF.base.pop(); /* never while the path's own file is on its way */ if (L && L.value !== ANY_ && tasks.length && tasks.every(collection_) /* only papers with nothing behind them (the Bengali case); a list still arriving is never remembered */ && typeof doorEmpty_ === 'function') doorEmpty_(STUFF.filters.slice());
   return true; };
+/* A GUEST'S RECORDS FROM THE BACKEND ARE ON THEIR WAY (audit walk, 29 Dec: atfamily.co.uk/#type=Place opened on the first step, the address
+   dropped, because the places come in the backend's reply and the first paint had none): no step leaves the address before that reply, or its
+   failure, is in. tools/checks/guest-door.js */
+const guestIn_ = () => !!(USER || window.PAYLOAD_IN || window.PAYLOAD_KEPT || (typeof STORE === 'object' && STORE && STORE.said));
 function paintPath_() {
   DETAIL_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
   if (typeof lang_ === 'function' && lang_() !== 'en') lazyJs_(); /* another language: the words the first bundle does not hold come at once (tools/words-lang.js js/words-lang-more.js), then a paint */
@@ -1026,7 +1030,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   const offline = typeof offlineNow_ === 'function' && offlineNow_(); /* no signal: what it needs could not come yet, so nothing is taken back (store.js backOnline_ retries) */
   if (!busy && !coming && !offline && !said && tasks.length && tasks.every(collection_) && typeof learnForce_ === 'function' && learnForce_()) return paintPath_(); /* over the slice limit with only sets here: their questions come first (learn.js learnForce_) */
-  if (!busy && !coming && !offline && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
+  if (!busy && !coming && !offline && !said && STUFF.filters.length && guestIn_() && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming))) && doorTaken_(tasks)) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(failTag_('reload', say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }))); /* the one failure look (store.js failTag_) */ /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
