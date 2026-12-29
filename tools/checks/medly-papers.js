@@ -76,7 +76,7 @@ module.exports = { run,
     { what: 'heldKey blind to the printed code', heldKey: (pid, printed) => RC.heldKey(pid) },
     { what: 'heldKey blind to May and June', heldKey: pid => String(pid) },
     { what: 'a held paper taken again', chain: (c => Object.assign({}, c, { papers: c.papers.concat({ paper_id: 'P-1SC0-2406-1BH', role: 'qp', url: 'https://firebasestorage.googleapis.com/v0/b/newcontent-a3a1e/o/x.pdf' }) }))(J0('data/curriculum/england/chain.json')) },
-    { what: 'an insert with no card', inserts: J0('data/inserts.json').filter(r => !/^INS-OCR-P-OCR-J351-2406-01$/.test(r.insert_id)) },
+    { what: 'an insert with no card', inserts: J0('data/inserts.json').filter(r => !/^INS-OCR-P-OCR-J351-2011-01$/.test(r.insert_id)) },
     { what: 'no permission recorded', names: { permissions: {} } }
   ]
 };

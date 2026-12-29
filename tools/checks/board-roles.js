@@ -1,0 +1,34 @@
+/* @family. — tools/checks/board-roles.js A BOARD'S FILE IS READ FOR WHAT IT IS, WHATEVER ITS CASE (29 Dec: OCR lists its newer booklets as
+   "Question Paper - Problem solving in product design resource booklet", a capital P its listing did not read, so 2022-25 H404-H406 and others
+   came with no insert and their questions were withheld for a figure in it; and its "printed answer booklet", once read in any case, took a
+   question paper's place). The OCR layout (settings.json contentSources) read through tools/lib/board-papers.js over a made-up assessment
+   page: the booklet is the paper's insert, the paper its qp, the answer booklet none. Planted: the role read in one case only; the answer
+   booklet not skipped. because: owner */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
+const BP = require(path.join(ROOT, 'tools/lib/board-papers.js')), SITE = require(path.join(ROOT, 'tools/lib/made-up.js')).PAPERS_SITE;
+const entry = (u, label, code) => '<a href="/Images/' + u + '.pdf"  target="_blank" data-link-type="pdf">' + label + '</a>\t\t<span class="unit-code">' + code + '</span>';
+const PAGE = '<span>2024 - June series</span>' + [entry('1-question-paper-made-up-design', 'Question paper - Made-up design', 'H999/02'),
+  entry('2-question-paper-made-up-design-resource-booklet', 'Question Paper - Made-up design resource booklet', 'H999/02'),
+  entry('3-mark-scheme-made-up-design', 'Mark Scheme - Made-up design', 'H999/02'),
+  entry('4-question-paper-made-up-statistics-printed-answer-booklet', 'Question Paper - Made-up statistics printed answer booklet', 'H999/03'),
+  entry('5-question-paper-made-up-statistics', 'Question paper - Made-up statistics', 'H999/03')].join('\n');
+const WANT = 'P-OCR-H999-2406-02 insert 2|P-OCR-H999-2406-02 ms 3|P-OCR-H999-2406-02 qp 1|P-OCR-H999-2406-03 qp 5';
+function faults(read, plant) {
+  const all = JSON.parse(read('data/settings/settings.json')); let L = null;
+  (function walk(o) { if (L || !o || typeof o !== 'object') return; if (o.id === 'OCR' && o.kind === 'paper') { L = o; return; } Object.values(o).forEach(walk); })(all);
+  if (!L) return ['no OCR paper layout in settings.json'];
+  L = Object.assign({}, L);
+  if (plant === 'case') L.listing = L.listing.replace(/\[(\w)(\w)\]/g, '$2');
+  if (plant === 'skip') delete L.skip;
+  const got = BP.files(L, PAGE, SITE).map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop().split('-')[0]).sort().join('|');
+  return got === WANT ? [] : ['the OCR layout reads ' + got + ', not ' + WANT];
+}
+module.exports = { fail: 'a board\'s file is not read for what it is', pass: 'OCR\'s booklets read as inserts in either case; its answer booklets never a question paper',
+  run: (read, tracked, plant) => faults(read, plant && plant.p),
+  breaks: [{ what: 'the role read in one case only', p: 'case' }, { what: 'the printed answer booklet not skipped', p: 'skip' }] };
+if (require.main === module) { const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults(read);
+  f.forEach(x => console.error('board-roles: ' + x)); const missed = module.exports.breaks.filter(b => !faults(read, b.p).length).map(b => b.what);
+  missed.forEach(w => console.error('board-roles: a planted break was not caught: ' + w));
+  console.log('board-roles: ' + (f.length || missed.length ? 'FAIL' : module.exports.pass + '; ' + module.exports.breaks.length + ' planted breaks caught')); process.exit(f.length || missed.length ? 1 : 0); }

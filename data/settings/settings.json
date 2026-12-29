@@ -20048,7 +20048,8 @@
     "spec": "href=\"(?:https://www\\.ocr\\.org\\.uk)?/qualifications/(?:gcse|as-and-a-level)/[a-z0-9-]+?-([a-z]\\d{3})(?:-[a-z]\\d{3})*(?:-from-\\d{4})?/\"",
     "resources": "/assessment/",
     "series": "<span>(?<yyyy>\\d{4}) - (?<month>[A-Za-z]+) series</span>",
-    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>Question paper|Mark scheme|Insert|Examiners' report) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
+    "listing": "<a href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<role>[Qq]uestion [Pp]aper|[Mm]ark [Ss]cheme|[Ii]nsert|[Ee]xaminers' [Rr]eport) - [^<]*</a>\\s*<span class=\"unit-code\">(?<code>[A-Z]\\d{3})/(?<paper>[0-9A-Z]+)</span>",
+    "skip": "printed[\\s_-]answer[\\s_-]booklet",
     "roles": {
      "QUESTION PAPER": "qp",
      "MARK SCHEME": "ms",
