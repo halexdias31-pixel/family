@@ -63,13 +63,13 @@ function pile(seed, ctx) {
   const A = P.pileArea, lay = R_.layout(pieces, ctx.getTris, Object.assign({}, o, { boxW: o.boxW * A, boxH: o.boxH * A }), seed);
   lay.forEach(q => { q.dx += o.boxW * (1 - A) / 2; q.dz += o.boxH * (1 - A) / 2; });
   const r = R_.render(lay, ctx.colours, o, seed), wall = Math.round(r.w * P.pileWall), blank = Math.round(r.w * P.pileBlanket), m = wall + blank;
-  const W = r.w + 2 * m, H = r.h + 2 * m, out = new Uint8ClampedArray(W * H * 3), wc = P.pileWallColour, b1 = P.pileBlanketA, b2 = P.pileBlanketB, Rn = R_.rng(seed + 7);
+  const W = r.w + 2 * m, H = r.h + 2 * m, out = new Uint8ClampedArray(W * H * 3), ids = new Int32Array(W * H).fill(-1), wc = P.pileWallColour, b1 = P.pileBlanketA, b2 = P.pileBlanketB, Rn = R_.rng(seed + 7);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o3 = (y * W + x) * 3, u = x - m, v = y - m; let c;
-    if (u >= 0 && v >= 0 && u < r.w && v < r.h) { const j = (v * r.w + u) * 3; c = [r.rgb[j], r.rgb[j + 1], r.rgb[j + 2]]; }
+    if (u >= 0 && v >= 0 && u < r.w && v < r.h) { const j = (v * r.w + u) * 3; c = [r.rgb[j], r.rgb[j + 1], r.rgb[j + 2]]; ids[o3 / 3] = r.ids[v * r.w + u]; }
     else if (u >= -wall && v >= -wall && u < r.w + wall && v < r.h + wall) { const sh = P.pileWallShade; c = wc.map(k => k * (1 - sh[0] + sh[0] * Math.sin(x * sh[1] + y * sh[2]))); }
     else { const v = P.pileWeave, g = Math.sin(x * v[0] + 2 * Math.sin(y * v[1])) * Math.sin(y * v[2]), t = Rn(), wo = P.pileWool; c = (g > 0 ? b1 : b2).map(k => k * (wo[0] + (wo[1] - wo[0]) * t)); }
     for (let i = 0; i < 3; i++) out[o3 + i] = c[i]; }
-  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h] };
+  return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids };
 }
 // THE CLEAR BOX, RENDERED (the recommended Really Useful Box 9 L, js/lego-recog.js K.rub9): a set's pieces spread on its floor, through which
 // the table shows, the box's clear walls a faint band round them out to its rim (js/lego-recog.js K.rub9Out) (the table a little darker through the plastic, its edges a line), the
