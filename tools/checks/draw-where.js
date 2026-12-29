@@ -15,7 +15,8 @@ function run(read, tracked, plant) {
     { id: 'drawn', html: '<p>Plot the points.</p>', drawKey: 1, want: true }, { id: 'fig', html: '<p>Work out AC.</p>', fig: '<svg></svg>', want: true },
     { id: 'img', html: '<p>Label the diagram.</p><img src="a.png">', want: true }, { id: 'stem', row_id: 'Q3b', html: '<p>Measure angle x.</p>', want: true }];
   rows.forEach(r => { if (b.f(r) !== r.want) out.push('question "' + r.id + '" ' + (r.want ? 'offers no Draw, though it has something to draw on' : 'offers Draw with nothing to draw on')); });
-  if (!/"word":"draw","sym":"\\u2710","tap":"draw","ask":true,"when":"learnDrawable_"/.test(read('data/settings/settings.json').replace(/\s/g, ''))) out.push('the Draw action does not ask learnDrawable_ (settings.json oneSchema actions `when`)');
+  const acts = []; (function walk(o) { if (!o || typeof o !== 'object') return; if (o.tap === 'draw' && o.word === 'draw') acts.push(o); Object.values(o).forEach(walk); })(JSON.parse(read('data/settings/settings.json')).oneSchema);
+  if (!acts.length || !acts.every(a => a.when === 'learnDrawable_' && a.ask === true)) out.push('the Draw action does not ask learnDrawable_ (settings.json oneSchema actions `when`)');
   return out;
 }
 module.exports = { run, fail: 'Draw is offered with nothing to draw on', pass: 'Draw only where there is something to draw on', breaks: [{ what: 'always true', p: 'always' }, { what: 'a const, not on globalThis', p: 'const' }] };

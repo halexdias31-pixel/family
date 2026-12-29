@@ -19,7 +19,7 @@ function faults(read, plant) {
     [[null, 'Friday 19 May 2023 – Morning'], '2023', 5, 'May 2023'], [['Paper 2 — November 2021'], '2021', 11, 'November 2021']];
   cases.forEach(([t, y, m, want]) => { const got = P.seriesOf(t, y, m); if (got !== want) out.push('series of ' + JSON.stringify(t) + ' read ' + JSON.stringify(got) + ', not ' + want); });
   if (plant === 'month' && !out.length) out.push('the series taken from the month');
-  if (!/"month","series"/.test(read('data/settings/settings.json'))) out.push('the series is not joined onto a paper\'s questions');
+  if (!/"month","series"/.test(read('data/settings/settings.json').replace(/\s/g, ''))) out.push('the series is not joined onto a paper\'s questions');
   return out;
 }
 module.exports = { fail: 'a paper\'s series is not what it prints', pass: 'a paper keeps its month and carries the series its title or footer prints',
