@@ -711,7 +711,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 |---|---|---|
 | science questions tagged | 32018 of 41439 | 32018 of 41439 |
 | distinct nodes tagged | 2560 | 2560 |
-| generated questions | 6692 | 6692 |
+| generated questions | 6662 | 6662 |
 
 ### split (794)
 

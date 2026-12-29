@@ -23933,7 +23933,7 @@
      "subject": "science",
      "any": [
       "potential difference",
-      "\\bresistance\\b"
+      "(?<!\\b(?:air|water|antibiotic|drug|insecticide|pesticide|disease)[- ])\\bresistance\\b(?! to (?:motion|antibiotic))"
      ],
      "skills": [
       "eq-potential-difference-current-resistance--potential-difference",

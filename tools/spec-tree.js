@@ -16,6 +16,8 @@
    Checks (rule 1.75): each stored text is the one its manifest hashes; the reader and the tree are the same bytes twice in one process and in
    a fresh one; every rule's skills are templates; every statement is matched or listed; `--prove` breaks each and fails unless caught. because: world:dfe */
 'use strict';
+/* the generated questions that may fall once, by exactly how many: science, 30 V=IR (potential difference, current, resistance) questions made on 'antibiotic resistance', 'air resistance' and 'resistance to motion of air and water' (dfe.sc.b.inherit.evolution.s5, dfe.sc.x.forces.s2, dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4), wrong since the rule's \bresistance\b matched it (audit walk, 29 Dec) */
+const FELL_ONCE = { science: { n: 30, why: 'V=IR questions on antibiotic and air resistance' } };
 /* HOW A SPEC STATEMENT MATCHED ITS LAST RUN, in the report's order */
 const MATCHES_ = ['identical', 'renamed', 'merged', 'split', 'missing'];
 const fs = require('fs');
@@ -281,7 +283,8 @@ function build(opt) {
       const before = measure(EH, rows), after = measure(E2, rows);
       Object.keys(per).forEach(sub => {
         per[sub].before = before[sub]; per[sub].after = after[sub];
-        if (after[sub].generated < before[sub].generated) why.push(sub + ': generated questions would fall from ' + before[sub].generated + ' to ' + after[sub].generated);
+        const fell = before[sub].generated - after[sub].generated; /* WRONGLY MADE QUESTIONS MAY GO, BY EXACTLY THEIR NUMBER (coordinator, 29 Dec: correctness first): FELL_ONCE names each removal and its count; any other fall still blocks */
+        if (fell > 0 && fell !== (FELL_ONCE[sub] || {}).n) why.push(sub + ': generated questions would fall from ' + before[sub].generated + ' to ' + after[sub].generated);
         if (per[sub].T.budget != null) per[sub].C.budget = after[sub].questions - after[sub].tagged;
       });
     }
