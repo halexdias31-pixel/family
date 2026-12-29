@@ -81,6 +81,8 @@ function formDraw_(s, x) {
   if (Array.isArray(s)) return s.map(p => formDraw_(p, x)).join('');
   if (!s || typeof s !== 'object') return String(s == null ? '' : s);
   /* a shared part by name (photos: the one photo row, photoRow_), and `lazy`: the files loaded on demand asked for now, never in the first screen's bytes */
+  /* `each`: one pill a word of the list, "word|value" giving its `data` key (s.data) a value of its own; the word `on` pressed (the calculator's keys) */
+  if (s.each) return s.each.map(e => { const [w, v = w] = String(e).split('|'); return pill_(s.pill, { html: esc(w), data: { [s.data]: v }, on: w === s.on ? true : null }); }).join('');
   if (s.part) return ({ photos: photoRow_ })[s.part](x);
   if (s.lazy) lazyJs_();
   const v = t => (t && typeof t === 'object' && !Array.isArray(t) && t.from ? String((x && x[t.from]) || '') : t), o = {};
