@@ -1,0 +1,280 @@
+{
+ "about": "THE PORTUGUESE READING STEPS (written by tools/portuguese-web-steps.js from tools/lib/portuguese-derive.js, never by hand): from the sounds, each sound and the letters that spell it in the derived order. Format: tools/checks/web-core.js.",
+ "steps": [
+  {
+   "claim": "Sounds stand for meaning, and marks stand for sounds.",
+   "on": "Spoken language is made of sounds.",
+   "rule": "given"
+  },
+  {
+   "claim": "Spoken Portuguese is made of its sounds.",
+   "on": "Sounds stand for meaning, and marks stand for sounds.",
+   "rule": "given"
+  },
+  {
+   "claim": "A letra “a” representa o som /a/. Palavras novas para ler: a.",
+   "on": "Spoken Portuguese is made of its sounds.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “l” representa o som /l/. Palavras novas para ler: al, la.",
+   "on": "A letra “a” representa o som /a/. Palavras novas para ler: a.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “e” representa o som /e/. Palavras novas para ler: e, ele, ela.",
+   "on": "A letra “l” representa o som /l/. Palavras novas para ler: al, la.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “s” representa o som /s/. Palavras novas para ler: as, se, eles, elas, sala, las.",
+   "on": "A letra “e” representa o som /e/. Palavras novas para ler: e, ele, ela.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “t” representa o som /t/. Palavras novas para ler: et, este, esta, estes, alta, sete, tal, estas.",
+   "on": "A letra “s” representa o som /s/. Palavras novas para ler: as, se, eles, elas, sala, las.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “d” representa o som /d/. Palavras novas para ler: de, da, das, desta, sede, deste, dele, deles. Palavras difíceis: desde.",
+   "on": "A letra “t” representa o som /t/. Palavras novas para ler: et, este, esta, estes, alta, sete, tal, estas.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “o” representa o som /o/. Palavras novas para ler: do, os, dos, ao, to, todos, aos, todo. Palavras difíceis: o.",
+   "on": "A letra “d” representa o som /d/. Palavras novas para ler: de, da, das, desta, sede, deste, dele, deles. Palavras difíceis: desde.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “i” representa o som /i/. Palavras novas para ler: site, dois, dia, dias, sido, seis, isto, lista.",
+   "on": "A letra “o” representa o som /o/. Palavras novas para ler: do, os, dos, ao, to, todos, aos, todo. Palavras difíceis: o.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
+   "on": "A letra “i” representa o som /i/. Palavras novas para ler: site, dois, dia, dias, sido, seis, isto, lista.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “p” representa o som /p/. Palavras novas para ler: para, por, pelo, pela, portal, depois, parte, pode. Palavras difíceis: apesar.",
+   "on": "A letra “r” representa o som /ɾ/. Palavras novas para ler: era, ser, arte, tarde, ter, seria, estreia, direito.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “v” representa o som /v/. Palavras novas para ler: revista, estava, teve, vida, diversas, diversos, volta, vai.",
+   "on": "A letra “p” representa o som /p/. Palavras novas para ler: para, por, pelo, pela, portal, depois, parte, pode. Palavras difíceis: apesar.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “u” representa o som /u/. Palavras novas para ler: sua, seu, seus, outros, ou, suas, duas, eu.",
+   "on": "A letra “v” representa o som /v/. Palavras novas para ler: revista, estava, teve, vida, diversas, diversos, volta, vai.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “m” representa o som /m/. Palavras novas para ler: uma, mais, mas, primeiro, maior, muitos, primeira, muitas. Palavras difíceis: muito, em, um, tem, mesmo, sem, meses, empresa.",
+   "on": "A letra “u” representa o som /u/. Palavras novas para ler: sua, seu, seus, outros, ou, suas, duas, eu.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “n” representa o som /n/. Palavras novas para ler: no, na, nos, nas, ano, anos, apenas, nome. Palavras difíceis: in, presidente, nem.",
+   "on": "A letra “m” representa o som /m/. Palavras novas para ler: uma, mais, mas, primeiro, maior, muitos, primeira, muitas. Palavras difíceis: muito, em, um, tem, mesmo, sem, meses, empresa.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “c” representa o som /k/. Palavras novas para ler: como, cada, economia, capital, pouco, local, escola, carreira. Palavras difíceis: com, cidade, casa, centro, principal, cinco, caso, acervo, principalmente, processo, sociedade, sucesso.",
+   "on": "A letra “n” representa o som /n/. Palavras novas para ler: no, na, nos, nas, ano, anos, apenas, nome. Palavras difíceis: in, presidente, nem.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “en” representam o som /ẽ/. Palavras novas para ler: entre, atualmente, sendo, departamento, posteriormente, novamente, dentro, movimento.",
+   "on": "A letra “c” representa o som /k/. Palavras novas para ler: como, cada, economia, capital, pouco, local, escola, carreira. Palavras difíceis: com, cidade, casa, centro, principal, cinco, caso, acervo, principalmente, processo, sociedade, sucesso.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “f” representa o som /f/. Palavras novas para ler: foi, for, final, forma, filme, ficou, diferentes, filmes. Palavras difíceis: oficial, fase, fim.",
+   "on": "As letras “en” representam o som /ẽ/. Palavras novas para ler: entre, atualmente, sendo, departamento, posteriormente, novamente, dentro, movimento.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “g” representa o som /g/. Palavras novas para ler: governo, algumas, guerra, programa, grupo, grupos, logo, gol. Palavras difíceis: geralmente, origem.",
+   "on": "A letra “f” representa o som /f/. Palavras novas para ler: foi, for, final, forma, filme, ficou, diferentes, filmes. Palavras difíceis: oficial, fase, fim.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “ss” representam o som /s/. Palavras novas para ler: isso, disso, essa, esse, possui, pessoas, esses, essas.",
+   "on": "A letra “g” representa o som /g/. Palavras novas para ler: governo, algumas, guerra, programa, grupo, grupos, logo, gol. Palavras difíceis: geralmente, origem.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “b” representa o som /b/. Palavras novas para ler: clube, sobre, acabou, sob, obras, problemas, obra, bola. Palavras difíceis: bem, recebeu.",
+   "on": "As letras “ss” representam o som /s/. Palavras novas para ler: isso, disso, essa, esse, possui, pessoas, esses, essas.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “an” representam o som /ɐ̃/. Palavras novas para ler: grande, durante, entanto, grandes, entretanto, antes, tanto, bastante.",
+   "on": "A letra “b” representa o som /b/. Palavras novas para ler: clube, sobre, acabou, sob, obras, problemas, obra, bola. Palavras difíceis: bem, recebeu.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “on” representam o som /õ/. Palavras novas para ler: contra, contudo, longo, considerado, conta, continuou, onde, conseguiu.",
+   "on": "As letras “an” representam o som /ɐ̃/. Palavras novas para ler: grande, durante, entanto, grandes, entretanto, antes, tanto, bastante.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “qu” representam o som /k/. Palavras novas para ler: que, quando, quatro, equipe, enquanto, quanto, frequentemente, qualquer.",
+   "on": "As letras “on” representam o som /õ/. Palavras novas para ler: contra, contudo, longo, considerado, conta, continuou, onde, conseguiu.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “á” representa o som /a/. Palavras novas para ler: está, vários, várias, área, água, será, áreas, máquina. Palavras difíceis: dicionário.",
+   "on": "As letras “qu” representam o som /k/. Palavras novas para ler: que, quando, quatro, equipe, enquanto, quanto, frequentemente, qualquer.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ã” representa o som /ɐ̃/. Palavras novas para ler: são, não, então, estão, mãe, irmão, irmãos, alemão. Palavras difíceis: região, televisão, decisão.",
+   "on": "A letra “á” representa o som /a/. Palavras novas para ler: está, vários, várias, área, água, será, áreas, máquina. Palavras difíceis: dicionário.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ç” representa o som /s/. Palavras novas para ler: começou, população, força, produção, forças, situação, relação, espaço.",
+   "on": "A letra “ã” representa o som /ɐ̃/. Palavras novas para ler: são, não, então, estão, mãe, irmão, irmãos, alemão. Palavras difíceis: região, televisão, decisão.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “in” representam o som /ĩ/. Palavras novas para ler: ainda, seguinte, interior, inclui, informação, incluindo, interesse, independente.",
+   "on": "A letra “ç” representa o som /s/. Palavras novas para ler: começou, população, força, produção, forças, situação, relação, espaço.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “z” representa o som /z/. Palavras novas para ler: vezes, fazer, azul, onze, fazia, localizado, natureza, doze. Palavras difíceis: vez, fez, organização.",
+   "on": "As letras “in” representam o som /ĩ/. Palavras novas para ler: ainda, seguinte, interior, inclui, informação, incluindo, interesse, independente.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “am” representam o som /ɐ̃/. Palavras novas para ler: foram, eram, ambos, campo, estavam, campeão, tiveram, campos.",
+   "on": "A letra “z” representa o som /z/. Palavras novas para ler: vezes, fazer, azul, onze, fazia, localizado, natureza, doze. Palavras difíceis: vez, fez, organização.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “lh” representam o som /ʎ/. Palavras novas para ler: filho, melhor, trabalho, filhos, melhores, filha, mulheres, ilha.",
+   "on": "As letras “am” representam o som /ɐ̃/. Palavras novas para ler: foram, eram, ambos, campo, estavam, campeão, tiveram, campos.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “í” representa o som /i/. Palavras novas para ler: país, política, período, título, sítio, crítica, mídia, político. Palavras difíceis: família, países, município, polícia.",
+   "on": "As letras “lh” representam o som /ʎ/. Palavras novas para ler: filho, melhor, trabalho, filhos, melhores, filha, mulheres, ilha.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “j” representa o som /ʒ/. Palavras novas para ler: jornal, já, veja, jogo, jogos, jogador, projeto, ajuda.",
+   "on": "A letra “í” representa o som /i/. Palavras novas para ler: país, política, período, título, sítio, crítica, mídia, político. Palavras difíceis: família, países, município, polícia.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “é” representa o som /ɛ/. Palavras novas para ler: é, até, época, século, série, através, técnico, média. Palavras difíceis: também, além, porém.",
+   "on": "A letra “j” representa o som /ʒ/. Palavras novas para ler: jornal, já, veja, jogo, jogos, jogador, projeto, ajuda.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “em” representam o som /ẽ/. Palavras novas para ler: tempo, sempre, podem, temporada, embora, jovem, ordem, empate.",
+   "on": "A letra “é” representa o som /ɛ/. Palavras novas para ler: é, até, época, século, série, através, técnico, média. Palavras difíceis: também, além, porém.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ó” representa o som /ɔ/. Palavras novas para ler: após, vitória, observatório, território, nós, própria, próprio, escritório.",
+   "on": "As letras “em” representam o som /ẽ/. Palavras novas para ler: tempo, sempre, podem, temporada, embora, jovem, ordem, empate.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “un” representam o som /ũ/. Palavras novas para ler: mundo, segundo, alguns, nunca, fundação, segunda, comuns, fundo.",
+   "on": "A letra “ó” representa o som /ɔ/. Palavras novas para ler: após, vitória, observatório, território, nós, própria, próprio, escritório.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ú” representa o som /u/. Palavras novas para ler: público, número, única, indústria, última, último, único, números. Palavras difíceis: música.",
+   "on": "As letras “un” representam o som /ũ/. Palavras novas para ler: mundo, segundo, alguns, nunca, fundação, segunda, comuns, fundo.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ê” representa o som /e/. Palavras novas para ler: três, prêmio, português, inglês, mês, turnê, pênaltis, polêmica. Palavras difíceis: têm, agência.",
+   "on": "A letra “ú” representa o som /u/. Palavras novas para ler: público, número, única, indústria, última, último, único, números. Palavras difíceis: música.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “ch” representam o som /ʃ/. Palavras novas para ler: chegou, chefe, chega, chegada, chegar, acho, chegando, chapa.",
+   "on": "A letra “ê” representa o som /e/. Palavras novas para ler: três, prêmio, português, inglês, mês, turnê, pênaltis, polêmica. Palavras difíceis: têm, agência.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “im” representam o som /ĩ/. Palavras novas para ler: assim, importante, imperador, impacto, simples, jardim, boletim, latim.",
+   "on": "As letras “ch” representam o som /ʃ/. Palavras novas para ler: chegou, chefe, chega, chegada, chegar, acho, chegando, chapa.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “om” representam o som /õ/. Palavras novas para ler: competição, comum, combate, completa, composto, composta, bombas, completar.",
+   "on": "As letras “im” representam o som /ĩ/. Palavras novas para ler: assim, importante, imperador, impacto, simples, jardim, boletim, latim.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “x” representa o som /ʃ/. Palavras novas para ler: deixou, abaixo, baixo, baixa, deixar, taxa, faixa, peixes. Palavras difíceis: existem.",
+   "on": "As letras “om” representam o som /õ/. Palavras novas para ler: competição, comum, combate, completa, composto, composta, bombas, completar.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “õ” representa o som /õ/. Palavras novas para ler: informações, milhões, questões, condições, canções, declarações, razões.",
+   "on": "A letra “x” representa o som /ʃ/. Palavras novas para ler: deixou, abaixo, baixo, baixa, deixar, taxa, faixa, peixes. Palavras difíceis: existem.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “ô” representa o som /o/. Palavras novas para ler: metrô, colônia, opôs, ônibus, pôde.",
+   "on": "A letra “õ” representa o som /õ/. Palavras novas para ler: informações, milhões, questões, condições, canções, declarações, razões.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “um” representam o som /ũ/. Palavras novas para ler: álbum, algum.",
+   "on": "A letra “ô” representa o som /o/. Palavras novas para ler: metrô, colônia, opôs, ônibus, pôde.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “â” representa o som /ɐ/. Palavras novas para ler: britânico, britânica.",
+   "on": "As letras “um” representam o som /ũ/. Palavras novas para ler: álbum, algum.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “w” representa o som /w/. Palavras novas para ler: web, website.",
+   "on": "A letra “â” representa o som /ɐ/. Palavras novas para ler: britânico, britânica.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “y” representa o som /i/. Palavras novas para ler: reality.",
+   "on": "A letra “w” representa o som /w/. Palavras novas para ler: web, website.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “à” representa o som /a/. Palavras novas para ler: à.",
+   "on": "A letra “y” representa o som /i/. Palavras novas para ler: reality.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “gu” representam o som /g/.",
+   "on": "A letra “à” representa o som /a/. Palavras novas para ler: à.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “rr” representam o som /x/.",
+   "on": "As letras “gu” representam o som /g/.",
+   "rule": "link"
+  },
+  {
+   "claim": "A letra “k” representa o som /k/.",
+   "on": "As letras “rr” representam o som /x/.",
+   "rule": "link"
+  },
+  {
+   "claim": "As letras “nh” representam o som /ɲ/.",
+   "on": "A letra “k” representa o som /k/.",
+   "rule": "link"
+  }
+ ]
+}
