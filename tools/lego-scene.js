@@ -62,9 +62,10 @@ function real(out, W, H, seed) {
   for (let pass = 0; pass < P.realBlur; pass++) { const g = Float32Array.from(f);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) for (let k = 0; k < 3; k++) { let t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) t += g[((y + j) * W + x + i) * 3 + k]; f[(y * W + x) * 3 + k] = t / 9; } }
   for (let i = 0; i < f.length; i++) { const n = Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(2 * Math.PI * R()); out[i] = f[i] + P.realNoise * n; }
-  // (and saved as the phone saves it: JPEG at P.realJpeg quality, colour at half size (4:2:0), which leaves 8 px blocks)
-  const js = "const s=require('sharp'),c=[];process.stdin.on('data',d=>c.push(d)).on('end',()=>s(Buffer.concat(c),{raw:{width:+process.argv[1],height:+process.argv[2],channels:3}}).jpeg({quality:+process.argv[3],chromaSubsampling:'4:2:0'}).toBuffer().then(b=>s(b).raw().toBuffer()).then(b=>process.stdout.write(b)))";
-  const back = require('child_process').execFileSync(process.execPath, ['-e', js, String(W), String(H), String(P.realJpeg)], { input: Buffer.from(out.buffer, out.byteOffset, out.length), maxBuffer: out.length * 2, cwd: require('path').join(__dirname, '..') });
+  // (and saved as the phone saves it, larger (P.realSaved times) and JPEG at P.realJpeg quality, colour at half size (4:2:0), which leaves
+  // 8 px blocks; then brought down to the photo's size as the page does)
+  const js = "const s=require('sharp'),c=[];process.stdin.on('data',d=>c.push(d)).on('end',()=>s(Buffer.concat(c),{raw:{width:+process.argv[1],height:+process.argv[2],channels:3}}).resize(Math.round(+process.argv[1]*+process.argv[6]),Math.round(+process.argv[2]*+process.argv[6])).jpeg({quality:+process.argv[3],chromaSubsampling:'4:2:0'}).toBuffer().then(b=>s(b).resize(+process.argv[4],+process.argv[5]).raw().toBuffer()).then(b=>process.stdout.write(b)))";
+  const back = require('child_process').execFileSync(process.execPath, ['-e', js, String(W), String(H), String(P.realJpeg), String(W), String(H), String(P.realSaved)], { input: Buffer.from(out.buffer, out.byteOffset, out.length), maxBuffer: out.length * 2, cwd: require('path').join(__dirname, '..') });
   out.set(back.subarray(0, out.length));
 }
 function pile(seed, ctx, opt) {
