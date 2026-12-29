@@ -8,7 +8,7 @@ header and footer (logos, QR codes, the web address), and answer lines (long thi
 whose number (the sheet's text at its left margin) is the last above it.
   python3 tools/sheet-figures.py <sheet.pdf> [--booklet]   ->  {"v": 2, "figs": [{"q": 1, "page": 2, "clip": [x0, y0, x1, y1], "eq": false, "png": "<base64>"}]}
 `eq`: the region is a picture lying over the page's words (an equation set as an image), not a drawing. Needs PyMuPDF."""
-import base64, json, re, sys, warnings
+import base64, json, re, subprocess, sys, warnings
 warnings.filterwarnings('ignore')
 import fitz
 import os
@@ -29,6 +29,21 @@ def words_of(page):
         t = re.sub(r'\s+', ' ', w[4]).strip()
         if t: out.append(tuple(w[:4]) + (t,) + tuple(w[5:]))
     return out
+def ocr_words(page):
+    """a scanned page's words (29 Dec: OCR's resource booklets set each figure as a page-sized scan, no text layer, so no caption was read and
+    every booklet figure was dropped): the page read by tesseract, as PyMuPDF's words in the page's own points; [] where it can not run"""
+    if page.get_text().strip() or not page.get_image_info(): return []
+    try:
+        dpi = 150; r = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '3', 'tsv'], input=page.get_pixmap(dpi=dpi).tobytes('png'), capture_output=True)
+    except OSError: return []
+    k = 72 / dpi; out = []
+    for row in r.stdout.decode('utf8', 'replace').split('\n')[1:]:
+        c = row.split('\t')
+        if len(c) < 12 or not c[11].strip(): continue
+        x, y, w, h = (int(v) for v in c[6:10]); out.append((x * k, y * k, (x + w) * k, (y + h) * k, c[11].strip()))
+    return out
+
+
 GAP = 40  # (drawings of one question this near are one figure: a flow chart's boxes and arrows)
 
 
@@ -115,11 +130,11 @@ def numbers(page, W, last=None):
     and a figure's "2 required" were read as questions): only the current number or one just after it, never one in the page's foot, as the
     importer reads them (tools/gen/paper-pdfs.js parts)"""
     out = []; H = page.rect.height
-    ws = sorted(words_of(page), key=lambda w: (round(w[1]), w[0]))
+    ws = in_lines(words_of(page))  # (by line, then left to right: AQA's "0 1 . 1", its point set a little higher, sorted before its line's digits joined them as "011", no number read; 29 Dec, 7036)
     # (AQA boxes each digit of its number apart, "0 6 . 2": the digits at the margin, side by side on one line, are one number)
     j = []
     for w in ws:
-        if j and re.fullmatch(r'\d', w[4]) and re.fullmatch(r'\d{1,2}', j[-1][4]) and abs(w[1] - j[-1][1]) < 3 and 0 <= w[0] - j[-1][2] < 24 and j[-1][0] < 0.18 * W:
+        if j and re.fullmatch(r'\d', w[4]) and re.fullmatch(r'\d', j[-1][4]) and abs(w[1] - j[-1][1]) < 3 and 0 <= w[0] - j[-1][2] < 24 and j[-1][0] < 0.18 * W:  # (a digit to one digit only: Edexcel's "20" took the "2" of the sum beside it, "202"; 29 Dec)
             p = j[-1]; j[-1] = (p[0], p[1], w[2], max(p[3], w[3]), p[4] + w[4]); continue
         j.append(tuple(w[:5]))
     ws = j
@@ -136,16 +151,26 @@ def numbers(page, W, last=None):
     return out
 
 
+def in_lines(words):
+    """words in reading order, line by line (a word a point higher than the next on its line is on the same line: a scan's "Fig." and "5"
+    read by tesseract at tops a point apart came apart, its caption unread)"""
+    L = []
+    for w in sorted(words, key=lambda w: (w[1] + w[3]) / 2):
+        if L and abs((w[1] + w[3]) / 2 - L[-1][0]) < 4: L[-1][1].append(w)
+        else: L.append([(w[1] + w[3]) / 2, [w]])
+    return [w for _, l in L for w in sorted(l, key=lambda w: w[0])]
+
+
 def caption(words, clip, whole=None):
     """its caption's number: \"Fig. 3\" or \"Figure 3\" just above, below or inside it (a question names it so)"""
-    ws = sorted([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30], key=lambda w: (round(w[1]), w[0]))
+    ws = in_lines([w for w in words if w[0] < clip.x1 + 10 and w[2] > clip.x0 - 10 and w[1] < clip.y1 + 30 and w[3] > clip.y0 - 30])
     for i, w in enumerate(ws[:-1]):
         m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?|[A-Z]', ws[i + 1][4].strip('():.,'))
         # (and "Table 2", "Item C", as AQA's business papers name what a later part refers to)
         if m and (re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and not m.group(0).isalpha() or re.fullmatch(r'Table|Item|Extract|Source', w[4].strip('('))): return m.group(0)
     if whole is not None:  # (a booklet's page of one figure: the one figure its page names, "Key for the map extract (Figure 4)")
         names = set()
-        ws = sorted(words, key=lambda w: (round(w[1]), w[0]))
+        ws = in_lines(words)
         for i, w in enumerate(ws[:-1]):
             m = re.fullmatch(r'\d{1,2}(?:\.\d{1,2})?[a-z]?', ws[i + 1][4].strip('():.,'))
             if re.fullmatch(r'(?i)fig\.?|figure', w[4].strip('(')) and m: names.add(m.group(0))
@@ -195,10 +220,11 @@ def reading(words, clip):
 def main(pdf, booklet=False):
     doc = fitz.open(pdf); figs = []; last = None
     for pn, page in enumerate(doc):
-        txt = page.get_text()
+        scan = ocr_words(page) if booklet else []
+        txt = page.get_text() or ' '.join(w[4] for w in scan)
         if (re.search(r'(?i)\binstructions\b', txt) and re.search(r'(?i)\binformation\b', txt)) or re.search(r'(?i)copyright information|permission to reproduce|reproduce items where third-party', txt) or re.search(r'(?im)^\s*formula(?:e|s)(?: sheet| booklet)?\s*$|^\s*formulae\b.*\(\w{4}\)\s*$', txt): continue
         if not re.search(r'[A-Za-z\u0590-\u05ff]{3,}', re.sub(r'(?i)do not write|outside the|\bbox\b|turn over|[A-Z]/[A-Za-z]{3}\d{2}/\S+', '', txt)): continue  # (a page holding no words of its own, only its furniture: a spare ruled page, its heading drawn as outlines)  # (walk, 28 Dec: AQA 7677's spare lined page cut as Q6's figure; an answer space, never a figure)  # (a board paper's cover, its numbered instructions no questions, its boxes no figures; its back page, the board's copyright notes and logo; and its formulae sheet, whose numbered lines are no questions)
-        W, H = page.rect.width, page.rect.height; words = words_of(page); nums = numbers(page, W, last)
+        W, H = page.rect.width, page.rect.height; words = words_of(page) or scan; nums = numbers(page, W, last)
         pend = []
         for x0, y0, x1, y1, pic, box, txt in join(parts(page, booklet)):
             if not txt and (x1 - x0) < 25 or (y1 - y0) < 12: continue  # (a mark too small to be a figure: a bullet, a tick box)
@@ -206,7 +232,7 @@ def main(pdf, booklet=False):
             if x0 > 0.9 * W and all(re.fullmatch(r'_*|\d{1,3}', t) for t in over0): continue  # (a section's marks box in the right margin, "____ / 50": walk, 28 Dec, AQA 7677 Q3, Q5, Q6)
             if txt and any(re.search('[\u0590-\u05ff]', t) for t in over0): continue  # (a line holding Hebrew is read as words, right to left by tools/rtl-text.py, never redrawn: 7677 Q02.6)
             over = [w for w in words if w[0] < x1 and w[2] > x0 and w[1] < y1 and w[3] > y0]
-            eq = not txt and len(over) > 0 and (pic or (y1 - y0) < 40)
+            eq = not txt and len(over) > 0 and (pic or (y1 - y0) < 40) and not scan  # (a scanned page's words are the scan's own: its picture is a figure, never a sum)
             if eq:  # a sum set as a picture or drawn (a root, a fraction's bar) among words: the words it stands among, on its own lines only
                 ws = [w for w in words if w[1] < y1 + 2 and w[3] > y0 - 2 and w[0] < x1 + 8 and w[2] > x0 - 8 and not re.match(r'^\(?\d\)?$|^\(Total', w[4])]
                 for w in ws: x0, y0, x1, y1 = min(x0, w[0]), min(y0, w[1]), max(x1, w[2]), max(y1, w[3])
@@ -224,7 +250,7 @@ def main(pdf, booklet=False):
             grew = (x0, y0, x1, y1) != at
             if box and not grew and (x1 - x0) < 0.2 * W and len(over) <= 2 and all(len(w[4]) <= 3 for w in over): continue  # (owner, 22 Dec: an answer box, empty or holding "/ 5", is where the answer goes, never a figure; a rectangle with its labels is one, and so is a large one: "Not drawn accurately" beside a rectangle)
             near = [w[4] for w in words if w[0] < x1 + 2 and w[2] > x0 - 2 and w[1] < y1 + 2 and w[3] > y0 - 2]
-            if any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
+            if not scan and any(re.search(r'(?i)www\.|\.com|video|solutions|scan|^©', t) for t in near): continue  # (a publisher's box: its videos, answers, a QR code)
             if pic and x1 < 0.15 * W: continue  # (an icon by the question's number: a calculator allowed or not)
             above = [n for y, n in nums if y <= (at[1] + at[3]) / 2 - 2] if txt else [n for y, n in nums if y <= at[1] + 4]  # (words set apart go by their middle: a fraction's top stands above its question's number)  # (by where the drawing itself starts: a label taken in above it is no reason to give it to the question before)
             q = above[-1] if above else last
@@ -266,7 +292,7 @@ def main(pdf, booklet=False):
         for q, clip, eq, part, txt in pend:
             # REDRAWN BY THE SITE where the PDF draws it (tools/pdf_redraw.py: its lines, shapes and words, in the site's look, its grid's
             # coordinates kept); a picture only where the region holds one (a photograph, scanned art): `kind` says which
-            svg = redraw(page, clip, full=not txt) or trace(page, clip); png = None; mime = 'svg'  # (the PDF's own paths and words, else its line-art picture traced)
+            svg = None if scan else redraw(page, clip, full=not txt) or trace(page, clip); png = None; mime = 'svg'  # (a scanned page kept as its picture: traced, a map came to 180 KB, more than one item holds)  # (the PDF's own paths and words, else its line-art picture traced)
             if svg is None:
                 png = page.get_pixmap(matrix=fitz.Matrix(SCALE, SCALE), clip=clip, alpha=False).tobytes('png')
                 if len(png) > 22000: png = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3), clip=clip, alpha=False).tobytes('png')  # (a big figure smaller: a question's words are one cell)
@@ -279,7 +305,7 @@ def main(pdf, booklet=False):
             inside = [w[4] for w in words if w[0] >= clip.x0 and w[2] <= clip.x1 and w[1] >= clip.y0 and w[3] <= clip.y1]  # (its words, so the importer drops the label lines the picture already shows)
             figs.append({'q': q, 'part': part, 'page': pn + 1, 'clip': [round(v, 1) for v in clip], 'eq': bool(eq), 'kind': 'redrawn' if svg else 'picture', 'svg': svg, 'png': base64.b64encode(png).decode() if png else '', 'words': inside, 'name': caption(words, clip, booklet and len(pend) == 1 or None), 'mime': mime, 'lines': lines_of(words, clip), 'read': reading(words, clip)})
         if nums: last = nums[-1][1]
-    print(json.dumps({'v': 8, 'figs': figs}))
+    print(json.dumps({'v': 9, 'figs': figs}))
 
 
 if __name__ == '__main__':
