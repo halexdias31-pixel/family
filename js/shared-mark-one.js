@@ -68,6 +68,18 @@ const markVerdict_ = v => (/^(right|wrong)$/.test(String(v == null ? '' : v)) ? 
    ok null is "Can not be marked yet". */
 const markLeadKey_ = (key, of) => { const m = /^\s*(\S+)\s+(\d{1,2})(?=[A-Za-z]|\s|$)/.exec(String(key == null ? '' : key).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '));
   return m && of && +m[2] === of && /\d/.test(m[1]) ? m[1] : null; };
+/* WHICH OPTIONS A TYPED ANSWER NAMES, against choice_right: true, false, or null (no choices to mark by) */
+function markChoiceTyped_(x, g) {
+  const opts = String(x.choices == null ? '' : x.choices).split('|').map(o => o.trim()).filter(Boolean), raw = String(x.choice_right == null ? '' : x.choice_right);
+  if (opts.length < 2 || !raw.trim()) return null;
+  const ways = raw.split('|').map(w => w.split(',').map(t => (t = t.trim().toUpperCase(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 'A'.charCodeAt(0) + 1 : /^\d+$/.test(t) ? +t : 0)).filter(n => n > 0 && n <= opts.length)).filter(w => w.length);
+  if (!ways.length) return null;
+  const bare = t => String(t).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ' ').trim(), said = bare(g);
+  let got = opts.map((o, i) => (bare(o) && bare(o) === said ? i + 1 : 0)).filter(Boolean); /* the whole words of one option */
+  if (!got.length) { const ls = said.split(/\s+|and/).map(t => t.trim()).filter(Boolean); if (ls.length && ls.every(t => /^[a-z]$/.test(t))) got = [...new Set(ls.map(t => t.charCodeAt(0) - 'a'.charCodeAt(0) + 1))]; } /* its letters */
+  if (!got.length) return false;
+  return ways.some(w => w.length === got.length && w.every(n => got.indexOf(n) !== -1));
+}
 function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's latest answers to the same question's earlier parts, by part (markFollow_) */
   if (!x || !A || markIsScheme_(x, A) || markKeyLost_(x, A)) return { ok: null };
   const F = A.form || {}, g = String(given == null ? '' : given), of = Number(x.marks) || 0;
@@ -98,6 +110,10 @@ function markOne_(x, given, verdict, A, D, earlier) { /* earlier: the student's 
      right answer never matched it): the one value before the line's marks figure, where that figure is the question's own marks, is a key */
   const lead = ok !== true && g.trim() ? markLeadKey_(x[A.key], of) : null;
   if (lead && markAnswer_(Object.assign({}, x, { [A.key]: lead }), g, verdict, A, D) === true) { ok = true; G = { got: of, of }; }
+  /* A CHOICE TYPED (owner, 29 Dec: "Multiple choice: type the answer; options shown as text"): a question with `choices` and `choice_right`
+     ("B", "A,C", "2") is right when what is typed names exactly the right options, by their letters ("b", "(B)", "A and C") or their words */
+  const pick = ok !== true && g.trim() ? markChoiceTyped_(x, g) : null;
+  if (pick != null && (pick || ok == null)) { ok = pick; G = of ? { got: pick ? of : 0, of } : null; }
   return G ? { ok, got: G.got, of: G.of } : { ok };
 }
 if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markVerdict_, markKeyParts_, markIsScheme_, markAsks_, markPublic_, markSchemeWords_, markOne_ });
