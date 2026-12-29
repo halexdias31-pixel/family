@@ -337,7 +337,7 @@ function markExprKey_(x, D) {
    vertices): the key's own words before its explanation name a shape and three or more corners (x, y), every bracket in them a pair read
    exactly (whole, decimal or a/b numbers), no plotted points, curve or joined line (their order or path matters). It gives `rule: corners`:
    a typed answer naming the same corners, in any order, is full; any other set of pairs is 0; no pair typed can not be marked yet. because: owner */
-const markPairText_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&minus;|[\u2212\u2013]/g, '-').replace(/&frasl;|\u2044/g, '/');
+const markPairText_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&minus;|[\u2212\u2013]/g, '-').replace(MARK_SLASH, '/');
 const MARK_PAIR = /\(\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*,\s*(-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*\)/g;
 const markPairNum_ = t => { const m = /^(-?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(t.replace(/\s+/g, '')); return m && (m[3] == null || +m[3]) ? (m[1] ? -1 : 1) * m[2] / (m[3] == null ? 1 : +m[3]) : null; };
 const markPairsOf_ = s => [...markPairText_(s).matchAll(MARK_PAIR)].map(m => [markPairNum_(m[1]), markPairNum_(m[2])]);

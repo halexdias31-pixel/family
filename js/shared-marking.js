@@ -269,12 +269,13 @@ const algNorm_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replac
   .replace(/&sup2;/g, '²').replace(/&sup3;/g, '³').replace(/&frasl;/g, '/').replace(MARK_INVIS, '').toLowerCase().replace(/[−–—]/g, '-').replace(/\*/g, '×').replace(MARK_FRASL, '/')
   .replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(c => MARK_SUPS[c]).join('')).replace(/sqrt\s*/g, '√').replace(MARK_PI, '$1π');
 /* AN EXPRESSION AS A PAGE DRAWS IT, as typed: a fraction's bar (sup/frasl/sub, or the frac spans) as ((a)/(b)), a raised power as ^(n); null where markup or a sign is left that is no algebra */
+const MARK_SLASH = /&frasl;|\u2044/g; /* a fraction's slash as a page writes it */
 function markAlgText_(html) {
   let h = String(html || '').replace(/<span class="frac">\s*<span class="frac-n">/g, ' ((').replace(/<\/span>\s*<span class="frac-d">/g, ')/(').replace(/<\/span>\s*<\/span>/g, ')) ')
     .replace(MARK_TAGS, ' ').replace(/&sup2;/g, '<sup>2</sup>').replace(/&sup3;/g, '<sup>3</sup>');
   if (/[a-z0-9)]\s*<sup>[^<]*<\/sup>\s*(?:&frasl;|\u2044)/i.test(h)) return null; /* r<sup>4</sup>&frasl;<sub>…: a power, or a fraction's top? not sure, so not read */
   for (let k = 0; k < 6; k++) h = h.replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, ' (($1)/($2)) ').replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\u2044))/g, '^($1)');
-  h = h.replace(/(?:&frasl;|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, '/($1)').replace(/&frasl;|\u2044/g, '/').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;|\u2212|\u2013/g, '-').replace(/&nbsp;/g, ' ');
+  h = h.replace(/(?:&frasl;|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, '/($1)').replace(MARK_SLASH, '/').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;|\u2212|\u2013/g, '-').replace(/&nbsp;/g, ' ');
   return /[<>&√∛π=:,;?]/.test(h) ? null : h.replace(/\s+/g, ' ').trim();
 }
 /* `whole` (a question's own words): a ÷ takes the run of letters after it, 12x⁷y³ ÷ 6x³y; a typed answer's 1/2x is not read either way */
