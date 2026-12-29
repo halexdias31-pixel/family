@@ -12,7 +12,7 @@
   },
   "counters": {
     "concepts_with_no_question": 5,
-    "statements_with_no_concept": 0,
+    "statements_with_no_concept": 35,
     "needs_with_no_reason": 0,
     "needs_in_a_loop": 0,
     "concepts_reaching_no_premise": 0,
