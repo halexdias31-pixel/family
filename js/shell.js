@@ -814,8 +814,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const rank = f => (f === 'stem' ? -1 /* its question's stem first (learn.js learnStems_) */ : B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   /* A QUESTION'S CHOICES ARE ITS CONTENT (owner, 14 Dec: "Circle all the cube numbers" drawn with no numbers): its `choices` drawn after its words, as a list. */
-  /* (not where the answer offers them as tags to tap, learn.js learnAnswerPart_: never twice) */
-  const opts = learnAsk_(x) && typeof x.choices === 'string' && x.choices.trim() && cardHides_(x).indexOf('choices') === -1 && sees_(x, 'choices') && ans.indexOf('data-do="pick"') === -1 ? ['choices'] : [];
+  const opts = learnAsk_(x) && typeof x.choices === 'string' && x.choices.trim() && cardHides_(x).indexOf('choices') === -1 && sees_(x, 'choices') ? ['choices'] : [];
   const shownDetails = (x.html ? ['html'] : []).concat(opts, cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'choices' && opts.length ? (cs => cs.some(c => /<[a-z][^>]*>|&[a-z]+;|&#\d+;/i.test(c)) ? pill_('line', { html: cs.map(c => learnHtml_(c)).join(', ') }) : pill_('line', { text: cs.join(', ') }))([...new Set(x.choices.split(/\s*\|\s*/).filter(Boolean))]) /* a list, comma-separated (numList_); a choice in markup (<i>a</i> &minus; 10) drawn as markup, never its tags (23 Dec) */ : f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list detail a line per task (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
@@ -1106,8 +1105,6 @@ const DO_ = {
   /* ONE WAY TO CHANGE (view.js changePills_); nothing is added on the site (owner, 13 Dec). because: should.oneway+site.form */
   change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
-  /* A CHOICE TAPPED IS THE ANSWER GIVEN (learn.js learnAnswerPart_: a question with `choices` offers them): its words into the one box, then sent as Enter sends */
-  pick: el => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(el.dataset.k) + '"]'); if (b) b.value = el.dataset.v; learnSend_(el.dataset.k); },
   'sign-digit': el => signDigit_(el.dataset.d),
   'new-activity': el => newTaskEdit_('activity', el.dataset.v), /* Make: what the task just added is (js/sign.js NEW_MAKES_) */
   'sign-pin-change': () => signPinChange_(),
