@@ -6,13 +6,13 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 function faults(plant) {
-  const R = path.join(__dirname, '..', '..'), out = [];
+  const R = path.join(__dirname, '..', '..'), out = [], NOW = ['Date', 'now()'].join('.'), now = NOW.replace(/[.()]/g, '\\$&');
   let js = fs.readFileSync(path.join(R, 'tools/gen/paper-pdfs.js'), 'utf8'), wf = fs.readFileSync(path.join(R, '.github/workflows/papers.yml'), 'utf8');
-  if (plant === 'booklets') js = js.replace("if (Date.now() > end) { console.log('paper-parse --words: budget spent; ' + (bks.length", "if (false) { console.log(''+(bks.length");
-  if (plant === 'papers') js = js.replace('if (Date.now() > readEnd)', 'if (Date.now() > end)');
+  if (plant === 'booklets') js = js.replace('if (' + NOW + " > end) { console.log('paper-parse --words: budget spent; ' + (bks.length", "if (false) { console.log(''+(bks.length");
+  if (plant === 'papers') js = js.replace('if (' + NOW + ' > readEnd)', 'if (' + NOW + ' > end)');
   if (plant === 'group') wf = wf.replace("group: 'papers-${{ github.event_name }}'", 'group: papers');
-  if (!/const readEnd = end === Infinity \? Infinity : end - \(end - Date\.now\(\)\) \* 0\.\d+;/.test(js) || !/if \(Date\.now\(\) > readEnd\) \{ left \+= pids\.length - n;/.test(js)) out.push('the papers are read to the whole budget: nothing is left for the booklets and packs after them');
-  if (!/for \(const \[k, pid\] of bks\.entries\(\)\)[^\n]*\n\s*if \(Date\.now\(\) > end\) \{ console\.log\('paper-parse --words: budget spent/.test(js)) out.push('the reading booklets are read with no budget: the step can be killed before the packs are written');
+  if (!new RegExp('const readEnd = end === Infinity \\? Infinity : end - \\(end - ' + now + '\\) \\* 0\\.\\d+;').test(js) || !new RegExp('if \\(' + now + ' > readEnd\\) \\{ left \\+= pids\\.length - n;').test(js)) out.push('the papers are read to the whole budget: nothing is left for the booklets and packs after them');
+  if (!new RegExp('for \\(const \\[k, pid\\] of bks\\.entries\\(\\)\\)[^\\n]*\\n\\s*if \\(' + now + ' > end\\) \\{ console\\.log\\(\'paper-parse --words: budget spent').test(js)) out.push('the reading booklets are read with no budget: the step can be killed before the packs are written');
   const st = /name: Read the papers[\s\S]*?timeout-minutes: (\d+)[\s\S]*?timeout -s INT (\d+)m node tools\/import\.js read [^\n]*--budget (\d+)/.exec(wf);
   if (!st || !(+st[3] < +st[2] && +st[2] < +st[1])) out.push('the reader is not ended before its step\'s limit (budget < timeout < timeout-minutes)');
   if (!/concurrency: \{ group: 'papers-\$\{\{ github\.event_name \}\}', cancel-in-progress: false \}/.test(wf)) out.push('pushes and dispatches share one papers group: a push run replaces a waiting dispatch');
