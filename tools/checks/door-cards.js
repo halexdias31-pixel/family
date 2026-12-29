@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
+const PLANTS = ['fix', 'gone', 'rule'];
 function faults(plant) {
   const out = []; let src = R('tools/gen/paper-pdfs.js');
   const door = R('backend/library-machine.gs');
@@ -23,6 +24,6 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'the reader sends again a held card the door refuses, and its whole pack with it', pass: 'every held card sent again is on a paper the door takes',
-  run: (t, tr, p) => faults(p && p.p), breaks: ['fix', 'gone', 'rule'].map(p => ({ what: p + ' taken out', p })) };
-if (require.main === module) { const f = faults(); f.forEach(x => console.error('door-cards: ' + x)); ['fix', 'gone', 'rule'].forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
+  run: (t, tr, p) => faults(p && p.p), breaks: PLANTS.map(p => ({ what: p + ' taken out', p })) };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('door-cards: ' + x)); PLANTS.forEach(p => { if (!faults(p).length) f.push('plant ' + p + ' not caught'); });
   console.log('door-cards: ' + (f.length ? 'FAIL ' + f.join('; ') : module.exports.pass)); process.exit(f.length ? 1 : 0); }
