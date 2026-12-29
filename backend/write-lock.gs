@@ -8,6 +8,7 @@
      yield       a background write (the library's rows, many chunks back to back): before each hold it waits, at most lockWait.try ms, while a
                  person's write is waiting for the lock, so a person's save never waits behind the whole import (live, 27 Dec: every task add
                  waited the full 30 s while papers were imported, and then went ahead unlocked);
+     brief       one write's own hold (core.gs storeLocked_): its holder and length are not noted (three trips, not nine);
      keepPayload true: a write made inside leaves the stored payload standing (POST_WROTE put back after the release, even on a throw);
                  'after': the same, but only once `fn` has returned. */
 /* ONE HOLD PER RUN (4 Dec): a lock taken inside a held one runs at once and releases nothing, so the outer hold is never let go early (a
@@ -26,14 +27,14 @@ function withWriteLock_(fn, opts) {
   const holder = had || o.yield || typeof READ_LOG_ === 'undefined' || !READ_LOG_ ? '' : lockNowSaid_() + ' ' + lockLongSaid_(); /* asked BEFORE the wait (after it, the holder has gone) */
   let held = had;
   if (had) { /* had at once */ }
-  else if (o.block) { try { lock.waitLock(o.wait || W.block); held = true; } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
+  else if (o.block) { try { lock.waitLock(o.wait || W.block); held = true; } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ STORE_UNLOCKED_ = true; /* (core.gs: nothing kept is trusted from this run) */ } }
   else if (!(held = lock.tryLock(o.wait || W.try))) { lockWanted_(false, mine); return o.busy ? o.busy() : refuse_('err-busy', 'busy'); }
   if (mine) lockWanted_(false, mine);
   if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) { READ_LOG_.push(['(lock wait)', Date.now() - w0]); if (Date.now() - w0 > W.try) READ_LOG_.push(['(held by, before the wait) ' + holder + ' (after) ' + lockNowSaid_(), 0]); }
   const wroteBefore = POST_WROTE, h0 = Date.now();
   /* every hold says who holds it (a job killed mid-hold never reaches its finally), so a waiter can name it; a write that went ahead
      WITHOUT the lock says nothing (live, 27 Dec: such writes overwrote, then dropped, the real holder's note) */
-  if (held) lockNow_(true, W);
+  if (held && !o.brief) lockNow_(true, W);
   let out;
   const dirtyBefore = PAYLOAD_DIRTY_;
   WRITE_LOCK_DEPTH_++; if (o.keepPayload === true) PAYLOAD_KEEP_DEPTH_++;
@@ -41,7 +42,7 @@ function withWriteLock_(fn, opts) {
     out = fn();
   } finally {
     WRITE_LOCK_DEPTH_--; if (o.keepPayload === true) PAYLOAD_KEEP_DEPTH_--;
-    if (held) { lockLong_(Date.now() - h0, W); lockNow_(false, W); if (typeof ledgerBySaid_ === 'function') ledgerBySaid_('lock', lockCaller_()); }
+    if (held && !o.brief) { lockLong_(Date.now() - h0, W); lockNow_(false, W); if (typeof ledgerBySaid_ === 'function') ledgerBySaid_('lock', lockCaller_()); }
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;

@@ -52,6 +52,6 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a background write does not let a waiting person go first', pass: 'a waiting person\'s write goes before a background one; uncontended writes cost nothing',
-  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'the holder not said', edit: t => t.replace("if (held) lockNow_(true, W);", '') }, { what: 'an unlocked write notes itself', edit: t => t.replace('if (held) lockNow_(true, W);', 'lockNow_(true, W);').replace('if (held) { lockLong_', 'if (true) { lockLong_') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
+  breaks: [{ what: 'the yield taken out', edit: t => t.replace('if (o.yield) lockYield_(W);', '') }, { what: 'the holder not said', edit: t => t.replace("if (held && !o.brief) lockNow_(true, W);", '') }, { what: 'an unlocked write notes itself', edit: t => t.replace('if (held && !o.brief) lockNow_(true, W);', 'lockNow_(true, W);').replace('if (held && !o.brief) { lockLong_', 'if (true) { lockLong_') }, { what: 'long holds not noted', edit: t => t.replace(/lockLong_\(Date\.now\(\) - h0, W\);/, '') }] };
 if (require.main === module) { const f = run(); f.forEach(y => console.error('lock-person-first: ' + y)); const c = module.exports.breaks.every(b => run(null, null, b).length > 0);
   console.log('lock-person-first: ' + (f.length || !c ? 'FAIL' : module.exports.pass)); process.exit(f.length || !c ? 1 : 0); }

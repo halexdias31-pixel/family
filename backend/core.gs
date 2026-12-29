@@ -21,7 +21,7 @@ function requestFresh_() {
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; ROW_CACHE_ = null; LIB_GEN_NOW_ = null; SETUP_RUNNING_ = false; PAYLOAD_DIRTY_ = false; PAYLOAD_KEEP_DEPTH_ = 0; PROPS_FACADE_ = null; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; KID_ROWS_WROTE_ = false; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false; DOCKET_DROPS_ = null; STORE_WHOLE_ = false; VIDEOS_LAST_OK_ = false; VIDEOS_COLD_ = false;
-  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
+  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; STORE_UNLOCKED_ = false; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = ''; FIGS_SHEET_ = null; FIGS_AT_ = null; FIGS_MEM_ = {}; FIGS_FOLDER_ = null;
   PAD_GRIDS.clear(); /* js/mark-draw.js: a figure's grid, worked out again per request */
   Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
@@ -103,6 +103,7 @@ function tabRows_(sh, r, n, w, c) { return n > 0 && w > 0 ? sh.getRange(r, c || 
 /* CELLS WRITTEN AT ROW `r`, COLUMN `c`; `text` keeps each as written (no number or date made of it). */
 function tabPut_(sh, r, c, rows, text) {
   if (!rows.length) return;
+  if (storeUnlocked_(sh)) return storeLocked_(() => tabPut_(sh, r, c, rows, text));
   const g = sh.getRange(r, c, rows.length, rows[0].length);
   (text ? g.setNumberFormat('@') : g).setValues(rows);
   payloadWrote_(sh);
@@ -121,14 +122,23 @@ function payloadWrote_(sh) {
   if (typeof WRITE_LOCK_DEPTH_ === 'number' && WRITE_LOCK_DEPTH_ > 0) { PAYLOAD_DIRTY_ = true; return; }
   clearPayloadCache();
 }
+/* EVERY WRITE TO THE STORE TAB IS MADE UNDER THE WRITE LOCK (instant feel, 29 Dec: two requests writing the tasks tab unlocked could each
+   overwrite the other's rows, and a kept copy of the tab can only be trusted if its writers take turns): a write found outside a hold takes
+   one, blocking, for itself; a hold that could not be had goes ahead as the lock's `block` always has, and says so (STORE_UNLOCKED_), so
+   nothing kept is trusted from that request. tools/checks/store-locked.js */
+var STORE_UNLOCKED_ = false;
+function storeUnlocked_(sh) { if (typeof WRITE_LOCK_DEPTH_ !== 'number' || WRITE_LOCK_DEPTH_ > 0) return false; let n = ''; try { n = S(sh.getName()); } catch (err) { n = ''; } return n === TAB.tasks; }
+function storeLocked_(fn) { return withWriteLock_(fn, { block: true, brief: true }); }
 /* ROWS ADDED BELOW THE LAST: one at a time as Sheets appends them (each atomic), or as one block kept as text. */
 function tabAppend_(sh, rows, text) {
+  if (storeUnlocked_(sh)) return storeLocked_(() => tabAppend_(sh, rows, text));
   if (text) { tabPut_(sh, sh.getLastRow() + 1, 1, rows, true); return; }
   rows.forEach(r => sh.appendRow(r));
   payloadWrote_(sh);
 }
 /* ROWS DELETED BY NUMBER, in runs from the bottom so the numbers above stay true. Only rows of `sh`: a row number is that sheet's alone. */
 function tabCut_(sh, at) {
+  if (storeUnlocked_(sh)) return storeLocked_(() => tabCut_(sh, at));
   const r = at.slice().sort((a, b) => b - a).filter((x, i, l) => x > 1 && l.indexOf(x) === i);
   for (let i = 0; i < r.length;) {
     let j = i;
@@ -304,6 +314,7 @@ function storeRead_(name, kinds) {
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
 /* change a different detail of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
+  if (typeof WRITE_LOCK_DEPTH_ === 'number' && !WRITE_LOCK_DEPTH_) return storeLocked_(() => storeSave_.apply(null, arguments)); /* one hold for the row's cells, read fresh and written */
   if (row && (S(row.task_id) === SITE_TASK || S(row.id) === SITE_TASK) && typeof siteHoldersDrop_ === 'function') siteHoldersDrop_(); /* the one store write: who holds the site asked afresh */
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
