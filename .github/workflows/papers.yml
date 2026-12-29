@@ -19,7 +19,9 @@ on:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
       worksheets: { description: 'worksheet titles to read from their publishers (data/settings/sources.json, kind worksheet), | between', required: false, default: '' }
       papers: { description: 'paper ids to read and send now, space between (every paper when empty)', required: false, default: '' }
-concurrency: { group: papers, cancel-in-progress: false }
+# (a push waits in its own group: one group holds one waiting run, so a push run queued behind a dispatch replaced it, and the dispatched
+# import was dropped, 28 Dec; tools/checks/papers-budget.js)
+concurrency: { group: 'papers-${{ github.event_name }}', cancel-in-progress: false }
 permissions: { contents: read, actions: write }
 jobs:
   papers:
@@ -118,9 +120,9 @@ jobs:
         run: node tools/import.js shape ${{ inputs.shape }}
       - name: Read the papers
         if: inputs.shape == ''
-        timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
+        timeout-minutes: 75   # a backstop only: the reader stops its papers at 41 minutes and its booklets at 55, and exits cleanly (timeout at 70 before the step's 75), so nothing writes while the cache is saved
         run: |
-          set -o pipefail; node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
+          set -o pipefail; timeout -s INT 70m node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs" | tee "$RUNNER_TEMP/read.log"
           # papers left on the reader's budget: the next run takes them up (below)
           if grep -q "budget spent" "$RUNNER_TEMP/read.log"; then echo read > "$RUNNER_TEMP/more.txt"; fi
       - name: Put them in the Ledger
