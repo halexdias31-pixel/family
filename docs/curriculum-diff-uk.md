@@ -709,7 +709,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| science questions tagged | 32018 of 41439 | 32018 of 41439 |
+| science questions tagged | 32020 of 41441 | 32020 of 41441 |
 | distinct nodes tagged | 2560 | 2560 |
 | generated questions | 6662 | 6662 |
 
