@@ -97,6 +97,8 @@ function tabWiden_(sh, have, missing) {
   tabPut_(sh, 1, have.length + 1, [missing]);
 }
 /* `n` ROWS FROM ROW `r`, `w` CELLS WIDE FROM COLUMN `c` (1 unless given). */
+/* EVERY CELL OF A TAB WITH DATA, in one call. */
+function tabAll_(sh) { return sh.getDataRange().getValues(); }
 function tabRows_(sh, r, n, w, c) { return n > 0 && w > 0 ? sh.getRange(r, c || 1, n, w).getValues() : []; }
 /* CELLS WRITTEN AT ROW `r`, COLUMN `c`; `text` keeps each as written (no number or date made of it). */
 function tabPut_(sh, r, c, rows, text) {
@@ -444,9 +446,10 @@ function readTab_(name) {
   const sheet = findSheet_(sheetFor_(name));
   if (!sheet) return (_cache[name] = { sheet: null, headers: [], rows: [] });
   /* ---------- THE LAST ROW WITH DATA, NOT THE LAST ROW SOMETHING TOUCHED § */
-  const lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
-  if (!lastRow || !lastCol) return (_cache[name] = { sheet, headers: [], rows: [] });
-  const values = tabRows_(sheet, 1, lastRow, lastCol);
+  /* ONE CALL FOR THE WHOLE TAB (instant feel, 29 Dec: each tab read was three trips, its last row, its last column, then its cells; a sign-in
+     reads a dozen tabs): the data range's cells at once. An empty tab answers one blank cell. tools/checks/read-one-call.js */
+  const values = tabAll_(sheet);
+  if (!values.length || (values.length === 1 && !values[0].some(x => String(x).trim()))) return (_cache[name] = { sheet, headers: [], rows: [] });
   const headers = (values[0] || []).map(h => String(h).trim());
   const rows = values.slice(1).map((r, i) => {
     const o = { _row: i + 2 };

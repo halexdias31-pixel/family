@@ -60,6 +60,7 @@ function book() {
       getParent: () => ss,
       getLastRow: () => v.length,
       getLastColumn: () => v.reduce((m, r) => Math.max(m, r.length), 0),
+      getDataRange() { return this.getRange(1, 1, Math.max(1, v.length), Math.max(1, v.reduce((m, r) => Math.max(m, r.length), 0))); },
       getRange: (r, c, nr, nc) => { const g = {
         /* a text format keeps a cell as written: the values are already held as written */
         setNumberFormat: () => g,

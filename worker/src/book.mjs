@@ -63,6 +63,7 @@ export class Sheet {
     if (this.sparse) { let w = this.head.length; this.over.forEach(r => { w = Math.max(w, r.length); }); return w; }
     return (this.rows || this.t.rows).reduce((m, r) => Math.max(m, r.length), 0);
   }
+  getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
   getMaxRows() { return Math.max(this.count, 1000); }
   getMaxColumns() { return Math.max(this.getLastColumn(), 26); }
   getRange(r, c, nr, nc) {
