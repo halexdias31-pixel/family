@@ -7,7 +7,8 @@
 const KEEP = ['Calculate how much copper is required to make 50 kg of brass.', 'Felted wool fabric hat', 'Give two factors that affect the rate.'];
 const DROP = ['\uf0a2\uf0a2\uf0a2\uf0a2        *P69554A0328*          Turn over', 'Answer … . . . . . . . . . . . . kg', 'Cost £ … . . . . . . . . . . .', '(i) … . . . . . . . . .',
   'Driven gear … . . . . . . . . RPM', '*02*', 'Do not write', '3                          outside the', 'box', 'Your answer', 'Answer                  cm2', '1. … . . . . . . . . . . . . . . . . . . .', '\u2032\u2032\u2032\u2032        *P75437A0520*          Turn over',
-  /* a publisher's line read mid-line (26 Dec: ~1,464 papers hidden for copyright) */ 'Copyright \u00a9 2019 AQA and its licensors. All rights reserved.', 'UCLES 2021 9709/12/M/J/21', 'P12345A \u00a9 2020 Pearson Education Ltd.', '\u00a9 OCR 2025 H556/01 Jun25'];
+  /* a publisher's line read mid-line (26 Dec: ~1,464 papers hidden for copyright) */ 'Copyright \u00a9 2019 AQA and its licensors. All rights reserved.', 'UCLES 2021 9709/12/M/J/21', 'P12345A \u00a9 2020 Pearson Education Ltd.', '\u00a9 OCR 2025 H556/01 Jun25',
+  /* AQA's page code (29 Dec: AQA 7366 June 2022 2S, "(JUN2273662S01)" in question 1) */ '(JUN2273662S01)', '(NOV2084652F01)'];
 function faults(plant) {
   const P = require('../gen/paper-pdfs.js'), L = require('../../js/shared-lost.js'), out = [];
   const words = plant === 'edge' ? t => t : P.words, fig = plant === 'ask' ? t => /diagram/.test(t) : L.learnFigNeed_;
@@ -31,6 +32,10 @@ function faults(plant) {
       const mid = plant === 'edge' ? [] : P.newPrinted('P-X', h2, [gp('2a', 2), gp('2b', 2), gp('2c', 4), gp('2d', 0)], new Set());
       if (mid.map(c => c.row_id).join() !== 'Q-X-2c') out.push('a part newly read inside a held question gets no row, or a part with no marks does'); }
     const t = P.parts(['1     Robert Browning', 'Explore how Browning presents …   [32]', '2     Emily Dickinson', 'Explore how Dickinson presents …   [32]', '             3            Seamus Heaney', 'Explore how Heaney presents …   [32]'].join('\n'), 'P-X');
+    { const Pt = plant === 'time' ? (() => { const M = require('module'), f = require.resolve('../gen/paper-pdfs.js'), m = new M(f, module); m.filename = f; m.paths = M._nodeModulePaths(require('path').dirname(f));
+        m._compile(require('fs').readFileSync(f, 'utf8').replace("if (m && !loose && !dotted && /^\\s*(?:hours?|minutes?|mins?)\\b/i.test(line.slice(m[0].length))) m = null;", ''), f); return m.exports; })() : P;
+      const c = Pt.parts(['Time allowed:', '  1 hour 30 minutes to complete both papers.', 'Instructions', '1      The discrete random variable X …   [1 mark]'].join('\n'), 'P-X');
+      if (c.length !== 1 || !/^\s*The discrete random variable/.test(c[0].text)) out.push('a cover\'s time allowed ("1 hour 30 minutes") is read as question 1'); }
     if (t.length !== 3) out.push('a set text\'s option set in from the margin ("             3            Seamus Heaney") is read into the question before'); }
   { const BP = require('../lib/board-papers.js'), lay = require('../lib/sources.js').load().byId('OCR'), h = '<span>2024 - June series</span><a href="/Images/1-question-paper-x.pdf">Question paper - X</a> <span class="unit-code">J384/03</span><a href="/Images/2-question-paper-x-resource-booklet.pdf">Question paper - X resource booklet</a> <span class="unit-code">J384/03</span>';
     const f = plant === 'edge' ? [] : BP.files(lay, h, 'https://www.ocr.org.uk/a/');
@@ -85,5 +90,5 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a page\'s edge, an answer line or an ask to draw is read as a question\'s words', pass: 'margins, barcodes and answer lines leave the words; an ask to draw names no figure',
-  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }, { what: 'a removal note broken across lines left broken', p: 'split' }, { what: 'a stored note broken over paragraphs not withheld', p: 'para' }] };
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the edge and leaders kept', p: 'edge' }, { what: 'a cover\'s time allowed read as a label', p: 'time' }, { what: 'a font\'s bracket pieces unnamed', p: 'flat' }, { what: 'an ask to draw read as a figure', p: 'ask' }, { what: 'only one wording of a copyright removal read', p: 'copy' }, { what: 'a removal note broken across lines left broken', p: 'split' }, { what: 'a stored note broken over paragraphs not withheld', p: 'para' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('paper-furniture: ' + x)); console.log('paper-furniture: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
