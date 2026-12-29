@@ -91,7 +91,7 @@ function look(o) {
   test('raw-markup', /<\/?(?:p|div|span|br|b|i|em|strong|sup|sub|img|table|td|tr|li|ul|ol|a|svg|math)\b[^>]*>/i);
   test('raw-markup', /\\(?:frac|sqrt|times|div|left|right|begin|end|text|mathrm|cdot|pi|theta|alpha|le|ge|neq)\b|\$\$|\\\(|\\\)/);
   test('escape-code', /&(?:amp|lt|gt|quot|nbsp|#\d+|#x[0-9a-f]+);|\\u[0-9a-f]{4}|\\n\b|%[0-9A-F]{2}%/i);
-  const own = [...S.querySelectorAll('button, .pill, h1, h2, h3, label, [placeholder], [aria-label]')].map(e => (e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' · ');
+  const own = [...S.querySelectorAll('button, .pill, h1, h2, h3, label, [placeholder], [aria-label]')].filter(e => !e.matches('article.card span.pill')) /* a card's said tags are its record's own values (a hymn's title, its hymnal: "Alas! and did my Savior bleed?"), its source's words, never the site's; the site's own on a card are its buttons */.map(e => (e.innerText || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' · ');
   const us = new RegExp(o.us, 'i').exec(own); /* the site's own words (steps, tags, buttons): a record's quoted text (a King James verse says judgment) is its source's */
   if (us) say('language', JSON.stringify(us[0]) + ' in "' + near(own, us.index) + '"'); if (0) if (us) say('language', JSON.stringify(us[0]) + ' in "' + near(txt, us.index) + '"');
   /* THE PATH SAYS EVERY CHOICE THE ADDRESS HOLDS (Practicals › Biology › KS3 drew a path of Task › Practicals alone: two choices gone from

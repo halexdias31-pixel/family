@@ -14,7 +14,7 @@
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=%40family&keyStage=KS2&_guest=1';
 const PAGE_MS = 60000;
 const PLANTS = {
-  tap: t => t.replace("pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })", "pill_('said', { do: 'filter', data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })"),
+  tap: t => t.replace("pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf',", "pill_('said', { do: 'filter', data: { f: i === 0 && t !== c.of ? 'got' : 'outOf',"),
   word: t => t.replace("return c.of ? pill_('pair', { join: ''", "return c.of ? (c.got && c.got !== '0' ? '<p class=\"plant\">Well done</p>' : '') + pill_('pair', { join: ''"),
   loop: t => t.replace("if (!g) { ENTRY_FILL[k] = ENTRY_FILL[k] || []; return; }", "if (!g) { askDone_('entry:' + k); return; }"),
   scheme: t => t.replace('return out.filter(x => !learnShort_(x)', 'return out.flatMap(x => [x, (LEARN_SCHEME_.get(x) || {}).m]).filter(Boolean).filter(x => !learnShort_(x)')
@@ -37,7 +37,7 @@ async function page(plant) {
         said: [...c.querySelectorAll('.pill, .name')].filter(e => !e.querySelector('.pill')).map(e => e.textContent.trim()).filter(t => path.indexOf(key(t)) !== -1),
         taps: [...c.querySelectorAll('[data-do], a[href], button')].filter(e => !(e.dataset.do === 'card-tool' || e.dataset.do === 'link')).map(e => (e.dataset.do || e.tagName) + ':' + (e.dataset.f || e.textContent.trim())),
         got: (c.querySelector('[data-f="got"]') || {}).textContent || '', of: !!c.querySelector('[data-f="outOf"]'), places: c.querySelectorAll('.ans-box, canvas').length,
-        bare: c.outerHTML.replace(/(data-f="got"[^>]*>)[^<]*/, '$1').replace(/value="[^"]*"/g, '') }; }); });
+        bare: c.outerHTML.replace(/data-f="got"[^>]*>[^<]*/, 'data-f="got">').replace(/value="[^"]*"/g, '') }; }); });
   const before = await look();
   const first = before.find(c => c.q);
   if (!first) { SB.closeAll(); return { none: true }; }
