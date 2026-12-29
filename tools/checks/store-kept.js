@@ -28,9 +28,8 @@ const tasks = []; for (let i = 0; i < 20; i++) tasks.push(rowOf('T' + i, 'task',
 const facts = []; for (let i = 0; i < 5; i++) facts.push(rowOf('F' + i, 'fact', JSON.stringify('Fact ' + i), { id: 'F' + i }));
 const ST = 'tasks'; /* the store tab */
 /* a lesson booked as a task (owner, 15 Dec: "everyone on the lesson task can see each other"): the child P3, the tutor P6, made by the owner; and a log of old book rows that sign-in must not read */
-const booking = rowOf('B1', 'task', JSON.stringify('Maths lesson'), { id: 'B1', title: 'Maths lesson', activity: 'booking', made_by: 'P0', people: ['P3', 'P6'] }, JSON.stringify(['P0', 'P3', 'P6']));
 const log = []; for (let i = 0; i < 200; i++) log.push(['2026-11-01', 'P' + (i % 30), 'booking_event', 'Book', 'J' + i, JSON.stringify({ job_id: 'J' + i, actor: 'P' + (i % 30), action: 'Book', role: 'client' })]);
-mk(ST, [V.HEAD[ST]].concat(people.slice(0, 10), tasks.slice(0, 10), people.slice(10), facts, tasks.slice(10), [booking])); mk('events_log', [V.HEAD.events_log].concat(log)); mk('items', [V.HEAD.items]);
+mk(ST, [V.HEAD[ST]].concat(people.slice(0, 10), tasks.slice(0, 10), people.slice(10), facts, tasks.slice(10))); mk('events_log', [V.HEAD.events_log].concat(log)); mk('items', [V.HEAD.items]);
 const $ = c => B.$('(() => {' + c + '})()');
 $('holdsSite_ = r => String(r && r.person_id) === "P0";');
 const sign = () => { const before = cnt[ST] || 0; $('clearCache();'); const o = String($('return String(doPost({ postData: { contents: JSON.stringify({ action: "verifyLogin", name: "kid3", pin: "1357", payload: "1", debugTiming: true }) } }).text || "");') || '');

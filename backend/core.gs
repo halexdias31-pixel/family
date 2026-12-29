@@ -208,13 +208,18 @@ function tabKindsRaw_(tab) { const sh = findSheet_(sheetFor_(tab)); if (!sh || s
 function tabKindSet_(tab, row, kind) { withWriteLock_(() => { const sh = findSheet_(sheetFor_(tab)), kc = tabHead_(sh).indexOf('kind'); if (kc >= 0) tabPut_(sh, row, kc + 1, [[kind]]); }, { block: true }); }
 /* THE STORE TAB KEPT BETWEEN REQUESTS (instant feel, 29 Dec: live, every sign-in read the whole tasks tab, ~1-2.4 s): a request that builds a
    payload keeps the image it read whole under the payload generation (read before the sheet, so an image read before a write is kept only
-   under the generation that write retires) in the row cache, apart from the payloads; every write bumps the generation (clearPayloadCache),
+   under the generation that write retires) in the payloads' script cache, one call each way; every write bumps the generation (clearPayloadCache),
    so a kept image is never behind the sheet. Its cells as the sheet gave them (a date kept as a date). The sheet itself found only when a
    write asks. tools/checks/store-kept.js. because: should.now */
 const storeImgKey_ = tab => 'img|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + tab;
 function storeImgPack_(img) { return JSON.stringify({ headers: img.headers, kindOf: img.kindOf, keyOf: img.keyOf, rows: img.rows }, function (k, v) { return this[k] instanceof Date ? { $d: this[k].getTime() } : v; }); }
+/* one cache call each way, in the payloads' own script cache (opened once a run): the head and a first part asked together; parts and head put together */
+function storeImgGet_(key) { const c = payloadCache_(); if (!c) return ''; try { const h = CACHE_TAG + key, g = c.getAll([h, h + ':0']) || {}, n = Number(g[h]); if (!(n >= 1)) return '';
+  if (n === 1) return g[h + ':0'] || ''; const names = []; for (let i = 1; i < n; i++) names.push(h + ':' + i); const m = c.getAll(names) || {}; let out = g[h + ':0'] || ''; if (!out) return '';
+  for (let i = 1; i < n; i++) { if (!m[h + ':' + i]) return ''; out += m[h + ':' + i]; } return out; } catch (err) { return ''; } }
+function storeImgPut_(key, body) { const c = payloadCache_(); if (!c || !body) return; try { const h = CACHE_TAG + key, o = {}; let n = 0; for (let i = 0; i < body.length; i += CACHE_CHUNK) o[h + ':' + n++] = body.substr(i, CACHE_CHUNK); o[h] = String(n); c.putAll(o, PAYLOAD_TTL); } catch (err) { /* not kept: the next sign-in reads the sheet */ } }
 function storeImgKept_(key, tab) {
-  const t = cacheGet_(key, rowCache_()); if (!t) return null;
+  const t = storeImgGet_(key); if (!t) return null;
   let o; try { o = JSON.parse(t, (k, v) => (v && typeof v === 'object' && typeof v.$d === 'number' && Object.keys(v).length === 1 ? new Date(v.$d) : v)); } catch (err) { return null; }
   const img = { headers: o.headers || [], rows: o.rows || [], kindOf: o.kindOf || [], keyOf: o.keyOf || [], loaded: {}, kept: true };
   img.rows.forEach(r => { img.loaded[r._row] = r; });
@@ -271,7 +276,7 @@ function storeImg_(tab, kinds) {
     });
     a = b + 1;
   }
-  if (keep && need.length && !img.kept) { cachePut_(gk, storeImgPack_(img), undefined, rowCache_()); img.kept = true; }
+  if (keep && need.length && !img.kept) { storeImgPut_(gk, storeImgPack_(img)); img.kept = true; }
   return img;
 }
 /* A STORED TAB'S OWN COLUMNS: SCHEMA's, else its kind's kinds.json `sheet.columns`. */
@@ -798,8 +803,8 @@ let ROW_CACHE_ = null;
 function rowCache_() { try { return ROW_CACHE_ || (ROW_CACHE_ = CacheService.getUserCache() || CacheService.getScriptCache()); } catch (err) { return CacheService.getScriptCache(); } }
 
 /** The whole body under `key`, or '' if any part of it is missing. */
-function cacheGet_(key, cache) {
-  const c = cache || payloadCache_();
+function cacheGet_(key) {
+  const c = payloadCache_();
   if (!c) return '';
   try {
     const head = c.get(CACHE_TAG + key);
@@ -826,8 +831,8 @@ function cacheGet_(key, cache) {
 let CACHE_LAST_ERR = '';
 
 /** Store `body` under `key`. Returns '' on success or the reason it failed. */
-function cachePut_(key, body, ttl, cache) {
-  const c = cache || payloadCache_();
+function cachePut_(key, body, ttl) {
+  const c = payloadCache_();
   if (!c) return (CACHE_LAST_ERR = 'CacheService unavailable');
   if (!body) return (CACHE_LAST_ERR = 'nothing to store');
   try {
