@@ -6,7 +6,8 @@
    "on": "After any amount there is one more.",
    "rule": "one more, once for each thing",
    "cites": [
-    "dfe.ma.n.place.count"
+    "dfe.ma.n.place.count",
+    "dfe.ma.n"
    ]
   },
   {
@@ -61,7 +62,10 @@
   {
    "claim": "Large numbers are added place by place; ten in one place is carried as one into the place on its left.",
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
-   "rule": "adding, done in each place of the place value"
+   "rule": "adding, done in each place of the place value",
+   "cites": [
+    "dfe.ma.n.s4"
+   ]
   },
   {
    "claim": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
@@ -84,7 +88,8 @@
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "rule": "adding, repeated",
    "cites": [
-    "dfe.ma.x.number-multiplication-and-divisi"
+    "dfe.ma.x.number-multiplication-and-divisi",
+    "dfe.ma.n.prop.counting"
    ]
   },
   {
@@ -141,7 +146,8 @@
    "on": "Tenths, hundredths and thousandths are fractions with bottoms 10, 100 and 1000.",
    "rule": "tenths written in place value, past the ones",
    "cites": [
-    "dfe.ma.n.frac.recurring"
+    "dfe.ma.n.frac.recurring",
+    "dfe.ma.n.calc.decimals"
    ]
   },
   {
@@ -149,7 +155,8 @@
    "on": "A decimal writes tenths, hundredths and thousandths in places to the right of the point: 0.25 is 2 tenths and 5 hundredths.",
    "rule": "decimals: the nearer of the two neighbours in the place asked",
    "cites": [
-    "dfe.ma.n.acc.bounds"
+    "dfe.ma.n.acc.bounds",
+    "dfe.ma.n.acc.estimate"
    ]
   },
   {
@@ -165,7 +172,11 @@
    "on": "A fraction is in its simplest form when no number above one divides both its top and its bottom.",
    "rule": "fractions in their simplest form, the two parts kept side by side",
    "cites": [
-    "dfe.ma.r.ratio.simplify"
+    "dfe.ma.r.ratio.simplify",
+    "dfe.ma.r.ratio",
+    "dfe.ma.r.ratio.mult",
+    "dfe.ma.r.r6",
+    "dfe.ma.r.r8"
    ]
   },
   {
@@ -187,7 +198,10 @@
   {
    "claim": "A square root of a is the number whose square is a: √9 = 3.",
    "on": "A power a^n is a multiplied by itself n times: 2^3 = 2 × 2 × 2.",
-   "rule": "powers, undone"
+   "rule": "powers, undone",
+   "cites": [
+    "dfe.ma.n.prop.surds"
+   ]
   },
   {
    "claim": "A factor of a divides it with no remainder; a prime has only two factors, 1 and itself.",
@@ -207,7 +221,8 @@
    "on": "Adding b to a is counting on b more from a: the amount when the two are put together.",
    "rule": "adding, repeated from a start",
    "cites": [
-    "dfe.ma.a.seq.gen"
+    "dfe.ma.a.seq.gen",
+    "dfe.ma.a.seq.types"
    ]
   },
   {
@@ -274,7 +289,10 @@
   {
    "claim": "The mean of some numbers is their total shared by how many there are.",
    "on": "Dividing a by b finds the number that multiplied by b gives a: a shared into b equal parts.",
-   "rule": "dividing a total"
+   "rule": "dividing a total",
+   "cites": [
+    "dfe.ma.s.data.charts.s5"
+   ]
   },
   {
    "claim": "The median is the middle number once the numbers are put in order.",
@@ -284,12 +302,20 @@
   {
    "claim": "The range is the largest number less the smallest.",
    "on": "Subtracting b from a finds what must be added to b to make a: adding undone, counting back.",
-   "rule": "subtracting the smallest from the largest"
+   "rule": "subtracting the smallest from the largest",
+   "cites": [
+    "dfe.ma.s.analyse.spread"
+   ]
   },
   {
    "claim": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
    "on": "A fraction a/b is a shared into b equal parts and one part kept, even where the share is not whole.",
-   "rule": "a fraction of all the ways"
+   "rule": "a fraction of all the ways",
+   "cites": [
+    "dfe.ma.p",
+    "dfe.ma.p.prob.basic",
+    "dfe.ma.p.p2"
+   ]
   },
   {
    "claim": "The area of a rectangle is how many unit squares cover it: its length times its width.",
@@ -304,12 +330,18 @@
   {
    "claim": "A triangle is half of a rectangle on the same base and height: half of base times height.",
    "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "area, a rectangle cut along its diagonal"
+   "rule": "area, a rectangle cut along its diagonal",
+   "cites": [
+    "dfe.ma.g.mens.volume"
+   ]
   },
   {
    "claim": "In a right-angled triangle the squares on the two shorter sides together make the square on the longest: a² + b² = c².",
    "on": "The area of a rectangle is how many unit squares cover it: its length times its width.",
-   "rule": "areas of squares on the sides, rearranged"
+   "rule": "areas of squares on the sides, rearranged",
+   "cites": [
+    "dfe.ma.g.mens.pythag"
+   ]
   },
   {
    "claim": "One less is the number said just before: counting back one step.",
@@ -324,17 +356,27 @@
   {
    "claim": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
    "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting, with a unit of the quantity as the thing counted"
+   "rule": "counting, with a unit of the quantity as the thing counted",
+   "cites": [
+    "dfe.ma.g.mens.perimarea",
+    "dfe.ma.g.mens.measure"
+   ]
   },
   {
    "claim": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures"
+   "rule": "grouping units as numbers are grouped by place value; it needs multiplying, brought in by the grouping itself (a group of 100 cm is 100 counted once), so it stays on measures",
+   "cites": [
+    "dfe.ma.r.units.convert"
+   ]
   },
   {
    "claim": "A measure in a larger unit is written as a decimal of it: 1.25 m is 1 m and 25 cm.",
    "on": "Units of one quantity are related by multiplying by 10, 100 or 1000: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.",
-   "rule": "the hundredths of the larger unit are its smaller units; decimals enter as the name for those parts, not as a second parent"
+   "rule": "the hundredths of the larger unit are its smaller units; decimals enter as the name for those parts, not as a second parent",
+   "cites": [
+    "dfe.ma.r.units.compound"
+   ]
   },
   {
    "claim": "Money counts pence and pounds: 100p = £1, and £3.45 is 3 pounds and 45 pence.",
@@ -369,7 +411,11 @@
   {
    "claim": "A line is a length measured between two points; a straight line is the shortest way between them.",
    "on": "A measure counts how many of a chosen unit fit a quantity: a length in centimetres, a mass in grams, a capacity in millilitres.",
-   "rule": "a length, the first measure, given a place"
+   "rule": "a length, the first measure, given a place",
+   "cites": [
+    "dfe.ma.g",
+    "dfe.ma.g.shape.terms"
+   ]
   },
   {
    "claim": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
@@ -384,7 +430,10 @@
   {
    "claim": "Angles on a straight line add to 180°, angles round a point to 360°, and vertically opposite angles are equal.",
    "on": "An angle measures a turn: a whole turn is 360 degrees, a half turn 180°, a quarter turn (a right angle) 90°.",
-   "rule": "a half or whole turn split into parts; the parts added make the turn"
+   "rule": "a half or whole turn split into parts; the parts added make the turn",
+   "cites": [
+    "dfe.ma.g.angle.polygon"
+   ]
   },
   {
    "claim": "The angles of a triangle add to 180°: walking round it turns once, and the turns at the corners are the straight-line leftovers.",
@@ -404,12 +453,18 @@
   {
    "claim": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
    "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
-   "rule": "lines joined end to end, counted"
+   "rule": "lines joined end to end, counted",
+   "cites": [
+    "dfe.ma.g.shape.2d"
+   ]
   },
   {
    "claim": "Quadrilaterals are told apart by their sides and angles: a square has four equal sides and four right angles; a rectangle four right angles; a rhombus four equal sides; a parallelogram two pairs of parallel sides; a trapezium one pair.",
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on"
+   "rule": "sorting four-sided shapes by equal sides and right angles; angles enter as the property sorted on",
+   "cites": [
+    "dfe.ma.g.angle.g4"
+   ]
   },
   {
    "claim": "A shape has a line of symmetry when folding on that line makes its halves match; it has rotational symmetry of order n when it looks the same n times in one turn.",
@@ -419,22 +474,34 @@
   {
    "claim": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
    "on": "A line is a length measured between two points; a straight line is the shortest way between them.",
-   "rule": "a length held fixed while turning; π is the number of diameters that go round, given here"
+   "rule": "a length held fixed while turning; π is the number of diameters that go round, given here",
+   "cites": [
+    "dfe.ma.g.shape.circleparts"
+   ]
   },
   {
    "claim": "The area of a circle is π times the radius squared.",
    "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
-   "rule": "the circle cut into thin sectors that rearrange into a rectangle of half the circumference by the radius; area enters as that rectangle"
+   "rule": "the circle cut into thin sectors that rearrange into a rectangle of half the circumference by the radius; area enters as that rectangle",
+   "cites": [
+    "dfe.ma.g.mens.circle"
+   ]
   },
   {
    "claim": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "flat shapes as the faces of a solid, counted"
+   "rule": "flat shapes as the faces of a solid, counted",
+   "cites": [
+    "dfe.ma.g.shape.3d"
+   ]
   },
   {
    "claim": "The net of a 3-D shape is its faces unfolded flat; its surface area is the area of the net.",
    "on": "A 3-D shape is a solid with faces, edges and vertices: a cube has 6 faces, 12 edges and 8 vertices; prisms, pyramids, cylinders, cones and spheres are named by their faces.",
-   "rule": "unfolding the faces; area is brought in by measuring the flat net"
+   "rule": "unfolding the faces; area is brought in by measuring the flat net",
+   "cites": [
+    "dfe.ma.g.shape.plans"
+   ]
   },
   {
    "claim": "The volume of a cuboid is how many unit cubes fill it: length times width times height; a prism is its cross-section area times its length.",
@@ -444,7 +511,10 @@
   {
    "claim": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
    "on": "A 2-D shape is a flat region bounded by lines; a polygon is named by its number of straight sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6.",
-   "rule": "matching shapes; enlarging brings in multiplying by the scale factor"
+   "rule": "matching shapes; enlarging brings in multiplying by the scale factor",
+   "cites": [
+    "dfe.ma.g.shape.reason"
+   ]
   },
   {
    "claim": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
@@ -454,7 +524,10 @@
   {
    "claim": "Coordinates go negative to the left of and below the origin, so a grid has four quadrants.",
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes"
+   "rule": "counting back past zero along each axis, as with the numbers; brought in by extending the axes",
+   "cites": [
+    "dfe.ma.a.graph.coords"
+   ]
   },
   {
    "claim": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
@@ -464,22 +537,34 @@
   {
    "claim": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "adding the same coordinates to every point"
+   "rule": "adding the same coordinates to every point",
+   "cites": [
+    "dfe.ma.g.vec.vectors"
+   ]
   },
   {
    "claim": "A reflection flips a shape in a mirror line; a rotation turns it by an angle about a centre; an enlargement scales it from a centre.",
    "on": "A translation moves every point the same distance in the same direction, written as a column vector (along, up).",
-   "rule": "the other moves, told apart from translation by what they keep"
+   "rule": "the other moves, told apart from translation by what they keep",
+   "cites": [
+    "dfe.ma.g.trans.rotenlarge"
+   ]
   },
   {
    "claim": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
    "on": "A position is given by how far along and how far up from a fixed point: the coordinates (x, y), along first.",
-   "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x"
+   "rule": "plotting a rule as coordinates; the letter rule is brought in as the y of each x",
+   "cites": [
+    "dfe.ma.a.graph.line"
+   ]
   },
   {
    "claim": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
    "on": "Counting is saying one more for each thing, one thing at a time, starting from one; the last number said is how many there are.",
-   "rule": "counting each kind separately and writing the counts in a grid"
+   "rule": "counting each kind separately and writing the counts in a grid",
+   "cites": [
+    "dfe.ma.s.data.charts"
+   ]
   },
   {
    "claim": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
@@ -494,22 +579,34 @@
   {
    "claim": "A pie chart shares the 360° of a whole turn among the groups, each by its fraction of the total.",
    "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "a whole of counts drawn as a turn instead of a length; fractions and angles enter as each group over the total of 360°"
+   "rule": "a whole of counts drawn as a turn instead of a length; fractions and angles enter as each group over the total of 360°",
+   "cites": [
+    "dfe.ma.s.data.pie"
+   ]
   },
   {
    "claim": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
    "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "counting the counts by value"
+   "rule": "counting the counts by value",
+   "cites": [
+    "dfe.ma.s.data.grouped"
+   ]
   },
   {
    "claim": "A scatter graph plots two measures of each thing as coordinates, to show whether they go up together (correlation).",
    "on": "A pictogram or bar chart draws each count as a row of pictures or a bar whose length is the count, against a scale.",
-   "rule": "each thing a point with two measures; coordinates enter as the two scales"
+   "rule": "each thing a point with two measures; coordinates enter as the two scales",
+   "cites": [
+    "dfe.ma.s.analyse.scatter"
+   ]
   },
   {
    "claim": "A two-way table or Venn diagram counts things by two features at once.",
    "on": "A table sorts what is counted into rows and columns, and a tally marks each one counted, in fives.",
-   "rule": "rows for one feature, columns for the other"
+   "rule": "rows for one feature, columns for the other",
+   "cites": [
+    "dfe.ma.p.prob.venn"
+   ]
   },
   {
    "claim": "Fractions are multiplied top by top and bottom by bottom: 2/3 of 3/4 is 6/12, a part of a part.",
@@ -556,7 +653,8 @@
    "on": "A letter stands for a number not yet known; 3x is 3 × x, and the laws of numbers hold for it.",
    "rule": "a letter, given its number",
    "cites": [
-    "dfe.ma.a.expr.subst"
+    "dfe.ma.a.expr.subst",
+    "dfe.ma.a.expr.functions"
    ]
   },
   {
@@ -565,6 +663,125 @@
    "rule": "solving, with letters left in the answer",
    "cites": [
     "dfe.ma.a.expr.formulae"
+   ]
+  },
+  {
+   "claim": "Every outcome of a chance event, listed once, is its sample space; for two events, each outcome of one with each of the other.",
+   "on": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
+   "rule": "all the ways, counted",
+   "cites": [
+    "dfe.ma.p.prob.outcomes"
+   ]
+  },
+  {
+   "claim": "The chances of all the outcomes add to 1, so the chance something does not happen is 1 less the chance it does.",
+   "on": "Every outcome of a chance event, listed once, is its sample space; for two events, each outcome of one with each of the other.",
+   "rule": "the whole sample space is certain",
+   "cites": [
+    "dfe.ma.p.p4"
+   ]
+  },
+  {
+   "claim": "The chance of two independent events both happening is their chances multiplied (a tree diagram multiplies along its branches).",
+   "on": "The chances of all the outcomes add to 1, so the chance something does not happen is 1 less the chance it does.",
+   "rule": "a fraction of a fraction of the sample space",
+   "cites": [
+    "dfe.ma.p.prob.tree",
+    "dfe.ma.p.prob.cond"
+   ]
+  },
+  {
+   "claim": "The relative frequency of an outcome is how often it happened over how many trials; with more trials it nears the chance.",
+   "on": "The chance of an outcome, when all are as likely, is how many ways it happens over how many ways there are.",
+   "rule": "chance, counted in trials",
+   "cites": [
+    "dfe.ma.p.prob.freq",
+    "dfe.ma.p.p5"
+   ]
+  },
+  {
+   "claim": "A sample is some of a population, counted to stand for the whole.",
+   "on": "A frequency table counts how often each value or group of values happens; grouped data are shown in a histogram or frequency polygon.",
+   "rule": "a frequency table of some, read for all",
+   "cites": [
+    "dfe.ma.s.data.sample"
+   ]
+  },
+  {
+   "claim": "Sharing an amount in the ratio a : b splits it into a + b equal parts, a parts to one and b to the other.",
+   "on": "A ratio a : b compares two amounts by their parts; it is simplified like a fraction.",
+   "rule": "ratio, the parts counted",
+   "cites": [
+    "dfe.ma.r.ratio.share"
+   ]
+  },
+  {
+   "claim": "Two amounts are inversely proportional when their product stays the same: as one doubles the other halves.",
+   "on": "Amounts are in proportion when one is always the same number of times the other.",
+   "rule": "proportion, one times the other fixed",
+   "cites": [
+    "dfe.ma.r.prop.inverse",
+    "dfe.ma.r.r13"
+   ]
+  },
+  {
+   "claim": "A compound unit divides one measure by another: speed is distance over time, density mass over volume.",
+   "on": "Amounts are in proportion when one is always the same number of times the other.",
+   "rule": "proportion between two measures",
+   "cites": [
+    "dfe.ma.r.r11"
+   ]
+  },
+  {
+   "claim": "Growing by r% multiplies by 1 + r/100 each time; after n times, by (1 + r/100)^n.",
+   "on": "A percentage of an amount is that many hundredths of it: 25% of 80 is 25/100 × 80 = 20.",
+   "rule": "a percentage of an amount, again and again",
+   "cites": [
+    "dfe.ma.r.prop.growth"
+   ]
+  },
+  {
+   "claim": "The gradient of a straight line is how far it goes up for each one along: its rate of change.",
+   "on": "A straight-line graph joins the points whose y is the same multiple of x plus a constant: y = mx + c, where m is the gradient (up for each one along) and c where it crosses the y-axis.",
+   "rule": "the multiple of x in the line",
+   "cites": [
+    "dfe.ma.a.graph.a10",
+    "dfe.ma.r.prop.rate"
+   ]
+  },
+  {
+   "claim": "A bearing is a turn measured clockwise from north, written with three figures: east is 090°.",
+   "on": "Direction is given by a turn from a fixed line: left and right, clockwise and anticlockwise, the compass points N, E, S, W, and bearings measured clockwise from north in three figures.",
+   "rule": "direction, from north, clockwise",
+   "cites": [
+    "dfe.ma.g.angle.bearings"
+   ]
+  },
+  {
+   "claim": "An arc or a sector is the fraction angle/360 of the circle's circumference or area.",
+   "on": "A circle is every point the same distance (the radius) from its centre; the diameter is two radii, and the circumference is π times the diameter.",
+   "rule": "a circle, a fraction of a turn",
+   "cites": [
+    "dfe.ma.g.mens.arcs"
+   ]
+  },
+  {
+   "claim": "A scale factor multiplies every length of a shape to give a similar one; areas are multiplied by its square, volumes by its cube.",
+   "on": "Shapes are congruent when one fits exactly on the other, and similar when one is the other enlarged: each length times the same scale factor, the angles kept.",
+   "rule": "similarity, by how much",
+   "cites": [
+    "dfe.ma.r.ratio.scale",
+    "dfe.ma.r.ratio.compare",
+    "dfe.ma.g.mens.simareavol"
+   ]
+  },
+  {
+   "claim": "In right-angled triangles with the same angle the ratios of the sides are the same: sine, cosine and tangent of the angle.",
+   "on": "A scale factor multiplies every length of a shape to give a similar one; areas are multiplied by its square, volumes by its cube.",
+   "rule": "similar triangles, their side ratios",
+   "cites": [
+    "dfe.ma.g.s14",
+    "dfe.ma.g.mens.exact"
    ]
   }
  ]
