@@ -1,4 +1,4 @@
-/* @family. — js/mark-draw.js THE DRAWN ANSWER MARKED BY ITS GEOMETRY (docs/derive.md "One marker": the `drawn` rule type; owner, 7 Dec: all
+/* @family. — js/mark-draw.js @lazy (loaded when a drawing space is first drawn: tools/files-order.js, js/learn.js learnPad_, js/shell.js lazyJs_; live-check 29 Dec, the first screen at 303 KB over its 300 KB) THE DRAWN ANSWER MARKED BY ITS GEOMETRY (docs/derive.md "One marker": the `drawn` rule type; owner, 7 Dec: all
    marking mechanical, no AI): the Draw pad's strokes, sent with the typed words through the one answer save, held against the question's
    `draw_answer` in the one form ({ one: 1, frame, pieces }): points within a tolerance of required coordinates, a line through given points, a
    shape's vertices or angle, a graph's plotted points, bars, sectors, intervals, arcs. Its frame (grid squares, the figure's own units, an axis
