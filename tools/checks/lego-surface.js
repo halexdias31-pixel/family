@@ -57,12 +57,20 @@ function runSeg(text, plant) {
     SQ.forEach(([sx, sy], i) => { if (x >= sx + 80 && x < sx + 110 && y >= sy + 70 && y < sy + 100) c = PIECE[i]; }); bd.set(c.map(v => Math.round(v)), (y * BW + x) * 3); }
   const bs = Rec.segment({ w: BW, h: BH, data: bd, ch: 3 }, {}), inner = bs.regions.filter(r => r.x0 > 0 && r.y0 > 0 && r.x1 < BW - 1 && r.y1 < BH - 1 && r.pix.length > 300);
   if (inner.length !== 4 || inner.some(r => r.pix.length > 3000)) bad.push('js/lego-recog.js segment: in a cardboard box on a blanket ' + inner.length + ' pieces found (' + inner.map(r => r.pix.length).join(', ') + ' px), not 4 of about 900: the border taken as the surface');
+  // A PILE (tools/lego-pile.js, 29 Dec): four pieces touching in one blob on a plain table, together over js/lego-recog.js K.splitShare of the
+  // photo; with opt.split (photos only) they come out as four pieces, cut along their colour edges
+  const PW = 200, PH = 160, pd = new Uint8Array(PW * PH * 3);
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let c = [250, 250, 250]; const i = x >= 60 && x < 100 ? (y >= 40 && y < 80 ? 0 : y >= 80 && y < 120 ? 1 : -1) : x >= 100 && x < 140 ? (y >= 40 && y < 80 ? 2 : y >= 80 && y < 120 ? 3 : -1) : -1;
+    if (i >= 0) c = PIECE[i]; pd.set(c, (y * PW + x) * 3); }
+  const ps = Rec.segment({ w: PW, h: PH, data: pd, ch: 3 }, { split: true }).regions.filter(r => r.pix.length > 300);
+  if (ps.length !== 4) bad.push('js/lego-recog.js segment: four pieces touching in a pile came out as ' + ps.length + ' (not cut along their colour edges)');
   return bad;
 }
 module.exports = { run,
   breaks: [
     { what: 'the surface one fixed white', edit: t => t.replace('var cs = surface(', 'var cs = { c: [[100, 0, 0]], spread: 0 } || surface(') },
     { what: 'the box floor never taken as the surface', edit: t => t.replace('if (on < K.floorBorder) edge = fl.idx;', 'if (false) edge = fl.idx;') },
+    { what: 'a pile never cut apart', edit: t => t.replace('if (regions.length && opt.split) {', 'if (false) {') },
     { what: 'shadows counted as pieces', edit: t => t.replace('function shade(cs, l, a, b, T) {', 'function shade(cs, l, a, b, T) { return false;') },
     { what: 'sure on a textured surface', file: 'js/lego-check.js', edit: t => t.replace('(st.textured && !T.textured)', 'false') },
     { what: 'recognise broken', edit: t => t.replace('found.textured = seg.textured; return found;', 'return found;') },
