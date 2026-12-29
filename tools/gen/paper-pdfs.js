@@ -943,6 +943,7 @@ function sheetFigs(pid, sheet, booklet) {
 }
 /* ITS FIGURES ON ITS QUESTION'S FIRST PART (in the words, so the one door takes them): each figure a picture before the words; with a drawn
    figure, its labels read as lines ("8 cm", "28°", "x", "Not drawn accurately") and the printed answer line ("Answer ……… cm") leave the words */
+const PIC_SIGNS = /[=+\u2212\u2260\u2208\u21d2\u222b\u2264\u2265()\u239b-\u23ad]/g; /* the signs a redrawing may lack (inPic) */
 const FIG_TOK = '(?:-?\\d+(?:\\.\\d+)?\\s?(?:mm|cm|m|km|°)|[A-Za-z]°?|\\d+(?:\\.\\d+)?°)';
 const FIG_LABEL_P = new RegExp('^\\s*(?:' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*|not drawn(?: accurately)?|diagram not (?:drawn )?(?:accurately|to scale)|not to scale|(?:answer\\b[\\s.…_]*)?(?:mm|cm|m|km|°|cm²|cm³|m²|m³|degrees)?)\\s*\\.?\\s*$', 'i');
 const FIG_LABEL_TAIL = new RegExp('(\\S)\\s{3,}' + FIG_TOK + '(?:\\s{2,}' + FIG_TOK + ')*\\s*(?=<\\/p>)', 'g');
@@ -989,7 +990,12 @@ function withFigs(w, g, figs, done) {
   /* (and a short line whose every word the picture holds, "Costs /", "MC", "Q1 Q2Q3 Q4 Quantity": the picture shows it, never twice) */
   const wordsOf = F => new Set(F.flatMap(f => f.words || [])), made = (shown, x) => { for (let i = x.length; i > 0; i--) if (shown.has(x.slice(0, i)) && (i === x.length || made(shown, x.slice(i)))) return true; return false; };
   /* (a line the redrawing holds whole, any length: AQA's choices "11 7.5 9 4", a table's row; a picture's, six words at most) */
-  const inPic = (t, F) => { const ws = t.trim().split(/\s+/).filter(Boolean), sh = wordsOf(F); return ws.length > 0 && (ws.length <= 6 || F.some(f => f.svg)) && ws.every(x => made(sh, x)); };
+  /* (a sign the picture's own words lack is no word of the line: the redrawing reads the PDF as printed, where a custom-encoded SymbolMT subset
+     keeps its =, −, + and brackets as bare codes, while the words read them from the mended copy, tools/lib/pdf-encodings.js SYMBOLMT_GLYPHS;
+     29 Dec, 9MA0 June 2024 Paper 1's equations shown twice, as the picture and again as words) */
+  const inPic = (t, F) => { if (t.trim() && !t.replace(PIC_SIGNS, '').trim() && F.some(f => f.svg) && ![...wordsOf(F)].some(x => new RegExp(PIC_SIGNS.source).test(x))) return true; /* (a line of signs alone beside a redrawing, a lone "∫": the picture's) */
+    const sh = wordsOf(F), lost = ![...sh].some(x => new RegExp(PIC_SIGNS.source).test(x)) /* (only a picture holding no sign at all has lost them) */;
+    const ws = t.trim().split(/\s+/).map(x => (lost ? x.replace(PIC_SIGNS, '') : x)).filter(Boolean); return ws.length > 0 && (ws.length <= 6 || F.some(f => f.svg)) && ws.every(x => made(sh, x)); };
   const text = p => p.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   /* ITS FIGURES WITHIN WHAT ONE LEDGER ITEM HOLDS (22 Dec: a question with many figures was 289,208 characters, over the 6 cells an item
      holds, and the Ledger refused its whole pack): figures are taken in order while they fit half the item's room (its words and answer the

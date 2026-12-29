@@ -67,17 +67,20 @@ function objects(buf) {
   return out;
 }
 /* each simple font with a /Differences: its family (subset prefix aside) and code -> glyph name */
+/* one font dictionary's code -> glyph name from its /Differences (its /Encoding inline or by reference), or null */
+function differencesOf(body, obj) {
+  const deref = v => { const r = /^\s*(\d+)\s+0\s+R/.exec(v || ''); return r ? obj.get(+r[1]) || '' : v || ''; };
+  const bf = BASEFONT_RE.exec(body); if (!bf || !/\/Encoding/.test(body)) return null;
+  const encRef = /\/Encoding\s+(\d+\s+0\s+R|<<[\s\S]*?>>)/.exec(body); if (!encRef) return null;
+  const enc = encRef[1].startsWith('<<') ? encRef[1] : deref(encRef[1]);
+  const dif = /\/Differences\s*\[([\s\S]*?)\]/.exec(enc); if (!dif) return null;
+  const map = {}; let code = 0;
+  dif[1].replace(/(\d+)|\/([^\s/\[\]]+)/g, (m, n, name) => { if (n) code = +n; else { map[code] = name; code++; } return m; });
+  return { family: bf[1].replace(/^[A-Z]{6}\+/, ''), map };
+}
 function fontEncodings(buf) {
-  const obj = objects(buf), deref = v => { const r = /^\s*(\d+)\s+0\s+R/.exec(v || ''); return r ? obj.get(+r[1]) || '' : v || ''; }, out = [];
-  for (const [, body] of obj) {
-    const bf = BASEFONT_RE.exec(body); if (!bf || !/\/Encoding/.test(body)) continue;
-    const encRef = /\/Encoding\s+(\d+\s+0\s+R|<<[\s\S]*?>>)/.exec(body); if (!encRef) continue;
-    const enc = encRef[1].startsWith('<<') ? encRef[1] : deref(encRef[1]);
-    const dif = /\/Differences\s*\[([\s\S]*?)\]/.exec(enc); if (!dif) continue;
-    const map = {}; let code = 0;
-    dif[1].replace(/(\d+)|\/([^\s/\[\]]+)/g, (m, n, name) => { if (n) code = +n; else { map[code] = name; code++; } return m; });
-    out.push({ family: bf[1].replace(/^[A-Z]{6}\+/, ''), map });
-  }
+  const obj = objects(buf), out = [];
+  for (const [, body] of obj) { const e = differencesOf(body, obj); if (e) out.push(e); }
   return out;
 }
 
@@ -119,16 +122,35 @@ const doubledLetters = hex => /^(?:(D835[0-9A-F]{4})\1)+$/.test(hex.toUpperCase(
 const actualFix = text => text.replace(/\/Span\s*<<\s*\/ActualText\s*<FEFF([0-9A-Fa-f]+)>\s*>>\s*BDC/g, (m, h) => (doubledLetters(h) ? '/Span <<>> BDC' : m))
   .replace(/\/Span\s*<<\s*\/ActualText\s*(\((?:\\[\s\S]|[^\\)])*\))\s*>>\s*BDC/g, (m, lit) => { const b = literal(lit, 0);
     return b.length > 2 && b[0] === 0xfe && b[1] === 0xff && doubledLetters(b.slice(2).toString('hex')) ? '/Span <<>> BDC' : m; });
+/* SymbolMT SET AS A CUSTOM-ENCODED SUBSET, WITH NO ToUnicode (Pearson's maths papers, 29 Dec: 9MA0 June 2024 Paper 1 "y = 3|x − 2| + 5"
+   read "y ^_3x^^2 ^]5", its signs lost as control codes; the text layer then dropped them, "y 3x2 5"): each page's subset numbers its codes
+   afresh (27 is "+" on one page, "(" on the next), but its /Differences names each glyph by its index in the full SymbolMT ("g32"), the same
+   in every paper. Each name below was read off the glyph itself, once; the mended copy gives such a font a ToUnicode from them, so every
+   reader of the copy reads its true signs; a code whose glyph is not listed stays unread.
+   (A tall bracket's pieces, g167-g169, g183-g185 and a brace's g189-g191, are left unread as before: the layout set apart from the words they
+   stand around, they would read as loose pieces, "tan ⎛⎜ x ⎞⎟".) */
+const SYMBOLMT_GLYPHS = { g11: '(', g12: ')', g14: '+', g16: '\u2212', g32: '=', g122: '\u2260', g143: '\u2208', g159: '\u21d2', g179: '\u222b' };
+/* MathType's Euclid Math Two maps its slanted less- and greater-or-equal to private codes in its own ToUnicode (U+F084, U+F085; 29 Dec, 9MA0
+   June 2024 Paper 32 "t \u2a7e 1" read "t \uf085 1", withheld as a lost glyph): read off the glyphs, they are \u2264 and \u2265 */
+const EUCLID_TWO_DST = { F084: '\u2264', F085: '\u2265' };
+/* a ToUnicode for a simple font's codes, from its /Differences names (the codes of names known; null when none is) */
+const namedCmap = (map, glyphs) => { const codes = Object.keys(map).map(Number).filter(c => glyphs[map[c]]).sort((a, b) => a - b); if (!codes.length) return null;
+  return '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n' +
+    '1 begincodespacerange\n<00> <FF>\nendcodespacerange\n' + codes.length + ' beginbfchar\n' + codes.map(c => '<' + c.toString(16).toUpperCase().padStart(2, '0') + '> <' + hex4(glyphs[map[c]]) + '>').join('\n') +
+    '\nendbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n'; };
 function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
-  for (const [, body] of obj) {
+  const news = []; /* (a font given a ToUnicode it lacked: its number, its dictionary, the new map) */
+  for (const [num0, body] of obj) {
     /* any font may write a math letter twice; only Cambria Math's glyph numbers are known */
     const bf = BASEFONT_RE.exec(body); if (!bf) continue; const cambria = /^(?:[A-Z]{6}\+)?CambriaMath\b/.test(bf[1]) && /\/Type0/.test(body);
-    const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body); if (!tu) continue;
+    const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body);
+    if (!tu) { if (/^(?:[A-Z]{6}\+)?SymbolMT$/.test(bf[1]) && /\/Subtype\s*\/Type1\b/.test(body)) { const e = differencesOf(body, obj), cm = e && namedCmap(e.map, SYMBOLMT_GLYPHS); if (cm) news.push([num0, body, cm]); } continue; }
     const num = +tu[1], raw = rawStream(s, num); if (!raw) continue;
     let bytes = Buffer.from(raw.data, 'latin1'); if (dec) bytes = dec(num, bytes);
     let text; try { text = /FlateDecode/.test(raw.dict) ? zlib.inflateSync(bytes, { finishFlush: zlib.constants.Z_SYNC_FLUSH }).toString('latin1') : bytes.toString('latin1'); } catch (e) { continue; }
-    const fixed = cmapFix(text, cambria ? CAMBRIA_GLYPHS : {}); if (fixed) fixes.push([num, fixed]);
+    const euclid = /^(?:[A-Z]{6}\+)?EuclidMathTwo$/.test(bf[1]) ? text.replace(/(<[0-9A-Fa-f]{2,4}>\s*)<(F08[45])>/gi, (m, a, d) => a + '<' + hex4(EUCLID_TWO_DST[d.toUpperCase()]) + '>') : text;
+    const fixed = cmapFix(euclid, cambria ? CAMBRIA_GLYPHS : {}) || (euclid !== text ? euclid : null); if (fixed) fixes.push([num, fixed]);
   }
   /* WORD'S ActualText OVER A MATH LETTER: Word wraps a math letter in an /ActualText span that names it as some other letter, twice
      (<FEFF D835DC51 D835DC51> over the glyph of A), and readers take the span's text over the glyph's. Such a span is emptied, so the glyph
@@ -142,18 +164,22 @@ function repairToUnicode(buf) {
       if (text.indexOf('ActualText') < 0) continue;
       const out = actualFix(text);
       if (out !== text) fixes.push([num, out]); } }
-  if (!fixes.length) return null;
+  if (!fixes.length && !news.length) return null;
   const enc = dec && dec.encrypt, prevX = +((/startxref\s+(\d+)\s*%%EOF\s*$/.exec(s) || [])[1]);
   if (!prevX && prevX !== 0) return null;
   const trailerInfo = s.slice(prevX, prevX + 3000), size = +((/\/Size\s+(\d+)/.exec(trailerInfo) || [])[1]);
   const keep = k => (new RegExp('/' + k + '\\s*(\\d+\\s+0\\s+R|\\[[^\\]]*\\])').exec(trailerInfo) || [])[0] || '';
-  let tail = '\n', offs = [];
+  let tail = '\n', offs = [], next = size;
+  /* each new ToUnicode a new stream object, numbered past the file's last; its font written again with it */
+  news.forEach(([num, body, cm]) => { const n = next++; let data = Buffer.from(cm, 'latin1'); if (enc) data = enc(n, data);
+    offs.push([n, buf.length + Buffer.byteLength(tail, 'latin1')]); tail += n + ' 0 obj\n<< /Length ' + data.length + ' >>\nstream\n' + data.toString('latin1') + '\nendstream\nendobj\n';
+    offs.push([num, buf.length + Buffer.byteLength(tail, 'latin1')]); tail += num + ' 0 obj\n' + body.trim().replace(/>>\s*$/, '/ToUnicode ' + n + ' 0 R\n>>') + '\nendobj\n'; });
   fixes.forEach(([num, text]) => { let data = Buffer.from(text, 'latin1'); if (enc) data = enc(num, data);
     offs.push([num, buf.length + Buffer.byteLength(tail, 'latin1')]);
     tail += num + ' 0 obj\n<< /Length ' + data.length + ' >>\nstream\n' + data.toString('latin1') + '\nendstream\nendobj\n'; });
   const xref = buf.length + Buffer.byteLength(tail, 'latin1');
   tail += 'xref\n' + offs.map(([n, o]) => n + ' 1\n' + String(o).padStart(10, '0') + ' 00000 n \n').join('') +
-    'trailer\n<< /Size ' + size + ' /Prev ' + prevX + ' ' + ['Root', 'Info', 'Encrypt', 'ID'].map(keep).filter(Boolean).join(' ') + ' >>\nstartxref\n' + xref + '\n%%EOF\n';
+    'trailer\n<< /Size ' + next + ' /Prev ' + prevX + ' ' + ['Root', 'Info', 'Encrypt', 'ID'].map(keep).filter(Boolean).join(' ') + ' >>\nstartxref\n' + xref + '\n%%EOF\n';
   return Buffer.concat([buf, Buffer.from(tail, 'latin1')]);
 }
 /* one stream object's dictionary and raw bytes, by number (a plain object; a stream is never inside an object stream) */
