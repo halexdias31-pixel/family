@@ -139,7 +139,7 @@
    ]
   },
   {
-   "claim": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "claim": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "on": "Elements are atoms of one kind, ordered by proton number in the Periodic Table; compounds join elements.",
    "rule": "atoms, rearranged",
    "cites": [
@@ -149,7 +149,7 @@
   },
   {
    "claim": "Chemical changes take in or give out energy.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "bonds broken and made",
    "cites": [
     "dfe.sc.c.energy",
@@ -158,7 +158,7 @@
   },
   {
    "claim": "Reactions go faster with a higher temperature, concentration or surface area, or a catalyst; some go both ways and reach equilibrium.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "chemical change, timed",
    "cites": [
     "dfe.sc.c.rate"
@@ -174,7 +174,7 @@
   },
   {
    "claim": "Industries make useful substances from raw materials by chemical changes.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "chemical change, on a large scale",
    "cites": [
     "dfe.sc.x.chemistry.chemical-and-allied-industries"
@@ -182,7 +182,7 @@
   },
   {
    "claim": "The Earth's rocks, atmosphere and water change by natural and human processes.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "chemical change, in the Earth",
    "cites": [
     "dfe.sc.c.earth",
@@ -495,7 +495,7 @@
    ]
   },
   {
-   "claim": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "claim": "Count rate after halving: unstable nuclei give out alpha, beta or gamma radiation at random, and the count rate halves in each half-life, the time for half to decay.",
    "on": "Unstable nuclei decay, giving out radiation.",
    "rule": "the topic, in detail",
    "cites": [
@@ -605,7 +605,7 @@
   },
   {
    "claim": "Chemical symbols, formulae and balanced equations show which atoms rearrange in a reaction.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.change.equations",
@@ -616,7 +616,7 @@
   },
   {
    "claim": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.analysis.mass",
@@ -628,7 +628,7 @@
   },
   {
    "claim": "Acids react with metals, bases and carbonates to make salts; pH measures acidity, and neutralisation makes water.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.change.acids",
@@ -640,7 +640,7 @@
   },
   {
    "claim": "Electrolysis splits an ionic compound, molten or dissolved, by passing a current through it.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.change.electrolysis"
@@ -648,7 +648,7 @@
   },
   {
    "claim": "Oxidation is gaining oxygen or losing electrons, reduction the reverse; a reactivity series orders metals by how readily they react.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.change.redox",
@@ -659,7 +659,7 @@
   },
   {
    "claim": "Common gases are identified by tests: hydrogen pops, oxygen relights a glowing splint, carbon dioxide turns limewater milky, chlorine bleaches litmus.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic, in detail",
    "cites": [
     "dfe.sc.c.analysis.gases"
@@ -1650,7 +1650,7 @@
    ]
   },
   {
-   "claim": "One mole of any gas takes up 24 dm³ at room temperature and pressure.",
+   "claim": "Volume from number of moles is moles × 24 dm³: one mole of any gas takes up 24 dm³ at room temperature and pressure.",
    "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
    "rule": "the topic's statement, said",
    "cites": [
@@ -1658,7 +1658,7 @@
    ]
   },
   {
-   "claim": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "claim": "Number of moles from mass is mass ÷ relative formula mass; the Avogadro constant is 6.02 × 10²³, and concentration in mol/dm³ = moles ÷ volume.",
    "on": "Mass is conserved in a reaction, so balanced equations give the masses that react; a mole is 6.02 × 10²³ particles, its mass in grams the relative formula mass.",
    "rule": "the topic's statement, said",
    "cites": [
@@ -1759,7 +1759,7 @@
   },
   {
    "claim": "Burning and rusting make new materials and cannot easily be undone.",
-   "on": "In a chemical change atoms rearrange into new substances, and mass is conserved.",
+   "on": "Mass of the products equals the mass of the reactants: in a chemical change atoms rearrange into new substances, and mass is conserved.",
    "rule": "the topic's statement, said",
    "cites": [
     "dfe.sc.c.materials.changes.s6"
@@ -2025,8 +2025,8 @@
    ]
   },
   {
-   "claim": "A solution's concentration links the volume that reacts to the moles in it, found by titration; mass of solute = concentration × volume.",
-   "on": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "claim": "Number of moles from concentration is concentration × volume: a solution's concentration links the volume that reacts to the moles in it, found by titration, and mass of solute = concentration × volume.",
+   "on": "Number of moles from mass is mass ÷ relative formula mass; the Avogadro constant is 6.02 × 10²³, and concentration in mol/dm³ = moles ÷ volume.",
    "rule": "the topic's statement, said",
    "cites": [
     "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s2",
@@ -2036,7 +2036,7 @@
   },
   {
    "claim": "A balanced equation gives the ratio of moles reacting, so masses of reactants and products can be worked out.",
-   "on": "The Avogadro constant is 6.02 × 10²³; moles = mass ÷ relative formula mass; concentration in mol/dm³ = moles ÷ volume.",
+   "on": "Number of moles from mass is mass ÷ relative formula mass; the Avogadro constant is 6.02 × 10²³, and concentration in mol/dm³ = moles ÷ volume.",
    "rule": "the topic's statement, said",
    "cites": [
     "dfe.sc.c.analysis.moles.s3",
@@ -2108,7 +2108,7 @@
   },
   {
    "claim": "Unstable nuclei emit alpha, beta, gamma or neutrons; half-life is the time for half to decay, and its length decides how long a source is hazardous.",
-   "on": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "on": "Count rate after halving: unstable nuclei give out alpha, beta or gamma radiation at random, and the count rate halves in each half-life, the time for half to decay.",
    "rule": "the topic's statement, said",
    "cites": [
     "dfe.sc.p.atomic.radiation.s2",
@@ -3081,7 +3081,7 @@
   },
   {
    "claim": "Electrons sit at set distances from the nucleus; nuclear equations balance; alpha is stopped by paper, beta by aluminium, gamma by lead; contamination stays, irradiation does not.",
-   "on": "Unstable nuclei give out alpha, beta or gamma radiation at random; the half-life is the time for half to decay.",
+   "on": "Count rate after halving: unstable nuclei give out alpha, beta or gamma radiation at random, and the count rate halves in each half-life, the time for half to decay.",
    "rule": "the topic's statement, said",
    "cites": [
     "dfe.sc.p.atomic.radiation.s1",

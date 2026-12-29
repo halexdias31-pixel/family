@@ -24,6 +24,22 @@
    ]
   },
   {
+   "claim": "Practical science uses apparatus and techniques to observe, measure and record.",
+   "on": "There is matter, and it changes.",
+   "rule": "heading",
+   "cites": [
+    "dfe.sc.x.appendix-4",
+    "dfe.sc.x.appendix-4.1",
+    "dfe.sc.x.appendix-4.2",
+    "dfe.sc.x.appendix-4.3",
+    "dfe.sc.x.appendix-4.4",
+    "dfe.sc.x.appendix-4.5",
+    "dfe.sc.x.appendix-4.6",
+    "dfe.sc.x.appendix-4.7",
+    "dfe.sc.x.appendix-4.8"
+   ]
+  },
+  {
    "claim": "Percentage change in a measurement is the change divided by the starting value, times 100.",
    "on": "A percentage is a number of hundredths: 25% is 25/100, 0.25.",
    "rule": "a measure",
@@ -78,6 +94,22 @@
    "rule": "a measure",
    "cites": [
     "dfe.sc.x.appendix-1.equations-in-physics.s12"
+   ]
+  },
+  {
+   "claim": "Magnification is the image size divided by the real size: how many times bigger a microscope shows a specimen.",
+   "on": "Cells are the basic unit of living things, seen and recorded through a microscope; cells form tissues, tissues organs, organs systems.",
+   "rule": "a measure",
+   "cites": [
+    "dfe.sc.x.appendix-4.7.s1"
+   ]
+  },
+  {
+   "claim": "Acceleration from speed is the change in speed divided by the time taken for the change.",
+   "on": "Speed is distance travelled per unit time, and acceleration is change of speed per unit time; a resultant force makes an object accelerate.",
+   "rule": "a measure",
+   "cites": [
+    "dfe.sc.x.appendix-1.equations-in-physics.s15"
    ]
   }
  ]
