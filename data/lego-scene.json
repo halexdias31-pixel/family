@@ -220,5 +220,22 @@
   0.6,
   1.4
  ],
- "pileWoolSrc": "each pixel of wool from 0.6 to 1.4 of its colour: a fluffy blanket, its border spread far over the gate js/lego-recog.js floorMixed reads"
+ "pileWoolSrc": "each pixel of wool from 0.6 to 1.4 of its colour: a fluffy blanket, its border spread far over the gate js/lego-recog.js floorMixed reads",
+ "clearTable": [
+  110,
+  190
+ ],
+ "clearTableSrc": "a table's red channel, dark wood to pale beech (the green and blue as floorG and floorB)",
+ "clearSheet": 245,
+ "clearSheetSrc": "white paper in room light",
+ "clearWall": 0.07,
+ "clearWallSrc": "the clear walls seen from above, a band this share of the floor's width (the 9 L box's walls slope out)",
+ "clearRound": 0.06,
+ "clearRoundSrc": "the table showing round the box, this share of the floor's width each side",
+ "clearLine": 2,
+ "clearLineSrc": "the plastic's edges a line this many pixels wide",
+ "clearEdge": 0.7,
+ "clearEdgeSrc": "the plastic's edges darken the table to 0.7",
+ "clearThrough": 0.93,
+ "clearThroughSrc": "through the clear wall the table is a little darker"
 }
