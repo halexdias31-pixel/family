@@ -37,22 +37,19 @@ async function page(plant) {
   const box = await a.evaluate(() => localStorage.getItem('familyOutbox')); await a.close();
   if (!box || box.indexOf('t:instant') === -1) out.push('outbox: a tick with no answer was not kept for the next open');
   else {
-    const sent = [];
-    const b = await SB.open({ as: 'child', js, seed: { familyOutbox: box }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 800,
-      answer: q => ((q.action === 'task' && q.what + ':' + q.door === 'attempt:save') ? (sent.push(q), { success: true, saved: 1 }) : null) });
+    /* the kept tick and a second kept after it (29 Dec): both sent, in the order made, the second only once the first has answered */
+    const sent = [], order = [], two = JSON.parse(box), e2 = JSON.parse(JSON.stringify(two[0]).split('t:instant').join('t:second')); e2.id = two[0].id + 'b'; two.push(e2);
+    let free = null; const first = new Promise(r => { free = r; }), isSave = q => q.action === 'task' && q.what + ':' + q.door === 'attempt:save';
+    const b = await SB.open({ as: 'child', js, seed: { familyOutbox: JSON.stringify(two) }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
+      answer: q => (isSave(q) ? (sent.push(q), order.push(JSON.stringify(q).indexOf('t:second') !== -1 ? 'second' : 'first'), { success: true, saved: 1 }) : null),
+      hold: q => (isSave(q) && JSON.stringify(q).indexOf('t:instant') !== -1 ? first : null) });
+    for (let i = 0; i < 100 && !order.length; i++) await new Promise(r => setTimeout(r, 100)); /* the first asked (and held), then a moment for any second */
+    await new Promise(r => setTimeout(r, 300));
+    const early = order.slice(); free();
     await b.waitForFunction(() => !localStorage.getItem('familyOutbox'), null, { timeout: 20000 }).catch(() => {}); /* emptied, waited for, not 0.8 s */
     const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
     if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
     if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));
-    /* 2b. two kept saves go out in the order they were made: the second only once the first has answered (29 Dec) */
-    const two = JSON.parse(box), e2 = JSON.parse(JSON.stringify(two[0]).split('t:instant').join('t:second')); e2.id = two[0].id + 'b'; two.push(e2);
-    const order = []; let free = null; const first = new Promise(r => { free = r; });
-    const o2 = await SB.open({ as: 'child', js, seed: { familyOutbox: JSON.stringify(two) }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
-      answer: q => { const t = JSON.stringify(q); if (q.action === 'task' && q.what + ':' + q.door === 'attempt:save') { order.push(t.indexOf('t:second') !== -1 ? 'second' : 'first'); return { success: true, saved: 1 }; } return null; },
-      hold: q => (q.action === 'task' && q.what + ':' + q.door === 'attempt:save' && JSON.stringify(q).indexOf('t:instant') !== -1 ? first : null) });
-    await o2.waitForFunction(() => true, null, { timeout: 1000 }).catch(() => {}); await new Promise(r => setTimeout(r, 400));
-    const early = order.slice(); free();
-    await o2.waitForFunction(() => !localStorage.getItem('familyOutbox'), null, { timeout: 20000 }).catch(() => {}); await o2.close();
     if (early.indexOf('second') !== -1) out.push('outbox: the second kept save was sent before the first had answered (' + early.join(', ') + ')');
     if (order.join() !== 'first,second') out.push('outbox: two kept saves were sent as ' + JSON.stringify(order) + ', not first then second');
   }
