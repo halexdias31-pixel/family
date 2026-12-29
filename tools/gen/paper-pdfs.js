@@ -1126,6 +1126,10 @@ async function words_main(argv) {
   /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
      PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
   const bAt = argv.indexOf('--budget'), end = bAt < 0 ? Infinity : Date.now() + +argv[bAt + 1] * 60e3; if (bAt >= 0) argv = argv.filter((a, i) => i !== bAt && i !== bAt + 1);
+  /* THE BUDGET HOLDS THE WORK AFTER THE PAPERS TOO (papers run 52405464270, 28 Dec: the papers stopped at 55 minutes, then their reading booklets
+     were read for 20 more and the step was killed at 75, nothing packed, the cache's save lost): the papers stop at three quarters of the budget,
+     the booklets at the budget, so the packs are written inside it. tools/checks/papers-budget.js */
+  const readEnd = end === Infinity ? Infinity : end - (end - Date.now()) * 0.25;
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => a !== '--revive' && (at < 0 || (i !== at && i !== at + 1)));
   let minted = 0; const paperOf = new Map(), sheetRules = [0, 0];
   const made_rows = [];
@@ -1151,7 +1155,7 @@ async function words_main(argv) {
   const row = rowOf;
   const pidsRead = [];
   for (const [n, pid] of pids.entries()) {
-    if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
+    if (Date.now() > readEnd) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     pidsRead.push(pid); let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
@@ -1269,9 +1273,10 @@ async function words_main(argv) {
   /* (every paper read this run, made or held back: 25 Dec, the SATs reading booklets kept their old scanned garbage live, never sent again
      because their papers' questions were held back) */
   /* (only papers this run reached before its budget: run 51868177461 read every one of 4,176 waiting papers' booklets after its budget and timed out, sending nothing) */
-  for (const pid of new Set([...paperOf.values(), ...pidsRead])) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+  { const bks = [...new Set([...paperOf.values(), ...pidsRead])]; for (const [k, pid] of bks.entries()) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+    if (Date.now() > end) { console.log('paper-parse --words: budget spent; ' + (bks.length - k) + ' papers\' booklets wait for the next run'); break; }
     try { const t = bookletText(await rtlBooklet(e.url, path.join(CACHE, pid + '.insert.pdf'))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
-    catch (err) { console.log(pid + ' insert: ' + err.message); } }
+    catch (err) { console.log(pid + ' insert: ' + err.message); } } }
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* (EACH MADE PAPER'S EXAMINER REPORT is not packed yet: the Ledger takes a row only under a card the site holds, and a report has none
