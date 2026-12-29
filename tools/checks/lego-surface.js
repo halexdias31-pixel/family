@@ -69,7 +69,7 @@ function runSeg(text, plant) {
 module.exports = { run,
   breaks: [
     { what: 'the surface one fixed white', edit: t => t.replace('var cs = surface(', 'var cs = { c: [[100, 0, 0]], spread: 0 } || surface(') },
-    { what: 'the box floor never taken as the surface', edit: t => t.replace('if (on < K.floorBorder) edge = fl.idx;', 'if (false) edge = fl.idx;') },
+    { what: 'the box floor never taken as the surface', edit: t => t.replace('if (on < K.floorBorder) { edge = fl.idx;', 'if (false) { edge = fl.idx;') },
     { what: 'a pile never cut apart', edit: t => t.replace('if (regions.length && opt.split) {', 'if (false) {') },
     { what: 'shadows counted as pieces', edit: t => t.replace('function shade(cs, l, a, b, T) {', 'function shade(cs, l, a, b, T) { return false;') },
     { what: 'sure on a textured surface', file: 'js/lego-check.js', edit: t => t.replace('(st.textured && !T.textured)', 'false') },
