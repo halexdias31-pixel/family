@@ -364,6 +364,9 @@ const LEGO_RECOG_ = { bgCells: 8, bgRamp: 2, bgRampSrc: 'the light is leveled on
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (seg.label[y * w + x] >= 0) { col[x]++; row[y]++; }
     var edge = function (a, n, len) { var lo = -1, hi = -1; for (var i = 0; i < n; i++) if (a[i] >= K.wallShare * len) { if (lo < 0) lo = i; hi = i; } return [lo, hi]; };
     var cx = edge(col, w, h), ry = edge(row, h, w); if (cx[0] < 0 || ry[0] < 0 || cx[1] - cx[0] < 2 || ry[1] - ry[0] < 2) return null;
+    // (a wall on the photo's own edge is not seen: the box runs off the photo, or the rows are full of the table to the edge, so no size;
+    // 29 Dec, tools/lego-edges.js: 6 of 60 sheet photos read as the box so, every one with a side on the edge)
+    if (cx[0] <= 0 || ry[0] <= 0 || cx[1] >= w - 1 || ry[1] >= h - 1) return null;
     var pw = cx[1] - cx[0], ph = ry[1] - ry[0], big = Math.max(pw, ph), small = Math.min(pw, ph);
     // (not the recommended box unless its walls make the box's own shape: rows full of anything else, a pile or another box, are not walls)
     if (Math.abs(big / small / (boxMm[0] / boxMm[1]) - 1) > K.boxAspectTol) return null;
