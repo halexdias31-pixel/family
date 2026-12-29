@@ -106,7 +106,7 @@ function diff(G, T, S) {
 function measure(E, rows0) {
   const CU = require('./lib/curriculum.js'), QG = require('./lib/qgen.js');
   const gen = QG.emit(undefined, E).rows.filter(r => r.kind === 'question');
-  const rows = require('./gen-questions.js').merged(rows0, QG.emit(undefined, E).rows).map(r => Object.assign({}, r));
+  const rows = require('./gen-questions.js').merged(rows0, QG.emit(undefined, E).rows, E).map(r => Object.assign({}, r));
   const t = CU.assign(rows, E), out = {};
   Object.keys(CU.SUBJECTS).forEach(k => {
     if (!t[k]) return;
