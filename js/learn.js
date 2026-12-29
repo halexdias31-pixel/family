@@ -265,16 +265,13 @@ const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
 /* A SHARED START WITH NONE OF ITS PARTS IS NO CARD (audit walk, 29 Dec: OCR H481 June 2023 Paper 1 Q1 and Edexcel 1PG0 Nov 2020 1H Q9b, every
    part withheld, their "Study Table 1" and "The promotional video continues" each a card alone with nothing to answer; Access Tuition Plant
    Diseases Q1 under Infection & Response, a topic none of its parts is under): a start is offered only while a part of it is (the same paper,
-   number and the part letters it heads), and under its parts' topics rather than its own. Returns null (no card) or what the start takes
-   from its parts. Pure, for tools/checks/stem-alone.js */
+   number and the part letters it heads), and under no topic. Returns null (no card) or what the start's card changes. Pure, for tools/checks/stem-alone.js */
 const LEARN_BYQ_ = new WeakMap(); /* a slice's rows -> paper|question -> its non-stem rows, made once */
 function learnStemOf_(s, rows, live) {
   let m = LEARN_BYQ_.get(rows); if (!m) { m = new Map(); rows.forEach(r => { if (r.kind === 'preamble') return; const k = r.paper_id + '|' + r.question; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); LEARN_BYQ_.set(rows, m); }
   const pl = x => String((x && x.part) || '').replace(/[()\s]/g, '').toLowerCase(), p = pl(s);
   const ps = (m.get(s.paper_id + '|' + s.question) || []).filter(r => pl(r).indexOf(p) === 0 && live(r));
-  if (!ps.length) return null;
-  const t = [...new Set([].concat(...ps.map(r => [].concat(r.topics || []))))];
-  return t.length ? { topics: t } : {};
+  return ps.length ? { topics: undefined } : null; /* never a topic of its own: under a topic its parts show without it (a topic of theirs given it would make the topic step whole where it was not, and move the Finder's order) */
 }
 const LEARN_PRE_ = new WeakMap(); /* a preamble row -> its own card's row, made once */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
