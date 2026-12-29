@@ -158,7 +158,7 @@ function boardRef(doc) {
   const sec = paper ? secs.find(x => x.title === title) : secs[+m[2] - 1];
   if (!sec) return '';
   if (!m[3]) return id + ':' + sec.id;
-  const kids = pts.filter(x => x.parent === sec.id), pt = kids.find(x => new RegExp('^Section ' + m[3] + ':').test(x.text)) || kids[m[3].charCodeAt(0) - 65];
+  const kids = pts.filter(x => x.parent === sec.id), pt = kids.find(x => new RegExp('^Section ' + m[3] + ':').test(x.text)) || kids[m[3].charCodeAt(0) - 'A'.charCodeAt(0)];
   return pt ? id + ':' + pt.id : '';
 }
 /* A SPEC PART'S NODES BY ITS NAME (29 Dec), at the paper's level, for a board part no `spec` entry places. First, the one statement whose name
