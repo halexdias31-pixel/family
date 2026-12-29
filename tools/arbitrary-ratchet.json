@@ -43,7 +43,8 @@
   "js/shell.js": 10,
   "js/sign.js": 1,
   "js/store.js": 10,
-  "js/view.js": 20
+  "js/room.js": 4,
+  "js/view.js": 16
  },
  "settings": {
   "data/settings/settings.json": 898
