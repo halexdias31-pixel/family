@@ -53,6 +53,20 @@ function context(ldraw, data) {
 // A PILE IN A CARDBOARD BOX ON A BLANKET (owner photos, 29 Dec): a set's pieces drawn touching and overlapping (tools/lego-render.js
 // opt.pile) on the cardboard floor (tools/lego-surfaces.js cardboard), the box's walls a band round it, then a blanket of two colours of
 // woolly noise round the box. The scale is the render's (mmPerPx), unchanged: every scale finder is measured against it.
+// A PHONE'S PHOTO, NOT A RENDER (owner photos, 29 Dec: the splitter cut real pieces into strips): soft light falling across the photo
+// (P.realLight, its share darker at the far side, at a random angle), the lens's softness (P.realBlur box passes of 3 px) and the sensor's
+// noise (P.realNoise, levels of 255, each channel apart), then its JPEG: what a render is too clean to show
+function real(out, W, H, seed) {
+  const R = R_.rng(seed + 11), a = R() * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), D = Math.hypot(W, H), f = new Float32Array(out.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const g = 1 - P.realLight * (0.5 + ((x - W / 2) * ca + (y - H / 2) * sa) / D); for (let k = 0; k < 3; k++) f[(y * W + x) * 3 + k] = out[(y * W + x) * 3 + k] * g; }
+  for (let pass = 0; pass < P.realBlur; pass++) { const g = Float32Array.from(f);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) for (let k = 0; k < 3; k++) { let t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) t += g[((y + j) * W + x + i) * 3 + k]; f[(y * W + x) * 3 + k] = t / 9; } }
+  for (let i = 0; i < f.length; i++) { const n = Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(2 * Math.PI * R()); out[i] = f[i] + P.realNoise * n; }
+  // (and saved as the phone saves it: JPEG at P.realJpeg quality, colour at half size (4:2:0), which leaves 8 px blocks)
+  const js = "const s=require('sharp'),c=[];process.stdin.on('data',d=>c.push(d)).on('end',()=>s(Buffer.concat(c),{raw:{width:+process.argv[1],height:+process.argv[2],channels:3}}).jpeg({quality:+process.argv[3],chromaSubsampling:'4:2:0'}).toBuffer().then(b=>s(b).raw().toBuffer()).then(b=>process.stdout.write(b)))";
+  const back = require('child_process').execFileSync(process.execPath, ['-e', js, String(W), String(H), String(P.realJpeg)], { input: Buffer.from(out.buffer, out.byteOffset, out.length), maxBuffer: out.length * 2, cwd: require('path').join(__dirname, '..') });
+  out.set(back.subarray(0, out.length));
+}
 function pile(seed, ctx, opt) {
   opt = opt || {}; const R = R_.rng(seed); let inv = null, set;
   // (opt.technic: a Technic set, beams, axles and pins among its parts (P.pileTechnic), like the owner's)
@@ -75,6 +89,7 @@ function pile(seed, ctx, opt) {
     else if (u >= -wall && v >= -wall && u < r.w + wall && v < r.h + wall) { const sh = P.pileWallShade; c = wc.map(k => k * (1 - sh[0] + sh[0] * Math.sin(x * sh[1] + y * sh[2]))); }
     else { const v = P.pileWeave, g = Math.sin(x * v[0] + 2 * Math.sin(y * v[1])) * Math.sin(y * v[2]), t = Rn(), wo = P.pileWool; c = (g > 0 ? b1 : b2).map(k => k * (wo[0] + (wo[1] - wo[0]) * t)); }
     for (let i = 0; i < 3; i++) out[o3 + i] = c[i]; }
+  if (opt.real) real(out, W, H, seed);
   return { w: W, h: H, ch: 3, data: out, mmPerPx: MM / o.scale, set, parts: [...new Set(inv.p.map(q => q[0]))], floor: [m, m, m + r.w, m + r.h], ids, truth: r.truth, holes: r.holes.map(q => ({ piece: q.piece, x: q.x + m, y: q.y + m })) };
 }
 // THE CLEAR BOX, RENDERED (the recommended Really Useful Box 9 L, js/lego-recog.js K.rub9): a set's pieces spread on its floor, through which
