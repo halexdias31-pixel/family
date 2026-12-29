@@ -2,7 +2,7 @@
    not only the white box: the cardboard box, a wooden table, a carpet, a patterned sheet, a counter, a dim room). js/lego-recog.js segment
    takes the surface's colours, spread and light from the photo itself (never a fixed white), and a shadow (the surface a little darker) is not a
    piece. Made-up photos, drawn here: four 30 px pieces on each surface must come out as exactly four regions, each the size it measures on the white sheet; a white
-   piece on a white sheet still counts. Planted breaks: the surface back to one fixed white; shadows counted as pieces; no exposure from the photo. */
+   piece on a white sheet still counts. Pieces in a cardboard box on a blanket: the box floor is the surface. Planted breaks: the box floor never the surface; the surface back to one fixed white; shadows counted as pieces; no exposure from the photo. */
 'use strict';
 const load = (read, plant) => { let t = read('js/lego-recog.js'); if (plant) t = plant(t); const m = { exports: {} }; new Function('module', 'require', 'exports', t)(m, () => ({}), m.exports); return m.exports; };
 const W = 200, H = 160, SQ = [[30, 30], [120, 30], [30, 100], [120, 100]], hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h >>> 8) / 16777216; };
@@ -50,11 +50,19 @@ function runSeg(text, plant) {
     // each piece measures as it does on the white sheet (a white piece on white is seen by its shading, so only its finding is held)
     else if (!white && sizes.some(s => s < ref * 0.85 || s > ref * 1.15)) bad.push('js/lego-recog.js segment: on ' + label + ' pieces measured ' + sizes.join(', ') + ' px, not about ' + ref + ' as on the white sheet (a shadow counted, or edges lost)');
     if (n === 'dim' && seg.sheet[0] < 90) bad.push('js/lego-recog.js segment: the dim photo is not brought up to a white sheet (L ' + seg.sheet[0].toFixed(0) + ')'); });
+  // PIECES IN A CARDBOARD BOX ON A BLANKET (owner photos, 29 Dec): the border is the blanket (dark and light, mixed), the pieces lie on the
+  // box floor; the floor, not the border, is the surface, so exactly the four pieces are found (not the floor as one huge piece)
+  const BW = 400, BH = 320, bd = new Uint8Array(BW * BH * 3);
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { let c = x < 50 || x >= 350 || y < 40 || y >= 280 ? (((x >> 4) + (y >> 4)) % 2 ? [70, 72, 78] : [215, 200, 195]).map(v => v * (0.6 + 0.8 * hash(x, y))) : [170, 130, 90];
+    SQ.forEach(([sx, sy], i) => { if (x >= sx + 80 && x < sx + 110 && y >= sy + 70 && y < sy + 100) c = PIECE[i]; }); bd.set(c.map(v => Math.round(v)), (y * BW + x) * 3); }
+  const bs = Rec.segment({ w: BW, h: BH, data: bd, ch: 3 }, {}), inner = bs.regions.filter(r => r.x0 > 0 && r.y0 > 0 && r.x1 < BW - 1 && r.y1 < BH - 1 && r.pix.length > 300);
+  if (inner.length !== 4 || inner.some(r => r.pix.length > 3000)) bad.push('js/lego-recog.js segment: in a cardboard box on a blanket ' + inner.length + ' pieces found (' + inner.map(r => r.pix.length).join(', ') + ' px), not 4 of about 900: the border taken as the surface');
   return bad;
 }
 module.exports = { run,
   breaks: [
     { what: 'the surface one fixed white', edit: t => t.replace('var cs = surface(', 'var cs = { c: [[100, 0, 0]], spread: 0 } || surface(') },
+    { what: 'the box floor never taken as the surface', edit: t => t.replace('if (on < K.floorBorder) edge = fl.idx;', 'if (false) edge = fl.idx;') },
     { what: 'shadows counted as pieces', edit: t => t.replace('function shade(cs, l, a, b, T) {', 'function shade(cs, l, a, b, T) { return false;') },
     { what: 'sure on a textured surface', file: 'js/lego-check.js', edit: t => t.replace('(st.textured && !T.textured)', 'false') },
     { what: 'recognise broken', edit: t => t.replace('found.textured = seg.textured; return found;', 'return found;') },
