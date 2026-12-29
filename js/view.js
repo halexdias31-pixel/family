@@ -560,7 +560,7 @@ const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
 /* SYMBOLS, NOT WORDS, ON TAGS (owner, 26 Dec): an action with its symbol (schema.json actions `sym`: ◁ Read aloud, ✐ Draw, ◉ Speak,
-   + Upload, @ Share with…, ↗ Send) shows only the symbol, small grey text, forced to text style (U+FE0E, never emoji); its word is kept only
+   + Upload, @ Share with…, ↗ Send) shows only the symbol as text, forced to text style (U+FE0E, never emoji; the one ink, css/010-tokens.css); its word is kept only
    as its accessible name. An action with no symbol in the set keeps its word. tools/checks/tag-symbols.js */
 const actSym_ = t => t.sym ? { text: t.sym + '\ufe0e', label: { w: t.word }, attrs: { class: 'sym' } } : { text: { w: t.word } };
 function actsPart_(x) {
