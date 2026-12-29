@@ -368,6 +368,11 @@
    "claim": "Someone can say something to someone with words, and someone can hear it.",
    "on": "Meaning comes before words: every language names the same meanings.",
    "rule": "from the primes SOMEONE, SAY, WORDS and HEAR"
+  },
+  {
+   "claim": "Something is somewhere: in a place, here or far from here, above, below or near something else.",
+   "on": "Meaning comes before words: every language names the same meanings.",
+   "rule": "from the primes SOMETHING/THING, BE (somewhere), WHERE/PLACE, HERE, FAR, ABOVE, BELOW and NEAR"
   }
  ]
 }
