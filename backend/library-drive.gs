@@ -156,14 +156,25 @@ function libPackApply_(parsed, memo, step) {
     const key = keys[k], def = LIB_FILES[key], th = libInTasks_(def);
     /* A FILE KEPT IN TASKS (library-tasks.gs): its rows by id, no sheet of its own. */
     /* (a file on tabs: each id where it is, in whichever book holds it, backend/question-books.gs; a new or moving row written to its own book) */
-    const held = th ? libTasks_(def) : null, where = th ? null : libWhere_(def, '', null, true);
+    /* A PACK THAT SAYS NOTHING OF THE PUBLIC FILE NEVER MIRRORS IT (below), SO ONLY ITS OWN ROWS ARE LOOKED FOR (29 Dec: the papers run's
+       packs, 50-90 rows each, took 100-360 s: every questions book indexed whole, each held row read with a call of its own, each row's
+       pictures looked up in a call of their own, and every minted card in every book read to decide what a mirror it never makes would
+       empty; 14 packs a run, 151 waiting). tools/checks/import-cost.js */
+    const own = !(parsed.declared[key] > 0), ids = parsed.plan[key].map(o => o.id);
+    const held = th ? libTasks_(def) : null, where = th ? null : libWhere_(def, '', null, true, own ? ids : undefined);
     const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : where.at, foot = {};
     const c = counts[key] = { added: 0, replaced: 0, same: 0, deleted: 0 };
+    /* (the held rows read in runs of neighbours, one call a run; and every row's pictures stored in one go) */
+    const cellsOf = th ? {} : libRowsAt_(where, ids.filter(id => at[id]));
+    const jsons = figsOutMany_(parsed.plan[key].map(one => { const next = {}, row = at[one.id];
+      let prev = {}; if (row) { try { prev = JSON.parse(th ? held[one.id].json : libRowIn_(cellsOf[one.id]).json) || {}; } catch (err) { prev = {}; } }
+      def.private.forEach(f => { if (Object.prototype.hasOwnProperty.call(one.set, f)) { if (one.set[f] !== null) next[f] = one.set[f]; } else if (Object.prototype.hasOwnProperty.call(prev, f)) next[f] = prev[f]; });
+      return JSON.stringify(next); }));
     for (let i = 0; i < parsed.plan[key].length; i++) {
       const one = parsed.plan[key][i];
       let row = at[one.id], prevCells = null, prev = {}, prevJson = null;
       if (row) {
-        if (!th) prevCells = where.sheets[row.key].getRange(row.row, 1, 1, 3 + LIB_PARTS).getValues()[0];
+        if (!th) prevCells = cellsOf[one.id];
         const have = th ? held[one.id] : libRowIn_(prevCells);
         prevJson = have.json;
         try { prev = JSON.parse(have.json) || {}; } catch (err) { return { error: key + ' ' + one.id + ': the row in ' + def.tab + ' is not readable JSON — nothing was written' }; }
@@ -175,8 +186,8 @@ function libPackApply_(parsed, memo, step) {
         if (Object.prototype.hasOwnProperty.call(one.set, f)) { if (one.set[f] === null) { if (f in prev) c.deleted++; } else next[f] = one.set[f]; }
         else if (Object.prototype.hasOwnProperty.call(prev, f)) next[f] = prev[f];
       });
-      /* (its pictures kept once in the Figures book, a reference in their place: backend/library-figs.gs) */
-      const json = figsOut_(JSON.stringify(next));
+      /* (its pictures kept once in the Figures book, a reference in their place: backend/library-figs.gs; stored above, for every row at once) */
+      const json = jsons[i];
       try { libCells_(json); } catch (err) { return { error: one.id + ': ' + err.message + ' — nothing was written' }; }
       const self = libSelfTest_(key, next);
       if (self && self.refuse) return { error: one.id + ': ' + self.refuse + ' — nothing was written' };
@@ -236,6 +247,7 @@ function libPackApply_(parsed, memo, step) {
   /* THE LEDGER MIRRORS THE LIBRARY (owner, 17 Nov: unify): a row whose id the live public file no longer has is emptied — only past libMayEmpty_. */
   const unreleased = Object.keys(parsed.cards).reduce((t, key) => t + Object.keys(parsed.cards[key]).length, 0);
   keys.forEach(key => {
+    if (!(parsed.declared[key] > 0)) return; /* (a pack that does not say what the public file holds never empties a row: libMayEmpty_'s first rule, asked before anything is read) */
     const def = LIB_FILES[key], pub = libPublicIds_(def, memo) || {}, at = index[key];
     let gone = Object.keys(at).filter(id => !pub[id]);
     /* a minted card's row is its card's source (library-machine.gs), never emptied for the site not having it yet */
@@ -251,6 +263,17 @@ function libPackApply_(parsed, memo, step) {
   return { counts: counts, written: writes.length, flagged: flagged };
 }
 
+/* THE CELLS OF SOME HELD ROWS, id -> cells: each run of neighbouring rows in a book read in one call */
+function libRowsAt_(where, ids) {
+  const out = {}, by = {};
+  ids.forEach(id => { const x = where.at[id]; if (x) (by[x.key] = by[x.key] || []).push([id, x.row]); });
+  Object.keys(by).forEach(k => { const L = by[k].sort((a, b) => a[1] - b[1]);
+    for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1][1] - L[j][1] <= 1) j++;
+      const top = L[i][1], vals = where.sheets[k].getRange(top, 1, L[j][1] - top + 1, 3 + LIB_PARTS).getValues();
+      for (let t = i; t <= j; t++) out[L[t][0]] = vals[L[t][1] - top];
+      i = j + 1; } });
+  return out;
+}
 /* a tab made as tall as row `n` (a range past the grid throws) */
 function libGrow_(sh, n) { if (sh.getMaxRows() < n && typeof sh.insertRowsAfter === 'function') sh.insertRowsAfter(sh.getMaxRows(), n - sh.getMaxRows()); }
 /* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
