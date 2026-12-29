@@ -15,7 +15,7 @@ const PLANTS = {
   nofetch: t => t.replace('emuPlay_(el, new File(', 'void (el, new File('),
   blankown: t => t.replace("if (!g) { if (EMU_ASK_.said)", "if (!g) { return ''; if (EMU_ASK_.said)"),
   gamemark: t => t.replace('[].concat(no).indexOf(((TASK_KINDS.activity || {})[x.activity] || {}).group) !== -1', '((TASK_KINDS.activity || {})[x.activity] || {}).group === [].concat(no)[0]'),
-  no3d: t => t.replace("if (typeof R3D_ === 'object' && R3D_.can()) {", 'if (false) {'),
+  no3d: t => t.replace("if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_", 'if (false) { if (RACE_RUN_'),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
 async function page(plant) {
@@ -43,8 +43,8 @@ async function page(plant) {
     /* NO GAME IS MARKED (owner, 29 Dec): no game card has a marks pill or an answer box */
     const marked = games.filter(x => (typeof taskOf_ === 'function' && taskOf_(x)) || Object.keys(cardScore_(x) || {}).length || cardDoable_(x)).map(x => x.id)
       .concat(own.filter(x => cardDoable_(Object.assign({ kind: 'task' }, x))).map(x => x.id));
-    /* THE RACER IN 3D where the browser can (js/racer3d.js): its stage drawn as the card's markup */
-    const r3 = typeof R3D_ === 'object' && R3D_, wasCan = r3 && r3.can; if (r3) r3.can = () => true; const race3 = by('racer') ? racerBoard_(by('racer')) : ''; if (r3) r3.can = wasCan;
+    /* THE RACER IN 3D where the browser can (games/racer3d.js): its stage drawn as the card's markup */
+    const hadR3 = typeof R3D_ === 'object'; if (!hadR3) window.R3D_ = { can: () => true, still: () => {} }; const r3 = RACE3D_.src, wasCan = R3D_.can, wasAt = RACE3D_.at; R3D_.can = () => true; RACE3D_.at = 'in'; const race3 = by('racer') ? racerBoard_(by('racer')) : ''; R3D_.can = wasCan; RACE3D_.at = wasAt; if (!hadR3) delete window.R3D_;
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }
     const G = c4New_(), pieces = G.b.filter(Boolean).length, sides = [0, 1, 2, 3].map(s => G.b.filter(c => c && c.s === s).length);
@@ -52,7 +52,7 @@ async function page(plant) {
     const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
     const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
     const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
-    return { ownStates, marked, race3: { engine: !!r3, gl: /canvas class="race-gl"/.test(race3), pads: (race3.match(/data-pad=/g) || []).length }, memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
+    return { ownStates, marked, race3: { engine: /\.js$/.test(r3 || ''), gl: /canvas class="race-gl"/.test(race3), pads: (race3.match(/data-pad=/g) || []).length }, memberOwn, ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, guestOwn, ownerOwn, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_) };
   }, ownTasks);
   /* THE OWNER'S SIGN-IN PLAYS THE FILE (stand-ins: the backend's answer, jsnes and EmulatorJS): a tap on the card's own game fetches that file and starts its emulator */
   r.ownPlay = await pg.evaluate(async own => { const seen = { asked: [], rom: 0, frames: 0, ejs: null }, was = USER, wasApi = api;
@@ -122,7 +122,7 @@ function faults(read, plant, tracked) {
     if (String(o.missing || '').indexOf(o.file) === -1) out.push('the owner\'s game card does not name the file missing from the Drive: ' + String(o.missing).slice(0, 80)); }
   if ((g.marked || []).length) out.push('a game card is marked (a marks pill or an answer box): ' + g.marked.join());
   { const big = (g.ownerOwn || []).find(o => /href=/.test(o.html)); if (big && !/disc image/.test(big.html)) out.push('the owner\'s disc-image game does not say plainly it cannot play in the browser'); }
-  if (!g.race3 || !g.race3.engine || !g.race3.gl || g.race3.pads !== 4) out.push('the racer is not the 3D racer (js/racer3d.js) with its pedals where the browser can draw it: ' + JSON.stringify(g.race3));
+  if (!g.race3 || !g.race3.engine || !g.race3.gl || g.race3.pads !== 4) out.push('the racer is not the 3D racer (games/racer3d.js) with its pedals where the browser can draw it: ' + JSON.stringify(g.race3));
   if (g.race.len !== 1000) out.push('the racer does not read a map\'s roads in metres: ' + JSON.stringify(g.race));
   if (!(g.race.onM > 50) || !(g.race.offX < g.race.onX - 10) || g.race.offM) out.push('the racer\'s car does not drive on the road and slow off it: ' + JSON.stringify(g.race));
   Object.keys(g.ownPlay || {}).forEach(id => { const o = g.ownPlay[id]; if (!/^made-up-/.test(o.asked || '') || !(o.frames || /^\w+:true$/.test(o.ejs || ''))) out.push('a tap on the owner\'s ' + id + ' does not fetch its file and start the emulator: ' + JSON.stringify(o)); });

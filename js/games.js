@@ -177,17 +177,21 @@ Object.assign(DO_, { 'chess4-sq': el => { C4_ = c4Tap_(C4_ = C4_ || c4New_(), Nu
    one number is the metres driven on the road this round; nothing is kept. */
 const RACE_ = { w: 320, h: 320, scale: 1.5, accel: 0.12, drag: 0.98, grass: 0.9, turn: 0.05, top: 6, carW: 6, carH: 3 };
 let RACE_RUN_ = null, RACE_LIST_ = null;
+const RACE3D_ = { src: 'games/racer3d.js', at: '' }; /* the 3D engine's file, and whether it is asked, in or failed */
 function racerBoard_(x) {
   const places = RACE_LIST_ || [];
   if (!RACE_LIST_) { RACE_LIST_ = []; get_('data/race-maps/index.json').then(L => { RACE_LIST_ = Array.isArray(L) ? L : []; paint(); }); }
   const pick = pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') });
-  /* IN 3D WHERE THE BROWSER CAN (owner, 29 Dec: the older site's racer, js/racer3d.js): the street seen from behind the car, its buildings, a lap
-     of gates and a little map; pedals for a phone, arrows and WASD for keys. Drawn here as markup, so a repaint keeps the canvas it draws on. */
+  /* IN 3D WHERE THE BROWSER CAN (owner, 29 Dec: "we already had one before"): the older site's WebGL racer (games/racer3d.js, fetched only
+     when this card is drawn): the street seen from behind the car, its buildings, a lap of gates; pedals for a phone, arrows and WASD for keys.
+     Drawn here as markup, so a repaint keeps the canvas it draws on. Until it is in, the pending outline; it failing, or no WebGL, the top-down racer. */
+  if (typeof R3D_ !== 'object' && RACE3D_.at === '') { RACE3D_.at = 'asking'; const s = document.createElement('script'); s.src = RACE3D_.src;
+    s.onload = () => { RACE3D_.at = typeof R3D_ === 'object' ? 'in' : 'failed'; paint(); }; s.onerror = () => { RACE3D_.at = 'failed'; paint(); }; document.head.appendChild(s); }
+  if (RACE3D_.at === 'asking') return pick + pending_(2);
   if (typeof R3D_ === 'object' && R3D_.can()) { if (RACE_RUN_ && RACE_RUN_.gl) R3D_.still();
     const pad = (k, t) => '<button type="button" class="race-pad" data-pad="' + k + '" aria-label="' + esc(say_({ w: 'race-' + k })) + '">' + t + '</button>';
-    return pick + '<div class="race-box" style="display:block;width:100%"><div class="race-stage" style="position:relative;touch-action:none;width:100%"><canvas class="race-gl" style="width:100%;height:auto;max-height:none;aspect-ratio:4/3;display:block" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>'
-      + '<canvas class="race-mini" aria-hidden="true" style="position:absolute;right:8px;top:8px;width:96px;height:96px;border-radius:50%"></canvas>'
-      + '<p class="race-hud" style="position:absolute;left:8px;top:4px;margin:0"><b data-hud="mph"></b> <span data-hud="road"></span> <span data-hud="gate"></span> <span data-hud="time"></span></p></div>'
+    return pick + '<div class="race-box"><canvas class="race-gl" style="touch-action:none;max-height:none" width="640" height="480" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>'
+      + '<p class="race-hud"><b data-hud="mph"></b> <span data-hud="road"></span> <span data-hud="gate"></span> <span data-hud="time"></span></p>'
       + pill_('row', { html: pad('left', '\u25c0') + pad('right', '\u25b6') + pad('brake', say_({ w: 'race-brake' })) + pad('go', say_({ w: 'race-go' })) }) + '</div>'; }
   return pick
     + '<canvas class="race" style="touch-action:none;max-height:none" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';

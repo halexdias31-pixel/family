@@ -1,6 +1,6 @@
-/* @lazy @family. — js/racer3d.js THE HOMETOWN RACER IN 3D (owner, 29 Dec: "we already had one before"): the older site's WebGL racer
+/* @family. — games/racer3d.js THE HOMETOWN RACER IN 3D (owner, 29 Dec: "we already had one before"): the older site's WebGL racer
    (js/racer.js before 133b2590d: OSM streets at DEM heights, buildings with roofs, a lap of gates, a little map), back as the engine behind
-   the one racer card (js/games.js racerBoard_, kinds.json activity racer). It reads the same public map files (data/race-maps/, ODbL), the
+   the one racer card (js/games.js racerBoard_, which fetches this file only when the racer card is drawn, kinds.json activity racer). It reads the same public map files (data/race-maps/, ODbL), the
    town chosen on the card; the card's markup is drawn by racerBoard_ (so a repaint keeps its canvas), this file only draws into it and moves
    the car. A browser without WebGL keeps the top-down racer. Nothing is kept: no best lap stored, no location asked. */
 const R3D_ = (() => {
