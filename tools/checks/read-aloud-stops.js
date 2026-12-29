@@ -5,11 +5,13 @@
    started it again (js/view.js cardSayHeld_). Planted: the hold after each paint emptied. because: should.now */
 'use strict';
 const AT = '#type=Task&category=Answer&subject=Maths&madeBy=Edexcel&exam=GCSE&examYear=2025&month=June&set=Paper+2+(Calculator)&paperSide=Question&question=1';
+/* the other tool tapped is Draw, which takes the tag; Draw is offered only where there is something to draw on (tools/checks/draw-where.js), so here on every card */
+const DRAW = 'function learnDrawable_(x) { return !!(x && (', DRAW_ON = 'function learnDrawable_(x) { return !!(x || (';
 const HOLD = 'const cardSayHeld_ = () => { const s = CARD_SAYING_; if (!s) return;';
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, ready: () => window.PAYLOAD_IN === true, timeout: 90000, settle: 3000,
-    js: t => (plant ? t.replace(HOLD, 'const cardSayHeld_ = () => { const s = null; if (!s) return;') : t) });
+    js: t => { t = t.replace(DRAW, DRAW_ON); return plant ? t.replace(HOLD, 'const cardSayHeld_ = () => { const s = null; if (!s) return;') : t; } });
   try {
     for (let k = 0; k < 40 && !(await pg.evaluate(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="read"]'))); k++) await new Promise(r => setTimeout(r, 500));
     /* the phone's voice: speaking until cancelled or read through; a cancelled utterance's end comes a moment later */
@@ -20,7 +22,7 @@ async function page(plant) {
     const tap = async sel => { const ok = await pg.evaluate(s => { const b = document.querySelector(s); if (!b) return false; b.click(); return true; }, sel); await wait(400); return ok; };
     const k = await pg.evaluate(() => document.querySelector('#s-stuff [data-do="card-tool"][data-t="read"]').dataset.k);
     const sel = t => '#s-stuff [data-do="card-tool"][data-t="' + t + '"][data-k="' + k + '"]';
-    const other = await pg.evaluate(k => { const b = [...document.querySelectorAll('#s-stuff [data-do="card-tool"]')].find(x => x.dataset.k === k && !/^(read|speak|share|send|signout|scheme)$/.test(x.dataset.t) /* a tool that takes the tag; Send sends, takes none (Draw is offered only with something to draw on: tools/checks/draw-where.js) */); return b ? b.dataset.t : ''; }, k);
+    const other = await pg.evaluate(k => { const all = [...document.querySelectorAll('#s-stuff [data-do="card-tool"]')].filter(x => x.dataset.k === k), b = all.find(x => x.dataset.t === 'draw') || all.find(x => !/^(read|speak|share|signout|scheme)$/.test(x.dataset.t)); return b ? b.dataset.t : ''; }, k);
     const out = { k, other };
     await tap(sel('read')); out.first = await pg.evaluate(() => speechSynthesis.speaking);
     if (other) { await tap(sel(other)); out.afterOther = await pg.evaluate(() => speechSynthesis.speaking); await tap(sel('read')); await tap(sel('read')); await wait(200); out.afterOff = await pg.evaluate(() => speechSynthesis.speaking); }

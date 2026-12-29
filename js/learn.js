@@ -525,7 +525,7 @@ const learnDrawKey_ = x => !!(x && x.asks && x.asks.pad);
 /* DRAW ONLY WHERE THERE IS SOMETHING TO DRAW ON (owner, Questions 8 and Diagrams 3; audit walk W5, 29 Dec: a DVSA multiple choice and plain
    algebra offered Draw): a question answered by drawing, or one with a figure, grid or graph of its own, its stem's or one its key makes. The
    card's Draw tag asks this (settings.json oneSchema actions `when`). tools/checks/draw-where.js */
-const learnDrawable_ = x => !!(x && (learnPadIs_(x) || learnFigOf_(x) || /<svg|<img/i.test(String(x.html || '')) || LEARN_STEM_FIG_.has(x.row_id)));
+function learnDrawable_(x) { return !!(x && (learnPadIs_(x) || learnFigOf_(x) || /<svg|<img/i.test(String(x.html || '')) || LEARN_STEM_FIG_.has(x.row_id))); } /* a function, so the action's `when` finds it on globalThis (view.js may) */
 const learnPadIs_ = x => { const P = learnForm_(x).pad || {}; return !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.detail] || '')) !== -1; };
 const LEARN_SCRATCH_ = 'scratch:';
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
