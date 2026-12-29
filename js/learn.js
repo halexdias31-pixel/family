@@ -368,6 +368,14 @@ function learnWant_(tasks) {
 const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
   return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
     || (shown || []).some(x => asking_('words:' + learnWire_(x))) || learnLazyWant_().length > 0; };
+/* ONE PAINT WHEN THE LAST WORDS ARE IN (audit walk, 29 Dec: Read › Religious Studies › Aquinas, Summa Theologiae I part 1, a book of
+   hundreds of word files, painted once a file, 94 paints of up to a second each in 6 s, and the phone's page froze and crashed): what follows
+   the chips waits for every word on screen anyway (learnComing_), so words coming in paint once none is still asked; a straggler never holds
+   the screen longer than learnWordsPaint_.wait after the last came. tools/checks/words-paint.js */
+function learnWordsPaint_() { clearTimeout(learnWordsPaint_.t);
+  if ([...ASKS_.on].some(k => String(k).indexOf('words:') === 0)) { learnWordsPaint_.t = setTimeout(paint, learnWordsPaint_.wait); return; }
+  paint(); }
+learnWordsPaint_.wait = 1500;
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */
@@ -387,7 +395,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; LEARN.unheard[tasks ? 'delete' : 'add'](t); if (tasks && tasks[t]) keep(t, tasks[t]); if (!tasks) learnHearAgain_(t); } else LEARN.again.add(t); }); learnWordsPaint_(); }; /* asked again once, then taken as unheard and asked again later (learnHearAgain_). because: should.now */
   const ask = [], gen = {}, papers = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
